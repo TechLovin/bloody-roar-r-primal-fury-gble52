@@ -6,6 +6,12 @@
 #include "dolphin/mtx.h"
 #include "math.h"
 
+Mtx hsdIdentityMtx = {
+    { 1.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 1.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 1.0f, 0.0f },
+};
+
 static HSD_ObjAllocData vecAllocData;
 static HSD_ObjAllocData mtxAllocData;
 

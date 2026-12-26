@@ -6,6 +6,8 @@
 #include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/spline.h"
 
+static HSD_ObjAllocData fobjAllocData;
+
 HSD_ObjAllocData *HSD_FObjGetAllocData(void) {
     return &fobjAllocData;
 }

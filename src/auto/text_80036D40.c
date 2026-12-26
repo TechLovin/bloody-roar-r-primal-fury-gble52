@@ -7,6 +7,7 @@
 #include "auto/text_80022F58.h"
 #include "auto/text_80036D40.h"
 #include "auto/text_8008DFB4.h"
+#include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "stdio.h"
 #include "string.h"
@@ -784,7 +785,6 @@ s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
 }
 
 s32 dbgPadMenuItem(u8 *arg0, u16 arg1) {
-    extern u8 HSD_PadCopyStatus[];
     u8 *p;
     char *s = lbl_8017E538;
     s32 i;
@@ -937,7 +937,7 @@ s32 dbgPadMenuItem(u8 *arg0, u16 arg1) {
         dbgPrintf(&lbl_801FE06C);
         for (i = 0; i < 4; i++) {
             dbgPrintPad(&padStates[i]);
-            p = HSD_PadCopyStatus + (u8)i * 0x44;
+            p = (u8 *) &HSD_PadCopyStatus[(u8)i];
             e = p[0x18];
             a = p[0x1A];
             b = p[0x1B];

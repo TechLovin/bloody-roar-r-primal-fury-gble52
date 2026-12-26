@@ -266,35 +266,6 @@ void padUpdateStickDir(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     }
 }
 
-/* sysdolphin's state of one controller */
-typedef struct PadStatus {
-    u32 button;
-    u32 last_button;
-    u32 trigger;
-    u32 repeat;
-    u32 release;
-    s32 repeat_count;
-    s8 stickX;
-    s8 stickY;
-    s8 subStickX;
-    s8 subStickY;
-    u8 analogL;
-    u8 analogR;
-    u8 analogA;
-    u8 analogB;
-    f32 nml_stickX;
-    f32 nml_stickY;
-    f32 nml_subStickX;
-    f32 nml_subStickY;
-    f32 nml_analogL;
-    f32 nml_analogR;
-    f32 nml_analogA;
-    f32 nml_analogB;
-    u8 cross_dir;
-    u8 support_rumble;
-    s8 err;
-} PadStatus;
-
 typedef struct PadLib {
     u8 queue[0xC];
     s32 repeat_start;
@@ -311,9 +282,6 @@ PadInput padStates[4];
 /* the buttons of all controllers together */
 #define ALL_PADS (&padAll)
 #define SYS_FLAGS (sysWork.flags)
-
-extern u8 HSD_PadMasterStatus[];
-extern u8 HSD_PadCopyStatus[];
 
 static inline void addButtons(u32 *all, u32 buttons) {
     *all |= buttons;
@@ -332,7 +300,7 @@ static inline u32 getReleased(u32 held, u32 last) {
 }
 
 static inline s32 getPadError(u8 no) {
-    return ((PadStatus *)HSD_PadMasterStatus)[no].err;
+    return HSD_PadMasterStatus[no].err;
 }
 
 static inline void clearPad(PadInput *pad) {
@@ -356,7 +324,7 @@ static inline void clearPad(PadInput *pad) {
 void padUpdate(void) {
     SysWork *sys = &sysWork;
     PadInput *pad;
-    PadStatus *status;
+    HSD_PadStatus *status;
     s32 i;
 
     (sys->frame)++;
@@ -373,7 +341,7 @@ void padUpdate(void) {
         pad = &padStates[i];
         pad->err = getPadError(i);
         if (pad->err == 0) {
-            status = &((PadStatus *)HSD_PadCopyStatus)[(u8)i];
+            status = &HSD_PadCopyStatus[(u8)i];
             pad->repeat = status->repeat;
             pad->last = pad->held;
             pad->held = status->button;

@@ -54,7 +54,6 @@ extern char lbl_801FEBF4;
 extern char lbl_801FEBFC;
 extern char lbl_801FEC18[4];
 extern char lbl_801FEC54;
-extern f32 HSD_PadCopyStatus[];
 extern f32 testCamWindowX;
 extern f32 testCamWindowY;
 extern s16 testCamCount;
@@ -298,10 +297,10 @@ void testCamInput(HSD_GObj *gobj, s32 arg1) {
     } else {
         a->mode = 0;
     }
-    stick.x = HSD_PadCopyStatus[10];
-    stick.y = HSD_PadCopyStatus[11];
-    trigger.x = HSD_PadCopyStatus[12];
-    trigger.y = HSD_PadCopyStatus[13];
+    stick.x = HSD_PadCopyStatus[0].nml_subStickX;
+    stick.y = HSD_PadCopyStatus[0].nml_subStickY;
+    trigger.x = HSD_PadCopyStatus[0].nml_analogL;
+    trigger.y = HSD_PadCopyStatus[0].nml_analogR;
     stick.x = Pad_ApplyDeadZone(stick.x);
     stick.y = Pad_ApplyDeadZone(stick.y);
     switch (a->mode) {
@@ -405,9 +404,9 @@ void testCamProcBounce(HSD_GObj *gobj) {
 #pragma push
 /* Moves the screen offset with a pad's analog stick, limited to one 320x240 screen. */
 static inline void Pad_MoveScreenOffset(s32 port) {
-    f32 *pad = &HSD_PadCopyStatus[port * 17]; /* 0x44-byte pad status */
-    f32 x = pad[8];
-    f32 y = pad[9];
+    HSD_PadStatus *pad = &HSD_PadCopyStatus[port];
+    f32 x = pad->nml_stickX;
+    f32 y = pad->nml_stickY;
     s32 sign;
 
     if (x > -0.1f && x < 0.1f) {

@@ -36,7 +36,7 @@ typedef struct E151 {
     N151 *list;
 } E151;
 
-static QList lbl_801A6CE0 = { 0, 0, 0, NULL };
+static QList padRumbleListDefault = { 0, 0, 0, NULL };
 
 #pragma push
 #pragma dont_inline on
@@ -239,6 +239,6 @@ void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
         pool->free[i].next = NULL;
     }
     for (i = 0; i < 4; i++) {
-        padRumbleLists[i] = lbl_801A6CE0;
+        padRumbleLists[i] = padRumbleListDefault;
     }
 }

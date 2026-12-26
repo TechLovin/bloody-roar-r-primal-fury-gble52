@@ -754,6 +754,8 @@ static inline s32 tlutcmp(HSD_Tlut *a, HSD_Tlut *b) {
     return result;
 }
 
+static HSD_TexLODDesc texLODDefault = { 5 };
+
 void HSD_TObjSetup(HSD_TObj *tobj) {
     GXTlutObj tlutobj;
     GXTexObj texobj;
@@ -761,7 +763,6 @@ void HSD_TObjSetup(HSD_TObj *tobj) {
     s32 count = 0;
     s32 small_no = 0;
     s32 large_no = 0x10;
-    char *base = ((char *)&hsdTObj);
     s32 n;
 
     tobjCurrentList = tobj;
@@ -777,9 +778,9 @@ void HSD_TObjSetup(HSD_TObj *tobj) {
 
         if (tobj->id == 0xFF) continue;
         TObjSetupMtx(tobj);
-        if (image == NULL) __assert("tobj.c", 0x635, base + 0x2A8);
-        if (image->img_ptr == NULL) __assert("tobj.c", 0x636, base + 0x2B4);
-        lod = tobj->lod ? tobj->lod : (HSD_TexLODDesc *)(base + 0x298);
+        if (image == NULL) __assert("tobj.c", 0x635, "imagedesc");
+        if (image->img_ptr == NULL) __assert("tobj.c", 0x636, "imagedesc->image_ptr");
+        lod = tobj->lod ? tobj->lod : &texLODDefault;
         min_filt = lod->minFilt;
         switch (image->format) {
         case 8: case 9: case 10: {
@@ -1046,7 +1047,7 @@ void TObjAmnesia(HSD_ClassInfo *info) {
 }
 
 void TObjInfoInit(void) {
-    hsdInitClassInfo(&hsdTObj, &hsdObj, (char *) &hsdTObj + 0x4A8, (char *) &hsdTObj + 0x4C0, sizeof(HSD_TObjInfo), sizeof(HSD_TObj));
+    hsdInitClassInfo(&hsdTObj, &hsdObj, "sysdolphin_base_library", "hsd_tobj", sizeof(HSD_TObjInfo), sizeof(HSD_TObj));
     HSD_CLASS_INFO(&hsdTObj)->release = TObjRelease;
     HSD_CLASS_INFO(&hsdTObj)->amnesia = TObjAmnesia;
     hsdTObj.load = TObjLoad;

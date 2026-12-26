@@ -24,8 +24,6 @@
 #define ROBJ_ACTIVE 0x80000000
 #define ROBJ_SUBTYPE 0x0FFFFFFF
 
-static char lbl_801A6D68[11] = "rp->u.jobj";
-static char lbl_801FF258 = 114;
 static HSD_ObjAllocData robjAllocData;
 static HSD_ObjAllocData rvalueAllocData;
 static f32 *robjExpArgs;
@@ -86,13 +84,12 @@ static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
     }
 }
 
-/* object.h inline: takes a reference that does not keep the object's own data alive; strings is this file's data,
- * which the callers keep in one register */
-static inline void iref_INC(void *o, char *strings) {
+/* object.h inline: takes a reference that does not keep the object's own data alive */
+static inline void iref_INC(void *o) {
     if (o != NULL) {
         HSD_OBJ(o)->ref_count_individual++;
         if (HSD_OBJ(o)->ref_count_individual == 0) {
-            __assert(strings + 0x5C, 0x9E, strings + 0x68);
+            __assert("object.h", 0x9E, "HSD_OBJ(o)->ref_count_individual != 0");
         }
     }
 }
@@ -347,7 +344,7 @@ static inline HSD_RObj *robj_getByType(HSD_RObj *list, u32 type, u32 id) {
     return NULL;
 }
 
-static s32 lbl_801A6D74[3] = { 50, 51, 52 };
+static s32 robjRotTypes[3] = { 50, 51, 52 };
 
 void robjUpdateRot(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_func) {
     Mtx mtx;
@@ -375,7 +372,7 @@ void robjUpdateRot(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_func
             v.x *= len;
             v.y *= len;
             v.z *= len;
-            update_func(jobj, lbl_801A6D74[i], &v.x);
+            update_func(jobj, robjRotTypes[i], &v.x);
         }
         update_func(jobj, 0x37, NULL);
     }
@@ -476,7 +473,6 @@ void HSD_RObjUpdateAll(HSD_RObj *robj, void *obj, HSD_ObjUpdateFunc update_func)
 }
 
 void HSD_RObjResolveRefsAll(HSD_RObj *robj, HSD_RObjDesc *desc) {
-    char *strings = lbl_801A6D68;
     s32 pad[2];
 
     for (; robj != NULL && desc != NULL; robj = robj->next, desc = desc->next) {
@@ -486,9 +482,9 @@ void HSD_RObjResolveRefsAll(HSD_RObj *robj, HSD_RObjDesc *desc) {
                 HSD_JObjUnrefThis(robj->u.jobj);
                 robj->u.jobj = HSD_IDGetDataFromTable(NULL, (u32) desc->u.jobj_id, NULL);
                 if (robj->u.jobj == NULL) {
-                    __assert(&lbl_801FF258, 0x330, strings + 0x4C);
+                    __assert("robj.c", 0x330, "robj->u.jobj");
                 }
-                iref_INC(robj->u.jobj, strings);
+                iref_INC(robj->u.jobj);
                 break;
             case ROBJ_TYPE_EXP:
                 HSD_RvalueResolveRefsAll(robj->u.exp.rvalue, desc->u.exp->rvalue);
@@ -537,6 +533,13 @@ HSD_RObj *HSD_RObjLoadDesc(HSD_RObjDesc *desc) {
         return robj;
     }
     return NULL;
+}
+
+/* not in the game, but its assert string is; GUESS: name and code */
+void HSD_RObjCheckItems(void *ptr, u32 nitems) {
+    if (!((ptr && nitems) || !ptr)) {
+        __assert("robj.c", 0x390, "(ptr && nitems) || !ptr");
+    }
 }
 
 void HSD_RObjRemoveAll(HSD_RObj *robj) {
@@ -718,7 +721,6 @@ void bcexpLoadDesc(HSD_Exp *exp, HSD_ExpDesc *desc) {
 }
 
 void HSD_RvalueResolveRefsAll(HSD_Rvalue *rvalue, HSD_RvalueObjDesc *desc) {
-    char *strings = lbl_801A6D68;
     s32 pad[2];
 
     if (desc == NULL) {
@@ -729,9 +731,16 @@ void HSD_RvalueResolveRefsAll(HSD_Rvalue *rvalue, HSD_RvalueObjDesc *desc) {
             HSD_JObjUnrefThis(rvalue->jobj);
             rvalue->jobj = HSD_IDGetDataFromTable(NULL, (u32) desc->jobj_id, NULL);
             if (rvalue->jobj == NULL) {
-                __assert(&lbl_801FF258, 0x4F2, strings + 0x130);
+                __assert("robj.c", 0x4F2, "rvalue->jobj");
             }
-            iref_INC(rvalue->jobj, strings);
+            iref_INC(rvalue->jobj);
         }
+    }
+}
+
+/* not in the game, but its string is; GUESS: name and code */
+void HSD_RObjCheckTarget(HSD_RObj *robj) {
+    if (!robjIsType(robj, ROBJ_TYPE_JOBJ)) {
+        OSReport("constraint only support jobj target.\n");
     }
 }

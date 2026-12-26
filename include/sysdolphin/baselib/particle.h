@@ -47,8 +47,13 @@ typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
 typedef struct Emitter { struct Emitter *next; u8 pad4[0x19]; u8 id; u8 pad1e[0x6A]; Own *own; void *x8c; } Emitter;
 
 extern s32 psCallbackTable;
+extern u16 psAppSRTPeak;
+extern u16 psGeneratorPeak;
 extern u16 psParticlePeak;
+extern u16 psAppSRTCount;
+extern u16 psGeneratorCount;
 extern u16 psParticleCount;
+extern HSD_JObj *psPointJObjs[8];
 
 void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4);
 void psInitDataBankLocate(u8 *arg0, s32 *arg1, s32 *arg2);

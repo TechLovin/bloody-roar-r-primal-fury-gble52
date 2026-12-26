@@ -10,14 +10,16 @@
 #include "sysdolphin/baselib/wobj.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+#include "dolphin/os.h"
 
 void LObjInfoInit(void);
 
 HSD_LObjInfo hsdLObj = { LObjInfoInit };
-#include "dolphin/os.h"
 
 static HSD_LObj *lobjActive[9];
 
+static HSD_ClassInfo *lobjDefaultClass;
+static HSD_SList *lobjCurrentList;
 static s32 lobjActiveCount;
 static s32 lobjMaskDiffuse;
 static s32 lobjMaskSpecular;

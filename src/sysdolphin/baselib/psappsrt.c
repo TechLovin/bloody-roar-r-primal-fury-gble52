@@ -1,9 +1,9 @@
 /* 0x8017050C-0x801708F0. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 #include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/psappsrt.h"
 
-extern u16 psAppSRTCount;
 
 typedef struct PoolObj {
     struct PoolObj *next;
@@ -17,8 +17,6 @@ typedef struct PoolObj {
     s16 idnum;
     u8 unkA2;
 } PoolObj;
-
-extern u16 psAppSRTPeak;
 
 static void *psAppSRTFree;
 static u16 psAppSRTSize;

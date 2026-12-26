@@ -16,16 +16,19 @@
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
-
-void CObjInfoInit(void);
-
-HSD_CObjInfo hsdCObj = { CObjInfoInit };
 #include "math.h"
 
 void CObjInfoInit(void);
 
+HSD_CObjInfo hsdCObj = { CObjInfoInit };
+
 static HSD_ClassInfo *cobjDefaultClass;
 static HSD_CObj *cobjCurrent;
+
+/* not in the game, but its constants are; GUESS: name and code */
+f32 cobjHalfAngle(f32 fov, f32 roll) {
+    return 0.5 * roll + 0.5f * (0.017453292f * fov);
+}
 
 void CObjUpdateFunc(void *obj, s32 type, f32 *val) {
     HSD_CObj *cobj = obj;
@@ -374,6 +377,14 @@ f32 HSD_CObjGetEyeDistance(HSD_CObj *cobj) {
     HSD_CObjGetInterest(cobj, &interest);
     PSVECSubtract(&interest, &position, &look);
     return PSVECMag(&look);
+}
+
+/* not in the game, but its constants are; GUESS: name and code */
+f32 cobjVerticalRoll(f32 y) {
+    if (y >= 0.0f) {
+        return 1.5707964f;
+    }
+    return -1.5707964f;
 }
 
 void roll2upvec(HSD_CObj *cobj, Vec *up, f32 roll) {

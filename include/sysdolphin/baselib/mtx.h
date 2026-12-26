@@ -5,6 +5,8 @@
 #include "sysdolphin/baselib/objalloc.h"
 #include "dolphin/mtx.h"
 
+extern Mtx hsdIdentityMtx;
+
 void HSD_MtxInverseConcat(Mtx m, Mtx b, Mtx o);
 void HSD_MtxInverseTranspose(Mtx m, Mtx o);
 void HSD_MtxGetRotation(Mtx m, Vec *out);

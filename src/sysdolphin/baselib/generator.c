@@ -19,12 +19,13 @@ typedef struct { u8 p0[4]; void *owner; f32 transX, transY, transZ; } A2FC_P;
 typedef struct { u8 p0[0x10]; HSD_JObj *jobj; u8 p14[2]; u16 type; u8 p18[0xC]; f32 x, y, z, vx, vy, vz; u8 p3C[0x18]; A2FC_P *appsrt; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
 
 static u16 psNextID = 256;
-s32 psCmdCounts[64];
-HSD_psCmdList **psCmdBanks[64];
-static HSD_CObj *psCamera;
-static HSD_SList *psDelayedList;
-static void *lbl_80200078;
-static void *psGeneratorFree;
+void *psGeneratorFree;
+void *psGenerators;
+void *psLastGenerator;
+HSD_SList *psDelayedList;
+HSD_CObj *psCamera;
+void (*psStartCallback)(void *);
+void (*psMtxCallback)(void *, Mtx); /* called for generators of an unknown kind */
 
 static inline s32 flg2FC(HSD_JObj *o) {
     s32 r;
@@ -38,10 +39,6 @@ static inline s32 flg2FC(HSD_JObj *o) {
     return r;
 }
 
-extern s16 psGeneratorPeak;
-extern u16 psGeneratorCount;
-extern void (*lbl_80200068)(void *, Mtx);
-extern void (*psStartCallback)(void *);
 typedef struct PoolObj {
     struct PoolObj *next;
     s32 unk4;
@@ -83,9 +80,9 @@ void psInitGenerators(s32 n) {
     psGeneratorPeak = 0;
     psDelayedList = NULL;
     psCamera = 0;
-    lbl_80200068 = 0;
+    psMtxCallback = 0;
     psStartCallback = 0;
-    lbl_80200078 = 0;
+    psLastGenerator = 0;
 }
 
 void psFreeGenerators(void) {
@@ -143,25 +140,25 @@ void *psUnlinkGenerator(void *self, void *prev) {
 
 void psKillGenerator(void *arg0) {
     void **p = psGenerators;
-    lbl_80200078 = NULL;
+    psLastGenerator = NULL;
     while (p != NULL) {
         if ((void *)p == arg0) {
-            lbl_80200078 = psUnlinkGenerator(arg0, lbl_80200078);
-            if (lbl_80200078 != NULL) {
-                while (*(void **)lbl_80200078 != NULL) {
-                    lbl_80200078 = *(void **)lbl_80200078;
+            psLastGenerator = psUnlinkGenerator(arg0, psLastGenerator);
+            if (psLastGenerator != NULL) {
+                while (*(void **)psLastGenerator != NULL) {
+                    psLastGenerator = *(void **)psLastGenerator;
                 }
                 return;
             }
             if (psGenerators != NULL) {
-                lbl_80200078 = psGenerators;
-                while (*(void **)lbl_80200078 != NULL) {
-                    lbl_80200078 = *(void **)lbl_80200078;
+                psLastGenerator = psGenerators;
+                while (*(void **)psLastGenerator != NULL) {
+                    psLastGenerator = *(void **)psLastGenerator;
                 }
             }
             return;
         }
-        lbl_80200078 = p;
+        psLastGenerator = p;
         p = *p;
     }
 }
@@ -234,11 +231,11 @@ void *psAllocGenerator(void) {
         return NULL;
     }
     psGeneratorCount += 1;
-    if (psGeneratorCount > (u16)psGeneratorPeak) {
+    if (psGeneratorCount > psGeneratorPeak) {
         psGeneratorPeak = psGeneratorCount;
     }
     psGeneratorFree = *n;
-    if (lbl_80200078 == NULL || (q = *(void ***)lbl_80200078) == NULL) {
+    if (psLastGenerator == NULL || (q = *(void ***)psLastGenerator) == NULL) {
         if (psGenerators == NULL) {
             *n = NULL;
             psGenerators = n;
@@ -248,7 +245,7 @@ void *psAllocGenerator(void) {
         }
     } else {
         *n = *q;
-        **(void ****)lbl_80200078 = n;
+        **(void ****)psLastGenerator = n;
     }
     psNextID += 1;
     if (psNextID < 0x100) {
@@ -655,8 +652,8 @@ f32 psEmitParticles(void *arg)
             break;
         }
         default:
-            if (lbl_80200068 != NULL) {
-                lbl_80200068(gp, mtx);
+            if (psMtxCallback != NULL) {
+                psMtxCallback(gp, mtx);
             }
             break;
         }
@@ -677,13 +674,13 @@ void psRunGenerators(u32 mask) {
         }
     }
     gp = psGenerators;
-    lbl_80200078 = NULL;
+    psLastGenerator = NULL;
     while (gp != NULL) {
         if (mask & (1 << (gp->linkNo + 0x10))) {
-            lbl_80200078 = gp;
+            psLastGenerator = gp;
             gp = gp->next;
         } else if (gp->kind & 0x800) {
-            lbl_80200078 = gp;
+            psLastGenerator = gp;
             gp = gp->next;
         } else {
             if (gp->type & 0x200) {
@@ -714,14 +711,14 @@ void psRunGenerators(u32 mask) {
                 gp->count = psEmitParticles(gp);
             }
             if (gp->genLife != 0 && --gp->genLife == 0) {
-                lbl_80200078 = psUnlinkGenerator(gp, lbl_80200078);
-                if (lbl_80200078 != NULL) {
-                    gp = ((HSD_Generator *)lbl_80200078)->next;
+                psLastGenerator = psUnlinkGenerator(gp, psLastGenerator);
+                if (psLastGenerator != NULL) {
+                    gp = ((HSD_Generator *)psLastGenerator)->next;
                 } else {
                     gp = psGenerators;
                 }
             } else {
-                lbl_80200078 = gp;
+                psLastGenerator = gp;
                 gp = gp->next;
             }
         }
@@ -750,7 +747,6 @@ void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
 }
 
 void *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
-    extern HSD_psTexGroup **psTexBanks[];
     HSD_Generator *gp;
     HSD_psTexGroup *group;
     f32 len;

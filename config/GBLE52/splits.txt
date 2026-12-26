@@ -1169,14 +1169,25 @@ sysdolphin/baselib/dobj.c:
 
 sysdolphin/baselib/tobj.c:
 	.text       start:0x801398E0 end:0x8013C7DC
+	.data       start:0x801A54C0 end:0x801A5990
+	.sdata      start:0x801FF048 end:0x801FF080
+	.sbss       start:0x801FFE50 end:0x801FFE58
 	.sdata2     start:0x80201AA0 end:0x80201AD0
 
 sysdolphin/baselib/state.c:
 	.text       start:0x8013C7DC end:0x8013D2A0
+	.data       start:0x801A5990 end:0x801A5AF0
+	.bss        start:0x801F9900 end:0x801F9918
+	.sdata      start:0x801FF080 end:0x801FF088
+	.sbss       start:0x801FFE58 end:0x801FFEA0
 	.sdata2     start:0x80201AD0 end:0x80201AD8
 
 sysdolphin/baselib/tev.c:
 	.text       start:0x8013D2A0 end:0x8013DFC0
+	.data       start:0x801A5AF0 end:0x801A5D80
+	.bss        start:0x801F9918 end:0x801F99A0
+	.sdata      start:0x801FF088 end:0x801FF098
+	.sbss       start:0x801FFEA0 end:0x801FFEC0
 	.sdata2     start:0x80201AD8 end:0x80201AE0
 
 sysdolphin/baselib/mobj.c:
@@ -1188,18 +1199,33 @@ sysdolphin/baselib/mobj.c:
 
 sysdolphin/baselib/aobj.c:
 	.text       start:0x8013F4C8 end:0x8014070C
+	.data       start:0x801A5EF0 end:0x801A5FF8
+	.bss        start:0x801F99A0 end:0x801F99D0
+	.sdata      start:0x801FF0C0 end:0x801FF0D0
+	.sbss       start:0x801FFED0 end:0x801FFEE0
 	.sdata2     start:0x80201AF0 end:0x80201AF8
 
 sysdolphin/baselib/lobj.c:
 	.text       start:0x8014070C end:0x80142A5C
+	.rodata     start:0x8017B2D0 end:0x8017B2E8
+	.data       start:0x801A5FF8 end:0x801A6158
+	.bss        start:0x801F99D0 end:0x801F99F8
+	.sdata      start:0x801FF0D0 end:0x801FF0F8
+	.sbss       start:0x801FFEE0 end:0x801FFF00
 	.sdata2     start:0x80201AF8 end:0x80201B20
 
 sysdolphin/baselib/cobj.c:
 	.text       start:0x80142A5C end:0x801458F8
+	.data       start:0x801A6158 end:0x801A6280
+	.sdata      start:0x801FF0F8 end:0x801FF110
+	.sbss       start:0x801FFF00 end:0x801FFF08
 	.sdata2     start:0x80201B20 end:0x80201B78
 
 sysdolphin/baselib/fobj.c:
 	.text       start:0x801458F8 end:0x8014683C
+	.data       start:0x801A6280 end:0x801A62C8
+	.bss        start:0x801F99F8 end:0x801F9A28
+	.sdata      start:0x801FF110 end:0x801FF120
 	.sdata2     start:0x80201B78 end:0x80201BA0
 
 sysdolphin/baselib/pobj.c:
@@ -1245,10 +1271,15 @@ sysdolphin/baselib/video.c:
 
 sysdolphin/baselib/controller.c:
 	.text       start:0x801507F8 end:0x80151BBC
+	.rodata     start:0x8017B380 end:0x8017B390
+	.data       start:0x801A6C68 end:0x801A6CE0
+	.bss        start:0x801FB098 end:0x801FB2F0
 	.sdata2     start:0x80201C58 end:0x80201CB8
 
 sysdolphin/baselib/rumble.c:
 	.text       start:0x80151BBC end:0x801522FC
+	.data       start:0x801A6CE0 end:0x801A6CF0
+	.bss        start:0x801FB2F0 end:0x801FB320
 
 sysdolphin/baselib/spline.c:
 	.text       start:0x801522FC end:0x80152BD8
@@ -1256,6 +1287,7 @@ sysdolphin/baselib/spline.c:
 
 sysdolphin/baselib/mtx.c:
 	.text       start:0x80152BD8 end:0x80153CE0
+	.data       start:0x801A6CF0 end:0x801A6D20
 	.bss        start:0x801FB320 end:0x801FB378
 	.sdata      start:0x801FF230 end:0x801FF240
 	.sdata2     start:0x80201CF0 end:0x80201D30
@@ -1273,6 +1305,11 @@ sysdolphin/baselib/objalloc.c:
 
 sysdolphin/baselib/robj.c:
 	.text       start:0x80154480 end:0x80155E18
+	.rodata     start:0x8017B390 end:0x8017B3B8
+	.data       start:0x801A6D68 end:0x801A6ED0
+	.bss        start:0x801FB378 end:0x801FB3D0
+	.sdata      start:0x801FF258 end:0x801FF288
+	.sbss       start:0x801FFF90 end:0x801FFF98
 	.sdata2     start:0x80201D30 end:0x80201D60
 
 sysdolphin/baselib/id.c:
@@ -1351,6 +1388,8 @@ sysdolphin/baselib/hash.c:
 
 sysdolphin/baselib/texp.c:
 	.text       start:0x8015B534 end:0x8015E0D0
+	.data       start:0x801A77C8 end:0x801A7B30
+	.sdata      start:0x801FF370 end:0x801FF398
 	.sdata2     start:0x80201E20 end:0x80201E30
 
 sysdolphin/baselib/texpdag.c:
@@ -1424,18 +1463,32 @@ auto/text_80164C90.c:
 
 sysdolphin/baselib/particle.c:
 	.text       start:0x80165028 end:0x80166074
+	.data       start:0x801A80C0 end:0x801A8158
+	.bss        start:0x801FC678 end:0x801FCC98
+	.sbss       start:0x80200050 end:0x80200060
 	.sdata2     start:0x80201EE8 end:0x80201EF0
 
 sysdolphin/baselib/psinterpret.c:
 	.text       start:0x80166074 end:0x80169FBC
+	.data       start:0x801A8158 end:0x801A83A0
+	.sdata      start:0x801FF410 end:0x801FF428
+	.sbss       start:0x80200060 end:0x80200068
 	.sdata2     start:0x80201EF0 end:0x80201F48
 
 sysdolphin/baselib/generator.c:
 	.text       start:0x80169FBC end:0x8016C470
+	.data       start:0x801A83A0 end:0x801A8458
+	.sdata      start:0x801FF428 end:0x801FF440
+	.sbss       start:0x80200068 end:0x80200088
 	.sdata2     start:0x80201F48 end:0x80201FA8
 
 sysdolphin/baselib/psdisp.c:
 	.text       start:0x8016C470 end:0x8016FCF4
+	.rodata     start:0x8017B3B8 end:0x8017B3E8
+	.data       start:0x801A8460 end:0x801A84F0
+	.bss        start:0x801FCC98 end:0x801FCD48
+	.sdata      start:0x801FF440 end:0x801FF446
+	.sbss       start:0x80200088 end:0x802000D0
 	.sdata2     start:0x80201FA8 end:0x80202000
 
 sysdolphin/baselib/psdisptev.c:

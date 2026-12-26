@@ -7,15 +7,15 @@
 #include "sysdolphin/baselib/util.h"
 #include "dolphin/gx.h"
 
-extern struct {
+static struct {
     /* 0x00 */ GXColor ambient;
     /* 0x04 */ GXColor diffuse;
     /* 0x08 */ GXColor specular;
     /* 0x0C */ u8 alpha;
     /* 0x10 */ f32 shininess;
-} lbl_801F9900;
+} stateMaterial;
 
-static GXColor lbl_801FF080 = { 0, 0, 0, 255 };
+static GXColor stateAmbientDefault = { 0, 0, 0, 255 };
 static u8 stateLineWidth;
 static s32 stateLineTexOffset;
 static u8 statePointSize;
@@ -80,16 +80,16 @@ void HSD_SetupChannelMode(u32 rendermode) {
         for (i = 0; i < num; i++) {
             lobj = HSD_LObjGetActiveByIndex(i);
             if (lobj != NULL) {
-                HSD_LObjSetup(lobj, lobj->color, lbl_801F9900.shininess);
+                HSD_LObjSetup(lobj, lobj->color, stateMaterial.shininess);
             }
         }
     }
     if (rendermode & 4) {
         lobj = HSD_LObjGetActiveByID(0x100);
         if (lobj != NULL && (lobj->flags & 4)) {
-            HSD_MulColor((u8 *) &lbl_801F9900.ambient, (u8 *) &lobj->color, (u8 *) &diffuse_chan.amb_color);
+            HSD_MulColor((u8 *) &stateMaterial.ambient, (u8 *) &lobj->color, (u8 *) &diffuse_chan.amb_color);
         } else {
-            diffuse_chan.amb_color = lbl_801FF080;
+            diffuse_chan.amb_color = stateAmbientDefault;
         }
         diffuse_chan.mat_src = (color & 2) ? 1 : 0;
         diffuse_chan.light_mask = HSD_LObjGetLightMaskDiffuse();
@@ -201,14 +201,14 @@ void HSD_SetupRenderMode(u32 rendermode) {
 }
 
 void HSD_SetMaterialColor(GXColor ambient, GXColor diffuse, GXColor specular, f32 alpha) {
-    lbl_801F9900.ambient = ambient;
-    lbl_801F9900.diffuse = diffuse;
-    lbl_801F9900.specular = specular;
-    lbl_801F9900.alpha = 255.0 * alpha;
+    stateMaterial.ambient = ambient;
+    stateMaterial.diffuse = diffuse;
+    stateMaterial.specular = specular;
+    stateMaterial.alpha = 255.0 * alpha;
 }
 
 void HSD_SetMaterialShininess(f32 shininess) {
-    lbl_801F9900.shininess = shininess;
+    stateMaterial.shininess = shininess;
 }
 
 void HSD_StateSetLineWidth(u8 arg0, s32 arg1) {

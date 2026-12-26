@@ -16,7 +16,7 @@ static HSD_Chan prev_ch[4] = {
     { NULL, 3, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
 };
 
-static HSD_ObjAllocData renderAllocData[3];
+static HSD_ObjAllocData renderAllocData;
 static HSD_ObjAllocData tevRegAllocData;
 static HSD_ObjAllocData chanAllocData;
 static s32 stateNumTevStages;
@@ -36,13 +36,13 @@ static inline s32 HSD_SetTevRegAll_map(s32 i) {
 }
 
 void HSD_RenderInitAllocData(void) {
-    HSD_ObjAllocInit(&renderAllocData[0], 0x1C, 4);
-    HSD_ObjAllocInit(&renderAllocData[1], 0x14, 4);
-    HSD_ObjAllocInit(&renderAllocData[2], 0x30, 4);
+    HSD_ObjAllocInit(&renderAllocData, 0x1C, 4);
+    HSD_ObjAllocInit(&tevRegAllocData, 0x14, 4);
+    HSD_ObjAllocInit(&chanAllocData, 0x30, 4);
 }
 
 HSD_ObjAllocData *HSD_RenderGetAllocData(void) {
-    return renderAllocData;
+    return &renderAllocData;
 }
 
 HSD_ObjAllocData *HSD_TevRegGetAllocData(void) {

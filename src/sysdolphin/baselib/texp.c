@@ -84,6 +84,11 @@ static inline void HSD_TExpFree(HSD_TExp *texp) {
     }
 }
 
+/* not in the game, but its assert string is; GUESS: name and code */
+void HSD_TExpCheck(HSD_TExp *texp) {
+    if (texp == NULL) __assert("texp.c", 0x9A, "texp");
+}
+
 HSD_TExp *HSD_TExpFreeList(HSD_TExp *texp_list, s32 type, s32 all) {
     HSD_TExp **link = &texp_list;
     HSD_TExp *texp;

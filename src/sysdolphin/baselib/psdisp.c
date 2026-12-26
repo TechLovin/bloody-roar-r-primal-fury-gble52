@@ -3,6 +3,7 @@
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/fog.h"
+#include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/psdisp.h"
@@ -195,23 +196,6 @@ typedef struct HSD_psTexObj {
     HSD_Tlut tlut;
 } HSD_psTexObj;
 
-/* Where a particle's joint is: rebuilt once a frame. */
-typedef struct HSD_psAppSRT {
-    u8 pad0[8];
-    Vec translate;
-    f32 rot[4];
-    Vec scale;
-    u8 status;
-    u8 frame;
-    u8 pad32[2];
-    Mtx mtx;
-    Mtx mmtx;
-    f32 size_x;
-    f32 size_y;
-    u8 pad9C[6];
-    u8 billboard;
-} HSD_psAppSRT;
-
 typedef struct HSD_Particle {
     struct HSD_Particle *next;
     u32 kind;
@@ -239,21 +223,6 @@ typedef struct HSD_Particle {
     HSD_psAppSRT *appsrt;
 } HSD_Particle;
 
-typedef struct HSD_psTexGroup {
-    u32 num;
-    s32 fmt;
-    s32 tlutfmt;
-    u32 width;
-    u32 height;
-    u32 palnum;
-    void *texTable[1];
-} HSD_psTexGroup;
-
-typedef struct HSD_psFormGroup {
-    u32 num;
-    u32 *formTable[1];
-} HSD_psFormGroup;
-
 typedef union {
     u8 u8;
     u16 u16;
@@ -262,13 +231,11 @@ typedef union {
 } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
-extern HSD_psTexGroup **psTexBanks[];
-extern HSD_psFormGroup **psFormBanks[];
 
 static Mtx viewMtx;
 static Mtx viewInv;
 static f32 projection[7];
-static f32 projView[2][4];  /* projection * viewMtx */
+static f32 projView[3][4];  /* projection * viewMtx */
 
 /* object.h's strings: only its unused inlines refer to them. */
 char objectFile[] = "object.h";

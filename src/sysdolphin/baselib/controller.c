@@ -46,6 +46,39 @@ typedef struct PadSlot {
     u8 pad40[2];
     u8 b42;
 } PadSlot;
+/* The state of the library, HSD_PadLibData. */
+typedef struct PadLibData {
+    /* 0x00 */ u8 qnum;
+    /* 0x01 */ u8 qread;
+    /* 0x02 */ u8 qwrite;
+    /* 0x03 */ u8 qcount;
+    /* 0x04 */ s32 qtype;
+    /* 0x08 */ PadSet150 *queue;
+    /* 0x0C */ s32 repeat_start;
+    /* 0x10 */ s32 repeat_interval;
+    /* 0x14 */ u8 adc_type;
+    /* 0x15 */ u8 adc_th;
+    /* 0x18 */ f32 adc_angle;
+    /* 0x1C */ u8 clamp_stickType;
+    /* 0x1D */ u8 clamp_stickShift;
+    /* 0x1E */ u8 clamp_stickMax;
+    /* 0x1F */ u8 clamp_stickMin;
+    /* 0x20 */ u8 clamp_analogLRShift;
+    /* 0x21 */ u8 clamp_analogLRMax;
+    /* 0x22 */ u8 clamp_analogLRMin;
+    /* 0x23 */ u8 clamp_analogABShift;
+    /* 0x24 */ u8 clamp_analogABMax;
+    /* 0x25 */ u8 clamp_analogABMin;
+    /* 0x26 */ u8 scale_stick;
+    /* 0x27 */ u8 scale_analogLR;
+    /* 0x28 */ u8 scale_analogAB;
+    /* 0x29 */ u8 cross_dir;
+    /* 0x2A */ u8 reset_switch_status;
+    /* 0x2B */ u8 reset_switch;
+    /* 0x2C */ u16 rumble_max;
+    /* 0x30 */ void *rumble_free;
+} PadLibData;
+
 u8 HSD_PadGetRawQueueCount(void) {
     s32 en;
     u8 v;
@@ -56,7 +89,8 @@ u8 HSD_PadGetRawQueueCount(void) {
     return v;
 }
 
-extern u32 lbl_8017B380[4];
+static const u32 padDirBits[4] = { 0x80000000, 0x40000000, 0x20000000, 0x10000000 };
+
 void HSD_PadRenewRawStatus(void) {
     PadSet150 cur;
     u8 spare[0x20];
@@ -101,7 +135,7 @@ skip:
     flags = 0;
     for (i = 0; i < 4; i++) {
         if (cur.e[i].axis == -1) {
-            flags |= lbl_8017B380[i];
+            flags |= padDirBits[i];
         }
     }
     if (flags != 0) {
@@ -344,7 +378,7 @@ void HSD_PadRenewMasterStatus(void) {
         for (i = 0; i < 4; i++, slot = (PadSlot *)((u8 *)slot + 0x44), src++) {
             slot->prev = slot->cur;
             slot->b42 = src->axis;
-            slot->pad40[1] = (flags & lbl_8017B380[i]) ? 1 : 0;
+            slot->pad40[1] = (flags & padDirBits[i]) ? 1 : 0;
             if ((s8)slot->b42 == 0) {
                 slot->cur = src->bits;
                 slot->b18[0] = src->pad2[0];
@@ -437,25 +471,25 @@ void HSD_PadRenewCopyStatus(void) {
     }
 }
 
-typedef struct { u8 b[0x34]; } S34_80151974;
-typedef struct { u8 b[0x44]; } S44_80151974;
-extern S34_80151974 lbl_801A6CAC;
-extern S44_80151974 lbl_801A6C68;
 u8 HSD_PadLibData[0x34];
-S44_80151974 HSD_PadMasterStatus[4]; /* master status */
-S44_80151974 HSD_PadCopyStatus[4]; /* copy status */
+HSD_PadStatus HSD_PadMasterStatus[4];
+HSD_PadStatus HSD_PadCopyStatus[4];
 void HSD_PadInit(u8 arg0, s32 arg1, u16 arg2, s32 arg3) {
+    static HSD_PadStatus statusDefault = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
+    static PadLibData libDefault = {
+        0, 0, 0, 0, 0, NULL, 45, 8, 0, 30, 0.0f, 0, 0, 127, 0, 0, 255, 0, 0, 255, 0, 127, 255, 255,
+    };
     PadHist150 *h = (PadHist150 *)HSD_PadLibData;
     int i;
-    *(S34_80151974 *)h = lbl_801A6CAC;
+    *(PadLibData *)h = libDefault;
     h->count = arg0;
     h->buf = (PadSet150 *)arg1;
     HSD_PadRumbleInit(arg2, arg3);
     for (i = 0; i < 4; i++) {
-        S44_80151974 *mp = &HSD_PadMasterStatus[i];
-        S44_80151974 *cp = &HSD_PadCopyStatus[i];
-        *mp = lbl_801A6C68;
-        *cp = lbl_801A6C68;
+        HSD_PadStatus *mp = &HSD_PadMasterStatus[i];
+        HSD_PadStatus *cp = &HSD_PadCopyStatus[i];
+        *mp = statusDefault;
+        *cp = statusDefault;
     }
     PADInit();
 }

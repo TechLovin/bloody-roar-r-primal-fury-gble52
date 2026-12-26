@@ -14,10 +14,6 @@
 #include "math.h"
 
 
-extern HSD_JObj *psPointJObjs[8];
-
-HSD_psTexGroup **psTexBanks[64];
-
 static inline E2 *psNextParticle(E2 *pp) {
     return pp->next;
 }
@@ -164,7 +160,6 @@ typedef union psFloatBuf {
 } psFloatBuf;
 
                     /* user callbacks */
-extern s32 *lbl_801FC678[64];               /* reference numbers of each bank */
 extern void *psStartGenerator(s32, s32, s32);
 
 static inline f32 HSD_ClampFloat(f32 value, f32 min, f32 max) {
@@ -615,8 +610,8 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     HSD_Particle *child;
                     s32 id = *list++ << 8;
                     id += *list++;
-                    if (lbl_801FC678[pp->bank] != NULL) {
-                        id = lbl_801FC678[pp->bank][id];
+                    if (psRefBanks[pp->bank] != NULL) {
+                        id = psRefBanks[pp->bank][id];
                     }
                     child = (HSD_Particle *) psStartParticleSub((void **) pp, pp->linkNo, pp->bank, id, 0);
                     if (child != NULL) {
@@ -677,8 +672,8 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     s32 id = *list++ << 8;
                     id += *list++;
                     flags = *list++;
-                    if (lbl_801FC678[pp->bank] != NULL) {
-                        id = lbl_801FC678[pp->bank][id];
+                    if (psRefBanks[pp->bank] != NULL) {
+                        id = psRefBanks[pp->bank][id];
                     }
                     gp = psStartGenerator(pp->linkNo, pp->bank, id);
                     if (gp != NULL) {
@@ -737,8 +732,8 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     range = *list++ << 8;
                     range += *list++;
                     id += (s32) (range * HSD_Randf());
-                    if (lbl_801FC678[pp->bank] != NULL) {
-                        id = lbl_801FC678[pp->bank][id];
+                    if (psRefBanks[pp->bank] != NULL) {
+                        id = psRefBanks[pp->bank][id];
                     }
                     child = (HSD_Particle *) psStartParticleSub((void **) pp, pp->linkNo, pp->bank, id, 0);
                     if (child != NULL) {
@@ -886,8 +881,8 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     HSD_Particle *child;
                     s32 id = *list++ << 8;
                     id += *list++;
-                    if (lbl_801FC678[pp->bank] != NULL) {
-                        id = lbl_801FC678[pp->bank][id];
+                    if (psRefBanks[pp->bank] != NULL) {
+                        id = psRefBanks[pp->bank][id];
                     }
                     child = (HSD_Particle *) psStartParticleSub((void **) pp, pp->linkNo, pp->bank, id, 0);
                     if (child != NULL) {

@@ -14,6 +14,7 @@
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
 #include "sysdolphin/baselib/tobj.h"
+#include "sysdolphin/baselib/mtx.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "string.h"
@@ -114,10 +115,9 @@ void HSD_ShadowSetSize(HSD_Shadow *shadow, u16 width, u16 height) {
 }
 
 void drawBackgroundRect(HSD_Shadow *shadow) {
-    extern Mtx lbl_801A6CF0; /* identity */
     HSD_CObj *cobj = shadow->camera;
     f32 top, bottom, left, right, z;
-    GXLoadPosMtxImm(lbl_801A6CF0, GX_PNMTX0);
+    GXLoadPosMtxImm(hsdIdentityMtx, GX_PNMTX0);
     perfStat.nb_mtx_load++;
     GXSetCurrentMtx(0);
     HSD_ClearVtxDesc();

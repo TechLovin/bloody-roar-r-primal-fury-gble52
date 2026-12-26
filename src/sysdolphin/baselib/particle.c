@@ -28,23 +28,31 @@ typedef struct Par801657 {
 } Par801657;
 
 /* The particle banks: reference numbers, texture groups, form groups and command lists of each. */
-s32 *lbl_801FC678[64];
-s32 lbl_801FC778[64];
+s32 *psRefBanks[64];
+s32 psTexGroupCounts[64];
 HSD_psTexGroup **psTexBanks[64];
-void **psFormBanks[64];
+HSD_psFormGroup **psFormBanks[64];
 s32 psCmdCounts[64];
 HSD_psCmdList **psCmdBanks[64];
 HSD_JObj *psPointJObjs[8];
+
+u16 psParticleCount;
+u16 psGeneratorCount;
+u16 psAppSRTCount;
+u16 psParticlePeak;
+u16 psGeneratorPeak;
+u16 psAppSRTPeak;
+s32 psCallbackTable;
 
 void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     if (arg4 != NULL && *arg4 != *arg2) {
         OSPanic("particle.c", 0x56, "illigal form data (strange number of group)\n");
     }
-    lbl_801FC678[arg0] = arg3;
-    lbl_801FC778[arg0] = *arg2;
+    psRefBanks[arg0] = arg3;
+    psTexGroupCounts[arg0] = *arg2;
     psTexBanks[arg0] = (HSD_psTexGroup **)(arg2 + 1);
     if (arg4 != NULL) {
-        psFormBanks[arg0] = (void **)(arg4 + 1);
+        psFormBanks[arg0] = (HSD_psFormGroup **)(arg4 + 1);
     } else {
         psFormBanks[arg0] = NULL;
     }
@@ -177,11 +185,11 @@ void psInit(s32 n) {
     psParticlePeak = psParticleCount = 0;
     for (i = 0; i < 64; i++) {
         psCmdCounts[i] = 0;
-        lbl_801FC778[i] = 0;
+        psTexGroupCounts[i] = 0;
         psCmdBanks[i] = NULL;
         psTexBanks[i] = NULL;
         psFormBanks[i] = NULL;
-        lbl_801FC678[i] = NULL;
+        psRefBanks[i] = NULL;
     }
     psCallbackTable = 0;
     for (j = 0; j < 8; j++) {
@@ -193,11 +201,11 @@ void psExit(void) {
     s32 pad[2];
     s32 i;
     s32 *e, *b, *f, *c, *d, *a;
-    a = (s32 *)lbl_801FC678;
+    a = (s32 *)psRefBanks;
     psKillAllParticles();
     psKillAllGenerators();
     psFreeParticleList();
-    e = (s32 *)lbl_801FC678 + 0x100; b = (s32 *)lbl_801FC678 + 0x40; f = (s32 *)lbl_801FC678 + 0x140; c = (s32 *)lbl_801FC678 + 0x80; d = (s32 *)lbl_801FC678 + 0xC0;
+    e = (s32 *)psRefBanks + 0x100; b = (s32 *)psRefBanks + 0x40; f = (s32 *)psRefBanks + 0x140; c = (s32 *)psRefBanks + 0x80; d = (s32 *)psRefBanks + 0xC0;
     for (i = 0; i < 8; i++) {
         e[0] = 0; b[0] = 0; f[0] = 0; c[0] = 0; d[0] = 0; a[0] = 0;
         e[1] = 0; b[1] = 0; f[1] = 0; c[1] = 0; d[1] = 0; a[1] = 0;

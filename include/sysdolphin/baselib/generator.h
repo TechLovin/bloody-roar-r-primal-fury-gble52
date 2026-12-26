@@ -6,8 +6,6 @@
 #include "dolphin/mtx.h"
 #include "sysdolphin/baselib/particle.h"
 
-extern void *psGenerators;
-
 typedef struct HSD_psTexGroup {
     u32 num;
     s32 fmt;
@@ -18,6 +16,11 @@ typedef struct HSD_psTexGroup {
     u16 palnum;
     void *texTable[1];
 } HSD_psTexGroup;
+
+typedef struct HSD_psFormGroup {
+    u32 num;
+    u32 *formTable[1];
+} HSD_psFormGroup;
 
 typedef struct HSD_psAppSRT {
     struct HSD_psAppSRT *next;
@@ -63,6 +66,15 @@ typedef struct HSD_psCmdList {
     f32 param3;
     u8 cmdList[1];
 } HSD_psCmdList;
+
+/* The particle banks (particle.c). */
+extern s32 *psRefBanks[64];
+extern HSD_psTexGroup **psTexBanks[64];
+extern HSD_psFormGroup **psFormBanks[64];
+extern s32 psCmdCounts[64];
+extern HSD_psCmdList **psCmdBanks[64];
+
+extern void *psGenerators;
 
 typedef struct HSD_Generator {
     struct HSD_Generator *next;

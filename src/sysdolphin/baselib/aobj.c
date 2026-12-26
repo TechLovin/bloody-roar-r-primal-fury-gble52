@@ -62,8 +62,8 @@ typedef struct AObjCallback {
 } AObjCallback;
 
 static AObjCallback *aobjCallbacks;
-s32 aobjEndedCount;
 s32 aobjRunningCount;
+s32 aobjEndedCount;
 
 void HSD_AObjInvokeCallBacks(void) {
     AObjCallback *callback;
