@@ -1132,7 +1132,6 @@ static inline void setColBox20(ColShape *shape, u32 flags, void *mtx, f32 x0, f3
 #define COL_ARG(p, n) (0.1 * ((f32 *)(p))[n])
 
 u32 *scrOpCol(Script *script, ScrThread *thread, u32 *p) {
-    extern f32 colFindDeepest(ColList *); /* called without the second argument, which it ignores */
     s32 *a;
     s32 *b;
     s32 *q;

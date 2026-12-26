@@ -4539,7 +4539,6 @@ u32 *fxOpParticle(FxOwner *obj, FxScript *script, u32 *p) {
 }
 
 u32 *fxOpHit(FxOwner *obj, FxScript *script, u32 *p) {
-    extern f32 colFindDeepest(ColList *); /* called without the second argument, which it ignores */
     s32 *a;
     s32 *b;
     u32 kind;

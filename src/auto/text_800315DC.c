@@ -1310,11 +1310,9 @@ f32 bodyFindOverlap(Chr *chr, s32 unused1) {
     for (i = 0; i < chr->bodySet->count; i++) {
         if (colTestShape(chr->bodySet, i, 0x40, flags, btlHitWork) != NULL) {
             f32 d;
-            Chr *other;
             chr->stateFlags |= 0x800000;
-            other = chr->enemy;
-            other->stateFlags |= 0x800000;
-            d = colFindDeepest(btlHitWork, other);
+            chr->enemy->stateFlags |= 0x800000;
+            d = colFindDeepest(btlHitWork);
             if (max < d) {
                 max = d;
             }
