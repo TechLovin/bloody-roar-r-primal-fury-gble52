@@ -49,7 +49,7 @@ static SND_AUX_CHORUS sndChorus;
 static SND_AUX_DELAY sndDelay;
 static DTKTrack bgmTrackInfo;
 static s32 sndRequestCount;
-static s32 sndFlags;
+static u32 sndFlags;
 static s32 lbl_801FF618;
 static s32 lbl_801FF61C;
 static s32 bgmTrack;
@@ -641,7 +641,7 @@ s32 bgmRequestStage(u32 stage) {
 
 s32 sndFlagsSet(s32 flags) {
     sndFlags = flags;
-    return *(volatile s32 *) &sndFlags; /* needs volatile: the original reads it again */
+    return sndFlags;
 }
 
 s32 sndFlagsOr(s32 flags) {
@@ -650,8 +650,8 @@ s32 sndFlagsOr(s32 flags) {
 }
 
 s32 sndFlagsClear(s32 mask) {
-    sndFlags &= (u32)~mask;
-    return *(volatile s32 *) &sndFlags; /* needs volatile: the original reads it again */
+    sndFlags &= ~mask;
+    return sndFlags;
 }
 
 s32 sndRequest(s32 op, s32 arg, s32 arg2, s32 delay) {
