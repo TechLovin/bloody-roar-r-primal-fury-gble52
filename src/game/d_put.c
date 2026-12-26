@@ -412,7 +412,7 @@ static inline u8 *textBuf_putString(TextObj **pb, const char *str) {
     return dst;
 }
 
-void drawInit(u16 numTextures, s32 arg1) {
+void drawInit(u16 numTextures, s32 flags) {
     s32 i;
     objListClear();
     frameHeap.base = frameHeap.cur = (u8 *) heapAlloc(&mainHeap, 0x40000);
@@ -442,7 +442,7 @@ void drawInit(u16 numTextures, s32 arg1) {
     }
     textCreate(0x3000);
     primInit(1);
-    if (!(arg1 & 0xF)) {
+    if (!(flags & 0xF)) {
         s32 u = txgLoad((s32) "cmn/0000.txg", 0x800);
         textDefineFont(0, u, 0x100800, (s32) textMargins[0]);
         texIdAdd(u, 0x8000);
@@ -453,8 +453,8 @@ void drawInit(u16 numTextures, s32 arg1) {
         *q = 0;
         taskRun(q);
     }
-    if (arg1 & 0x30) {
-        if (arg1 & 0x10) {
+    if (flags & 0x30) {
+        if (flags & 0x10) {
             romFontLoad(0);
             return;
         }
@@ -583,18 +583,18 @@ RippleParam texRippleParams[6] = {
     { 0.0f, 0.0f, 0.0f, 0.02f, "Rotation (F3)" },
 };
 
-void texMakeRipple(u8 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
+void texMakeRipple(u8 function, f32 phase, f32 frequency, f32 amplitude, f32 rotation) {
     s32 y, x;
     for (y = 0; y < 60; y++) {
         for (x = 0; x < 64; x++) {
             f32 fx, fy, dist, inv, s;
             u8 *p;
-            if (arg0 <= 2) {
+            if (function <= 2) {
                 fx = x / 64.0f - 0.5f;
                 fy = y / 60.0f - 0.5f;
             } else {
-                fx = x / 64.0f * cos(farg3);
-                fy = y / 60.0f * sin(farg3);
+                fx = x / 64.0f * cos(rotation);
+                fy = y / 60.0f * sin(rotation);
             }
             if (0.0f != fx || 0.0f != fy) {
                 f32 len = sqrtf(fx * fx + fy * fy);
@@ -605,19 +605,19 @@ void texMakeRipple(u8 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
             } else {
                 dist = inv = 0.0f;
             }
-            if (arg0 == 2) {
+            if (function == 2) {
                 dist = 0.1f * inv;
             }
-            s = sin(dist * farg1 + farg0);
+            s = sin(dist * frequency + phase);
             p = &texRippleData[(((y >> 2) << 8) | (((y & 3) << 2) | (((x >> 2) << 4) | (x & 3)))) * 2];
-            p[0] = (s8)(128.0f + 127.0f * (farg2 * (fx * s)));
-            p[1] = (s8)(128.0f + 127.0f * (farg2 * (fy * s)));
+            p[0] = (s8)(128.0f + 127.0f * (amplitude * (fx * s)));
+            p[1] = (s8)(128.0f + 127.0f * (amplitude * (fy * s)));
         }
     }
     DCFlushRange(texRippleData, 0x1E00);
 }
 
-void texSetIndirect(s32 arg0) {
+void texSetIndirect(s32 shift) {
     f32 m[3][4];
     f32 ind[2][3];
     f32 tmp[3][4];
@@ -640,7 +640,7 @@ void texSetIndirect(s32 arg0) {
     GXSetIndTexMtx(2, ind, 1);
     GXSetTexCoordGen2(0, 0, 4, 0x1E, 0, 0x7D);
     GXSetNumTexGens(2);
-    if (arg0 != 0) {
+    if (shift != 0) {
         PSMTXIdentity(m);
         PSMTXTrans(tmp, -0.096f, 0.0f, 0.0f);
         PSMTXConcat(tmp, m, m);
@@ -667,13 +667,13 @@ void texSetIndirect(s32 arg0) {
     texTevChanged |= 0x40;
 }
 
-void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
+void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
     extern void GXInitTexObj(void *, s32, u16, u16, s32, s32, s32, s32);
     static s16 texSizes[8] = { 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400 };
-    u8 sp64[0xC];
-    u8 sp44[0x20];
-    u8 sp24[0x20];
-    Txg *p0 = (Txg *)arg0;
+    u8 tlutObj[0xC];
+    u8 texObj[0x20];
+    u8 chromaTexObj[0x20];
+    Txg *p0 = (Txg *)file;
     TxgEntry *obj;
     s32 f1, f2, i;
     s32 w;
@@ -688,25 +688,25 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
         texTevChanged &= ~0x40;
     }
     if (p0 != NULL) {
-        if (p0->count <= arg2) {
-            arg2 = 0;
+        if (p0->count <= texIdx) {
+            texIdx = 0;
         }
-        obj = ((TxgEntry **)p0)[arg2 + 1];
-        if (obj->count <= arg3) {
-            arg3 = arg3 % obj->count;
+        obj = ((TxgEntry **)p0)[texIdx + 1];
+        if (obj->count <= image) {
+            image = image % obj->count;
         }
         if (obj->paletteCount != 0) {
-            if (obj->paletteCount <= arg4) {
-                arg4 = arg4 % obj->paletteCount;
+            if (obj->paletteCount <= palette) {
+                palette = palette % obj->paletteCount;
             }
-        } else if (arg1 & 0x20) {
-            arg4 = 0;
+        } else if (texFlags & 0x20) {
+            palette = 0;
         }
         GXSetNumTexGens(1);
         GXSetTexCoordGen2(0, 0, 4, 0x3C, 0, 0x7D);
         f2 = 0;
         f1 = 0;
-        if (!(arg1 & 0x10)) {
+        if (!(texFlags & 0x10)) {
             for (i = 0; i < 8; i++) {
                 if (obj->width == texSizes[i]) {
                     f1 = 1;
@@ -726,45 +726,45 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             w = (s32)&obj->data[obj->count];
             {
                 u32 fl = (obj->type == 8) ? 0x10 : 0x100;
-                if (arg1 & 0x20) {
-                    GXInitTlutObj((GXTlutObj *) sp64, (void *) (((s32 *)w)[arg4 + arg3 * (obj->paletteCount + 1)]), obj->tlutFormat, (u16)fl);
+                if (texFlags & 0x20) {
+                    GXInitTlutObj((GXTlutObj *) tlutObj, (void *) (((s32 *)w)[palette + image * (obj->paletteCount + 1)]), obj->tlutFormat, (u16)fl);
                 } else {
-                    GXInitTlutObj((GXTlutObj *) sp64, (void *) (((s32 *)w)[arg4]), obj->tlutFormat, (u16)fl);
+                    GXInitTlutObj((GXTlutObj *) tlutObj, (void *) (((s32 *)w)[palette]), obj->tlutFormat, (u16)fl);
                 }
             }
-            GXLoadTlut((GXTlutObj *) sp64, 0);
-            GXInitTexObjCI((GXTexObj *) sp44, (void *) obj->data[arg3], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0, 0);
+            GXLoadTlut((GXTlutObj *) tlutObj, 0);
+            GXInitTexObjCI((GXTexObj *) texObj, (void *) obj->data[image], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0, 0);
             break;
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-            GXInitTexObj(sp44, obj->data[arg3], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0);
+            GXInitTexObj(texObj, obj->data[image], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0);
             break;
         default:
             __assert("d_put.c", 0x2D6, "0");
             break;
         }
-        if (arg1 & 0x40) {
-            GXInitTexObjLOD((GXTexObj *) sp44, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+        if (texFlags & 0x40) {
+            GXInitTexObjLOD((GXTexObj *) texObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         } else {
-            GXInitTexObjLOD((GXTexObj *) sp44, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         }
-        GXLoadTexObj((GXTexObj *) sp44, 0);
+        GXLoadTexObj((GXTexObj *) texObj, 0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0, 0, 4);
-        texSetTevMode(arg1);
+        texSetTevMode(texFlags);
         return;
     }
-    if ((arg1 & 0xF0) != 0) {
-        switch (arg1 & 0xF0) {
+    if ((texFlags & 0xF0) != 0) {
+        switch (texFlags & 0xF0) {
         case 0x10:
             GXSetTexCoordGen2(0, 0, 4, 0x3C, 0, 0x7D);
             GXSetNumTexGens(1);
             GXInvalidateTexAll();
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
-            texSetTevMode(arg1);
-            GXInitTexObj(sp44, drawScreenCopy(0xB), 0x280, 0x1E0, 4, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) sp44, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) sp44, 0);
+            texSetTevMode(texFlags);
+            GXInitTexObj(texObj, drawScreenCopy(0xB), 0x280, 0x1E0, 4, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj((GXTexObj *) texObj, 0);
             return;
         case 0x20:
             GXSetTexCoordGen2(0, 0, 4, 0x3C, 0, 0x7D);
@@ -772,10 +772,10 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXInvalidateTexAll();
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
-            texSetTevMode(arg1);
-            GXInitTexObj(sp44, drawScreenCopy(0xC), 0x280, 0x1E0, 0, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) sp44, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) sp44, 0);
+            texSetTevMode(texFlags);
+            GXInitTexObj(texObj, drawScreenCopy(0xC), 0x280, 0x1E0, 0, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj((GXTexObj *) texObj, 0);
             return;
         case 0x30:
             GXSetTexCoordGen2(0, 0, 4, 0x3C, 0, 0x7D);
@@ -783,23 +783,23 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXInvalidateTexAll();
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
-            texSetTevMode(arg1);
-            GXInitTexObj(sp44, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) sp44, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) sp44, 0);
+            texSetTevMode(texFlags);
+            GXInitTexObj(texObj, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj((GXTexObj *) texObj, 0);
             texSetIndirect(1);
             return;
         case 0x40:
             texSetTevYuv();
-            GXInitTexObj(sp44, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
-            GXInitTexObj(sp44, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 1, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) sp44, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) sp44, 1);
+            GXInitTexObj(texObj, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
+            GXInitTexObj(texObj, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 1, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) texObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj((GXTexObj *) texObj, 1);
             c = (u16)((s32)movieGetHeight() / 2);
             b = (u16)((s32)movieGetWidth() / 2);
-            GXInitTexObj(sp24, (s32) movieGetFrame() + movieGetWidth() * movieGetHeight(), b, c, 3, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) sp24, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) sp24, 0);
+            GXInitTexObj(chromaTexObj, (s32) movieGetFrame() + movieGetWidth() * movieGetHeight(), b, c, 3, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) chromaTexObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj((GXTexObj *) chromaTexObj, 0);
             return;
         }
     } else {
@@ -810,13 +810,13 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     }
 }
 
-s32 texIdGetTexture(u16 arg0, u32 arg1) {
-    u32 *p = (u32 *)texIdFind(arg0);
+s32 texIdGetTexture(u16 id, u32 idx) {
+    u32 *p = (u32 *)texIdFind(id);
     if (p != NULL) {
-        if (*p <= arg1) {
-            arg1 = 0;
+        if (*p <= idx) {
+            idx = 0;
         }
-        return p[arg1 + 1];
+        return p[idx + 1];
     }
     return 0;
 }
@@ -843,9 +843,9 @@ static inline void freeScreenTex(void **tex) {
     }
 }
 
-s32 drawScreenCopy(s32 arg0) {
+s32 drawScreenCopy(s32 op) {
     void *ret = 0;
-    switch (arg0) {
+    switch (op) {
     case 0:
     case 4:
         allocTexTo(&drawScreenTex565, 4);
@@ -879,12 +879,12 @@ s32 drawScreenCopy(s32 arg0) {
     return (s32) ret;
 }
 
-void texSetTevMode(s32 arg0) {
+void texSetTevMode(s32 mode) {
     u32 v;
-    if ((texTevChanged & 0x10) && (texTevChanged & 0xF) == (arg0 & 0xF)) {
+    if ((texTevChanged & 0x10) && (texTevChanged & 0xF) == (mode & 0xF)) {
         return;
     }
-    v = arg0 & 0xF;
+    v = mode & 0xF;
     texTevChanged = (texTevChanged & ~0xF);
     texTevChanged |= v | 0x10;
     switch (v) {
@@ -924,17 +924,17 @@ void texSetTevMode(s32 arg0) {
     }
 }
 
-void drawSetRenderMode(u32 arg, s32 arg1) {
+void drawSetRenderMode(u32 renderMode, s32 tevChange) {
     static const GXColor lbl_80201180 = { 0x80, 0x80, 0x80, 0x40 };
     static const GXColor lbl_80201184 = { 0xFF, 0xFF, 0xFF, 0xFF };
-    u8 arg0;
-    s32 temp_r30;
+    u8 mode;
+    s32 noZWrite;
     GXColor mat;
 
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    arg0 = arg;
-    switch ((arg >> 4U) & 0xF) {
+    mode = renderMode;
+    switch ((renderMode >> 4U) & 0xF) {
     default:
         GXSetBlendMode(0, 1, 1, 0xF);
         break;
@@ -954,19 +954,19 @@ void drawSetRenderMode(u32 arg, s32 arg1) {
         GXSetBlendMode(3, 1, 1, 0xF);
         break;
     }
-    temp_r30 = arg0 & 2;
-    if (temp_r30 != 0) {
-        if (arg0 & 1) {
+    noZWrite = mode & 2;
+    if (noZWrite != 0) {
+        if (mode & 1) {
             GXSetZMode(1, 7, 0);
         } else {
             GXSetZMode(1, 3, 0);
         }
-    } else if (arg0 & 1) {
+    } else if (mode & 1) {
         GXSetZMode(1, 7, 1);
     } else {
         GXSetZMode(1, 3, 1);
     }
-    if ((temp_r30 == 0) && ((arg0 & 0x10) || (arg0 & 0x20) || (arg0 & 0x30))) {
+    if ((noZWrite == 0) && ((mode & 0x10) || (mode & 0x20) || (mode & 0x30))) {
         GXSetZCompLoc(0);
         GXSetAlphaCompare(4, 0, 0, 4, 0);
     } else {
@@ -977,14 +977,14 @@ void drawSetRenderMode(u32 arg, s32 arg1) {
     mat = lbl_80201184;
     GXSetChanAmbColor(4, *(GXColor *) &lbl_80201180);
     GXSetChanMatColor(4, *(GXColor *) &mat);
-    if (arg0 & 4) {
+    if (mode & 4) {
         GXSetChanCtrl(4, 0, 0, 1, 0, 2, 2);
-    } else if (arg0 & 8) {
+    } else if (mode & 8) {
         GXSetChanCtrl(4, 1, 0, 0, 1, 2, 2);
     } else {
         GXSetChanCtrl(4, 0, 0, 0, 0, 2, 2);
     }
-    switch (arg1) {
+    switch (tevChange) {
     case 1:
         texTevChanged |= 0x80;
         return;
@@ -1027,15 +1027,15 @@ void texInitColors(FontTable *p) {
     }
 }
 
-s32 texIdAdd(u32 arg0, u16 arg1) {
+s32 texIdAdd(u32 tex, u16 id) {
     u32 i;
-    if (arg0 != 0 && arg1 != 0) {
+    if (tex != 0 && id != 0) {
         if (spriteWork.count < spriteWork.cap) {
             for (i = 0; i < spriteWork.count; i++) {
-                if (arg1 == spriteWork.ids[i]) return 2;
+                if (id == spriteWork.ids[i]) return 2;
             }
-            spriteWork.vals[i] = arg0;
-            spriteWork.ids[i] = arg1;
+            spriteWork.vals[i] = tex;
+            spriteWork.ids[i] = id;
             spriteWork.count++;
             return 0;
         }
@@ -1044,32 +1044,32 @@ s32 texIdAdd(u32 arg0, u16 arg1) {
     return -1;
 }
 
-s32 texIdSet(s32 arg0, s32 arg1) {
+s32 texIdSet(s32 tex, s32 id) {
     u32 i;
-    if ((u32)arg0 != 0 && (u16)arg1 != 0) {
+    if ((u32)tex != 0 && (u16)id != 0) {
         for (i = 0; i < spriteWork.count; i++) {
-            if ((u16)arg1 == spriteWork.ids[i]) break;
+            if ((u16)id == spriteWork.ids[i]) break;
         }
         if (i == spriteWork.count) {
             if (spriteWork.count >= spriteWork.cap) return 1;
-            spriteWork.ids[i] = arg1;
+            spriteWork.ids[i] = id;
             spriteWork.count++;
         }
-        spriteWork.vals[i] = arg0;
+        spriteWork.vals[i] = tex;
         return 0;
     }
     return -1;
 }
 
-s32 texIdFind(u16 arg0) {
+s32 texIdFind(u16 id) {
     s32 ret = 0;
     u16 *p;
     u32 i;
     SpriteWork *t = &spriteWork;
-    if (arg0 != 0) {
+    if (id != 0) {
         p = t->ids;
         for (i = 0; i < t->count; p++, i++) {
-            if (arg0 == *p) {
+            if (id == *p) {
                 ret = t->vals[i];
                 break;
             }
@@ -1097,25 +1097,25 @@ void fn_800A5C18(void) {
 
 }
 
-Sprite *spriteAlloc(u32 arg0, u32 arg1) {
+Sprite *spriteAlloc(u32 layer, u32 noInit) {
     Sprite *e;
     if (sysWork.padCount != 0) {
         return NULL;
     }
-    if (arg0 > 7) {
-        arg0 = 7;
+    if (layer > 7) {
+        layer = 7;
     }
-    if (spriteWork.tail[arg0] != NULL) {
-        spriteWork.tail[arg0]->next = e = frameHeapAlloc(sizeof(Sprite), 1);
+    if (spriteWork.tail[layer] != NULL) {
+        spriteWork.tail[layer]->next = e = frameHeapAlloc(sizeof(Sprite), 1);
     } else {
-        spriteWork.head[arg0] = e = frameHeapAlloc(sizeof(Sprite), 1);
+        spriteWork.head[layer] = e = frameHeapAlloc(sizeof(Sprite), 1);
     }
     if (e != NULL) {
-        spriteWork.tail[arg0] = e;
+        spriteWork.tail[layer] = e;
         e->next = NULL;
         e->flags = 0;
         e->unk6 = 0;
-        if (arg1 == 0) {
+        if (noInit == 0) {
             e->texFlags = 0;
             e->z = 0;
             e->y = 0;
@@ -1135,11 +1135,11 @@ Sprite *spriteAlloc(u32 arg0, u32 arg1) {
     return e;
 }
 
-void spriteClearLayer(u32 arg0) {
-    if (arg0 > 7) {
-        arg0 = 7;
+void spriteClearLayer(u32 layer) {
+    if (layer > 7) {
+        layer = 7;
     }
-    spriteWork.head[arg0] = spriteWork.tail[arg0] = NULL;
+    spriteWork.head[layer] = spriteWork.tail[layer] = NULL;
 }
 
 void spriteClearLayers(void) {
@@ -1149,20 +1149,20 @@ void spriteClearLayers(void) {
     }
 }
 
-void spriteBegin(u16 arg0, s32 arg1) {
-    spriteCur = spriteAlloc(arg1, 0);
+void spriteBegin(u16 id, s32 layer) {
+    spriteCur = spriteAlloc(layer, 0);
     if (spriteCur != NULL) {
-        spriteCur->id = arg0;
+        spriteCur->id = id;
     }
     if (spriteCur != NULL) {
         spriteCur->flags = 0;
     }
 }
 
-void spriteBeginCentered(u16 arg0, s32 arg1) {
-    spriteCur = spriteAlloc(arg1, 0);
+void spriteBeginCentered(u16 id, s32 layer) {
+    spriteCur = spriteAlloc(layer, 0);
     if (spriteCur != NULL) {
-        spriteCur->id = arg0;
+        spriteCur->id = id;
     }
     if (spriteCur != NULL) {
         spriteCur->flags = 0x100;
@@ -1196,53 +1196,53 @@ void spriteCurFlagsOr(s32 a) {
     }
 }
 
-void spriteCurSetTexFlags(s8 arg0) {
+void spriteCurSetTexFlags(s8 texFlags) {
     if (spriteCur != NULL) {
-        spriteCur->texFlags = arg0;
+        spriteCur->texFlags = texFlags;
     }
 }
 
-void spriteCurSetPos(s16 arg0, s16 arg1) {
+void spriteCurSetPos(s16 x, s16 y) {
     Sprite *p = spriteCur;
     if (p != NULL) {
-        p->x = arg0;
-        p->y = arg1;
+        p->x = x;
+        p->y = y;
     }
 }
 
-void spriteCurSetZ(s16 arg0) {
+void spriteCurSetZ(s16 z) {
     if (spriteCur != NULL) {
-        spriteCur->z = arg0;
+        spriteCur->z = z;
     }
 }
 
-void spriteCurSetSize(s16 arg0, s16 arg1) {
+void spriteCurSetSize(s16 w, s16 h) {
     Sprite *p = spriteCur;
     if (p != NULL) {
-        p->w = arg0;
-        p->h = arg1;
+        p->w = w;
+        p->h = h;
     }
 }
 
-void spriteCurSetColor(s32 arg0) {
+void spriteCurSetColor(s32 color) {
     if (spriteCur != NULL) {
-        spriteCur->color = arg0;
+        spriteCur->color = color;
     }
 }
 
-void spriteCurSetRGB(u8 arg0, u8 arg1, u8 arg2) {
+void spriteCurSetRGB(u8 r, u8 g, u8 b) {
     Sprite *o = spriteCur;
     if (o != NULL) {
         u32 c = o->color;
-        o->color = (arg0 << 24) | (arg1 << 16) | (arg2 << 8) | (c & 0xFF);
+        o->color = (r << 24) | (g << 16) | (b << 8) | (c & 0xFF);
     }
 }
 
-void spriteCurSetAlpha(u8 arg0) {
+void spriteCurSetAlpha(u8 alpha) {
     Sprite *o = spriteCur;
     if (o != NULL) {
         u32 c = o->color;
-        o->color = (c & ~0xFF) | arg0;
+        o->color = (c & ~0xFF) | alpha;
     }
 }
 
@@ -1261,22 +1261,22 @@ void spriteCurSetRotZ(f32 farg0) {
     }
 }
 
-void spriteCurSetRot(f32 farg0, s32 arg0) {
+void spriteCurSetRot(f32 angle, s32 axis) {
     if (spriteCur != NULL) {
-        spriteCur->flags |= arg0;
+        spriteCur->flags |= axis;
     }
-    if ((arg0 & 0x200) && spriteCur != NULL) {
-        spriteCur->rx = farg0;
+    if ((axis & 0x200) && spriteCur != NULL) {
+        spriteCur->rx = angle;
     }
-    if ((arg0 & 0x400) && spriteCur != NULL) {
-        spriteCur->ry = farg0;
+    if ((axis & 0x400) && spriteCur != NULL) {
+        spriteCur->ry = angle;
     }
-    if ((arg0 & 0x800) && spriteCur != NULL) {
-        spriteCur->rz = farg0;
+    if ((axis & 0x800) && spriteCur != NULL) {
+        spriteCur->rz = angle;
     }
 }
 
-void spriteCurSetUV(f32 *arg0) {
+void spriteCurSetUV(f32 *uv) {
     void *frameHeapAlloc(s32, s32);
     Sprite *p = spriteCur;
     s32 i;
@@ -1285,11 +1285,11 @@ void spriteCurSetUV(f32 *arg0) {
             p->uv = frameHeapAlloc(0x20, 0);
             if (p->uv != NULL) {
                 for (i = 0; i < 8; i++) {
-                    p->uv[i] = arg0[i];
+                    p->uv[i] = uv[i];
                 }
             }
         } else {
-            p->uv = arg0;
+            p->uv = uv;
         }
     }
 }
@@ -1300,8 +1300,8 @@ void spriteCurClear(void) {
 
 void spriteDraw(Sprite *obj, HSD_CObj *cobj) {
     SpriteWork *t = &spriteWork;
-    f32 sp54[3][4];
-    f32 sp24[3][4];
+    f32 mtx[3][4];
+    f32 tmp[3][4];
     Txg *grp;
     TxgEntry *frm;
     s16 x, y;
@@ -1339,37 +1339,37 @@ void spriteDraw(Sprite *obj, HSD_CObj *cobj) {
         } else if (!(texTevChanged & 0x80)) {
             drawSetRenderMode(0x16, 1);
         }
-        PSMTXIdentity(sp24);
-        PSMTXIdentity(sp54);
+        PSMTXIdentity(tmp);
+        PSMTXIdentity(mtx);
         if (obj->flags & 0xE00) {
             if ((obj->flags & 0x200) && obj->rx) {
-                PSMTXRotRad(sp24, 'x', 0.017453292f * obj->rx);
-                PSMTXConcat(sp54, sp24, sp54);
+                PSMTXRotRad(tmp, 'x', 0.017453292f * obj->rx);
+                PSMTXConcat(mtx, tmp, mtx);
             }
             if ((obj->flags & 0x400) && obj->ry) {
-                PSMTXRotRad(sp24, 'y', 0.017453292f * obj->ry);
-                PSMTXConcat(sp54, sp24, sp54);
+                PSMTXRotRad(tmp, 'y', 0.017453292f * obj->ry);
+                PSMTXConcat(mtx, tmp, mtx);
             }
             if ((obj->flags & 0x800) && obj->rz) {
-                PSMTXRotRad(sp24, 'z', 0.017453292f * obj->rz);
-                PSMTXConcat(sp54, sp24, sp54);
+                PSMTXRotRad(tmp, 'z', 0.017453292f * obj->rz);
+                PSMTXConcat(mtx, tmp, mtx);
             }
         }
         if (obj->scale != 1.0f) {
-            PSMTXScale(sp24, obj->scale, obj->scale, obj->scale);
-            PSMTXConcat(sp54, sp24, sp54);
+            PSMTXScale(tmp, obj->scale, obj->scale, obj->scale);
+            PSMTXConcat(mtx, tmp, mtx);
         }
-        HSD_CObjGetViewingMtx(cobj, sp24);
+        HSD_CObjGetViewingMtx(cobj, tmp);
         if (obj->flags & 0x4000) {
             z = HSD_CObjGetFar(cobj);
             z -= 128.0f;
-            mtxSetTrans(sp54, obj->x, obj->y, -z + obj->z);
+            mtxSetTrans(mtx, obj->x, obj->y, -z + obj->z);
         } else {
-            mtxSetTrans(sp54, obj->x, obj->y, obj->z);
+            mtxSetTrans(mtx, obj->x, obj->y, obj->z);
         }
-        PSMTXConcat(sp24, sp54, sp24);
-        mtxCopyTrans(sp24, sp54);
-        GXLoadPosMtxImm(sp54, 0);
+        PSMTXConcat(tmp, mtx, tmp);
+        mtxCopyTrans(tmp, mtx);
+        GXLoadPosMtxImm(mtx, 0);
         if (obj->flags & 0x100) {
             x = -(w / 2);
             y = -(h / 2);
@@ -1424,61 +1424,61 @@ void textReset(void) {
     }
 }
 
-void textDefineFont(u8 arg0, s32 arg1, u32 arg2, s32 arg3) {
+void textDefineFont(u8 font, s32 tex, u32 layout, s32 widths) {
     if (textCur != NULL) {
         u8 perRow;
-        if (arg0 >= 2) {
-            arg0 = 0;
+        if (font >= 2) {
+            font = 0;
         }
-        perRow = arg2 >> 16;
-        fontTable.tex[arg0] = arg1;
-        fontTable.cell[arg0][0] = 0x80 / perRow;
-        fontTable.cell[arg0][1] = 0x80 / (u8)(arg2 >> 8);
-        fontTable.cell[arg0][2] = perRow;
-        fontTable.cell[arg0][3] = arg2;
-        fontTable.widths[arg0] = (EffGlyphWidth *)arg3;
+        perRow = layout >> 16;
+        fontTable.tex[font] = tex;
+        fontTable.cell[font][0] = 0x80 / perRow;
+        fontTable.cell[font][1] = 0x80 / (u8)(layout >> 8);
+        fontTable.cell[font][2] = perRow;
+        fontTable.cell[font][3] = layout;
+        fontTable.widths[font] = (EffGlyphWidth *)widths;
     }
 }
 
 
-void textFlagsAnd(u32 arg0) {
+void textFlagsAnd(u32 mask) {
     if (textCur != NULL) {
         if (textCur->flags & 0x30) {
-            textCur->flags &= arg0;
+            textCur->flags &= mask;
             if (!(textCur->flags & 0x30)) {
                 textSetFont(textCur->font);
             }
         } else {
-            textCur->flags &= arg0;
+            textCur->flags &= mask;
         }
     }
 }
 
-void textFlagsOr(u32 arg0) {
+void textFlagsOr(u32 flags) {
     if (textCur != NULL) {
-        textCur->flags |= arg0;
+        textCur->flags |= flags;
     }
 }
 
-void textSetFont(u8 arg0) {
+void textSetFont(u8 font) {
     if (textCur != NULL) {
-        if (arg0 >= 2) {
-            arg0 = 0;
+        if (font >= 2) {
+            font = 0;
         }
-        textCur->font = arg0;
-        texLoad(fontTable.tex[arg0], 0x10, textCur->texIdx, textCur->image, textCur->palette);
+        textCur->font = font;
+        texLoad(fontTable.tex[font], 0x10, textCur->texIdx, textCur->image, textCur->palette);
         textRomTexture = 0;
     }
 }
 
-void textObjInit(TextObj *text, s32 arg1) {
+void textObjInit(TextObj *text, s32 bufSize) {
     textCur = text;
-    if (arg1 != 0) {
-        text->buf = (u8 *) heapAlloc(&mainHeap, arg1);
-        text->bufSize = arg1;
+    if (bufSize != 0) {
+        text->buf = (u8 *) heapAlloc(&mainHeap, bufSize);
+        text->bufSize = bufSize;
         text->start = text->buf;
         text->cur = text->start;
-        memset(text->cur, 0, arg1);
+        memset(text->cur, 0, bufSize);
     } else {
         text->cur = 0;
         text->start = 0;
@@ -1520,10 +1520,10 @@ void textObjFree(void *data) {
     heapFree(&mainHeap, data);
 }
 
-s32 readBytesBE(u8 *arg0, u8 arg1) {
+s32 readBytesBE(u8 *src, u8 count) {
     s32 i;
     s32 r = 0;
-    u8 n = arg1;
+    u8 n = count;
     if (n > 4) {
         n = 4;
     }
@@ -1531,7 +1531,7 @@ s32 readBytesBE(u8 *arg0, u8 arg1) {
         if (i != 0) {
             r <<= 8;
         }
-        r |= arg0[i];
+        r |= src[i];
         i++;
     }
     return r;
@@ -1545,7 +1545,7 @@ void textPutEnd(void) {
     }
 }
 
-void textPutStringPtr(u32 arg0) {
+void textPutStringPtr(u32 str) {
     u8 *q;
     s32 i;
     if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1553,8 +1553,8 @@ void textPutStringPtr(u32 arg0) {
             *textCur->cur++ = 0x81;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg0;
-                arg0 >>= 8;
+                q[i] = str;
+                str >>= 8;
             }
             textCur->cur = q + 4;
             if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1567,11 +1567,11 @@ void textPutStringPtr(u32 arg0) {
     }
 }
 
-void textPutString(const char *arg0) {
+void textPutString(const char *text) {
     u8 *str;
 
     if (sysWork.padCount == 0 && textCur != NULL && textCur->cur != NULL) {
-        str = textBuf_putString(&textCur, arg0);
+        str = textBuf_putString(&textCur, text);
         *textCur->cur++ = 0x81;
         textBuf_putWord(&textCur, (u32)str);
         if (sysWork.padCount == 0 && textCur != NULL && textCur->cur != NULL) {
@@ -1580,7 +1580,7 @@ void textPutString(const char *arg0) {
     }
 }
 
-void textPutNumber(s32 arg0, s32 arg1) {
+void textPutNumber(s32 value, s32 format) {
     u32 t;
     u32 n;
     s32 k;
@@ -1588,7 +1588,7 @@ void textPutNumber(s32 arg0, s32 arg1) {
     u32 i;
     if (sysWork.padCount == 0 && textCur != NULL && textCur->cur != NULL) {
         *textCur->cur++ = 0x82;
-        t = arg0;
+        t = value;
         n = 0;
         do {
             if (t != 0) {
@@ -1596,10 +1596,10 @@ void textPutNumber(s32 arg0, s32 arg1) {
             }
             n++;
         } while (t != 0);
-        if ((w = arg1 & 0xF) != 0) {
+        if ((w = format & 0xF) != 0) {
             *textCur->cur++ = w;
             for (i = 0; i != w; i++) {
-                if (arg1 & 0x10) {
+                if (format & 0x10) {
                     *textCur->cur++ = 0x30;
                 } else {
                     *textCur->cur++ = 0x20;
@@ -1607,8 +1607,8 @@ void textPutNumber(s32 arg0, s32 arg1) {
             }
             if (n > w) {
                 n = w;
-                if (arg1 & 0x20) {
-                    arg0 = 999999999;
+                if (format & 0x20) {
+                    value = 999999999;
                 }
             }
         } else {
@@ -1617,8 +1617,8 @@ void textPutNumber(s32 arg0, s32 arg1) {
         }
         k = 1;
         for (i = 0; i != n; i++) {
-            textCur->cur[-k] = arg0 % 10 + 0x30;
-            arg0 /= 10;
+            textCur->cur[-k] = value % 10 + 0x30;
+            value /= 10;
             k++;
         }
         *textCur->cur++ = 0;
@@ -1630,14 +1630,14 @@ void textPutNumber(s32 arg0, s32 arg1) {
     }
 }
 
-void textPutSizeDepth(u8 arg0, u8 arg1, s8 arg2) {
+void textPutSizeDepth(u8 width, u8 height, s8 depth) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x83;
-            *textCur->cur++ = arg0;
-            *textCur->cur++ = arg1;
-            *textCur->cur++ = arg2;
+            *textCur->cur++ = width;
+            *textCur->cur++ = height;
+            *textCur->cur++ = depth;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1648,13 +1648,13 @@ void textPutSizeDepth(u8 arg0, u8 arg1, s8 arg2) {
     }
 }
 
-void textPutSize(u8 arg0, u8 arg1) {
+void textPutSize(u8 width, u8 height) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x84;
-            *textCur->cur++ = arg0;
-            *textCur->cur++ = arg1;
+            *textCur->cur++ = width;
+            *textCur->cur++ = height;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1665,12 +1665,12 @@ void textPutSize(u8 arg0, u8 arg1) {
     }
 }
 
-void textPutDepth(u8 arg0) {
+void textPutDepth(u8 depth) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x85;
-            *textCur->cur++ = arg0;
+            *textCur->cur++ = depth;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1681,15 +1681,15 @@ void textPutDepth(u8 arg0) {
     }
 }
 
-void textPutFontDef(s8 arg0, u32 arg1, u32 arg2, u32 arg3) {
+void textPutFontDef(s8 font, u32 tex, u32 layout, u32 widths) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x86;
-            textBuf_putWord(&textCur, arg1);
-            *(u32 *)textCur->cur = arg2;
+            textBuf_putWord(&textCur, tex);
+            *(u32 *)textCur->cur = layout;
             textCur->cur += 4;
-            textBuf_putWord(&textCur, arg3);
+            textBuf_putWord(&textCur, widths);
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1700,7 +1700,7 @@ void textPutFontDef(s8 arg0, u32 arg1, u32 arg2, u32 arg3) {
     }
 }
 
-void textPutColor(u32 arg0) {
+void textPutColor(u32 color) {
     u8 *q;
     s32 i;
     if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1708,8 +1708,8 @@ void textPutColor(u32 arg0) {
             *textCur->cur++ = 0x87;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg0;
-                arg0 >>= 8;
+                q[i] = color;
+                color >>= 8;
             }
             textCur->cur = q + 4;
             if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1722,14 +1722,14 @@ void textPutColor(u32 arg0) {
     }
 }
 
-void textPutRGB(u8 arg0, u8 arg1, u8 arg2) {
+void textPutRGB(u8 r, u8 g, u8 b) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x88;
-            *textCur->cur++ = arg0;
-            *textCur->cur++ = arg1;
-            *textCur->cur++ = arg2;
+            *textCur->cur++ = r;
+            *textCur->cur++ = g;
+            *textCur->cur++ = b;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1740,12 +1740,12 @@ void textPutRGB(u8 arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void textPutAlpha(u8 arg0) {
+void textPutAlpha(u8 alpha) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x89;
-            *textCur->cur++ = arg0;
+            *textCur->cur++ = alpha;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1756,12 +1756,12 @@ void textPutAlpha(u8 arg0) {
     }
 }
 
-void textPutFont(u8 arg0) {
+void textPutFont(u8 font) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8A;
-            *textCur->cur++ = arg0;
+            *textCur->cur++ = font;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1772,14 +1772,14 @@ void textPutFont(u8 arg0) {
     }
 }
 
-void textPutFontTex(u8 arg0, u8 arg1, u8 arg2) {
+void textPutFontTex(u8 texIdx, u8 image, u8 palette) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x92;
-            *textCur->cur++ = arg0;
-            *textCur->cur++ = arg1;
-            *textCur->cur++ = arg2;
+            *textCur->cur++ = texIdx;
+            *textCur->cur++ = image;
+            *textCur->cur++ = palette;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1790,13 +1790,13 @@ void textPutFontTex(u8 arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void textPutPos(s16 arg0, s16 arg1) {
+void textPutPos(s16 x, s16 y) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8B;
-            textBuf_put16be(&textCur, arg0);
-            textBuf_put16be(&textCur, arg1);
+            textBuf_put16be(&textCur, x);
+            textBuf_put16be(&textCur, y);
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1807,14 +1807,14 @@ void textPutPos(s16 arg0, s16 arg1) {
     }
 }
 
-void textPutX(s16 arg0) {
+void textPutX(s16 x) {
     u8 *q;
     s32 i;
     u32 v;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x9E;
-            v = arg0;
+            v = x;
             q = textCur->cur;
             for (i = 1; i >= 0; i--) {
                 q[i] = v & 0xFF;
@@ -1831,12 +1831,12 @@ void textPutX(s16 arg0) {
     }
 }
 
-void textPutMoveX(s32 arg0) {
+void textPutMoveX(s32 dx) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8C;
-            *textCur->cur++ = arg0;
+            *textCur->cur++ = dx;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1847,12 +1847,12 @@ void textPutMoveX(s32 arg0) {
     }
 }
 
-void textPutMoveY(u8 arg0) {
+void textPutMoveY(u8 dy) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8D;
-            *textCur->cur++ = arg0;
+            *textCur->cur++ = dy;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1863,12 +1863,12 @@ void textPutMoveY(u8 arg0) {
     }
 }
 
-void textPutRenderMode(u8 arg0) {
+void textPutRenderMode(u8 mode) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8E;
-            *textCur->cur++ = arg0;
+            *textCur->cur++ = mode;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1879,7 +1879,7 @@ void textPutRenderMode(u8 arg0) {
     }
 }
 
-void textPutFlags(u32 arg0) {
+void textPutFlags(u32 flags) {
     u8 *q;
     s32 i;
     if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1887,8 +1887,8 @@ void textPutFlags(u32 arg0) {
             *textCur->cur++ = 0x8F;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg0;
-                arg0 >>= 8;
+                q[i] = flags;
+                flags >>= 8;
             }
             textCur->cur = q + 4;
             if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1901,7 +1901,7 @@ void textPutFlags(u32 arg0) {
     }
 }
 
-void textPutFlagsAnd(u32 arg0) {
+void textPutFlagsAnd(u32 mask) {
     u8 *q;
     s32 i;
     if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1909,8 +1909,8 @@ void textPutFlagsAnd(u32 arg0) {
             *textCur->cur++ = 0x90;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg0;
-                arg0 >>= 8;
+                q[i] = mask;
+                mask >>= 8;
             }
             textCur->cur = q + 4;
             if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1923,7 +1923,7 @@ void textPutFlagsAnd(u32 arg0) {
     }
 }
 
-void textPutFlagsOr(u32 arg0) {
+void textPutFlagsOr(u32 flags) {
     u8 *q;
     s32 i;
     if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1931,8 +1931,8 @@ void textPutFlagsOr(u32 arg0) {
             *textCur->cur++ = 0x91;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg0;
-                arg0 >>= 8;
+                q[i] = flags;
+                flags >>= 8;
             }
             textCur->cur = q + 4;
             if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1945,15 +1945,15 @@ void textPutFlagsOr(u32 arg0) {
     }
 }
 
-void textPutCamViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void textPutCamViewport(s16 left, s16 right, s16 top, s16 bottom) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x93;
-            textBuf_put16be(&textCur, arg0);
-            textBuf_put16be(&textCur, arg1);
-            textBuf_put16be(&textCur, arg2);
-            textBuf_put16be(&textCur, arg3);
+            textBuf_put16be(&textCur, left);
+            textBuf_put16be(&textCur, right);
+            textBuf_put16be(&textCur, top);
+            textBuf_put16be(&textCur, bottom);
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1964,14 +1964,14 @@ void textPutCamViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     }
 }
 
-void textPutCamPos(u32 arg0, s16 arg1, s16 arg2) {
+void textPutCamPos(u32 camNo, s16 x, s16 y) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x94;
-            textBuf_put32(&textCur, arg0);
-            textBuf_put16(&textCur, arg1);
-            textBuf_put16(&textCur, arg2);
+            textBuf_put32(&textCur, camNo);
+            textBuf_put16(&textCur, x);
+            textBuf_put16(&textCur, y);
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -1982,7 +1982,7 @@ void textPutCamPos(u32 arg0, s16 arg1, s16 arg2) {
     }
 }
 
-void textPutCamFlags(u32 arg0, u32 arg1) {
+void textPutCamFlags(u32 camNo, u32 flags) {
     u8 *q;
     s32 i;
     if (sysWork.padCount == 0 && textCur != NULL) {
@@ -1990,14 +1990,14 @@ void textPutCamFlags(u32 arg0, u32 arg1) {
             *textCur->cur++ = 0x95;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg0;
-                arg0 >>= 8;
+                q[i] = camNo;
+                camNo >>= 8;
             }
             textCur->cur = q + 4;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg1;
-                arg1 >>= 8;
+                q[i] = flags;
+                flags >>= 8;
             }
             textCur->cur = q + 4;
             if (sysWork.padCount == 0 && textCur != NULL) {
@@ -2010,7 +2010,7 @@ void textPutCamFlags(u32 arg0, u32 arg1) {
     }
 }
 
-void textPutCamFlagsOr(u32 arg0, u32 arg1) {
+void textPutCamFlagsOr(u32 camNo, u32 flags) {
     u8 *q;
     s32 i;
     if (sysWork.padCount == 0 && textCur != NULL) {
@@ -2018,14 +2018,14 @@ void textPutCamFlagsOr(u32 arg0, u32 arg1) {
             *textCur->cur++ = 0x96;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg0;
-                arg0 >>= 8;
+                q[i] = camNo;
+                camNo >>= 8;
             }
             textCur->cur = q + 4;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg1;
-                arg1 >>= 8;
+                q[i] = flags;
+                flags >>= 8;
             }
             textCur->cur = q + 4;
             if (sysWork.padCount == 0 && textCur != NULL) {
@@ -2038,7 +2038,7 @@ void textPutCamFlagsOr(u32 arg0, u32 arg1) {
     }
 }
 
-void textPutCamFlagsAnd(u32 arg0, u32 arg1) {
+void textPutCamFlagsAnd(u32 camNo, u32 mask) {
     u8 *q;
     s32 i;
     if (sysWork.padCount == 0 && textCur != NULL) {
@@ -2046,14 +2046,14 @@ void textPutCamFlagsAnd(u32 arg0, u32 arg1) {
             *textCur->cur++ = 0x97;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg0;
-                arg0 >>= 8;
+                q[i] = camNo;
+                camNo >>= 8;
             }
             textCur->cur = q + 4;
             q = textCur->cur;
             for (i = 3; i >= 0; i--) {
-                q[i] = arg1;
-                arg1 >>= 8;
+                q[i] = mask;
+                mask >>= 8;
             }
             textCur->cur = q + 4;
             if (sysWork.padCount == 0 && textCur != NULL) {
@@ -2066,15 +2066,15 @@ void textPutCamFlagsAnd(u32 arg0, u32 arg1) {
     }
 }
 
-void textPutViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void textPutViewport(s16 left, s16 right, s16 top, s16 bottom) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x98;
-            textBuf_put16be(&textCur, arg0);
-            textBuf_put16be(&textCur, arg1);
-            textBuf_put16be(&textCur, arg2);
-            textBuf_put16be(&textCur, arg3);
+            textBuf_put16be(&textCur, left);
+            textBuf_put16be(&textCur, right);
+            textBuf_put16be(&textCur, top);
+            textBuf_put16be(&textCur, bottom);
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -2085,16 +2085,16 @@ void textPutViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     }
 }
 
-void textPutScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void textPutScissor(s16 left, s16 right, s16 top, s16 bottom) {
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x99;
-            if (arg0 < 0) arg0 = 0;
-            if (arg2 < 0) arg2 = 0;
-            textBuf_putHalf(&textCur, arg0);
-            textBuf_putHalf(&textCur, arg1);
-            textBuf_putHalf(&textCur, arg2);
-            textBuf_putHalf(&textCur, arg3);
+            if (left < 0) left = 0;
+            if (top < 0) top = 0;
+            textBuf_putHalf(&textCur, left);
+            textBuf_putHalf(&textCur, right);
+            textBuf_putHalf(&textCur, top);
+            textBuf_putHalf(&textCur, bottom);
             if (sysWork.padCount == 0 && textCur != NULL) {
                 if (textCur->cur != NULL) {
                     *textCur->cur = 0;
@@ -2104,12 +2104,12 @@ void textPutScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     }
 }
 
-void textPutPushPos(s16 arg0, s16 arg1) {
+void textPutPushPos(s16 x, s16 y) {
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x9A;
-            textBuf_putHalf(&textCur, arg0);
-            textBuf_putHalf(&textCur, arg1);
+            textBuf_putHalf(&textCur, x);
+            textBuf_putHalf(&textCur, y);
             textCur->cur += 0x14;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 if (textCur->cur != NULL) {
@@ -2135,21 +2135,21 @@ void textPutPopPos(void) {
     }
 }
 
-void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u32 arg6) {
+void textPutSprite(u16 id, s16 x, s16 y, u32 color, s16 w, s16 h, u32 image) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x9C;
-            textBuf_put16(&textCur, arg0);
-            textBuf_put16(&textCur, arg1);
-            textBuf_put16(&textCur, arg2);
+            textBuf_put16(&textCur, id);
+            textBuf_put16(&textCur, x);
+            textBuf_put16(&textCur, y);
             q = textCur->cur;
-            textBuf_put32At(&textCur, q, arg3);
-            textBuf_put16(&textCur, arg4);
-            textBuf_put16(&textCur, arg5);
-            *textCur->cur++ = arg6 >> 16;
-            *textCur->cur++ = arg6 >> 8;
-            *textCur->cur++ = arg6;
+            textBuf_put32At(&textCur, q, color);
+            textBuf_put16(&textCur, w);
+            textBuf_put16(&textCur, h);
+            *textCur->cur++ = image >> 16;
+            *textCur->cur++ = image >> 8;
+            *textCur->cur++ = image;
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -2739,60 +2739,60 @@ void drawSpritesAndText(HSD_GObj *gobj, u32 pass) {
     }
 }
 
-void textCreate(s32 arg0) {
+void textCreate(s32 bufSize) {
     TextObj *b;
     HSD_GObj *a;
     if (textCur == 0) {
         a = GObj_Create(0xB000, 0x28, 0xFF);
         b = (TextObj *) heapAlloc(&mainHeap, sizeof(TextObj));
-        textObjInit(b, arg0);
+        textObjInit(b, bufSize);
         GObj_InitUserData(a, 0xE3, textObjFree, b);
         GObj_SetupGXLink(a, drawSpritesAndText, 0x3C, 0xF7);
         HSD_GObj_SetupProc(a, fn_800B1104, 0);
     }
 }
 
-void drawCamSetFlags(HSD_GObj *gobj, s32 arg1, s32 arg2) {
+void drawCamSetFlags(HSD_GObj *gobj, s32 camNo, s32 flags) {
     DrawCam *cam = gobj->user_data;
 
-    if (cam->no == arg1) {
-        cam->flags = arg2;
+    if (cam->no == camNo) {
+        cam->flags = flags;
     }
 }
 
-void drawCamFlagsOr(HSD_GObj *gobj, s32 arg1, s32 arg2) {
+void drawCamFlagsOr(HSD_GObj *gobj, s32 camNo, s32 flags) {
     DrawCam *cam = gobj->user_data;
 
-    if (cam->no == arg1) {
-        cam->flags |= arg2;
+    if (cam->no == camNo) {
+        cam->flags |= flags;
     }
 }
 
-void drawCamFlagsAnd(HSD_GObj *gobj, s32 arg1, s32 arg2) {
+void drawCamFlagsAnd(HSD_GObj *gobj, s32 camNo, s32 mask) {
     DrawCam *cam = gobj->user_data;
 
-    if (cam->no == arg1) {
-        cam->flags &= arg2;
+    if (cam->no == camNo) {
+        cam->flags &= mask;
     }
 }
 
-void drawCamSetPos(HSD_GObj *gobj, s32 arg1, s16 arg2, s16 arg3) {
+void drawCamSetPos(HSD_GObj *gobj, s32 camNo, s16 x, s16 y) {
     DrawCam *cam = gobj->user_data;
 
-    if (cam->no == arg1) {
-        cam->x = arg2;
-        cam->y = arg3;
+    if (cam->no == camNo) {
+        cam->x = x;
+        cam->y = y;
     }
 }
 
-void drawCamSetViewport(HSD_GObj *gobj, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+void drawCamSetViewport(HSD_GObj *gobj, s16 left, s16 right, s16 top, s16 bottom) {
     s16 v[4];
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     HSD_CObj *p = gobj->hsd_obj;
-    v[0] = arg1;
-    v[1] = arg2;
-    v[2] = arg3;
-    v[3] = arg4;
+    v[0] = left;
+    v[1] = right;
+    v[2] = top;
+    v[3] = bottom;
     HSD_CObjSetViewport(p, (HSD_RectS16 *) v);
     HSD_CObjSetScissor(p, (HSD_RectU16 *) v);
 }
@@ -2827,19 +2827,19 @@ void drawSetViewport(s16 left, s16 right, s16 top, s16 bottom) {
     }
 }
 
-void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void drawSetScissor(s16 left, s16 right, s16 top, s16 bottom) {
     f32 sx, sy, y, x, w, h, w2, h2;
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
-    if (arg1 == 0) {
+    if (right == 0) {
         GXSetScissor(drawSavedScissorX, drawSavedScissorY, drawSavedScissorW, drawSavedScissorH);
         return;
     }
     sx = (f32)HSD_VIData.current.vi.rmode.fbWidth / (f32)HSD_VIData.current.vi.rmode.viWidth;
     sy = (f32)HSD_VIData.current.vi.rmode.efbHeight / (f32)HSD_VIData.current.vi.rmode.viHeight;
-    x = (f32)arg0 * sx;
-    w = (f32)arg1 * sx;
-    y = (f32)arg2 * sy;
-    h = (f32)arg3 * sy;
+    x = (f32)left * sx;
+    w = (f32)right * sx;
+    y = (f32)top * sy;
+    h = (f32)bottom * sy;
     w2 = w - x;
     h2 = h - y;
     GXGetScissor(&drawSavedScissorX, &drawSavedScissorY, &drawSavedScissorW, &drawSavedScissorH);
@@ -2860,7 +2860,7 @@ void drawCamRender(HSD_GObj *gobj, u32 unused1) {
     }
 }
 
-HSD_GObj *drawCamCreate(s32 arg0) {
+HSD_GObj *drawCamCreate(s32 camNo) {
     s32 a[5] = {0, 0, 0, 0x43000000, 0};
     s32 b[5] = {0, 0, 0, 0, 0};
     s32 c[16] = {0, 3, 0x280, 0x1E0, 0x280, 0x1E0, 0, 0, 0, 0, 0x3DCCCCCD, 0x47000000, 0, 0x43F00000, 0, 0x44200000};
@@ -2870,7 +2870,7 @@ HSD_GObj *drawCamCreate(s32 arg0) {
     gobjSetObj(h, gobjKindCObj, r);
     p = (DrawCam *)heapAlloc(&mainHeap, sizeof(DrawCam));
     p->flags = 0;
-    p->no = arg0;
+    p->no = camNo;
     p->y = 0;
     p->x = 0;
     GObj_InitUserData(h, 0xE0, drawCamFreeData, p);
@@ -2898,7 +2898,7 @@ void spriteListFree(void *data) {
     heapFree(&mainHeap, data);
 }
 
-Sprite *spriteListAdd(u32 arg0) {
+Sprite *spriteListAdd(u32 noInit) {
     Sprite *e;
     if (sysWork.padCount != 0) {
         return NULL;
@@ -2913,7 +2913,7 @@ Sprite *spriteListAdd(u32 arg0) {
         e->next = NULL;
         e->flags = 0;
         e->unk6 = 0;
-        if (arg0 == 0) {
+        if (noInit == 0) {
             e->texFlags = 0;
             e->z = 0;
             e->y = 0;
@@ -2935,20 +2935,20 @@ Sprite *spriteListAdd(u32 arg0) {
     return e;
 }
 
-void spriteListBegin(s16 arg0) {
+void spriteListBegin(s16 id) {
     spriteCur = spriteListAdd(0);
     if (spriteCur != NULL) {
-        spriteCur->id = arg0;
+        spriteCur->id = id;
     }
     if (spriteCur != NULL) {
         spriteCur->flags = 0;
     }
 }
 
-void spriteListBeginCentered(s16 arg0) {
+void spriteListBeginCentered(s16 id) {
     spriteCur = spriteListAdd(0);
     if (spriteCur != NULL) {
-        spriteCur->id = arg0;
+        spriteCur->id = id;
     }
     if (spriteCur != NULL) {
         spriteCur->flags = 0x100;
@@ -3015,8 +3015,8 @@ s32 camSetupScaled(HSD_CObj *cobj) {
 
 void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
     HSD_VtxDescList *e;
-    HSD_CObj *temp_r26;
-    HSD_GObj **var_r29;
+    HSD_CObj *cobj;
+    HSD_GObj **cam;
     s32 i;
     SpriteList *c;
     HSD_GObj *o;
@@ -3026,16 +3026,16 @@ void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
     c = gobj->user_data;
     if (pass == c->pass) {
         i = 0;
-        var_r29 = textCameras;
-        for (; i < 4; i++, var_r29++) {
-            o = *var_r29;
+        cam = textCameras;
+        for (; i < 4; i++, cam++) {
+            o = *cam;
             if (o != NULL) {
                 s = o->user_data;
                 if (c->camNo == -1 || s->no == c->camNo) {
                 fogOff();
                 spriteListCObj = HSD_CObjGetCurrent();
-                temp_r26 = (*var_r29)->hsd_obj;
-                camSetupScaled(temp_r26);
+                cobj = (*cam)->hsd_obj;
+                camSetupScaled(cobj);
                 if (spriteVtxDesc != NULL) {
                     GXSetCullMode(0);
                     GXClearVtxDesc();
@@ -3050,7 +3050,7 @@ void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
                     }
                 }
                 GXSetCurrentMtx(0);
-                spriteDraw(c->head, temp_r26);
+                spriteDraw(c->head, cobj);
                 HSD_StateInvalidate(-1);
                 texTevChanged &= ~0x90;
                 if (texTevChanged & 0x20) {
@@ -3078,16 +3078,16 @@ void spriteListProc(HSD_GObj *gobj) {
     }
 }
 
-void spriteListCreate(s32 gx_link, s32 priority, u32 arg2, s32 arg3) {
+void spriteListCreate(s32 gx_link, s32 priority, u32 pass, s32 camNo) {
     HSD_GObj *h;
     SpriteList *p;
     if (spriteListCur == NULL && (h = GObj_Create(0xB000, 0x28, 0xFF)) != 0) {
         p = (SpriteList *)heapAlloc(&mainHeap, sizeof(SpriteList));
         if (p != NULL) {
-            p->camNo = arg3;
+            p->camNo = camNo;
             p->flags = 0;
-            if (arg2 != 0U) {
-                p->pass = arg2;
+            if (pass != 0U) {
+                p->pass = pass;
             } else {
                 p->pass = 0;
             }
@@ -3134,17 +3134,17 @@ void primClear(void) {
     }
 }
 
-s32 primFlagsOr(s32 arg0) {
+s32 primFlagsOr(s32 flags) {
     if (primCur != NULL) {
-        primCur->flags |= arg0;
+        primCur->flags |= flags;
         return primCur->flags;
     }
     return 0;
 }
 
-s32 primFlagsAnd(s32 arg0) {
+s32 primFlagsAnd(s32 mask) {
     if (primCur != NULL) {
-        primCur->flags &= arg0;
+        primCur->flags &= mask;
         return primCur->flags;
     }
     return 0;
@@ -3175,8 +3175,8 @@ void *primAlloc(u8 type) {
     return p;
 }
 
-void primAppend(void *arg0) {
-    Prim *node = arg0;
+void primAppend(void *prim) {
+    Prim *node = prim;
     if (primCur != NULL && node != NULL) {
         if (primCur->flags & 1) {
             if (primCur->head1 != NULL) {
@@ -3198,19 +3198,19 @@ void primAppend(void *arg0) {
     }
 }
 
-u32 primAddLine(f32 *p, f32 *q, s32 arg2, s32 arg3, u8 arg4, u16 arg5) {
+u32 primAddLine(f32 *start, f32 *end, s32 color0, s32 color1, u8 lineWidth, u16 flags) {
     PrimLine *r = primAlloc(1);
     if (r != 0) {
-        r->start[0] = p[0];
-        r->start[1] = p[1];
-        r->start[2] = p[2];
-        r->end[0] = q[0];
-        r->end[1] = q[1];
-        r->end[2] = q[2];
-        r->color0 = arg2;
-        r->color1 = arg3;
-        r->lineWidth = arg4;
-        r->flags = arg5 & ~0x300;
+        r->start[0] = start[0];
+        r->start[1] = start[1];
+        r->start[2] = start[2];
+        r->end[0] = end[0];
+        r->end[1] = end[1];
+        r->end[2] = end[2];
+        r->color0 = color0;
+        r->color1 = color1;
+        r->lineWidth = lineWidth;
+        r->flags = flags & ~0x300;
         if (primCur != NULL && r != NULL) {
             if (primCur->flags & 1) {
                 if (primCur->head1 != 0) {
@@ -3272,20 +3272,20 @@ u32 primAddLineStrip(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     }
 }
 
-PrimSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, f32 angle, u16 arg7) {
+PrimSprite *primAddSprite(u16 kind, f32 *pos, f32 *size, s32 color, u32 tex, s32 image, f32 *uv, f32 angle, u16 flags) {
     PrimSprite *node;
     u32 i;
     u32 n;
     node = (PrimSprite *)primAlloc(3);
     if (node != NULL) {
-        node->pos[0] = p[0];
-        node->pos[1] = p[1];
-        node->pos[2] = p[2];
-        node->size[0] = q[0];
-        node->size[1] = q[1];
-        node->color = arg3;
-        if ((arg7 & 0x200) && arg6 != NULL) {
-            if (arg7 & 0x400) {
+        node->pos[0] = pos[0];
+        node->pos[1] = pos[1];
+        node->pos[2] = pos[2];
+        node->size[0] = size[0];
+        node->size[1] = size[1];
+        node->color = color;
+        if ((flags & 0x200) && uv != NULL) {
+            if (flags & 0x400) {
                 n = 1;
             } else {
                 n = 4;
@@ -3296,24 +3296,24 @@ PrimSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5
                 return node;
             }
             for (i = 0; i < n; i++) {
-                node->uv[i * 2] = arg6[i * 2];
-                node->uv[i * 2 + 1] = arg6[i * 2 + 1];
+                node->uv[i * 2] = uv[i * 2];
+                node->uv[i * 2 + 1] = uv[i * 2 + 1];
             }
         } else {
             node->uv = NULL;
         }
-        node->kind = arg0;
-        node->tex = arg4;
-        node->image = arg5;
+        node->kind = kind;
+        node->tex = tex;
+        node->image = image;
         node->angle = angle;
-        node->flags = arg7 & ~0x100;
-        node->texFlags = arg4 >> 24;
+        node->flags = flags & ~0x100;
+        node->texFlags = tex >> 24;
         primListAppend((Prim *) node);
     }
     return node;
 }
 
-u32 primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags) {
+u32 primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 image, u16 flags) {
     PrimMesh *o;
     u32 i;
     o = primAlloc(4);
@@ -3383,14 +3383,14 @@ u32 primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale,
         }
         o->count = count;
         o->tex = tex;
-        o->image = arg7;
+        o->image = image;
         o->flags = flags;
         o->texFlags = tex >> 24;
         primListAppend((Prim *) o);
     }
 }
 
-u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags) {
+u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 image, u16 flags) {
     PrimMesh *o;
     u32 i;
     o = primAlloc(5);
@@ -3460,24 +3460,24 @@ u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u
         }
         o->count = count;
         o->tex = tex;
-        o->image = arg7;
+        o->image = image;
         o->flags = flags;
         o->texFlags = tex >> 24;
         primListAppend((Prim *) o);
     }
 }
 
-u32 primAddCircle(f32 *p, s32 arg1, f32 a, u8 arg2, u8 arg3, u16 arg4) {
+u32 primAddCircle(f32 *pos, s32 color, f32 radius, u8 count, u8 lineWidth, u16 flags) {
     PrimCircle *r = primAlloc(6);
     if (r != 0) {
-        r->pos[0] = p[0];
-        r->pos[1] = p[1];
-        r->pos[2] = p[2];
-        r->color = arg1;
-        r->radius = a;
-        r->count = arg2;
-        r->lineWidth = arg3;
-        r->flags = arg4;
+        r->pos[0] = pos[0];
+        r->pos[1] = pos[1];
+        r->pos[2] = pos[2];
+        r->color = color;
+        r->radius = radius;
+        r->count = count;
+        r->lineWidth = lineWidth;
+        r->flags = flags;
         r->unk1D = 0;
         r->unk1E = 0;
         if (primCur != NULL && r != NULL) {
@@ -3502,7 +3502,7 @@ u32 primAddCircle(f32 *p, s32 arg1, f32 a, u8 arg2, u8 arg3, u16 arg4) {
     }
 }
 
-u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count, u32 arg4, s32 arg5, u16 flags) {
+u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count, u32 tex, s32 image, u16 flags) {
     PrimDisc *node;
     u32 i;
     u32 n;
@@ -3551,10 +3551,10 @@ u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count,
     node->radius = radius;
     node->angle = angle;
     node->count = count;
-    node->tex = arg4;
-    node->image = arg5;
+    node->tex = tex;
+    node->image = image;
     node->flags = flags;
-    node->texFlags = arg4 >> 24;
+    node->texFlags = tex >> 24;
     if (primCur != NULL && node != NULL) {
         if (primCur->flags & 1) {
             if (primCur->head1 != NULL) {
@@ -3848,8 +3848,8 @@ void primDrawCircle(PrimCircle *circle, MtxPtr mtx, u8 prev) {
 }
 
 void primDrawDisc(PrimDisc *disc, MtxPtr mtx) {
-    f32 spE0[3][4];
-    f32 spB0[3][4];
+    f32 posMtx[3][4];
+    f32 tmp[3][4];
     f32 sx, sy, sz;
     s32 i;
     u32 *c = disc->colors;
@@ -3859,14 +3859,14 @@ void primDrawDisc(PrimDisc *disc, MtxPtr mtx) {
     f32 b = 0.0f;
     f32 u, v;
     texLoad(texIdFind(disc->tex), disc->texFlags, ((u8 *) &disc->image)[1], ((u8 *) &disc->image)[2], ((u8 *) &disc->image)[3]);
-    PSMTXIdentity(spB0);
-    mtxSetTrans(spB0, disc->pos[0], disc->pos[1], disc->pos[2]);
-    PSMTXConcat(mtx, spB0, spB0);
-    PSMTXIdentity(spE0);
-    spE0[0][3] = spB0[0][3];
-    spE0[1][3] = spB0[1][3];
-    spE0[2][3] = spB0[2][3];
-    GXLoadPosMtxImm(spE0, 0);
+    PSMTXIdentity(tmp);
+    mtxSetTrans(tmp, disc->pos[0], disc->pos[1], disc->pos[2]);
+    PSMTXConcat(mtx, tmp, tmp);
+    PSMTXIdentity(posMtx);
+    posMtx[0][3] = tmp[0][3];
+    posMtx[1][3] = tmp[1][3];
+    posMtx[2][3] = tmp[2][3];
+    GXLoadPosMtxImm(posMtx, 0);
     f = disc->angle;
     step = 360.0f / disc->count;
     if (disc->flags & 0x400) {
@@ -3908,7 +3908,7 @@ void primDrawDisc(PrimDisc *disc, MtxPtr mtx) {
             } else {
                 u = v = 0.0f;
             }
-            projectPoint(spE0, u, v, 0.0f, &sx, &sy, &sz);
+            projectPoint(posMtx, u, v, 0.0f, &sx, &sy, &sz);
             GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
         } else if (uv != NULL) {
             GXTexCoord2f32(uv[0], uv[1]);
@@ -4016,7 +4016,7 @@ void primGXProc(HSD_GObj *gobj, u32 pass) {
     }
 }
 
-void primInit(u32 arg0) {
+void primInit(u32 usePass) {
     HSD_GObj *h;
     PrimList *n;
     if (primCur == NULL) {
@@ -4029,7 +4029,7 @@ void primInit(u32 arg0) {
         n->head1 = NULL;
         primCur = n;
         GObj_InitUserData(h, 0xE2, primFree, n);
-        if (arg0 != 0) {
+        if (usePass != 0) {
             primPass.gobj = h;
             primPass.prio = 0x14;
             primPass.scaledPrio = 0x3C;
@@ -4065,24 +4065,24 @@ void primRender(HSD_GObj *gobj) {
     }
 }
 
-void dbgDrawLine(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
+void dbgDrawLine(s32 unused, f32 *start, f32 *end, s32 color) {
     PrimLine *p = primAlloc(1);
     if (p != NULL) {
-        p->start[0] = arg1[0];
-        p->start[1] = arg1[1];
-        p->start[2] = arg1[2];
-        p->end[0] = arg2[0];
-        p->end[1] = arg2[1];
-        p->end[2] = arg2[2];
-        p->color0 = arg3;
-        p->color1 = arg3;
+        p->start[0] = start[0];
+        p->start[1] = start[1];
+        p->start[2] = start[2];
+        p->end[0] = end[0];
+        p->end[1] = end[1];
+        p->end[2] = end[2];
+        p->color0 = color;
+        p->color1 = color;
         p->lineWidth = 6;
         p->flags = 0x17;
         primAppend(p);
     }
 }
 
-void dbgDrawAxes(void *arg0, MtxPtr mtx, f32 farg0) {
+void dbgDrawAxes(void *unused, MtxPtr mtx, f32 length) {
     f32 v[3];
     f32 x[3], y[3], z[3];
     PrimLine *p;
@@ -4093,9 +4093,9 @@ void dbgDrawAxes(void *arg0, MtxPtr mtx, f32 farg0) {
     mtxGetAxis(mtx, 'x', (Vec *) x);
     mtxGetAxis(mtx, 'y', (Vec *) y);
     mtxGetAxis(mtx, 'z', (Vec *) z);
-    PSVECScale((Vec *) x, (Vec *) x, farg0);
-    PSVECScale((Vec *) y, (Vec *) y, farg0);
-    PSVECScale((Vec *) z, (Vec *) z, farg0);
+    PSVECScale((Vec *) x, (Vec *) x, length);
+    PSVECScale((Vec *) y, (Vec *) y, length);
+    PSVECScale((Vec *) z, (Vec *) z, length);
     PSVECAdd((Vec *) x, (Vec *) v, (Vec *) x);
     PSVECAdd((Vec *) y, (Vec *) v, (Vec *) y);
     PSVECAdd((Vec *) z, (Vec *) v, (Vec *) z);
@@ -4153,7 +4153,7 @@ void dbgDrawCross(void *unused, f32 *pos, s32 arg, f32 r) {
     primAddLine(a, b, arg, arg, 6, 0x17);
 }
 
-void dbgDrawBox(s32 arg1, void *m, f32 *a, f32 *b, u32 arg4, u32 flags) {
+void dbgDrawBox(s32 unused, void *m, f32 *a, f32 *b, u32 color, u32 flags) {
     extern void primAddTriStrip(void *, void *, s32, s32, s32, s32, s32, s32, s32);
     f32 p[10][3];
     f32 q[12];
@@ -4174,21 +4174,21 @@ void dbgDrawBox(s32 arg1, void *m, f32 *a, f32 *b, u32 arg4, u32 flags) {
     for (i = 0; i < 10; i++) {
         PSMTXMultVec(m, (Vec *) p[i], (Vec *) p[i]);
     }
-    primAddLineStrip(p[0], (void *)arg4, 10, 6, v);
+    primAddLineStrip(p[0], (void *)color, 10, 6, v);
 
 #define ENT(i, j) \
     e = primAlloc(1); \
     if (e != NULL) { \
         e->start[0] = p[i][0]; e->start[1] = p[i][1]; e->start[2] = p[i][2]; \
         e->end[0] = p[j][0]; e->end[1] = p[j][1]; e->end[2] = p[j][2]; \
-        e->color0 = arg4; e->color1 = arg4; e->lineWidth = 6; e->flags = 0x17; \
+        e->color0 = color; e->color1 = color; e->lineWidth = 6; e->flags = 0x17; \
         primAppend(e); \
     }
     ENT(1, 6)
     ENT(2, 7)
     ENT(3, 8)
 #undef ENT
-    arg4 = (arg4 & 0xFFFFFF00) | ((arg4 >> 2) & 0x3F);
+    color = (color & 0xFFFFFF00) | ((color >> 2) & 0x3F);
     v |= 0x16;
 #define Q(k, i) q[k] = p[i][0]; q[k+1] = p[i][1]; q[k+2] = p[i][2];
     while (flags & 0x3F0000) {
@@ -4211,18 +4211,18 @@ void dbgDrawBox(s32 arg1, void *m, f32 *a, f32 *b, u32 arg4, u32 flags) {
             flags &= ~0x100000;
             Q(0,0) Q(3,1) Q(6,5) Q(9,6)
         }
-        primAddTriStrip(q, (void *)arg4, 0, 0, 0, 4, 0, 0, v);
+        primAddTriStrip(q, (void *)color, 0, 0, 0, 4, 0, 0, v);
     }
 }
 
-void dbgDrawCircle(s32 unused, f32 *p, s32 arg2, f32 a) {
+void dbgDrawCircle(s32 unused, f32 *pos, s32 color, f32 radius) {
     PrimCircle *r = primAlloc(6);
     if (r != 0) {
-        r->pos[0] = p[0];
-        r->pos[1] = p[1];
-        r->pos[2] = p[2];
-        r->color = arg2;
-        r->radius = a;
+        r->pos[0] = pos[0];
+        r->pos[1] = pos[1];
+        r->pos[2] = pos[2];
+        r->color = color;
+        r->radius = radius;
         r->count = 0x20;
         r->lineWidth = 6;
         r->flags = 0x17;
@@ -4287,27 +4287,27 @@ void dbgDrawDisc(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
     for (i = 0; i < 16; i++) primAddLine((f32 *)v, (f32 *)&v[i + 1], a3, a3, 6, 0x17);
 }
 
-void textRomSetFlags(s32 arg0) {
-    textRomFlags = (textRomFlags & 0x3F & ~0xFFFFFFC0) | (arg0 & 0xFFFFFFC0);
+void textRomSetFlags(s32 flags) {
+    textRomFlags = (textRomFlags & 0x3F & ~0xFFFFFFC0) | (flags & 0xFFFFFFC0);
 }
 
-void romFontLoad(s32 arg0) {
-    void *var_r30;
+void romFontLoad(s32 expand) {
+    void *temp;
 
     romFontFree();
     if (!(textRomFlags & 0x30)) {
         textRomFlags &= 0xFFFFFFF0;
-        textRomFlags |= arg0;
-        if (arg0 != 0) {
+        textRomFlags |= expand;
+        if (expand != 0) {
             if (OSGetFontEncode() == 1) {
                 romFontData = (OSFontHeader *) heapAlloc(&mainHeap, 0x90EE4);
-                var_r30 = (void *)heapAlloc(&mainHeap, 0x4D000);
+                temp = (void *)heapAlloc(&mainHeap, 0x4D000);
             } else {
                 romFontData = (OSFontHeader *) heapAlloc(&mainHeap, 0x10120);
-                var_r30 = (void *)heapAlloc(&mainHeap, 0x3000);
+                temp = (void *)heapAlloc(&mainHeap, 0x3000);
             }
-            if ((romFontData != NULL) && (var_r30 != NULL)) {
-                OSLoadFont(romFontData, var_r30);
+            if ((romFontData != NULL) && (temp != NULL)) {
+                OSLoadFont(romFontData, temp);
                 romFontGlyphSize = (romFontData->cellWidth / 2) * romFontData->cellHeight;
                 romFontTexelsSize = romFontGlyphSize << 8;
                 romFontTexels = (void *)heapAlloc(&mainHeap, romFontTexelsSize);
@@ -4318,13 +4318,13 @@ void romFontLoad(s32 arg0) {
                     textRomFlags |= 0x20;
                 }
             }
-            if (var_r30 == NULL) {
+            if (temp == NULL) {
                 if (romFontData != NULL) {
                     heapFree(&mainHeap, romFontData);
                     romFontData = NULL;
                 }
             } else {
-                heapFree(&mainHeap, var_r30);
+                heapFree(&mainHeap, temp);
             }
         } else {
             romFontTexels = NULL;
@@ -4365,21 +4365,21 @@ s32 romFontFree(void) {
     return 1;
 }
 
-void textRomSetup(u8 *image, s32 arg1) {
-    u8 sp40[0x20];
-    u8 sp10[0x30];
+void textRomSetup(u8 *image, s32 tevMode) {
+    u8 texObj[0x20];
+    u8 mtx[0x30];
 
     if (romFontData != NULL) {
         GXSetNumTexGens(1);
-        PSMTXIdentity((f32 (*)[4]) &sp10);
-        GXLoadTexMtxImm((f32 (*)[4]) &sp10, 0x1E, 1);
+        PSMTXIdentity((f32 (*)[4]) &mtx);
+        GXLoadTexMtxImm((f32 (*)[4]) &mtx, 0x1E, 1);
         GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-        GXInitTexObj((GXTexObj *) &sp40, image, romFontData->cellWidth, romFontData->cellHeight, romFontData->sheetFormat, 0, 0, 0);
-        GXInitTexObjLOD((GXTexObj *) &sp40, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-        GXLoadTexObj((GXTexObj *) &sp40, 0);
+        GXInitTexObj((GXTexObj *) &texObj, image, romFontData->cellWidth, romFontData->cellHeight, romFontData->sheetFormat, 0, 0, 0);
+        GXInitTexObjLOD((GXTexObj *) &texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+        GXLoadTexObj((GXTexObj *) &texObj, 0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0, 0, 4);
-        texSetTevMode(arg1);
+        texSetTevMode(tevMode);
         return;
     }
     GXSetNumTexGens(0);
@@ -4388,23 +4388,23 @@ void textRomSetup(u8 *image, s32 arg1) {
     texSetTevMode(0xF);
 }
 
-void textRomSetTexture(u32 image, s32 arg1) {
-    u8 sp40[0x20];
-    u8 sp10[0x30];
+void textRomSetTexture(u32 image, s32 tevMode) {
+    u8 texObj[0x20];
+    u8 mtx[0x30];
 
     if (textRomTexture != image) {
         textRomTexture = image;
         if (romFontData != NULL) {
             GXSetNumTexGens(1);
-            PSMTXIdentity((f32 (*)[4]) &sp10);
-            GXLoadTexMtxImm((f32 (*)[4]) &sp10, 0x1E, 1);
+            PSMTXIdentity((f32 (*)[4]) &mtx);
+            GXLoadTexMtxImm((f32 (*)[4]) &mtx, 0x1E, 1);
             GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-            GXInitTexObj((GXTexObj *) &sp40, (void *) image, romFontData->sheetWidth, romFontData->sheetHeight, romFontData->sheetFormat, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) &sp40, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) &sp40, 0);
+            GXInitTexObj((GXTexObj *) &texObj, (void *) image, romFontData->sheetWidth, romFontData->sheetHeight, romFontData->sheetFormat, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) &texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj((GXTexObj *) &texObj, 0);
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
-            texSetTevMode(arg1);
+            texSetTevMode(tevMode);
             return;
         }
         GXSetNumTexGens(0);
@@ -4529,7 +4529,7 @@ void textDrawRomString(TextObj *ctx, u8 *s, HSD_CObj *cobj) {
     }
 }
 
-f32 textMeasureRomString(u8 *arg0, u8 sx, u8 sy, u32 arg3, f32 *arg4) {
+f32 textMeasureRomString(u8 *str, u8 sx, u8 sy, u32 flags, f32 *extent) {
     TextObj s;
     s32 tmp;
     s32 more;
@@ -4547,15 +4547,15 @@ f32 textMeasureRomString(u8 *arg0, u8 sx, u8 sy, u32 arg3, f32 *arg4) {
     more = 1;
     ctx = &s;
     maxW = maxH = z = 0.0f;
-    initTextCtxFont(ctx, sx, sy, arg3, 0);
+    initTextCtxFont(ctx, sx, sy, flags, 0);
     saved = textCur;
     textCur = ctx;
     ratio = (f32) ctx->width / (f32) romFontData->width;
-    while (*arg0 != 0 && more != 0) {
+    while (*str != 0 && more != 0) {
         if (maxW < ctx->x) {
             maxW = ctx->x;
         }
-        switch (*arg0) {
+        switch (*str) {
         case 13:
         case 10:
             ctx->x = ctx->startX;
@@ -4564,10 +4564,10 @@ f32 textMeasureRomString(u8 *arg0, u8 sx, u8 sy, u32 arg3, f32 *arg4) {
                 maxH = ctx->y;
             }
             more = 0;
-            arg0++;
+            str++;
             break;
         default:
-            arg0 = OSGetFontWidth(arg0, (u32 *) &tmp);
+            str = OSGetFontWidth(str, (u32 *) &tmp);
             if (ctx->flags & 1) {
                 adv = (f32) tmp * ratio;
             } else {
@@ -4581,7 +4581,7 @@ f32 textMeasureRomString(u8 *arg0, u8 sx, u8 sy, u32 arg3, f32 *arg4) {
             } else {
                 adv = ctx->width;
             }
-            arg0++;
+            str++;
             ctx->x += (f32) adv;
             break;
         }
@@ -4590,7 +4590,7 @@ f32 textMeasureRomString(u8 *arg0, u8 sx, u8 sy, u32 arg3, f32 *arg4) {
         maxW = ctx->x;
     }
     textCur = saved;
-    arg4[0] = maxW;
-    arg4[1] = maxH;
+    extent[0] = maxW;
+    extent[1] = maxH;
     return (640.0f - maxW) / 2.0f;
 }
