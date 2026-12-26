@@ -61,10 +61,10 @@ static inline s32 secToIndex(f32 time) {
     return frame;
 }
 
-typedef union { u32 i; f32 f; } U32F_80015F44;
+typedef union { u32 i; f32 f; } FloatBits;
 
-static inline void ldp_80015F44(Quaternion *r, u16 *p) {
-    U32F_80015F44 a, b, c, d;
+static inline void unpackQuat(Quaternion *r, u16 *p) {
+    FloatBits a, b, c, d;
     a.i = p[0] << 16;
     b.i = p[1] << 16;
     c.i = p[2] << 16;
@@ -75,25 +75,25 @@ static inline void ldp_80015F44(Quaternion *r, u16 *p) {
     r->w = d.f;
 }
 
-static inline void V4Copy_800160D4(Quaternion *dst, Quaternion *src) {
+static inline void V4Copy(Quaternion *dst, Quaternion *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
     dst->w = src->w;
 }
 
-static inline void V4Lerp_800160D4(Quaternion *out, Quaternion *a, Quaternion *b, f32 r) {
+static inline void V4Lerp(Quaternion *out, Quaternion *a, Quaternion *b, f32 r) {
     out->x = r * (b->x - a->x) + a->x;
     out->y = r * (b->y - a->y) + a->y;
     out->z = r * (b->z - a->z) + a->z;
     out->w = r * (b->w - a->w) + a->w;
 }
 
-static inline f32 GetDuration_800160D4(f32 start, f32 end) {
+static inline f32 getDuration(f32 start, f32 end) {
     return end - start;
 }
 
-static inline void V3Cross_80015538(Vec *a, Vec *b, Vec *out) {
+static inline void V3Cross(Vec *a, Vec *b, Vec *out) {
     f32 x = a->y * b->z - a->z * b->y;
     f32 y = a->z * b->x - a->x * b->z;
     f32 z = a->x * b->y - a->y * b->x;
@@ -102,7 +102,7 @@ static inline void V3Cross_80015538(Vec *a, Vec *b, Vec *out) {
     out->z = z;
 }
 
-static inline void V3Normalize_80015538(Vec *v) {
+static inline void V3Normalize(Vec *v) {
     f32 len = PSVECMag(v);
     if (0.0f != len) {
         f32 s = 1.0f / len;
@@ -126,10 +126,10 @@ void jointInit(ModelJoint *joint, s32 unused1) {
     joint->flags |= 0x1C0;
     PSMTXIdentity(joint->unk44);
     PSMTXIdentity(joint->mtx);
-    V4Copy_800160D4((Quaternion *)&joint->translate, (Quaternion *)&motRestValues[0]);
-    V4Copy_800160D4((Quaternion *)&joint->scale, (Quaternion *)&motRestValues[4]);
-    V4Copy_800160D4(&joint->quat, (Quaternion *)&motRestValues[8]);
-    V4Copy_800160D4((Quaternion *)&joint->rotate, (Quaternion *)&motRestValues[12]);
+    V4Copy((Quaternion *)&joint->translate, (Quaternion *)&motRestValues[0]);
+    V4Copy((Quaternion *)&joint->scale, (Quaternion *)&motRestValues[4]);
+    V4Copy(&joint->quat, (Quaternion *)&motRestValues[8]);
+    V4Copy((Quaternion *)&joint->rotate, (Quaternion *)&motRestValues[12]);
 }
 
 Motion *motCreate(Model *model, s32 count, s32 bankCount) {
@@ -610,9 +610,9 @@ void mtxOrthonormalize(MtxPtr m) {
     z[0] = m[0][2];
     z[1] = m[1][2];
     z[2] = m[2][2];
-    V3Normalize_80015538((Vec *)y);
-    V3Cross_80015538((Vec *)x, (Vec *)y, (Vec *)z);
-    V3Normalize_80015538((Vec *)z);
+    V3Normalize((Vec *)y);
+    V3Cross((Vec *)x, (Vec *)y, (Vec *)z);
+    V3Normalize((Vec *)z);
     m[0][0] = x[0];
     m[1][0] = x[1];
     m[2][0] = x[2];
@@ -625,9 +625,9 @@ void mtxOrthonormalize(MtxPtr m) {
 }
 
 static inline void resetXf(ModelJoint *c) {
-    V4Copy_800160D4((Quaternion *)&c->translate, (Quaternion *)&motRestValues[0]);
-    V4Copy_800160D4((Quaternion *)&c->scale, (Quaternion *)&motRestValues[4]);
-    V4Copy_800160D4(&c->quat, (Quaternion *)&motRestValues[8]);
+    V4Copy((Quaternion *)&c->translate, (Quaternion *)&motRestValues[0]);
+    V4Copy((Quaternion *)&c->scale, (Quaternion *)&motRestValues[4]);
+    V4Copy(&c->quat, (Quaternion *)&motRestValues[8]);
 }
 
 static inline void concatMtx(MtxPtr out, MtxPtr a, MtxPtr b) {
@@ -676,9 +676,9 @@ void motBeginBlend(Motion *o, s32 unused) {
             e->values[0].flags &= ~2;
             e->values[1].flags &= ~2;
             e->values[2].flags &= ~2;
-            V4Copy_800160D4((Quaternion *)e->values[0].value, (Quaternion *)&motRestValues[0]);
-            V4Copy_800160D4((Quaternion *)e->values[1].value, (Quaternion *)&motRestValues[4]);
-            V4Copy_800160D4((Quaternion *)e->values[2].value, (Quaternion *)&motRestValues[8]);
+            V4Copy((Quaternion *)e->values[0].value, (Quaternion *)&motRestValues[0]);
+            V4Copy((Quaternion *)e->values[1].value, (Quaternion *)&motRestValues[4]);
+            V4Copy((Quaternion *)e->values[2].value, (Quaternion *)&motRestValues[8]);
             resetXf(c);
             concatMtx(o->mtx, o->mtx, o->model->poseMtx);
             mtxOrthonormalize(o->mtx);
@@ -844,12 +844,12 @@ void motLerpKey(f32 *out, MotKeys *keys, s32 idx, f32 t) {
     f32 b[4];
     f32 k;
     if (dt <= 0.016766667f) {
-        ldp_80015F44((Quaternion *)out, p + 4);
+        unpackQuat((Quaternion *)out, p + 4);
         return;
     }
     k = (t - t0) / dt;
-    ldp_80015F44((Quaternion *)a, p);
-    ldp_80015F44((Quaternion *)b, p + 4);
+    unpackQuat((Quaternion *)a, p);
+    unpackQuat((Quaternion *)b, p + 4);
     out[0] = a[0] + k * (b[0] - a[0]);
     out[1] = a[1] + k * (b[1] - a[1]);
     out[2] = a[2] + k * (b[2] - a[2]);
@@ -868,20 +868,20 @@ void motEvalTrack(MotValue *a, f32 t, f32 t1, f32 t0) {
     if (a->flags & 2) {
         if (0.0f == t1) {
             a->flags &= ~2;
-            V4Copy_800160D4((Quaternion *)a->value, (Quaternion *)a->out);
+            V4Copy((Quaternion *)a->value, (Quaternion *)a->out);
         } else {
             if (trk->times[trk->count - 1] <= t1) {
-                ldp_80015F44(&v, (u16 *)((u8 *)trk->values + (trk->count - 1) * a->keySize));
+                unpackQuat(&v, (u16 *)((u8 *)trk->values + (trk->count - 1) * a->keySize));
             } else if (trk->times[0] >= t1) {
-                ldp_80015F44(&v, trk->values);
+                unpackQuat(&v, trk->values);
             } else {
                 for (i = 0; i < trk->count - 1; i++) {
                     if (t1 == trk->times[i]) {
-                        ldp_80015F44(&v, (u16 *)((u8 *)trk->values + i * a->keySize));
+                        unpackQuat(&v, (u16 *)((u8 *)trk->values + i * a->keySize));
                         break;
                     }
                     if (t1 == trk->times[i + 1]) {
-                        ldp_80015F44(&v, (u16 *)((u8 *)trk->values + (i + 1) * a->keySize));
+                        unpackQuat(&v, (u16 *)((u8 *)trk->values + (i + 1) * a->keySize));
                         break;
                     }
                     if (trk->times[i + 1] > t1) {
@@ -890,30 +890,30 @@ void motEvalTrack(MotValue *a, f32 t, f32 t1, f32 t0) {
                     }
                 }
             }
-            V4Lerp_800160D4((Quaternion *)a->out, (Quaternion *)a->value, &v, GetDuration_800160D4(t0, t) / GetDuration_800160D4(t0, t1));
+            V4Lerp((Quaternion *)a->out, (Quaternion *)a->value, &v, getDuration(t0, t) / getDuration(t0, t1));
             return;
         }
     }
     if (trk->times[trk->count - 1] <= t) {
-        ldp_80015F44((Quaternion *)a->out, (u16 *)((u8 *)trk->values + (trk->count - 1) * a->keySize));
-        V4Copy_800160D4((Quaternion *)a->value, (Quaternion *)a->out);
+        unpackQuat((Quaternion *)a->out, (u16 *)((u8 *)trk->values + (trk->count - 1) * a->keySize));
+        V4Copy((Quaternion *)a->value, (Quaternion *)a->out);
         return;
     }
     if (trk->times[0] >= t) {
-        ldp_80015F44((Quaternion *)a->out, trk->values);
-        V4Copy_800160D4((Quaternion *)a->value, (Quaternion *)a->out);
+        unpackQuat((Quaternion *)a->out, trk->values);
+        V4Copy((Quaternion *)a->value, (Quaternion *)a->out);
         return;
     }
     if (trk->times[a->key] <= t) {
         for (i = a->key; i < trk->count - 1; i++) {
             if (t == trk->times[i]) {
                 a->key = i;
-                ldp_80015F44((Quaternion *)a->value, (u16 *)((u8 *)trk->values + i * a->keySize));
+                unpackQuat((Quaternion *)a->value, (u16 *)((u8 *)trk->values + i * a->keySize));
                 break;
             }
             if (t == trk->times[i + 1]) {
                 a->key = i;
-                ldp_80015F44((Quaternion *)a->value, (u16 *)((u8 *)trk->values + (i + 1) * a->keySize));
+                unpackQuat((Quaternion *)a->value, (u16 *)((u8 *)trk->values + (i + 1) * a->keySize));
                 break;
             }
             if (trk->times[i + 1] > t) {
@@ -926,12 +926,12 @@ void motEvalTrack(MotValue *a, f32 t, f32 t1, f32 t0) {
         for (i = a->key - 1; i >= 0; i--) {
             if (t == trk->times[i]) {
                 a->key = i;
-                ldp_80015F44((Quaternion *)a->value, (u16 *)((u8 *)trk->values + i * a->keySize));
+                unpackQuat((Quaternion *)a->value, (u16 *)((u8 *)trk->values + i * a->keySize));
                 break;
             }
             if (t == trk->times[i + 1]) {
                 a->key = i;
-                ldp_80015F44((Quaternion *)a->value, (u16 *)((u8 *)trk->values + (i + 1) * a->keySize));
+                unpackQuat((Quaternion *)a->value, (u16 *)((u8 *)trk->values + (i + 1) * a->keySize));
                 break;
             }
             if (trk->times[i] < t) {
@@ -942,7 +942,7 @@ void motEvalTrack(MotValue *a, f32 t, f32 t1, f32 t0) {
         }
     }
     a->time = t;
-    V4Copy_800160D4((Quaternion *)a->out, (Quaternion *)a->value);
+    V4Copy((Quaternion *)a->out, (Quaternion *)a->value);
 }
 
 void motBlendToRest(MotValue *o, s32 idx, f32 a, f32 b, f32 c) {

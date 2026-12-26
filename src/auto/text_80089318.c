@@ -13,11 +13,11 @@
 #include "game/mc_main.h"
 #include "string.h"
 
-static inline void cp8003F018(u32 n, void *src, void *dst) {
+static inline void copyTo(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-#define memcpy(d, s, n) cp8003F018(n, s, d)
+#define memcpy(d, s, n) copyTo(n, s, d)
 
 Obj2d *obj2dCreate(s32 *def, s32 script, s32 handle, s32 first) {
     Obj2d *d;
@@ -177,27 +177,27 @@ s32 obj2dTask(s32 *task, u32 msg) {
     return 0;
 }
 
-static inline void setVec4_800897FC(f32 *v, f32 x, f32 y, f32 z, f32 w) {
+static inline void V4Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
     v[2] = z;
     v[3] = w;
 }
 
-static inline void send_800897FC(Obj2d *obj) {
+static inline void sendValues(Obj2d *obj) {
     gameWork.fight->msg = 0xE;
     gameWork.fight->msgArg = obj->number;
-    setVec4_800897FC(gameWork.fight->unk48, obj->values[0], obj->values[1], obj->values[2], obj->values[3]);
+    V4Set(gameWork.fight->unk48, obj->values[0], obj->values[1], obj->values[2], obj->values[3]);
     taskSendAll(0x100);
 }
 
 /* Where the current jump command leads: its operand is an offset into the script data. */
-static inline s32 *jumpTarget_800897FC(Obj2d *obj) {
+static inline s32 *jumpTarget(Obj2d *obj) {
     return (s32 *)(SCR_MAIN(obj->script)->script.code + obj->cmd[1]);
 }
 
 /* Half the remaining frames. */
-static inline s32 halfFrames_800897FC(s32 frames) {
+static inline s32 halfFrames(s32 frames) {
     s32 n = frames / 2;
     if (n < 0) {
         return 1;
@@ -205,9 +205,9 @@ static inline s32 halfFrames_800897FC(s32 frames) {
     return n;
 }
 
-/* Same step as STEP_800897FC in half the frames, without passing *dst. */
-static inline void stepHalf_800897FC(s32 *cur, s32 *dst, s32 frames) {
-    s32 n = halfFrames_800897FC(frames);
+/* Same step as STEP_TOWARDS in half the frames, without passing *dst. */
+static inline void stepTowardsHalf(s32 *cur, s32 *dst, s32 frames) {
+    s32 n = halfFrames(frames);
     if (*cur > *dst) {
         *cur -= (*cur - *dst) / n;
         if (*cur < *dst) {
@@ -227,7 +227,7 @@ typedef struct TexCoord {
 } TexCoord;
 
 /* Move *cur towards *dst so that it arrives in n frames. */
-#define STEP_800897FC(cur, dst, n) \
+#define STEP_TOWARDS(cur, dst, n) \
     if (*(cur) > *(dst)) { \
         *(cur) -= (*(cur) - *(dst)) / (n); \
     } else if (*(cur) < *(dst)) { \
@@ -306,8 +306,8 @@ void obj2dUpdate(Obj2d *obj) {
                     obj->destValues[2] = ((f32 *)obj->cmd)[4];
                     obj->destValues[3] = ((f32 *)obj->cmd)[5];
                     if (obj->posTime == 0) {
-                        setVec4_800897FC(obj->values, obj->destValues[0], obj->destValues[1], obj->destValues[2], obj->destValues[3]);
-                        send_800897FC(obj);
+                        V4Set(obj->values, obj->destValues[0], obj->destValues[1], obj->destValues[2], obj->destValues[3]);
+                        sendValues(obj);
                     } else {
                         obj->animFlags |= 0x4000;
                     }
@@ -439,7 +439,7 @@ void obj2dUpdate(Obj2d *obj) {
                     if (--obj->loopCount <= 0) {
                         obj->cmd += 2;
                     } else {
-                        obj->cmd = jumpTarget_800897FC(obj);
+                        obj->cmd = jumpTarget(obj);
                     }
                     break;
                 case 0x200:
@@ -477,7 +477,7 @@ void obj2dUpdate(Obj2d *obj) {
                     obj->cmd += 2;
                     break;
                 case 0x200000:
-                    obj->cmd = jumpTarget_800897FC(obj);
+                    obj->cmd = jumpTarget(obj);
                     break;
                 case 0x4000000:
                     sndRequest(0x300, obj->cmd[1], 0x7F00, obj->cmd[2]);
@@ -515,7 +515,7 @@ void obj2dUpdate(Obj2d *obj) {
         for (i = 0; i < 2; i++) {
             s32 *cur = v;
             s32 *dst = v + 1;
-            STEP_800897FC(cur, dst, obj->posTime);
+            STEP_TOWARDS(cur, dst, obj->posTime);
             v += 2;
         }
         obj->posTime--;
@@ -531,7 +531,7 @@ void obj2dUpdate(Obj2d *obj) {
         for (i = 0; i < 2; i++) {
             s32 *cur = v;
             s32 *dst = v + 1;
-            stepHalf_800897FC(cur, dst, obj->posTime);
+            stepTowardsHalf(cur, dst, obj->posTime);
             v += 2;
         }
         obj->posTime--;
@@ -573,17 +573,17 @@ void obj2dUpdate(Obj2d *obj) {
         }
         obj->posTime--;
         if (obj->posTime <= 0) {
-            setVec4_800897FC(obj->values, obj->destValues[0], obj->destValues[1], obj->destValues[2], obj->destValues[3]);
+            V4Set(obj->values, obj->destValues[0], obj->destValues[1], obj->destValues[2], obj->destValues[3]);
             obj->animFlags &= ~0x4000;
         }
-        send_800897FC(obj);
+        sendValues(obj);
     }
     if (obj->animFlags & 4) {
         s32 i;
         u8 *cur = (u8 *)&obj->color;
         u8 *dst = (u8 *)&obj->destColor;
         for (i = 0; i < 4; i++) {
-            STEP_800897FC(&cur[i], &dst[i], obj->colorTime);
+            STEP_TOWARDS(&cur[i], &dst[i], obj->colorTime);
         }
         obj->colorTime--;
         if (obj->colorTime <= 0) {
@@ -594,7 +594,7 @@ void obj2dUpdate(Obj2d *obj) {
     if (obj->animFlags & 0x400000) {
         f32 *cur = &obj->rotX;
         f32 *dst = &obj->destRotX;
-        STEP_800897FC(cur, dst, obj->rotXTime);
+        STEP_TOWARDS(cur, dst, obj->rotXTime);
         obj->rotXTime--;
         if (obj->rotXTime <= 0) {
             obj->rotX = obj->destRotX;
@@ -604,7 +604,7 @@ void obj2dUpdate(Obj2d *obj) {
     if (obj->animFlags & 0x800000) {
         f32 *cur = &obj->rotY;
         f32 *dst = &obj->destRotY;
-        STEP_800897FC(cur, dst, obj->rotYTime);
+        STEP_TOWARDS(cur, dst, obj->rotYTime);
         obj->rotYTime--;
         if (obj->rotYTime <= 0) {
             obj->rotY = obj->destRotY;
@@ -614,7 +614,7 @@ void obj2dUpdate(Obj2d *obj) {
     if (obj->animFlags & 0x1000000) {
         f32 *cur = &obj->rotZ;
         f32 *dst = &obj->destRotZ;
-        STEP_800897FC(cur, dst, obj->rotZTime);
+        STEP_TOWARDS(cur, dst, obj->rotZTime);
         obj->rotZTime--;
         if (obj->rotZTime <= 0) {
             obj->rotZ = obj->destRotZ;
@@ -624,7 +624,7 @@ void obj2dUpdate(Obj2d *obj) {
     if (obj->animFlags & 0x10) {
         f32 *cur = &obj->scale;
         f32 *dst = &obj->destScale;
-        STEP_800897FC(cur, dst, obj->scaleTime);
+        STEP_TOWARDS(cur, dst, obj->scaleTime);
         obj->scaleTime--;
         if (obj->scaleTime <= 0) {
             obj->scale = obj->destScale;
@@ -637,7 +637,7 @@ void obj2dUpdate(Obj2d *obj) {
         for (i = 0; i < 3; i++) {
             s32 *cur = v;
             s32 *dst = v + 1;
-            STEP_800897FC(cur, dst, obj->sizeTime);
+            STEP_TOWARDS(cur, dst, obj->sizeTime);
             v += 2;
         }
         obj->sizeTime--;
@@ -670,8 +670,8 @@ void obj2dUpdate(Obj2d *obj) {
         TexCoord *cur = (TexCoord *)obj->uv;
         TexCoord *dst = (TexCoord *)obj->destUv;
         for (i = 0; i < 4; i++) {
-            STEP_800897FC(&cur->u, &dst->u, obj->uvTime);
-            STEP_800897FC(&cur->v, &dst->v, obj->uvTime);
+            STEP_TOWARDS(&cur->u, &dst->u, obj->uvTime);
+            STEP_TOWARDS(&cur->v, &dst->v, obj->uvTime);
             cur++;
             dst++;
         }

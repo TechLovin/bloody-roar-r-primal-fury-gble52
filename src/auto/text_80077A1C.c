@@ -31,11 +31,11 @@ static s32 scrVar0;
 static s32 scrVar1;
 static s32 scrVar2;
 
-static inline void cp8003F018(u32 n, void *src, void *dst) {
+static inline void copyTo(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-#define memcpy(d, s, n) cp8003F018(n, s, d)
+#define memcpy(d, s, n) copyTo(n, s, d)
 
 #undef memcpy
 

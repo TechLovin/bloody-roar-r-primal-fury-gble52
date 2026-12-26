@@ -2108,7 +2108,8 @@ void boneKeepAboveGround(BoneSlot *slot, ModelJoint *joint, f32 *dir) {
     }
 }
 
-static inline void angleToDir_B8CBC(Vec *out, s32 a, s32 b) {
+/* as angleToDir; boneMove needs the local pointer to the table */
+static inline void angleToDirLocal(Vec *out, s32 a, s32 b) {
     f32 *tbl = sinTable;
     f32 sa = tbl[a & 0x3FFF];
     f32 ca = tbl[(a + 0x1000) & 0x3FFF];
@@ -2118,10 +2119,10 @@ static inline void angleToDir_B8CBC(Vec *out, s32 a, s32 b) {
     out->y = sa * cb;
     out->z = sa * sb;
 }
-static inline void V3_B8CBC_add(Vec *r, Vec *a, Vec *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
-static inline void V3_B8CBC_sub(Vec *r, Vec *a, Vec *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
-static inline void V3_B8CBC_scale(Vec *r, f32 k) { r->x *= k; r->y *= k; r->z *= k; }
-static inline void V3_B8CBC_scaleTo(Vec *r, Vec *a, f32 k) { r->x = a->x * k; r->y = a->y * k; r->z = a->z * k; }
+static inline void V3Add(Vec *r, Vec *a, Vec *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
+static inline void V3Sub(Vec *r, Vec *a, Vec *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
+static inline void V3Scale(Vec *r, f32 k) { r->x *= k; r->y *= k; r->z *= k; }
+static inline void V3ScaleTo(Vec *r, Vec *a, f32 k) { r->x = a->x * k; r->y = a->y * k; r->z = a->z * k; }
 void boneMove(BoneSlot *bones, ModelJoint *ents, s32 idx, f32 *in) {
     BoneSlot *p = &bones[idx];
     ModelJoint *q = &ents[idx];
@@ -2133,31 +2134,31 @@ void boneMove(BoneSlot *bones, ModelJoint *ents, s32 idx, f32 *in) {
     if ((cfg->flags & 0xF) == 1) {
         s32 a = ((s32)(182.04445f * p->rot[0]) + 2) >> 2;
         s32 b = ((s32)(182.04445f * p->rot[1]) + 2) >> 2;
-        angleToDir_B8CBC((Vec *) p->pos, a, b);
+        angleToDirLocal((Vec *) p->pos, a, b);
         p->pos[3] = p->rot[3];
         p->pos[3] = 0.0f;
     }
-    V3_B8CBC_add((Vec *)out, (Vec *)in, (Vec *)p->pos);
-    V3_B8CBC_scale((Vec *)out, 0.5f);
-    V3_B8CBC_sub((Vec *)out, (Vec *)out, (Vec *)p->pos);
+    V3Add((Vec *)out, (Vec *)in, (Vec *)p->pos);
+    V3Scale((Vec *)out, 0.5f);
+    V3Sub((Vec *)out, (Vec *)out, (Vec *)p->pos);
     if (cfg->flags & 0x20) {
-        V3_B8CBC_scale((Vec *)out, cfg->scale);
+        V3Scale((Vec *)out, cfg->scale);
         if (p->mode & 0x20) {
             vecClamp((Vec *) out, (Vec *) out, -0.0625f, 0.0625f);
         }
-        V3_B8CBC_add((Vec *)p->vel, (Vec *)p->vel, (Vec *)out);
-        V3_B8CBC_scale((Vec *)p->vel, 0.9f);
-        V3_B8CBC_add((Vec *)p->pos, (Vec *)p->pos, (Vec *)p->vel);
+        V3Add((Vec *)p->vel, (Vec *)p->vel, (Vec *)out);
+        V3Scale((Vec *)p->vel, 0.9f);
+        V3Add((Vec *)p->pos, (Vec *)p->pos, (Vec *)p->vel);
     } else {
-        V3_B8CBC_scale((Vec *)out, 0.125f);
+        V3Scale((Vec *)out, 0.125f);
         if (p->mode & 0x20) {
             vecClamp((Vec *) out, (Vec *) out, -0.0625f, 0.0625f);
         }
-        V3_B8CBC_add((Vec *)p->pos, (Vec *)p->pos, (Vec *)out);
+        V3Add((Vec *)p->pos, (Vec *)p->pos, (Vec *)out);
         if (p->mode & 0x10) {
-            V3_B8CBC_sub((Vec *)d, (Vec *)&q->quat, (Vec *)bones[p->h5C[2]].pos);
-            V3_B8CBC_scale((Vec *)d, 0.0625f);
-            V3_B8CBC_add((Vec *)bones[p->h5C[2]].pos, (Vec *)bones[p->h5C[2]].pos, (Vec *)d);
+            V3Sub((Vec *)d, (Vec *)&q->quat, (Vec *)bones[p->h5C[2]].pos);
+            V3Scale((Vec *)d, 0.0625f);
+            V3Add((Vec *)bones[p->h5C[2]].pos, (Vec *)bones[p->h5C[2]].pos, (Vec *)d);
         }
     }
 }
@@ -2460,8 +2461,8 @@ static inline void addWind(BoneSlot *p, ModelJoint *q) {
             s = 1.0f + -0.5f * (s - 1.0f);
             power = cfg->unk10 * power;
             push = s * power;
-            V3_B8CBC_scaleTo(&w, (Vec *)&boneWind[p->wind], push);
-            V3_B8CBC_add((Vec *)BONE_DIR, (Vec *)BONE_DIR, &w);
+            V3ScaleTo(&w, (Vec *)&boneWind[p->wind], push);
+            V3Add((Vec *)BONE_DIR, (Vec *)BONE_DIR, &w);
         }
     }
 }
@@ -2490,20 +2491,20 @@ void boneSwing(u8 *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
     if (cfg->flags & 0x3000000) {
         boneSetupParentMtx(p, &ents[cfg->parent]);
         mtxMultVec((Vec *) v, sysWork.workMtx[0], (Vec *) boneAxisX);
-        V3_B8CBC_scale((Vec *)v, cfg->unkC);
-        V3_B8CBC_add((Vec *)BONE_DIR, (Vec *)BONE_DIR, (Vec *)v);
+        V3Scale((Vec *)v, cfg->unkC);
+        V3Add((Vec *)BONE_DIR, (Vec *)BONE_DIR, (Vec *)v);
         mtxMultVec((Vec *) BONE_DIR, sysWork.workMtx[1], (Vec *) BONE_DIR);
         vecNormalize((Vec *) BONE_DIR, BONE_DIR, 0x78);
         vecTruncDecimals((Vec *) BONE_DIR, 2, (Vec *) BONE_DIR);
-        V3_B8CBC_scale((Vec *)&q->translate, 0.75f);
-        V3_B8CBC_sub((Vec *)BONE_DIR, (Vec *)BONE_DIR, (Vec *)p->rot);
-        V3_B8CBC_scale((Vec *)BONE_DIR, cfg->scale);
-        V3_B8CBC_add((Vec *)p->vel, (Vec *)p->vel, (Vec *)BONE_DIR);
+        V3Scale((Vec *)&q->translate, 0.75f);
+        V3Sub((Vec *)BONE_DIR, (Vec *)BONE_DIR, (Vec *)p->rot);
+        V3Scale((Vec *)BONE_DIR, cfg->scale);
+        V3Add((Vec *)p->vel, (Vec *)p->vel, (Vec *)BONE_DIR);
         if ((cfg->flags & 0x1000000) && cfg->unk10) {
             vecClampYZ((Vec *) p->vel, (Vec *) p->vel, -cfg->unk10, cfg->unk10);
         }
-        V3_B8CBC_scale((Vec *)p->vel, 0.9f);
-        V3_B8CBC_add((Vec *)p->rot, (Vec *)p->rot, (Vec *)p->vel);
+        V3Scale((Vec *)p->vel, 0.9f);
+        V3Add((Vec *)p->rot, (Vec *)p->rot, (Vec *)p->vel);
         if (cfg->flags & 0x2000000) {
             if (fabs_bits(p->rot[1]) + fabs_bits(p->rot[2]) < cfg->unk10) {
                 near = 1;
@@ -2519,7 +2520,7 @@ void boneSwing(u8 *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
                 q->translate.z += 0.1 * p->rot[2];
                 vecClampYZ(&q->translate, &q->translate, -0.030000001f, 0.030000001f);
             } else {
-                V3_B8CBC_scale((Vec *)p->vel, 0.75f);
+                V3Scale((Vec *)p->vel, 0.75f);
             }
         } else {
             q->translate.y += 0.1 * p->rot[1];
@@ -2539,11 +2540,11 @@ void boneSwing(u8 *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
         bonePushOut((Model *) model, p, ents, BONE_DIR);
         mtxMultVec((Vec *) v, sysWork.workMtx[0], (Vec *) boneAxisX);
         if (p->flags & 0x100) {
-            V3_B8CBC_scale((Vec *)v, 0.5f * cfg->unkC);
+            V3Scale((Vec *)v, 0.5f * cfg->unkC);
         } else {
-            V3_B8CBC_scale((Vec *)v, cfg->unkC);
+            V3Scale((Vec *)v, cfg->unkC);
         }
-        V3_B8CBC_add((Vec *)BONE_DIR, (Vec *)BONE_DIR, (Vec *)v);
+        V3Add((Vec *)BONE_DIR, (Vec *)BONE_DIR, (Vec *)v);
         mtxMultVec((Vec *) BONE_DIR, sysWork.workMtx[1], (Vec *) BONE_DIR);
         vecNormalize((Vec *) BONE_DIR, BONE_DIR, 0x78);
         boneMove(bones, ents, idx, BONE_DIR);
@@ -2568,7 +2569,7 @@ void boneSwing(u8 *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
                 angleToDir((Vec *) v, pitch, yaw);
                 axisToMtx(p->pos, m);
                 mtxMultVec((Vec *) v, m, (Vec *) v);
-                V3_B8CBC_add((Vec *)p->pos, (Vec *)p->pos, (Vec *)v);
+                V3Add((Vec *)p->pos, (Vec *)p->pos, (Vec *)v);
                 vecNormalize((Vec *) p->pos, p->pos, 0x78);
                 p->flags |= 0x80000000;
             } else {
@@ -2591,13 +2592,13 @@ void boneSwing(u8 *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
         buildBoneMtx(q, p->pos);
         boneKeepAboveGround(p, q, BONE_DIR);
         if (p->flags & 0x40) {
-            V3_B8CBC_sub((Vec *)v, (Vec *)BONE_DIR, (Vec *)&q->quat);
-            V3_B8CBC_scale((Vec *)v, 0.5f);
-            V3_B8CBC_add((Vec *)&q->quat, (Vec *)&q->quat, (Vec *)v);
+            V3Sub((Vec *)v, (Vec *)BONE_DIR, (Vec *)&q->quat);
+            V3Scale((Vec *)v, 0.5f);
+            V3Add((Vec *)&q->quat, (Vec *)&q->quat, (Vec *)v);
         } else if (p->flags & 0x80000000) {
-            V3_B8CBC_sub((Vec *)v, (Vec *)p->pos, (Vec *)&q->quat);
-            V3_B8CBC_scale((Vec *)v, 0.5f);
-            V3_B8CBC_add((Vec *)&q->quat, (Vec *)&q->quat, (Vec *)v);
+            V3Sub((Vec *)v, (Vec *)p->pos, (Vec *)&q->quat);
+            V3Scale((Vec *)v, 0.5f);
+            V3Add((Vec *)&q->quat, (Vec *)&q->quat, (Vec *)v);
         }
         PSMTXCopy(sysWork.workMtx[4], jobjGetMtx(q->jobj));
     }

@@ -24,12 +24,12 @@
 #include "game/d_put.h"
 #include "string.h"
 
-static inline void cp8003F018(u32 n, void *src, void *dst) {
+static inline void copyTo(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
 
-#define memcpy(d, s, n) cp8003F018(n, s, d)
+#define memcpy(d, s, n) copyTo(n, s, d)
 
 #undef memcpy
 

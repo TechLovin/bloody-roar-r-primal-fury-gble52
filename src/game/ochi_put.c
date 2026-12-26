@@ -51,7 +51,7 @@ static s32 viewTObjCount;
 static s32 viewTObjWanted;
 static HSD_TObj *viewTObjFound;
 
-static inline void vecScale_80092294(Vec *v, f32 s) {
+static inline void V3Scale(Vec *v, f32 s) {
     v->x *= s;
     v->y *= s;
     v->z *= s;
@@ -308,7 +308,7 @@ void viewCamApply(HSD_CObj *cobj, DebugCam *cam) {
     dp[0] = cam->eye.x - a.x;
     dp[1] = cam->eye.y - a.y;
     dp[2] = cam->eye.z - a.z;
-    vecScale_80092294((Vec *) dp, cam->speed);
+    V3Scale((Vec *) dp, cam->speed);
     a.x += dp[0];
     a.y += dp[1];
     a.z += dp[2];
@@ -317,7 +317,7 @@ void viewCamApply(HSD_CObj *cobj, DebugCam *cam) {
     dp[0] = cam->interest.x - b.x;
     dp[1] = cam->interest.y - b.y;
     dp[2] = cam->interest.z - b.z;
-    vecScale_80092294((Vec *) dp, cam->speed);
+    V3Scale((Vec *) dp, cam->speed);
     b.x += dp[0];
     b.y += dp[1];
     b.z += dp[2];

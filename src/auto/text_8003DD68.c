@@ -56,15 +56,15 @@ typedef struct ReplayEntry {
 static ReplayEntry replayData[5];
 static ReplayCtrl replayCtrl;
 
-static inline void cp8003F018(u32 n, void *src, void *dst) {
+static inline void copyTo(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-static inline void cp8003F018r(void *dst, void *src, u32 n) {
+static inline void copyFrom(void *dst, void *src, u32 n) {
     memcpy(dst, src, n);
 }
 
-#define CPR(n, s, d) cp8003F018r(d, s, n)
+#define CPR(n, s, d) copyFrom(d, s, n)
 
 
 static s16 opponentStages7[7] = { 1, 2, 3, 4, 5, 6, 7 };
@@ -383,7 +383,7 @@ void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
     }
 }
 
-#define memcpy(d, s, n) cp8003F018(n, s, d)
+#define memcpy(d, s, n) copyTo(n, s, d)
 
 #undef memcpy
 

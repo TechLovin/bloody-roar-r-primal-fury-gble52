@@ -26,7 +26,7 @@
 static s32 versusTestGridFrame;
 
 
-static inline void vecScale_8008C154(Vec *v, f32 s) {
+static inline void V3Scale(Vec *v, f32 s) {
     v->x *= s;
     v->y *= s;
     v->z *= s;
@@ -394,7 +394,7 @@ void versusTestCamApply(HSD_CObj *o, DebugCam *cam) {
     dp->x = cam->eye.x - a.x;
     dp->y = cam->eye.y - a.y;
     dp->z = cam->eye.z - a.z;
-    vecScale_8008C154(dp, cam->speed);
+    V3Scale(dp, cam->speed);
     a.x += dp->x;
     a.y += dp->y;
     a.z += dp->z;
@@ -403,7 +403,7 @@ void versusTestCamApply(HSD_CObj *o, DebugCam *cam) {
     dp->x = cam->interest.x - b.x;
     dp->y = cam->interest.y - b.y;
     dp->z = cam->interest.z - b.z;
-    vecScale_8008C154(dp, cam->speed);
+    V3Scale(dp, cam->speed);
     b.x += dp->x;
     b.y += dp->y;
     b.z += dp->z;

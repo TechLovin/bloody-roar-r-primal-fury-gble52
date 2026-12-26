@@ -36,7 +36,7 @@
 #include "stdio.h"
 #include "string.h"
 
-static inline void cross_C5500(Vec *a, Vec *b, Vec *o) {
+static inline void V3Cross(Vec *a, Vec *b, Vec *o) {
     f32 x = a->y * b->z - a->z * b->y;
     f32 y = a->z * b->x - a->x * b->z;
     f32 z = a->x * b->y - a->y * b->x;
@@ -125,7 +125,7 @@ void mtxFromYAxis(MtxPtr out, Vec *in) {
         x[1] = 1.0f;
         x[2] = 0.0f;
     }
-    cross_C5500((Vec *)x, (Vec *)y, (Vec *)x);
+    V3Cross((Vec *)x, (Vec *)y, (Vec *)x);
     len = PSVECMag((Vec *) x);
     if (0.0f != len) {
         len = 1.0f / len;
@@ -133,7 +133,7 @@ void mtxFromYAxis(MtxPtr out, Vec *in) {
         x[1] *= len;
         x[2] *= len;
     }
-    cross_C5500((Vec *)x, (Vec *)y, (Vec *)z);
+    V3Cross((Vec *)x, (Vec *)y, (Vec *)z);
     len = PSVECMag((Vec *) z);
     if (0.0f != len) {
         len = 1.0f / len;
@@ -172,7 +172,7 @@ void mtxFromYDir(MtxPtr mtx, Vec *dir) {
         a.y = 1.0f;
         a.z = 0.0f;
     }
-    cross_C5500(&a, pc, &a);
+    V3Cross(&a, pc, &a);
     len = PSVECMag((Vec *) &a);
     if (0.0f != len) {
         len = 1.0f / len;
@@ -180,7 +180,7 @@ void mtxFromYDir(MtxPtr mtx, Vec *dir) {
         a.y *= len;
         a.z *= len;
     }
-    cross_C5500(&a, pc, &b);
+    V3Cross(&a, pc, &b);
     len = PSVECMag((Vec *) &b);
     if (0.0f != len) {
         len = 1.0f / len;
@@ -215,7 +215,7 @@ void mtxFromAxisDir(MtxPtr mtx, s32 axis, Vec *dir) {
         b.y = 1.0f;
         b.z = 0.0f;
     }
-    cross_C5500(pb, &a, pb);
+    V3Cross(pb, &a, pb);
     len = PSVECMag((Vec *) &b);
     if (0.0f != len) {
         len = 1.0f / len;
@@ -223,7 +223,7 @@ void mtxFromAxisDir(MtxPtr mtx, s32 axis, Vec *dir) {
         b.y *= len;
         b.z *= len;
     }
-    cross_C5500(pb, &a, &c);
+    V3Cross(pb, &a, &c);
     len = PSVECMag((Vec *) &c);
     if (0.0f != len) {
         len = 1.0f / len;

@@ -537,7 +537,7 @@ s32 dbgSelectDecideStage(SelectWork *obj) {
     return 1;
 }
 
-static inline s32 checkCancel_800512BC(SelectWork *obj) {
+static inline s32 checkCancel(SelectWork *obj) {
     obj->workFlags &= ~1;
     if (gameWork.mode == 2 && gameWork.fightNo != 0) {
         return 0;
@@ -568,7 +568,7 @@ s32 dbgSelectUpdate(SelectWork *obj, s32 unused1) {
     s32 i;
     s32 cnt;
     s32 done;
-    if (checkCancel_800512BC(obj) != 0) {
+    if (checkCancel(obj) != 0) {
         return -1;
     }
     SelectJoinPlayers(obj);

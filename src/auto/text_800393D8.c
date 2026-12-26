@@ -54,10 +54,10 @@ void moveStoreDelta(Chr *chr, s32 unused1) {
     chr->lastMove.z = v.z - chr->pos[2];
 }
 
-static inline void V3_394_sub(Vec *r, Vec *a, Vec *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
+static inline void V3Sub(Vec *r, Vec *a, Vec *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
 
 /* Not `inline`: its constants are pooled here, before moveUpdatePos's. */
-static f32 sqrtf_80039694(f32 x) {
+static f32 sqrtfLocal(f32 x) {
     volatile f32 y;
     if (x > 0.0f) {
         f64 guess = __frsqrte(x);
@@ -70,9 +70,9 @@ static f32 sqrtf_80039694(f32 x) {
     return x;
 }
 
-static inline void V3_394_copy(Vec *r, Vec *a) { r->x = a->x; r->y = a->y; r->z = a->z; }
+static inline void V3Copy(Vec *r, Vec *a) { r->x = a->x; r->y = a->y; r->z = a->z; }
 
-static inline void V3_394_lerp(Vec *r, Vec *a, Vec *b, f32 t) {
+static inline void V3Lerp(Vec *r, Vec *a, Vec *b, f32 t) {
     r->x = t * (b->x - a->x) + a->x;
     r->y = t * (b->y - a->y) + a->y;
     r->z = t * (b->z - a->z) + a->z;
@@ -110,7 +110,7 @@ void moveUpdatePos(Chr *chr, s32 unused1) {
     modelGetPos(chr->model, (Vec *) chr->pos);
     chr->modelAngle = modelGetAngle(chr->model);
     chr->angle = moveAngleToDir(chr, chr->modelAngle);
-    V3_394_sub(&d, (Vec *)chr->pos, (Vec *)v);
+    V3Sub(&d, (Vec *)chr->pos, (Vec *)v);
     chr->centerAngle = ((mathAtan2(d.x, -d.z) - chr->modelAngle) << 16) >> 16;
     chr->centerDist = PSVECMag(&d);
     joints = chr->model->joints;
@@ -133,7 +133,7 @@ s32 moveDirToAngle(Chr *chr, s32 dir) {
 }
 
 /* Heading of a vector in the ground plane. */
-static inline s32 V3_394_yaw(Vec *v) { return mathAtan2(v->x, -v->z); }
+static inline s32 V3Yaw(Vec *v) { return mathAtan2(v->x, -v->z); }
 
 /* Drops two points onto the ground plane. */
 static inline void flattenPoints(Vec *a, f32 *b) {
@@ -168,18 +168,18 @@ void moveUpdateTarget(Chr *self, int unused) {
     if (p != NULL) {
         modelGetJointPos(p->model, 6, (Vec *)a);
         modelGetJointPos(p->model, 3, (Vec *)b);
-        V3_394_lerp(&mid0, (Vec *)b, (Vec *)a, 0.5f);
-        V3_394_copy((Vec *)tgt, (Vec *)p->pos);
+        V3Lerp(&mid0, (Vec *)b, (Vec *)a, 0.5f);
+        V3Copy((Vec *)tgt, (Vec *)p->pos);
     } else {
-        V3_394_copy(&mid0, (Vec *)pos);
-        V3_394_copy((Vec *)tgt, (Vec *)pos);
+        V3Copy(&mid0, (Vec *)pos);
+        V3Copy((Vec *)tgt, (Vec *)pos);
     }
     modelGetJointPos(chr->model, 6, (Vec *)a);
     modelGetJointPos(chr->model, 3, (Vec *)b);
-    V3_394_lerp((Vec *)mid1, (Vec *)b, (Vec *)a, 0.5f);
-    V3_394_sub((Vec *)d, (Vec *)chr->pos, (Vec *)tgt);
-    chr->angleDiff = ((V3_394_yaw((Vec *)d) - chr->modelAngle) << 16) >> 16;
-    chr->enemyPitch = mathAtan2(d[1], sqrtf_80039694(d[0] * d[0] + d[2] * d[2]));
+    V3Lerp((Vec *)mid1, (Vec *)b, (Vec *)a, 0.5f);
+    V3Sub((Vec *)d, (Vec *)chr->pos, (Vec *)tgt);
+    chr->angleDiff = ((V3Yaw((Vec *)d) - chr->modelAngle) << 16) >> 16;
+    chr->enemyPitch = mathAtan2(d[1], sqrtfLocal(d[0] * d[0] + d[2] * d[2]));
     chr->heightDiff = chr->pos[1] - tgt[1];
     flattenPoints(&mid0, mid1);
     chr->enemyDist = PSVECDistance((Vec *) mid1, &mid0);

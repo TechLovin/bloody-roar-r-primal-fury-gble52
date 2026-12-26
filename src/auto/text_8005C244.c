@@ -232,7 +232,7 @@ static char *page9Values[10][4] = {
 };
 s32 titleSelection = -1;
 
-static inline void cp8003F018(u32 n, void *src, void *dst) {
+static inline void copyTo(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
@@ -273,7 +273,7 @@ static inline s32 prevSlot(s32 sel) {
     return sel;
 }
 
-#define memcpy(d, s, n) cp8003F018(n, s, d)
+#define memcpy(d, s, n) copyTo(n, s, d)
 
 #undef memcpy
 

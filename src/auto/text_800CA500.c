@@ -30,7 +30,7 @@
 #include "auto/text_800E4388.h"
 
 
-static inline void cp8003F018(u32 n, void *src, void *dst) {
+static inline void copyTo(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
@@ -110,7 +110,7 @@ static FxOp fxScriptOps[18] = {
     fxOpCamera,
 };
 
-#define memcpy(d, s, n) cp8003F018(n, s, d)
+#define memcpy(d, s, n) copyTo(n, s, d)
 
 #undef memcpy
 

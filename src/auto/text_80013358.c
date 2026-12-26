@@ -13,7 +13,7 @@
 
 static HSD_Fog *fogCurrent;
 
-static inline s32 cnt80013(u32 *p) {
+static inline s32 countWords(u32 *p) {
     s32 n = 0;
     while (*p != 0) { p++; n++; }
     return n;
@@ -325,7 +325,7 @@ void fogOff(void) {
 
 s32 modelCountAnims(Model *model) {
     ModelDesc *desc = model->desc;
-    if (desc->anims != NULL) return cnt80013((u32 *) desc->anims);
-    if (desc->matAnims != NULL) return cnt80013((u32 *) desc->matAnims);
-    if (desc->shapeAnims != NULL) return cnt80013((u32 *) desc->shapeAnims);
+    if (desc->anims != NULL) return countWords((u32 *) desc->anims);
+    if (desc->matAnims != NULL) return countWords((u32 *) desc->matAnims);
+    if (desc->shapeAnims != NULL) return countWords((u32 *) desc->shapeAnims);
 }

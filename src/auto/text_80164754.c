@@ -56,7 +56,7 @@ void perfGraphRemove(PerfGraphFunc func) {
     }
 }
 
-static inline s32 TotalCount801648A8(StatNode *t) {
+static inline s32 totalCount(StatNode *t) {
     s32 sum = 0;
     s32 i;
     s32 cnt;
@@ -67,7 +67,7 @@ static inline s32 TotalCount801648A8(StatNode *t) {
     return sum;
 }
 
-static inline s32 TextLength801648A8(void *t) {
+static inline s32 textLength(void *t) {
     s8 *b = t;
     s32 n;
     s32 i;
@@ -114,7 +114,7 @@ void perfGraphDraw(void) {
             }
             switch (t->type) {
             case 0: {
-                s32 n = TextLength801648A8(t);
+                s32 n = textLength(t);
                 if (col + n > 0x3C) {
                     y -= step;
                     col = 0;
@@ -143,7 +143,7 @@ void perfGraphDraw(void) {
                 break;
             }
             case 1: {
-                s32 sum = TotalCount801648A8(t);
+                s32 sum = totalCount(t);
                 if (sum > 0) {
                     f32 yy, x, x0;
                     s32 i;

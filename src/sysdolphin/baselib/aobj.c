@@ -19,7 +19,7 @@
 
 static HSD_ObjAllocData aobjAllocData;
 
-static inline int visible_8013FD34(HSD_JObj *jobj) {
+static inline int jobjIsVisible(HSD_JObj *jobj) {
     if (jobj->flags & 0x4020) return 0;
     return 1;
 }
@@ -254,7 +254,7 @@ void DObjForeachAnim(HSD_DObj *dobj, s32 mask, HSD_ForeachAnimFunc func, s32 typ
 void JObjForeachAnim(HSD_JObj *jobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     if (jobj == NULL) __assert("aobj.c", 0x2CB, "obj");
     if ((mask & 0x20) && jobj->aobj != NULL) callbackForeachFunc(jobj->aobj, jobj, 6, func, type, arg);
-    if (visible_8013FD34(jobj)) DObjForeachAnim(jobj->u.dobj, mask, func, type, arg);
+    if (jobjIsVisible(jobj)) DObjForeachAnim(jobj->u.dobj, mask, func, type, arg);
     RObjForeachAnim(jobj->robj, mask, func, type, arg);
     if (!(jobj->flags & 0x1000)) {
         for (jobj = jobj->child; jobj != NULL; jobj = jobj->next) JObjForeachAnim(jobj, mask, func, type, arg);

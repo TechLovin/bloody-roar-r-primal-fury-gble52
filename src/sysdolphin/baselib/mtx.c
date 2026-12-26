@@ -15,7 +15,7 @@ Mtx hsdIdentityMtx = {
 static HSD_ObjAllocData vecAllocData;
 static HSD_ObjAllocData mtxAllocData;
 
-static inline f32 asin_801531F0(f32 x) {
+static inline f32 asinClamped(f32 x) {
     if (x >= 1.0f) {
         return 1.5707964f;
     }
@@ -113,7 +113,7 @@ void HSD_MtxGetRotation(Mtx m, Vec *out) {
         if (!(ly < 1.17549435e-38f)) {
             lz = sqrtf(m[0][2] * m[0][2] + m[1][2] * m[1][2] + m[2][2] * m[2][2]);
             if (!(lz < 1.17549435e-38f)) {
-                out->y = asin_801531F0(-m[2][0] / lx);
+                out->y = asinClamped(-m[2][0] / lx);
                 if (cos(out->y) >= 1.17549435e-38f) {
                     out->x = atan2f(m[2][1] / ly, m[2][2] / lz);
                     out->z = atan2f(m[1][0], m[0][0]);

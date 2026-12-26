@@ -24,7 +24,7 @@ static s32 rankViewPage;
 /* one row of a ranking table (rankingGetEntry) */
 /* text at lbl_80181170: line buffers, then the character names */
 
-static inline void cp8003F018(u32 n, void *src, void *dst) {
+static inline void copyTo(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
@@ -33,7 +33,7 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 /* slot 5 is never listed; 4, 7, 9 and 14 only once their bit is set */
 
-#define memcpy(d, s, n) cp8003F018(n, s, d)
+#define memcpy(d, s, n) copyTo(n, s, d)
 
 #undef memcpy
 

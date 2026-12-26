@@ -110,7 +110,7 @@ void splGetSplinePoint(Vec *out, HSD_Spline *spline, f32 t) {
     }
 }
 
-static f32 splineSpeed80152800(f32 *p, f32 t) {
+static f32 splineSpeed(f32 *p, f32 t) {
     f32 t2 = t * t;
     f32 t3 = t2 * t;
     f32 t4 = t3 * t;
@@ -121,7 +121,7 @@ static f32 splineSpeed80152800(f32 *p, f32 t) {
     return dispSqrtf(v);
 }
 
-static f32 splineLength80152800(f32 *p, f32 a, f32 b) {
+static f32 splineLength(f32 *p, f32 a, f32 b) {
     f32 step;
     f32 sum;
     f32 u;
@@ -131,13 +131,13 @@ static f32 splineLength80152800(f32 *p, f32 a, f32 b) {
     sum = 0.0f;
     for (j = 2; j <= 8; j++) {
         if ((j & 1) == 0) {
-            sum += 4.0f * splineSpeed80152800(p, u);
+            sum += 4.0f * splineSpeed(p, u);
         } else {
-            sum += 2.0f * splineSpeed80152800(p, u);
+            sum += 2.0f * splineSpeed(p, u);
         }
         u += step;
     }
-    return (step * (sum + splineSpeed80152800(p, a) + splineSpeed80152800(p, b))) / 3.0f;
+    return (step * (sum + splineSpeed(p, a) + splineSpeed(p, b))) / 3.0f;
 }
 
 static f32 splineAbs(f32 x) {
@@ -173,7 +173,7 @@ f32 splArcLengthGetParameter(HSD_Spline *s, f32 x) {
         while (splineAbs(lo - hi) >= 0.00001f) {
             f32 len;
             t = (lo + hi) / 2.0f;
-            len = splineLength80152800(s->segPoly[i], lo, t);
+            len = splineLength(s->segPoly[i], lo, t);
             if (x < 0.00001f + len) {
                 hi = t;
             } else {
