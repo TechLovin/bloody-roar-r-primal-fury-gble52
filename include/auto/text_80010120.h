@@ -141,7 +141,7 @@ void modelShowOtherDObjs(Model *model, s32 idx, s32 mode);
 s32 camCreate(s32 model, s32 unused1);
 s32 camLoad(s32 name, s32 flags);
 s32 fn_80013258(u32 unused0);
-s32 camFreeAll(); /* no parameter list: callers pass different arguments */
+s32 camFreeAll(void);
 void camGXProc(HSD_GObj *gobj, u32 unused1);
 
 #endif

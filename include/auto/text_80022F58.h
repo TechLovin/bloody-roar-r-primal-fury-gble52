@@ -202,7 +202,7 @@ void gameUpdatePlayers(s32 unused0);
 void gameUpdatePause(s32 unused0);
 void gameNextState(s32 unused);
 void gameUpdate(s32 unused0);
-void editClear(void *unused0);
+void editClear(void);
 void editOpen(u8 *text, s32 chrIndex);
 void editSelect(s32 attack);
 void editClearFlags(s32 mask);

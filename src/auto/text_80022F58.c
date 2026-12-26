@@ -1391,7 +1391,7 @@ void gameUpdate(s32 unused0) {
     }
 }
 
-void editClear(void *unused0) {
+void editClear(void) {
     EditWork *s = &editWork;
     int i;
     s->unk0 = 0;

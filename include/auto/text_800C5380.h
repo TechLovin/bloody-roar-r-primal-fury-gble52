@@ -112,7 +112,7 @@ void fxViewParticleMenu(FileMenu *menu);
 void fxViewLoadParticles(void);
 void fxViewParticleCreate(void);
 void fxViewParticleUpdate(ParticleViewer *viewer);
-void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1);
+void fxViewParticleDraw(HSD_GObj *unused0, u32 pass);
 void fxViewParticleFree(void *ptr);
 
 #endif

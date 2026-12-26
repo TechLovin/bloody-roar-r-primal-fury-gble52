@@ -4918,7 +4918,7 @@ s32 testSeqEdit(void) {
         break;
     case -1:
         HSD_VIData.current.vi.clear_clr = clear;
-        editClear(&HSD_VIData);
+        editClear();
         taskSendAll(1);
         taskRunAll();
         frameLoopEnd();

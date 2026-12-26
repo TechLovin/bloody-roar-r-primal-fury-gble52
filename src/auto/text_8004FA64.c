@@ -635,7 +635,7 @@ void textPrintf(u32 a, u32 b, s32 c, s32 fmt, ...) {
     textPutFlagsAnd(-2);
 }
 
-static inline void dbgSelectDrawChars(SelectWork *obj, s32 unused1) {
+static inline void dbgSelectDrawChars(SelectWork *obj) {
     int i;
     textPutPos(0x32, 0x64);
     textPrintf(12, 12, -1, (s32) "SELECT CHARACTER\n");
@@ -652,7 +652,7 @@ static inline void dbgSelectDrawChars(SelectWork *obj, s32 unused1) {
     }
 }
 
-static inline void dbgSelectDrawStages(SelectWork *obj, s32 unused1) {
+static inline void dbgSelectDrawStages(SelectWork *obj) {
     int i;
     textPutPos(0x190, 0x64);
     textPrintf(12, 12, -1, (s32) "SELECT STAGE\n");
@@ -671,8 +671,8 @@ static inline void dbgSelectDrawStages(SelectWork *obj, s32 unused1) {
 
 /* not in the game, but its strings are; GUESS: name and code */
 void dbgSelectDrawLists(SelectWork *obj, s32 unused1) {
-    dbgSelectDrawChars(obj, unused1);
-    dbgSelectDrawStages(obj, unused1);
+    dbgSelectDrawChars(obj);
+    dbgSelectDrawStages(obj);
 }
 
 void dbgSelectDrawCursor(SelectWork *obj, int n, s32 unused) {
@@ -717,7 +717,7 @@ void dbgSelectDrawCursor(SelectWork *obj, int n, s32 unused) {
     }
 }
 
-static inline void dbgSelectDrawStageCursor(SelectWork *obj, s32 unused1) {
+static inline void dbgSelectDrawStageCursor(SelectWork *obj) {
     int j;
     textPutPos(0x1F4, 0x96);
     for (j = 0; j < obj->stageCount; j++) {
@@ -741,19 +741,19 @@ s32 dbgSelectDraw(SelectWork *obj, s32 unused1) {
     }
     switch (obj->state) {
     case 0:
-        dbgSelectDrawChars(obj, unused1);
+        dbgSelectDrawChars(obj);
         for (i = 0; i < gameWork.playerMax; i++) {
             dbgSelectDrawCursor(obj, i, unused1);
         }
         break;
     default:
-        dbgSelectDrawChars(obj, unused1);
+        dbgSelectDrawChars(obj);
         for (i = 0; i < gameWork.playerMax; i++) {
             dbgSelectDrawCursor(obj, i, unused1);
         }
         if (dbgSelectHasStage()) {
-            dbgSelectDrawStages(obj, unused1);
-            dbgSelectDrawStageCursor(obj, unused1);
+            dbgSelectDrawStages(obj);
+            dbgSelectDrawStageCursor(obj);
         }
         break;
     }

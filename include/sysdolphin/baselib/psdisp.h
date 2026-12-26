@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-void psDispParticles(); /* no parameter list: callers pass different arguments */
+void psDispParticles(int linkMask, unsigned int pass);
 
 #endif

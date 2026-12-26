@@ -1920,7 +1920,7 @@ u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc) {
     case 2:
         pc = scrGetOperand(script, thread, (void *)&sp18, pc);
         if (*sp18 == 0) {
-            r = camFreeAll(*sp18);
+            r = camFreeAll();
             thread->result = (s32) r;
             thread->cond = (s32) r;
         } else {

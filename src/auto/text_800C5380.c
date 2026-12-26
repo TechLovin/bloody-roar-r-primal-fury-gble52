@@ -1746,8 +1746,8 @@ void fxViewParticleUpdate(ParticleViewer *viewer) {
     }
 }
 
-void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1) {
-    psDispParticles(0xFFFF);
+void fxViewParticleDraw(HSD_GObj *unused0, u32 pass) {
+    psDispParticles(0xFFFF, pass);
 }
 
 void fxViewParticleFree(void *ptr) {
