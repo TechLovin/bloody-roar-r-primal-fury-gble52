@@ -484,7 +484,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
         {
             s32 ang = randRangeInt(0, 65536);
             s32 min = owner->spreadMin;
-            vecFromPolar(&dir.x, randRangeInt(min, owner->spreadMax), ang);
+            vecFromPolar(&dir, randRangeInt(min, owner->spreadMax), ang);
         }
         PSMTXMultVecSR(bolt->mtx, (Vec *) &dir, (Vec *) &dir);
         mtxFromYDir(bolt->mtx[0], &dir.x);
@@ -588,7 +588,7 @@ void fxBoltUpdateBranch(void *arg0) {
             FxBoltPoint *from;
             FxBoltPoint *to;
             randSpread_E4C50(owner, &ang);
-            vecFromPolar(&dir.x, (s32)(182.04445f * ang), (s32)(182.04445f * randRange_E4C50(180.0f, -180.0f)));
+            vecFromPolar(&dir, (s32)(182.04445f * ang), (s32)(182.04445f * randRange_E4C50(180.0f, -180.0f)));
             PSMTXMultVecSR(bolt->mtx, (Vec *) &dir, (Vec *) &v);
             vecNormalize_E4C50(&v, &dir);
             vecScale_E4C50(&dir, &v, randScaled_E4C50(param->length, 0.5f));
@@ -1005,7 +1005,7 @@ void fxSparkInitPath(FxSpark *fx) {
     sp = fx->path;
     sp++;
     for (ofs = 0; *sp > 0; ofs += sizeof(f32)) {
-        *(s32 *)((u8 *)fx->mtxs + ofs) = modelGetMappedJointMtx((void *) h, v, *sp);
+        *(MtxPtr *)((u8 *)fx->mtxs + ofs) = modelGetMappedJointMtx((Motion *) h, v, *sp);
         *(f32 *)((u8 *)fx->radii + ofs) = scale * fxSparkJointScales[*sp++];
     }
 }
@@ -1263,7 +1263,7 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
     mtxGetAxisY_E6E2C(obj->mtxs[node][0], (Vec *)&left);
     vecCross_E53D0((Vec *)&axis, (Vec *)&left, (Vec *)&right);
     mtxSetAxes_E6E2C(mtx, (Vec *)&left, (Vec *)&axis, (Vec *)&right);
-    vecFromPolar(left, 0x4000, (s32)(182.04445f * seg->angles[cur]));
+    vecFromPolar((Vec *) left, 0x4000, (s32)(182.04445f * seg->angles[cur]));
     PSMTXMultVecSR(mtx, (Vec *) left, (Vec *) right);
     vecNormalize_E4C50((Vec *)&right, (Vec *)&left);
     vecScale_E4C50((Vec *)&left, (Vec *)&right, seg->radii[cur]);
@@ -1286,7 +1286,7 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
             vecCross_E53D0((Vec *)&axis, (Vec *)&left, (Vec *)&right);
             mtxSetAxes_E6E2C(mtx, (Vec *)&left, (Vec *)&axis, (Vec *)&right);
         }
-        vecFromPolar(left, 0x4000, (s32)(182.04445f * seg->angles[next]));
+        vecFromPolar((Vec *) left, 0x4000, (s32)(182.04445f * seg->angles[next]));
         PSMTXMultVecSR(mtx, (Vec *) left, (Vec *) right);
         vecNormalize_E4C50((Vec *)&right, (Vec *)&left);
         vecScale_E4C50((Vec *)&left, (Vec *)&right, seg->radii[next]);

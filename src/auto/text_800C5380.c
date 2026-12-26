@@ -51,15 +51,6 @@ static inline f32 fabs_bits(f32 v) {
 
 /* one controller's state (padStates) */
 
-/* free camera: angles in degrees, distance, eye and interest */
-typedef struct DebugCam {
-    u8 pad0[8];
-    f32 pitch;
-    f32 yaw;
-    f32 dist;
-    f32 eye[3];
-    f32 interest[3];
-} DebugCam;
 
 #define PAD0 (padStates[0])
 
@@ -81,62 +72,41 @@ static inline s32 eobj_check3(HSD_JObj *o) {
 }
 
 
-typedef struct FileMenu {
-    char names[24][24];
-    s32 depth;
-    s32 cursor;
-    f32 y;
-    s32 count;
-    s32 selected;
-    s32 mode;
-    char path[0x78];
-} FileMenu;
-
 static inline void str_join(char *dst, char *a, char *b) {
     strcpy(dst, a);
     strcat(dst, b);
 }
 
-typedef struct JointViewer {
-    Model *model;
-    s32 control;
-    s32 cursor;
-    s32 joint;
-    s32 kind;
-    s32 y;
-    f32 rot[4];
-    f32 axis[4];
-} JointViewer;
 
 
-void vecFromPolarDeg(f32 *out, f32 x, f32 y) {
+void vecFromPolarDeg(Vec *out, f32 x, f32 y) {
     s32 xi = (s32)(182.04445f * x);
     s32 yi = (s32)(182.04445f * y);
     s32 a = (xi + 2) >> 2;
     s32 b = (yi + 2) >> 2;
     f32 s = sinTable[a & 0x3FFF];
-    out[0] = -s * sinTable[(b + 0x1000) & 0x3FFF];
-    out[1] = sinTable[(a + 0x1000) & 0x3FFF];
-    out[2] = s * sinTable[b & 0x3FFF];
+    out->x = -s * sinTable[(b + 0x1000) & 0x3FFF];
+    out->y = sinTable[(a + 0x1000) & 0x3FFF];
+    out->z = s * sinTable[b & 0x3FFF];
 }
 
-void vecFromPolar(f32 *out, s32 x, s32 y) {
+void vecFromPolar(Vec *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
     f32 s = sinTable[a & 0x3FFF];
-    out[0] = -s * sinTable[(b + 0x1000) & 0x3FFF];
-    out[1] = sinTable[(a + 0x1000) & 0x3FFF];
-    out[2] = s * sinTable[b & 0x3FFF];
+    out->x = -s * sinTable[(b + 0x1000) & 0x3FFF];
+    out->y = sinTable[(a + 0x1000) & 0x3FFF];
+    out->z = s * sinTable[b & 0x3FFF];
 }
 
-void vecFromPolarX(f32 *out, s32 x, s32 y) {
+void vecFromPolarX(Vec *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     f32 s = sinTable[a & 0x3FFF];
     s32 b;
-    out[0] = sinTable[(a + 0x1000) & 0x3FFF];
+    out->x = sinTable[(a + 0x1000) & 0x3FFF];
     b = (y + 2) >> 2;
-    out[1] = s * sinTable[b & 0x3FFF];
-    out[2] = -s * sinTable[(b + 0x1000) & 0x3FFF];
+    out->y = s * sinTable[b & 0x3FFF];
+    out->z = -s * sinTable[(b + 0x1000) & 0x3FFF];
 }
 
 /* not in the game, but its constants are; GUESS: name and code */
@@ -310,30 +280,30 @@ void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2) {
     }
 }
 
-s32 modelGetMappedJointMtx(void *arg0, Model *arg1, s32 arg2) {
-    s16 *p;
-    if (*(u32 *)arg0 & 4) {
-        p = *(s16 **)((char *)arg0 + 0x28);
+MtxPtr modelGetMappedJointMtx(Motion *motion, Model *model, s32 joint) {
+    s16 *map;
+    if (motion->flags & 4) {
+        map = motion->mirrorMap;
     } else {
-        p = *(s16 **)((char *)arg0 + 0x24);
+        map = motion->map;
     }
-    if (arg2 < p[0]) {
-        arg2 = p[arg2 + 1];
+    if (joint < map[0]) {
+        joint = map[joint + 1];
     }
-    return (s32) arg1->joints[arg2].jobj->mtx;
+    return model->joints[joint].jobj->mtx;
 }
 
-s32 modelGetMappedPart(void *arg0, Model *arg1, s32 arg2) {
-    s16 *p;
-    if (*(u32 *)arg0 & 4) {
-        p = *(s16 **)((char *)arg0 + 0x28);
+HSD_JObj *modelGetMappedPart(Motion *motion, Model *model, s32 joint) {
+    s16 *map;
+    if (motion->flags & 4) {
+        map = motion->mirrorMap;
     } else {
-        p = *(s16 **)((char *)arg0 + 0x24);
+        map = motion->map;
     }
-    if (arg2 < p[0]) {
-        arg2 = p[arg2 + 1];
+    if (joint < map[0]) {
+        joint = map[joint + 1];
     }
-    return (s32) arg1->joints[arg2].jobj;
+    return model->joints[joint].jobj;
 }
 
 void jobjSetupDirtyMtxWalk(HSD_JObj *o) {
@@ -602,27 +572,27 @@ static HSD_CObjPerspectiveDesc fxViewCamDesc = {
 void fxViewCamCreate(void) {
     f32 v[3];
     HSD_GObj *o;
-    char *p;
+    DebugCam *cam;
     HSD_CObj *r;
     o = GObj_Create(0xC, 0xB, 0);
     r = HSD_CObjLoadDesc((HSD_CObjDesc *) &fxViewCamDesc);
     gobjSetObj(o, gobjKindCObj, r);
     GObj_SetupGXLinkMax(o, fxViewCamGXProc, 0);
-    p = (char *)heapAlloc(&mainHeap, 0x2C);
-    memset(p, 0, 0x2C);
-    GObj_InitUserData(o, 4, fxViewCamFree, p);
+    cam = (DebugCam *)heapAlloc(&mainHeap, sizeof(DebugCam));
+    memset(cam, 0, sizeof(DebugCam));
+    GObj_InitUserData(o, 4, fxViewCamFree, cam);
     fxViewAddControl(1, "CAMERA", o, fxViewCamUpdate, 0);
     o->gxlink_prios = 0x40107C00;
-    *(f32 *)(p + 8) = 0.0f;
-    *(f32 *)(p + 0xC) = 90.0f;
-    *(f32 *)(p + 0x10) = 30.0f;
-    v[0] = cos(0.017453292f * *(f32 *)(p + 8)) * cos(0.017453292f * *(f32 *)(p + 0xC));
-    v[1] = sin(0.017453292f * *(f32 *)(p + 8));
-    v[2] = cos(0.017453292f * *(f32 *)(p + 8)) * sin(0.017453292f * *(f32 *)(p + 0xC));
-    PSVECScale((Vec *) v, (Vec *) v, *(f32 *)(p + 0x10));
-    PSVECAdd((Vec *) (p + 0x20), (Vec *) v, (Vec *) (p + 0x14));
-    HSD_CObjSetEyePosition(r, (Vec *) (p + 0x14));
-    HSD_CObjSetInterest(r, (Vec *) (p + 0x20));
+    cam->pitch = 0.0f;
+    cam->yaw = 90.0f;
+    cam->dist = 30.0f;
+    v[0] = cos(0.017453292f * cam->pitch) * cos(0.017453292f * cam->yaw);
+    v[1] = sin(0.017453292f * cam->pitch);
+    v[2] = cos(0.017453292f * cam->pitch) * sin(0.017453292f * cam->yaw);
+    PSVECScale((Vec *) v, (Vec *) v, cam->dist);
+    PSVECAdd(&cam->interest, (Vec *) v, &cam->eye);
+    HSD_CObjSetEyePosition(r, &cam->eye);
+    HSD_CObjSetInterest(r, &cam->interest);
     GObj_SetupGXLink(GObj_Create(0xC, 0xB, 0), fxViewDrawTarget, 0xC, 0);
     psSetCamera(r);
 }
@@ -688,16 +658,16 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
         v[1] = sin(0.017453292f * (180.0f + cam->pitch));
         v[2] = cos(0.017453292f * cam->pitch) * sin(0.017453292f * (180.0f + cam->yaw));
         PSVECScale((Vec *) v, (Vec *) v, cam->dist);
-        PSVECAdd((Vec *) cam->eye, (Vec *) v, (Vec *) cam->interest);
+        PSVECAdd(&cam->eye, (Vec *) v, &cam->interest);
     } else {
         v[0] = cos(0.017453292f * cam->pitch) * cos(0.017453292f * cam->yaw);
         v[1] = sin(0.017453292f * cam->pitch);
         v[2] = cos(0.017453292f * cam->pitch) * sin(0.017453292f * cam->yaw);
         PSVECScale((Vec *) v, (Vec *) v, cam->dist);
-        PSVECAdd((Vec *) cam->interest, (Vec *) v, (Vec *) cam->eye);
+        PSVECAdd(&cam->interest, (Vec *) v, &cam->eye);
     }
-    HSD_CObjSetEyePosition(cobj, (Vec *) cam->eye);
-    HSD_CObjSetInterest(cobj, (Vec *) cam->interest);
+    HSD_CObjSetEyePosition(cobj, &cam->eye);
+    HSD_CObjSetInterest(cobj, &cam->interest);
     dbgMoveTo(0x14, 0x24);
 }
 
@@ -847,10 +817,10 @@ void fxViewToolsCreate(void) {
 
 void fxViewFileCreate(void) {
     s32 fxViewFileUpdate();
-    char *p = (char *) heapAlloc(&mainHeap, 0x2D0);
-    fxViewAddControl(0, "EFFECT_VIEW", p, fxViewFileUpdate, fxViewFileFree);
-    memset(p, 0, 0x2D0);
-    strcpy(p + *(s32 *)(p + 0x240) * 0x18, "");
+    FileMenu *menu = (FileMenu *) heapAlloc(&mainHeap, sizeof(FileMenu));
+    fxViewAddControl(0, "EFFECT_VIEW", menu, fxViewFileUpdate, fxViewFileFree);
+    memset(menu, 0, sizeof(FileMenu));
+    strcpy(menu->names[menu->depth], "");
 }
 
 static char fxViewMenuNames[3][12] = {"MDL LOAD", "TXG LOAD", "PTCL LOAD"};
@@ -958,7 +928,7 @@ static Vec fxViewModelPosCm;
 static Vec fxViewModelPos;
 static s32 fxTestParam;
 
-void fxViewModelMenu(u8 *arg0) {
+void fxViewModelMenu(FileMenu *menu) {
     static s32 copies = 1;
     u32 *pad = &padStates[0].repeat;
     u32 flags = *pad;
@@ -1005,7 +975,7 @@ void fxViewModelMenu(u8 *arg0) {
         break;
     }
     dbgMoveTo(0x28, 0x24);
-    dbgPrintf("MODEL CONTROL: %s \n", arg0 + 0x258);
+    dbgPrintf("MODEL CONTROL: %s \n", menu->path);
     dbgPrintf("\n");
     dbgPrintf("  COPY NUM\n");
     dbgPrintf("    %d\n", copies);
@@ -1018,31 +988,31 @@ void fxViewModelMenu(u8 *arg0) {
     dbgMoveTo(0x14, (fxTestParam + 6) * 0xC);
     dbgPrintf(">");
     if (*pad & 0x100) {
-        *(s32 *)(arg0 + 0x250) = 0;
+        menu->selected = 0;
         fxViewModelPos.x = 0.1 * fxViewModelPosCm.x;
         fxViewModelPos.y = 0.1 * fxViewModelPosCm.y;
         fxViewModelPos.z = 0.1 * fxViewModelPosCm.z;
-        fxViewModelCreate((s32) arg0, copies, (f32 *) &fxViewModelPos);
+        fxViewModelCreate(menu, copies, &fxViewModelPos);
     } else if (*pad & 0x200) {
-        *(s32 *)(arg0 + 0x250) = 0;
+        menu->selected = 0;
     }
 }
 
 void fxViewModelUpdate(JointViewer *arg0);
-void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
+void fxViewModelCreate(FileMenu *menu, s32 count, Vec *pos) {
     Model *h;
     Model *o;
     s32 i;
-    s32 *p;
+    JointViewer *p;
     s32 j;
     f32 *v;
     u8 c;
-    h = modelCreate((void *)(arg0 + 0x258), 0, 0);
+    h = modelCreate(menu->path, 0, 0);
     if (h == 0) return;
-    if (modelAddChildren(h, arg1, 0) == 0) {
+    if (modelAddChildren(h, count, 0) == 0) {
         modelFreeTree(h);
     }
-    for (i = 0; i < arg1; i++) {
+    for (i = 0; i < count; i++) {
         o = modelGetChild(h, -1);
         o->flags |= 0x20000;
         o->flags &= ~1;
@@ -1050,19 +1020,19 @@ void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
         c = gobjKindJObj;
         gobjSetObj(o->gobj, c, o->jobj);
         GObj_SetupGXLink(o->gobj, fxViewModelDraw, 0xB, 0);
-        p = (s32 *)heapAlloc(&mainHeap, 0x38);
-        memset(p, 0, 0x38);
-        p[0] = (s32)o;
-        p[1] = fxViewAddControl(2, (void *)(arg0 + 0x258), p, fxViewModelUpdate, fxViewModelFree);
+        p = (JointViewer *)heapAlloc(&mainHeap, sizeof(JointViewer));
+        memset(p, 0, sizeof(JointViewer));
+        p->model = o;
+        p->control = fxViewAddControl(2, menu->path, p, fxViewModelUpdate, fxViewModelFree);
         o->flags |= 0x40;
         modelAddAnim(o, 0, 0);
         if (o->count != 0) {
             o->joints->flags |= 0x1E4;
             o->joints->flags &= ~0xA;
             v = o->joints->mtx[0];
-            v[3] = arg2[0];
-            v[7] = arg2[1];
-            v[11] = arg2[2];
+            v[3] = pos->x;
+            v[7] = pos->y;
+            v[11] = pos->z;
             for (j = 1; j < o->count; j++) {
                 o->joints[j].flags |= 6;
             }
@@ -1071,6 +1041,9 @@ void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
 }
 
 static char fxViewTsrNames[4][12] = {"trans", "scale", "quaternion", "rotation"};
+
+/* v[arg0->cursor - 2], which compiles differently */
+#define SELECTED_VALUE (*(f32 *)((u8 *)v + arg0->cursor * 4 - 8))
 
 void fxViewModelUpdate(JointViewer *arg0) {
     static s32 modelDownPow = 4;
@@ -1081,7 +1054,8 @@ void fxViewModelUpdate(JointViewer *arg0) {
     s32 *idx;
     ModelJoint *e;
     f32 *v;
-    u32 *w;
+    HSD_JObj *jobj;
+    HSD_DObj *dobj;
     s32 cursor;
 
     if (*fl & 0x200) {
@@ -1142,18 +1116,18 @@ void fxViewModelUpdate(JointViewer *arg0) {
             case 0:
             case 1:
                 if (*fl & 1) {
-                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) -= 0.2f;
+                    SELECTED_VALUE -= 0.2f;
                 }
                 if (*fl & 2) {
-                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) += 0.2f;
+                    SELECTED_VALUE += 0.2f;
                 }
                 break;
             case 2:
                 if (*fl & 1) {
-                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) -= 2.0f;
+                    SELECTED_VALUE -= 2.0f;
                 }
                 if (*fl & 2) {
-                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) += 2.0f;
+                    SELECTED_VALUE += 2.0f;
                 }
                 {
                     s32 a = ((s32)(182.04445f * v[0]) + 2) >> 2;
@@ -1172,10 +1146,10 @@ void fxViewModelUpdate(JointViewer *arg0) {
                 e->quat.z = arg0->axis[2];
             case 3:
                 if (*fl & 1) {
-                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) -= 2.0f;
+                    SELECTED_VALUE -= 2.0f;
                 }
                 if (*fl & 2) {
-                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) += 2.0f;
+                    SELECTED_VALUE += 2.0f;
                 }
                 e->rotate.x = 0.017453292f * arg0->rot[0];
                 e->rotate.y = 0.017453292f * arg0->rot[1];
@@ -1215,7 +1189,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
     dbgPrintf("   Y  %f(%8f) \n", v[1], arg0->axis[1], e->rotate.y);
     dbgPrintf("   Z  %f(%8f) \n", v[2], arg0->axis[1], e->rotate.z);
     dbgPrintf("   W  %f(%8f) \n", v[3], arg0->axis[2], e->rotateW);
-    w = (u32 *) e->jobj;
+    jobj = e->jobj;
     cnt = 6;
     dbgPrintf("-- TSR --\n");
     cnt++;
@@ -1227,97 +1201,96 @@ void fxViewModelUpdate(JointViewer *arg0) {
     cnt++;
     dbgPrintf("dobj   %x \n", e->dobj);
     cnt++;
-    if (w != NULL) {
-        dbgPrintf("-- JOBJ -- %x \n", w);
+    if (jobj != NULL) {
+        dbgPrintf("-- JOBJ -- %x \n", jobj);
         cnt++;
-        dbgPrintf("next       %x \n", w[2]);
+        dbgPrintf("next       %x \n", jobj->next);
         cnt++;
-        dbgPrintf("parent     %x \n", w[3]);
+        dbgPrintf("parent     %x \n", jobj->parent);
         cnt++;
-        dbgPrintf("child      %x \n", w[4]);
+        dbgPrintf("child      %x \n", jobj->child);
         cnt++;
-        dbgPrintf("rotate     %8f %8f %8f \n", ((f32 *)w)[7], ((f32 *)w)[8], ((f32 *)w)[9]);
+        dbgPrintf("rotate     %8f %8f %8f \n", jobj->rotate.x, jobj->rotate.y, jobj->rotate.z);
         cnt++;
-        dbgPrintf("scale      %8f %8f %8f \n", ((f32 *)w)[11], ((f32 *)w)[12], ((f32 *)w)[13]);
+        dbgPrintf("scale      %8f %8f %8f \n", jobj->scale.x, jobj->scale.y, jobj->scale.z);
         cnt++;
-        dbgPrintf("translate  %8f %8f %8f \n", ((f32 *)w)[14], ((f32 *)w)[15], ((f32 *)w)[16]);
+        dbgPrintf("translate  %8f %8f %8f \n", jobj->translate.x, jobj->translate.y, jobj->translate.z);
         cnt++;
-        dbgPrintf("aobj       %x \n", w[31]);
+        dbgPrintf("aobj       %x \n", jobj->aobj);
         cnt++;
-        if (w[31] != 0) {
+        if (jobj->aobj != NULL) {
             dbgPrintf("-- JOBJ ");
-            fxViewEditAObj((void *)w[31], (s32) &arg0->cursor, &cnt);
+            fxViewEditAObj(jobj->aobj, &arg0->cursor, &cnt);
         }
     }
-    w = (u32 *) e->dobj;
-    while (w != NULL) {
+    dobj = e->dobj;
+    while (dobj != NULL) {
         dbgPrintf("-- DOBJ -- \n");
         cnt++;
-        dbgPrintf("next  %x \n", w[1]);
+        dbgPrintf("next  %x \n", dobj->next);
         cnt++;
-        dbgPrintf("mobj  %x \n", w[2]);
+        dbgPrintf("mobj  %x \n", dobj->mobj);
         cnt++;
-        dbgPrintf("pobj  %x \n", w[3]);
+        dbgPrintf("pobj  %x \n", dobj->pobj);
         cnt++;
-        dbgPrintf("aobj  %x \n", w[4]);
+        dbgPrintf("aobj  %x \n", dobj->aobj);
         cnt++;
-        dbgPrintf("flags %x \n", w[5]);
+        dbgPrintf("flags %x \n", dobj->flags);
         cnt++;
-        if (w[2] != 0) {
+        if (dobj->mobj != NULL) {
             dbgPrintf("-- DOBJ ");
-            fxViewPrintMObj((void *)w[2], (s32) &arg0->cursor, &cnt);
+            fxViewPrintMObj(dobj->mobj, &arg0->cursor, &cnt);
         }
-        w = (u32 *)w[1];
+        dobj = dobj->next;
     }
 }
 
-void fxViewPrintMObj(u32 *p, s32 arg1, s32 *arg2) {
+void fxViewPrintMObj(HSD_MObj *mobj, s32 *cursor, s32 *line) {
     dbgPrintf("-- MOBJ -- \n");
-    *arg2 += 1;
-    dbgPrintf("  rendermode %x \n", p[1]);
-    *arg2 += 1;
-    dbgPrintf("  tobj       %x \n", p[2]);
-    *arg2 += 1;
-    dbgPrintf("  mat        %x \n", p[3]);
-    *arg2 += 1;
-    dbgPrintf("  pe         %x \n", p[4]);
-    *arg2 += 1;
-    dbgPrintf("  aobj       %x \n", p[5]);
-    *arg2 += 1;
-    dbgPrintf("  tevdesc    %x \n", p[6]);
-    *arg2 += 1;
-    dbgPrintf("  texp       %x \n", p[7]);
-    *arg2 += 1;
-    if (p[2] != 0) {
+    *line += 1;
+    dbgPrintf("  rendermode %x \n", mobj->rendermode);
+    *line += 1;
+    dbgPrintf("  tobj       %x \n", mobj->tobj);
+    *line += 1;
+    dbgPrintf("  mat        %x \n", mobj->mat);
+    *line += 1;
+    dbgPrintf("  pe         %x \n", mobj->pe);
+    *line += 1;
+    dbgPrintf("  aobj       %x \n", mobj->aobj);
+    *line += 1;
+    dbgPrintf("  tevdesc    %x \n", mobj->tevdesc);
+    *line += 1;
+    dbgPrintf("  texp       %x \n", mobj->texp);
+    *line += 1;
+    if (mobj->tobj != NULL) {
         dbgPrintf("-- MOBJ ");
-        fxViewPrintTObj((void *)p[2], arg1, arg2);
+        fxViewPrintTObj(mobj->tobj, cursor, line);
     }
-    if (p[5] != 0) {
+    if (mobj->aobj != NULL) {
         dbgPrintf("-- MOBJ ");
-        fxViewEditAObj((void *)p[5], arg1, arg2);
+        fxViewEditAObj(mobj->aobj, cursor, line);
     }
-    if (p[3] != 0) {
+    if (mobj->mat != NULL) {
         dbgPrintf("-- MOBJ ");
-        fxViewEditMaterial((void *)p[3], (s32 *) arg1, arg2);
+        fxViewEditMaterial(mobj->mat, cursor, line);
     }
 }
 
-void fxViewEditAObj(void *a, s32 arg1, s32 *arg2) {
-    u8 *arg0 = a;
+void fxViewEditAObj(HSD_AObj *aobj, s32 *cursor, s32 *line) {
     f32 *p;
-    s32 d = *(s32 *)arg1 - *arg2;
+    s32 d = *cursor - *line;
     switch (d) {
     case 2:
-        p = (f32 *)(arg0 + 4);
+        p = &aobj->curr_frame;
         break;
     case 3:
-        p = (f32 *)(arg0 + 8);
+        p = &aobj->rewind_frame;
         break;
     case 4:
-        p = (f32 *)(arg0 + 0xC);
+        p = &aobj->end_frame;
         break;
     case 5:
-        p = (f32 *)(arg0 + 0x10);
+        p = &aobj->framerate;
         break;
     }
     switch (d) {
@@ -1335,21 +1308,21 @@ void fxViewEditAObj(void *a, s32 arg1, s32 *arg2) {
         break;
     }
     dbgPrintf("-- AOBJ -- \n");
-    *arg2 += 1;
-    dbgPrintf("    flags       %x \n", *(s32 *)arg0);
-    *arg2 += 1;
-    dbgPrintf("    frame       %f \n", *(f32 *)(arg0 + 4));
-    *arg2 += 1;
-    dbgPrintf("    startframe  %f \n", *(f32 *)(arg0 + 8));
-    *arg2 += 1;
-    dbgPrintf("    endframe    %f \n", *(f32 *)(arg0 + 0xC));
-    *arg2 += 1;
-    dbgPrintf("    rate        %f \n", *(f32 *)(arg0 + 0x10));
-    *arg2 += 1;
-    dbgPrintf("    fobj        %x \n", *(s32 *)(arg0 + 0x14));
-    *arg2 += 1;
-    dbgPrintf("    jobj        %x \n", *(s32 *)(arg0 + 0x18));
-    *arg2 += 1;
+    *line += 1;
+    dbgPrintf("    flags       %x \n", aobj->flags);
+    *line += 1;
+    dbgPrintf("    frame       %f \n", aobj->curr_frame);
+    *line += 1;
+    dbgPrintf("    startframe  %f \n", aobj->rewind_frame);
+    *line += 1;
+    dbgPrintf("    endframe    %f \n", aobj->end_frame);
+    *line += 1;
+    dbgPrintf("    rate        %f \n", aobj->framerate);
+    *line += 1;
+    dbgPrintf("    fobj        %x \n", aobj->fobj);
+    *line += 1;
+    dbgPrintf("    jobj        %x \n", aobj->hsd_obj);
+    *line += 1;
 }
 
 /*
@@ -1438,65 +1411,65 @@ void dumpTExp(u32 *p, s32 *line) {
     *line += 1;
 }
 
-void fxViewPrintTObj(void *a, s32 arg1, s32 *arg2) {
-    u32 *p = a;
-    while (p != NULL) {
+void fxViewPrintTObj(HSD_TObj *first, s32 *cursor, s32 *line) {
+    HSD_TObj *tobj = first;
+    while (tobj != NULL) {
         dbgPrintf("-- TOBJ -- \n");
-        *arg2 += 1;
-        dbgPrintf("  *next        %x \n", p[2]);
-        *arg2 += 1;
-        dbgPrintf("  id           %x \n", p[3]);
-        *arg2 += 1;
-        dbgPrintf("  *aobj        %x \n", p[0x19]);
-        *arg2 += 1;
-        if (p[0x19] != 0) {
+        *line += 1;
+        dbgPrintf("  *next        %x \n", tobj->next);
+        *line += 1;
+        dbgPrintf("  id           %x \n", tobj->id);
+        *line += 1;
+        dbgPrintf("  *aobj        %x \n", tobj->aobj);
+        *line += 1;
+        if (tobj->aobj != NULL) {
             dbgPrintf("-- TOBJ ");
-            fxViewEditAObj((void *)p[0x19], arg1, arg2);
+            fxViewEditAObj(tobj->aobj, cursor, line);
         }
-        p = (u32 *)p[2];
+        tobj = tobj->next;
     }
 }
 
-void fxViewEditMaterial(u8 *arg0, s32 *arg1, s32 *arg2) {
-    switch (*arg1 - *arg2) {
+void fxViewEditMaterial(HSD_Material *mat, s32 *cursor, s32 *line) {
+    switch (*cursor - *line) {
     case 1:
-        fxViewEditColor(arg0);
+        fxViewEditColor((u8 *) &mat->ambient);
         break;
     case 2:
-        fxViewEditColor(arg0 + 4);
+        fxViewEditColor((u8 *) &mat->diffuse);
         break;
     case 3:
-        fxViewEditColor(arg0 + 8);
+        fxViewEditColor((u8 *) &mat->specular);
         break;
     case 4:
         if (padStates[0].repeat & 2) {
-            *(f32 *)(arg0 + 0xC) += 0.01f;
+            mat->alpha += 0.01f;
         }
         if (padStates[0].repeat & 1) {
-            *(f32 *)(arg0 + 0xC) -= 0.01f;
+            mat->alpha -= 0.01f;
         }
         break;
     case 5:
         if (padStates[0].repeat & 2) {
-            *(f32 *)(arg0 + 0x10) += 0.1f;
+            mat->shininess += 0.1f;
         }
         if (padStates[0].repeat & 1) {
-            *(f32 *)(arg0 + 0x10) -= 0.1f;
+            mat->shininess -= 0.1f;
         }
         break;
     }
     dbgPrintf("-- Material -- \n");
-    *arg2 += 1;
-    dbgPrintf("    ambient    %08x \n", *(s32 *)arg0);
-    *arg2 += 1;
-    dbgPrintf("    diffuse    %08x \n", *(s32 *)(arg0 + 4));
-    *arg2 += 1;
-    dbgPrintf("    specular   %08x \n", *(s32 *)(arg0 + 8));
-    *arg2 += 1;
-    dbgPrintf("    alpha      %08f \n", *(f32 *)(arg0 + 0xC));
-    *arg2 += 1;
-    dbgPrintf("    shininesst %08f \n", *(f32 *)(arg0 + 0x10));
-    *arg2 += 1;
+    *line += 1;
+    dbgPrintf("    ambient    %08x \n", *(s32 *) &mat->ambient);
+    *line += 1;
+    dbgPrintf("    diffuse    %08x \n", *(s32 *) &mat->diffuse);
+    *line += 1;
+    dbgPrintf("    specular   %08x \n", *(s32 *) &mat->specular);
+    *line += 1;
+    dbgPrintf("    alpha      %08f \n", mat->alpha);
+    *line += 1;
+    dbgPrintf("    shininesst %08f \n", mat->shininess);
+    *line += 1;
 }
 
 void fxViewEditColor(u8 *arg0) {
@@ -1549,36 +1522,36 @@ void fxViewModelDraw(HSD_GObj *gobj, u32 pass) {
     HSD_StateInvalidate(-1);
 }
 
-void fxViewModelFree(s32 *arg0) {
-    modelFreeTree((Model *) *arg0);
-    heapFree(&mainHeap, (void *) ((s32)arg0));
+void fxViewModelFree(JointViewer *viewer) {
+    modelFreeTree(viewer->model);
+    heapFree(&mainHeap, viewer);
 }
 
-void fxViewTxgMenu(char *arg0) {
+void fxViewTxgMenu(FileMenu *menu) {
     dbgMoveTo(0x28, 0x24);
-    dbgPrintf("TXG CONTROL: %s \n", arg0 + 0x258);
+    dbgPrintf("TXG CONTROL: %s \n", menu->path);
     dbgPrintf("\n");
     dbgPrintf("\n");
     dbgPrintf(" A:SET  B:BACK \n");
     if (padStates[0].repeat & 0x100) {
-        *(s32 *)(arg0 + 0x250) = 0;
-        fxViewTxgCreate(arg0);
+        menu->selected = 0;
+        fxViewTxgCreate(menu);
     } else if (padStates[0].repeat & 0x200) {
-        *(s32 *)(arg0 + 0x250) = 0;
+        menu->selected = 0;
     }
 }
 
-int fxViewTxgCreate(char *arg0) {
+int fxViewTxgCreate(FileMenu *menu) {
     s32 r;
-    s32 *p;
-    r = txgLoad((s32)(arg0 + 0x258), 0);
+    TxgViewer *p;
+    r = txgLoad((s32)(menu->path), 0);
     if (r != 0) {
-        p = (s32 *)heapAlloc(&mainHeap, 0x2C);
-        memset(p, 0, 0x2C);
-        p[0] = r;
-        p[1] = (s32) GObj_Create(0xA, 0xE, 0);
-        GObj_SetupGXLink((HSD_GObj *) p[1], fn_800C89D8, 0xC, 0);
-        p[2] = fxViewAddControl(2, arg0 + 0x258, p, fn_800C89D4, fxViewTxgFree);
+        p = (TxgViewer *)heapAlloc(&mainHeap, sizeof(TxgViewer));
+        memset(p, 0, sizeof(TxgViewer));
+        p->txg = (Txg *)r;
+        p->gobj = GObj_Create(0xA, 0xE, 0);
+        GObj_SetupGXLink(p->gobj, fn_800C89D8, 0xC, 0);
+        p->control = fxViewAddControl(2, menu->path, p, fn_800C89D4, fxViewTxgFree);
     }
 }
 
@@ -1594,14 +1567,14 @@ void fxViewTxgFree(s32 arg0) {
     heapFree(&mainHeap, (void *) arg0);
 }
 
-void fxViewParticleMenu(char *arg0) {
+void fxViewParticleMenu(FileMenu *menu) {
     dbgMoveTo(0x1E, 0x24);
-    dbgPrintf("PARTICLE CONTROL:%s \n", arg0 + 0x258);
+    dbgPrintf("PARTICLE CONTROL:%s \n", menu->path);
     dbgPrintf("   A:SET / B:BACK \n");
     if (padStates[0].repeat & 0x200) {
-        *(s32 *)(arg0 + 0x250) = 0;
+        menu->selected = 0;
     } else if (padStates[0].repeat & 0x100) {
-        *(s32 *)(arg0 + 0x250) = 0;
+        menu->selected = 0;
     }
 }
 
@@ -1612,11 +1585,11 @@ static char sCharBankNames[17][0x10] = {
 };
 
 static inline s32 *getParticleBank(char *name) {
-    u8 *o = assetLoad((s32)name, 4);
-    if (o == NULL) {
+    Asset *asset = assetLoad((s32)name, 4);
+    if (asset == NULL) {
         return NULL;
     }
-    return *(s32 **)(o + 0x34);
+    return (s32 *)asset->particles;
 }
 
 void fxViewLoadParticles(void) {
@@ -1730,39 +1703,39 @@ void particleMoveUpdate(f32 *arg0) {
 }
 
 void fxViewParticleCreate(void) {
-    void *p;
+    ParticleViewer *p;
     HSD_GObj *h = GObj_Create(0x13, 0x10, 0);
     GObj_SetupGXLink(h, fxViewParticleDraw, 0xD, 0);
-    p = (void *) heapAlloc(&mainHeap, 0x18);
-    memset(p, 0, 0x18);
+    p = (ParticleViewer *) heapAlloc(&mainHeap, sizeof(ParticleViewer));
+    memset(p, 0, sizeof(ParticleViewer));
     fxViewAddControl(0, "PARTICLE_CTRL", p, fxViewParticleUpdate, fxViewParticleFree);
 }
 
-void fxViewParticleUpdate(s32 *arg0) {
+void fxViewParticleUpdate(ParticleViewer *viewer) {
     s32 *p;
     u32 *flags = &padStates[0].repeat;
 
     if (*flags & 8) {
-        arg0[2]--;
+        viewer->cursor--;
     }
     if (*flags & 4) {
-        arg0[2]++;
+        viewer->cursor++;
     }
-    if (arg0[2] < 0) {
-        arg0[2] = 2;
+    if (viewer->cursor < 0) {
+        viewer->cursor = 2;
     }
-    if (arg0[2] > 2) {
-        arg0[2] = 0;
+    if (viewer->cursor > 2) {
+        viewer->cursor = 0;
     }
-    switch (arg0[2]) {
+    switch (viewer->cursor) {
     case 0:
-        p = &arg0[3];
+        p = &viewer->linkNo;
         break;
     case 1:
-        p = &arg0[4];
+        p = &viewer->bank;
         break;
     case 2:
-        p = &arg0[5];
+        p = &viewer->id;
         break;
     }
     if (*flags & 1) {
@@ -1774,20 +1747,20 @@ void fxViewParticleUpdate(s32 *arg0) {
     if (*p < 0) {
         *p = 0;
     }
-    dbgMoveTo(0x14, (arg0[2] + 3) * 0xC);
+    dbgMoveTo(0x14, (viewer->cursor + 3) * 0xC);
     dbgPrintf(">\n");
     dbgMoveTo(0x28, 0x24);
-    dbgPrintf("LINKNO %d \n", arg0[3]);
-    dbgPrintf("BANK   %d \n", arg0[4]);
-    dbgPrintf("ID     %d \n", arg0[5]);
+    dbgPrintf("LINKNO %d \n", viewer->linkNo);
+    dbgPrintf("BANK   %d \n", viewer->bank);
+    dbgPrintf("ID     %d \n", viewer->id);
     dbgPrintf("\n");
     dbgPrintf("ADD:   A - GENERATOR   B - PARTICLE \n");
     dbgPrintf("CLR:   L - GENERATOR   R - PARTICLE \n");
     if (*flags & 0x100) {
-        psStartGenerator(arg0[3], arg0[4], arg0[5]);
+        psStartGenerator(viewer->linkNo, viewer->bank, viewer->id);
     }
     if (*flags & 0x200) {
-        psStartParticle(arg0[3], arg0[4], arg0[5]);
+        psStartParticle(viewer->linkNo, viewer->bank, viewer->id);
     }
     if (*flags & 0x40) {
         psKillAllGenerators();

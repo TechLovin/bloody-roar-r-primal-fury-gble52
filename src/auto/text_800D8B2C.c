@@ -68,14 +68,14 @@ static f32 boltImages[8] = {0.0f, 1.0f, 2.0f, 3.0f, 0.0f, 1.0f, 2.0f, 3.0f};
 static f32 boltTexStarts[8] = {0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f};
 static f32 boltTexSpeeds[8] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 
-u32 *fxStart(Script *script, s32 msg, s32 index, s32 *target, s32 chr, u32 *args) {
+u32 *fxStart(Script *script, s32 msg, s32 index, Chr *target, Chr *chr, u32 *args) {
     if (target == NULL) {
         sysWork.msgTarget = 0;
     } else {
-        sysWork.msgTarget = target[5] + 1;
+        sysWork.msgTarget = target->playerId + 1;
     }
     sysWork.msg = msg;
-    sysWork.msgPtrs[0] = (void *) chr;
+    sysWork.msgPtrs[0] = chr;
     return fxStartFuncs[index](script, chr, args);
 }
 
@@ -84,36 +84,36 @@ s32 fxSendNone(s32 a, s32 b, s32 arg2) {
     return arg2;
 }
 
-s32 *fxSendJoint(s32 a, u8 *arg1, s32 *arg2) {
-    u32 r;
-    sysWork.msgArgs[0] = *arg2;
-    r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
-    sysWork.msgPtrs[1] = (void *) r;
-    if (r != 0) {
+s32 *fxSendJoint(s32 a, Chr *chr, s32 *args) {
+    MtxPtr mtx;
+    sysWork.msgArgs[0] = *args;
+    mtx = modelGetMappedJointMtx(chr->motion, chr->model, *args);
+    sysWork.msgPtrs[1] = mtx;
+    if (mtx != NULL) {
         taskSendList(0x10, 0x800, 1);
     }
-    return arg2 + 1;
+    return args + 1;
 }
 
-s32 *fxSendJointValue(s32 a, u8 *arg1, s32 *arg2) {
-    u32 r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
-    sysWork.msgPtrs[1] = (void *) r;
-    if (r != 0) {
-        sysWork.msgArgs[0] = arg2[1];
-        sysWork.msgFloats[0] = *(f32 *)&arg2[1];
-        sysWork.msgArgs[1] = arg2[0];
+s32 *fxSendJointValue(s32 a, Chr *chr, s32 *args) {
+    MtxPtr mtx = modelGetMappedJointMtx(chr->motion, chr->model, *args);
+    sysWork.msgPtrs[1] = mtx;
+    if (mtx != NULL) {
+        sysWork.msgArgs[0] = args[1];
+        sysWork.msgFloats[0] = *(f32 *)&args[1];
+        sysWork.msgArgs[1] = args[0];
         taskSendList(0x10, 0x800, 1);
     }
-    return arg2 + 2;
+    return args + 2;
 }
 
-s32 *fxSendTwoJoints(s32 a, u8 *arg1, s32 *arg2) {
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    sysWork.msgPtrs[2] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
-    if ((u32) sysWork.msgPtrs[1] != 0 && (u32) sysWork.msgPtrs[2] != 0) {
+s32 *fxSendTwoJoints(s32 a, Chr *chr, s32 *args) {
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
+    sysWork.msgPtrs[2] = modelGetMappedJointMtx(chr->motion, chr->model, args[1]);
+    if (sysWork.msgPtrs[1] != NULL && sysWork.msgPtrs[2] != NULL) {
         taskSendList(0x10, 0x800, 1);
     }
-    return arg2 + 2;
+    return args + 2;
 }
 
 /* effect parameters at sysWork, read by taskSendList's generators */
@@ -135,7 +135,7 @@ static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
     dst[2] = *z;
 }
 
-u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
+s32 *fxSendPosDir(s32 unused, Chr *chr, s32 *args) {
     f32 *y;
     f32 *z;
     f32 *dir;
@@ -145,23 +145,23 @@ u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
     f32 *t;
     HSD_Generator *o;
     if (!(dbgOptions.flags & DBG_EFFECT)) {
-        return b + 0xC;
+        return args + 3;
     }
-    t = (f32 *)modelGetMappedJointMtx(*(void **)(a + 0x10C), *(void **)(a + 0x108), *(s32 *)b);
+    t = (f32 *)modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
     sysWork.workVec[0].x = t[3];
     pos = &sysWork.workVec[0].x;
     *(y = &pos[1]) = t[7];
     *(z = &pos[2]) = t[11];
     dir = &sysWork.workVec[1].x;
-    vecFromPolar(dir, -(*(s32 *)(a + 0x280) + 0x8000),
-                -((((*(s32 *)(a + 0x190) + *(s32 *)(a + 0x19C) + *(s32 *)(a + 0x278)) << 16) >> 16) - 0x4000));
-    sysWork.msgArgs[0] = *(s32 *)(b + 4);
-    sysWork.msgArgs[1] = *(s32 *)(b + 8);
-    sysWork.msgFloats[0] = -(1.5f * (f32)*(u32 *)(b + 4) + 10.0f);
+    vecFromPolar((Vec *) dir, -(chr->attackAngle + 0x8000),
+                -((((chr->modelAngle + chr->angleDiff + chr->attackDir) << 16) >> 16) - 0x4000));
+    sysWork.msgArgs[0] = args[1];
+    sysWork.msgArgs[1] = args[2];
+    sysWork.msgFloats[0] = -(1.5f * (f32)(u32)args[1] + 10.0f);
     taskSendList(0x10, 0x800, 1);
     if (dbgOptions.flags & DBG_MOJI) {
         s32 st;
-        if (optionData.blood != 0 && ((st = *(s32 *)(a + 0x7F4)) == 0xC || st == 2)) {
+        if (optionData.blood != 0 && ((st = chr->trailKind) == 0xC || st == 2)) {
             o = psStartGenerator(0, 0, 2);
             dirY = &dir[1];
             dirZ = &dir[2];
@@ -181,138 +181,136 @@ u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
             setVector(&o->vel.x, dir, &dir[1], &dir[2]);
         }
     }
-    return b + 0xC;
+    return args + 3;
 }
 
-s32 *fxSendValues(s32 a, u8 *arg1, s32 *arg2) {
-    sysWork.msgArgs[0] = arg2[0];
-    sysWork.msgArgs[1] = arg2[1];
-    sysWork.msgArgs[2] = arg2[2];
-    sysWork.msgFloats[0] = *(f32 *)&arg2[0];
-    sysWork.msgFloats[1] = *(f32 *)&arg2[1];
-    sysWork.msgFloats[2] = *(f32 *)&arg2[2];
+s32 *fxSendValues(s32 a, Chr *chr, s32 *args) {
+    sysWork.msgArgs[0] = args[0];
+    sysWork.msgArgs[1] = args[1];
+    sysWork.msgArgs[2] = args[2];
+    sysWork.msgFloats[0] = *(f32 *)&args[0];
+    sysWork.msgFloats[1] = *(f32 *)&args[1];
+    sysWork.msgFloats[2] = *(f32 *)&args[2];
     taskSendList(0x10, 0x800, 1);
-    return arg2 + 3;
+    return args + 3;
 }
 
-s32 *fxSendJointValues(s32 a, u8 *arg1, s32 *arg2) {
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    sysWork.msgArgs[0] = arg2[0];
-    sysWork.msgArgs[1] = arg2[1];
-    sysWork.msgArgs[2] = arg2[2];
-    sysWork.msgFloats[0] = *(f32 *)&arg2[1];
-    sysWork.msgFloats[1] = *(f32 *)&arg2[2];
+s32 *fxSendJointValues(s32 a, Chr *chr, s32 *args) {
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
+    sysWork.msgArgs[0] = args[0];
+    sysWork.msgArgs[1] = args[1];
+    sysWork.msgArgs[2] = args[2];
+    sysWork.msgFloats[0] = *(f32 *)&args[1];
+    sysWork.msgFloats[1] = *(f32 *)&args[2];
     taskSendList(0x10, 0x800, 1);
-    return arg2 + 3;
+    return args + 3;
 }
 
-s32 *fxSendJointVec(s32 a, u8 *arg1, s32 *arg2) {
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    sysWork.msgArgs[0] = arg2[0];
-    sysWork.msgArgs[1] = arg2[1];
-    sysWork.msgFloats[1] = *(f32 *)&arg2[1];
-    sysWork.workVec[0].x = *(f32 *)&arg2[2];
-    sysWork.workVec[0].y = *(f32 *)&arg2[3];
-    sysWork.workVec[0].z = *(f32 *)&arg2[4];
+s32 *fxSendJointVec(s32 a, Chr *chr, s32 *args) {
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
+    sysWork.msgArgs[0] = args[0];
+    sysWork.msgArgs[1] = args[1];
+    sysWork.msgFloats[1] = *(f32 *)&args[1];
+    sysWork.workVec[0].x = *(f32 *)&args[2];
+    sysWork.workVec[0].y = *(f32 *)&args[3];
+    sysWork.workVec[0].z = *(f32 *)&args[4];
     taskSendList(0x10, 0x800, 1);
-    return arg2 + 5;
+    return args + 5;
 }
 
-s32 *fxSendJointNumber(s32 a, u8 *arg1, s32 *arg2) {
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    sysWork.msgArgs[0] = arg2[1];
-    sysWork.msgFloats[0] = *(f32 *)&arg2[2];
+s32 *fxSendJointNumber(s32 a, Chr *chr, s32 *args) {
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
+    sysWork.msgArgs[0] = args[1];
+    sysWork.msgFloats[0] = *(f32 *)&args[2];
     taskSendList(0x10, 0x800, 1);
-    return arg2 + 3;
+    return args + 3;
 }
 
-u8 *fxSendJointAlpha(void *arg0, u8 *arg1, u8 *arg2) {
+s32 *fxSendJointAlpha(s32 unused, Chr *chr, s32 *args) {
     SysWork *g;
-    s32 t;
-    f32 sp[2];
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *(s32 *)arg2);
+    Vec dir;
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
     g = &sysWork;
-    g->msgArgs[0] = *(s32 *)(arg2 + 4);
-    g->msgArgs[1] = *(s32 *)(arg2 + 8);
-    g->msgArgs[2] = *(s32 *)(arg2 + 0xC);
-    g->msgArgs[3] = *(s32 *)(arg2 + 0x10);
-    g->msgFloats[0] = (f32)(u8)*(s32 *)(arg2 + 4) / 255.0f;
-    g->msgFloats[1] = *(f32 *)(arg2 + 0x14);
-    t = *(s32 *)(arg2 + 8);
-    switch (t) {
+    g->msgArgs[0] = args[1];
+    g->msgArgs[1] = args[2];
+    g->msgArgs[2] = args[3];
+    g->msgArgs[3] = args[4];
+    g->msgFloats[0] = (f32)(u8)args[1] / 255.0f;
+    g->msgFloats[1] = *(f32 *)&args[5];
+    switch (args[2]) {
     case 0:
     case 1:
     case 2:
     case 3:
-        arg2 += 0x18;
+        args += 6;
         break;
     case 4: {
-        s32 r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *(s32 *)(arg2 + 0x18));
-        vecFromPolarX(sp, -(*(s32 *)(arg2 + 0x1C) * 16 - 0x8000), *(s32 *)(arg2 + 0x20) * 16 + 0x4000);
-        PSMTXMultVecSR((f32 (*)[4]) r, (Vec *) sp, (Vec *) &g->workVec[0]);
-        arg2 += 0x24;
+        MtxPtr mtx = modelGetMappedJointMtx(chr->motion, chr->model, args[6]);
+        vecFromPolarX(&dir, -(args[7] * 16 - 0x8000), args[8] * 16 + 0x4000);
+        PSMTXMultVecSR(mtx, &dir, (Vec *) &g->workVec[0]);
+        args += 9;
         break;
     }
     }
     taskSendList(0x10, 0x800, 1);
-    return arg2;
+    return args;
 }
 
-u8 *fxStartSpark(s32 unused, Chr *chr, s32 *arg1) {
-    s32 kind = arg1[0];
+s32 *fxStartSpark(s32 unused, Chr *chr, s32 *args) {
+    s32 kind = args[0];
     s32 h;
     s16 *s;
-    u8 *p = (u8 *)arg1;
+    s32 *p = args;
     FxSpark *r;
     if (!(dbgOptions.flags & DBG_EFFECT)) {
-        p += 4;
+        p++;
         switch (kind) {
-        case 0: p += 0x28; break;
-        case 1: p += 0x28; break;
-        case 2: p += 0x34; break;
-        case 3: p += 0x28; break;
+        case 0: p += 10; break;
+        case 1: p += 10; break;
+        case 2: p += 13; break;
+        case 3: p += 10; break;
         }
         return p;
     }
-    p += 4;
+    p++;
     h = txgLoad((s32)("chr/cmn/1100"), 0);
     {
-        s32 idx = *(s32 *)p;
+        s32 idx = ((FxSparkArgs *)p)->path;
         if (idx >= 100) {
             idx -= 100;
         }
         s = fxSparkPaths[idx];
     }
     for (;;) {
-        r = fxSparkCreate(chr, (Txg *) h, *s, *(s32 *)(p + 8), *(s32 *)(p + 0xC));
+        r = fxSparkCreate(chr, (Txg *) h, *s, ((FxSparkArgs *)p)->itemCount, ((FxSparkArgs *)p)->maxPoints);
         if (r == NULL) {
             break;
         }
         r->path = s;
-        if ((u32)*(s32 *)p >= 100) {
+        if ((u32)((FxSparkArgs *)p)->path >= 100) {
             r->flags |= 0x40000;
         }
         {
-            s32 look = *(s32 *)(p + 4);
+            s32 look = ((FxSparkArgs *)p)->look;
             r->image = (s32)boltImages[look];
             r->texStart = boltTexStarts[look];
             r->texSpeed = boltTexSpeeds[look];
         }
         r->owner = chr;
-        r->fadeTime = *(s32 *)(p + 0x10);
-        r->maxSpeed = *(f32 *)(p + 0x14);
-        r->width = *(f32 *)(p + 0x18);
-        r->pointDist = *(f32 *)(p + 0x1C);
-        r->jitter = *(f32 *)(p + 0x20);
-        r->alpha = *(f32 *)(p + 0x24);
+        r->fadeTime = ((FxSparkArgs *)p)->fadeTime;
+        r->maxSpeed = ((FxSparkArgs *)p)->maxSpeed;
+        r->width = ((FxSparkArgs *)p)->width;
+        r->pointDist = ((FxSparkArgs *)p)->pointDist;
+        r->jitter = ((FxSparkArgs *)p)->jitter;
+        r->alpha = ((FxSparkArgs *)p)->alpha;
         switch (kind) {
         case 0: break;
         case 1: r->flags |= 4; break;
         case 2:
             r->flags |= 0x10000;
-            r->interval = *(s32 *)(p + 0x28);
-            r->life = *(s32 *)(p + 0x2C);
-            r->stopMsg = *(s32 *)(p + 0x30);
+            r->interval = ((FxSparkArgs *)p)->interval;
+            r->life = ((FxSparkArgs *)p)->life;
+            r->stopMsg = ((FxSparkArgs *)p)->stopMsg;
             break;
         case 3: r->flags |= 0x20004; break;
         }
@@ -326,58 +324,59 @@ u8 *fxStartSpark(s32 unused, Chr *chr, s32 *arg1) {
         s++;
     }
     switch (kind) {
-    case 0: p += 0x28; break;
-    case 1: p += 0x28; break;
-    case 2: p += 0x34; break;
-    case 3: p += 0x28; break;
+    case 0: p += 10; break;
+    case 1: p += 10; break;
+    case 2: p += 13; break;
+    case 3: p += 10; break;
     }
     return p;
 }
 
-void *fxStartTrail(void *unused, Chr *arg0, u8 *arg1) {
+FxTrailArgs *fxStartTrail(s32 unused, Chr *chr, FxTrailArgs *args) {
     FxTrail *r;
     if (!(dbgOptions.flags & DBG_EFFECT)) {
-        return arg1 + 0x38;
+        return args + 1;
     }
-    r = fxTrailCreate(arg0, (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
+    r = fxTrailCreate(chr, modelGetMappedJointMtx(chr->motion, chr->model, args->joint), args->flags, args->points, args->steps);
     if (r != NULL) {
         u32 v;
-        r->pos.x = *(f32 *)(arg1 + 0x10);
-        r->pos.y = *(f32 *)(arg1 + 0x14);
-        r->pos.z = *(f32 *)(arg1 + 0x18);
-        v = *(u32 *)(arg1 + 0x1C);
+        r->pos.x = args->pos.x;
+        r->pos.y = args->pos.y;
+        r->pos.z = args->pos.z;
+        v = args->color;
         r->color.r = v >> 24;
         r->color.g = (v >> 16) & 0xFF;
         r->color.b = (v >> 8) & 0xFF;
         r->color.a = v & 0xFF;
-        v = *(u32 *)(arg1 + 0x20);
+        v = args->edgeColor;
         r->edgeColor.r = v >> 24;
         r->edgeColor.g = (v >> 16) & 0xFF;
         r->edgeColor.b = (v >> 8) & 0xFF;
         r->edgeColor.a = v & 0xFF;
-        r->width = *(f32 *)(arg1 + 0x24);
-        r->taper = *(f32 *)(arg1 + 0x28);
-        r->delay = *(s32 *)(arg1 + 0x2C);
-        r->life = *(s32 *)(arg1 + 0x30);
-        r->fadeTime = *(s32 *)(arg1 + 0x34);
+        r->width = args->width;
+        r->taper = args->taper;
+        r->delay = args->delay;
+        r->life = args->life;
+        r->fadeTime = args->fadeTime;
     }
-    return arg1 + 0x38;
+    return args + 1;
 }
 
-void *fxStartFlare(void *arg0, s32 arg1, void *arg2) {
-    s32 *p = (s32 *)(*(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x10) + 0x5c) + *(s32 *)arg2);
-    u8 *o;
-    s16 *a;
-    f32 *c;
-    s32 *d;
-    u8 *ent;
-    void **n;
-    s32 r;
+s32 *fxStartFlare(Script *script, s32 unused, s32 *args) {
+    /* the name of the texture file, then flags, number of parts and radius, then the parts' values */
+    s32 *p = (s32 *)(SCR_MAIN(script)->script.code + args[0]);
+    FxFlare *flare;
+    s16 *image;
+    f32 *dist;
+    s32 *color;
+    FxFlarePart *part;
+    ListNode *n;
+    s32 tex;
     s32 pad[2];
     if (!(dbgOptions.flags & DBG_EFFECT)) {
-        return (u8 *)arg2 + 0x10;
+        return args + 4;
     }
-    r = txgLoad((s32)p, 0);
+    tex = txgLoad((s32)p, 0);
     while (1) {
         s32 v = *p;
         if (!(v & 0xFF000000) || !(v & 0xFF0000) || !(v & 0xFF00) || !(v & 0xFF)) {
@@ -385,28 +384,28 @@ void *fxStartFlare(void *arg0, s32 arg1, void *arg2) {
         }
         p++;
     }
-    o = fxFlareCreate(r, p[1], p[2]);
-    if (o != 0) {
-        a = (s16 *)(p + 4);
-        c = (f32 *)a;
-        d = p;
-        *(f32 *)(o + 0x24) = ((f32 *)arg2)[1];
-        *(f32 *)(o + 0x28) = ((f32 *)arg2)[2];
-        *(f32 *)(o + 0x2c) = ((f32 *)arg2)[3];
-        *(f32 *)(o + 0x3c) = ((f32 *)p)[3];
-        n = *(void ***)(o + 0x10);
-        while ((ent = (u8 *)*n) != (u8 *)1) {
-            *(s16 *)(ent + 0x30) = *a;
-            *(s16 *)(ent + 0x32) = a[*(s32 *)(o + 0x20)];
-            a++;
-            *(f32 *)(ent + 0x34) = c[*(s32 *)(o + 0x20)];
-            c++;
-            *(s32 *)(ent + 0x38) = d[*(s32 *)(o + 0x20) * 2 + 4];
-            d++;
-            n = (void **)n[2];
+    flare = fxFlareCreate((Txg *)tex, p[1], p[2]);
+    if (flare != NULL) {
+        image = (s16 *)(p + 4);
+        dist = (f32 *)image;
+        color = p;
+        flare->pos.v.x = ((f32 *)args)[1];
+        flare->pos.v.y = ((f32 *)args)[2];
+        flare->pos.v.z = ((f32 *)args)[3];
+        flare->radius = ((f32 *)p)[3];
+        n = flare->list.next;
+        while ((part = n->item) != LIST_END) {
+            part->image = *image;
+            part->size = image[flare->count];
+            image++;
+            part->dist = dist[flare->count];
+            dist++;
+            *(s32 *)&part->color = color[flare->count * 2 + 4];
+            color++;
+            n = n->next;
         }
     }
-    return (u8 *)arg2 + 0x10;
+    return args + 4;
 }
 
 /* effect made of several parts (created by fxTrailMultiCreate) and its description in the data */
@@ -469,7 +468,7 @@ u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
             r->stopMsg = q->stopMsg;
             for (i = 0, s = q->parts; i < r->count; i++) {
                 e = &r->items[i];
-                e->mtx = (MtxPtr)modelGetMappedJointMtx(chr->motion, chr->model, q->parts[i].joint);
+                e->mtx = modelGetMappedJointMtx(chr->motion, chr->model, q->parts[i].joint);
                 initEffPart(e, &s[i]);
             }
         }
@@ -507,7 +506,7 @@ u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
             r->stopMsg = q->stopMsg;
             for (i = 0, s = q->parts; i < r->count; i++) {
                 e = &r->items[i];
-                e->mtx = (MtxPtr)modelGetMappedJointMtx(chr->motion, chr->model, q->parts[i].joint);
+                e->mtx = modelGetMappedJointMtx(chr->motion, chr->model, q->parts[i].joint);
                 initEffPart(e, &s[i]);
             }
         }
@@ -534,25 +533,25 @@ static inline void vecCopy(Vec4 *in, Vec4 *out) {
     out->z = in->z;
 }
 
-s32 *fxStartBolt(s32 unused, Chr *chr, s32 *arg1) {
+s32 *fxStartBolt(s32 unused, Chr *chr, s32 *args) {
     s32 flags;
     FxBolt *e;
-    s32 kind = arg1[0];
+    s32 kind = args[0];
     s32 a;
-    s32 b;
-    s32 *p = arg1 + 1;
+    MtxPtr b;
+    s32 *p = args + 1;
     s32 d;
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (kind) {
-        case 0: p = (s32 *)((u8 *)p + 0x44); break;
-        case 1: p = (s32 *)((u8 *)p + 0x48); break;
+        case 0: p = p + 0x11; break;
+        case 1: p = p + 0x12; break;
         }
         return p;
     }
     a = txgLoad((s32)("chr/cmn/1100"), 0);
     b = modelGetMappedJointMtx(chr->motion, chr->model, p[0]);
     {
-        s32 c = modelGetMappedJointMtx(chr->motion, chr->model, p[1]);
+        MtxPtr c = modelGetMappedJointMtx(chr->motion, chr->model, p[1]);
         if (chr->motion->flags & 4) {
             d = p[3] * 16;
             d = d + (0x8000 - d) * 2;
@@ -565,7 +564,7 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *arg1) {
             flags = 0x120001;
             break;
         }
-        e = fxBoltCreate(flags, chr, (Txg *) a, (MtxPtr) b, (MtxPtr) c);
+        e = fxBoltCreate(flags, chr, (Txg *) a, b, c);
     }
     if (e != NULL) {
         s32 look;
@@ -573,7 +572,7 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *arg1) {
         case 1:
             e->stopMsg = p[0x11];
         case 0:
-            vecFromPolarX(&e->dirOffset.x, -(p[2] * 16 - 0x8000), d + 0x4000);
+            vecFromPolarX(&e->dirOffset, -(p[2] * 16 - 0x8000), d + 0x4000);
             e->spreadMin = 182.04445f * *(f32 *)&p[4];
             e->spreadMax = 182.04445f * *(f32 *)&p[5];
             p += 6;
@@ -595,8 +594,8 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *arg1) {
         e->param.branchRate = *(f32 *)&p[10];
     }
     switch (kind) {
-    case 0: p = (s32 *)((u8 *)p + 0x2C); break;
-    case 1: p = (s32 *)((u8 *)p + 0x30); break;
+    case 0: p = p + 11; break;
+    case 1: p = p + 12; break;
     }
     return p;
 }
@@ -648,7 +647,7 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *arg1) {
             v[1] = chr->groundY;
             v[2] += s * sinTable[idx & 0x3FFF];
             vecCopy((Vec4 *)v, (Vec4 *)&e->pos);
-            vecFromPolar(&e->dir.x, 182.04445f * ((f32 *)q)[2], 0x18000 - ang);
+            vecFromPolar(&e->dir, 182.04445f * ((f32 *)q)[2], 0x18000 - ang);
             e->spreadMin = 182.04445f * ((f32 *)p)[5];
             e->spreadMax = 182.04445f * ((f32 *)p)[6];
             q += 7;
@@ -747,7 +746,7 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
         r->jitter = e->jitter;
         n = r->list.next;
         for (i = 0; (it = n->item) != (FxTrailItem *)1; i++, n = n->next) {
-            it->mtx = (MtxPtr)modelGetMappedJointMtx(chr->motion, chr->model, base->items[i].joint);
+            it->mtx = modelGetMappedJointMtx(chr->motion, chr->model, base->items[i].joint);
             it->pos.x = q[i].pos.x;
             it->pos.y = q[i].pos.y;
             it->pos.z = q[i].pos.z;
@@ -757,157 +756,157 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
 }
 #pragma pop
 
-u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
-    s32 t = *(s32 *)arg2;
-    u8 *c28 = sysWork.msgPtrs[2];
-    u8 *c31 = sysWork.msgPtrs[3];
-    u8 *c29 = sysWork.msgPtrs[4];
-    u8 *p = arg2 + 4;
+s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
+    s32 t = args[0];
+    Chr *target = sysWork.msgPtrs[2];
+    Chr *attacker = sysWork.msgPtrs[3];
+    Chr *chr = sysWork.msgPtrs[4];
+    s32 *p = args + 1;
     HSD_Generator *o;
-    u8 *s;
-    f32 sp20[3];
-    f32 sp14[3];
+    MtxPtr mtx;
+    Vec dir;
+    Vec pad;
     if ((dbgOptions.flags & (DBG_EFFECT | DBG_MOJI)) != (DBG_EFFECT | DBG_MOJI)) {
         switch (t) {
-        case 0: p += 4; break;
-        case 1: p += 0x10; break;
-        case 2: p += 0x14; break;
+        case 0: p++; break;
+        case 1: p += 4; break;
+        case 2: p += 5; break;
         }
         return p;
     }
     if (optionData.blood == 0) {
         switch (t) {
-        case 0: p += 4; break;
-        case 1: p += 0x10; break;
-        case 2: p += 0x14; break;
+        case 0: p++; break;
+        case 1: p += 4; break;
+        case 2: p += 5; break;
         }
         return p;
     }
     switch (t) {
     case 0:
         o = psStartGenerator(0, 0, 2);
-        s = (u8 *)modelGetMappedJointMtx(*(void **)(c28 + 0x10C), *(void **)(c28 + 0x108), *(s32 *)p);
-        o->pos.x = *(f32 *)(s + 0xC);
-        o->pos.y = *(f32 *)(s + 0x1C);
-        o->pos.z = *(f32 *)(s + 0x2C);
-        vecFromPolar(&o->vel.x, -(*(s32 *)(c31 + 0x280) + 0x8000), -((((*(s32 *)(c31 + 0x278) + (*(s32 *)(c31 + 0x190) + *(s32 *)(c31 + 0x19C))) << 16) >> 16) - 0x4000));
-        p += 4;
-        o->random = -(1.5f * (f32)*(s32 *)(c31 + 0x27C) + 10.0f);
+        mtx = modelGetMappedJointMtx(target->motion, target->model, p[0]);
+        o->pos.x = mtx[0][3];
+        o->pos.y = mtx[1][3];
+        o->pos.z = mtx[2][3];
+        vecFromPolar(&o->vel, -(attacker->attackAngle + 0x8000), -((((attacker->attackDir + (attacker->modelAngle + attacker->angleDiff)) << 16) >> 16) - 0x4000));
+        p++;
+        o->random = -(1.5f * (f32)attacker->attackPower + 10.0f);
         o->random *= 1.8f;
         break;
     case 1:
         o = psStartGenerator(0, 0, 2);
-        s = (u8 *)modelGetMappedJointMtx(*(void **)(c28 + 0x10C), *(void **)(c28 + 0x108), *(s32 *)p);
-        o->pos.x = *(f32 *)(s + 0xC);
-        o->pos.y = *(f32 *)(s + 0x1C);
-        o->pos.z = *(f32 *)(s + 0x2C);
-        c29 = (u8 *) (*(Model **)(c29 + 0x108))->joints[0].jobj->mtx;
-        vecFromPolarX(sp20, -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
-        PSMTXMultVecSR((f32 (*)[4]) c29, (Vec *) sp20, &o->vel);
-        o->random = -(f32)*(u32 *)(p + 0xC);
-        p += 0x10;
+        mtx = modelGetMappedJointMtx(target->motion, target->model, p[0]);
+        o->pos.x = mtx[0][3];
+        o->pos.y = mtx[1][3];
+        o->pos.z = mtx[2][3];
+        mtx = chr->model->joints[0].jobj->mtx;
+        vecFromPolarX(&dir, -(p[1] * 16 - 0x8000), p[2] * 16 + 0x4000);
+        PSMTXMultVecSR(mtx, &dir, &o->vel);
+        o->random = -(f32)(u32)p[3];
+        p += 4;
         o->random *= 1.8f;
         break;
     case 2: {
         s16 *tbl;
-        s32 idx = *(s32 *)p;
+        s32 idx = p[0];
         s32 v;
         ModelJoint *joint;
-        u8 *x = *(u8 **)(c29 + 0x10C);
-        if (*(u32 *)x & 4) {
-            tbl = *(s16 **)(x + 0x28);
+        Motion *motion = chr->motion;
+        if (motion->flags & 4) {
+            tbl = motion->mirrorMap;
         } else {
-            tbl = *(s16 **)(x + 0x24);
+            tbl = motion->map;
         }
         if (idx < tbl[0]) {
             v = tbl[idx + 1];
         } else {
             v = idx;
         }
-        joint = &(*(Model **)(c29 + 0x108))->joints[v];
+        joint = &chr->model->joints[v];
         o = psStartGeneratorJObj(0, 0, 2, joint->jobj);
         o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        vecFromPolarX(&o->vel.x, -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
-        o->random = -*(f32 *)(p + 0xC);
+        vecFromPolarX(&o->vel, -(p[1] * 16 - 0x8000), p[2] * 16 + 0x4000);
+        o->random = -*(f32 *)&p[3];
         o->random *= 1.8f;
-        o->genLife = (u16)*(u32 *)(p + 0x10);
-        p += 0x14;
+        o->genLife = (u16)(u32)p[4];
+        p += 5;
         break;
     }
     }
     return p;
 }
 
-u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
+s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
     f32 sp[4];
     f32 pad[6];
     s32 t;
-    u8 *a;
-    u8 *b;
+    Chr *target;
+    Chr *attacker;
     s32 v;
     s32 flag;
-    u8 *p;
-    u8 *m;
+    s32 *p;
+    MtxPtr mtx;
     s32 r;
     HSD_Generator *q;
-    p = (u8 *)(arg0 + 1);
+    p = args + 1;
     flag = 0;
-    t = arg0[0];
-    a = sysWork.msgPtrs[2];
-    b = sysWork.msgPtrs[3];
+    t = args[0];
+    target = sysWork.msgPtrs[2];
+    attacker = sysWork.msgPtrs[3];
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (t) {
-        case 0: p += 0xC; break;
+        case 0: p += 3; break;
         case 1:
-        case 2: p += 0x1C; break;
+        case 2: p += 7; break;
         }
         return p;
     }
-    m = (u8 *)modelGetMappedJointMtx(*(void **)(a + 0x10C), *(void **)(a + 0x108), *(s32 *)p);
-    ((Vec *) &sysWork.workVec[0])->x = *(f32 *)(m + 0xC);
-    ((Vec *) &sysWork.workVec[0])->y = *(f32 *)(m + 0x1C);
-    ((Vec *) &sysWork.workVec[0])->z = *(f32 *)(m + 0x2C);
-    if (**(u32 **)(a + 0x10C) & 4) {
-        s32 k = *(s32 *)(p + 0x10) * 16;
+    mtx = modelGetMappedJointMtx(target->motion, target->model, p[0]);
+    ((Vec *) &sysWork.workVec[0])->x = mtx[0][3];
+    ((Vec *) &sysWork.workVec[0])->y = mtx[1][3];
+    ((Vec *) &sysWork.workVec[0])->z = mtx[2][3];
+    if (target->motion->flags & 4) {
+        s32 k = p[4] * 16;
         r = k + ((0x8000 - k) * 2);
     } else {
-        r = *(s32 *)(p + 0x10) * 16;
+        r = p[4] * 16;
     }
     switch (t) {
     case 0:
-        vecFromPolar(&sysWork.workVec[1].x, -(*(s32 *)(b + 0x280) + 0x8000),
-                    -((((*(s32 *)(b + 0x190) + *(s32 *)(b + 0x19C)) + *(s32 *)(b + 0x278)) << 16 >> 16) - 0x4000));
-        v = *(s32 *)(b + 0x27C);
+        vecFromPolar((Vec *) &sysWork.workVec[1], -(attacker->attackAngle + 0x8000),
+                    -((((attacker->modelAngle + attacker->angleDiff) + attacker->attackDir) << 16 >> 16) - 0x4000));
+        v = attacker->attackPower;
         if (optionData.blood != 0) {
-            s32 w = *(s32 *)(b + 0x7F4);
+            s32 w = attacker->trailKind;
             if (w == 0xC || w == 2) flag = 1;
         }
         break;
     case 1: {
-        void *mat = (*(Model **)(b + 0x108))->joints[0].jobj->mtx;
-        vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
+        MtxPtr mat = attacker->model->joints[0].jobj->mtx;
+        vecFromPolarX((Vec *) sp, -(p[3] * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) &sysWork.workVec[1]);
-        v = *(s32 *)(p + 0x14);
-        if (optionData.blood != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
+        v = p[5];
+        if (optionData.blood != 0 && (u32)p[6] == 1) flag = 1;
         break;
     }
     case 2: {
-        void *mat = (*(Model **)(a + 0x108))->joints[0].jobj->mtx;
-        vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
+        MtxPtr mat = target->model->joints[0].jobj->mtx;
+        vecFromPolarX((Vec *) sp, -(p[3] * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) &sysWork.workVec[1]);
-        v = *(s32 *)(p + 0x14);
-        if (optionData.blood != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
+        v = p[5];
+        if (optionData.blood != 0 && (u32)p[6] == 1) flag = 1;
         break;
     }
     }
     sysWork.msgTarget = 0;
-    sysWork.msgPtrs[0] = a;
+    sysWork.msgPtrs[0] = target;
     sysWork.msgArgs[0] = v;
-    if (*(u32 *)(p + 4) == 0) {
+    if ((u32)p[1] == 0) {
         sysWork.msg = 0;
     } else {
         sysWork.msg = 0xE;
-        sysWork.msgArgs[1] = *(s32 *)(p + 8);
+        sysWork.msgArgs[1] = p[2];
     }
     taskSendList(0x10, 0x800, 1);
     if (dbgOptions.flags & DBG_MOJI) {
@@ -942,54 +941,54 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
         }
     }
     switch (t) {
-    case 0: p += 0xC; break;
+    case 0: p += 3; break;
     case 1:
-    case 2: p += 0x1C; break;
+    case 2: p += 7; break;
     }
     return p;
 }
 
-void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
+FxTrailArgs *fxStartTrailPart(s32 unused, s32 unused2, FxTrailArgs *args) {
     FxTrail *r;
     u32 v;
     u32 w;
     s32 pad[2];
     Model *base = sysWork.msgPtrs[2];
     if (!(dbgOptions.flags & DBG_EFFECT)) {
-        return arg1 + 0x38;
+        return args + 1;
     }
-    r = fxTrailCreate(NULL, base->joints[*(s32 *)arg1].jobj->mtx, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
+    r = fxTrailCreate(NULL, base->joints[args->joint].jobj->mtx, args->flags, args->points, args->steps);
     if (r != NULL) {
-        r->pos.x = *(f32 *)(arg1 + 0x10);
-        r->pos.y = *(f32 *)(arg1 + 0x14);
-        r->pos.z = *(f32 *)(arg1 + 0x18);
-        v = *(u32 *)(arg1 + 0x1C);
+        r->pos.x = args->pos.x;
+        r->pos.y = args->pos.y;
+        r->pos.z = args->pos.z;
+        v = args->color;
         r->color.r = v >> 24;
         r->color.g = (v >> 16) & 0xFF;
         r->color.b = (v >> 8) & 0xFF;
         r->color.a = v & 0xFF;
-        w = *(u32 *)(arg1 + 0x20);
+        w = args->edgeColor;
         r->edgeColor.r = w >> 24;
         r->edgeColor.g = (w >> 16) & 0xFF;
         r->edgeColor.b = (w >> 8) & 0xFF;
         r->edgeColor.a = w & 0xFF;
-        r->width = *(f32 *)(arg1 + 0x24);
-        r->taper = *(f32 *)(arg1 + 0x28);
-        r->delay = *(s32 *)(arg1 + 0x2C);
-        r->life = *(s32 *)(arg1 + 0x30);
-        r->fadeTime = *(s32 *)(arg1 + 0x34);
+        r->width = args->width;
+        r->taper = args->taper;
+        r->delay = args->delay;
+        r->life = args->life;
+        r->fadeTime = args->fadeTime;
     }
-    return arg1 + 0x38;
+    return args + 1;
 }
 
-s32 *fxSendEnemyJoint(s32 a, u8 *arg1, s32 *arg2) {
-    u8 *p = *(u8 **)(arg1 + 0x38);
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    sysWork.msgPtrs[2] = (void *) modelGetMappedJointMtx(*(void **)(p + 0x10C), *(void **)(p + 0x108), arg2[1]);
-    sysWork.msgArgs[0] = arg2[0];
-    sysWork.msgArgs[1] = arg2[1];
+s32 *fxSendEnemyJoint(s32 a, Chr *chr, s32 *args) {
+    Chr *enemy = chr->enemy;
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
+    sysWork.msgPtrs[2] = modelGetMappedJointMtx(enemy->motion, enemy->model, args[1]);
+    sysWork.msgArgs[0] = args[0];
+    sysWork.msgArgs[1] = args[1];
     taskSendList(0x10, 0x800, 1);
-    return arg2 + 2;
+    return args + 2;
 }
 
 /* Moves p past the arguments of an effect generator command. */
@@ -1028,8 +1027,8 @@ s32 *fxSendEnemyJoint(s32 a, u8 *arg1, s32 *arg2) {
         break; \
     }
 
-u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
-    u8 *mtx;
+u32 *fxStartGenerator(int unused, Chr *chr, u32 *args) {
+    MtxPtr mtx;
     s32 n;
     HSD_Generator *appGen;
     s32 type = args[0];
@@ -1042,7 +1041,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
         SKIP_GENERATOR_ARGS(p, type);
         return p;
     }
-    mtx = (u8 *)modelGetMappedJointMtx(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0]);
+    mtx = modelGetMappedJointMtx(chr->motion, chr->model, p[0]);
     switch (type) {
     case 0:
     case 1:
@@ -1055,15 +1054,15 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     case 12:
     case 13:
         if (sub == 1) {
-            gen = psStartGeneratorJObj(0, p[2], p[3], (HSD_JObj *) (modelGetMappedPart(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0])));
+            gen = psStartGeneratorJObj(0, p[2], p[3], modelGetMappedPart(chr->motion, chr->model, p[0]));
         } else {
             gen = psStartGenerator(0, p[2], p[3]);
-            gen->pos.x = *(f32 *)(mtx + 0xC);
-            gen->pos.y = *(f32 *)(mtx + 0x1C);
-            gen->pos.z = *(f32 *)(mtx + 0x2C);
+            gen->pos.x = mtx[0][3];
+            gen->pos.y = mtx[1][3];
+            gen->pos.z = mtx[2][3];
         }
         if (sub == 3) {
-            gen->pos.y = *(f32 *)(obj + 0x154);
+            gen->pos.y = chr->groundY;
         }
         if (p[4] != 0) {
             gen->genLife = p[4];
@@ -1075,10 +1074,10 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
             gen->size = *(f32 *)&p[6];
         }
         if (type % 3 == 1) {
-            f32 dir[3];
-            u8 *m = (u8 *)modelGetMappedJointMtx(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[7]);
-            vecFromPolarX(dir, -((s32)p[8] * 16 - 0x8000), (s32)p[9] * 16 + 0x4000);
-            PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) dir, &gen->vel);
+            Vec dir;
+            MtxPtr m = modelGetMappedJointMtx(chr->motion, chr->model, p[7]);
+            vecFromPolarX(&dir, -((s32)p[8] * 16 - 0x8000), (s32)p[9] * 16 + 0x4000);
+            PSMTXMultVecSR(m, &dir, &gen->vel);
         }
         if (type >= 9) {
             if (type < 12) {
@@ -1163,11 +1162,11 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
             srt = psAddGeneratorAppSRT_begin(appGen, 1);
             break;
         }
-        srt->translate.x = *(f32 *)(mtx + 0xC);
-        srt->translate.y = *(f32 *)(mtx + 0x1C);
-        srt->translate.z = *(f32 *)(mtx + 0x2C);
+        srt->translate.x = mtx[0][3];
+        srt->translate.y = mtx[1][3];
+        srt->translate.z = mtx[2][3];
         if (sub == 3) {
-            srt->translate.y = *(f32 *)(obj + 0x154);
+            srt->translate.y = chr->groundY;
         }
         if (p[4] != 0) {
             appGen->genLife = p[4];
@@ -1216,56 +1215,56 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     return p;
 }
 
-s32 *fxSendJointDir(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJointDir(s32 a, Chr *chr, s32 *args) {
     s32 y;
-    s32 r31;
-    f32 sp[3];
-    r31 = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
-    if (**(u32 **)(arg1 + 0x10C) & 4) {
-        s32 t = arg2[3] * 16;
+    MtxPtr mtx;
+    Vec dir;
+    mtx = modelGetMappedJointMtx(chr->motion, chr->model, args[1]);
+    if (chr->motion->flags & 4) {
+        s32 t = args[3] * 16;
         y = t + (0x8000 - t) * 2;
     } else {
-        y = arg2[3] * 16;
+        y = args[3] * 16;
     }
-    vecFromPolarX(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
-    PSMTXMultVecSR((f32 (*)[4]) r31, (Vec *) sp, (Vec *) &sysWork.workVec[0]);
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    sysWork.msgArgs[0] = arg2[0];
-    sysWork.msgFloats[0] = *(f32 *)&arg2[4];
+    vecFromPolarX(&dir, -(args[2] * 16 - 0x8000), y + 0x4000);
+    PSMTXMultVecSR(mtx, &dir, (Vec *) &sysWork.workVec[0]);
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
+    sysWork.msgArgs[0] = args[0];
+    sysWork.msgFloats[0] = *(f32 *)&args[4];
     taskSendList(0x10, 0x800, 1);
-    return arg2 + 5;
+    return args + 5;
 }
 
-s32 *fxSendJointFour(s32 a, u8 *arg1, s32 *arg2) {
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    sysWork.msgArgs[0] = arg2[0];
-    sysWork.msgArgs[1] = arg2[1];
-    sysWork.msgArgs[2] = arg2[2];
-    sysWork.msgArgs[3] = arg2[3];
-    sysWork.msgArgs[4] = arg2[4];
-    sysWork.msgFloats[1] = *(f32 *)&arg2[1];
-    sysWork.msgFloats[2] = *(f32 *)&arg2[2];
-    sysWork.msgFloats[3] = *(f32 *)&arg2[3];
-    sysWork.msgFloats[4] = *(f32 *)&arg2[4];
+s32 *fxSendJointFour(s32 a, Chr *chr, s32 *args) {
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
+    sysWork.msgArgs[0] = args[0];
+    sysWork.msgArgs[1] = args[1];
+    sysWork.msgArgs[2] = args[2];
+    sysWork.msgArgs[3] = args[3];
+    sysWork.msgArgs[4] = args[4];
+    sysWork.msgFloats[1] = *(f32 *)&args[1];
+    sysWork.msgFloats[2] = *(f32 *)&args[2];
+    sysWork.msgFloats[3] = *(f32 *)&args[3];
+    sysWork.msgFloats[4] = *(f32 *)&args[4];
     taskSendList(0x10, 0x800, 1);
-    return arg2 + 5;
+    return args + 5;
 }
 
-void *fxStartTrailParticle(void *unused, Chr *arg0, s32 *arg1) {
-    s32 kind = arg1[0];
-    s32 *p = arg1 + 1;
+s32 *fxStartTrailParticle(s32 unused, Chr *chr, s32 *args) {
+    s32 kind = args[0];
+    s32 *p = args + 1;
     FxTrailParticle *r;
 
     if ((dbgOptions.flags & (DBG_EFFECT | DBG_MOJI)) != (DBG_EFFECT | DBG_MOJI)) {
         switch (kind) {
-        case 0: p = (s32 *)((u8 *)p + 0x20); break;
-        case 1: p = (s32 *)((u8 *)p + 0x2C); break;
+        case 0: p = p + 8; break;
+        case 1: p = p + 11; break;
         }
         return p;
     }
-    r = fxTrailParticleCreate(arg0, 0, p[2], p[3]);
+    r = fxTrailParticleCreate(chr, 0, p[2], p[3]);
     if (r != NULL) {
-        r->mtx = (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, p[0]);
+        r->mtx = modelGetMappedJointMtx(chr->motion, chr->model, p[0]);
         switch (p[1]) {
         case 0: r->flags = 0x10008; break;
         case 1: r->flags = 0x20008; break;
@@ -1282,58 +1281,58 @@ void *fxStartTrailParticle(void *unused, Chr *arg0, s32 *arg1) {
         }
     }
     switch (kind) {
-    case 0: p = (s32 *)((u8 *)p + 0x20); break;
-    case 1: p = (s32 *)((u8 *)p + 0x2C); break;
+    case 0: p = p + 8; break;
+    case 1: p = p + 11; break;
     }
     return p;
 }
 
-s32 *fxSendJointThreeVec(s32 a, u8 *arg1, s32 *arg2) {
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    sysWork.msgArgs[0] = arg2[0];
-    sysWork.msgArgs[1] = arg2[1];
-    sysWork.msgArgs[2] = arg2[2];
-    sysWork.msgArgs[3] = arg2[3];
-    sysWork.msgFloats[1] = *(f32 *)&arg2[1];
-    sysWork.msgFloats[2] = *(f32 *)&arg2[2];
-    sysWork.msgFloats[3] = *(f32 *)&arg2[3];
-    sysWork.workVec[0].x = *(f32 *)&arg2[4];
-    sysWork.workVec[0].y = *(f32 *)&arg2[5];
-    sysWork.workVec[0].z = *(f32 *)&arg2[6];
+s32 *fxSendJointThreeVec(s32 a, Chr *chr, s32 *args) {
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
+    sysWork.msgArgs[0] = args[0];
+    sysWork.msgArgs[1] = args[1];
+    sysWork.msgArgs[2] = args[2];
+    sysWork.msgArgs[3] = args[3];
+    sysWork.msgFloats[1] = *(f32 *)&args[1];
+    sysWork.msgFloats[2] = *(f32 *)&args[2];
+    sysWork.msgFloats[3] = *(f32 *)&args[3];
+    sysWork.workVec[0].x = *(f32 *)&args[4];
+    sysWork.workVec[0].y = *(f32 *)&args[5];
+    sysWork.workVec[0].z = *(f32 *)&args[6];
     taskSendList(0x10, 0x800, 1);
-    return arg2 + 7;
+    return args + 7;
 }
 
-s32 *fxSendJointDirThree(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJointDirThree(s32 a, Chr *chr, s32 *args) {
     s32 y;
-    s32 r31;
-    f32 sp[3];
-    r31 = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
-    if (**(u32 **)(arg1 + 0x10C) & 4) {
-        s32 t = arg2[3] * 16;
+    MtxPtr mtx;
+    Vec dir;
+    mtx = modelGetMappedJointMtx(chr->motion, chr->model, args[1]);
+    if (chr->motion->flags & 4) {
+        s32 t = args[3] * 16;
         y = t + (0x8000 - t) * 2;
     } else {
-        y = arg2[3] * 16;
+        y = args[3] * 16;
     }
-    vecFromPolarX(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
-    PSMTXMultVecSR((f32 (*)[4]) r31, (Vec *) sp, (Vec *) &sysWork.workVec[0]);
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    sysWork.msgArgs[0] = arg2[0];
-    sysWork.msgArgs[1] = arg2[4];
-    sysWork.msgArgs[2] = arg2[5];
-    sysWork.msgArgs[3] = arg2[6];
-    sysWork.msgFloats[1] = *(f32 *)&arg2[4];
-    sysWork.msgFloats[2] = *(f32 *)&arg2[5];
-    sysWork.msgFloats[3] = *(f32 *)&arg2[6];
+    vecFromPolarX(&dir, -(args[2] * 16 - 0x8000), y + 0x4000);
+    PSMTXMultVecSR(mtx, &dir, (Vec *) &sysWork.workVec[0]);
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
+    sysWork.msgArgs[0] = args[0];
+    sysWork.msgArgs[1] = args[4];
+    sysWork.msgArgs[2] = args[5];
+    sysWork.msgArgs[3] = args[6];
+    sysWork.msgFloats[1] = *(f32 *)&args[4];
+    sysWork.msgFloats[2] = *(f32 *)&args[5];
+    sysWork.msgFloats[3] = *(f32 *)&args[6];
     taskSendList(0x10, 0x800, 1);
-    return arg2 + 7;
+    return args + 7;
 }
 
 s32 *fxSendChildJoint(s32 a, s32 b, s32 *args) {
     SysWork *params = &sysWork;
     f32 *arg = (f32 *)&args[1];
     Model *src = params->msgPtrs[4];
-    s32 *node = params->msgPtrs[2];
+    Chr *target = params->msgPtrs[2];
     void *obj = params->msgPtrs[3];
     f32 *mtx = getJointMtx(src, args[0]);
 
@@ -1344,44 +1343,44 @@ s32 *fxSendChildJoint(s32 a, s32 b, s32 *args) {
     params->msgFloats[1] = *arg;
     params->msgFloats[2] = *++arg;
     setVector(&params->workVec[0].x, &mtx[3], &mtx[7], &mtx[11]);
-    if (node == NULL) {
+    if (target == NULL) {
         params->msgTarget = 0;
     } else {
-        params->msgTarget = node[5] + 1;
+        params->msgTarget = target->playerId + 1;
     }
     startEffect(args, obj);
     return args + 3;
 }
 
-char *fxSendChildValues(s32 a0, s32 a1, char *arg2) {
+s32 *fxSendChildValues(s32 unused, s32 unused2, s32 *args) {
     SysWork *p;
-    char *r30;
-    char *r29;
-    s32 r28;
-    char *t;
+    Chr *target;
+    Chr *chr;
+    s32 joint;
+    MtxPtr mtx;
     p = &sysWork;
-    r29 = p->msgPtrs[3];
-    r28 = (s32) p->msgPtrs[4];
-    r30 = p->msgPtrs[2];
-    t = (char *) (modelGetMappedJointMtx(*(void **)(r29 + 0x10C), *(void **)(r29 + 0x108), r28));
-    p->msgPtrs[1] = t;
-    p->msgArgs[0] = r28;
-    p->msgArgs[1] = *(s32 *)(arg2 + 0);
-    p->msgArgs[2] = *(s32 *)(arg2 + 4);
-    p->msgArgs[3] = *(s32 *)(arg2 + 8);
-    p->msgFloats[1] = *(f32 *)(arg2 + 0);
-    p->msgFloats[2] = *(f32 *)(arg2 + 4);
-    p->msgFloats[3] = *(f32 *)(arg2 + 8);
-    p->workVec[0].x = *(f32 *)(t + 0xC);
-    p->workVec[0].y = *(f32 *)(t + 0x1C);
-    p->workVec[0].z = *(f32 *)(t + 0x2C);
-    if (r30 == 0) {
+    chr = p->msgPtrs[3];
+    joint = (s32) p->msgPtrs[4];
+    target = p->msgPtrs[2];
+    mtx = modelGetMappedJointMtx(chr->motion, chr->model, joint);
+    p->msgPtrs[1] = mtx;
+    p->msgArgs[0] = joint;
+    p->msgArgs[1] = args[0];
+    p->msgArgs[2] = args[1];
+    p->msgArgs[3] = args[2];
+    p->msgFloats[1] = *(f32 *)&args[0];
+    p->msgFloats[2] = *(f32 *)&args[1];
+    p->msgFloats[3] = *(f32 *)&args[2];
+    p->workVec[0].x = mtx[0][3];
+    p->workVec[0].y = mtx[1][3];
+    p->workVec[0].z = mtx[2][3];
+    if (target == NULL) {
         p->msgTarget = 0;
     } else {
-        p->msgTarget = *(s32 *)(r30 + 0x14) + 1;
+        p->msgTarget = target->playerId + 1;
     }
-    sysWork.msg = *(u32 *)(arg2 - 4) >> 16;
-    sysWork.msgPtrs[0] = r29;
+    sysWork.msg = (u32)args[-1] >> 16;
+    sysWork.msgPtrs[0] = chr;
     taskSendList(0x10, 0x800, 1);
-    return arg2 + 0xC;
+    return args + 3;
 }

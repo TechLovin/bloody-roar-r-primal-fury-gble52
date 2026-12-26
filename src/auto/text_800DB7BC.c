@@ -24,7 +24,6 @@
 #include "dolphin/mtx.h"
 #include "string.h"
 
-typedef struct { u8 r, g, b, a; } Col800DD07C;
 
 static inline void Trail_VecSub(Vec *a, Vec *b, Vec *o) {
     o->x = a->x - b->x;
@@ -69,48 +68,28 @@ static inline void Trail_VecScale(Vec *v, Vec *o, f32 s) {
     o->z = v->z * s;
 }
 
-typedef struct PoolNode {
-    struct PoolNode *next;
-    struct PoolNode *prev;
-    struct PoolNode *link;
-    struct PoolHead *owner;
-    char pad[0x28];
-    int tag;
-} PoolNode;
-typedef struct PoolHead {
-    int a0;
-    int pad4;
-    int a8;
-    void *aC;
-    PoolNode *a10;
-    int a14;
-    int a18;
-    PoolNode *a1C;
-    int a20;
-    char pad[0x1C];
-} PoolHead;
-static inline int Pool_NodesSize(int count) {
-    return count * sizeof(PoolNode);
+static inline int Flare_PartsSize(int count) {
+    return count * sizeof(FxFlarePart);
 }
 
-static inline PoolNode *Pool_List(PoolHead *h) {
-    return (PoolNode *)&h->a8;
+static inline ListNode *Flare_List(FxFlare *flare) {
+    return &flare->list;
 }
 
-static inline void Pool_InitList(PoolHead *h) {
-    PoolNode *list = Pool_List(h);
-    h->a8 = 1;
-    h->aC = list;
-    h->a10 = list;
+static inline void Flare_InitList(FxFlare *flare) {
+    ListNode *list = Flare_List(flare);
+    flare->list.item = LIST_END;
+    flare->list.prev = list;
+    flare->list.next = list;
 }
 
-static inline void Pool_AddNode(PoolHead *h, PoolNode *n) {
-    PoolNode *list = Pool_List(h);
-    h->a10->prev = n;
-    n->next = n;
-    n->prev = list;
-    n->link = h->a10;
-    h->a10 = n;
+static inline void Flare_AddPart(FxFlare *flare, FxFlarePart *part) {
+    ListNode *list = Flare_List(flare);
+    flare->list.next->prev = &part->node;
+    part->node.item = part;
+    part->node.prev = list;
+    part->node.next = flare->list.next;
+    flare->list.next = &part->node;
 }
 
 
@@ -130,8 +109,6 @@ static inline void trail_strip_vtx(Vec *p, GXColor *c, u8 alpha) {
     GXColor4u8(c->r, c->g, c->b, alpha);
 }
 
-typedef struct SpriteTex { s32 unk0; void *tobj; } SpriteTex;
-typedef struct Sprite800E { u32 flags; s32 unk4; s32 unk8; SpriteTex *tex; f32 (*mtx)[4]; f32 size; f32 alpha; } Sprite800E;
 
 static inline FxTrail *FxTrail_setBuffers(FxTrail *p, s32 items) {
     s32 end = items;
@@ -1921,7 +1898,7 @@ void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b) {
                 Trail_VecNormalize((Vec *)&d, (Vec *)&dir);
                 mtxFromYAxis(m, dir);
             }
-            vecFromPolarDeg(d, 90.0f, -180.0f + 360.0f * (s32)HSD_Rand() / 65536.0f);
+            vecFromPolarDeg((Vec *) d, 90.0f, -180.0f + 360.0f * (s32)HSD_Rand() / 65536.0f);
             PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) d, (Vec *) d);
             Trail_VecNormalize((Vec *)&d, (Vec *)&d);
             Trail_VecScale((Vec *)&dir, (Vec *)&v, seg);
@@ -2305,140 +2282,128 @@ void fxTrailParticleAddParticle(FxTrailParticle *s) {
 }
 
 #pragma scheduling on
-void *fxFlareCreate(int arg0, int arg1, int arg2) {
+FxFlare *fxFlareCreate(Txg *tex, int flags, int count) {
     int size;
-    HSD_GObj *id;
-    PoolNode *n;
-    PoolHead *h;
-    PoolNode *c;
+    HSD_GObj *gobj;
+    FxFlarePart *parts;
+    FxFlare *flare;
+    FxFlarePart *part;
 
-    h = (PoolHead *)taskCreate(0x10, (void *)fxFlareTask, 0x40);
-    if (h == 0) {
-        return 0;
+    flare = (FxFlare *)taskCreate(0x10, (void *)fxFlareTask, sizeof(FxFlare));
+    if (flare == NULL) {
+        return NULL;
     }
-    id = GObj_Create(0xA073, 0x1E, 0);
-    GObj_SetupGXLink(id, fxFlareGXProc, 0x2C, 0);
-    size = Pool_NodesSize(arg2);
-    n = (PoolNode *)heapAlloc(&mainHeap, size);
-    GObj_InitUserData(id, 0xA, fxFlareFree, h);
-    memset(h, 0, 0x40);
-    memset(n, 0, size);
-    h->a14 = arg0;
-    h->a0 = arg1;
-    Pool_InitList(h);
-    h->a1C = n;
-    h->a18 = (s32) id;
-    h->a20 = arg2;
-    for (; arg2 > 0; arg2--) {
-        c = n++;
-        Pool_AddNode(h, c);
-        c->owner = h;
-        c->tag = -1;
+    gobj = GObj_Create(0xA073, 0x1E, 0);
+    GObj_SetupGXLink(gobj, fxFlareGXProc, 0x2C, 0);
+    size = Flare_PartsSize(count);
+    parts = (FxFlarePart *)heapAlloc(&mainHeap, size);
+    GObj_InitUserData(gobj, 0xA, fxFlareFree, flare);
+    memset(flare, 0, sizeof(FxFlare));
+    memset(parts, 0, size);
+    flare->tex = tex;
+    flare->flags = flags;
+    Flare_InitList(flare);
+    flare->parts = parts;
+    flare->gobj = gobj;
+    flare->count = count;
+    for (; count > 0; count--) {
+        part = parts++;
+        Flare_AddPart(flare, part);
+        part->owner = flare;
+        *(s32 *)&part->color = -1;
     }
-    return h;
+    return flare;
 }
 #pragma scheduling reset
-s32 fxFlareTask(u8 *obj, u32 arg1) {
-    u8 *n;
-    u8 *e;
+s32 fxFlareTask(FxFlare *flare, u32 arg1) {
+    ListNode *n;
+    FxFlarePart *part;
     if (arg1 != 0) {
         if (arg1 & 1) {
-            *(s32 *)(obj + 4) = 0xF1;
+            flare->state = 0xF1;
             return 1;
         }
-        if ((*(u32 *)obj & 0x80) && (arg1 & 0x800) && sysWork.msgTarget == 0) {
+        if ((flare->flags & 0x80) && (arg1 & 0x800) && sysWork.msgTarget == 0) {
             if (sysWork.msg == 0x3F3) {
-                *(u32 *)obj |= 0x10000;
+                flare->flags |= 0x10000;
             }
             if (sysWork.msg == 0x3F2) {
-                *(u32 *)obj &= ~0x10000;
+                flare->flags &= ~0x10000;
             }
         }
         return 0;
     }
-    switch (*(s32 *)(obj + 4)) {
+    switch (flare->state) {
     case 1:
         break;
     case 0:
-        n = *(u8 **)(obj + 0x10);
-        while ((e = *(u8 **)n) != (u8 *)1) {
-            fxTexInitObj(e + 0x10, (*(Txg **)(obj + 0x14))->entries[0], *(s16 *)(e + 0x30), 0);
-            n = *(u8 **)(n + 8);
+        n = flare->list.next;
+        while ((part = n->item) != LIST_END) {
+            fxTexInitObj(&part->texObj, flare->tex->entries[0], part->image, 0);
+            n = n->next;
         }
-        *(s32 *)(obj + 4) = 1;
+        flare->state = 1;
         break;
     case 0xF0:
     case 0xF1:
-        HSD_GObjFree((HSD_GObj *) (*(s32 *)(obj + 0x18)));
+        HSD_GObjFree(flare->gobj);
         break;
     }
     return 0;
 }
 
 void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
-    typedef struct O { u8 p[0x10]; u8 tex[0x20]; s16 w; s16 h; f32 f34; Col800DD07C c38; } O;
-    typedef struct N { O *obj; void *u; struct N *next; } N;
-    typedef struct E {
-        u32 flags;
-        s32 f4;
-        u8 p8[8];
-        N *list;
-        u8 pad[0x10];
-        union { Vec v; Vec *p; f32 (*m)[4]; } pos;
-        f32 px;
-        f32 py;
-    } E;
-    f32 p[3];
-    f32 pos[3];
+    Vec p;
+    Vec pos;
     f32 center[3];
     f32 point[3];
-    Col800DD07C color;
-    E *e = gobj->user_data;
-    E *e2 = e;
+    GXColor color;
+    FxFlare *flare = gobj->user_data;
+    FxFlare *e2 = flare;
     HSD_CObj *cobj;
     f32 cx, cy, len, d, ax, ay, v28, v27, f31;
     f32 dx, dy;
-    O *o;
-    N *n;
+    FxFlarePart *part;
+    ListNode *n;
 
-    if (pass == 2 && e->f4 != 0 && !(e->flags & 0x10000)) {
-        if (e->flags & 0x20000) {
-            p[0] = e->pos.v.x;
-            p[1] = e->pos.v.y;
-            p[2] = e->pos.v.z;
-        } else if (e->flags & 0x40000) {
-            p[0] = e->pos.v.x;
-            p[1] = e->pos.v.y;
-            p[2] = e->pos.v.z;
-        } else if (e->flags & 0x80000) {
-            f32 (*m)[4] = e->pos.m;
-            p[0] = m[0][3];
-            p[1] = m[1][3];
-            p[2] = m[2][3];
+    if (pass == 2 && flare->state != 0 && !(flare->flags & 0x10000)) {
+        if (flare->flags & 0x20000) {
+            p.x = flare->pos.v.x;
+            p.y = flare->pos.v.y;
+            p.z = flare->pos.v.z;
+        } else if (flare->flags & 0x40000) {
+            p.x = flare->pos.v.x;
+            p.y = flare->pos.v.y;
+            p.z = flare->pos.v.z;
+        } else if (flare->flags & 0x80000) {
+            f32 (*m)[4] = flare->pos.mtx;
+            p.x = m[0][3];
+            p.y = m[1][3];
+            p.z = m[2][3];
         }
         cobj = camGetCObj(0);
-        fxProject((char *)&e2->px, cobj, p);
-        if (e->px < cobj->viewport.left || e->px > cobj->viewport.right) {
+        fxProject(&e2->screenPos, cobj, &p);
+        if (flare->screenPos.x < cobj->viewport.left || flare->screenPos.x > cobj->viewport.right) {
             return;
         }
-        if (e->py < cobj->viewport.top || e->py > cobj->viewport.bottom) {
+        if (flare->screenPos.y < cobj->viewport.top || flare->screenPos.y > cobj->viewport.bottom) {
             return;
         }
         Trail_VecSub((Vec *)&cobj->eyepos->pos, (Vec *)&cobj->interest->pos, (Vec *)&center);
-        Trail_VecSub((Vec *)&cobj->eyepos->pos, (Vec *)&p, (Vec *)&point);
+        Trail_VecSub((Vec *)&cobj->eyepos->pos, &p, (Vec *)&point);
         Trail_VecNormalize((Vec *)&center, (Vec *)&center);
         Trail_VecNormalize((Vec *)&point, (Vec *)&point);
         if (Trail_VecDot((Vec *)&center, (Vec *)&point) < 0.0f) {
             return;
         }
-        f31 = fxFlareGetVisible((char *) e2, (f32 *) &p, cobj);
+        f31 = fxFlareGetVisible(e2, &p, cobj);
         if (f31 <= 0.0f) {
             return;
         }
         cx = (cobj->viewport.left + cobj->viewport.right) / 2.0f;
         cy = (cobj->viewport.top + cobj->viewport.bottom) / 2.0f;
-        ax = __abs((s32)(e2->px - cx));
-        ay = __abs((s32)(e2->py - cy));
+        ax = __abs((s32)(e2->screenPos.x - cx));
+        ay = __abs((s32)(e2->screenPos.y - cy));
         if (0.75f * ax > ay) {
             d = cx - (30.0f + cobj->viewport.left);
             len = ax;
@@ -2446,8 +2411,8 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
             d = cy - (30.0f + cobj->viewport.top);
             len = ay;
         }
-        if (e->px < 30.0f + cobj->viewport.left || e->px > cobj->viewport.right - 30.0f ||
-            e->py < 30.0f + cobj->viewport.top || e->py > cobj->viewport.bottom - 30.0f) {
+        if (flare->screenPos.x < 30.0f + cobj->viewport.left || flare->screenPos.x > cobj->viewport.right - 30.0f ||
+            flare->screenPos.y < 30.0f + cobj->viewport.top || flare->screenPos.y > cobj->viewport.bottom - 30.0f) {
             v28 = 1.0f - (len - d) / 30.0f;
         } else {
             v28 = len / d;
@@ -2457,8 +2422,8 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
         center[0] = cx;
         center[1] = cy;
         center[2] = 0.0f;
-        point[0] = e->px;
-        point[1] = e->py;
+        point[0] = flare->screenPos.x;
+        point[1] = flare->screenPos.y;
         point[2] = 0.0f;
         vec2Lerp((Vec *)&center, (Vec *)&center, (Vec *)&point, 2.0f);
         fxFlareSetupGX();
@@ -2467,39 +2432,39 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxDesc(0xD, 1);
         GXSetVtxAttrFmt(0, 9, 0, 3, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-        n = e->list;
-        o = n->obj;
-        vec2Lerp((Vec *)&pos, (Vec *)&center, (Vec *)&point, o->f34);
-        GXLoadTexObj((GXTexObj *) o->tex, 0);
+        n = flare->list.next;
+        part = n->item;
+        vec2Lerp(&pos, (Vec *)&center, (Vec *)&point, part->dist);
+        GXLoadTexObj(&part->texObj, 0);
         GXSetTevOrder(0, 0, 0, 4);
-        color = o->c38;
+        color = part->color;
         color.a = f31 * (color.a * v27);
-        GXSetTevColor(1, *(GXColor *) &color);
-        dx = e->px - cx;
-        dy = e->py - cy;
-        fxFlareDrawPartRot((s16 *) o, (f32 *) &pos, mathAtan2(dy, dx));
+        GXSetTevColor(1, color);
+        dx = flare->screenPos.x - cx;
+        dy = flare->screenPos.y - cy;
+        fxFlareDrawPartRot(part, &pos, mathAtan2(dy, dx));
         n = n->next;
-        while ((u32)(o = n->obj) != 1) {
-            vec2Lerp((Vec *)&pos, (Vec *)&center, (Vec *)&point, o->f34);
-            GXLoadTexObj((GXTexObj *) o->tex, 0);
+        while ((part = n->item) != LIST_END) {
+            vec2Lerp(&pos, (Vec *)&center, (Vec *)&point, part->dist);
+            GXLoadTexObj(&part->texObj, 0);
             GXSetTevOrder(0, 0, 0, 4);
-            color = o->c38;
+            color = part->color;
             color.a = f31 * (color.a * v28);
-            GXSetTevColor(1, *(GXColor *) &color);
-            fxFlareDrawPart((s16 *) o, (f32 *) &pos);
+            GXSetTevColor(1, color);
+            fxFlareDrawPart(part, &pos);
             n = n->next;
         }
         HSD_StateInvalidate(-1);
     }
 }
 
-f32 fxFlareGetVisible(char *arg0, f32 *arg1, HSD_CObj *cobj) {
+f32 fxFlareGetVisible(FxFlare *flare, Vec *pos, HSD_CObj *cobj) {
     f32 m[3][4];
-    f32 v[3];
+    Vec v;
     f32 res = 1.0f;
-    s16 x = *(f32 *)(arg0 + 0x30);
-    s16 y = *(f32 *)(arg0 + 0x34);
-    u32 ref = 16777215.0f * *(f32 *)(arg0 + 0x38);
+    s16 x = flare->screenPos.x;
+    s16 y = flare->screenPos.y;
+    u32 ref = 16777215.0f * flare->screenPos.z;
     f32 len;
     f32 r;
     s32 i;
@@ -2507,17 +2472,17 @@ f32 fxFlareGetVisible(char *arg0, f32 *arg1, HSD_CObj *cobj) {
     u32 z;
 
     HSD_CObjGetViewingMtx(cobj, m);
-    v[0] = v[2] = 0.0f;
-    v[1] = *(f32 *)(arg0 + 0x3C);
-    PSMTXMultVecSR(m, (Vec *) v, (Vec *) v);
-    v[0] += arg1[0];
-    v[1] += arg1[1];
-    v[2] += arg1[2];
-    fxProject((char *)v, cobj, v);
-    v[0] -= *(f32 *)(arg0 + 0x30);
-    v[1] -= *(f32 *)(arg0 + 0x34);
-    v[2] = 0.0f;
-    len = PSVECMag((Vec *) v);
+    v.x = v.z = 0.0f;
+    v.y = flare->radius;
+    PSMTXMultVecSR(m, &v, &v);
+    v.x += pos->x;
+    v.y += pos->y;
+    v.z += pos->z;
+    fxProject(&v, cobj, &v);
+    v.x -= flare->screenPos.x;
+    v.y -= flare->screenPos.y;
+    v.z = 0.0f;
+    len = PSVECMag(&v);
     GXPeekZ(x, y, &z);
     if (z < ref && __abs((s32)(z - ref)) > 1000) {
         res -= 0.1f;
@@ -2589,68 +2554,68 @@ void fxFlareSetupGX(void) {
     fogOff();
 }
 
-void fxFlareDrawPart(s16 *arg0, f32 *arg1) {
+void fxFlareDrawPart(FxFlarePart *part, Vec *pos) {
     HSD_CObj *cobj = HSD_CObjGetCurrent();
-    s16 h = arg0[0x32 / 2] / 2;
+    s16 h = part->size / 2;
 
     GXBegin(0x98, 0, 4);
-    GXPosition2s16((s16)arg1[0] - h, (s16)arg1[1] - h);
+    GXPosition2s16((s16)pos->x - h, (s16)pos->y - h);
     GXTexCoord2f32(0.0f, 0.0f);
-    GXPosition2s16((s16)arg1[0] + h, (s16)arg1[1] - h);
+    GXPosition2s16((s16)pos->x + h, (s16)pos->y - h);
     GXTexCoord2f32(1.0f, 0.0f);
-    GXPosition2s16((s16)arg1[0] - h, (s16)arg1[1] + h);
+    GXPosition2s16((s16)pos->x - h, (s16)pos->y + h);
     GXTexCoord2f32(0.0f, 1.0f);
-    GXPosition2s16((s16)arg1[0] + h, (s16)arg1[1] + h);
+    GXPosition2s16((s16)pos->x + h, (s16)pos->y + h);
     GXTexCoord2f32(1.0f, 1.0f);
 }
 
-void fxFlareDrawPartRot(s16 *arg0, f32 *arg1, s32 arg2) {
+void fxFlareDrawPartRot(FxFlarePart *part, Vec *pos, s32 angle) {
     HSD_CObj *cobj = HSD_CObjGetCurrent();
-    s16 size = arg0[0x32 / 2];
+    s16 size = part->size;
     f32 r = size / 2.0f;
     s16 dx;
     s16 dy;
 
     GXBegin(0x98, 0, 4);
-    dx = r * sinTable[(((arg2 + 2) >> 2) + 0x1000) & 0x3FFF];
-    dy = r * sinTable[((arg2 + 2) >> 2) & 0x3FFF];
-    GXPosition2s16((s16)arg1[0] + dx, (s16)arg1[1] + dy);
+    dx = r * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+    dy = r * sinTable[((angle + 2) >> 2) & 0x3FFF];
+    GXPosition2s16((s16)pos->x + dx, (s16)pos->y + dy);
     GXTexCoord2f32(0.0f, 0.0f);
-    dx = r * sinTable[(((arg2 + 0x4000 + 2) >> 2) + 0x1000) & 0x3FFF];
-    dy = r * sinTable[((arg2 + 0x4000 + 2) >> 2) & 0x3FFF];
-    GXPosition2s16((s16)arg1[0] + dx, (s16)arg1[1] + dy);
+    dx = r * sinTable[(((angle + 0x4000 + 2) >> 2) + 0x1000) & 0x3FFF];
+    dy = r * sinTable[((angle + 0x4000 + 2) >> 2) & 0x3FFF];
+    GXPosition2s16((s16)pos->x + dx, (s16)pos->y + dy);
     GXTexCoord2f32(1.0f, 0.0f);
-    dx = r * sinTable[(((arg2 + 0xC000 + 2) >> 2) + 0x1000) & 0x3FFF];
-    dy = r * sinTable[((arg2 + 0xC000 + 2) >> 2) & 0x3FFF];
-    GXPosition2s16((s16)arg1[0] + dx, (s16)arg1[1] + dy);
+    dx = r * sinTable[(((angle + 0xC000 + 2) >> 2) + 0x1000) & 0x3FFF];
+    dy = r * sinTable[((angle + 0xC000 + 2) >> 2) & 0x3FFF];
+    GXPosition2s16((s16)pos->x + dx, (s16)pos->y + dy);
     GXTexCoord2f32(0.0f, 1.0f);
-    dx = r * sinTable[(((arg2 + 0x8000 + 2) >> 2) + 0x1000) & 0x3FFF];
-    dy = r * sinTable[((arg2 + 0x8000 + 2) >> 2) & 0x3FFF];
-    GXPosition2s16((s16)arg1[0] + dx, (s16)arg1[1] + dy);
+    dx = r * sinTable[(((angle + 0x8000 + 2) >> 2) + 0x1000) & 0x3FFF];
+    dy = r * sinTable[((angle + 0x8000 + 2) >> 2) & 0x3FFF];
+    GXPosition2s16((s16)pos->x + dx, (s16)pos->y + dy);
     GXTexCoord2f32(1.0f, 1.0f);
 }
 
 void fxFlareFree(void *data) {
-    heapFree(&mainHeap, (void *) (*(s32 *)((char *) data + 0x1C)));
+    heapFree(&mainHeap, ((FxFlare *) data)->parts);
     taskDelete(data);
 }
 
-void *fxSpriteCreate(s32 a, s32 b, s32 c) {
-    HSD_GObj *h;
-    s32 *p = (s32 *) heapAlloc(&mainHeap, 0x1C);
-    if (p == 0) {
-        return 0;
+FxSprite *fxSpriteCreate(s32 flags, Txg *tex, MtxPtr mtx) {
+    HSD_GObj *gobj;
+    FxSprite *sprite = (FxSprite *) heapAlloc(&mainHeap, sizeof(FxSprite));
+    if (sprite == NULL) {
+        return NULL;
     }
-    h = GObj_Create(0x8000, 0x1E, 0);
-    GObj_SetupGXLink(h, fxSpriteGXProc, 0x14, 0xFF);
-    GObj_InitUserData(h, 0x75, fxSpriteFree, p);
-    memset(p, 0, 0x1C);
-    p[0] = a;
-    p[1] = 0;
-    p[2] = (s32) h;
-    p[3] = b;
-    p[4] = c;
-    return p;
+    gobj = GObj_Create(0x8000, 0x1E, 0);
+    GObj_SetupGXLink(gobj, fxSpriteGXProc, 0x14, 0xFF);
+    GObj_InitUserData(gobj, 0x75, fxSpriteFree, sprite);
+    memset(sprite, 0, sizeof(FxSprite));
+    sprite->flags = flags;
+    sprite->unk4 = 0;
+    sprite->gobj = gobj;
+    sprite->tex = tex;
+    sprite->mtx = mtx;
+    return sprite;
 }
 
 static GXColor fxSpriteAmbient = { 0, 0, 0, 0 };
@@ -2692,11 +2657,11 @@ void fxSpriteSetupGX(s32 arg0) {
 }
 
 void fxSpriteGXProc(HSD_GObj *gobj, u32 pass) {
-    Sprite800E *sprite = gobj->user_data;
+    FxSprite *sprite = gobj->user_data;
     Vec pos;
     Vec right;
     Vec up;
-    Col800DD07C color = { 0, 0, 0, 0 };
+    GXColor color = { 0, 0, 0, 0 };
     f32 m[3][4];
     Vec *pright = &right;
     Vec *pup = &up;
@@ -2711,7 +2676,7 @@ void fxSpriteGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxDesc(0xD, 1);
         GXSetVtxAttrFmt(0, 9, 1, 4, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-        fxTexLoad(sprite->tex->tobj, 0, 0, 0);
+        fxTexLoad(sprite->tex->entries[0], 0, 0, 0);
         PSMTXIdentity(m);
         GXLoadTexMtxImm(m, 0x1E, 1);
         HSD_CObjGetViewingMtx(cobj, m);
@@ -2720,7 +2685,7 @@ void fxSpriteGXProc(HSD_GObj *gobj, u32 pass) {
         Trail_MtxGetTranslate(sprite->mtx, (Vec *)&pos);
         size = sprite->size / 2;
         color.a = sprite->alpha;
-        GXSetTevColor(1, *(GXColor *) &color);
+        GXSetTevColor(1, color);
         GXBegin(0x98, 0, 4);
         PSMTXTranspose(m, m);
         right.x = m[0][0];

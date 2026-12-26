@@ -35,7 +35,7 @@ void fxPoolFree(void);
 void fn_800C9E48(void *unused0);
 void fxTexInitObj(void *arg0, TxgEntry *arg1, s32 arg2, s32 arg3);
 void fxTexLoad(TxgEntry *arg0, s32 arg1, s32 arg2, s32 arg3);
-void fxProject(char *a, HSD_CObj *cobj, f32 *c);
+void fxProject(Vec *out, HSD_CObj *cobj, Vec *pos);
 s32 fxMakeProjection(HSD_CObj *cobj, Mtx44Ptr mtx);
 void fxPackProjection(f32 *d, f32 *s, s32 n);
 void fxPackViewport(f32 *vp, HSD_CObj *cobj);

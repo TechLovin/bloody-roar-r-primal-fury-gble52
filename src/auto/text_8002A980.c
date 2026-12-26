@@ -212,7 +212,7 @@ void chrJointEffect(Chr *arg0, s32 arg1) {
     switch (arg1) {
     case 3: case 6: case 10: case 14: case 17: case 20:
         sysWork.msgPtrs[0] = NULL;
-        sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
+        sysWork.msgPtrs[1] = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
         sysWork.msgTarget = 0;
         sysWork.msg = 3;
         taskSendList(0x10, 0x800, 1);
@@ -229,7 +229,7 @@ void fn_8002B078(Chr *unused0) {
 
 void chrTrailColored(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
     FxTrailBolt *bolt;
-    FxTrail *r = (fxTrailCreate(arg0, (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1), 9, 8, 5));
+    FxTrail *r = (fxTrailCreate(arg0, modelGetMappedJointMtx(arg0->motion, arg0->model, arg1), 9, 8, 5));
     if (r != NULL) {
         f32 *f;
         r->color.r = 0x8C;
@@ -295,7 +295,7 @@ void chrTrailColored(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unus
         n = bolt->list.next;
         g = (f32 *)p;
         while ((e = n->item) != (FxTrailItem *)1) {
-            e->mtx = (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
+            e->mtx = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
             e->pos.x = g[0];
             e->pos.y = g[1];
             e->pos.z = g[2];
@@ -307,7 +307,7 @@ void chrTrailColored(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unus
 
 void chrTrailClaw(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 h = txgLoad((s32) fxTrailTexNames[arg0->type], 0);
-    MtxPtr x = (MtxPtr)modelGetMappedJointMtx((void *) (s32) arg0->motion, (Model *) (s32) arg0->model, arg1);
+    MtxPtr x = modelGetMappedJointMtx((void *) (s32) arg0->motion, (Model *) (s32) arg0->model, arg1);
     FxTrailClaw *r;
     Vec *s;
     f32 k;
@@ -379,7 +379,7 @@ void chrTrailBolt(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5
         n = r->list.next;
         f = (f32 *)p;
         while ((e = n->item) != (FxTrailItem *)1) {
-            e->mtx = (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
+            e->mtx = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
             e->pos.x = f[0];
             e->pos.y = f[1];
             e->pos.z = f[2];
@@ -390,7 +390,7 @@ void chrTrailBolt(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5
 }
 
 void chrTrailPlain(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
-    FxTrail *r = (fxTrailCreate(arg0, (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1), 9, 0xC, 6));
+    FxTrail *r = (fxTrailCreate(arg0, modelGetMappedJointMtx(arg0->motion, arg0->model, arg1), 9, 0xC, 6));
     if (r != NULL) {
         u8 *p = (u8 *) &chrTrailColors[arg0->type];
         f32 *f;
@@ -429,7 +429,7 @@ void chrTrailGlow(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5
         r->fadeTime = arg4;
         r->width = 1.4f;
         r->taper = 0.6f;
-        mtx = (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
+        mtx = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
         switch (arg1) {
         case 0xE:
         case 0xA:
@@ -468,7 +468,7 @@ void chrTrailParticle(Chr *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     r = fxTrailParticleCreate(arg0, 0, e->bank, e->id);
     if (r != NULL) {
-        r->mtx = (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
+        r->mtx = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
         if (e->look == 0) {
             r->flags = 0x10008;
         } else {

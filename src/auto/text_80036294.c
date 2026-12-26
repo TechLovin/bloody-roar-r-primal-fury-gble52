@@ -44,7 +44,7 @@ void gaugeAdd(Chr *arg0, s32 arg1) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
                 sysWork.msgArgs[0] = 0;
                 sysWork.msgPtrs[0] = (u8 *) arg0;
-                sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
+                sysWork.msgPtrs[1] = modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
                 sysWork.msgTarget = 0;
                 sysWork.msg = 0xF;
                 taskSendList(0x10, 0x800, 1);
@@ -53,7 +53,7 @@ void gaugeAdd(Chr *arg0, s32 arg1) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
                 sysWork.msgArgs[0] = 1;
                 sysWork.msgPtrs[0] = (u8 *) arg0;
-                sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
+                sysWork.msgPtrs[1] = modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
                 sysWork.msgTarget = 0;
                 sysWork.msg = 0xF;
                 taskSendList(0x10, 0x800, 1);

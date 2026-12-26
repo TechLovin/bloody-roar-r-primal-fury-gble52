@@ -14,6 +14,7 @@
 #include "auto/text_80046AE8.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800C5380.h"
+#include "auto/text_800CA500.h"
 #include "auto/text_800D8B2C.h"
 #include "game/eft_main.h"
 #include "game/saho_par.h"
@@ -128,19 +129,19 @@ u32 *scrOpMtxJoint(Script *script, ScrThread *thread, u32 *c) {
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = (f32 (*)[4]) modelGetMappedJointMtx(motion, motion->model, 6);
+        mtx = modelGetMappedJointMtx(motion, motion->model, 6);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = (f32 (*)[4]) modelGetMappedJointMtx(motion, motion->model, 3);
+        mtx = modelGetMappedJointMtx(motion, motion->model, 3);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = (f32 (*)[4]) modelGetMappedJointMtx(motion, motion->model, 0);
+        mtx = modelGetMappedJointMtx(motion, motion->model, 0);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = (f32 (*)[4]) modelGetMappedJointMtx(motion, motion->model, 0x11);
+        mtx = modelGetMappedJointMtx(motion, motion->model, 0x11);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
@@ -221,7 +222,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
         c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         group = c[0] >> 16;
         index = c[0];
-        c = fxStart(script, group, index, (s32 *) *p58, *p54, c + 1);
+        c = fxStart(script, group, index, (Chr *) *p58, (Chr *) *p54, c + 1);
         break;
     }
     case 1: {
@@ -388,7 +389,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
         break;
     case 15:
         c = scrGetOperand(script, thread, &p58, c);
-        r = (s32) (fxCreateModels(*p58, scriptPtr(script, c[0]), c[1], c[2], c[3]));
+        r = (s32) (fxCreateModels((Model *)*p58, scriptPtr(script, c[0]), c[1], c[2], c[3]));
         thread->result = r;
         thread->cond = r;
         c += 4;
@@ -438,7 +439,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
         break;
     case 20:
         c = scrGetTwoOperands(script, thread, &p58, &p54, c);
-        thread->cond = fxSetModel((void *)*p58, *p54, c[0]);
+        thread->cond = fxSetModel((FxOwner *)*p58, (Model *)*p54, c[0]);
         c++;
         break;
     case 21:

@@ -52,6 +52,14 @@ dbgOptions	62	escapeTime		DbgOptions: the debug menus copy their items to and fr
 dbgOptions	64	escapeAuto		DbgOptions: the debug menus copy their items to and from it
 dbgOptions	66	escapeCancel		DbgOptions: the debug menus copy their items to and from it
 dbgOptions	68	hyperCancel		DbgOptions: the debug menus copy their items to and from it
+fileMenu	0	names		FileMenu: file browser of the effect viewer, control EFFECT_VIEW; of the open directories
+fileMenu	240	depth		FileMenu: file browser of the effect viewer, control EFFECT_VIEW
+fileMenu	244	cursor		FileMenu: file browser of the effect viewer, control EFFECT_VIEW
+fileMenu	248	y		FileMenu: file browser of the effect viewer, control EFFECT_VIEW
+fileMenu	24C	count		FileMenu: file browser of the effect viewer, control EFFECT_VIEW
+fileMenu	250	selected		FileMenu: file browser of the effect viewer, control EFFECT_VIEW; the menu of the file is open
+fileMenu	254	mode		FileMenu: file browser of the effect viewer, control EFFECT_VIEW; model, textures or particles
+fileMenu	258	path		FileMenu: file browser of the effect viewer, control EFFECT_VIEW
 fileReq	0	flags		FileReq: fileReqNew fills it, fileReqTask works through its steps; 1 to data, 2 heapAlloc, 4 heapAllocEnd, 8 osHeapAlloc, 0x20 to the ARAM, 0x40 does it exist,
 fileReq	4	node		FileReq: fileReqNew fills it, fileReqTask works through its steps
 fileReq	10	data		FileReq: fileReqNew fills it, fileReqTask works through its steps
@@ -83,6 +91,75 @@ fxBoltPoint	0	self		these three are an ListNode
 fxBoltPoint	4	prev		the ring of points of a bolt
 fxBoltPoint	8	next		the ring of points of a bolt
 fxBoltPoint	C	pos		the ring of points of a bolt
+fxFlare	0	flags		FxFlare: a lens flare, task fxFlareTask; 0x10000 hidden, 0x20000 and 0x40000 at a position, 0x80000 at a matrix
+fxFlare	4	state		FxFlare: a lens flare, task fxFlareTask
+fxFlare	8	list		FxFlare: a lens flare, task fxFlareTask
+fxFlare	14	tex		FxFlare: a lens flare, task fxFlareTask
+fxFlare	18	gobj		FxFlare: a lens flare, task fxFlareTask
+fxFlare	1C	parts		FxFlare: a lens flare, task fxFlareTask
+fxFlare	20	count		FxFlare: a lens flare, task fxFlareTask
+fxFlare	24	v		FxFlare: a lens flare, task fxFlareTask
+fxFlare	30	screenPos		FxFlare: a lens flare, task fxFlareTask
+fxFlare	3C	radius		FxFlare: a lens flare, task fxFlareTask; of the light: fxFlareGetVisible looks around it for what covers it
+fxFlarePart	0	node		FxFlarePart: a picture of a lens flare, fxFlareDrawPart
+fxFlarePart	C	owner		FxFlarePart: a picture of a lens flare, fxFlareDrawPart
+fxFlarePart	10	texObj		FxFlarePart: a picture of a lens flare, fxFlareDrawPart
+fxFlarePart	30	image		FxFlarePart: a picture of a lens flare, fxFlareDrawPart
+fxFlarePart	32	size		FxFlarePart: a picture of a lens flare, fxFlareDrawPart
+fxFlarePart	34	dist		FxFlarePart: a picture of a lens flare, fxFlareDrawPart; place on the line from the center of the screen to the light: 1 is the light
+fxFlarePart	38	color		FxFlarePart: a picture of a lens flare, fxFlareDrawPart
+fxModel	C	hit		FxModel: a model of an effect, from fxModelPool
+fxOwner	4	state		FxOwner: an effect with a script, task fxTask
+fxOwner	10	scripts		FxOwner: an effect with a script, task fxTask
+fxOwner	30	scriptCount		FxOwner: an effect with a script, task fxTask
+fxOwner	34	models		FxOwner: an effect with a script, task fxTask
+fxOwner	54	modelCount		FxOwner: an effect with a script, task fxTask
+fxOwner	58	anims		FxOwner: an effect with a script, task fxTask
+fxOwner	64	sharedMats		FxOwner: an effect with a script, task fxTask
+fxScript	0	regs		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps
+fxScript	40	loopStart		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps
+fxScript	44	loopCount		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps
+fxScript	48	repeat		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps
+fxScript	4C	msgPc		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps; where it goes on when the message msg comes
+fxScript	50	pc		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps
+fxScript	54	owner		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps
+fxScript	58	cmp		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps
+fxScript	5C	value		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps
+fxScript	60	wait		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps; frames
+fxScript	64	handler		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps; runs in every frame
+fxScript	68	msg		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps
+fxScript	6C	endPc		FxScript: a thread of an effect, run by fxTask with the operations fxScriptOps; runs when the effect ends
+fxSparkArgs	0	path		FxSparkArgs: arguments of the script command fxStartSpark; index into fxSparkPaths; from 100 on with flag 0x40000
+fxSparkArgs	4	look		FxSparkArgs: arguments of the script command fxStartSpark; index into boltImages, boltTexStarts and boltTexSpeeds
+fxSparkArgs	8	itemCount		FxSparkArgs: arguments of the script command fxStartSpark
+fxSparkArgs	C	maxPoints		FxSparkArgs: arguments of the script command fxStartSpark
+fxSparkArgs	10	fadeTime		FxSparkArgs: arguments of the script command fxStartSpark
+fxSparkArgs	14	maxSpeed		FxSparkArgs: arguments of the script command fxStartSpark
+fxSparkArgs	18	width		FxSparkArgs: arguments of the script command fxStartSpark
+fxSparkArgs	1C	pointDist		FxSparkArgs: arguments of the script command fxStartSpark
+fxSparkArgs	20	jitter		FxSparkArgs: arguments of the script command fxStartSpark
+fxSparkArgs	24	alpha		FxSparkArgs: arguments of the script command fxStartSpark
+fxSparkArgs	28	interval		FxSparkArgs: arguments of the script command fxStartSpark; the rest only with kind 2
+fxSparkArgs	2C	life		FxSparkArgs: arguments of the script command fxStartSpark
+fxSparkArgs	30	stopMsg		FxSparkArgs: arguments of the script command fxStartSpark
+fxSprite	0	flags		FxSprite: made by fxSpriteCreate, drawn by fxSpriteGXProc; 1 depth test, 2 depth write, 0x10000 and 0x20000 mirrored
+fxSprite	8	gobj		FxSprite: made by fxSpriteCreate, drawn by fxSpriteGXProc
+fxSprite	C	tex		FxSprite: made by fxSpriteCreate, drawn by fxSpriteGXProc
+fxSprite	10	mtx		FxSprite: made by fxSpriteCreate, drawn by fxSpriteGXProc
+fxSprite	14	size		FxSprite: made by fxSpriteCreate, drawn by fxSpriteGXProc
+fxSprite	18	alpha		FxSprite: made by fxSpriteCreate, drawn by fxSpriteGXProc
+fxTrailArgs	0	joint		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxTrailArgs	4	flags		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxTrailArgs	8	points		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxTrailArgs	C	steps		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxTrailArgs	10	pos		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxTrailArgs	1C	color		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart; RGBA
+fxTrailArgs	20	edgeColor		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxTrailArgs	24	width		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxTrailArgs	28	taper		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxTrailArgs	2C	delay		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxTrailArgs	30	life		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxTrailArgs	34	fadeTime		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
 gameMenu	0	menu		named after the texts the menu prints
 gameMenu	1C	step		named after the texts the menu prints
 gameMenu	20	result		named after the texts the menu prints
@@ -1231,7 +1308,14 @@ hudView	140	log		hudTask and hudReset use it
 jointPose	0	quat		JointPose: poseToJoint copies it to a ModelJoint
 jointPose	10	translate		JointPose: poseToJoint copies it to a ModelJoint; w: ModelJoint.translateW
 jointPose	20	scale		JointPose: poseToJoint copies it to a ModelJoint
+jointViewer	0	model		JointViewer: a model in the effect viewer, fxViewModelUpdate prints its fields
 jointViewer	4	control	unk4	fxViewRemoveControl takes it
+jointViewer	8	cursor		JointViewer: a model in the effect viewer, fxViewModelUpdate prints its fields
+jointViewer	C	joint		JointViewer: a model in the effect viewer, fxViewModelUpdate prints its fields
+jointViewer	10	kind		JointViewer: a model in the effect viewer, fxViewModelUpdate prints its fields; index into fxViewTsrNames
+jointViewer	14	y		JointViewer: a model in the effect viewer, fxViewModelUpdate prints its fields
+jointViewer	18	rot		JointViewer: a model in the effect viewer, fxViewModelUpdate prints its fields
+jointViewer	28	axis		JointViewer: a model in the effect viewer, fxViewModelUpdate prints its fields
 keyRec	0	flags		keyRecWrite and keyRecRead use it
 keyRec	4	data		repeat count << 16 | buttons; 0xFFFF ends it
 keyRec	8	size		keyRecWrite and keyRecRead use it
@@ -1584,6 +1668,10 @@ padState	38	err	f38/w38	padUpdate: getPadError, below 0 when the controller is m
 parFollow	0	life	a/time	parFollowInit fills it, parFollow uses it
 parFollow	4	mtx	p	parFollowInit fills it, parFollow uses it
 parFollow	8	pos	x	parFollowInit fills it, parFollow uses it
+particleViewer	8	cursor		ParticleViewer: control PARTICLE_CTRL, whose texts name the fields
+particleViewer	C	linkNo		ParticleViewer: control PARTICLE_CTRL, whose texts name the fields
+particleViewer	10	bank		ParticleViewer: control PARTICLE_CTRL, whose texts name the fields
+particleViewer	14	id		ParticleViewer: control PARTICLE_CTRL, whose texts name the fields
 pauseMenu	0	menu		the pause menu's task uses it
 pauseMenu	1C	step	f1C/w1c	switch of the menu task
 pauseMenu	20	timer		the pause menu's task uses it
@@ -1951,6 +2039,9 @@ trainingMenu	3E	risingAttack	h3e	item RISING ATTACK
 trainingMenu	40	gaugeRecovery	h40	item GAUGE RECOVERY
 txg	0	count		start of a .txg file, txgRelocate turns the offsets into pointers
 txg	4	entries		start of a .txg file, txgRelocate turns the offsets into pointers
+txgViewer	0	txg		TxgViewer: textures in the effect viewer, fxViewTxgCreate
+txgViewer	4	gobj		TxgViewer: textures in the effect viewer, fxViewTxgCreate
+txgViewer	8	control		TxgViewer: textures in the effect viewer, fxViewTxgCreate
 viewerMenu	B0	jobj	fB0	the joint shown at the last frame, 0 for none
 viewerMenu	BE	modelNo	fBE	printed as MODEL
 viewerMenu	C0	bone	fC0	index into the model's joints, -1 for the whole model

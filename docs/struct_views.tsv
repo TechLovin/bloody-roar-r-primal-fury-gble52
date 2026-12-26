@@ -23,6 +23,7 @@ faceEdit	PoseEditor	src/auto/text_80096D34.c	0
 fade	Fade	include/auto/text_800B083C.h	0
 fightCam	FightCam	include/auto/text_80042844.h	0
 fileCache	Unk801AA3A8	src/auto/text_8000C1BC.c	0
+fileMenu	FileMenu	include/auto/text_800C5380.h	0
 fileReq	FileReq	include/auto/text_8000D294.h	0
 fileReqWork	FileReqWork	include/auto/text_8000D294.h	0
 fioCommandHeader	FIOCommandHeader	src/dolphin/mcc/fio.c	0
@@ -33,11 +34,17 @@ fxBolt	FxBolt	include/auto/text_800E4388.h	0
 fxBoltBranch	FxBoltBranch	src/auto/text_800E4388.c	0
 fxBoltParam	FxBoltParam	include/auto/text_800E4388.h	0
 fxBoltPoint	FxBoltPoint	src/auto/text_800E4388.c	0
+fxFlare	FxFlare	include/auto/text_800DB7BC.h	0
+fxFlarePart	FxFlarePart	include/auto/text_800DB7BC.h	0
 fxModel	FxModel	include/auto/text_800CA500.h	0
 fxOwner	FxOwner	include/auto/text_800CA500.h	0
+fxScript	FxScript	include/auto/text_800CA500.h	0
 fxSpark	FxSpark	include/auto/text_800E4388.h	0
+fxSparkArgs	FxSparkArgs	include/auto/text_800D8B2C.h	0
 fxSparkItem	FxSparkItem	src/auto/text_800E4388.c	0
+fxSprite	FxSprite	include/auto/text_800DB7BC.h	0
 fxTrail	FxTrail	include/auto/text_800DB7BC.h	0
+fxTrailArgs	FxTrailArgs	include/auto/text_800D8B2C.h	0
 fxTrailBolt	FxTrailBolt	include/auto/text_800DB7BC.h	0
 fxTrailClaw	FxTrailClaw	include/auto/text_800DB7BC.h	0
 fxTrailGlow	FxTrailGlow	include/auto/text_800DB7BC.h	0
@@ -94,6 +101,7 @@ padPage	PadPage	include/auto/text_8005C244.h	0
 padState	PadInput	include/auto/text_8000984C.h	0
 padStates	PadInput	include/auto/text_8000984C.h	0
 parFollow	ParFollow	src/game/saho_par.c	0
+particleViewer	ParticleViewer	include/auto/text_800C5380.h	0
 pauseMenu	PauseMenu	src/auto/text_8004A6F8.c	0
 player	Player	include/auto/text_80022F58.h	0
 pool	Pool	include/auto/text_80007778.h	0
@@ -135,5 +143,6 @@ titleWork	TitleWork	include/auto/text_8005C244.h	0
 tlutTex	TxgEntry	include/auto/text_80017E34.h	0
 trainingMenu	TrainingMenu	src/auto/text_8004A6F8.c	0
 txg	Txg	include/auto/text_80017E34.h	0
+txgViewer	TxgViewer	include/auto/text_800C5380.h	0
 viewModel	ViewModel	src/game/ochi_put.c	0
 viewerMenu	Obj94B6C	src/game/ochi_put.c	0

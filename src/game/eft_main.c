@@ -188,7 +188,7 @@ void fxTexLoad(TxgEntry *arg0, s32 arg1, s32 arg2, s32 arg3) {
     GXLoadTexObj((GXTexObj *) sp20, arg3);
 }
 
-void fxProject(char *a, HSD_CObj *cobj, f32 *c) {
+void fxProject(Vec *out, HSD_CObj *cobj, Vec *pos) {
     char sp94[0x30];
     char sp54[0x40];
     char sp34[0x20];
@@ -196,7 +196,7 @@ void fxProject(char *a, HSD_CObj *cobj, f32 *c) {
     HSD_CObjGetViewingMtx(cobj, (MtxPtr) sp94);
     fxPackProjection((f32 *)sp34, (f32 *)sp54, fxMakeProjection(cobj, (Mtx44Ptr) sp54));
     fxPackViewport((f32 *) sp14, cobj);
-    GXProject(c[0], c[1], c[2], (MtxPtr) sp94, (f32 *) sp34, (f32 *) sp14, (f32 *) a, (f32 *) (a + 4), (f32 *) (a + 8));
+    GXProject(pos->x, pos->y, pos->z, (MtxPtr) sp94, (f32 *) sp34, (f32 *) sp14, &out->x, &out->y, &out->z);
 }
 
 s32 fxMakeProjection(HSD_CObj *cobj, Mtx44Ptr mtx) {

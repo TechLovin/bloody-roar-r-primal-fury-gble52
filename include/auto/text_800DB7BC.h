@@ -203,6 +203,41 @@ typedef struct FxTrailParticle {
     /* 0x60 */ struct HSD_psAppSRT *genSRT;
 } FxTrailParticle; /* size: 0x64 */
 
+/* a picture of a lens flare */
+typedef struct FxFlarePart {
+    /* 0x00 */ ListNode node;
+    /* 0x0C */ struct FxFlare *owner;
+    /* 0x10 */ GXTexObj texObj;
+    /* 0x30 */ s16 image;
+    /* 0x32 */ s16 size;
+    /* 0x34 */ f32 dist; /* place on the line from the center of the screen to the light: 1 is the light */
+    /* 0x38 */ GXColor color;
+} FxFlarePart; /* size: 0x3C */
+
+typedef struct FxFlare {
+    /* 0x00 */ u32 flags; /* 0x10000 hidden, 0x20000 and 0x40000 at a position, 0x80000 at a matrix */
+    /* 0x04 */ s32 state;
+    /* 0x08 */ ListNode list;
+    /* 0x14 */ Txg *tex;
+    /* 0x18 */ HSD_GObj *gobj;
+    /* 0x1C */ FxFlarePart *parts;
+    /* 0x20 */ s32 count;
+    /* 0x24 */ union { Vec v; MtxPtr mtx; } pos;
+    /* 0x30 */ Vec screenPos;
+    /* 0x3C */ f32 radius; /* of the light: fxFlareGetVisible looks around it for what covers it */
+} FxFlare; /* size: 0x40 */
+
+/* a picture that faces the camera */
+typedef struct FxSprite {
+    /* 0x00 */ u32 flags; /* 1 depth test, 2 depth write, 0x10000 and 0x20000 mirrored */
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ HSD_GObj *gobj;
+    /* 0x0C */ Txg *tex;
+    /* 0x10 */ MtxPtr mtx;
+    /* 0x14 */ f32 size;
+    /* 0x18 */ f32 alpha;
+} FxSprite; /* size: 0x1C */
+
 FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps);
 void fxTrailSetupGX(HSD_CObj *cobj, s32 *arg1);
 void fxTrailGXProc(HSD_GObj *gobj, u32 pass);
@@ -227,15 +262,15 @@ void fxTrailBoltFree(void *data);
 FxTrailParticle *fxTrailParticleCreate(Chr *owner, s32 linkNo, s32 bank, s32 id);
 void fxTrailParticleAddGenerator(FxTrailParticle *s);
 void fxTrailParticleAddParticle(FxTrailParticle *s);
-void *fxFlareCreate(int arg0, int arg1, int arg2);
-s32 fxFlareTask(u8 *obj, u32 arg1);
+FxFlare *fxFlareCreate(Txg *tex, int flags, int count);
+s32 fxFlareTask(FxFlare *flare, u32 arg1);
 void fxFlareGXProc(HSD_GObj *gobj, u32 pass);
-f32 fxFlareGetVisible(char *arg0, f32 *arg1, HSD_CObj *cobj);
+f32 fxFlareGetVisible(FxFlare *flare, Vec *pos, HSD_CObj *cobj);
 void fxFlareSetupGX(void);
-void fxFlareDrawPart(s16 *arg0, f32 *arg1);
-void fxFlareDrawPartRot(s16 *arg0, f32 *arg1, s32 arg2);
+void fxFlareDrawPart(FxFlarePart *part, Vec *pos);
+void fxFlareDrawPartRot(FxFlarePart *part, Vec *pos, s32 angle);
 void fxFlareFree(void *data);
-void *fxSpriteCreate(s32 a, s32 b, s32 c);
+FxSprite *fxSpriteCreate(s32 flags, Txg *tex, MtxPtr mtx);
 void fxSpriteSetupGX(s32 arg0);
 void fxSpriteGXProc(HSD_GObj *gobj, u32 pass);
 void fxSpriteFree(void *data);
