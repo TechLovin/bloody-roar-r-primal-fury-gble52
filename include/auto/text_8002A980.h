@@ -13,7 +13,7 @@ void fn_8002AFE0(Chr *unused0, f32 *unused1, s32 unused2, s32 unused3, s32 unuse
 void chrJointEffect(Chr *chr, s32 joint, s32 unused2, s32 unused3, s32 unused4);
 void fn_8002B078(Chr *unused0);
 void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5);
-void chrTrailClaw(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime);
+void chrTrailClaw(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5);
 void chrTrailBolt(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5);
 void chrTrailPlain(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5);
 void chrTrailGlow(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5);

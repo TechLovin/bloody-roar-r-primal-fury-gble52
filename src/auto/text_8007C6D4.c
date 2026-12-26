@@ -110,7 +110,6 @@ static inline void scrDrawFade(s32 **arg, s32 n) {
 }
 
 u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
-    extern s32 chrStartAction(Chr *, s32);
     u32 cmd = *p;
     Chr **obj;
     s32 *arg;

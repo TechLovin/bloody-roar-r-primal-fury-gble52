@@ -204,7 +204,6 @@ static inline u32 *scriptPtr(Script *vm, u32 offset) {
 }
 
 u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
-    extern void chrTrailClaw(Chr *, s32, s32, s32, s32, s32);
     s32 *p58;
     s32 *p54;
     s32 r;

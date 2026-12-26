@@ -300,12 +300,11 @@ void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32
     }
 }
 
-void chrTrailClaw(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime) {
+void chrTrailClaw(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5) {
     s32 h = txgLoad((s32) fxTrailTexNames[chr->type], 0);
     MtxPtr x = modelGetMappedJointMtx((void *) (s32) chr->motion, (Model *) (s32) chr->model, joint);
     FxTrailClaw *r;
     Vec *s;
-    f32 k;
     switch (joint) {
     case 0xE:
     case 0xA:
@@ -332,10 +331,9 @@ void chrTrailClaw(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime) {
     default:
         break;
     }
-    k = 2.2f;
-    r->items[0].length = k;
+    r->items[0].length = 2.2f;
     r->items[1].length = 2.4f;
-    r->items[2].length = k;
+    r->items[2].length = 2.2f;
     r->flags |= 0x11;
     r->delay = delay;
     r->life = life;

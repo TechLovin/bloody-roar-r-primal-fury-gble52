@@ -48,8 +48,7 @@ void chrDecideAction(Chr *chr, s32 unused1) {
     }
 }
 
-s32 chrStartAction(Chr *o) {
-    f32 z;
+s32 chrStartAction(Chr *o, s32 unused1) {
     if (o->form / 16 != 3 || !(o->actionFlags & 0x1000000)) {
         if (o->chrState & 0x800) {
             o->chrState &= ~0x800;
@@ -78,9 +77,8 @@ s32 chrStartAction(Chr *o) {
             o->moveSetFlags |= 0x10000000;
         }
         chrClearMotionRate(o, 0);
-        z = 0.0f;
-        o->moveSpeed = z;
-        o->moveAccel = z;
+        o->moveSpeed = 0.0f;
+        o->moveAccel = 0.0f;
         o->attackActive = -1;
         o->attackAfter = -1;
         chrDisableAttack(o);
@@ -97,10 +95,9 @@ s32 chrStartAction(Chr *o) {
 }
 
 void chrClearMotionRate(Chr *chr, s32 unused1) {
-    f32 z = 0.0f;
-    chr->rateFrom = z;
-    chr->rateTo = z;
-    chr->rateScale = z;
+    chr->rateFrom = 0.0f;
+    chr->rateTo = 0.0f;
+    chr->rateScale = 0.0f;
 }
 
 void chrSetMotionRate(Chr *o, s32 frames, f32 from, f32 to) {
@@ -398,7 +395,6 @@ void chrClearTrail(Chr *chr) {
 }
 
 void chrMakeTrail(Chr *a, s32 b, s32 c) {
-    extern void chrTrailClaw(); /* used differently here than in its header */
     s32 x, y, z;
     if (!(dbgOptions.flags & DBG_EFFECT)) return;
     if (a->trailStart < 0) x = a->attackDelay / a->rate - 4;

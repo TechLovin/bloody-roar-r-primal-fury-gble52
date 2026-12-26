@@ -8,7 +8,7 @@
 
 
 void chrDecideAction(Chr *chr, s32 unused1);
-s32 chrStartAction(Chr *o);
+s32 chrStartAction(Chr *o, s32 unused1);
 void chrClearMotionRate(Chr *chr, s32 unused1);
 void chrSetMotionRate(Chr *o, s32 frames, f32 from, f32 to);
 void chrSetMotionRateAdd(Chr *o, s32 frames, f32 from, f32 to);
