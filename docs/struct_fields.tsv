@@ -3,6 +3,57 @@ GXRenderModeObj	8	xfbHeight	f8	GXRenderModeObj: same offset as in the library as
 GXRenderModeObj	10	viHeight	f10	GXRenderModeObj: same offset as in the library as known from Melee; arguments of GXSetFieldMode
 GXRenderModeObj	18	field_rendering	f18	GXRenderModeObj: same offset as in the library as known from Melee; arguments of GXSetFieldMode
 GXRenderModeObj	19	aa	f19	GXRenderModeObj: same offset as in the library as known from Melee; arguments of GXSetFieldMode
+aramFile	0	flags		AramFile: aramFileNew fills it
+aramFile	4	node		AramFile: aramFileNew fills it
+aramFile	10	offset		AramFile: aramFileNew fills it; in the ARAM file area
+aramFile	14	size		AramFile: aramFileNew fills it
+aramFile	1C	name		AramFile: aramFileNew fills it; the last 15 characters of the path
+cardHeader	0	title		CardHeader: mcFillHeader copies it to the file and to the CARDStat
+cardHeader	20	subtitle		CardHeader: mcFillHeader copies it to the file and to the CARDStat
+cardHeader	40	comment		CardHeader: mcFillHeader copies it to the file and to the CARDStat
+cardHeader	140	iconCount		CardHeader: mcFillHeader copies it to the file and to the CARDStat
+cardHeader	144	banner		CardHeader: mcFillHeader copies it to the file and to the CARDStat
+cardHeader	148	bannerTlut		CardHeader: mcFillHeader copies it to the file and to the CARDStat; NULL: the banner has direct colors
+cardHeader	14C	icons		CardHeader: mcFillHeader copies it to the file and to the CARDStat
+cardHeader	16C	iconTlut		CardHeader: mcFillHeader copies it to the file and to the CARDStat
+clutHeader	0	numEntries		CLUTHeader: UnpackTexPalette, same names as in the SDK
+clutHeader	2	unpacked		CLUTHeader: UnpackTexPalette, same names as in the SDK
+clutHeader	4	format		CLUTHeader: UnpackTexPalette, same names as in the SDK
+clutHeader	8	data		CLUTHeader: UnpackTexPalette, same names as in the SDK
+dbgOptions	0	debug		DbgOptions: the debug menus copy their items to and from it; level: 0 is off
+dbgOptions	4	flags		DbgOptions: the debug menus copy their items to and from it; DBG_
+dbgOptions	C	chrFlags		DbgOptions: the debug menus copy their items to and from it; one per player, as in the arrays below
+dbgOptions	14	disp		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	1C	touch		DbgOptions: the debug menus copy their items to and from it; which hit shapes to draw
+dbgOptions	24	mess		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	2E	stageDisp		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	30	stageTouch		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	32	stage		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	34	difficulty		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	36	type		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	3E	body		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	46	life		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	4E	cpu		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	56	viewDir		DbgOptions: the debug menus copy their items to and from it; the model viewer
+dbgOptions	58	viewType		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	5A	viewNo		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	5C	viewBody		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	5E	viewMotionType		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	60	escapeKey		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	62	escapeTime		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	64	escapeAuto		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	66	escapeCancel		DbgOptions: the debug menus copy their items to and from it
+dbgOptions	68	hyperCancel		DbgOptions: the debug menus copy their items to and from it
+fileReq	0	flags		FileReq: fileReqNew fills it, fileReqTask works through its steps; 1 to data, 2 heapAlloc, 4 heapAllocEnd, 8 osHeapAlloc, 0x20 to the ARAM, 0x40 does it exist,
+fileReq	4	node		FileReq: fileReqNew fills it, fileReqTask works through its steps
+fileReq	10	data		FileReq: fileReqNew fills it, fileReqTask works through its steps
+fileReq	14	wait		FileReq: fileReqNew fills it, fileReqTask works through its steps; frames until it starts
+fileReq	18	offset		FileReq: fileReqNew fills it, fileReqTask works through its steps
+fileReq	1C	size		FileReq: fileReqNew fills it, fileReqTask works through its steps; 0: the whole file; with 0x40: 1 if it exists
+fileReq	20	step		FileReq: fileReqNew fills it, fileReqTask works through its steps
+fileReq	24	cacheFlags		FileReq: fileReqNew fills it, fileReqTask works through its steps; of the ARAM entry
+fileReq	28	file		FileReq: fileReqNew fills it, fileReqTask works through its steps
+fileReq	64	name		FileReq: fileReqNew fills it, fileReqTask works through its steps; the last 63 characters of the path
 fxBoltBranch	0	state		fxBoltTask makes the bolts and their branches from it
 fxBoltBranch	4	node		fxBoltTask makes the bolts and their branches from it
 fxBoltBranch	10	owner		fxBoltTask makes the bolts and their branches from it
@@ -1169,6 +1220,9 @@ hudView	10	gauges		hudTask and hudReset use it
 hudView	30	beasts		hudTask and hudReset use it
 hudView	B8	combos		hudTask and hudReset use it
 hudView	140	log		hudTask and hudReset use it
+jointPose	0	quat		JointPose: poseToJoint copies it to a ModelJoint
+jointPose	10	translate		JointPose: poseToJoint copies it to a ModelJoint; w: ModelJoint.translateW
+jointPose	20	scale		JointPose: poseToJoint copies it to a ModelJoint
 jointViewer	4	control	unk4	fxViewRemoveControl takes it
 keyRec	0	flags		keyRecWrite and keyRecRead use it
 keyRec	4	data		repeat count << 16 | buttons; 0xFFFF ends it
@@ -1180,6 +1234,13 @@ keyRec	14	total		frames recorded; the position when playing
 listNode	0	item		the list functions of text_80007778.c link it
 listNode	4	prev	unk4	link to the node before
 listNode	8	next		the list functions of text_80007778.c link it
+mcSaveSector	0	data		McSaveSector: mcStepLoad and mcStepSave write and compare the checksum; saveData
+mcSaveSector	1FFC	checksum		McSaveSector: mcStepLoad and mcStepSave write and compare the checksum
+mcTask	0	state		McTask: mcLoadTask and the steps of the memory card use it
+mcTask	8	timer		McTask: mcLoadTask and the steps of the memory card use it; also the selected answer
+mcTask	18	count		McTask: mcLoadTask and the steps of the memory card use it
+mcTask	20	noComment		McTask: mcLoadTask and the steps of the memory card use it; the save file has no comment yet
+mcTask	24	result		McTask: mcLoadTask and the steps of the memory card use it; number of a message, 0: no error
 mccChannel	0	info	unk0-pad3	copied from and to the adapter
 mccChannel	4	callback	pad4	third argument of MCCOpen, called with the events
 mccChannel	8	eventMask	pad8	set by MCCSetChannelEventMask; a set bit turns an event off
@@ -1750,10 +1811,28 @@ testCam	8	pitch	f8	changed by the stick, limited to 89 degrees
 testCam	C	yaw	fC	changed by the stick
 testCam	10	dist	f10	changed by the triggers, at least 10
 testCam	20	cobj	i20	camera object
+texDescriptor	0	textureHeader		TEXDescriptor: TEXGet returns it, same names as in the SDK
+texDescriptor	4	CLUTHeader		TEXDescriptor: TEXGet returns it, same names as in the SDK
+texHeader	0	height		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	2	width		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	4	format		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	8	data		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	C	wrapS		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	10	wrapT		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	14	minFilter		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	18	magFilter		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	1C	LODBias		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	20	edgeLODEnable		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	21	minLOD		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	22	maxLOD		TEXHeader: UnpackTexPalette, same names as in the SDK
+texHeader	23	unpacked		TEXHeader: UnpackTexPalette, same names as in the SDK
 texIdTable	0	cap	unk0	texIdAdd compares count with it
 texIdTable	2	count	unk2	texIdAdd counts it
 texIdTable	4	vals	unk4	texture of each number
 texIdTable	8	ids	unk8	numbers
+texPalette	0	versionNumber		TEXPalette: UnpackTexPalette, same names as in the SDK
+texPalette	4	numDescriptors		TEXPalette: UnpackTexPalette, same names as in the SDK
+texPalette	8	descriptorArray		TEXPalette: UnpackTexPalette, same names as in the SDK
 texTest	A	idx	unkA	texture number in the file
 texTest	C	pal	unkC	palette number
 texTest	E	lod	unkE	mipmap level

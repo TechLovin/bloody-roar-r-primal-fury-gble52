@@ -477,7 +477,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
         break;
     case 10: {
         u32 *in = &padAll.held;
-        if ((*in & 0x60) && dbgOptions[0] != 0) {
+        if ((*in & 0x60) && dbgOptions.debug != 0) {
             gameWork.mode = 0;
             if (padAll.pressed & 0x1100) {
                 SysWork *g;

@@ -1152,7 +1152,7 @@ u32 *scrOpAction(Script *owner, ScrThread *thread, u32 *p) {
             scrSetModelAngle(chr, chr->modelAngle + chr->centerAngle - angle);
             break;
         case 6:
-            scrSetModelAngle(chr, -0x4000 + vecGetYaw(chr->wallDir) + angle);
+            scrSetModelAngle(chr, -0x4000 + vecGetYaw((Vec *) chr->wallDir) + angle);
             break;
         case 7:
             if (!(chr->stateFlags & 0x100000)) {

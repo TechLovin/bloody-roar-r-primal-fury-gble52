@@ -5,18 +5,16 @@
 #include "auto/text_800B083C.h"
 #include "dolphin/mtx.h"
 
-typedef struct { f32 x, y, z; } V3_98;
+static inline void V3_98_sub(Vec *r, Vec *a, Vec *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
 
-static inline void V3_98_sub(V3_98 *r, V3_98 *a, V3_98 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
+static inline void V3_98_scale_to(Vec *r, Vec *a, f32 k) { r->x = a->x * k; r->y = a->y * k; r->z = a->z * k; }
 
-static inline void V3_98_scale_to(V3_98 *r, V3_98 *a, f32 k) { r->x = a->x * k; r->y = a->y * k; r->z = a->z * k; }
+static inline void V3_98_add(Vec *r, Vec *a) { r->x += a->x; r->y += a->y; r->z += a->z; }
 
-static inline void V3_98_add(V3_98 *r, V3_98 *a) { r->x += a->x; r->y += a->y; r->z += a->z; }
-
-static inline void V3_98_copy(V3_98 *r, V3_98 *a) { r->x = a->x; r->y = a->y; r->z = a->z; }
+static inline void V3_98_copy(Vec *r, Vec *a) { r->x = a->x; r->y = a->y; r->z = a->z; }
 
 
-static inline void V3_98_transform(V3_98 *r, void *mtx, V3_98 *a) { PSMTXMultVec(mtx, (Vec *) a, (Vec *) r); }
+static inline void V3_98_transform(Vec *r, void *mtx, Vec *a) { PSMTXMultVec(mtx, (Vec *) a, (Vec *) r); }
 
 static inline void Vec3_set(f32 *v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; }
 
@@ -201,7 +199,7 @@ s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
         goto have;
     }
     cnt = 0;
-    V3_98_copy((V3_98 *)c, (V3_98 *)p);
+    V3_98_copy((Vec *)c, (Vec *)p);
     if (flags & 0x20000) {
         if (p[0] <= b->start[0] - r29) return 0;
         if (p[0] < b->start[0]) {
@@ -261,7 +259,7 @@ ydone:
     e[2] = 0.0f;
     c[2] = 0.0f;
 zdone:
-    V3_98_sub((V3_98 *)e, (V3_98 *)c, (V3_98 *)e);
+    V3_98_sub((Vec *)e, (Vec *)c, (Vec *)e);
     f = PSVECMag((Vec *) e);
     r30 = f;
     if (f >= r29) return 0;
@@ -279,8 +277,8 @@ have:
         }
         r31 = r30;
     } else {
-        V3_98_sub((V3_98 *)d, (V3_98 *)b->start, (V3_98 *)p);
-        V3_98_sub((V3_98 *)n, (V3_98 *)p, (V3_98 *)b->end);
+        V3_98_sub((Vec *)d, (Vec *)b->start, (Vec *)p);
+        V3_98_sub((Vec *)n, (Vec *)p, (Vec *)b->end);
         if (b->start[0] != b->end[0] && b->start[2] != b->end[2]) {
             if (flags & 0x100000) {
                 r31 = d[1];
@@ -334,11 +332,11 @@ have:
             p[2] = 0.0f;
             break;
         case 0x400000:
-            ((V3_98 *)p)->y = ((V3_98 *)p)->x = 0.0f;
-            ((V3_98 *)p)->z = -1.0f;
+            ((Vec *)p)->y = ((Vec *)p)->x = 0.0f;
+            ((Vec *)p)->z = -1.0f;
             break;
         case 0x1000000: {
-            V3_98 *v = (V3_98 *)p;
+            Vec *v = (Vec *)p;
             v->y = v->x = 0.0f;
             v->z = 1.0f;
             break;
@@ -492,7 +490,7 @@ s32 colCapsuleSphere(ColShape *a, ColShape *b, f32 *out) {
     f32 hit[4];
     f32 t[4];
     f32 u[4];
-    V3_98 *dir;
+    Vec *dir;
     f32 r, dot, len;
 
     if (!(a->flags & 0x10000)) {
@@ -509,15 +507,15 @@ s32 colCapsuleSphere(ColShape *a, ColShape *b, f32 *out) {
         mtxMultVecSR(u, b->mtx, u);
         r += PSVECMag((Vec *) u);
     }
-    V3_98_copy((V3_98 *)pa, (V3_98 *)&a->start);
-    V3_98_copy((V3_98 *)d, (V3_98 *)&a->end);
-    V3_98_transform((V3_98 *)pa, a->mtx, (V3_98 *)pa);
+    V3_98_copy((Vec *)pa, (Vec *)&a->start);
+    V3_98_copy((Vec *)d, (Vec *)&a->end);
+    V3_98_transform((Vec *)pa, a->mtx, (Vec *)pa);
     if (a->flags & 0x10000000) {
-        V3_98_copy((V3_98 *)&a->end, (V3_98 *)pa);
+        V3_98_copy((Vec *)&a->end, (Vec *)pa);
     } else if (a->mtx2 != NULL && !(a->flags & 0x20000000)) {
-        V3_98_transform((V3_98 *)d, a->mtx2, (V3_98 *)d);
+        V3_98_transform((Vec *)d, a->mtx2, (Vec *)d);
     } else {
-        V3_98_transform((V3_98 *)d, a->mtx, (V3_98 *)d);
+        V3_98_transform((Vec *)d, a->mtx, (Vec *)d);
     }
     if (b->flags & 0x800) {
         MtxPtr mtx = b->mtx;
@@ -525,32 +523,32 @@ s32 colCapsuleSphere(ColShape *a, ColShape *b, f32 *out) {
         pb[1] = mtx[1][3];
         pb[2] = mtx[2][3];
     } else {
-        V3_98_copy((V3_98 *)pb, (V3_98 *)&b->start);
-        V3_98_transform((V3_98 *)pb, b->mtx, (V3_98 *)pb);
+        V3_98_copy((Vec *)pb, (Vec *)&b->start);
+        V3_98_transform((Vec *)pb, b->mtx, (Vec *)pb);
     }
-    V3_98_sub((V3_98 *)e, (V3_98 *)pb, (V3_98 *)d);
+    V3_98_sub((Vec *)e, (Vec *)pb, (Vec *)d);
     len = PSVECMag((Vec *) e);
     if (len <= r) {
-        V3_98_scale_to((V3_98 *)out, (V3_98 *)e, -1.0f);
+        V3_98_scale_to((Vec *)out, (Vec *)e, -1.0f);
     } else {
-        V3_98_sub((V3_98 *)d, (V3_98 *)d, (V3_98 *)pa);
-        V3_98_sub((V3_98 *)e, (V3_98 *)pb, (V3_98 *)pa);
+        V3_98_sub((Vec *)d, (Vec *)d, (Vec *)pa);
+        V3_98_sub((Vec *)e, (Vec *)pb, (Vec *)pa);
         len = PSVECMag((Vec *) e);
         if (len <= r) {
-            V3_98_scale_to((V3_98 *)out, (V3_98 *)e, -1.0f);
+            V3_98_scale_to((Vec *)out, (Vec *)e, -1.0f);
         } else {
             if (!d[0] && !d[1] && !d[2]) {
                 return 0;
             }
-            dir = (V3_98 *)d;
+            dir = (Vec *)d;
             dot = e[0] * dir->x + e[1] * dir->y + e[2] * dir->z;
             len = PSVECSquareMag((Vec *) d);
             if (!(0.0f < dot) || !(dot < len)) {
                 return 0;
             }
-            V3_98_scale_to((V3_98 *)hit, dir, dot / len);
-            V3_98_add((V3_98 *)hit, (V3_98 *)pa);
-            V3_98_sub((V3_98 *)out, (V3_98 *)hit, (V3_98 *)pb);
+            V3_98_scale_to((Vec *)hit, dir, dot / len);
+            V3_98_add((Vec *)hit, (Vec *)pa);
+            V3_98_sub((Vec *)out, (Vec *)hit, (Vec *)pb);
             len = PSVECMag((Vec *) out);
             if (len > r) {
                 return 0;
@@ -571,15 +569,15 @@ s32 colCapsuleBox(ColShape *a, ColShape *b, f32 *out) {
     s32 miss = 0;
     f32 x, y, z;
 
-    V3_98_copy((V3_98 *)P, (V3_98 *)&a->start);
-    V3_98_copy((V3_98 *)Q, (V3_98 *)&a->end);
-    V3_98_transform((V3_98 *)P, a->mtx, (V3_98 *)P);
+    V3_98_copy((Vec *)P, (Vec *)&a->start);
+    V3_98_copy((Vec *)Q, (Vec *)&a->end);
+    V3_98_transform((Vec *)P, a->mtx, (Vec *)P);
     if (a->flags & 0x10000000) {
-        V3_98_copy((V3_98 *)&a->end, (V3_98 *)P);
+        V3_98_copy((Vec *)&a->end, (Vec *)P);
     } else if (a->mtx2 != NULL && !(a->flags & 0x20000000)) {
-        V3_98_transform((V3_98 *)Q, a->mtx2, (V3_98 *)Q);
+        V3_98_transform((Vec *)Q, a->mtx2, (Vec *)Q);
     } else {
-        V3_98_transform((V3_98 *)Q, a->mtx, (V3_98 *)Q);
+        V3_98_transform((Vec *)Q, a->mtx, (Vec *)Q);
     }
     if (b->mtx != NULL) {
         P[0] -= ((f32 *)b->mtx)[3];
@@ -725,15 +723,15 @@ s32 colCapsuleBox2(ColShape *a, ColShape *b, f32 *out) {
     s32 n;
     f32 x, y, z;
 
-    V3_98_copy((V3_98 *)P, (V3_98 *)&a->start);
-    V3_98_copy((V3_98 *)Q, (V3_98 *)&a->end);
-    V3_98_transform((V3_98 *)P, a->mtx, (V3_98 *)P);
+    V3_98_copy((Vec *)P, (Vec *)&a->start);
+    V3_98_copy((Vec *)Q, (Vec *)&a->end);
+    V3_98_transform((Vec *)P, a->mtx, (Vec *)P);
     if (a->flags & 0x10000000) {
-        V3_98_copy((V3_98 *)&a->end, (V3_98 *)P);
+        V3_98_copy((Vec *)&a->end, (Vec *)P);
     } else if (a->mtx2 != NULL && !(a->flags & 0x20000000)) {
-        V3_98_transform((V3_98 *)Q, a->mtx2, (V3_98 *)Q);
+        V3_98_transform((Vec *)Q, a->mtx2, (Vec *)Q);
     } else {
-        V3_98_transform((V3_98 *)Q, a->mtx, (V3_98 *)Q);
+        V3_98_transform((Vec *)Q, a->mtx, (Vec *)Q);
     }
     if (b->mtx != NULL) {
         P[0] -= ((f32 *)b->mtx)[3];
@@ -915,7 +913,7 @@ void colProjectPointSide(ColShape *obj, f32 *arg1, f32 *arg2) {
 }
 
 void fn_8001A3A4(ColShape *unused0, f32 *unused1, void *unused2) {
-    M2C_UNK colProjectPointSide();
+    void colProjectPointSide();
     colProjectPointSide();
 }
 

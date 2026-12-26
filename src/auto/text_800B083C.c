@@ -97,25 +97,25 @@ void mtxIdentity(f32 *p) {
     p[1] = p[2] = p[3] = p[4] = p[6] = p[7] = p[8] = p[9] = p[11] = 0.0f;
 }
 
-void mtxGetAxis(void *arg0, u8 arg1, void *arg2) {
-    switch ((s32) arg1) {                           /* irregular */
-    case 0x78:
-    case 0x58:
-        M2C_FIELD(arg2, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0);
-        M2C_FIELD(arg2, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x10);
-        M2C_FIELD(arg2, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x20);
+void mtxGetAxis(MtxPtr m, u8 axis, Vec *out) {
+    switch ((s32) axis) {
+    case 'x':
+    case 'X':
+        out->x = m[0][0];
+        out->y = m[1][0];
+        out->z = m[2][0];
         return;
-    case 0x79:
-    case 0x59:
-        M2C_FIELD(arg2, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 4);
-        M2C_FIELD(arg2, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x14);
-        M2C_FIELD(arg2, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x24);
+    case 'y':
+    case 'Y':
+        out->x = m[0][1];
+        out->y = m[1][1];
+        out->z = m[2][1];
         return;
-    case 0x7A:
-    case 0x5A:
-        M2C_FIELD(arg2, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 8);
-        M2C_FIELD(arg2, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x18);
-        M2C_FIELD(arg2, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x28);
+    case 'z':
+    case 'Z':
+        out->x = m[0][2];
+        out->y = m[1][2];
+        out->z = m[2][2];
         return;
     }
 }
@@ -156,38 +156,38 @@ void vecClampYZ(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
     }
 }
 
-void vecTruncDecimals(void *arg0, s32 arg1, void *arg2) {
-    M2C_FIELD(arg2, f32 *, 0) = truncDecimals(arg1, M2C_FIELD(arg0, f32 *, 0));
-    M2C_FIELD(arg2, f32 *, 4) = truncDecimals(arg1, M2C_FIELD(arg0, f32 *, 4));
-    M2C_FIELD(arg2, f32 *, 8) = truncDecimals(arg1, M2C_FIELD(arg0, f32 *, 8));
+void vecTruncDecimals(Vec *v, s32 decimals, Vec *out) {
+    out->x = truncDecimals(decimals, v->x);
+    out->y = truncDecimals(decimals, v->y);
+    out->z = truncDecimals(decimals, v->z);
 }
 
-void mtxGetTrans(void *arg0, void *arg1) {
-    M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
-    M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
-    M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
+void mtxGetTrans(MtxPtr m, Vec *out) {
+    out->x = m[0][3];
+    out->y = m[1][3];
+    out->z = m[2][3];
 }
 
-void mtxClearTrans(f32 *arg0) {
-    arg0[3] = arg0[7] = arg0[0xB] = 0.0f;
+void mtxClearTrans(MtxPtr m) {
+    m[0][3] = m[1][3] = m[2][3] = 0.0f;
 }
 
-void mtxSetTransVec(void *arg0, void *arg1) {
-    M2C_FIELD(arg1, f32 *, 0xC) = (f32) M2C_FIELD(arg0, f32 *, 0);
-    M2C_FIELD(arg1, f32 *, 0x1C) = (f32) M2C_FIELD(arg0, f32 *, 4);
-    M2C_FIELD(arg1, f32 *, 0x2C) = (f32) M2C_FIELD(arg0, f32 *, 8);
+void mtxSetTransVec(Vec *v, MtxPtr m) {
+    m[0][3] = v->x;
+    m[1][3] = v->y;
+    m[2][3] = v->z;
 }
 
-void mtxSetTrans(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
-    M2C_FIELD(arg0, f32 *, 0xC) = farg0;
-    M2C_FIELD(arg0, f32 *, 0x1C) = farg1;
-    M2C_FIELD(arg0, f32 *, 0x2C) = farg2;
+void mtxSetTrans(MtxPtr m, f32 x, f32 y, f32 z) {
+    m[0][3] = x;
+    m[1][3] = y;
+    m[2][3] = z;
 }
 
-void mtxCopyTrans(void *arg0, void *arg1) {
-    M2C_FIELD(arg1, f32 *, 0xC) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
-    M2C_FIELD(arg1, f32 *, 0x1C) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
-    M2C_FIELD(arg1, f32 *, 0x2C) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
+void mtxCopyTrans(MtxPtr src, MtxPtr dst) {
+    dst[0][3] = src[0][3];
+    dst[1][3] = src[1][3];
+    dst[2][3] = src[2][3];
 }
 
 /* not in the game, but their strings are; GUESS: names and code */
@@ -240,14 +240,14 @@ f32 truncDecimals(u32 arg0, f32 farg0) {
     return res;
 }
 
-void mtxMultVec(f32 *out, void *a, f32 *v) {
+void mtxMultVec(f32 *out, MtxPtr m, f32 *v) {
     if (0.0f == absBits(v[2]) + (absBits(v[0]) + absBits(v[1]))) {
         out[0] = 0.0f;
         out[1] = 0.0f;
         out[2] = 0.0f;
         return;
     }
-    PSMTXMultVec(a, (Vec *) v, (Vec *) out);
+    PSMTXMultVec(m, (Vec *) v, (Vec *) out);
 }
 
 void mtxMultVecSR(f32 *out, f32 *m, f32 *v) {
@@ -302,8 +302,8 @@ s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2) {
     return 0;
 }
 
-f32 vecGetYawDeg(void *arg0) {
-    return 0.0054931640625f * (f32) mathAtan2(M2C_FIELD(arg0, f32 *, 0), -M2C_FIELD(arg0, f32 *, 8));
+f32 vecGetYawDeg(Vec *v) {
+    return 0.0054931640625f * (f32) mathAtan2(v->x, -v->z);
 }
 
 static inline f32 sqrtf_inline(f32 d) {
@@ -1545,16 +1545,16 @@ u8 testFrameWait(void) {
     s32 HSD_PadGetRawQueueCount();
     u8 r;
 
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfSetTotalTime();
     }
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfInitStat();
     }
     do {
         r = HSD_PadGetRawQueueCount();
     } while (r == 0);
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfSetStartTime();
     }
     hostUpdate();
@@ -1564,15 +1564,15 @@ u8 testFrameWait(void) {
 void testFrameStart(void) {
     s32 HSD_PadGetRawQueueCount();
 
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfSetTotalTime();
     }
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfInitStat();
     }
     while ((u8)HSD_PadGetRawQueueCount() == 0) {
     }
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfSetStartTime();
     }
     hostUpdate();

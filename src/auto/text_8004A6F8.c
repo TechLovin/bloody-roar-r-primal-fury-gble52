@@ -406,24 +406,24 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
 void pauseGameLoad(GameMenu *p) {
     switch (p->player) {
     case 0:
-        p->disp = dbgOptions[0x14 / 2];
-        p->mess = dbgOptions[0x24 / 2];
-        p->touch = dbgOptions[0x1C / 2];
+        p->disp = dbgOptions.disp[0];
+        p->mess = dbgOptions.mess[0];
+        p->touch = dbgOptions.touch[0];
         break;
     case 1:
-        p->disp = dbgOptions[0x16 / 2];
-        p->mess = dbgOptions[0x26 / 2];
-        p->touch = dbgOptions[0x1E / 2];
+        p->disp = dbgOptions.disp[1];
+        p->mess = dbgOptions.mess[1];
+        p->touch = dbgOptions.touch[1];
         break;
     case 2:
-        p->disp = dbgOptions[0x18 / 2];
-        p->mess = dbgOptions[0x28 / 2];
-        p->touch = dbgOptions[0x20 / 2];
+        p->disp = dbgOptions.disp[2];
+        p->mess = dbgOptions.mess[2];
+        p->touch = dbgOptions.touch[2];
         break;
     case 3:
-        p->disp = dbgOptions[0x1A / 2];
-        p->mess = dbgOptions[0x2A / 2];
-        p->touch = dbgOptions[0x22 / 2];
+        p->disp = dbgOptions.disp[3];
+        p->mess = dbgOptions.mess[3];
+        p->touch = dbgOptions.touch[3];
         break;
     }
 }
@@ -431,24 +431,24 @@ void pauseGameLoad(GameMenu *p) {
 void pauseGameStore(GameMenu *p) {
     switch (p->player) {
     case 0:
-        dbgOptions[0x14 / 2] = p->disp;
-        dbgOptions[0x24 / 2] = p->mess;
-        dbgOptions[0x1C / 2] = p->touch;
+        dbgOptions.disp[0] = p->disp;
+        dbgOptions.mess[0] = p->mess;
+        dbgOptions.touch[0] = p->touch;
         break;
     case 1:
-        dbgOptions[0x16 / 2] = p->disp;
-        dbgOptions[0x26 / 2] = p->mess;
-        dbgOptions[0x1E / 2] = p->touch;
+        dbgOptions.disp[1] = p->disp;
+        dbgOptions.mess[1] = p->mess;
+        dbgOptions.touch[1] = p->touch;
         break;
     case 2:
-        dbgOptions[0x18 / 2] = p->disp;
-        dbgOptions[0x28 / 2] = p->mess;
-        dbgOptions[0x20 / 2] = p->touch;
+        dbgOptions.disp[2] = p->disp;
+        dbgOptions.mess[2] = p->mess;
+        dbgOptions.touch[2] = p->touch;
         break;
     case 3:
-        dbgOptions[0x1A / 2] = p->disp;
-        dbgOptions[0x2A / 2] = p->mess;
-        dbgOptions[0x22 / 2] = p->touch;
+        dbgOptions.disp[3] = p->disp;
+        dbgOptions.mess[3] = p->mess;
+        dbgOptions.touch[3] = p->touch;
         break;
     }
 }
@@ -472,16 +472,16 @@ s32 pauseGameTask(GameMenu *p, u32 msg) {
         dbgMenuInit(&p->menu, (void *) ((s32)pauseGameItem), 0xD);
         p->menu.moveKind = 1;
         p->menu.arg = p;
-        p->stage = dbgOptions[0x17];
-        p->stageTouch = dbgOptions[0x18];
-        flags = (u32 *)((u8 *)dbgOptions + 4);
-        p->gauge = (*flags & 4) ? 1 : 0;
-        p->effect = (*flags & 8) ? 1 : 0;
-        p->moji = (*flags & 0x10) ? 1 : 0;
-        p->shadow = (*flags & 0x20) ? 1 : 0;
-        p->light = (*flags & 0x80) ? 1 : 0;
-        p->cpu = (*flags & 0x40) ? 1 : 0;
-        p->fog = (*flags & 0x100) ? 1 : 0;
+        p->stage = dbgOptions.stageDisp;
+        p->stageTouch = dbgOptions.stageTouch;
+        flags = &dbgOptions.flags;
+        p->gauge = (*flags & DBG_GAUGE) ? 1 : 0;
+        p->effect = (*flags & DBG_EFFECT) ? 1 : 0;
+        p->moji = (*flags & DBG_MOJI) ? 1 : 0;
+        p->shadow = (*flags & DBG_SHADOW) ? 1 : 0;
+        p->light = (*flags & DBG_LIGHT) ? 1 : 0;
+        p->cpu = (*flags & DBG_CPU) ? 1 : 0;
+        p->fog = (*flags & DBG_FOG) ? 1 : 0;
         p->player = 0;
         p->step = p->step + 1;
         break;
@@ -512,7 +512,6 @@ s32 pauseGameTask(GameMenu *p, u32 msg) {
 }
 
 s32 pauseGameItem(GameMenu *p, u16 arg1) {
-#define FLG_ (*(u32 *)((u8 *)dbgOptions + 4))
     pauseGameLoad(p);
     switch (arg1) {
     case 0x100:
@@ -591,7 +590,7 @@ s32 pauseGameItem(GameMenu *p, u16 arg1) {
     case 5:
         if (!(padAll.held & 0xf)) {
             menuAdjustValue(&p->stage, 0, 3, 1);
-            dbgOptions[0x17] = p->stage;
+            dbgOptions.stageDisp = p->stage;
         }
         break;
     case 0x105:
@@ -606,7 +605,7 @@ s32 pauseGameItem(GameMenu *p, u16 arg1) {
     case 6:
         if (!(padAll.held & 0xf)) {
             menuAdjustValue(&p->stageTouch, 0, 7, 1);
-            dbgOptions[0x18] = p->stageTouch;
+            dbgOptions.stageTouch = p->stageTouch;
         }
         break;
     case 0x106:
@@ -624,7 +623,7 @@ s32 pauseGameItem(GameMenu *p, u16 arg1) {
         break;
     case 7:
         if (menuAdjustValue(&p->gauge, 0, 1, 1)) {
-            if (p->gauge != 0) FLG_ |= 4; else FLG_ &= ~4;
+            if (p->gauge != 0) dbgOptions.flags |= DBG_GAUGE; else dbgOptions.flags &= ~DBG_GAUGE;
         }
         break;
     case 0x107:
@@ -633,7 +632,7 @@ s32 pauseGameItem(GameMenu *p, u16 arg1) {
         break;
     case 8:
         if (menuAdjustValue(&p->effect, 0, 1, 1)) {
-            if (p->effect != 0) FLG_ |= 8; else FLG_ &= ~8;
+            if (p->effect != 0) dbgOptions.flags |= DBG_EFFECT; else dbgOptions.flags &= ~DBG_EFFECT;
         }
         break;
     case 0x108:
@@ -642,7 +641,7 @@ s32 pauseGameItem(GameMenu *p, u16 arg1) {
         break;
     case 9:
         if (menuAdjustValue(&p->moji, 0, 1, 1)) {
-            if (p->moji != 0) FLG_ |= 0x10; else FLG_ &= ~0x10;
+            if (p->moji != 0) dbgOptions.flags |= DBG_MOJI; else dbgOptions.flags &= ~DBG_MOJI;
         }
         break;
     case 0x109:
@@ -651,7 +650,7 @@ s32 pauseGameItem(GameMenu *p, u16 arg1) {
         break;
     case 10:
         if (menuAdjustValue(&p->shadow, 0, 1, 1)) {
-            if (p->shadow != 0) FLG_ |= 0x20; else FLG_ &= ~0x20;
+            if (p->shadow != 0) dbgOptions.flags |= DBG_SHADOW; else dbgOptions.flags &= ~DBG_SHADOW;
         }
         break;
     case 0x10a:
@@ -660,7 +659,7 @@ s32 pauseGameItem(GameMenu *p, u16 arg1) {
         break;
     case 11:
         if (menuAdjustValue(&p->light, 0, 1, 1)) {
-            if (p->light != 0) FLG_ |= 0x80; else FLG_ &= ~0x80;
+            if (p->light != 0) dbgOptions.flags |= DBG_LIGHT; else dbgOptions.flags &= ~DBG_LIGHT;
             if (p->light != 0) lightShowAll(0); else lightHideAll(0);
         }
         break;
@@ -670,7 +669,7 @@ s32 pauseGameItem(GameMenu *p, u16 arg1) {
         break;
     case 12:
         if (menuAdjustValue(&p->fog, 0, 1, 1)) {
-            if (p->fog != 0) FLG_ |= 0x100; else FLG_ &= ~0x100;
+            if (p->fog != 0) dbgOptions.flags |= DBG_FOG; else dbgOptions.flags &= ~DBG_FOG;
         }
         break;
     case 0x10c:
@@ -679,7 +678,7 @@ s32 pauseGameItem(GameMenu *p, u16 arg1) {
         break;
     case 13:
         if (menuAdjustValue(&p->cpu, 0, 1, 1)) {
-            if (p->cpu != 0) FLG_ |= 0x40; else FLG_ &= ~0x40;
+            if (p->cpu != 0) dbgOptions.flags |= DBG_CPU; else dbgOptions.flags &= ~DBG_CPU;
         }
         break;
     case 0x10d:
@@ -945,9 +944,9 @@ decide:
 }
 
 s32 pauseMenuItem(void *arg0, u16 arg1) {
-    M2C_UNK textPutSprite(M2C_UNK, s32, s32, M2C_UNK, s32, M2C_UNK, M2C_UNK);
+    void textPutSprite(s32, s32, s32, s32, s32, s32, s32); /* used differently here than in its header */
     char buf[0x58];
-    M2C_UNK size[2];
+    s32 size[2];
     s32 id = arg1;
     s32 color;
     s32 x;

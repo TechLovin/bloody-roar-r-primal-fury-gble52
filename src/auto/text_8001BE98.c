@@ -400,7 +400,7 @@ void chrClearTrail(Chr *arg0) {
 void chrMakeTrail(Chr *a, s32 b, s32 c) {
     extern void chrTrailClaw(); /* used differently here than in its header */
     s32 x, y, z;
-    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) return;
+    if (!(dbgOptions.flags & DBG_EFFECT)) return;
     if (a->trailStart < 0) x = a->attackDelay / a->rate - 4;
     else x = (a->trailStart << 8) / a->rate;
     if (a->trailEnd < 0) y = a->attackEnd / a->rate;

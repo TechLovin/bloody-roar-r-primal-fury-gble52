@@ -343,9 +343,7 @@ f32 *stageGetCenterMtx(s32 unused0) {
     return stage->centerMtx[0];
 }
 
-typedef struct Vec474AC { f32 x, y, z; } Vec474AC;
-
-static inline void copyVec800474AC(Vec474AC *dst, Vec474AC *src) {
+static inline void copyVec800474AC(Vec *dst, Vec *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
@@ -362,8 +360,8 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     p->flags = 8;
     p->mtx = sysWork.identityMtx;
     p->mtx2 = sysWork.identityMtx;
-    copyVec800474AC((Vec474AC *)hit.start, (Vec474AC *)arg0);
-    copyVec800474AC((Vec474AC *)hit.end, (Vec474AC *)arg0);
+    copyVec800474AC((Vec *)hit.start, (Vec *)arg0);
+    copyVec800474AC((Vec *)hit.end, (Vec *)arg0);
     hit.start[1] = -1000.0f;
     hit.end[1] = 1000.0f;
     hit.radius = 0.0f;
@@ -740,7 +738,7 @@ s32 stageCheckBehind(Model *arg0, s32 arg1) {
     return var_r30;
 }
 
-static inline void normalizeVec(Vec474AC *v) {
+static inline void normalizeVec(Vec *v) {
     f32 len = PSVECMag((Vec *) v);
     if (0.0f != len) {
         len = 1.0f / len;
@@ -750,7 +748,7 @@ static inline void normalizeVec(Vec474AC *v) {
     }
 }
 
-static inline void subVec80048284(Vec474AC *dst, Vec474AC *a, Vec474AC *b) {
+static inline void subVec80048284(Vec *dst, Vec *a, Vec *b) {
     dst->x = a->x - b->x;
     dst->y = a->y - b->y;
     dst->z = a->z - b->z;
@@ -760,7 +758,7 @@ static inline f32 *getObjMtx(HSD_JObj *obj) {
     return obj->mtx[0];
 }
 
-static inline void getObjPos(HSD_JObj *obj, Vec474AC *pos) {
+static inline void getObjPos(HSD_JObj *obj, Vec *pos) {
     f32 *mtx = getObjMtx(obj);
     pos->x = mtx[3];
     pos->y = mtx[7];
@@ -776,7 +774,7 @@ static inline void getCamPosArray(f32 *v) {
 }
 
 static inline s32 getDirAngle(f32 *dir) {
-    return ((-vecGetYaw(dir) + 0x4000) << 16) >> 16;
+    return ((-vecGetYaw((Vec *) dir) + 0x4000) << 16) >> 16;
 }
 
 static inline s32 angle_diff(s32 a, s32 b) {
@@ -803,13 +801,13 @@ s32 stageCheckAngleFlag(Model *arg0, s32 arg1, s32 arg2) {
         var_r30 = 1;
     }
     if (var_r30 == 0) {
-        getObjPos(arg0->joints[arg1].jobj, (Vec474AC *)pos);
+        getObjPos(arg0->joints[arg1].jobj, (Vec *)pos);
         if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
             return var_r30;
         }
         getCamPosArray(cam);
-        subVec80048284((Vec474AC *)pos, (Vec474AC *)pos, (Vec474AC *)cam);
-        normalizeVec((Vec474AC *)pos);
+        subVec80048284((Vec *)pos, (Vec *)pos, (Vec *)cam);
+        normalizeVec((Vec *)pos);
         angle = getDirAngle(pos);
         if (angle_diff(angle, stageCamAngle) < arg2) {
             var_r30 = 1;
@@ -842,13 +840,13 @@ s32 stageCheckAngle(Model *arg0, s32 arg1, s32 arg2) {
         var_r30 = 1;
     }
     if (var_r30 == 0) {
-        getObjPos(arg0->joints[arg1].jobj, (Vec474AC *)pos);
+        getObjPos(arg0->joints[arg1].jobj, (Vec *)pos);
         if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
             return var_r30;
         }
         getCamPosArray(cam);
-        subVec80048284((Vec474AC *)pos, (Vec474AC *)pos, (Vec474AC *)cam);
-        normalizeVec((Vec474AC *)pos);
+        subVec80048284((Vec *)pos, (Vec *)pos, (Vec *)cam);
+        normalizeVec((Vec *)pos);
         angle = getDirAngle(pos);
         if (angle_diff(angle, stageCamAngle) < arg2) {
             var_r30 = 1;
@@ -909,19 +907,19 @@ s32 stageCheckWall(Model *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     if (var_r30 == 0) {
         if (arg3 & 0x10) {
-            getObjPos(arg0->joints[arg1].jobj, (Vec474AC *)pos);
+            getObjPos(arg0->joints[arg1].jobj, (Vec *)pos);
             if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
                 return 0;
             }
             getCamPosArray(cam);
-            subVec80048284((Vec474AC *)pos, (Vec474AC *)pos, (Vec474AC *)cam);
-            normalizeVec((Vec474AC *)pos);
-            angle = ((-vecGetYaw(pos) + 0x4000) << 16) >> 16;
+            subVec80048284((Vec *)pos, (Vec *)pos, (Vec *)cam);
+            normalizeVec((Vec *)pos);
+            angle = ((-vecGetYaw((Vec *) pos) + 0x4000) << 16) >> 16;
         } else {
             pos[0] = getObjMtx(arg0->joints[arg1].jobj)[2];
             pos[1] = getObjMtx(arg0->joints[arg1].jobj)[6];
             pos[2] = getObjMtx(arg0->joints[arg1].jobj)[10];
-            angle = ((-vecGetYaw(pos) - 0x4000) << 16) >> 16;
+            angle = ((-vecGetYaw((Vec *) pos) - 0x4000) << 16) >> 16;
         }
         diff = angle_diff(angle, stageCamAngle);
         if (diff < arg2) {

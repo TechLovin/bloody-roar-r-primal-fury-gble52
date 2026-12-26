@@ -36,9 +36,7 @@
 #include "stdio.h"
 #include "string.h"
 
-typedef struct V3C5500 { f32 x, y, z; } V3C5500;
-
-static inline void cross_C5500(V3C5500 *a, V3C5500 *b, V3C5500 *o) {
+static inline void cross_C5500(Vec *a, Vec *b, Vec *o) {
     f32 x = a->y * b->z - a->z * b->y;
     f32 y = a->z * b->x - a->x * b->z;
     f32 z = a->x * b->y - a->y * b->x;
@@ -147,12 +145,12 @@ void vecFromAngleDeg(f32 *out, s32 angle) {
     out[0] = cos(0.017453292f * angle);
 }
 
-void vec2Lerp(void *arg0, void *arg1, void *arg2, f32 farg0) {
-    f32 temp_f3;
+void vec2Lerp(Vec *out, Vec *a, Vec *b, f32 t) {
+    f32 u;
 
-    temp_f3 = 1.0f - farg0;
-    M2C_FIELD(arg0, f32 *, 0) = (f32) ((farg0 * M2C_FIELD(arg1, f32 *, 0)) + (temp_f3 * M2C_FIELD(arg2, f32 *, 0)));
-    M2C_FIELD(arg0, f32 *, 4) = (f32) ((farg0 * M2C_FIELD(arg1, f32 *, 4)) + (temp_f3 * M2C_FIELD(arg2, f32 *, 4)));
+    u = 1.0f - t;
+    out->x = t * a->x + u * b->x;
+    out->y = t * a->y + u * b->y;
 }
 
 void mtxFromYAxis(f32 *out, f32 *in) {
@@ -170,7 +168,7 @@ void mtxFromYAxis(f32 *out, f32 *in) {
         x[1] = 1.0f;
         x[2] = 0.0f;
     }
-    cross_C5500((V3C5500 *)x, (V3C5500 *)y, (V3C5500 *)x);
+    cross_C5500((Vec *)x, (Vec *)y, (Vec *)x);
     len = PSVECMag((Vec *) x);
     if (0.0f != len) {
         len = 1.0f / len;
@@ -178,7 +176,7 @@ void mtxFromYAxis(f32 *out, f32 *in) {
         x[1] *= len;
         x[2] *= len;
     }
-    cross_C5500((V3C5500 *)x, (V3C5500 *)y, (V3C5500 *)z);
+    cross_C5500((Vec *)x, (Vec *)y, (Vec *)z);
     len = PSVECMag((Vec *) z);
     if (0.0f != len) {
         len = 1.0f / len;
@@ -198,8 +196,8 @@ void mtxFromYAxis(f32 *out, f32 *in) {
 }
 
 void mtxFromYDir(f32 *arg0, f32 *arg1) {
-    V3C5500 c, a, b;
-    V3C5500 *pc = &c;
+    Vec c, a, b;
+    Vec *pc = &c;
     f32 len;
 
     len = PSVECMag((Vec *) arg1);
@@ -245,9 +243,9 @@ void mtxFromYDir(f32 *arg0, f32 *arg1) {
 }
 
 void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2) {
-    V3C5500 a, b, c;
+    Vec a, b, c;
     f32 *pa = (f32 *)&a;
-    V3C5500 *pb = &b;
+    Vec *pb = &b;
     f32 len;
     pa[0] = arg2[0];
     pa[1] = arg2[1];
@@ -802,9 +800,9 @@ void fxViewGridCreate(void) {
 
 void fxViewGridDraw(HSD_GObj *unused0, u32 unused1) {
     f32 mtx[3][4];
-    V3C5500 b, a;
-    V3C5500 *pa = &a;
-    V3C5500 *pb = &b;
+    Vec b, a;
+    Vec *pa = &a;
+    Vec *pb = &b;
     s32 i;
 
     GXSetZMode(1, 1, 1);

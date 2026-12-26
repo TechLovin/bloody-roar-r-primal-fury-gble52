@@ -14,7 +14,6 @@
 #include "string.h"
 
 
-#define A_(o) (dbgOptions[(o) / 2])
 
 /* The debug menus. result goes to sysWork.menuResult at the end. */
 typedef struct GameMenuSide {
@@ -195,35 +194,35 @@ void packMakePath(char *buf, int mode, int idx, int a, int b, char *name) {
 }
 
 void dbgInitGameMenu(s32 arg0, s32 arg1, s32 arg2) {
-    dbgOptions[0x36 / 2] = arg1;
-    dbgOptions[0x3E / 2] = 0;
-    dbgOptions[0x46 / 2] = 0x64;
-    dbgOptions[0x4E / 2] = 0;
-    dbgOptions[0xC / 2] = 1;
-    dbgOptions[0x38 / 2] = arg2;
-    dbgOptions[0x40 / 2] = 0;
-    dbgOptions[0x48 / 2] = 0x64;
-    dbgOptions[0x50 / 2] = 0;
-    dbgOptions[0xE / 2] = 0;
-    dbgOptions[0x3A / 2] = 0;
-    dbgOptions[0x42 / 2] = 0;
-    dbgOptions[0x4A / 2] = 0x64;
-    dbgOptions[0x52 / 2] = 0;
-    dbgOptions[0x10 / 2] = 1;
-    dbgOptions[0x3C / 2] = 0;
-    dbgOptions[0x44 / 2] = 0;
-    dbgOptions[0x4C / 2] = 0x64;
-    dbgOptions[0x54 / 2] = 0;
-    dbgOptions[0x12 / 2] = 1;
-    dbgOptions[0x2C / 2] = 0;
-    dbgOptions[0x30 / 2] = 0;
-    dbgOptions[0x32 / 2] = arg0;
-    dbgOptions[0x34 / 2] = 0x80;
-    dbgOptions[0x60 / 2] = 0xD;
-    dbgOptions[0x62 / 2] = 0xA;
-    dbgOptions[0x64 / 2] = 0xC;
-    dbgOptions[0x66 / 2] = 8;
-    dbgOptions[0x68 / 2] = 0xA;
+    dbgOptions.type[0] = arg1;
+    dbgOptions.body[0] = 0;
+    dbgOptions.life[0] = 0x64;
+    dbgOptions.cpu[0] = 0;
+    dbgOptions.chrFlags[0] = 1;
+    dbgOptions.type[1] = arg2;
+    dbgOptions.body[1] = 0;
+    dbgOptions.life[1] = 0x64;
+    dbgOptions.cpu[1] = 0;
+    dbgOptions.chrFlags[1] = 0;
+    dbgOptions.type[2] = 0;
+    dbgOptions.body[2] = 0;
+    dbgOptions.life[2] = 0x64;
+    dbgOptions.cpu[2] = 0;
+    dbgOptions.chrFlags[2] = 1;
+    dbgOptions.type[3] = 0;
+    dbgOptions.body[3] = 0;
+    dbgOptions.life[3] = 0x64;
+    dbgOptions.cpu[3] = 0;
+    dbgOptions.chrFlags[3] = 1;
+    dbgOptions.unk2C = 0;
+    dbgOptions.stageTouch = 0;
+    dbgOptions.stage = arg0;
+    dbgOptions.difficulty = 0x80;
+    dbgOptions.escapeKey = 0xD;
+    dbgOptions.escapeTime = 0xA;
+    dbgOptions.escapeAuto = 0xC;
+    dbgOptions.escapeCancel = 8;
+    dbgOptions.hyperCancel = 0xA;
 }
 
 s32 dbgRunGameMenu(s32 arg0) {
@@ -265,46 +264,46 @@ s32 dbgGameMenu(DbgGameMenu *p, u32 msg) {
         } else {
             dbgMenuInit(menu, (void *) ((s32)dbgGameMenu1), 0x10);
         }
-        p->sides[0].type = A_(0x36);
-        p->sides[0].body = A_(0x3E);
-        p->sides[0].life = A_(0x46);
-        p->sides[0].cpu = A_(0x4E);
-        p->sides[0].mode = A_(0xC) & 7;
-        p->sides[0].kids = (A_(0xC) >> 4) & 7;
-        p->sides[1].type = A_(0x38);
-        p->sides[1].body = A_(0x40);
-        p->sides[1].life = A_(0x48);
-        p->sides[1].cpu = A_(0x50);
-        p->sides[1].mode = A_(0xE) & 7;
-        p->sides[1].kids = (A_(0xE) >> 4) & 7;
-        p->sides[2].type = A_(0x3A);
-        p->sides[2].body = A_(0x42);
-        p->sides[2].life = A_(0x4A);
-        p->sides[2].cpu = A_(0x52);
-        p->sides[2].mode = A_(0x10) & 7;
-        p->sides[2].kids = (A_(0x10) >> 4) & 7;
-        p->sides[3].type = A_(0x3C);
-        p->sides[3].body = A_(0x44);
-        p->sides[3].life = A_(0x4C);
-        p->sides[3].cpu = A_(0x54);
-        p->sides[3].mode = A_(0x12) & 7;
-        p->sides[3].kids = (A_(0x12) >> 4) & 7;
-        p->stage = A_(0x32);
-        p->difficulty = A_(0x34);
+        p->sides[0].type = dbgOptions.type[0];
+        p->sides[0].body = dbgOptions.body[0];
+        p->sides[0].life = dbgOptions.life[0];
+        p->sides[0].cpu = dbgOptions.cpu[0];
+        p->sides[0].mode = dbgOptions.chrFlags[0] & 7;
+        p->sides[0].kids = (dbgOptions.chrFlags[0] >> 4) & 7;
+        p->sides[1].type = dbgOptions.type[1];
+        p->sides[1].body = dbgOptions.body[1];
+        p->sides[1].life = dbgOptions.life[1];
+        p->sides[1].cpu = dbgOptions.cpu[1];
+        p->sides[1].mode = dbgOptions.chrFlags[1] & 7;
+        p->sides[1].kids = (dbgOptions.chrFlags[1] >> 4) & 7;
+        p->sides[2].type = dbgOptions.type[2];
+        p->sides[2].body = dbgOptions.body[2];
+        p->sides[2].life = dbgOptions.life[2];
+        p->sides[2].cpu = dbgOptions.cpu[2];
+        p->sides[2].mode = dbgOptions.chrFlags[2] & 7;
+        p->sides[2].kids = (dbgOptions.chrFlags[2] >> 4) & 7;
+        p->sides[3].type = dbgOptions.type[3];
+        p->sides[3].body = dbgOptions.body[3];
+        p->sides[3].life = dbgOptions.life[3];
+        p->sides[3].cpu = dbgOptions.cpu[3];
+        p->sides[3].mode = dbgOptions.chrFlags[3] & 7;
+        p->sides[3].kids = (dbgOptions.chrFlags[3] >> 4) & 7;
+        p->stage = dbgOptions.stage;
+        p->difficulty = dbgOptions.difficulty;
         p->roundTime = optionData.roundTime;
         p->winsNeeded = optionData.winsNeeded;
         p->sound = optionData.sound;
         p->walls = optionData.walls;
         p->blood = optionData.blood;
-        p->escapeKey = A_(0x60);
-        p->escapeTime = A_(0x62);
-        p->escapeAuto = A_(0x64);
-        p->escapeCancel = A_(0x66);
-        p->hyperCancel = A_(0x68);
+        p->escapeKey = dbgOptions.escapeKey;
+        p->escapeTime = dbgOptions.escapeTime;
+        p->escapeAuto = dbgOptions.escapeAuto;
+        p->escapeCancel = dbgOptions.escapeCancel;
+        p->hyperCancel = dbgOptions.hyperCancel;
         p->teamSize = optionData.teamSize;
         p->rumble = optionData.rumble[0];
-        p->stageMax = (s16)M2C_FIELD(&gameWork, s32 *, 0x40);
-        p->debug = A_(0x0);
+        p->stageMax = (s16) gameWork.opponentCount;
+        p->debug = dbgOptions.debug;
         optionData.pauseOn = 1;
         p->state = p->state + 1;
         break;
@@ -322,43 +321,43 @@ s32 dbgGameMenu(DbgGameMenu *p, u32 msg) {
         break;
     case 0xF0:
         if (p->result == 0) {
-            A_(0x36) = p->sides[0].type;
-            A_(0x3E) = p->sides[0].body;
-            A_(0x46) = p->sides[0].life;
-            A_(0x4E) = p->sides[0].cpu;
-            A_(0xC) = p->sides[0].mode | (p->sides[0].kids << 4);
-            A_(0x38) = p->sides[1].type;
-            A_(0x40) = p->sides[1].body;
-            A_(0x48) = p->sides[1].life;
-            A_(0x50) = p->sides[1].cpu;
-            A_(0xE) = p->sides[1].mode | (p->sides[1].kids << 4);
-            A_(0x3A) = p->sides[2].type;
-            A_(0x42) = p->sides[2].body;
-            A_(0x4A) = p->sides[2].life;
-            A_(0x52) = p->sides[2].cpu;
-            A_(0x10) = p->sides[2].mode | (p->sides[2].kids << 4);
-            A_(0x3C) = p->sides[3].type;
-            A_(0x44) = p->sides[3].body;
-            A_(0x4C) = p->sides[3].life;
-            A_(0x54) = p->sides[3].cpu;
-            A_(0x12) = p->sides[3].mode | (p->sides[3].kids << 4);
-            A_(0x32) = p->stage;
-            A_(0x34) = p->difficulty;
+            dbgOptions.type[0] = p->sides[0].type;
+            dbgOptions.body[0] = p->sides[0].body;
+            dbgOptions.life[0] = p->sides[0].life;
+            dbgOptions.cpu[0] = p->sides[0].cpu;
+            dbgOptions.chrFlags[0] = p->sides[0].mode | (p->sides[0].kids << 4);
+            dbgOptions.type[1] = p->sides[1].type;
+            dbgOptions.body[1] = p->sides[1].body;
+            dbgOptions.life[1] = p->sides[1].life;
+            dbgOptions.cpu[1] = p->sides[1].cpu;
+            dbgOptions.chrFlags[1] = p->sides[1].mode | (p->sides[1].kids << 4);
+            dbgOptions.type[2] = p->sides[2].type;
+            dbgOptions.body[2] = p->sides[2].body;
+            dbgOptions.life[2] = p->sides[2].life;
+            dbgOptions.cpu[2] = p->sides[2].cpu;
+            dbgOptions.chrFlags[2] = p->sides[2].mode | (p->sides[2].kids << 4);
+            dbgOptions.type[3] = p->sides[3].type;
+            dbgOptions.body[3] = p->sides[3].body;
+            dbgOptions.life[3] = p->sides[3].life;
+            dbgOptions.cpu[3] = p->sides[3].cpu;
+            dbgOptions.chrFlags[3] = p->sides[3].mode | (p->sides[3].kids << 4);
+            dbgOptions.stage = p->stage;
+            dbgOptions.difficulty = p->difficulty;
             optionData.roundTime = p->roundTime;
             optionData.winsNeeded = p->winsNeeded;
             optionData.sound = p->sound;
             optionData.walls = p->walls;
             optionData.blood = p->blood;
-            A_(0x60) = p->escapeKey;
-            A_(0x62) = p->escapeTime;
-            A_(0x64) = p->escapeAuto;
-            A_(0x66) = p->escapeCancel;
-            A_(0x68) = p->hyperCancel;
+            dbgOptions.escapeKey = p->escapeKey;
+            dbgOptions.escapeTime = p->escapeTime;
+            dbgOptions.escapeAuto = p->escapeAuto;
+            dbgOptions.escapeCancel = p->escapeCancel;
+            dbgOptions.hyperCancel = p->hyperCancel;
             optionData.teamSize = p->teamSize;
             optionData.rumble[0] = p->rumble;
-            M2C_FIELD(&gameWork, s32 *, 0x40) = p->stageMax;
+            gameWork.opponentCount = p->stageMax;
             gameApplyOptions(&optionData);
-            gameApplyDebugMenu((u8 *)dbgOptions);
+            gameApplyDebugMenu(&dbgOptions);
         }
         p->state = p->state + 1;
     case 0xF1:
@@ -559,7 +558,7 @@ s32 dbgGameMenu1(DbgGameMenu *p, u16 item) {
         break;
     case 16:
         if (menuAdjustValue(&p->debug, 0, 99, 1) != 0) {
-            dbgOptions[0] = p->debug;
+            dbgOptions.debug = p->debug;
         }
         break;
     case 0x110:
@@ -574,11 +573,11 @@ s32 dbgGameMenu1(DbgGameMenu *p, u16 item) {
 }
 
 void dbgInitViewerMenu(s32 unused0) {
-    dbgOptions[0x2B] = 1;
-    dbgOptions[0x2C] = 1;
-    dbgOptions[0x2D] = 0;
-    dbgOptions[0x2E] = 0;
-    dbgOptions[0x2F] = 1;
+    dbgOptions.viewDir = 1;
+    dbgOptions.viewType = 1;
+    dbgOptions.viewNo = 0;
+    dbgOptions.viewBody = 0;
+    dbgOptions.viewMotionType = 1;
 }
 
 s32 dbgRunViewerMenu(s32 arg0) {
@@ -626,11 +625,11 @@ s32 dbgViewerMenu(DbgViewerMenu *p, u32 msg) {
             dbgMenuInit(menu, (void *) ((s32)dbgViewerMenuItem), 4);
             break;
         }
-        p->dir = dbgOptions[0x2B];
-        p->type = dbgOptions[0x2C];
-        p->no = dbgOptions[0x2D];
-        p->body = dbgOptions[0x2E];
-        p->motionType = dbgOptions[0x2F];
+        p->dir = dbgOptions.viewDir;
+        p->type = dbgOptions.viewType;
+        p->no = dbgOptions.viewNo;
+        p->body = dbgOptions.viewBody;
+        p->motionType = dbgOptions.viewMotionType;
         p->state = p->state + 1;
         break;
     case 1:
@@ -643,11 +642,11 @@ s32 dbgViewerMenu(DbgViewerMenu *p, u32 msg) {
         break;
     case 0xF0:
         if (p->result == 0) {
-            dbgOptions[0x2B] = p->dir;
-            dbgOptions[0x2C] = p->type;
-            dbgOptions[0x2D] = p->no;
-            dbgOptions[0x2E] = p->body;
-            dbgOptions[0x2F] = p->motionType;
+            dbgOptions.viewDir = p->dir;
+            dbgOptions.viewType = p->type;
+            dbgOptions.viewNo = p->no;
+            dbgOptions.viewBody = p->body;
+            dbgOptions.viewMotionType = p->motionType;
         }
         p->state = p->state + 1;
     case 0xF1:

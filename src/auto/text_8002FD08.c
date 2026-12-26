@@ -301,7 +301,7 @@ s32 fightCheckRoundEnd(s32 *p, s32 arg1) {
             }
         }
     }
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         if ((padAll.held & 0x10) && (padAll.pressed & 0x400000)) {
             fadeFromTo(2, 0.0f, 0.0f, 0.0f);
             fadeFromTo(3, 1.05f, 1.05f, 0.0f);
@@ -336,7 +336,7 @@ s32 fightCheckRoundEnd(s32 *p, s32 arg1) {
         }
         return -1;
     }
-    if (dbgOptions[0] > 2) {
+    if (dbgOptions.debug > 2) {
         if (padStates[1].pressed & 0x20) {
             replayStart(2, 0);
             replayState(5);

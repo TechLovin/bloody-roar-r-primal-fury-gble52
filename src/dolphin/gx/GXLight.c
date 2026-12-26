@@ -6,12 +6,12 @@
 
 f32 cos(f32);
 void GXInitLightAttn(GXLightObj *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
-    M2C_FIELD(arg0, f32 *, 0x10) = farg0;
-    M2C_FIELD(arg0, f32 *, 0x14) = farg1;
-    M2C_FIELD(arg0, f32 *, 0x18) = farg2;
-    M2C_FIELD(arg0, f32 *, 0x1C) = farg3;
-    M2C_FIELD(arg0, f32 *, 0x20) = farg4;
-    M2C_FIELD(arg0, f32 *, 0x24) = farg5;
+    ((f32 *) arg0)[4] = farg0;
+    ((f32 *) arg0)[5] = farg1;
+    ((f32 *) arg0)[6] = farg2;
+    ((f32 *) arg0)[7] = farg3;
+    ((f32 *) arg0)[8] = farg4;
+    ((f32 *) arg0)[9] = farg5;
 }
 
 void GXInitLightSpot(GXLightObj *lt_obj, f32 t, GXSpotFn spot_func) {
@@ -94,15 +94,15 @@ void GXInitLightDistAttn(GXLightObj *lt_obj, f32 farg0, f32 farg1, GXDistAttnFn 
 }
 
 void GXInitLightPos(GXLightObj *arg0, f32 farg0, f32 farg1, f32 farg2) {
-    M2C_FIELD(arg0, f32 *, 0x28) = farg0;
-    M2C_FIELD(arg0, f32 *, 0x2C) = farg1;
-    M2C_FIELD(arg0, f32 *, 0x30) = farg2;
+    ((f32 *) arg0)[10] = farg0;
+    ((f32 *) arg0)[11] = farg1;
+    ((f32 *) arg0)[12] = farg2;
 }
 
 void GXInitLightDir(GXLightObj *arg0, f32 farg0, f32 farg1, f32 farg2) {
-    M2C_FIELD(arg0, f32 *, 0x34) = (f32) -farg0;
-    M2C_FIELD(arg0, f32 *, 0x38) = (f32) -farg1;
-    M2C_FIELD(arg0, f32 *, 0x3C) = (f32) -farg2;
+    ((f32 *) arg0)[13] = (f32) -farg0;
+    ((f32 *) arg0)[14] = (f32) -farg1;
+    ((f32 *) arg0)[15] = (f32) -farg2;
 }
 
 void GXInitLightColor(GXLightObj *lt_obj, GXColor color) {

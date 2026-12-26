@@ -113,11 +113,7 @@ s32 lightUpdateBlend(arg0, slot) void *arg0; LightSlot *slot; {
     return 1;
 }
 
-typedef struct LightVec {
-    f32 x, y, z;
-} LightVec;
-
-static inline void lightVecLerp(LightVec *out, LightVec *a, LightVec *b, f32 u) {
+static inline void lightVecLerp(Vec *out, Vec *a, Vec *b, f32 u) {
     out->x = u * (a->x - b->x) + b->x;
     out->y = u * (a->y - b->y) + b->y;
     out->z = u * (a->z - b->z) + b->z;
@@ -129,7 +125,7 @@ static void set_slot_color(LightSlot *slot) {
     f32 rgb[3];
 
     if (0.0f != slot->speed) {
-        lightVecLerp((LightVec *)rgb, (LightVec *)slot->to, (LightVec *)slot->from, slot->blend);
+        lightVecLerp((Vec *)rgb, (Vec *)slot->to, (Vec *)slot->from, slot->blend);
         color.r = 255.0f * rgb[0];
         color.g = 255.0f * rgb[1];
         color.b = 255.0f * rgb[2];

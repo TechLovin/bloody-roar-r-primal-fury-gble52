@@ -21,9 +21,9 @@
 #include "dolphin/dvd.h"
 #include "string.h"
 
-static inline s32 *pool_get(s32 **fl) {
+static inline void *pool_get(s32 **fl) {
     s32 *n = *fl;
-    s32 *r;
+    void *r;
     if (n == 0) {
         r = 0;
     } else {
@@ -42,28 +42,12 @@ typedef struct {
 } VaList[1];
 
 
-typedef struct FileReq {
-    u32 flags;
-    ListNode node;
-    u32 unk10;
-    u32 state;
-    u8 unk18[0x4C];
-    char name[0x40];
-} FileReq;
 typedef struct FileReqList {
     s16 count;
     s16 max;
     u32 **pool;
     ListNode head;
 } FileReqList;
-/* The parameters of the task that loads the files. */
-typedef struct FileReqWork {
-    s32 unk0;
-    s32 unk4;
-    s32 size;
-    s32 unkC;
-    FileReq *req; /* the request it works on */
-} FileReqWork;
 static FileReqList fileReqs;
 static FileReqWork fileReqWork;
 
@@ -77,9 +61,9 @@ static inline void releaseFileReq(FileReq *item) {
         link = (u32 *)item - 1;
         fileReqs.count--;
         item->flags = 0;
-        item->state = 0;
+        item->wait = 0;
         item->name[0] = 0;
-        item->unk10 = 0;
+        item->data = NULL;
         prev = item->node.prev;
         next = item->node.next;
         prev->next = next;
@@ -98,7 +82,7 @@ s32 fileUpdate(void) {
     u32 *flags;
     s32 pad[2]; /* needs 8 more bytes of frame */
 
-    fileReqTask((u32 *) &fileReqWork, 0);
+    fileReqTask(&fileReqWork, 0);
     bgmCheckDiscError();
     movieCheckDiscError();
     g = &sysWork;
@@ -113,7 +97,7 @@ s32 fileUpdate(void) {
             padUpdate();
             if (!(*flags & 2)) {
                 *flags |= 4;
-                fileReqTask((u32 *) &fileReqWork, 0);
+                fileReqTask(&fileReqWork, 0);
                 sndRequestRun();
                 bgmCheckDiscError();
                 movieCheckDiscError();
@@ -125,122 +109,122 @@ s32 fileUpdate(void) {
     return ret;
 }
 
-s32 fileReqTask(u32 *arg0, u32 arg1) {
-    u32 *r31;
-    u32 *r4;
+s32 fileReqTask(FileReqWork *work, u32 msg) {
+    FileReq *req;
+    ListNode *n;
     s32 cnt;
 
-    if (arg1 != 0) {
+    if (msg != 0) {
         return 0;
     }
     sysCheckReset();
-    if (((u32 *)&fileReqs)[1] == 0) {
+    if (fileReqs.pool == NULL) {
         return 0;
     }
-    r31 = (u32 *)arg0[4];
-    if (r31 == 0) {
-        r4 = (u32 *)((u32 *)&fileReqs)[4];
-        while (r4[0] != 1) {
-            r31 = (u32 *)r4[0];
-            if (!(r31[0] & 0x100)) {
-                arg0[4] = (u32)r31;
+    req = work->req;
+    if (req == NULL) {
+        n = fileReqs.head.next;
+        while (n->item != LIST_END) {
+            req = (FileReq *) (u32) n->item;
+            if (!(req->flags & 0x100)) {
+                work->req = req;
                 break;
             }
-            r4 = (u32 *)r4[2];
+            n = n->next;
         }
     }
-    if (arg0[4] != 0) {
-        r31[0] &= ~0x200;
-        if (r31[8] != 0) {
-            if (discErrorCheck(DVDGetCommandBlockStatus((DVDCommandBlock *) &r31[10])) != 0) {
-                r31[0] |= 0x200;
+    if (work->req != NULL) {
+        req->flags &= ~0x200;
+        if (req->step != 0) {
+            if (discErrorCheck(DVDGetCommandBlockStatus(&req->file.cb)) != 0) {
+                req->flags |= 0x200;
                 return 0;
             }
         }
-        if (r31[8] == 0) {
-            r31[8] = r31[8] + 1;
+        if (req->step == 0) {
+            req->step = req->step + 1;
         }
-        cnt = r31[5];
+        cnt = req->wait;
         if (cnt != 0) {
-            r31[5] = cnt - 1;
+            req->wait = cnt - 1;
             return 0;
         }
-        if (r31[0] & 0x40) {
-            if (DVDConvertPathToEntrynum((const char *) &r31[25]) < 0) {
-                r31[7] = 0;
+        if (req->flags & 0x40) {
+            if (DVDConvertPathToEntrynum(req->name) < 0) {
+                req->size = 0;
             } else {
-                r31[7] = 1;
+                req->size = 1;
             }
-            r31[0] |= 0x100;
-            arg0[4] = 0;
+            req->flags |= 0x100;
+            work->req = NULL;
             return 0;
         }
-        if (r31[0] & 0x80) {
-            switch ((s32)r31[8]) {
+        if (req->flags & 0x80) {
+            switch ((s32) req->step) {
             case 0:
             case 1:
-                if (DVDOpen((char *) &r31[25], (DVDFileInfo *) &r31[10]) == 1) {
-                    r31[7] = (r31[23] + 0x1F) & ~0x1F;
-                    r31[8] = r31[8] + 1;
+                if (DVDOpen(req->name, &req->file) == 1) {
+                    req->size = (req->file.length + 0x1F) & ~0x1F;
+                    req->step = req->step + 1;
                 }
                 return 0;
             case 2:
-                if (DVDClose((DVDFileInfo *) &r31[10]) == 1) {
-                    r31[0] |= 0x100;
-                    arg0[4] = 0;
+                if (DVDClose(&req->file) == 1) {
+                    req->flags |= 0x100;
+                    work->req = NULL;
                 }
                 return 0;
             }
         }
-        if (r31[0] & 0x3F) {
-            switch ((s32)r31[8]) {
+        if (req->flags & 0x3F) {
+            switch ((s32) req->step) {
             case 0:
             case 1:
-                if (DVDConvertPathToEntrynum((const char *) &r31[25]) < 0) {
-                    r31[0] |= 0x100;
-                    r31[4] = 0;
-                    r31[7] = 0;
-                    arg0[4] = 0;
-                } else if (DVDOpen((char *) &r31[25], (DVDFileInfo *) &r31[10]) == 1) {
-                    if (r31[7] == 0) {
-                        r31[7] = (r31[23] + 0x1F) & ~0x1F;
+                if (DVDConvertPathToEntrynum(req->name) < 0) {
+                    req->flags |= 0x100;
+                    req->data = NULL;
+                    req->size = 0;
+                    work->req = NULL;
+                } else if (DVDOpen(req->name, &req->file) == 1) {
+                    if (req->size == 0) {
+                        req->size = (req->file.length + 0x1F) & ~0x1F;
                     }
-                    if (r31[0] & 0x22) {
-                        r31[4] = heapAlloc(&mainHeap, r31[7]);
+                    if (req->flags & 0x22) {
+                        req->data = (void *) heapAlloc(&mainHeap, req->size);
                     }
-                    if (r31[0] & 4) {
-                        r31[4] = (u32) heapAllocEnd(&mainHeap, r31[7]);
+                    if (req->flags & 4) {
+                        req->data = heapAllocEnd(&mainHeap, req->size);
                     }
-                    if (r31[0] & 8) {
-                        r31[4] = osHeapAlloc(r31[7]);
+                    if (req->flags & 8) {
+                        req->data = (void *) osHeapAlloc(req->size);
                     }
-                    r31[8] = r31[8] + 1;
+                    req->step = req->step + 1;
                 }
                 break;
             case 2:
-                if (DVDReadAsyncPrio((DVDFileInfo *) &r31[10], (void *) r31[4], r31[7], r31[6], 0, 2) != 0) {
-                    r31[8] = r31[8] + 1;
+                if (DVDReadAsyncPrio(&req->file, req->data, req->size, req->offset, 0, 2) != 0) {
+                    req->step = req->step + 1;
                 }
                 break;
             case 3:
-                if (DVDGetCommandBlockStatus((DVDCommandBlock *) &r31[10]) == 0) {
-                    r31[8] = r31[8] + 1;
+                if (DVDGetCommandBlockStatus(&req->file.cb) == 0) {
+                    req->step = req->step + 1;
                 }
                 break;
             case 4:
-                if (DVDClose((DVDFileInfo *) &r31[10]) == 1) {
-                    r31[8] = r31[8] + 1;
+                if (DVDClose(&req->file) == 1) {
+                    req->step = req->step + 1;
                 }
             case 5:
-                if (r31[0] & 0x20) {
-                    aramFileAdd((const char *) &r31[25], (void *) r31[4], r31[7], r31[9]);
+                if (req->flags & 0x20) {
+                    aramFileAdd(req->name, req->data, req->size, req->cacheFlags);
                 }
-                if (r31[0] & 0x20) {
-                    heapFree(&mainHeap, (void *) r31[4]);
-                    r31[4] = 0;
+                if (req->flags & 0x20) {
+                    heapFree(&mainHeap, req->data);
+                    req->data = NULL;
                 }
-                r31[0] |= 0x100;
-                arg0[4] = 0;
+                req->flags |= 0x100;
+                work->req = NULL;
                 break;
             }
         }
@@ -256,7 +240,7 @@ int fileReqGetCount() {
     }
     n = fileReqs.head.next;
     while (n->item != LIST_END) {
-        if (!(*(u32 *)n->item & 0x100)) {
+        if (!(((FileReq *) n->item)->flags & 0x100)) {
             i++;
         }
         n = n->next;
@@ -264,159 +248,159 @@ int fileReqGetCount() {
     return i;
 }
 
-s32 fileReqLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    M2C_UNK fileReqFree();
-    s32 temp_r31;
-    s32 temp_r4;
-    void *temp_r3;
-    void *temp_r3_2;
+s32 fileReqLoadSize(s32 path, s32 data, s32 offset, s32 size) {
+    s32 fileReqFree(); /* keeps it from being inlined */
+    s32 ret;
+    s32 flags;
+    FileReq *req;
+    FileReq *new;
 
-    temp_r3 = (void *) fileReqFind((char *) arg0);
-    if (temp_r3 != NULL) {
-        temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
-        if (temp_r4 & 0x200) {
+    req = fileReqFind((char *) path);
+    if (req != NULL) {
+        flags = req->flags;
+        if (flags & 0x200) {
             return -1;
         }
-        if (!(temp_r4 & 0x100)) {
+        if (!(flags & 0x100)) {
             return -1;
         }
-        temp_r31 = M2C_FIELD(temp_r3, s32 *, 0x1C);
+        ret = req->size;
         fileReqFree();
-        return temp_r31;
+        return ret;
     }
-    temp_r3_2 = fileReqNew((const char *) arg0);
-    M2C_FIELD(temp_r3_2, s32 *, 0) = 1;
-    M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
-    M2C_FIELD(temp_r3_2, s32 *, 0x10) = arg1;
-    M2C_FIELD(temp_r3_2, s32 *, 0x18) = arg2;
-    M2C_FIELD(temp_r3_2, s32 *, 0x1C) = arg3;
-    M2C_FIELD(temp_r3_2, s32 *, 0x20) = 0;
+    new = fileReqNew((const char *) path);
+    new->flags = 1;
+    new->wait = 2;
+    new->data = (void *) data;
+    new->offset = offset;
+    new->size = size;
+    new->step = 0;
     return -1;
 }
 
-s32 fileReqLoadAlloc(s32 arg0) {
-    M2C_UNK fileReqFree();
-    s32 temp_r31;
-    s32 temp_r4;
-    void *temp_r3;
-    void *temp_r3_2;
+s32 fileReqLoadAlloc(s32 path) {
+    s32 fileReqFree(); /* keeps it from being inlined */
+    s32 ret;
+    s32 flags;
+    FileReq *req;
+    FileReq *new;
 
-    temp_r3 = (void *) fileReqFind((char *) arg0);
-    if (temp_r3 != NULL) {
-        temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
-        if (temp_r4 & 0x200) {
+    req = fileReqFind((char *) path);
+    if (req != NULL) {
+        flags = req->flags;
+        if (flags & 0x200) {
             return -1;
         }
-        if (!(temp_r4 & 0x100)) {
+        if (!(flags & 0x100)) {
             return -1;
         }
-        temp_r31 = M2C_FIELD(temp_r3, s32 *, 0x10);
+        ret = (s32) req->data;
         fileReqFree();
-        return temp_r31;
+        return ret;
     }
-    temp_r3_2 = fileReqNew((const char *) arg0);
-    M2C_FIELD(temp_r3_2, s32 *, 0) = 2;
-    M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
-    M2C_FIELD(temp_r3_2, s32 *, 0x10) = 0;
-    M2C_FIELD(temp_r3_2, s32 *, 0x18) = 0;
-    M2C_FIELD(temp_r3_2, s32 *, 0x1C) = 0;
-    M2C_FIELD(temp_r3_2, s32 *, 0x20) = 0;
+    new = fileReqNew((const char *) path);
+    new->flags = 2;
+    new->wait = 2;
+    new->data = NULL;
+    new->offset = 0;
+    new->size = 0;
+    new->step = 0;
     return -1;
 }
 
-s32 fileReqLoadAllocEnd(s32 arg0) {
-    M2C_UNK fileReqFree();
-    s32 temp_r31;
-    s32 temp_r4;
-    void *temp_r3;
-    void *temp_r3_2;
+s32 fileReqLoadAllocEnd(s32 path) {
+    s32 fileReqFree(); /* keeps it from being inlined */
+    s32 ret;
+    s32 flags;
+    FileReq *req;
+    FileReq *new;
 
-    temp_r3 = (void *) fileReqFind((char *) arg0);
-    if (temp_r3 != NULL) {
-        temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
-        if (temp_r4 & 0x200) {
+    req = fileReqFind((char *) path);
+    if (req != NULL) {
+        flags = req->flags;
+        if (flags & 0x200) {
             return -1;
         }
-        if (!(temp_r4 & 0x100)) {
+        if (!(flags & 0x100)) {
             return -1;
         }
-        temp_r31 = M2C_FIELD(temp_r3, s32 *, 0x10);
+        ret = (s32) req->data;
         fileReqFree();
-        return temp_r31;
+        return ret;
     }
-    temp_r3_2 = fileReqNew((const char *) arg0);
-    M2C_FIELD(temp_r3_2, s32 *, 0) = 4;
-    M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
-    M2C_FIELD(temp_r3_2, s32 *, 0x10) = 0;
-    M2C_FIELD(temp_r3_2, s32 *, 0x18) = 0;
-    M2C_FIELD(temp_r3_2, s32 *, 0x1C) = 0;
-    M2C_FIELD(temp_r3_2, s32 *, 0x20) = 0;
+    new = fileReqNew((const char *) path);
+    new->flags = 4;
+    new->wait = 2;
+    new->data = NULL;
+    new->offset = 0;
+    new->size = 0;
+    new->step = 0;
     return -1;
 }
 
-s32 fileReqLoadOSAlloc(s32 arg0) {
-    M2C_UNK fileReqFree();
-    s32 temp_r31;
-    s32 temp_r4;
-    void *temp_r3;
-    void *temp_r3_2;
+s32 fileReqLoadOSAlloc(s32 path) {
+    s32 fileReqFree(); /* keeps it from being inlined */
+    s32 ret;
+    s32 flags;
+    FileReq *req;
+    FileReq *new;
 
-    temp_r3 = (void *) fileReqFind((char *) arg0);
-    if (temp_r3 != NULL) {
-        temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
-        if (temp_r4 & 0x200) {
+    req = fileReqFind((char *) path);
+    if (req != NULL) {
+        flags = req->flags;
+        if (flags & 0x200) {
             return -1;
         }
-        if (!(temp_r4 & 0x100)) {
+        if (!(flags & 0x100)) {
             return -1;
         }
-        temp_r31 = M2C_FIELD(temp_r3, s32 *, 0x10);
+        ret = (s32) req->data;
         fileReqFree();
-        return temp_r31;
+        return ret;
     }
-    temp_r3_2 = fileReqNew((const char *) arg0);
-    M2C_FIELD(temp_r3_2, s32 *, 0) = 8;
-    M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
-    M2C_FIELD(temp_r3_2, s32 *, 0x10) = 0;
-    M2C_FIELD(temp_r3_2, s32 *, 0x18) = 0;
-    M2C_FIELD(temp_r3_2, s32 *, 0x1C) = 0;
-    M2C_FIELD(temp_r3_2, s32 *, 0x20) = 0;
+    new = fileReqNew((const char *) path);
+    new->flags = 8;
+    new->wait = 2;
+    new->data = NULL;
+    new->offset = 0;
+    new->size = 0;
+    new->step = 0;
     return -1;
 }
 
-s32 fileReqLoadAram(s32 arg0, s32 arg1) {
-    M2C_UNK fileReqFree();
-    s32 temp_r31;
-    s32 temp_r4;
-    void *temp_r3;
-    void *temp_r3_2;
-    void *temp_r3_3;
+s32 fileReqLoadAram(s32 path, s32 cacheFlags) {
+    s32 fileReqFree(); /* keeps it from being inlined */
+    s32 ret;
+    s32 flags;
+    FileReq *req;
+    AramFile *entry;
+    FileReq *new;
 
-    temp_r3_2 = (void *) fileReqFind((char *) arg0);
-    if (temp_r3_2 != NULL) {
-        temp_r4 = M2C_FIELD(temp_r3_2, s32 *, 0);
-        if (temp_r4 & 0x200) {
+    req = fileReqFind((char *) path);
+    if (req != NULL) {
+        flags = req->flags;
+        if (flags & 0x200) {
             return -1;
         }
-        if (!(temp_r4 & 0x100)) {
+        if (!(flags & 0x100)) {
             return -1;
         }
-        temp_r31 = M2C_FIELD(temp_r3_2, s32 *, 0x1C);
+        ret = req->size;
         fileReqFree();
-        return temp_r31;
+        return ret;
     }
-    temp_r3 = aramFileFind(arg0);
-    if (temp_r3 != NULL) {
-        return M2C_FIELD(temp_r3, s32 *, 0x14);
+    entry = aramFileFind(path);
+    if (entry != NULL) {
+        return entry->size;
     }
-    temp_r3_3 = fileReqNew((const char *) arg0);
-    M2C_FIELD(temp_r3_3, s32 *, 0) = 0x20;
-    M2C_FIELD(temp_r3_3, s32 *, 0x14) = 2;
-    M2C_FIELD(temp_r3_3, s32 *, 0x10) = 0;
-    M2C_FIELD(temp_r3_3, s32 *, 0x18) = 0;
-    M2C_FIELD(temp_r3_3, s32 *, 0x1C) = 0;
-    M2C_FIELD(temp_r3_3, s32 *, 0x20) = 0;
-    M2C_FIELD(temp_r3_3, s32 *, 0x24) = arg1;
+    new = fileReqNew((const char *) path);
+    new->flags = 0x20;
+    new->wait = 2;
+    new->data = NULL;
+    new->offset = 0;
+    new->size = 0;
+    new->step = 0;
+    new->cacheFlags = cacheFlags;
     return -1;
 }
 
@@ -431,7 +415,7 @@ void fileReqInit(s32 arg0) {
     } else {
         fileReqs.count = 0;
         fileReqs.max = arg0;
-        fileReqs.pool = (u32 **) poolCreate(fileReqs.max, 0xA4);
+        fileReqs.pool = (u32 **) poolCreate(fileReqs.max, sizeof(FileReq));
         fileReqs.head.item = (u32 *) 1;
         fileReqs.head.prev = &fileReqs.head;
         fileReqs.head.next = &fileReqs.head;
@@ -443,30 +427,30 @@ void fileReqInit(s32 arg0) {
     }
 }
 
-s32 fileReqFree(u32 *arg0) {
-    char *p = (char *)&fileReqs;
-    u32 *prev;
-    u32 *next;
+s32 fileReqFree(FileReq *req) {
+    FileReqList *list = &fileReqs;
+    ListNode *prev;
+    ListNode *next;
     u32 *link;
     u32 *head;
-    u32 *q;
-    if (arg0 == NULL) {
+    u32 *pool;
+    if (req == NULL) {
         return 0;
     }
-    link = arg0 - 1;
-    *(s16 *)p = *(s16 *)p - 1;
-    head = (u32 *)arg0[3];
-    arg0[0] = 0;
-    arg0[5] = 0;
-    *(u8 *)(arg0 + 25) = 0;
-    arg0[4] = 0;
-    prev = (u32 *)arg0[2];
-    next = (u32 *)arg0[3];
-    prev[2] = (u32)next;
-    next[1] = (u32)prev;
-    q = *(u32 **)(p + 4);
-    *link = *q;
-    *q = (u32)link;
+    link = (u32 *) req - 1;
+    list->count = list->count - 1;
+    head = (u32 *) req->node.next;
+    req->flags = 0;
+    req->wait = 0;
+    req->name[0] = 0;
+    req->data = NULL;
+    prev = req->node.prev;
+    next = req->node.next;
+    prev->next = next;
+    next->prev = prev;
+    pool = (u32 *) list->pool;
+    *link = *pool;
+    *pool = (u32) link;
     return *head;
 }
 
@@ -487,48 +471,48 @@ void fileReqFreeAll(void) {
     }
 }
 
-void *fileReqNew(const char *arg1) {
-    char *p = (char *)&fileReqs;
-    s32 *node;
-    s32 *head;
+FileReq *fileReqNew(const char *name) {
+    FileReqList *list = &fileReqs;
+    FileReq *req;
+    ListNode *head;
     s32 len;
     char *dst;
     s32 s;
 
-    *(s16 *)p += 1;
-    node = pool_get(*(s32 ***)(p + 4));
-    head = *(s32 **)(p + 0xC);
-    *(s32 **)(((s32 *)head[2]) + 1) = node + 1;
-    node[1] = (s32)node;
-    node[2] = (s32)head;
-    node[3] = head[2];
-    head[2] = (s32)(node + 1);
-    s = (s32)arg1;
-    dst = (char *)(node + 25);
-    len = strlen((char *)s);
+    list->count += 1;
+    req = pool_get((s32 **) list->pool);
+    head = list->head.prev;
+    head->next->prev = &req->node;
+    req->node.item = req;
+    req->node.prev = head;
+    req->node.next = head->next;
+    head->next = &req->node;
+    s = (s32) name;
+    dst = req->name;
+    len = strlen((char *) s);
     if (len > 0x3F) {
         s = len + s;
         s -= 0x3F;
     }
-    strcpy(dst, (const char *)s);
-    return node;
+    strcpy(dst, (const char *) s);
+    return req;
 }
 
-s32 fileReqFind(char *name) {
+FileReq *fileReqFind(char *name) {
     s32 s;
-    char *e;
-    char **p;
+    FileReq *req;
+    ListNode *n;
     s32 len;
-    for (p = (char **)fileReqs.head.next; (e = *p) != (char *)1; p = (char **)p[2]) {
-        s = (s32)name;
-        len = strlen((char *)s);
+    for (n = fileReqs.head.next; (req = n->item) != LIST_END; n = n->next) {
+        s = (s32) name;
+        len = strlen((char *) s);
         if (len > 0x3F) {
             s = len + s;
             s -= 0x3F;
         }
-        if (strcmp((const char *) ((s32)(e + 0x64)), (const char *) s) == 0) {
-            return (s32)e;
+        if (strcmp(req->name, (const char *) s) == 0) {
+            return req;
         }
     }
-    return 0;
+    return NULL;
 }

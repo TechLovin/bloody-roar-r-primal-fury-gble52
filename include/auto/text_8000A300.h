@@ -105,10 +105,54 @@ typedef struct PauseState {
     /* 0x14 */ s32 unk14;
 } PauseState;
 
+/* What the debug menus set; saved with the options. */
+typedef struct DbgOptions {
+    /* 0x00 */ s16 debug; /* level: 0 is off */
+    /* 0x02 */ s8 unk2;
+    /* 0x03 */ s8 unk3;
+    /* 0x04 */ u32 flags; /* DBG_ */
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ s16 chrFlags[4]; /* one per player, as in the arrays below */
+    /* 0x14 */ s16 disp[4];
+    /* 0x1C */ s16 touch[4]; /* which hit shapes to draw */
+    /* 0x24 */ s16 mess[4];
+    /* 0x2C */ s16 unk2C;
+    /* 0x2E */ s16 stageDisp;
+    /* 0x30 */ s16 stageTouch;
+    /* 0x32 */ s16 stage;
+    /* 0x34 */ s16 difficulty;
+    /* 0x36 */ s16 type[4];
+    /* 0x3E */ s16 body[4];
+    /* 0x46 */ s16 life[4];
+    /* 0x4E */ s16 cpu[4];
+    /* 0x56 */ s16 viewDir; /* the model viewer */
+    /* 0x58 */ s16 viewType;
+    /* 0x5A */ s16 viewNo;
+    /* 0x5C */ s16 viewBody;
+    /* 0x5E */ s16 viewMotionType;
+    /* 0x60 */ s16 escapeKey;
+    /* 0x62 */ s16 escapeTime;
+    /* 0x64 */ s16 escapeAuto;
+    /* 0x66 */ s16 escapeCancel;
+    /* 0x68 */ s16 hyperCancel;
+    /* 0x6A */ s16 unk6A;
+    /* 0x6C */ s32 unk6C; /* not saved */
+} DbgOptions; /* size 0x70 */
+
+/* flags of DbgOptions: what is drawn or runs, by the names in the pause menu */
+#define DBG_GAUGE 0x4
+#define DBG_EFFECT 0x8
+#define DBG_MOJI 0x10
+#define DBG_SHADOW 0x20
+#define DBG_CPU 0x40
+#define DBG_LIGHT 0x80
+#define DBG_FOG 0x100
+
 extern SysWork sysWork;
 extern u8 videoConfig[0x40];
 extern Options optionData;
-extern s16 dbgOptions[56];
+extern DbgOptions dbgOptions;
 extern PauseState pauseState;
 
 void dbgMenuInit(DbgMenu *menu, void *drawItem, s8 itemCount);

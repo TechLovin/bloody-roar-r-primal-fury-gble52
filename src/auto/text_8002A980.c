@@ -92,7 +92,7 @@ void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             sysWork.msg = 0;
             taskSendList(0x10, 0x800, 1);
         }
-        if (*(u32 *)((u8 *)dbgOptions + 4) & 0x10) {
+        if (dbgOptions.flags & DBG_MOJI) {
             st = arg0->enemy->trailKind;
             if (optionData.blood != 0 && (st == 0xC || st == 2 || st == 4)) {
                 t = psStartGenerator(0, 0, 2);

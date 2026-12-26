@@ -166,7 +166,7 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
         break;
     case 6:
         menuAdjustValue(&menu->debug, 0, 99, 1);
-        dbgOptions[0] = menu->debug;
+        dbgOptions.debug = menu->debug;
         break;
     case 0x106:
         dbgPrintf("DEBUG     %d\n", menu->debug);
@@ -216,8 +216,8 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
         case 3:
             sndLoadCommonBanks(0, 0);
             txgLoad((s32)("cmn/0000"), 0x10800);
-            mcLoadTexture((s32)("cmn/banner.tpl"), 0);
-            mcLoadTexture((s32)("cmn/icon.tpl"), 1);
+            mcLoadTexture("cmn/banner.tpl", 0);
+            mcLoadTexture("cmn/icon.tpl", 1);
             packClose(-1);
             w[3] = 0;
             w[0]++;

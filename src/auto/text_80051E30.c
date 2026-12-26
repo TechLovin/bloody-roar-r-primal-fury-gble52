@@ -1625,12 +1625,10 @@ void selectClearWork(SelectView *view) {
     view->hiddenIcon[0] = 0;
 }
 
-typedef struct Vec5664C { f32 x, y, z; } Vec5664C;
-
-static Vec5664C selectRingPosOne[19];
-static Vec5664C selectRingPosTwo[19];
-static Vec5664C selectRingOutOne[19];
-static Vec5664C selectRingOutTwo[19];
+static Vec selectRingPosOne[19];
+static Vec selectRingPosTwo[19];
+static Vec selectRingOutOne[19];
+static Vec selectRingOutTwo[19];
 static u32 selectRingColors[19];
 
 #define SIN_DEG(deg) (sinTable[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
@@ -1744,7 +1742,7 @@ void selectInitIcons(SelectWork *work) {
 
 
 /* Copies a position. */
-static inline void copyPos(Vec5664C *in, Vec5664C *out) {
+static inline void copyPos(Vec *in, Vec *out) {
     out->x = in->x;
     out->y = in->y;
     out->z = in->z;
@@ -1784,7 +1782,7 @@ static char *selectDeciderNames[3] = {
 s32 selectInitSprites(SelectWork *obj, SelectView *par) {
     int i, j, n;
     int count;
-    Vec5664C *ring;
+    Vec *ring;
     int side;
     s32 idx;
     s32 a, b;
@@ -1900,7 +1898,7 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
             } else {
                 for (j = 0; j < 3; j++) {
                     icon = par->random[side][j];
-                    copyPos(&ring[0], (Vec5664C *) icon->pos3d);
+                    copyPos(&ring[0], (Vec *) icon->pos3d);
                     if (j == 1) {
                         icon->size3d[0] = -icon->size3d[0];
                         icon->pos3d[0] -= 2.5f;
@@ -1917,7 +1915,7 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
                         } else {
                             icon = par->icons[side][idx];
                             setIconChara(icon, charIcons[idx]);
-                            copyPos(&ring[n], (Vec5664C *) icon->pos3d);
+                            copyPos(&ring[n], (Vec *) icon->pos3d);
                             icon->color = selectRingColors[n];
                         }
                     }
@@ -1929,7 +1927,7 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
                         } else {
                             icon = par->icons[side][idx];
                             setIconChara(icon, charIcons[idx]);
-                            copyPos(&ring[n], (Vec5664C *) icon->pos3d);
+                            copyPos(&ring[n], (Vec *) icon->pos3d);
                             icon->color = selectRingColors[n];
                         }
                     }
@@ -2159,7 +2157,7 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
 
 s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
     s32 i, n;
-    Vec5664C *ring;
+    Vec *ring;
     s32 sel, idx;
     Obj2d *icon;
 
@@ -2626,7 +2624,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
 s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
     Obj2d *icon;
     s32 i, n;
-    Vec5664C *ring;
+    Vec *ring;
     s32 sel, idx, id;
 
     if (slot == par->players[0]) {

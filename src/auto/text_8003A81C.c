@@ -30,7 +30,7 @@ void inputResetConfig(s32 arg0) {
 u16 inputMapButtons(void *p, s32 arg1) {
     u16 *arg0 = p;
     u16 var_r0 = 0;
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         if (arg1 & 0x80000) var_r0 |= 1;
         if (arg1 & 0x40000) var_r0 |= 2;
         if (arg1 & 0x10000) var_r0 |= 4;
@@ -109,7 +109,7 @@ s32 inputCheckGuard(Chr *p, s32 arg1) {
         t = p->padHeld;
         if (((t & 0xF) == 0 || (t & 0xC)) && (p->padRecent & 0x200)) {
             r = 1;
-            if (in->count >= (u32)dbgOptions[0x30]) {
+            if (in->count >= (u32)dbgOptions.escapeKey) {
                 r = 2;
             }
         }
@@ -117,7 +117,7 @@ s32 inputCheckGuard(Chr *p, s32 arg1) {
     t = p->padHeld;
     if (((t & 0xF) == 0 || (t & 8)) && (p->padRecent & 0x200)) {
         r = 1;
-        if (in->count >= (u32)dbgOptions[0x30]) {
+        if (in->count >= (u32)dbgOptions.escapeKey) {
             r = 2;
         }
     }

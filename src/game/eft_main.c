@@ -97,7 +97,6 @@ void fxCamFree(void *data) {
 }
 
 void fxPoolInit(void) {
-    s32 poolCreate(M2C_UNK, M2C_UNK);
     fxTaskPool = (void **) taskPoolCreate(0x3C, 0x70);
     fxTrailTaskPool = (void **) taskPoolCreate(0x18, sizeof(FxTrail));
     fxTrailMultiTaskPool = (void **) taskPoolCreate(0x10, sizeof(FxTrailMulti));

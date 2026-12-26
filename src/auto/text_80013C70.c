@@ -44,9 +44,8 @@ s32 modelAddAnim(void *a0, s32 arg1) {
     return ret;
 }
 
-void modelReqAnim(void *arg0, f32 unused1) {
-    M2C_UNK HSD_JObjReqAnimAll(s32);
-    HSD_JObjReqAnimAll(M2C_FIELD(arg0, s32 *, 0x30));
+void modelReqAnim(Model *model, f32 frame) {
+    HSD_JObjReqAnimAll(model->jobj, frame);
 }
 
 /* longest[0]: current frame, longest[1]: end frame */
@@ -57,25 +56,25 @@ void aobjFindLongest(HSD_AObj *aobj, f32 *longest) {
     }
 }
 
-s32 modelGetAnimFrame(void *arg0, f32 *arg1, f32 *arg2) {
+s32 modelGetAnimFrame(Model *model, f32 *frame, f32 *end) {
     f32 sp[2];
-    void *p;
+    HSD_JObj *jobj;
     sp[0] = 0.0f;
     sp[1] = -1.0f;
-    for (p = *(void **)((char *)arg0 + 0x30); p != NULL; p = *(void **)((char *)p + 8)) {
-        HSD_ForeachAnim(p, 6, 0xFFFF, aobjFindLongest, 2, sp);
+    for (jobj = model->jobj; jobj != NULL; jobj = jobj->next) {
+        HSD_ForeachAnim(jobj, 6, 0xFFFF, aobjFindLongest, 2, sp);
     }
     if (sp[1] < 0.0f) {
-        *arg1 = 0.0f;
-        *arg2 = -1.0f;
+        *frame = 0.0f;
+        *end = -1.0f;
         return -1;
     }
-    *arg1 = sp[0];
-    *arg2 = sp[1];
+    *frame = sp[0];
+    *end = sp[1];
     return 0;
 }
 
-s32 modelReqAnimAt(void *arg0, f32 arg1) {
-    HSD_JObjReqAnimAll(M2C_FIELD(arg0, s32 *, 0x30));
+s32 modelReqAnimAt(Model *model, f32 frame) {
+    HSD_JObjReqAnimAll(model->jobj, frame);
     return 0;
 }

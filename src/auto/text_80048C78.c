@@ -38,29 +38,29 @@ typedef struct ShardWork {
     f32 gravity[32];
     f32 rotX[32];
     f32 rotZ[32];
-    ShardVec unkA68[32];
-    ShardVec vel[32];
+    Vec unkA68[32];
+    Vec vel[32];
 } ShardWork;
 
-static inline void getMtxPos(f32 *mtx, ShardVec *pos) {
+static inline void getMtxPos(f32 *mtx, Vec *pos) {
     pos->x = mtx[3];
     pos->y = mtx[7];
     pos->z = mtx[11];
 }
 
-static inline void subVec(ShardVec *dst, ShardVec *src) {
+static inline void subVec(Vec *dst, Vec *src) {
     dst->x -= src->x;
     dst->y -= src->y;
     dst->z -= src->z;
 }
 
-static inline void addVec(ShardVec *dst, ShardVec *src) {
+static inline void addVec(Vec *dst, Vec *src) {
     dst->x += src->x;
     dst->y += src->y;
     dst->z += src->z;
 }
 
-static inline f32 getVecLength(ShardVec *vec) {
+static inline f32 getVecLength(Vec *vec) {
     return PSVECMag((Vec *) vec);
 }
 
@@ -90,7 +90,7 @@ static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
 }
 
 s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type) {
-    ShardVec v;
+    Vec v;
     f32 base[3];
     ModelJoint *part;
     Model *model;
@@ -146,7 +146,7 @@ s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type) {
     work->hitSet.count = 0x20;
     work->hitSet.shapes = work->entryBuf;
     colSetEnable(&work->hitSet, 2);
-    getMtxPos(src->joints[partNo].jobj->mtx[0], (ShardVec *)&base);
+    getMtxPos(src->joints[partNo].jobj->mtx[0], (Vec *)&base);
     PSMTXCopy(src->joints[partNo].jobj->mtx, work->model->joints[0].mtx);
     work->model->joints[0].flags |= 0x1E0;
     modelUpdate(work->model);
@@ -175,7 +175,7 @@ s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type) {
             entry->start[2] = 0.0f;
             entry->radius = 4.0f;
             getMtxPos(bone->mtx[0], &v);
-            subVec(&v, (ShardVec *)&base);
+            subVec(&v, (Vec *)&base);
             len = getVecLength(&v);
             work->vel[n].x = 0.0f;
             work->vel[n].y = 0.0f;
@@ -204,7 +204,7 @@ static inline u32 isLandingHit(u32 flags) {
     return !(flags & 0x4000) && (flags & 0x8000);
 }
 
-static inline void normalizeVec(ShardVec *dst, ShardVec *src) {
+static inline void normalizeVec(Vec *dst, Vec *src) {
     f32 len = PSVECMag((Vec *) src);
     if (0.0f != len) {
         f32 scale = 1.0f / len;
@@ -217,8 +217,8 @@ static inline void normalizeVec(ShardVec *dst, ShardVec *src) {
 s32 shardTask(ShardWork *work, u32 arg1) {
     s32 state;
     f32 mtx[3][4];
-    ShardVec push;
-    ShardVec dir;
+    Vec push;
+    Vec dir;
     HSD_JObj *first;
     ModelJoint *part;
     s32 i;
@@ -278,7 +278,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                         if (!isLandingHit(flags)) {
                             colSumPush(&btlHitWork[1]);
                             PSMTXInverse(first->mtx, mtx);
-                            normalizeVec(&dir, (ShardVec *) &sysWork.workVec[0]);
+                            normalizeVec(&dir, (Vec *) &sysWork.workVec[0]);
                             PSMTXMultVecSR(mtx, (Vec *) &sysWork.workVec[0], (Vec *) &push);
                             PSMTXMultVecSR(mtx, (Vec *) &dir, (Vec *) &dir);
                             vecBounce(&work->vel[n].x, &dir.x, 0.2f);
@@ -422,7 +422,7 @@ s32 stageBreakCreate(Stage *stage, Model *model, f32 *pos) {
         HSD_JObj *bone = part->jobj;
         if (bone != NULL) {
             ColShape *entry;
-            ShardVec v;
+            Vec v;
             f32 len;
 
             part->flags |= 4;
@@ -535,7 +535,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                                     active = 1;
                                 }
                                 colSumPush(&btlHitWork[1]);
-                                addVec((ShardVec *) &part->translate, (ShardVec *) &sysWork.workVec[0]);
+                                addVec((Vec *) &part->translate, (Vec *) &sysWork.workVec[0]);
                                 work->vel[n].y = 0.6f * -work->vel[n].y;
                                 work->rotX[n] = -work->rotX[n];
                                 work->rotZ[n] = -work->rotZ[n];

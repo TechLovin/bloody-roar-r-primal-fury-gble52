@@ -371,8 +371,8 @@ void fxTrailSetupGX(HSD_CObj *cobj, s32 *arg1) {
 }
 
 void fxTrailGXProc(HSD_GObj *gobj, u32 pass) {
-    M2C_UNK fxTrailDraw(HSD_CObj *, FxTrail *);
-    M2C_UNK fxTrailDrawSingle(HSD_CObj *, FxTrail *);
+    void fxTrailDraw(HSD_CObj *, FxTrail *);
+    void fxTrailDrawSingle(HSD_CObj *, FxTrail *);
     FxTrail *p;
     HSD_CObj *r30;
     p = gobj->user_data;
@@ -885,8 +885,8 @@ void fxTrailMultiSetupGX(s32 *arg0) {
 }
 
 void fxTrailMultiGXProc(HSD_GObj *gobj, u32 pass) {
-    M2C_UNK fxTrailMultiDraw(FxTrailMulti *);
-    M2C_UNK fxTrailMultiDrawScreen(FxTrailMulti *);
+    void fxTrailMultiDraw(FxTrailMulti *);
+    void fxTrailMultiDrawScreen(FxTrailMulti *);
     u8 sp10[0x20];
     FxTrailMulti *temp_r31;
 

@@ -186,7 +186,7 @@ s32 chrCanAutoGuard(Chr *arg0) {
         p = arg0->enemy;
         if ((p->actionFlags & 0x80000000) &&
             (v = p->attackDelay) >= 0 &&
-            v < dbgOptions[0x31] * p->rate &&
+            v < dbgOptions.escapeTime * p->rate &&
             p->attackAfter <= 0 &&
             (arg0->enemyDist < 35.0 || (p->attackFlags & 0x02000000))) {
             if (!(arg0->actionFlags & 0x400000) && r != 2) {

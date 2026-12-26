@@ -63,7 +63,7 @@ void dbgReportStats(s32 arg0) {
 
     var_r30 = arg0;
     if (var_r30 == 0) {
-        var_r30 = dbgOptions[0];
+        var_r30 = dbgOptions.debug;
     }
     if (var_r30 != 0) {
         hsdDumpClassStat(0, 1, 1);
@@ -142,7 +142,7 @@ void *dbgInitMemGraph(void) {
     f32 *fp = (f32 *)dbgMemGraph;
     s32 *p88;
 
-    if (dbgOptions[0] <= 1) {
+    if (dbgOptions.debug <= 1) {
         return 0;
     }
     mem = hsdGetMemReport();
@@ -198,7 +198,7 @@ void dbgPrintMemory(void) {
     s32 n;
     s32 blk;
     u32 v;
-    if (dbgOptions[0] > 1) {
+    if (dbgOptions.debug > 1) {
         p = hsdGetMemReport();
             total = OSCheckHeap(HSD_GetHeap());
         v = p[0] >> 10;
@@ -240,7 +240,7 @@ void dbgPrintMemory(void) {
 void dbgReportMemory(void) {
     u32 *p;
     u32 total;
-    if (dbgOptions[0] > 1) {
+    if (dbgOptions.debug > 1) {
         p = hsdGetMemReport();
             total = OSCheckHeap(HSD_GetHeap());
         HEAP_REPORT(p[0] >> 10);

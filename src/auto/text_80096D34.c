@@ -78,8 +78,6 @@ static inline Node98 *Node98_GetNext(Node98 *node) {
 
 /* Descriptors for the debug cube (0x80189460) and the ground grid (0x8018968C). */
 typedef struct { s8 x, y, z; } S8Vtx;
-typedef struct { f32 x, y, z; } GridVtx;
-
 static S8Vtx sCubePos[14] __attribute__((aligned(32))) = {
     { -100, 100, 100 }, { 100, 100, 100 }, { -100, -100, 100 }, { 100, -100, 100 }, { 100, -100, -100 },
     { 100, 100, 100 }, { 100, 100, -100 }, { -100, 100, 100 }, { -100, 100, -100 }, { -100, -100, 100 },
@@ -330,7 +328,7 @@ static s32 testCubeDList;
 static u32 testCubeDListSize;
 static s32 testGridDList;
 static u32 testGridDListSize;
-static GridVtx *testGridVtx;
+static Vec *testGridVtx;
 static u8 *testGridNormals;
 static s32 *testGridColors;
 static u32 testPrimFrame;
@@ -424,27 +422,27 @@ void testCamReset(HSD_GObj *gobj) {
 }
 
 void testCamApply(HSD_GObj *gobj) {
-    void *temp_r31;
+    Fn96F38A *cam;
     HSD_CObj *temp_r30;
     HSD_WObj *temp_r29;
     s32 var_r31;
     f32 v[3];
-    M2C_UNK sp34[12];
+    Mtx rot;
     f32 sp30;
     f32 sp2C;
     f32 sp28;
     f32 pad[7];
 
-    temp_r31 = gobj->user_data;
+    cam = gobj->user_data;
     temp_r30 = gobj->hsd_obj;
-    temp_r29 = HSD_CObjGetInterestWObj(M2C_FIELD(temp_r31, HSD_CObj **, 0x20));
+    temp_r29 = HSD_CObjGetInterestWObj(cam->cobj);
     v[1] = 0.0f;
     v[0] = 0.0f;
-    v[2] = M2C_FIELD(temp_r31, f32 *, 0x10);
-    PSMTXRotRad((f32 (*)[4]) sp34, 0x78, M2C_FIELD(temp_r31, f32 *, 8));
-    PSMTXMultVecSR((f32 (*)[4]) sp34, (Vec *) v, (Vec *) v);
-    PSMTXRotRad((f32 (*)[4]) sp34, 0x79, M2C_FIELD(temp_r31, f32 *, 0xC));
-    PSMTXMultVecSR((f32 (*)[4]) sp34, (Vec *) v, (Vec *) v);
+    v[2] = cam->dist;
+    PSMTXRotRad(rot, 0x78, cam->pitch);
+    PSMTXMultVecSR(rot, (Vec *) v, (Vec *) v);
+    PSMTXRotRad(rot, 0x79, cam->yaw);
+    PSMTXMultVecSR(rot, (Vec *) v, (Vec *) v);
     var_r31 = 0;
     sp30 = HSD_WObjGetPositionX(temp_r29);
     *(u32 *)&sp30 &= 0x7FFFFFFF;
@@ -940,7 +938,7 @@ void testGridSendLines(void) {
 }
 
 /* Uncached view of a cached address. */
-static inline s32 gridGetUncached(GridVtx *vtx) {
+static inline s32 gridGetUncached(Vec *vtx) {
     return (s32)vtx + 0x40000000;
 }
 
@@ -949,7 +947,7 @@ void testGridCallback(s32 arg0, s32 arg1) {
 
     switch (arg0) {
     case 0: case 1: case 2: case 4: case 5:
-        testGridVtx = (GridVtx *)OSAllocFromHeap(__OSCurrHeap, 0x1DE2C);
+        testGridVtx = (Vec *)OSAllocFromHeap(__OSCurrHeap, 0x1DE2C);
         testGridNormals = (u8 *)OSAllocFromHeap(__OSCurrHeap, 0x778B);
         testGridColors = (s32 *)OSAllocFromHeap(__OSCurrHeap, 0x9F64);
         DCInvalidateRange(testGridVtx, 0x1DE2C);
@@ -1146,12 +1144,12 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
             testPrimFrame += 1;
         }
         {
-            GridVtx start = { 0.0f, 0.0f, 0.0f };
-            GridVtx end = { 0.0f, 64.0f, 0.0f };
+            Vec start = { 0.0f, 0.0f, 0.0f };
+            Vec end = { 0.0f, 64.0f, 0.0f };
             primAddLine((f32 *) &start, (f32 *) &end, 0xFF000040, 0xFFFF, 6, 0);
         }
         {
-            GridVtx fan[5] = {
+            Vec fan[5] = {
                 { 0.0f, 16.0f, 32.0f }, { 32.0f, 16.0f, 0.0f },
                 { 0.0f, 16.0f, -32.0f }, { -32.0f, 16.0f, 0.0f },
                 { 0.0f, 16.0f, 32.0f }
@@ -1160,7 +1158,7 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
             primAddLineStrip((f32 *) fan, colors, 5, 6, 0x200);
         }
         {
-            GridVtx pos = { 0.0f, 16.0f, 0.0f };
+            Vec pos = { 0.0f, 16.0f, 0.0f };
             f32 size[2] = { 32.0f, 32.0f };
             f32 uv[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
             primAddSprite(1, (f32 *) &pos, size, -0x40, 0x10000000, testPrimImage << 8, NULL, 0.0f, 0x636);
@@ -1197,7 +1195,7 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
             }
         }
         {
-            GridVtx strip[10] = {
+            Vec strip[10] = {
                 { 0.0f, 0.0f, 0.0f }, { 0.0f, 16.0f, 0.0f },
                 { 0.0f, 16.0f, 16.0f }, { 0.0f, 0.0f, 16.0f },
                 { 0.0f, -16.0f, 16.0f }, { 0.0f, -16.0f, 0.0f },
@@ -1217,8 +1215,8 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
             primAddTriFan(strip, (void *) -0x80, scale, rot, pos, 10, 0x10000000, 0, 0x716);
         }
         {
-            GridVtx boxMin = { -16.0f, -16.0f, -16.0f };
-            GridVtx boxMax = { 16.0f, 16.0f, 16.0f };
+            Vec boxMin = { -16.0f, -16.0f, -16.0f };
+            Vec boxMax = { 16.0f, 16.0f, 16.0f };
             f32 mtx[3][4];
             PSMTXRotRad(mtx, 'y', 0.017453292f * (f32)(testPrimFrame * 8 % 360));
             mtx[0][3] = 0.0f;
@@ -1228,7 +1226,7 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
             dbgDrawBox(0, mtx, (f32 *) &boxMin, (f32 *) &boxMax, -1, 0x1C0000);
         }
         {
-            GridVtx centre = { 0.0f, 32.0f, 32.0f };
+            Vec centre = { 0.0f, 32.0f, 32.0f };
             dbgDrawCross(NULL, (f32 *) &centre, -0x80, 1.0f);
             dbgDrawCircle(0, (f32 *) &centre, -1, 16.0f);
         }
@@ -1486,7 +1484,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                     if (testBoneFlags & 1) {
                         s32 i;
                         f32 angle;
-                        GridVtx pos;
+                        Vec pos;
                         f32 size[3];
                         u32 colors[18];
                         if (testBoneFrame & 0x200) {
@@ -1569,7 +1567,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
             } else {
                 if (testScreenFx & 0x40000) {
                     s32 degrees;
-                    GridVtx strip[10] = {
+                    Vec strip[10] = {
                             { 3.2f, 0.0f, 0.0f },
                             { 0.0f, 1.6f, 0.0f },
                             { 0.0f, 1.2f, 1.2f },
@@ -1596,7 +1594,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                         axisToRot(rot, rot);
                         degrees = testBoneFrame * 8 % 360;
                         rot[3] = (f32)degrees;
-                        mtxGetTrans(handMtx, centre);
+                        mtxGetTrans(handMtx, (Vec *) centre);
                         primAddTriFan(strip, (void *) -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
                     }
                     if ((rightHand = getJointObj(joints, 14)) != NULL) {
@@ -1606,7 +1604,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                         axisToRot(rot, rot);
                         degrees = testBoneFrame * 8 % 360;
                         rot[3] = (f32)degrees;
-                        mtxGetTrans(handMtx, centre);
+                        mtxGetTrans(handMtx, (Vec *) centre);
                         primAddTriFan(strip, (void *) -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
                     }
                     primFlagsAnd(-2);
@@ -1895,7 +1893,7 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model **model, s32 *player, s32 *jo
                 }
                 testCamControl(gameWork.fight->camera, 1);
                 if (!(*(u32 *)m->pad70 & 1) && e->jobj != NULL) {
-                    mtxGetTrans(jobjGetMtx(e->jobj), pos);
+                    mtxGetTrans(jobjGetMtx(e->jobj), (Vec *) pos);
                     testCamSetTarget(gameWork.fight->camera, pos);
                 }
             }
@@ -2708,7 +2706,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     break;
                                 }
                                 memset(testCardBuffer, 0, (m->blocks + 1) * mcGetSectorSize(m->chan));
-                                n = mcLoadIconsType((u8 *) &testCardHeader, m->count);
+                                n = mcLoadIconsType(&testCardHeader, m->count);
                                 m->shortage = mcBuildHeader(m->chan, &testCardHeader, n, testCardBuffer, (m->blocks + 1) * mcGetSectorSize(m->chan));
                                 mcFreeTextures();
                                 if (m->shortage != 0) {
@@ -3594,14 +3592,14 @@ s32 testGame(void) {
         dbgRunGameMenu(1);
         dbgRunPadMenu(0);
         *state = 0;
-        gameWork.stage = dbgOptions[0x19];
+        gameWork.stage = dbgOptions.stage;
         fightCreate(0);
-        chrCreate(0, dbgOptions[0x27], dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 0);
-        chrCreate(1, dbgOptions[0x28], dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 0);
-        chrCreate(2, dbgOptions[0x29], dbgOptions[0x1D], dbgOptions[0x21], dbgOptions[8], dbgOptions[0x25], 0);
-        chrCreate(3, dbgOptions[0x2A], dbgOptions[0x1E], dbgOptions[0x22], dbgOptions[9], dbgOptions[0x26], 0);
+        chrCreate(0, dbgOptions.cpu[0], dbgOptions.type[0], dbgOptions.body[0], dbgOptions.chrFlags[0], dbgOptions.life[0], 0);
+        chrCreate(1, dbgOptions.cpu[1], dbgOptions.type[1], dbgOptions.body[1], dbgOptions.chrFlags[1], dbgOptions.life[1], 0);
+        chrCreate(2, dbgOptions.cpu[2], dbgOptions.type[2], dbgOptions.body[2], dbgOptions.chrFlags[2], dbgOptions.life[2], 0);
+        chrCreate(3, dbgOptions.cpu[3], dbgOptions.type[3], dbgOptions.body[3], dbgOptions.chrFlags[3], dbgOptions.life[3], 0);
         gameApplyOptions(&optionData);
-        gameApplyDebugMenu((u8 *)dbgOptions);
+        gameApplyDebugMenu(&dbgOptions);
         fn_800C9A68();
         testGameInit();
         testFrameCount = 0;
@@ -3864,19 +3862,12 @@ s32 testMovie(void) {
     return sysWork.menuResult;
 }
 
-typedef struct { f32 x, y, z, w; } QuatA0128;
-static inline void quatCopy(QuatA0128 *dst, QuatA0128 *src) {
+static inline void quatCopy(Quaternion *dst, Quaternion *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
     dst->w = src->w;
 }
-
-typedef struct JointPose {
-    f32 rot[4];
-    f32 pos[4];
-    f32 scale[4];
-} JointPose;
 
 /* Work of the face editor's task; starts like the other test menus (testMenuInit). */
 typedef struct PoseEditor {
@@ -3960,7 +3951,7 @@ void faceEditDraw(u8 *arg0) {
                     switch (m->kind) {
                     case 0:
                         dbgPrintf("ROTAT\n");
-                        quatCopy((QuatA0128 *)&v, (QuatA0128 *)(e + 0x24));
+                        quatCopy((Quaternion *)&v, (Quaternion *)(e + 0x24));
                         axisToRot(&sysWork.workVec[0].x, (f32 *) (e + 0x24));
                         dbgPrintf("ROT X : %f\n", sysWork.workVec[0].x);
                         dbgPrintf("ROT Y : %f\n", sysWork.workVec[0].y);
@@ -3968,11 +3959,11 @@ void faceEditDraw(u8 *arg0) {
                         break;
                     case 1:
                         dbgPrintf("TRANS\n");
-                        quatCopy((QuatA0128 *)&v, (QuatA0128 *)(e + 4));
+                        quatCopy((Quaternion *)&v, (Quaternion *)(e + 4));
                         break;
                     case 2:
                         dbgPrintf("SCALE\n");
-                        quatCopy((QuatA0128 *)&v, (QuatA0128 *)(e + 0x14));
+                        quatCopy((Quaternion *)&v, (Quaternion *)(e + 0x14));
                         break;
                     }
                     if (m->kind == 0) {
@@ -4166,7 +4157,7 @@ void faceEditUpdate(void *arg0) {
             } else if (m->flags & 0x4000) {
                 if (m->msgTime == 0) {
                     for (i = 0; i < 13; i++) {
-                        poseFromJoint(&m->cur[i], (u8 *) &((Model *) obj)->joints[i + 0x5A]);
+                        poseFromJoint(&m->cur[i], &((Model *) obj)->joints[i + 0x5A]);
                     }
                 }
                 if (++m->msgTime > 20) {
@@ -4257,7 +4248,7 @@ void faceEditUpdate(void *arg0) {
                 both = 0;
             }
             if (m->flags & 2) {
-                u8 *e = (u8 *) &((Model *) obj)->joints[m->joint + 0x5A];
+                ModelJoint *e = &((Model *) obj)->joints[m->joint + 0x5A];
                 if (!(padAll.held & 0xC10)) {
                     if (padAll.repeat & 8) {
                         m->boneValue += 0.01f;
@@ -4270,7 +4261,7 @@ void faceEditUpdate(void *arg0) {
                 }
                 switch (m->kind) {
                 case 0:
-                    axisToRot(&sysWork.workVec[0].x, (f32 *) (e + 0x24));
+                    axisToRot(&sysWork.workVec[0].x, &e->quat.x);
                     if (padAll.held & 0x400) {
                         if (padAll.held & 1) {
                             if (m->flags & 0x1000) {
@@ -4333,51 +4324,51 @@ void faceEditUpdate(void *arg0) {
                             sysWork.workVec[0].w -= -360.0f;
                         }
                     }
-                    rotToAxis((f32 *)(e + 0x24), &sysWork.workVec[0].x);
+                    rotToAxis(&e->quat.x, &sysWork.workVec[0].x);
                     break;
                 case 1:
                     if ((padAll.held & 0x400) || both != 0) {
                         if (padAll.repeat & 1) {
-                            *(f32 *)(e + 4) -= m->boneValue;
+                            e->translate.x -= m->boneValue;
                         } else if (padAll.repeat & 2) {
-                            *(f32 *)(e + 4) += m->boneValue;
+                            e->translate.x += m->boneValue;
                         }
                     }
                     if ((padAll.held & 0x800) || both != 0) {
                         if (padAll.repeat & 1) {
-                            *(f32 *)(e + 8) -= m->boneValue;
+                            e->translate.y -= m->boneValue;
                         } else if (padAll.repeat & 2) {
-                            *(f32 *)(e + 8) += m->boneValue;
+                            e->translate.y += m->boneValue;
                         }
                     }
                     if ((padAll.held & 0x10) || both != 0) {
                         if (padAll.repeat & 1) {
-                            *(f32 *)(e + 0xC) -= m->boneValue;
+                            e->translate.z -= m->boneValue;
                         } else if (padAll.repeat & 2) {
-                            *(f32 *)(e + 0xC) += m->boneValue;
+                            e->translate.z += m->boneValue;
                         }
                     }
                     break;
                 case 2:
                     if ((padAll.held & 0x400) || both != 0) {
                         if (padAll.repeat & 1) {
-                            *(f32 *)(e + 0x14) -= m->boneValue;
+                            e->scale.x -= m->boneValue;
                         } else if (padAll.repeat & 2) {
-                            *(f32 *)(e + 0x14) += m->boneValue;
+                            e->scale.x += m->boneValue;
                         }
                     }
                     if ((padAll.held & 0x800) || both != 0) {
                         if (padAll.repeat & 1) {
-                            *(f32 *)(e + 0x18) -= m->boneValue;
+                            e->scale.y -= m->boneValue;
                         } else if (padAll.repeat & 2) {
-                            *(f32 *)(e + 0x18) += m->boneValue;
+                            e->scale.y += m->boneValue;
                         }
                     }
                     if ((padAll.held & 0x10) || both != 0) {
                         if (padAll.repeat & 1) {
-                            *(f32 *)(e + 0x1C) -= m->boneValue;
+                            e->scale.z -= m->boneValue;
                         } else if (padAll.repeat & 2) {
-                            *(f32 *)(e + 0x1C) += m->boneValue;
+                            e->scale.z += m->boneValue;
                         }
                     }
                     break;
@@ -4391,7 +4382,7 @@ void faceEditUpdate(void *arg0) {
                 padClearFlagOnPress(&m->flags, 0x200, 1);
             }
             for (i = 0; i < 13; i++) {
-                poseFromJoint(&m->cur[i], (u8 *) &((Model *) obj)->joints[i + 0x5A]);
+                poseFromJoint(&m->cur[i], &((Model *) obj)->joints[i + 0x5A]);
             }
         }
         break;
@@ -4519,11 +4510,11 @@ void faceEditUpdate(void *arg0) {
                             sprintf(line, "\011/* buff no : %d */\015\n", j);
                             strcat(buf, line);
                             for (i = 0; i < 13; i++) {
-                                sprintf(line, "\011face_rvec( %f,%f,%f,%f ); /* bone : %d */\015\n", i + 0x5A, poses[i + j * 13].rot[0], poses[i + j * 13].rot[1], poses[i + j * 13].rot[2], poses[i + j * 13].rot[3]);
+                                sprintf(line, "\011face_rvec( %f,%f,%f,%f ); /* bone : %d */\015\n", i + 0x5A, poses[i + j * 13].quat.x, poses[i + j * 13].quat.y, poses[i + j * 13].quat.z, poses[i + j * 13].quat.w);
                                 strcat(buf, line);
-                                sprintf(line, "\011face_tvec( %f,%f,%f,%f );\015\n", poses[i + j * 13].pos[0], poses[i + j * 13].pos[1], poses[i + j * 13].pos[2], poses[i + j * 13].pos[3]);
+                                sprintf(line, "\011face_tvec( %f,%f,%f,%f );\015\n", poses[i + j * 13].translate.x, poses[i + j * 13].translate.y, poses[i + j * 13].translate.z, poses[i + j * 13].translate.w);
                                 strcat(buf, line);
-                                sprintf(line, "\011face_svec( %f,%f,%f,%f );\015\n", poses[i + j * 13].scale[0], poses[i + j * 13].scale[1], poses[i + j * 13].scale[2], poses[i + j * 13].scale[3]);
+                                sprintf(line, "\011face_svec( %f,%f,%f,%f );\015\n", poses[i + j * 13].scale.x, poses[i + j * 13].scale.y, poses[i + j * 13].scale.z, poses[i + j * 13].scale.w);
                                 strcat(buf, line);
                             }
                         }
@@ -4583,7 +4574,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
             m->speed = 1.0f;
             m->boneValue = 0.01f;
             for (i = 0; i < 13; i++) {
-                poseFromJoint(&m->cur[i], (u8 *) &((Model *) initObj)->joints[i + 0x5A]);
+                poseFromJoint(&m->cur[i], &((Model *) initObj)->joints[i + 0x5A]);
             }
             m->state++;
         }
@@ -4643,7 +4634,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                         m->poses = (JointPose *)heapAlloc(&mainHeap, 0x2700);
                         for (frame = 0; frame < 16; frame++) {
                             for (joint = 0; joint < 13; joint++) {
-                                poseFromJoint(&m->poses[frame * 13 + joint], (u8 *) &((Model *) obj)->joints[joint + 0x5A]);
+                                poseFromJoint(&m->poses[frame * 13 + joint], &((Model *) obj)->joints[joint + 0x5A]);
                             }
                         }
                         m->unk70 = 0x100;
@@ -4702,12 +4693,12 @@ s32 testFaceEdit(void) {
         dbgRunGameMenu(1);
         dbgRunPadMenu(0);
         *st = 0;
-        gameWork.stage = dbgOptions[0x19];
+        gameWork.stage = dbgOptions.stage;
         fightCreate(0);
-        chrCreate(0, 0, dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 1);
-        chrCreate(1, 0, dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 1);
+        chrCreate(0, 0, dbgOptions.type[0], dbgOptions.body[0], dbgOptions.chrFlags[0], dbgOptions.life[0], 1);
+        chrCreate(1, 0, dbgOptions.type[1], dbgOptions.body[1], dbgOptions.chrFlags[1], dbgOptions.life[1], 1);
         gameApplyOptions(&optionData);
-        gameApplyDebugMenu((u8 *) dbgOptions);
+        gameApplyDebugMenu(&dbgOptions);
         fn_800C9A68();
         testFaceEditInit();
         testFrameCount = 0;
@@ -4893,12 +4884,12 @@ s32 testSeqEdit(void) {
         dbgRunPadMenu(0);
         *st = 0;
         drawInit(0x100, 0);
-        gameWork.stage = dbgOptions[0x19];
+        gameWork.stage = dbgOptions.stage;
         fightCreate(0);
-        chrCreate(0, 0, dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 0);
-        chrCreate(1, 0, dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 0);
+        chrCreate(0, 0, dbgOptions.type[0], dbgOptions.body[0], dbgOptions.chrFlags[0], dbgOptions.life[0], 0);
+        chrCreate(1, 0, dbgOptions.type[1], dbgOptions.body[1], dbgOptions.chrFlags[1], dbgOptions.life[1], 0);
         gameApplyOptions(&optionData);
-        gameApplyDebugMenu((u8 *) dbgOptions);
+        gameApplyDebugMenu(&dbgOptions);
         fn_800C9A68();
         testSeqEditInit();
         testFrameCount = 0;

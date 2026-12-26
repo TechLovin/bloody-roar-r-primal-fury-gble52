@@ -33,7 +33,7 @@ static s32 attractMovieToggle;
 void main(void) {
     s32 *state;
     SysWork *g;
-    s16 *p;
+    DbgOptions *p;
     s32 v;
     sysInitOS();
     padInit();
@@ -53,19 +53,19 @@ void main(void) {
     modelListInit();
     colListInit(btlHitWork, 8);
     optionsInit(&optionData);
-    saveDataInitHeader(dbgOptions);
+    saveDataInitHeader(&dbgOptions);
     dbgInitViewerMenu(0);
     dbgInitGameMenu(4, 0x11, 0xB);
     replayInit(0, 0);
     sndFlagsSet(0x13);
     romFontLoad(0);
     textRomSetFlags(0x100);
-    p = dbgOptions;
-    p[0] = 0;
-    p[0x12] = 0;
-    p[0x13] = 0;
-    p[6] = 1;
-    p[7] = 1;
+    p = &dbgOptions;
+    p->debug = 0;
+    p->mess[0] = 0;
+    p->mess[1] = 0;
+    p->chrFlags[0] = 1;
+    p->chrFlags[1] = 1;
     bootRun(0);
     moviePlay(0x17, 1, 0);
     moviePlay(0, 1, 0);
@@ -236,24 +236,24 @@ void optionsApply(Options *options) {
     sndSetStereo(options->stereo);
 }
 
-void saveDataInitHeader(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0) = 2;
-    M2C_FIELD(arg0, s8 *, 2) = 9;
-    M2C_FIELD(arg0, s8 *, 3) = 0;
-    M2C_FIELD(arg0, s32 *, 4) = 0x1FC;
-    M2C_FIELD(arg0, s16 *, 8) = 0;
-    M2C_FIELD(arg0, s16 *, 0xA) = 0xA;
-    M2C_FIELD(arg0, s16 *, 0x24) = 0;
-    M2C_FIELD(arg0, s16 *, 0x26) = 0;
-    M2C_FIELD(arg0, s16 *, 0x28) = 0;
-    M2C_FIELD(arg0, s16 *, 0x2A) = 0;
-    M2C_FIELD(arg0, s16 *, 0x1C) = 0;
-    M2C_FIELD(arg0, s16 *, 0x1E) = 0;
-    M2C_FIELD(arg0, s16 *, 0x20) = 0;
-    M2C_FIELD(arg0, s16 *, 0x22) = 0;
-    M2C_FIELD(arg0, s16 *, 0x14) = 1;
-    M2C_FIELD(arg0, s16 *, 0x16) = 1;
-    M2C_FIELD(arg0, s16 *, 0x18) = 1;
-    M2C_FIELD(arg0, s16 *, 0x1A) = 1;
-    M2C_FIELD(arg0, s16 *, 0x2E) = 1;
+void saveDataInitHeader(DbgOptions *options) {
+    options->debug = 2;
+    options->unk2 = 9;
+    options->unk3 = 0;
+    options->flags = DBG_GAUGE | DBG_EFFECT | DBG_MOJI | DBG_SHADOW | DBG_CPU | DBG_LIGHT | DBG_FOG;
+    options->unk8 = 0;
+    options->unkA = 0xA;
+    options->mess[0] = 0;
+    options->mess[1] = 0;
+    options->mess[2] = 0;
+    options->mess[3] = 0;
+    options->touch[0] = 0;
+    options->touch[1] = 0;
+    options->touch[2] = 0;
+    options->touch[3] = 0;
+    options->disp[0] = 1;
+    options->disp[1] = 1;
+    options->disp[2] = 1;
+    options->disp[3] = 1;
+    options->stageDisp = 1;
 }

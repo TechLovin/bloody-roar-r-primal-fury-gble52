@@ -87,17 +87,17 @@ void gameApplyOptions(Options *options) {
     }
 }
 
-void gameApplyDebugMenu(u8 *arg0) {
+void gameApplyDebugMenu(DbgOptions *options) {
     GSt *g = &gameWork;
-    g->cpuLevel = *(s16 *)(arg0 + 0x34);
-    g->players[0].chrFlags = *(s16 *)(arg0 + 0xC);
-    g->players[1].chrFlags = *(s16 *)(arg0 + 0xE);
-    g->players[2].chrFlags = *(s16 *)(arg0 + 0x10);
-    g->players[3].chrFlags = *(s16 *)(arg0 + 0x12);
-    g->players[0].life = *(s16 *)(arg0 + 0x46);
-    g->players[1].life = *(s16 *)(arg0 + 0x48);
-    g->players[2].life = *(s16 *)(arg0 + 0x4A);
-    g->players[3].life = *(s16 *)(arg0 + 0x4C);
+    g->cpuLevel = options->difficulty;
+    g->players[0].chrFlags = options->chrFlags[0];
+    g->players[1].chrFlags = options->chrFlags[1];
+    g->players[2].chrFlags = options->chrFlags[2];
+    g->players[3].chrFlags = options->chrFlags[3];
+    g->players[0].life = options->life[0];
+    g->players[1].life = options->life[1];
+    g->players[2].life = options->life[2];
+    g->players[3].life = options->life[3];
 }
 
 void gameClear(s32 arg0) {
@@ -156,21 +156,12 @@ void gameClear(s32 arg0) {
 
 void gameStart(s32 arg0) {
     GSt *g = &gameWork;
-    s32 pad[4];
+    s32 pad[2];
     s32 *q;
     s32 i;
     pad[0] = 0;
     if (sysWork.sysMode == 9) {
-        u8 *a = (u8 *)dbgOptions;
-        g->cpuLevel = *(s16 *)(a + 0x34);
-        g->players[0].chrFlags = *(s16 *)(a + 0xC);
-        g->players[1].chrFlags = *(s16 *)(a + 0xE);
-        g->players[2].chrFlags = *(s16 *)(a + 0x10);
-        g->players[3].chrFlags = *(s16 *)(a + 0x12);
-        g->players[0].life = *(s16 *)(a + 0x46);
-        g->players[1].life = *(s16 *)(a + 0x48);
-        g->players[2].life = *(s16 *)(a + 0x4A);
-        g->players[3].life = *(s16 *)(a + 0x4C);
+        gameApplyDebugMenu(&dbgOptions);
     }
     if (g->mode == 6) g->winsNeeded = 2;
     if (g->mode == 5) g->winsNeeded = 1;

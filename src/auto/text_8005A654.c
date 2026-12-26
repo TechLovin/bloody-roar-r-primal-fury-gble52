@@ -43,11 +43,12 @@ s32 howToLoad(void) {
 }
 
 s32 howToInit(s32 arg0, s32 unused1) {
-    M2C_FIELD(arg0, s32 *, 0) = 0;
-    M2C_FIELD(arg0, s32 *, 4) = 0;
-    M2C_FIELD(arg0, s32 *, 8) = 0;
-    M2C_FIELD(arg0, s32 *, 0xC) = 0;
-    fn_8005A768((void *) arg0);
+    s32 *work = (s32 *) arg0;
+    work[0] = 0;
+    work[1] = 0;
+    work[2] = 0;
+    work[3] = 0;
+    fn_8005A768(work);
     return 0;
 }
 
@@ -66,8 +67,8 @@ s32 howToFree(s32 unused0, s32 unused1) {
     return 0;
 }
 
-s32 fn_8005A768(void *arg0) {
-    *(s32 *)((char *)arg0 + 0xC) = 0;
+s32 fn_8005A768(s32 *work) {
+    work[3] = 0;
     sysWork.msgArgs[0] = 0;
     taskSendAll(0x20000);
     return 0;

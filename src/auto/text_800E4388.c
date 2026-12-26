@@ -18,13 +18,11 @@
 #include "dolphin/mtx.h"
 #include "string.h"
 
-typedef struct BoltVec { f32 x, y, z; } BoltVec;
-
 typedef struct FxBoltPoint {
     /* 0x00 */ struct FxBoltPoint *self; /* these three are an ListNode */
     /* 0x04 */ struct FxBoltPoint *prev;
     /* 0x08 */ struct FxBoltPoint *next;
-    /* 0x0C */ BoltVec pos;
+    /* 0x0C */ Vec pos;
 } FxBoltPoint; /* size 0x18 */
 
 /* One bolt, or a branch of one. */
@@ -83,19 +81,19 @@ static inline f32 randf_E4C50(void) {
     return (f32)(s32)HSD_Rand() / 65536.0f;
 }
 
-static inline void vecAdd_E4C50(BoltVec *a, BoltVec *b, BoltVec *out) {
+static inline void vecAdd_E4C50(Vec *a, Vec *b, Vec *out) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;
 }
 
-static inline void vecScale_E4C50(BoltVec *in, BoltVec *out, f32 s) {
+static inline void vecScale_E4C50(Vec *in, Vec *out, f32 s) {
     out->x = in->x * s;
     out->y = in->y * s;
     out->z = in->z * s;
 }
 
-static inline void vecNormalize_E4C50(BoltVec *in, BoltVec *out) {
+static inline void vecNormalize_E4C50(Vec *in, Vec *out) {
     f32 len = PSVECMag((Vec *) in);
     if (0.0f != len) {
         vecScale_E4C50(in, out, 1.0f / len);
@@ -127,19 +125,19 @@ static inline void *poolAlloc_E4768(void **pool) {
     return ent + 1;
 }
 
-static inline void vecSub_E4768(BoltVec *a, BoltVec *b, BoltVec *out) {
+static inline void vecSub_E4768(Vec *a, Vec *b, Vec *out) {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
     out->z = a->z - b->z;
 }
 
-static inline void vecCopy_E4768(BoltVec *in, BoltVec *out) {
+static inline void vecCopy_E4768(Vec *in, Vec *out) {
     out->x = in->x;
     out->y = in->y;
     out->z = in->z;
 }
 
-static inline void vecCross_E53D0(BoltVec *a, BoltVec *b, BoltVec *out) {
+static inline void vecCross_E53D0(Vec *a, Vec *b, Vec *out) {
     f32 x = a->y * b->z - a->z * b->y;
     f32 y = a->z * b->x - a->x * b->z;
     f32 z = a->x * b->y - a->y * b->x;
@@ -149,21 +147,21 @@ static inline void vecCross_E53D0(BoltVec *a, BoltVec *b, BoltVec *out) {
 }
 
 /* Vector from point b to point a. */
-static inline void vecSubPoints_E53D0(FxBoltPoint *a, FxBoltPoint *b, BoltVec *out) {
+static inline void vecSubPoints_E53D0(FxBoltPoint *a, FxBoltPoint *b, Vec *out) {
     out->x = ((f32 *)&a->pos)[0] - ((f32 *)&b->pos)[0];
     out->y = ((f32 *)&a->pos)[1] - ((f32 *)&b->pos)[1];
     out->z = ((f32 *)&a->pos)[2] - ((f32 *)&b->pos)[2];
 }
 
 /* Offset a vector by a point's position. */
-static inline void vecAddPoint_E53D0(BoltVec *a, FxBoltPoint *pt, BoltVec *out) {
+static inline void vecAddPoint_E53D0(Vec *a, FxBoltPoint *pt, Vec *out) {
     out->x = a->x + ((f32 *)&pt->pos)[0];
     out->y = a->y + ((f32 *)&pt->pos)[1];
     out->z = a->z + ((f32 *)&pt->pos)[2];
 }
 
 /* Translation column of a 3x4 matrix. */
-static inline void mtxGetPos_E61FC(f32 *m, BoltVec *out) {
+static inline void mtxGetPos_E61FC(f32 *m, Vec *out) {
     out->x = m[3];
     out->y = m[7];
     out->z = m[11];
@@ -206,14 +204,14 @@ static inline f32 clamp01_E6E2C(f32 t) {
 }
 
 /* Y axis column of a 3x4 matrix. */
-static inline void mtxGetAxisY_E6E2C(f32 *m, BoltVec *out) {
+static inline void mtxGetAxisY_E6E2C(f32 *m, Vec *out) {
     out->x = m[1];
     out->y = m[5];
     out->z = m[9];
 }
 
 /* Set the three axis columns of a 3x4 matrix. */
-static inline void mtxSetAxes_E6E2C(f32 (*m)[4], BoltVec *x, BoltVec *y, BoltVec *z) {
+static inline void mtxSetAxes_E6E2C(f32 (*m)[4], Vec *x, Vec *y, Vec *z) {
     m[0][0] = x->x;
     m[1][0] = x->y;
     m[2][0] = x->z;
@@ -233,9 +231,9 @@ static inline f32 segLength_E61FC(FxSpark *a, u32 i) {
     if (0.0f != a->lengths[i]) {
         return a->lengths[i];
     }
-    mtxGetPos_E61FC(a->mtxs[i][0], (BoltVec *)&from);
-    mtxGetPos_E61FC(a->mtxs[i + 1][0], (BoltVec *)&to);
-    vecSub_E4768((BoltVec *)&to, (BoltVec *)&from, (BoltVec *)&from);
+    mtxGetPos_E61FC(a->mtxs[i][0], (Vec *)&from);
+    mtxGetPos_E61FC(a->mtxs[i + 1][0], (Vec *)&to);
+    vecSub_E4768((Vec *)&to, (Vec *)&from, (Vec *)&from);
     len = PSVECMag((Vec *) from);
     a->lengths[i] = len;
     return len;
@@ -429,7 +427,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
     s32 i;
     FxBoltPoint *prev;
     FxBoltPoint *start;
-    BoltVec dir;
+    Vec dir;
     s32 n;
     FxBoltPoint *pt;
 
@@ -480,7 +478,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
             return NULL;
         }
         start = bolt->points->self;
-        vecCopy_E4768((BoltVec *)&owner->pos, &start->pos);
+        vecCopy_E4768((Vec *)&owner->pos, &start->pos);
         bolt->param.count = 1;
         mtxFromYDir(bolt->mtx[0], &owner->dir.x);
         {
@@ -572,8 +570,8 @@ void fxBoltUpdateBranch(void *arg0) {
     FxBolt *owner;
     FxBoltParam *param;
     FxBoltBranch *bolt = arg0;
-    BoltVec dir;
-    BoltVec v;
+    Vec dir;
+    Vec v;
     f32 ang;
     int i, n;
 
@@ -662,7 +660,7 @@ void fxBoltSetupGX(s32 arg0) {
     fogOff();
 }
 
-void fxBoltDraw(FxBoltBranch *bolt, BoltVec *dir);
+void fxBoltDraw(FxBoltBranch *bolt, Vec *dir);
 void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
     f32 v[3];
     FxBolt *p = gobj->user_data;
@@ -695,14 +693,14 @@ void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
         }
         n = p->list.next;
         while (n->item != LIST_END) {
-            fxBoltDraw(n->item, (BoltVec *) v);
+            fxBoltDraw(n->item, (Vec *) v);
             n = n->next;
         }
         HSD_StateInvalidate(-1);
     }
 }
 
-void fxBoltDraw(FxBoltBranch *bolt, BoltVec *dir) {
+void fxBoltDraw(FxBoltBranch *bolt, Vec *dir) {
     FxBolt *owner = bolt->owner;
     FxBoltParam *param = &bolt->param;
     FxBoltPoint *prev;
@@ -732,14 +730,14 @@ void fxBoltDraw(FxBoltBranch *bolt, BoltVec *dir) {
     for (i = 0; i < param->count - 1; i++) {
         pt = prev->self;
         next = cur->self;
-        vecSubPoints_E53D0(next, pt, (BoltVec *)&delta);
-        vecNormalize_E4C50((BoltVec *)&delta, (BoltVec *)&right);
-        vecCross_E53D0((BoltVec *)&right, dir, (BoltVec *)&left);
-        vecNormalize_E4C50((BoltVec *)&left, (BoltVec *)&normal);
-        vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&left, param->width);
-        vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&right, -param->width);
-        vecAddPoint_E53D0((BoltVec *)&left, pt, (BoltVec *)&left);
-        vecAddPoint_E53D0((BoltVec *)&right, pt, (BoltVec *)&right);
+        vecSubPoints_E53D0(next, pt, (Vec *)&delta);
+        vecNormalize_E4C50((Vec *)&delta, (Vec *)&right);
+        vecCross_E53D0((Vec *)&right, dir, (Vec *)&left);
+        vecNormalize_E4C50((Vec *)&left, (Vec *)&normal);
+        vecScale_E4C50((Vec *)&normal, (Vec *)&left, param->width);
+        vecScale_E4C50((Vec *)&normal, (Vec *)&right, -param->width);
+        vecAddPoint_E53D0((Vec *)&left, pt, (Vec *)&left);
+        vecAddPoint_E53D0((Vec *)&right, pt, (Vec *)&right);
         if (!(side++ & 1)) {
             f32 len = PSVECMag((Vec *) delta) / width;
             s0 = owner->texStart;
@@ -759,10 +757,10 @@ void fxBoltDraw(FxBoltBranch *bolt, BoltVec *dir) {
         cur = cur->next;
     }
     pt = prev->self;
-    vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&left, param->width);
-    vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&right, -param->width);
-    vecAddPoint_E53D0((BoltVec *)&left, pt, (BoltVec *)&left);
-    vecAddPoint_E53D0((BoltVec *)&right, pt, (BoltVec *)&right);
+    vecScale_E4C50((Vec *)&normal, (Vec *)&left, param->width);
+    vecScale_E4C50((Vec *)&normal, (Vec *)&right, -param->width);
+    vecAddPoint_E53D0((Vec *)&left, pt, (Vec *)&left);
+    vecAddPoint_E53D0((Vec *)&right, pt, (Vec *)&right);
     GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
     GXColor4u8_E53D0(0, 0, 0, 0);
     GXTexCoord2f32_E53D0(s0, 0.0f);
@@ -1172,7 +1170,7 @@ void fxSparkSetupGX() {
     fogOff();
 }
 
-void fxSparkDraw(FxSparkItem *seg, BoltVec *dir);
+void fxSparkDraw(FxSparkItem *seg, Vec *dir);
 void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
     f32 v[3];
     FxSpark *p;
@@ -1212,7 +1210,7 @@ void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
             n = p->list.next;
             while ((h = n->item) != LIST_END) {
                 if (h->active != 0) {
-                    fxSparkDraw(h, (BoltVec *) v);
+                    fxSparkDraw(h, (Vec *) v);
                 }
                 n = n->next;
             }
@@ -1221,7 +1219,7 @@ void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
     }
 }
 
-void fxSparkDraw(FxSparkItem *seg, BoltVec *dir) {
+void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
     s32 next;
     FxSpark *obj = seg->owner;
     s32 cur;
@@ -1257,60 +1255,60 @@ void fxSparkDraw(FxSparkItem *seg, BoltVec *dir) {
     half = (f32)(seg->count - 1) / 2.0f;
 
     node = seg->joints[cur];
-    mtxGetPos_E61FC(obj->mtxs[node][0], (BoltVec *)&pos);
-    mtxGetPos_E61FC(obj->mtxs[node + 1][0], (BoltVec *)&nextPos);
-    vecSub_E4768((BoltVec *)&nextPos, (BoltVec *)&pos, (BoltVec *)&left);
+    mtxGetPos_E61FC(obj->mtxs[node][0], (Vec *)&pos);
+    mtxGetPos_E61FC(obj->mtxs[node + 1][0], (Vec *)&nextPos);
+    vecSub_E4768((Vec *)&nextPos, (Vec *)&pos, (Vec *)&left);
     left[1] += 0.00001f;
-    vecNormalize_E4C50((BoltVec *)&left, (BoltVec *)&axis);
-    mtxGetAxisY_E6E2C(obj->mtxs[node][0], (BoltVec *)&left);
-    vecCross_E53D0((BoltVec *)&axis, (BoltVec *)&left, (BoltVec *)&right);
-    mtxSetAxes_E6E2C(mtx, (BoltVec *)&left, (BoltVec *)&axis, (BoltVec *)&right);
+    vecNormalize_E4C50((Vec *)&left, (Vec *)&axis);
+    mtxGetAxisY_E6E2C(obj->mtxs[node][0], (Vec *)&left);
+    vecCross_E53D0((Vec *)&axis, (Vec *)&left, (Vec *)&right);
+    mtxSetAxes_E6E2C(mtx, (Vec *)&left, (Vec *)&axis, (Vec *)&right);
     vecFromPolar(left, 0x4000, (s32)(182.04445f * seg->angles[cur]));
     PSMTXMultVecSR(mtx, (Vec *) left, (Vec *) right);
-    vecNormalize_E4C50((BoltVec *)&right, (BoltVec *)&left);
-    vecScale_E4C50((BoltVec *)&left, (BoltVec *)&right, seg->radii[cur]);
-    vecScale_E4C50((BoltVec *)&axis, (BoltVec *)&left, seg->dists[cur]);
-    vecAdd_E4C50((BoltVec *)&left, (BoltVec *)&right, (BoltVec *)&prevPt);
-    vecAdd_E4C50((BoltVec *)&prevPt, (BoltVec *)&pos, (BoltVec *)&curPt);
+    vecNormalize_E4C50((Vec *)&right, (Vec *)&left);
+    vecScale_E4C50((Vec *)&left, (Vec *)&right, seg->radii[cur]);
+    vecScale_E4C50((Vec *)&axis, (Vec *)&left, seg->dists[cur]);
+    vecAdd_E4C50((Vec *)&left, (Vec *)&right, (Vec *)&prevPt);
+    vecAdd_E4C50((Vec *)&prevPt, (Vec *)&pos, (Vec *)&curPt);
     next = (cur + 1) % seg->maxPoints;
 
     GXBegin(0x98, 0, seg->count * 2);
     for (i = 0; i < seg->count - 1; i++) {
-        vecCopy_E4768((BoltVec *)&curPt, (BoltVec *)&prevPt);
+        vecCopy_E4768((Vec *)&curPt, (Vec *)&prevPt);
         if (seg->joints[cur] != seg->joints[next]) {
             node = seg->joints[next];
-            mtxGetPos_E61FC(obj->mtxs[node][0], (BoltVec *)&pos);
-            mtxGetPos_E61FC(obj->mtxs[node + 1][0], (BoltVec *)&nextPos);
-            vecSub_E4768((BoltVec *)&nextPos, (BoltVec *)&pos, (BoltVec *)&left);
+            mtxGetPos_E61FC(obj->mtxs[node][0], (Vec *)&pos);
+            mtxGetPos_E61FC(obj->mtxs[node + 1][0], (Vec *)&nextPos);
+            vecSub_E4768((Vec *)&nextPos, (Vec *)&pos, (Vec *)&left);
             left[1] += 0.00001f;
-            vecNormalize_E4C50((BoltVec *)&left, (BoltVec *)&axis);
-            mtxGetAxisY_E6E2C(obj->mtxs[node][0], (BoltVec *)&left);
-            vecCross_E53D0((BoltVec *)&axis, (BoltVec *)&left, (BoltVec *)&right);
-            mtxSetAxes_E6E2C(mtx, (BoltVec *)&left, (BoltVec *)&axis, (BoltVec *)&right);
+            vecNormalize_E4C50((Vec *)&left, (Vec *)&axis);
+            mtxGetAxisY_E6E2C(obj->mtxs[node][0], (Vec *)&left);
+            vecCross_E53D0((Vec *)&axis, (Vec *)&left, (Vec *)&right);
+            mtxSetAxes_E6E2C(mtx, (Vec *)&left, (Vec *)&axis, (Vec *)&right);
         }
         vecFromPolar(left, 0x4000, (s32)(182.04445f * seg->angles[next]));
         PSMTXMultVecSR(mtx, (Vec *) left, (Vec *) right);
-        vecNormalize_E4C50((BoltVec *)&right, (BoltVec *)&left);
-        vecScale_E4C50((BoltVec *)&left, (BoltVec *)&right, seg->radii[next]);
-        vecScale_E4C50((BoltVec *)&axis, (BoltVec *)&left, seg->dists[next]);
-        vecAdd_E4C50((BoltVec *)&left, (BoltVec *)&right, (BoltVec *)&curPt);
-        vecAdd_E4C50((BoltVec *)&curPt, (BoltVec *)&pos, (BoltVec *)&curPt);
+        vecNormalize_E4C50((Vec *)&right, (Vec *)&left);
+        vecScale_E4C50((Vec *)&left, (Vec *)&right, seg->radii[next]);
+        vecScale_E4C50((Vec *)&axis, (Vec *)&left, seg->dists[next]);
+        vecAdd_E4C50((Vec *)&left, (Vec *)&right, (Vec *)&curPt);
+        vecAdd_E4C50((Vec *)&curPt, (Vec *)&pos, (Vec *)&curPt);
         cur = next;
         next = (cur + 1) % seg->maxPoints;
-        vecSub_E4768((BoltVec *)&curPt, (BoltVec *)&prevPt, (BoltVec *)&left);
+        vecSub_E4768((Vec *)&curPt, (Vec *)&prevPt, (Vec *)&left);
         if (!(i & 1)) {
             f32 len = PSVECMag((Vec *) left) / width;
             s0 = obj->texStart;
             s1 = 0.4f * texLength_E53D0(len);
             s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
         }
-        vecNormalize_E4C50((BoltVec *)&left, (BoltVec *)&right);
-        vecCross_E53D0((BoltVec *)&right, dir, (BoltVec *)&left);
-        vecNormalize_E4C50((BoltVec *)&left, (BoltVec *)&normal);
-        vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&left, obj->width);
-        vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&right, -obj->width);
-        vecAdd_E4C50((BoltVec *)&left, (BoltVec *)&prevPt, (BoltVec *)&left);
-        vecAdd_E4C50((BoltVec *)&right, (BoltVec *)&prevPt, (BoltVec *)&right);
+        vecNormalize_E4C50((Vec *)&left, (Vec *)&right);
+        vecCross_E53D0((Vec *)&right, dir, (Vec *)&left);
+        vecNormalize_E4C50((Vec *)&left, (Vec *)&normal);
+        vecScale_E4C50((Vec *)&normal, (Vec *)&left, obj->width);
+        vecScale_E4C50((Vec *)&normal, (Vec *)&right, -obj->width);
+        vecAdd_E4C50((Vec *)&left, (Vec *)&prevPt, (Vec *)&left);
+        vecAdd_E4C50((Vec *)&right, (Vec *)&prevPt, (Vec *)&right);
         a = alpha * clamp01_E6E2C((f32)i / half);
         GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
         GXColor4u8_E53D0(0, 0, 0, a);
@@ -1322,10 +1320,10 @@ void fxSparkDraw(FxSparkItem *seg, BoltVec *dir) {
         s1 = s1 - s0;
         s0 = s0 + s1;
     }
-    vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&left, obj->width);
-    vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&right, -obj->width);
-    vecAdd_E4C50((BoltVec *)&left, (BoltVec *)&curPt, (BoltVec *)&left);
-    vecAdd_E4C50((BoltVec *)&right, (BoltVec *)&curPt, (BoltVec *)&right);
+    vecScale_E4C50((Vec *)&normal, (Vec *)&left, obj->width);
+    vecScale_E4C50((Vec *)&normal, (Vec *)&right, -obj->width);
+    vecAdd_E4C50((Vec *)&left, (Vec *)&curPt, (Vec *)&left);
+    vecAdd_E4C50((Vec *)&right, (Vec *)&curPt, (Vec *)&right);
     GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
     GXColor4u8_E53D0(0, 0, 0, 0);
     GXTexCoord2f32_E53D0(s0, 0.0f);

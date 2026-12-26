@@ -1386,12 +1386,8 @@ u32 *scrOpIntVec(Script *script, ScrThread *thread, u32 *p) {
     return p;
 }
 
-typedef struct SeqVec {
-    f32 x, y, z;
-} SeqVec;
-
 /* a vector pushed on the stack one component at a time: z is on top */
-static inline void SeqVecUnstack(f32 *stack, SeqVec *out) {
+static inline void SeqVecUnstack(f32 *stack, Vec *out) {
     f32 z = stack[0];
     f32 y = stack[1];
     f32 x = stack[2];
@@ -1400,66 +1396,66 @@ static inline void SeqVecUnstack(f32 *stack, SeqVec *out) {
     out->z = z;
 }
 
-static inline void SeqVecCopy(SeqVec *in, SeqVec *out) {
+static inline void SeqVecCopy(Vec *in, Vec *out) {
     out->x = in->x;
     out->y = in->y;
     out->z = in->z;
 }
 
-static inline void SeqVecAdd(SeqVec *a, SeqVec *b, SeqVec *out) {
+static inline void SeqVecAdd(Vec *a, Vec *b, Vec *out) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;
 }
 
-static inline void SeqVecSub(SeqVec *a, SeqVec *b, SeqVec *out) {
+static inline void SeqVecSub(Vec *a, Vec *b, Vec *out) {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
     out->z = a->z - b->z;
 }
 
-static inline void SeqVecMul(SeqVec *a, SeqVec *b, SeqVec *out) {
+static inline void SeqVecMul(Vec *a, Vec *b, Vec *out) {
     out->x = a->x * b->x;
     out->y = a->y * b->y;
     out->z = a->z * b->z;
 }
 
-static inline void SeqVecDiv(SeqVec *a, SeqVec *b, SeqVec *out) {
+static inline void SeqVecDiv(Vec *a, Vec *b, Vec *out) {
     out->x = a->x / b->x;
     out->y = a->y / b->y;
     out->z = a->z / b->z;
 }
 
-static inline void SeqVecScale(SeqVec *in, SeqVec *out, f32 s) {
+static inline void SeqVecScale(Vec *in, Vec *out, f32 s) {
     out->x = in->x * s;
     out->y = in->y * s;
     out->z = in->z * s;
 }
 
-static inline f32 SeqVecSquareMag(SeqVec *v) {
+static inline f32 SeqVecSquareMag(Vec *v) {
     return PSVECSquareMag((Vec *) v);
 }
 
-static inline f32 SeqVecMag(SeqVec *v) {
+static inline f32 SeqVecMag(Vec *v) {
     return PSVECMag((Vec *) v);
 }
 
-static inline void SeqVecNormalize(SeqVec *out, SeqVec *in) {
+static inline void SeqVecNormalize(Vec *out, Vec *in) {
     f32 len = SeqVecMag(in);
     if (0.0f != len) {
         SeqVecScale(in, out, 1.0f / len);
     }
 }
 
-static inline f32 SeqVecSquareDistance(SeqVec *a, SeqVec *b) {
+static inline f32 SeqVecSquareDistance(Vec *a, Vec *b) {
     return PSVECSquareDistance((Vec *) a, (Vec *) b);
 }
 
-static inline f32 SeqVecDistance(SeqVec *a, SeqVec *b) {
+static inline f32 SeqVecDistance(Vec *a, Vec *b) {
     return PSVECDistance((Vec *) a, (Vec *) b);
 }
 
-static inline void SeqVecCross(SeqVec *a, SeqVec *b, SeqVec *out) {
+static inline void SeqVecCross(Vec *a, Vec *b, Vec *out) {
     f32 x = a->y * b->z - a->z * b->y;
     f32 y = a->z * b->x - a->x * b->z;
     f32 z = a->x * b->y - a->y * b->x;
@@ -1468,17 +1464,17 @@ static inline void SeqVecCross(SeqVec *a, SeqVec *b, SeqVec *out) {
     out->z = z;
 }
 
-static inline f32 SeqVecDot(SeqVec *a, SeqVec *b) {
+static inline f32 SeqVecDot(Vec *a, Vec *b) {
     return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
-static inline void SeqVecLerp(SeqVec *b, SeqVec *a, SeqVec *out, f32 t) {
+static inline void SeqVecLerp(Vec *b, Vec *a, Vec *out, f32 t) {
     out->x = t * (b->x - a->x) + a->x;
     out->y = t * (b->y - a->y) + a->y;
     out->z = t * (b->z - a->z) + a->z;
 }
 
-static inline void SeqMtxMultVec(SeqVec *out, void *m, SeqVec *in) {
+static inline void SeqMtxMultVec(Vec *out, void *m, Vec *in) {
     PSMTXMultVec(m, (Vec *) in, (Vec *) out);
 }
 
@@ -1502,7 +1498,7 @@ static inline u32 SeqMtxInverse(void *in, void *out) {
     return PSMTXInverse(in, out);
 }
 
-static inline void SeqMtxTranslate(void *out, void *in, SeqVec *v) {
+static inline void SeqMtxTranslate(void *out, void *in, Vec *v) {
     if (out != in) {
         SeqMtxCopy(in, out);
     }
@@ -1516,7 +1512,7 @@ static inline f32 SeqClamp(f32 v, f32 lo, f32 hi) {
     return v > hi ? hi : v;
 }
 
-static inline void SeqVecClamp(SeqVec *v, f32 lo, f32 hi) {
+static inline void SeqVecClamp(Vec *v, f32 lo, f32 hi) {
     v->x = SeqClamp(v->x, lo, hi);
     v->y = SeqClamp(v->y, lo, hi);
     v->z = SeqClamp(v->z, lo, hi);
@@ -1536,8 +1532,8 @@ static inline f32 SeqPopF(ScrThread *task) {
 static f32 scrAxisX[3] = {1.0f, 0.0f, 0.0f};
 
 u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
-    SeqVec *a;
-    SeqVec *b;
+    Vec *a;
+    Vec *b;
     char buf[0x100];
     s32 op = (*p >> 16) & 0xFF;
 
@@ -1558,33 +1554,33 @@ u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
         SeqVecCopy(b, a);
         break;
     case 3: {
-        SeqVec **args;
+        Vec **args;
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
-        args = (SeqVec **)task->sp;
+        args = (Vec **)task->sp;
         SeqVecAdd(b, *args, a);
         task->sp += 1;
         break;
     }
     case 4: {
-        SeqVec **args;
+        Vec **args;
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
-        args = (SeqVec **)task->sp;
+        args = (Vec **)task->sp;
         SeqVecSub(b, *args, a);
         task->sp += 1;
         break;
     }
     case 5: {
-        SeqVec **args;
+        Vec **args;
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
-        args = (SeqVec **)task->sp;
+        args = (Vec **)task->sp;
         SeqVecMul(b, *args, a);
         task->sp += 1;
         break;
     }
     case 6: {
-        SeqVec *v;
+        Vec *v;
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
-        v = (SeqVec *)task->sp;
+        v = (Vec *)task->sp;
         SeqVecDiv(b, v, a);
         task->sp += 1;
         break;
@@ -1600,7 +1596,7 @@ u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
     case 8: {
         f32 diff[3];
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
-        SeqVecSub(a, b, (SeqVec *)diff);
+        SeqVecSub(a, b, (Vec *)diff);
         if (diff[0] < 0.0001f && diff[1] < 0.0001f && diff[2] < 0.0001f) {
             task->cond = 0;
         } else {
@@ -1636,14 +1632,14 @@ u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
         break;
     }
     case 14: {
-        SeqVec **args = (SeqVec **)task->sp;
+        Vec **args = (Vec **)task->sp;
         f32 *out;
         p = scrGetTwoOperands(ctx, task, (s32 **) &out, (s32 **) &b, p);
         *out = SeqVecSquareDistance(b, *args);
         task->sp += 1;
     }
     case 15: {
-        SeqVec **args = (SeqVec **)task->sp;
+        Vec **args = (Vec **)task->sp;
         f32 *out;
         p = scrGetTwoOperands(ctx, task, (s32 **) &out, (s32 **) &b, p);
         *out = SeqVecDistance(b, *args);
@@ -1651,14 +1647,14 @@ u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
         break;
     }
     case 16: {
-        SeqVec **args = (SeqVec **)task->sp;
+        Vec **args = (Vec **)task->sp;
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqVecCross(b, *args, a);
         task->sp += 1;
         break;
     }
     case 17: {
-        SeqVec **args = (SeqVec **)task->sp;
+        Vec **args = (Vec **)task->sp;
         f32 *out;
         p = scrGetTwoOperands(ctx, task, (s32 **) &out, (s32 **) &b, p);
         *out = SeqVecDot(b, *args);
@@ -1667,15 +1663,15 @@ u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
     }
     case 18: {
         f32 *t = (f32 *)task->sp;
-        SeqVec **args;
+        Vec **args;
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
-        args = (SeqVec **)(t + 1);
+        args = (Vec **)(t + 1);
         SeqVecLerp(b, *args, a, *t);
         task->sp += 2;
         break;
     }
     case 19: {
-        SeqVec **args = (SeqVec **)task->sp;
+        Vec **args = (Vec **)task->sp;
         void *m;
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &m, p);
         SeqMtxMultVec(a, m, *args);
@@ -1726,7 +1722,7 @@ u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
     case 27: {
         f32 *args = (f32 *)task->sp;
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
-        SeqVecLerp(b, (SeqVec *) scrAxisX, a, *args);
+        SeqVecLerp(b, (Vec *) scrAxisX, a, *args);
         task->sp += 1;
         break;
     }
@@ -1770,7 +1766,7 @@ u32 *scrOpMtx(Script *ctx, ScrThread *task, u32 *p) {
         SeqMtxInverse(b, a);
         break;
     case 5: {
-        SeqVec **args = (SeqVec **)task->sp;
+        Vec **args = (Vec **)task->sp;
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqMtxTranslate(a, b, *args);
         task->sp += 1;

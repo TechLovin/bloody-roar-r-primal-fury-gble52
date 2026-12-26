@@ -1065,11 +1065,7 @@ static inline void vec_scale(f32 *dst, f32 *src, f32 scale) {
     dst[2] = src[2] * scale;
 }
 
-typedef struct BtlVec {
-    f32 x, y, z;
-} BtlVec;
-
-static inline void BtlVec_Scale(BtlVec *src, BtlVec *dst, f32 scale) {
+static inline void BtlVec_Scale(Vec *src, Vec *dst, f32 scale) {
     dst->x = src->x * scale;
     dst->y = src->y * scale;
     dst->z = src->z * scale;
@@ -1096,29 +1092,29 @@ static inline f32 Btl_GetRootZ(Chr *p) {
     return p->model->joints[3].jobj->mtx[2][3];
 }
 
-static inline void BtlVec_Add(BtlVec *a, BtlVec *b, BtlVec *dst) {
+static inline void BtlVec_Add(Vec *a, Vec *b, Vec *dst) {
     dst->x = a->x + b->x;
     dst->y = a->y + b->y;
     dst->z = a->z + b->z;
 }
 
 
-static inline f32 BtlVec_Length(BtlVec *v) {
+static inline f32 BtlVec_Length(Vec *v) {
     return PSVECMag((Vec *) v);
 }
 
-static inline f32 BtlVec_Dot(BtlVec *a, BtlVec *b) {
+static inline f32 BtlVec_Dot(Vec *a, Vec *b) {
     return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
-static inline void BtlVec_Normalize(BtlVec *v) {
+static inline void BtlVec_Normalize(Vec *v) {
     f32 len = PSVECMag((Vec *) v);
     if (0.0f != len) {
         BtlVec_Scale(v, v, 1.0f / len);
     }
 }
 
-static inline void BtlVec_NormalizeTo(BtlVec *src, BtlVec *dst) {
+static inline void BtlVec_NormalizeTo(Vec *src, Vec *dst) {
     f32 len = BtlVec_Length(src);
     if (0.0f != len) {
         BtlVec_Scale(src, dst, 1.0f / len);
@@ -1154,7 +1150,7 @@ static inline f32 pushShare(f64 dist, f32 weight, f32 total) {
     return dist * (weight / total);
 }
 
-static inline void pushVec(BtlVec *dst, BtlVec *dir, f64 dist, f32 weight, f32 total) {
+static inline void pushVec(Vec *dst, Vec *dir, f64 dist, f32 weight, f32 total) {
     dst->x = dir->x * pushShare(dist, weight, total);
     dst->y = dir->y * pushShare(dist, weight, total);
     dst->z = dir->z * pushShare(dist, weight, total);
@@ -1386,9 +1382,9 @@ void bodyPushApart(Chr *a, s32 arg1) {
         if (((a->actionFlags & 0x80000) || (o->actionFlags & 0x80000))
             && (0.0f != v[0] || 0.0f != v[2])) {
             v[1] = 0.0f;
-            BtlVec_Normalize((BtlVec *)v);
-            pushVec((BtlVec *)u, (BtlVec *)v, dist, wo, total);
-            pushVec((BtlVec *)w, (BtlVec *)v, -dist, wa, total);
+            BtlVec_Normalize((Vec *)v);
+            pushVec((Vec *)u, (Vec *)v, dist, wo, total);
+            pushVec((Vec *)w, (Vec *)v, -dist, wa, total);
         } else {
             v[0] = a->model->joints[0].jobj->mtx[2][2];
             v[1] = 0.0f;
@@ -1396,14 +1392,14 @@ void bodyPushApart(Chr *a, s32 arg1) {
             if (a->stateFlags & 0x400000) {
                 wo *= -1.0f;
             }
-            pushVec((BtlVec *)u, (BtlVec *)v, dist, wo, total);
+            pushVec((Vec *)u, (Vec *)v, dist, wo, total);
             v[0] = o->model->joints[0].jobj->mtx[2][2];
             v[1] = 0.0f;
             v[2] = -o->model->joints[0].jobj->mtx[0][2];
             if (o->stateFlags & 0x400000) {
                 wa *= -1.0f;
             }
-            pushVec((BtlVec *)w, (BtlVec *)v, dist, wa, total);
+            pushVec((Vec *)w, (Vec *)v, dist, wa, total);
         }
         modelMove(a->model, u);
         modelMove(o->model, w);
@@ -1416,12 +1412,12 @@ s32 wallPush(Chr *p, f32 *v) {
     s32 blocked = 0;
     s32 grounded = 0;
     f32 *dir = v;
-    BtlVec face;
+    Vec face;
     f32 rootX;
     f32 rootY;
     f32 rootZ;
-    BtlVec push;
-    BtlVec *pushVec = &push;
+    Vec push;
+    Vec *pushVec = &push;
     f32 best;
     f32 len;
     SysWork *info;
@@ -1541,13 +1537,13 @@ s32 wallPush(Chr *p, f32 *v) {
             return 0;
         }
         p->effectFlags |= 1;
-        BtlVec_Add((BtlVec *)dir, pushVec, (BtlVec *)dir);
-        BtlVec_NormalizeTo((BtlVec *)dir, (BtlVec *)p->wallDir);
-        p->wallPos[0] = ((BtlVec *)dir)->x;
-        p->wallPos[1] = ((BtlVec *)dir)->y;
-        p->wallPos[2] = ((BtlVec *)dir)->z;
-        BtlVec_Scale((BtlVec *)p->wallDir, pushVec, -2.0f);
-        BtlVec_Add((BtlVec *)p->wallPos, pushVec, (BtlVec *)p->wallPos);
+        BtlVec_Add((Vec *)dir, pushVec, (Vec *)dir);
+        BtlVec_NormalizeTo((Vec *)dir, (Vec *)p->wallDir);
+        p->wallPos[0] = ((Vec *)dir)->x;
+        p->wallPos[1] = ((Vec *)dir)->y;
+        p->wallPos[2] = ((Vec *)dir)->z;
+        BtlVec_Scale((Vec *)p->wallDir, pushVec, -2.0f);
+        BtlVec_Add((Vec *)p->wallPos, pushVec, (Vec *)p->wallPos);
         rootX = Btl_GetRootX(p);
         p->wallPos[0] += rootX;
         rootY = Btl_GetRootY(p);
@@ -1559,10 +1555,10 @@ s32 wallPush(Chr *p, f32 *v) {
             face.y = 0.0f;
             face.z = p->lastMove[2];
             BtlVec_Normalize(&face);
-            if (BtlVec_Dot(&face, (BtlVec *)p->wallDir) < -0.2f) {
+            if (BtlVec_Dot(&face, (Vec *)p->wallDir) < -0.2f) {
                 p->stateFlags |= 0x1000000;
             }
-            p->wallAngle = ((vecGetYaw(p->wallDir) + 0x8000 - vecGetYaw(&face)) << 16) >> 16;
+            p->wallAngle = ((vecGetYaw((Vec *) p->wallDir) + 0x8000 - vecGetYaw(&face)) << 16) >> 16;
         }
         return 1;
     }
@@ -1576,10 +1572,10 @@ s32 wallPushRingOut(Chr *p) {
     Vec4 *hitDir;
     Chr *q;
     u32 *hitFlags;
-    BtlVec dir;
-    BtlVec face;
-    BtlVec push;
-    BtlVec *pushVec = &push;
+    Vec dir;
+    Vec face;
+    Vec push;
+    Vec *pushVec = &push;
     f32 best;
     f32 len;
     s32 idx;
@@ -1649,12 +1645,12 @@ s32 wallPushRingOut(Chr *p) {
     if (0.0f != best) {
         p->effectFlags |= 1;
         BtlVec_Add(&dir, pushVec, &dir);
-        BtlVec_NormalizeTo(&dir, (BtlVec *)p->wallDir);
+        BtlVec_NormalizeTo(&dir, (Vec *)p->wallDir);
         p->wallPos[0] = dir.x;
         p->wallPos[1] = dir.y;
         p->wallPos[2] = dir.z;
-        BtlVec_Scale((BtlVec *)p->wallDir, pushVec, -2.0f);
-        BtlVec_Add((BtlVec *)p->wallPos, pushVec, (BtlVec *)p->wallPos);
+        BtlVec_Scale((Vec *)p->wallDir, pushVec, -2.0f);
+        BtlVec_Add((Vec *)p->wallPos, pushVec, (Vec *)p->wallPos);
         p->wallPos[0] += Btl_GetRootX(p);
         p->wallPos[1] += Btl_GetRootY(p);
         p->wallPos[2] += Btl_GetRootZ(p);
@@ -1663,10 +1659,10 @@ s32 wallPushRingOut(Chr *p) {
             face.y = 0.0f;
             face.z = p->lastMove[2];
             BtlVec_Normalize(&face);
-            if (BtlVec_Dot(&face, (BtlVec *)p->wallDir) < -0.2f) {
+            if (BtlVec_Dot(&face, (Vec *)p->wallDir) < -0.2f) {
                 p->stateFlags |= 0x1000000;
             }
-            p->wallAngle = ((vecGetYaw(p->wallDir) + 0x8000 - vecGetYaw(&face)) << 16) >> 16;
+            p->wallAngle = ((vecGetYaw((Vec *) p->wallDir) + 0x8000 - vecGetYaw(&face)) << 16) >> 16;
         }
         modelMove(p->model, (f32 *) &dir);
         modelShiftJoints(p->model);
@@ -1792,25 +1788,25 @@ void chrPrintHit(Chr *arg0, s32 unused) {
 }
 
 void chrDrawCollision(Chr *arg0) {
-    u8 sp70[0x30];
-    u8 sp40[0x30];
-    u8 sp10[0x30];
+    Mtx sp70;
+    Mtx sp40;
+    Mtx sp10;
     s32 pad[1];
     s32 var_r31 = 0;
     s32 mode = arg0->index;
 
-    if (mode == 0) var_r31 = dbgOptions[0xE];
-    if (mode == 1) var_r31 = dbgOptions[0xF];
-    if (mode == 2) var_r31 = dbgOptions[0x10];
-    if (mode == 3) var_r31 = dbgOptions[0x11];
+    if (mode == 0) var_r31 = dbgOptions.touch[0];
+    if (mode == 1) var_r31 = dbgOptions.touch[1];
+    if (mode == 2) var_r31 = dbgOptions.touch[2];
+    if (mode == 3) var_r31 = dbgOptions.touch[3];
     if (mode == 0) {
-        if (dbgOptions[0x18] & 1) {
+        if (dbgOptions.stageTouch & 1) {
             colListDraw(2, 0, 0x408080C8, &btlHitWork[1]);
         }
-        if (dbgOptions[0x18] & 2) {
+        if (dbgOptions.stageTouch & 2) {
             colListDraw(0x1000, 0, 0x808040C8, &btlHitWork[1]);
         }
-        if (dbgOptions[0x18] & 4) {
+        if (dbgOptions.stageTouch & 4) {
             colListDraw(4, 0, 0x808080C8, &btlHitWork[1]);
         }
     }
@@ -1824,9 +1820,9 @@ void chrDrawCollision(Chr *arg0) {
             dbgDrawTriangle(0, sp70, (void *)0xFF0000C8, 5.0f, 1.0f);
             a = (f32)(arg0->modelAngle + arg0->attackDir);
             a /= 182.04f;
-            PSMTXRotRad((f32 (*)[4]) sp40, 0x79, 0.017453292f * truncDecimals(2, -a));
-            PSMTXRotRad((f32 (*)[4]) sp10, 0x78, 0.017453292f * truncDecimals(2, (f32)(0x4000 - arg0->attackAngle) / 182.04f));
-            PSMTXConcat((f32 (*)[4]) sp40, (f32 (*)[4]) sp10, (f32 (*)[4]) sp10);
+            PSMTXRotRad(sp40, 0x79, 0.017453292f * truncDecimals(2, -a));
+            PSMTXRotRad(sp10, 0x78, 0.017453292f * truncDecimals(2, (f32)(0x4000 - arg0->attackAngle) / 182.04f));
+            PSMTXConcat(sp40, sp10, sp10);
             mtxCopyTrans(sp70, sp40);
             mtxCopyTrans(sp70, sp10);
             dbgDrawQuad(0, sp40, (void *)0xFF00C8, 6.0f, 0.01f);
@@ -1902,14 +1898,13 @@ void lifeReset(u8 *p, s32 mode) {
     }
 }
 
-void lifeInit(Chr *arg0, s32 unused1) {
-    M2C_UNK lifeReset();
+void lifeInit(Chr *arg0, s32 mode) {
     arg0->recoverCount = 0;
     arg0->pendingDamage = 0;
     arg0->addedDamage = 0;
     arg0->lastDamage = 0;
     arg0->pendingBeast = 0;
-    lifeReset();
+    lifeReset((u8 *) arg0, mode);
 }
 
 s32 gaugeIsReady(Chr *arg0, s32 unused1) {

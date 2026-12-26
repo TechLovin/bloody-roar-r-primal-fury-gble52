@@ -99,17 +99,17 @@ s32 mathAtan2(f32 x, f32 y) {
     return atan_tbl(x / y) - 0x8000;
 }
 
-s32 vecGetYaw(void *arg0) {
-    mathAtan2(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
+s32 vecGetYaw(Vec *v) {
+    mathAtan2(v->z, v->x);
 }
 
-s32 vecGetPitch(void *arg0) {
-    f32 x = M2C_FIELD(arg0, f32 *, 0);
-    f32 z = M2C_FIELD(arg0, f32 *, 8);
+s32 vecGetPitch(Vec *v) {
+    f32 x = v->x;
+    f32 z = v->z;
     f32 a = x * x;
     f32 b = z * z;
     f32 len = sqrt_80006BC8(a + b);
-    return mathAtan2(M2C_FIELD(arg0, f32 *, 4), len);
+    return mathAtan2(v->y, len);
 }
 
 void vecFromAngles(f32 *out, s32 x, s32 y) {

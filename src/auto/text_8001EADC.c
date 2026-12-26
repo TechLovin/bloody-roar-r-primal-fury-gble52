@@ -402,7 +402,7 @@ s32 chrChooseGuardReaction(Chr *a, s32 arg1) {
             }
             t = a->enemy;
             if (t->effectFlags & 0x800) {
-                if (a->actionTime < dbgOptions[0x32] * a->rate && a->guardCount > 0 && t->attackPower != 0) {
+                if (a->actionTime < dbgOptions.escapeAuto * a->rate && a->guardCount > 0 && t->attackPower != 0) {
                     a->effectFlags &= ~0x20;
                     if (a->enemy->attackActive >= 0) {
                         a->enemy->attackActive = -1;
@@ -413,10 +413,10 @@ s32 chrChooseGuardReaction(Chr *a, s32 arg1) {
                 }
                 a->guardCount += 1;
             }
-            if (a->actionTime >= dbgOptions[0x32] * a->rate) {
+            if (a->actionTime >= dbgOptions.escapeAuto * a->rate) {
                 a->damageActive = 0;
             }
-            if (a->actionTime >= dbgOptions[0x33] * a->rate) {
+            if (a->actionTime >= dbgOptions.escapeCancel * a->rate) {
                 if (!(a->actionFlags & 0x800)) {
                     chrUpdateGuardFlags(a);
                     if (cmdDirHeld & 4) {
@@ -1304,11 +1304,11 @@ s32 chrChooseAction(Chr *p, s32 arg1) {
                 cmdClear(p);
                 return 0xBE;
             }
-            if ((p->formFlags & 0x1000080) && (p->actionFlags & 0x100) && p->actionTime == dbgOptions[0x34] * p->rate) {
+            if ((p->formFlags & 0x1000080) && (p->actionFlags & 0x100) && p->actionTime == dbgOptions.hyperCancel * p->rate) {
                 chrNextAction = 0x3E;
                 return 0x3E;
             }
-            if ((p->formFlags & 0x1000040) && (p->actionFlags & 0x11) && p->actionTime == dbgOptions[0x34] * p->rate) {
+            if ((p->formFlags & 0x1000040) && (p->actionFlags & 0x11) && p->actionTime == dbgOptions.hyperCancel * p->rate) {
                 if (p->actionFlags & 0x10) {
                     chrNextAction = chrNextAction = 0xB;
                 } else {

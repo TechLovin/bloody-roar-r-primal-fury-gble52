@@ -352,27 +352,26 @@ void fxFree(s32 *arg0) {
     taskDelete();
 }
 
-typedef struct FxVec { f32 x, y, z; } FxVec;
 typedef struct FxColor { f32 r, g, b, a; } FxColor;
 
 /* per-frame animations of an effect, one struct per entry type */
-typedef struct FxAnimVec { s32 head[4]; FxVec vel; FxVec *target; s32 time; } FxAnimVec;
+typedef struct FxAnimVec { s32 head[4]; Vec vel; Vec *target; s32 time; } FxAnimVec;
 typedef struct FxAnimInt { s32 head[4]; s32 vel; s32 *target; s32 time; } FxAnimInt;
 typedef struct FxAnimFloat { s32 head[4]; f32 vel; f32 *target; s32 time; } FxAnimFloat;
 typedef struct FxAnimIntAccel { s32 head[4]; s32 vel; s32 accel; s32 *target; s32 time; } FxAnimIntAccel;
 typedef struct FxAnimFloatAccel { s32 head[4]; f32 vel; f32 accel; f32 *target; s32 time; } FxAnimFloatAccel;
-typedef struct FxAnimVecAccel { s32 head[4]; FxVec vel; FxVec accel; FxVec *target; s32 time; } FxAnimVecAccel;
+typedef struct FxAnimVecAccel { s32 head[4]; Vec vel; Vec accel; Vec *target; s32 time; } FxAnimVecAccel;
 typedef struct FxAnimColor { s32 head[4]; FxColor cur; FxColor vel; u8 *target; s32 time; } FxAnimColor;
 typedef struct FxAnimCircle {
-    s32 head[4]; FxVec center; f32 radius; s32 angle; s32 speed; s32 accel; f32 (*target)[4]; s32 time;
+    s32 head[4]; Vec center; f32 radius; s32 angle; s32 speed; s32 accel; f32 (*target)[4]; s32 time;
 } FxAnimCircle;
-typedef struct FxAnimPos { s32 head[4]; FxVec vel; FxVec accel; f32 (*target)[4]; s32 time; } FxAnimPos;
+typedef struct FxAnimPos { s32 head[4]; Vec vel; Vec accel; f32 (*target)[4]; s32 time; } FxAnimPos;
 typedef struct FxAnimBounce {
     s32 head[4]; FxScript *script; u32 *pc; f32 offset; f32 floor; f32 gravity; f32 bounce;
-    FxVec vel; FxVec accel; f32 (*target)[4]; s32 time;
+    Vec vel; Vec accel; f32 (*target)[4]; s32 time;
 } FxAnimBounce;
 
-static inline void fx_vec_add(FxVec *dst, FxVec *src) {
+static inline void fx_vec_add(Vec *dst, Vec *src) {
     dst->x += src->x;
     dst->y += src->y;
     dst->z += src->z;
@@ -385,7 +384,7 @@ static inline void fx_color_add(FxColor *dst, FxColor *src) {
     dst->a += src->a;
 }
 
-static inline void fx_mtx_add_pos(f32 (*m)[4], FxVec *v) {
+static inline void fx_mtx_add_pos(f32 (*m)[4], Vec *v) {
     m[0][3] += v->x;
     m[1][3] += v->y;
     m[2][3] += v->z;
@@ -582,7 +581,7 @@ void fxGetGlobal(s32 c, s32 *out) {
     case 0x1F: *out = (s32)&padAll; break;
     case 0x20: *out = (s32)videoConfig; break;
     case 0x21: *out = (s32)&optionData; break;
-    case 0x22: *out = (s32)dbgOptions; break;
+    case 0x22: *out = (s32)&dbgOptions; break;
     case 0x23: *out = (s32) &pauseState; break;
     case 0x24: *out = (s32)&gameWork; break;
     }
@@ -1409,41 +1408,41 @@ u32 *fxOpFloat(void *unused, s32 *ctx, u32 *ip) {
     return ip;
 }
 
-static inline void fx_vec_copy(FxVec *dst, FxVec *src) {
+static inline void fx_vec_copy(Vec *dst, Vec *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
 }
 
-static inline void fx_vec_sum(FxVec *a, FxVec *b, FxVec *out) {
+static inline void fx_vec_sum(Vec *a, Vec *b, Vec *out) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;
 }
 
-static inline void fx_vec_sub(FxVec *a, FxVec *b, FxVec *out) {
+static inline void fx_vec_sub(Vec *a, Vec *b, Vec *out) {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
     out->z = a->z - b->z;
 }
 
-static inline void fx_vec_mul(FxVec *a, FxVec *b, FxVec *out) {
+static inline void fx_vec_mul(Vec *a, Vec *b, Vec *out) {
     out->x = a->x * b->x;
     out->y = a->y * b->y;
     out->z = a->z * b->z;
 }
 
-static inline void fx_vec_scale(FxVec *in, FxVec *out, f32 s) {
+static inline void fx_vec_scale(Vec *in, Vec *out, f32 s) {
     out->x = in->x * s;
     out->y = in->y * s;
     out->z = in->z * s;
 }
 
-static inline f32 fx_vec_length(FxVec *v) {
+static inline f32 fx_vec_length(Vec *v) {
     return PSVECMag((Vec *) v);
 }
 
-static inline void fx_vec_normalize(FxVec *out, FxVec *in) {
+static inline void fx_vec_normalize(Vec *out, Vec *in) {
     f32 len = fx_vec_length(in);
     if (0.0f != len) {
         fx_vec_scale(in, out, 1.0f / len);
@@ -1451,19 +1450,19 @@ static inline void fx_vec_normalize(FxVec *out, FxVec *in) {
 }
 
 /* nudges x first so that a zero vector still gets a direction */
-static inline void fx_vec_normalize_safe(FxVec *out, FxVec *in) {
+static inline void fx_vec_normalize_safe(Vec *out, Vec *in) {
     in->x += 0.00001f;
     fx_vec_normalize(out, in);
 }
 
-static inline void fx_vec_random_dir(FxVec *out) {
+static inline void fx_vec_random_dir(Vec *out) {
     out->x = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
     out->y = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
     out->z = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
     fx_vec_normalize(out, out);
 }
 
-static inline void fx_vec_cross(FxVec *a, FxVec *b, FxVec *out) {
+static inline void fx_vec_cross(Vec *a, Vec *b, Vec *out) {
     f32 x = a->y * b->z - a->z * b->y;
     f32 y = a->z * b->x - a->x * b->z;
     f32 z = a->x * b->y - a->y * b->x;
@@ -1472,7 +1471,7 @@ static inline void fx_vec_cross(FxVec *a, FxVec *b, FxVec *out) {
     out->z = z;
 }
 
-static inline void fx_vec_lerp(FxVec *b, FxVec *a, FxVec *out, f32 t) {
+static inline void fx_vec_lerp(Vec *b, Vec *a, Vec *out, f32 t) {
     out->x = t * (b->x - a->x) + a->x;
     out->y = t * (b->y - a->y) + a->y;
     out->z = t * (b->z - a->z) + a->z;
@@ -1509,18 +1508,18 @@ u32 *fxOpPointer(void *unused, void *ctx, u32 *p) {
 }
 
 u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
-    FxVec *a;
-    FxVec *b;
-    FxVec *c3;
-    FxVec *c4;
-    FxVec *c5;
+    Vec *a;
+    Vec *b;
+    Vec *c3;
+    Vec *c4;
+    Vec *c5;
     f32 *c6;
     f32 *c7;
-    FxVec *c12;
+    Vec *c12;
     f32 *t12;
-    FxVec *c15;
+    Vec *c15;
     f32 *c17;
-    FxVec *c18;
+    Vec *c18;
     f32 *imm;
     switch ((*p >> 16) & 0xFF) {
     case 0:
@@ -1532,7 +1531,7 @@ u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
         break;
     case 2:
         p = fxGetOperand(ctx, &a, p);
-        fx_vec_copy(a, (FxVec *)p);
+        fx_vec_copy(a, (Vec *)p);
         p += 3;
         break;
     case 3:
@@ -2297,8 +2296,6 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
     return p;
 }
 
-typedef FxVec D4Vec;
-typedef struct D4Vec4 { f32 x, y, z, w; } D4Vec4;
 /* material and texture values an effect can animate */
 typedef struct D4Tev { s32 unk0; f32 unk4; u8 pad8[8]; f32 unk10; } D4Tev;
 typedef struct D4Tobj { u8 pad0[0x64]; D4Tev *tev; } D4Tobj;
@@ -2308,10 +2305,10 @@ typedef struct D4Mobj { u8 pad0[8]; D4Tobj *tobj; D4Material *mat; } D4Mobj;
 typedef struct D4Dobj { u32 unk0; struct D4Dobj *next; D4Mobj *mobj; u8 padC[8]; u32 flags; } D4Dobj;
 typedef struct D4Joint {
     u32 flags;
-    D4Vec rot; f32 pad10;
-    D4Vec trans; f32 pad20;
+    Vec rot; f32 pad10;
+    Vec trans; f32 pad20;
     f32 pad24[4];
-    D4Vec scale; f32 pad40;
+    Vec scale; f32 pad40;
     u8 pad44[0x30];
     f32 mtx[3][4];
     u8 padA4[4];
@@ -2323,85 +2320,85 @@ typedef struct D4Model { u8 pad0[0x34]; s32 count; D4Joint *joints; } D4Model;
 typedef struct D4Slot { s32 used; D4Model *model; D4Model *src; } D4Slot;
 typedef struct D4Obj { u8 pad0[8]; Chr *owner; u8 padC[0x28]; D4Slot *slots[8]; s32 count; FxList anims; } D4Obj;
 
-static inline void d4_vec_copy(D4Vec *d, D4Vec *s) {
+static inline void d4_vec_copy(Vec *d, Vec *s) {
     d->x = s->x;
     d->y = s->y;
     d->z = s->z;
 }
 
-static inline void d4_vec_scale(D4Vec *d, D4Vec *s, f32 k) {
+static inline void d4_vec_scale(Vec *d, Vec *s, f32 k) {
     d->x = k * s->x;
     d->y = k * s->y;
     d->z = k * s->z;
 }
 
-static inline void d4_vec_add(D4Vec *a, D4Vec *b, D4Vec *out) {
+static inline void d4_vec_add(Vec *a, Vec *b, Vec *out) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;
 }
 
-static inline void d4_vec_mul(D4Vec *in, D4Vec *out, f32 s) {
+static inline void d4_vec_mul(Vec *in, Vec *out, f32 s) {
     out->x = in->x * s;
     out->y = in->y * s;
     out->z = in->z * s;
 }
 
-static inline void d4_vec_normalize(D4Vec *in, D4Vec *out) {
+static inline void d4_vec_normalize(Vec *in, Vec *out) {
     f32 len = PSVECMag((Vec *) in);
     if (0.0f != len) {
         d4_vec_mul(in, out, 1.0f / len);
     }
 }
 
-static inline void d4_vec_middle(D4Vec *a, D4Vec *b, D4Vec *out) {
+static inline void d4_vec_middle(Vec *a, Vec *b, Vec *out) {
     out->x = 0.5f * (b->x - a->x) + a->x;
     out->y = 0.5f * (b->y - a->y) + a->y;
     out->z = 0.5f * (b->z - a->z) + a->z;
 }
 
-static inline void d4_mtx_get_pos(f32 (*mtx)[4], D4Vec *out) {
+static inline void d4_mtx_get_pos(f32 (*mtx)[4], Vec *out) {
     out->x = mtx[0][3];
     out->y = mtx[1][3];
     out->z = mtx[2][3];
 }
 
-static inline void d4_vec4_copy(D4Vec4 *d, D4Vec4 *s) {
+static inline void d4_vec4_copy(Vec4 *d, Vec4 *s) {
     d->x = s->x;
     d->y = s->y;
     d->z = s->z;
     d->w = s->w;
 }
 
-static inline void d4_vec4_scale(D4Vec4 *d, D4Vec4 *s, f32 k) {
+static inline void d4_vec4_scale(Vec4 *d, Vec4 *s, f32 k) {
     d->x = k * s->x;
     d->y = k * s->y;
     d->z = k * s->z;
     d->w = k * s->w;
 }
 
-static inline void d4_vec4_add(D4Vec4 *d, D4Vec4 *s) {
+static inline void d4_vec4_add(Vec4 *d, Vec4 *s) {
     d->x += s->x;
     d->y += s->y;
     d->z += s->z;
     d->w += s->w;
 }
 
-static inline void d4_vec4_add_scaled(D4Vec4 *d, D4Vec4 *s, f32 k) {
+static inline void d4_vec4_add_scaled(Vec4 *d, Vec4 *s, f32 k) {
     d->x += k * s->x;
     d->y += k * s->y;
     d->z += k * s->z;
     d->w += k * s->w;
 }
 
-static inline void d4_vec4_mul(D4Vec4 *d, f32 k) {
+static inline void d4_vec4_mul(Vec4 *d, f32 k) {
     d->x *= k;
     d->y *= k;
     d->z *= k;
     d->w *= k;
 }
 
-static inline void d4_vec4_random(D4Vec4 *d, f32 lo, f32 hi) {
+static inline void d4_vec4_random(Vec4 *d, f32 lo, f32 hi) {
     d->x = lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
     d->y = lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
     d->z = lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
@@ -2421,7 +2418,7 @@ static inline f32 (*d4_jobj_get_mtx(u8 *jobj))[4] {
 }
 
 /* World position of one of the model's joints. */
-static inline void d4_model_get_joint_pos(D4Model *model, int joint, D4Vec *pos) {
+static inline void d4_model_get_joint_pos(D4Model *model, int joint, Vec *pos) {
     f32 (*mtx)[4] = (f32 (*)[4])(model->joints[joint].jobj + 0x44);
     d4_mtx_get_pos(mtx, pos);
 }
@@ -2442,13 +2439,13 @@ static inline void d4_mtx_copy_col(f32 (*d)[4], s32 dcol, f32 (*s)[4], s32 scol)
     d[2][dcol] = s[2][scol];
 }
 
-static inline void d4_mtx_set_col(f32 (*m)[4], s32 col, D4Vec *v) {
+static inline void d4_mtx_set_col(f32 (*m)[4], s32 col, Vec *v) {
     m[0][col] = v->x;
     m[1][col] = v->y;
     m[2][col] = v->z;
 }
 
-static inline void d4_mtx_add_col(f32 (*m)[4], s32 col, D4Vec *v) {
+static inline void d4_mtx_add_col(f32 (*m)[4], s32 col, Vec *v) {
     m[0][col] += v->x;
     m[1][col] += v->y;
     m[2][col] += v->z;
@@ -2461,7 +2458,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
     f32 view[3][4];
     s32 *c;
     f32 inv[3][4];
-    FxVec dir;
+    Vec dir;
     f32 rot[3][4];
     u32 *q;
     u32 kind;
@@ -2555,7 +2552,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            d4_mtx_set_col(obj->slots[i]->model->joints[q[0]].mtx, q[1], (D4Vec *)b);
+            d4_mtx_set_col(obj->slots[i]->model->joints[q[0]].mtx, q[1], (Vec *)b);
         }
         p = q + 2;
         break;
@@ -2591,20 +2588,20 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         }
         if (kind == 6) {
             for (; i < end; i++) {
-                d4_vec4_copy((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].rot, (D4Vec4 *)(q + 1));
+                d4_vec4_copy((Vec4 *)&obj->slots[i]->model->joints[q[0]].rot, (Vec4 *)(q + 1));
             }
         } else if (kind == 7) {
             for (; i < end; i++) {
-                d4_vec4_copy((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].trans, (D4Vec4 *)(q + 1));
+                d4_vec4_copy((Vec4 *)&obj->slots[i]->model->joints[q[0]].trans, (Vec4 *)(q + 1));
             }
         } else if (kind == 8) {
             for (; i < end; i++) {
-                d4_vec4_copy((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].pad24, (D4Vec4 *)(q + 1));
+                d4_vec4_copy((Vec4 *)&obj->slots[i]->model->joints[q[0]].pad24, (Vec4 *)(q + 1));
             }
         } else if (kind == 9) {
             for (; i < end; i++) {
-                D4Vec4 *deg = (D4Vec4 *)(q + 1);
-                d4_vec4_scale((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].scale, deg, 0.017453292f);
+                Vec4 *deg = (Vec4 *)(q + 1);
+                d4_vec4_scale((Vec4 *)&obj->slots[i]->model->joints[q[0]].scale, deg, 0.017453292f);
             }
         }
         p = q + 5;
@@ -2625,13 +2622,13 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         }
         for (; i < end; i++) {
             if (kind == 10) {
-                d4_vec_copy(&obj->slots[i]->model->joints[q[0]].rot, (D4Vec *)b);
+                d4_vec_copy(&obj->slots[i]->model->joints[q[0]].rot, (Vec *)b);
             } else if (kind == 11) {
-                d4_vec_copy(&obj->slots[i]->model->joints[q[0]].trans, (D4Vec *)b);
+                d4_vec_copy(&obj->slots[i]->model->joints[q[0]].trans, (Vec *)b);
             } else if (kind == 12) {
-                d4_vec_copy((D4Vec *)&obj->slots[i]->model->joints[q[0]].pad24, (D4Vec *)b);
+                d4_vec_copy((Vec *)&obj->slots[i]->model->joints[q[0]].pad24, (Vec *)b);
             } else if (kind == 13) {
-                d4_vec4_scale((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].scale, (D4Vec4 *)b, 0.017453292f);
+                d4_vec4_scale((Vec4 *)&obj->slots[i]->model->joints[q[0]].scale, (Vec4 *)b, 0.017453292f);
             }
         }
         p = q + 1;
@@ -2652,14 +2649,14 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         }
         for (; i < end; i++) {
             if (kind == 14) {
-                d4_vec4_add((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].rot, (D4Vec4 *)(q + 1));
+                d4_vec4_add((Vec4 *)&obj->slots[i]->model->joints[q[0]].rot, (Vec4 *)(q + 1));
             } else if (kind == 15) {
-                d4_vec4_add((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].trans, (D4Vec4 *)(q + 1));
+                d4_vec4_add((Vec4 *)&obj->slots[i]->model->joints[q[0]].trans, (Vec4 *)(q + 1));
             } else if (kind == 16) {
-                d4_vec4_add((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].pad24, (D4Vec4 *)(q + 1));
+                d4_vec4_add((Vec4 *)&obj->slots[i]->model->joints[q[0]].pad24, (Vec4 *)(q + 1));
             } else if (kind == 17) {
-                D4Vec4 *deg = (D4Vec4 *)(q + 1);
-                d4_vec4_add_scaled((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].scale, deg, 0.017453292f);
+                Vec4 *deg = (Vec4 *)(q + 1);
+                d4_vec4_add_scaled((Vec4 *)&obj->slots[i]->model->joints[q[0]].scale, deg, 0.017453292f);
             }
         }
         p = q + 5;
@@ -2680,13 +2677,13 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         }
         for (; i < end; i++) {
             if (kind == 18) {
-                d4_vec4_add((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].rot, (D4Vec4 *)b);
+                d4_vec4_add((Vec4 *)&obj->slots[i]->model->joints[q[0]].rot, (Vec4 *)b);
             } else if (kind == 19) {
-                d4_vec4_add((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].trans, (D4Vec4 *)b);
+                d4_vec4_add((Vec4 *)&obj->slots[i]->model->joints[q[0]].trans, (Vec4 *)b);
             } else if (kind == 20) {
-                d4_vec4_add((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].pad24, (D4Vec4 *)b);
+                d4_vec4_add((Vec4 *)&obj->slots[i]->model->joints[q[0]].pad24, (Vec4 *)b);
             } else if (kind == 21) {
-                d4_vec4_scale((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].scale, (D4Vec4 *)b, 0.017453292f);
+                d4_vec4_scale((Vec4 *)&obj->slots[i]->model->joints[q[0]].scale, (Vec4 *)b, 0.017453292f);
             }
         }
         p = q + 1;
@@ -2705,9 +2702,9 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         }
         for (; i < end; i++) {
             if (kind == 22) {
-                d4_vec4_mul((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].rot, *b);
+                d4_vec4_mul((Vec4 *)&obj->slots[i]->model->joints[q[0]].rot, *b);
             } else if (kind == 23) {
-                d4_vec4_mul((D4Vec4 *)&obj->slots[i]->model->joints[q[0]].trans, *b);
+                d4_vec4_mul((Vec4 *)&obj->slots[i]->model->joints[q[0]].trans, *b);
             }
         }
         p = q + 1;
@@ -2731,24 +2728,24 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         hi = ((f32 *)q)[2];
         if (kind == 24) {
             for (; i < end; i++) {
-                D4Vec4 *v = (D4Vec4 *)&obj->slots[i]->model->joints[q[0]].rot;
+                Vec4 *v = (Vec4 *)&obj->slots[i]->model->joints[q[0]].rot;
                 d4_vec4_random(v, lo, hi);
             }
         } else if (kind == 25) {
             for (; i < end; i++) {
-                D4Vec4 *v = (D4Vec4 *)&obj->slots[i]->model->joints[q[0]].trans;
+                Vec4 *v = (Vec4 *)&obj->slots[i]->model->joints[q[0]].trans;
                 d4_vec4_random(v, lo, hi);
             }
         } else if (kind == 26) {
             for (; i < end; i++) {
-                D4Vec4 *v = (D4Vec4 *)&obj->slots[i]->model->joints[q[0]].pad24;
+                Vec4 *v = (Vec4 *)&obj->slots[i]->model->joints[q[0]].pad24;
                 d4_vec4_random(v, lo, hi);
             }
         } else if (kind == 27) {
             lo = 0.017453292f * lo;
             hi = 0.017453292f * hi;
             for (; i < end; i++) {
-                D4Vec4 *v = (D4Vec4 *)&obj->slots[i]->model->joints[q[0]].scale;
+                Vec4 *v = (Vec4 *)&obj->slots[i]->model->joints[q[0]].scale;
                 d4_vec4_random(v, lo, hi);
             }
         }
@@ -2848,7 +2845,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
             }
         } else {
             s32 j;
-            d4_model_get_joint_pos((D4Model *) obj->owner->model, q[1], (D4Vec *)pos);
+            d4_model_get_joint_pos((D4Model *) obj->owner->model, q[1], (Vec *)pos);
             for (j = i; j < end; j++) {
                 PSMTXTrans(obj->slots[j]->model->joints[q[0]].mtx, pos[0], pos[1], pos[2]);
             }
@@ -3123,7 +3120,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            d4_mtx_add_col(obj->slots[i]->model->joints[q[0]].mtx, q[1], (D4Vec *)b);
+            d4_mtx_add_col(obj->slots[i]->model->joints[q[0]].mtx, q[1], (Vec *)b);
         }
         p = q + 2;
         break;
@@ -3206,10 +3203,10 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         s32 yLo, yHi, xLo, xHi;
         s32 x, y;
         f32 r;
-        D4Vec *center;
+        Vec *center;
         q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         joint = q[0];
-        center = (D4Vec *)b;
+        center = (Vec *)b;
         yLo = (s32)(182.04445f * ((f32 *)q)[3]);
         yHi = (s32)(182.04445f * ((f32 *)q)[4]);
         xLo = (s32)(182.04445f * ((f32 *)q)[5]);
@@ -3344,7 +3341,7 @@ u32 *fxOpPartAxis(u8 *arg0, u8 *arg1, u32 *arg2) {
     D4Obj *obj = (D4Obj *)arg0;
     s32 *sp1C;
     s32 *sp18;
-    D4Vec *sp14;
+    Vec *sp14;
     u32 *q;
     u32 kind;
 
@@ -3455,7 +3452,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
     s32 *a;
     s32 *b;
     u32 kind;
-    FxVec *out;
+    Vec *out;
 
     kind = (arg2[0] >> 16) & 0xFF;
     switch (kind) {
@@ -3672,8 +3669,8 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             } else {
                 e->target = &obj->slots[i]->model->joints[arg2[0]].trans;
             }
-            fx_vec_sub((FxVec *)&arg2[1], e->target, (FxVec *)delta);
-            fx_vec_scale((FxVec *)delta, &e->vel, 1.0f / (f32)e->time);
+            fx_vec_sub((Vec *)&arg2[1], e->target, (Vec *)delta);
+            fx_vec_scale((Vec *)delta, &e->vel, 1.0f / (f32)e->time);
         }
         *(FxAnimVec **)(arg1 + 0x5C) = last;
         arg2 += 4;
@@ -3684,7 +3681,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         s32 i, end;
         FxAnimVec *last;
         f32 delta[3];
-        FxVec *goal;
+        Vec *goal;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
         arg2 = fxGetOperand((s32 *)arg1, (s32 **)&goal, arg2);
@@ -3707,8 +3704,8 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             } else {
                 e->target = &obj->slots[i]->model->joints[arg2[0]].trans;
             }
-            fx_vec_sub(goal, e->target, (FxVec *)delta);
-            fx_vec_scale((FxVec *)delta, &e->vel, 1.0f / (f32)e->time);
+            fx_vec_sub(goal, e->target, (Vec *)delta);
+            fx_vec_scale((Vec *)delta, &e->vel, 1.0f / (f32)e->time);
         }
         *(FxAnimVec **)(arg1 + 0x5C) = last;
         arg2++;
@@ -3734,8 +3731,8 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         }
         if ((mask & 7) == 7) {
             FxAnimVecAccel *last;
-            d4_vec_normalize((FxVec *)arg2, (FxVec *)accel);
-            fx_vec_scale((FxVec *)accel, (FxVec *)accel, ((f32 *)arg2)[3]);
+            d4_vec_normalize((Vec *)arg2, (Vec *)accel);
+            fx_vec_scale((Vec *)accel, (Vec *)accel, ((f32 *)arg2)[3]);
             for (; i < end; i++) {
                 FxAnimVecAccel *e = (FxAnimVecAccel *)fl_pop(fxAnimPool);
                 if ((last = e) == NULL) {
@@ -3751,15 +3748,15 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                 fx_anim_add(&obj->anims, (FxList *)&e->head[1], e);
                 *(s16 *)e = 5;
                 e->time = *a;
-                e->target = (FxVec *)target;
+                e->target = (Vec *)target;
                 if (flags & 0x100) {
                     out = &e->vel;
-                    d4_vec_scale(out, (FxVec *)arg2, 0.017453292f);
+                    d4_vec_scale(out, (Vec *)arg2, 0.017453292f);
                     out = &e->accel;
-                    d4_vec_scale(out, (FxVec *)accel, 0.017453292f);
+                    d4_vec_scale(out, (Vec *)accel, 0.017453292f);
                 } else {
-                    d4_vec_copy(&e->vel, (FxVec *)arg2);
-                    d4_vec_copy(&e->accel, (FxVec *)accel);
+                    d4_vec_copy(&e->vel, (Vec *)arg2);
+                    d4_vec_copy(&e->accel, (Vec *)accel);
                 }
             }
             *(FxAnimVecAccel **)(arg1 + 0x5C) = last;
@@ -3832,8 +3829,8 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         }
         if ((mask & 7) == 7) {
             FxAnimVecAccel *last;
-            d4_vec_normalize((FxVec *)vel, (FxVec *)accel);
-            fx_vec_scale((FxVec *)accel, (FxVec *)accel, *acc);
+            d4_vec_normalize((Vec *)vel, (Vec *)accel);
+            fx_vec_scale((Vec *)accel, (Vec *)accel, *acc);
             for (; i < end; i++) {
                 FxAnimVecAccel *e = (FxAnimVecAccel *)fl_pop(fxAnimPool);
                 if ((last = e) == NULL) {
@@ -3849,15 +3846,15 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                 fx_anim_add(&obj->anims, (FxList *)&e->head[1], e);
                 *(s16 *)e = 5;
                 e->time = *a;
-                e->target = (FxVec *)target;
+                e->target = (Vec *)target;
                 if (flags & 0x100) {
                     out = &e->vel;
-                    d4_vec_scale(out, (FxVec *)vel, 0.017453292f);
+                    d4_vec_scale(out, (Vec *)vel, 0.017453292f);
                     out = &e->accel;
-                    d4_vec_scale(out, (FxVec *)accel, 0.017453292f);
+                    d4_vec_scale(out, (Vec *)accel, 0.017453292f);
                 } else {
-                    d4_vec_copy(&e->vel, (FxVec *)vel);
-                    d4_vec_copy(&e->accel, (FxVec *)accel);
+                    d4_vec_copy(&e->vel, (Vec *)vel);
+                    d4_vec_copy(&e->accel, (Vec *)accel);
                 }
             }
             *(FxAnimVecAccel **)(arg1 + 0x5C) = last;
@@ -4046,12 +4043,12 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         s32 lo, hi;
         s32 joint;
         FxAnimCircle *last;
-        FxVec *center;
+        Vec *center;
         f32 *start;
         f32 *stop;
         f32 *accel;
-        FxVec pos;
-        FxVec delta;
+        Vec pos;
+        Vec delta;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
         joint = arg2[0];
@@ -4193,11 +4190,11 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             y = ((f32 *)arg2)[2] + ((((f32 *)arg2)[3] - ((f32 *)arg2)[2]) * (f32)(s32)HSD_Rand()) / 65536.0f;
             vecFromPolarDeg((f32 *) dir, x, y);
             speed = *min + ((*max - *min) * (f32)(s32)HSD_Rand()) / 65536.0f;
-            fx_vec_scale((FxVec *)dir, &e->vel, speed);
+            fx_vec_scale((Vec *)dir, &e->vel, speed);
             if (0.0f == *min) {
-                fx_vec_scale((FxVec *)dir, &e->accel, *accel);
+                fx_vec_scale((Vec *)dir, &e->accel, *accel);
             } else {
-                fx_vec_scale((FxVec *)dir, &e->accel, *accel * (speed / *min));
+                fx_vec_scale((Vec *)dir, &e->accel, *accel * (speed / *min));
             }
         }
         *(FxAnimPos **)(arg1 + 0x5C) = last;
@@ -4211,7 +4208,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         f32 *min;
         f32 *max;
         f32 *accel;
-        FxVec *axis;
+        Vec *axis;
         f32 dir[3];
         f32 speed;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
@@ -4221,7 +4218,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         arg2 = fxGetOperand((s32 *)arg1, (s32 **)&max, arg2);
         arg2 = fxGetOperand((s32 *)arg1, (s32 **)&accel, arg2);
         arg2 = fxGetOperand((s32 *)arg1, (s32 **)&axis, arg2);
-        d4_vec_normalize(axis, (FxVec *)dir);
+        d4_vec_normalize(axis, (Vec *)dir);
         if (i < 0) {
             end = obj->count;
             i = 0;
@@ -4238,11 +4235,11 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             e->time = *a;
             e->target = obj->slots[i]->model->joints[joint].mtx;
             speed = *min + ((*max - *min) * (f32)(s32)HSD_Rand()) / 65536.0f;
-            fx_vec_scale((FxVec *)dir, &e->vel, speed);
+            fx_vec_scale((Vec *)dir, &e->vel, speed);
             if (0.0f == *min) {
-                fx_vec_scale((FxVec *)dir, &e->accel, *accel);
+                fx_vec_scale((Vec *)dir, &e->accel, *accel);
             } else {
-                fx_vec_scale((FxVec *)dir, &e->accel, *accel * (speed / *min));
+                fx_vec_scale((Vec *)dir, &e->accel, *accel * (speed / *min));
             }
         }
         *(FxAnimPos **)(arg1 + 0x5C) = last;
@@ -4256,7 +4253,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         f32 *min;
         f32 *max;
         f32 *accel;
-        FxVec *axis;
+        Vec *axis;
         f32 mtx[3][4];
         f32 dir[3];
         f32 speed;
@@ -4287,11 +4284,11 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                         360.0 * (s32)HSD_Rand() / 65536.0);
             PSMTXMultVecSR(mtx, (Vec *) dir, (Vec *) dir);
             speed = *min + ((*max - *min) * (f32)(s32)HSD_Rand()) / 65536.0f;
-            fx_vec_scale((FxVec *)dir, &e->vel, speed);
+            fx_vec_scale((Vec *)dir, &e->vel, speed);
             if (0.0f == *min) {
-                fx_vec_scale((FxVec *)dir, &e->accel, *accel);
+                fx_vec_scale((Vec *)dir, &e->accel, *accel);
             } else {
-                fx_vec_scale((FxVec *)dir, &e->accel, *accel * (speed / *min));
+                fx_vec_scale((Vec *)dir, &e->accel, *accel * (speed / *min));
             }
         }
         *(FxAnimPos **)(arg1 + 0x5C) = last;
@@ -4305,7 +4302,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         f32 *min;
         f32 *max;
         f32 *accel;
-        FxVec *axis;
+        Vec *axis;
         f32 *offset;
         f32 *floor;
         f32 dir[3];
@@ -4319,7 +4316,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         arg2 = fxGetOperand((s32 *)arg1, (s32 **)&axis, arg2);
         arg2 = fxGetOperand((s32 *)arg1, (s32 **)&offset, arg2);
         arg2 = fxGetOperand((s32 *)arg1, (s32 **)&floor, arg2);
-        d4_vec_normalize(axis, (FxVec *)dir);
+        d4_vec_normalize(axis, (Vec *)dir);
         if (i < 0) {
             end = obj->count;
             i = 0;
@@ -4336,11 +4333,11 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             e->time = *a;
             e->target = obj->slots[i]->model->joints[joint].mtx;
             speed = *min + ((*max - *min) * (f32)(s32)HSD_Rand()) / 65536.0f;
-            fx_vec_scale((FxVec *)dir, &e->vel, speed);
+            fx_vec_scale((Vec *)dir, &e->vel, speed);
             if (0.0f == *min) {
-                fx_vec_scale((FxVec *)dir, &e->accel, *accel);
+                fx_vec_scale((Vec *)dir, &e->accel, *accel);
             } else {
-                fx_vec_scale((FxVec *)dir, &e->accel, *accel * (speed / *min));
+                fx_vec_scale((Vec *)dir, &e->accel, *accel * (speed / *min));
             }
             e->script = (FxScript *)arg1;
             e->offset = *offset;
@@ -4364,7 +4361,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         FxAnimVec *last;
         f32 delta[3];
         s32 *joint;
-        FxVec *goal;
+        Vec *goal;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
         arg2 = fxGetOperand((s32 *)arg1, &joint, arg2);
@@ -4386,19 +4383,19 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             switch (kind) {
             case 23:
                 e->target = &obj->slots[i]->model->joints[*joint].rot;
-                fx_vec_sub(goal, e->target, (FxVec *)delta);
+                fx_vec_sub(goal, e->target, (Vec *)delta);
                 break;
             case 24:
                 e->target = &obj->slots[i]->model->joints[*joint].trans;
-                fx_vec_sub(goal, e->target, (FxVec *)delta);
+                fx_vec_sub(goal, e->target, (Vec *)delta);
                 break;
             case 25:
                 e->target = &obj->slots[i]->model->joints[*joint].scale;
-                d4_vec_scale((FxVec *)delta, goal, 0.017453292f);
-                fx_vec_sub((FxVec *)delta, e->target, (FxVec *)delta);
+                d4_vec_scale((Vec *)delta, goal, 0.017453292f);
+                fx_vec_sub((Vec *)delta, e->target, (Vec *)delta);
                 break;
             }
-            fx_vec_scale((FxVec *)delta, &e->vel, 1.0f / (f32)e->time);
+            fx_vec_scale((Vec *)delta, &e->vel, 1.0f / (f32)e->time);
         }
         *(FxAnimVec **)(arg1 + 0x5C) = last;
         break;
@@ -4414,9 +4411,9 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         fx_anim_add(&obj->anims, (FxList *)&e->head[1], e);
         *(s16 *)e = 0;
         e->time = *a;
-        e->target = (FxVec *)b;
-        fx_vec_sub((FxVec *)arg2, e->target, (FxVec *)delta);
-        fx_vec_scale((FxVec *)delta, &e->vel, 1.0f / (f32)e->time);
+        e->target = (Vec *)b;
+        fx_vec_sub((Vec *)arg2, e->target, (Vec *)delta);
+        fx_vec_scale((Vec *)delta, &e->vel, 1.0f / (f32)e->time);
         *(FxAnimVec **)(arg1 + 0x5C) = e;
         arg2 += 3;
         break;
@@ -4527,8 +4524,8 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
     u32 *r;
     u32 flags;
     ColShape *hit;
-    D4Vec *v;
-    D4Vec *w;
+    Vec *v;
+    Vec *w;
 
     kind = (arg2[0] >> 16) & 0xFF;
     switch (kind) {
@@ -4570,18 +4567,18 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
         if (colTestShapeList(hit, r[1], r[2], &btlHitWork[r[3]]) != NULL) {
             f32 dist = colFindDeepest(&btlHitWork[r[3]]);
             ColShape *o = sysWork.msgPtrs[1];
-            D4Vec dir;
-            D4Vec pos;
+            Vec dir;
+            Vec pos;
             flags = r[4];
             if (flags != 0 && !(o->flags & flags)) {
                 return r + 5;
             }
             v = &dir;
             w = &pos;
-            d4_vec_normalize((D4Vec *)o->pos, (D4Vec *)a);
-            d4_vec_mul((D4Vec *)a, v, dist);
+            d4_vec_normalize((Vec *)o->pos, (Vec *)a);
+            d4_vec_mul((Vec *)a, v, dist);
             d4_mtx_get_pos(hit->mtx, w);
-            d4_vec_add(w, v, (D4Vec *) &sysWork.workVec[0]);
+            d4_vec_add(w, v, (Vec *) &sysWork.workVec[0]);
             *(s32 *)(arg1 + 0x58) = 1;
             *(f32 *)(arg1 + 0x5C) = dist;
         }
@@ -4616,13 +4613,13 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
         for (i = 0; i < def->hitSetA->count; i++) {
             face = &def->hitSetA->shapes[i];
             if (!(face->flags & 3) && colTestSet(atk->hitSetB, def->hitSetA, face)) {
-                D4Vec mid;
-                D4Vec pos;
+                Vec mid;
+                Vec pos;
                 v = &mid;
-                d4_vec_middle((D4Vec *) face->end, (D4Vec *) face->start, v);
+                d4_vec_middle((Vec *) face->end, (Vec *) face->start, v);
                 hitGetCenter(atk->hitSetB, (f32 *)&pos);
                 w = &pos;
-                d4_vec_middle(w, v, (D4Vec *)a);
+                d4_vec_middle(w, v, (Vec *)a);
                 vecFromAngles((f32 *)b, -(def->enemy->damageDir + 0x4000), -(def->attackAngle + 0x4000));
                 *(s32 *)(arg1 + 0x58) = 1;
                 break;
@@ -4637,19 +4634,19 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
     return arg2;
 }
 
-static inline void d8_vec_sub(D4Vec *a, D4Vec *b, D4Vec *out) {
+static inline void d8_vec_sub(Vec *a, Vec *b, Vec *out) {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
     out->z = a->z - b->z;
 }
 
-static inline void d8_vec_scale(D4Vec *in, D4Vec *out, f32 s) {
+static inline void d8_vec_scale(Vec *in, Vec *out, f32 s) {
     out->x = in->x * s;
     out->y = in->y * s;
     out->z = in->z * s;
 }
 
-static inline void d8_vec_normalize(D4Vec *in, D4Vec *out) {
+static inline void d8_vec_normalize(Vec *in, Vec *out) {
     f32 len = PSVECMag((Vec *) in);
     if (0.0f != len) {
         d8_vec_scale(in, out, 1.0f / len);
@@ -4688,15 +4685,15 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
         cam = camGetCObj(0);
         switch (*b) {
         case 0:
-            d4_vec_copy((D4Vec *)a, (D4Vec *) &cam->eyepos->pos);
+            d4_vec_copy((Vec *)a, (Vec *) &cam->eyepos->pos);
             break;
         case 1:
-            d4_vec_copy((D4Vec *)a, (D4Vec *) &cam->interest->pos);
+            d4_vec_copy((Vec *)a, (Vec *) &cam->interest->pos);
             break;
         case 2: {
-            D4Vec dir;
-            d8_vec_sub((D4Vec *) &cam->eyepos->pos, (D4Vec *) &cam->interest->pos, &dir);
-            d8_vec_normalize(&dir, (D4Vec *)a);
+            Vec dir;
+            d8_vec_sub((Vec *) &cam->eyepos->pos, (Vec *) &cam->interest->pos, &dir);
+            d8_vec_normalize(&dir, (Vec *)a);
             break;
         }
         }

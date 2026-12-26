@@ -6,8 +6,6 @@
 #include "auto/text_80010120.h"
 #include "auto/text_8003CC08.h"
 
-typedef struct { f32 x, y, z; } Vec_E1D48;
-typedef Vec_E1D48 CamVec;
 /* The camera of a fight: mode 2 follows a script, mode 3 the fighters. Angles are 0x10000 for a full turn. */
 typedef struct FightCam {
     /* 0x000 */ u32 flags; /* 8: field of view by distance, 0x10: cut, 0x20: moved with pads, 0x40: side turned, 0x80: restart */
@@ -46,21 +44,21 @@ typedef struct FightCam {
     /* 0x080 */ s32 unk80;
     /* 0x084 */ Chr *targets[4];
     /* 0x094 */ s32 fov;
-    /* 0x098 */ CamVec side;
-    /* 0x0A4 */ CamVec eye;
-    /* 0x0B0 */ CamVec at;
-    /* 0x0BC */ CamVec unkBC[2];
-    /* 0x0D4 */ CamVec shake;
-    /* 0x0E0 */ CamVec eyeFrom;
-    /* 0x0EC */ CamVec atFrom;
-    /* 0x0F8 */ CamVec eyeTo;
-    /* 0x104 */ CamVec atTo;
-    /* 0x110 */ CamVec eyeToAngle; /* pitch and yaw in degrees, distance */
-    /* 0x11C */ CamVec atToAngle;
-    /* 0x128 */ CamVec eyeFromAngle;
-    /* 0x134 */ CamVec atFromAngle;
-    /* 0x140 */ CamVec unk140[2];
-    /* 0x158 */ CamVec work;
+    /* 0x098 */ Vec side;
+    /* 0x0A4 */ Vec eye;
+    /* 0x0B0 */ Vec at;
+    /* 0x0BC */ Vec unkBC[2];
+    /* 0x0D4 */ Vec shake;
+    /* 0x0E0 */ Vec eyeFrom;
+    /* 0x0EC */ Vec atFrom;
+    /* 0x0F8 */ Vec eyeTo;
+    /* 0x104 */ Vec atTo;
+    /* 0x110 */ Vec eyeToAngle; /* pitch and yaw in degrees, distance */
+    /* 0x11C */ Vec atToAngle;
+    /* 0x128 */ Vec eyeFromAngle;
+    /* 0x134 */ Vec atFromAngle;
+    /* 0x140 */ Vec unk140[2];
+    /* 0x158 */ Vec work;
     /* 0x164 */ Mtx mtx; /* of the joints */
 } FightCam;
 

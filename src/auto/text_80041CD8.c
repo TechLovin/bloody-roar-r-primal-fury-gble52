@@ -42,14 +42,12 @@ static inline int throwUpdate_chk3(Chr *s, Chr *t, Chr *o) {
     return r;
 }
 
-typedef struct { f32 x, y, z; } V3_39694;
-
 
 static inline f32 (*modelGetJointMtx(Model *model, int joint))[4] {
     return model->joints[joint].jobj->mtx;
 }
 
-static inline void mtxGetPos(f32 (*mtx)[4], V3_39694 *pos) {
+static inline void mtxGetPos(f32 (*mtx)[4], Vec *pos) {
     pos->x = mtx[0][3];
     pos->y = mtx[1][3];
     pos->z = mtx[2][3];
@@ -63,9 +61,9 @@ f32 throwGetDistance(Chr *arg0, Chr *arg1) {
     f32 b[3];
     f32 c[3];
 
-    mtxGetPos(modelGetJointMtx(self->model, 6), (V3_39694 *)a);
-    mtxGetPos(modelGetJointMtx(arg1->model, 6), (V3_39694 *)b);
-    mtxGetPos(modelGetJointMtx(arg1->model, 3), (V3_39694 *)c);
+    mtxGetPos(modelGetJointMtx(self->model, 6), (Vec *)a);
+    mtxGetPos(modelGetJointMtx(arg1->model, 6), (Vec *)b);
+    mtxGetPos(modelGetJointMtx(arg1->model, 3), (Vec *)c);
     c[1] = b[1] = a[1] = 0.0f;
     d1 = PSVECDistance((Vec *) a, (Vec *) b);
     d2 = PSVECDistance((Vec *) a, (Vec *) c);

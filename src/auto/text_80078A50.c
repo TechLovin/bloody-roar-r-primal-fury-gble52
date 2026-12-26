@@ -380,14 +380,10 @@ u32 *scrOpSprite(Script *script, ScrThread *thread, u32 *p) {
     return p;
 }
 
-typedef struct PrimVec {
-    f32 x, y, z;
-} PrimVec;
-
 /* the primitive being built by scrOpPrim */
 static u32 scrPrimTex;
 static u32 scrPrimTexFlags;
-static PrimVec *scrPrimPos;
+static Vec *scrPrimPos;
 static u32 *scrPrimColors;
 static u8 scrPrimCount;
 static u8 scrPrimWidth;
@@ -419,7 +415,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
                 heapFree(&mainHeap, scrPrimPos);
                 scrPrimPos = NULL;
             }
-            scrPrimPos = (PrimVec *) heapAlloc(&mainHeap, *a * sizeof(PrimVec));
+            scrPrimPos = (Vec *) heapAlloc(&mainHeap, *a * sizeof(Vec));
             break;
         case 1:
             if (scrPrimColors != NULL) {
@@ -468,7 +464,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 5:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
-        scrPrimPos = (PrimVec *)a;
+        scrPrimPos = (Vec *)a;
         break;
     case 6:
         q = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, p);
@@ -591,7 +587,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
             break;
         case 2:
             scrPrimCount = d[0];
-            scrPrimPos = (PrimVec *)&d[1];
+            scrPrimPos = (Vec *)&d[1];
             size = scrPrimCount * 3;
             scrPrimColors = d + size + 1;
             scrPrimWidth = *(d + size + scrPrimCount + 1);
@@ -603,7 +599,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         case 3:
             scrPrimTex = d[0];
             scrPrimTexFlags = d[1];
-            scrPrimPos = (PrimVec *)&d[2];
+            scrPrimPos = (Vec *)&d[2];
             scrPrimColors = &d[5];
             memcpy(scrPrimSize, &d[6], sizeof(scrPrimSize));
             memcpy(scrPrimUV, &d[8], sizeof(scrPrimUV));
@@ -618,7 +614,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
             scrPrimTex = d[0];
             scrPrimTexFlags = d[1];
             scrPrimCount = d[2];
-            scrPrimPos = (PrimVec *)&d[3];
+            scrPrimPos = (Vec *)&d[3];
             size = scrPrimCount * 3;
             d += size;
             scrPrimColors = d + 3;
@@ -632,7 +628,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
             scrPrimTex = d[0];
             scrPrimTexFlags = d[1];
             scrPrimCount = d[2];
-            scrPrimPos = (PrimVec *)&d[3];
+            scrPrimPos = (Vec *)&d[3];
             size = scrPrimCount * 3;
             d += size;
             scrPrimColors = d + 3;
@@ -650,7 +646,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
             scrPrimTexFlags = d[1];
             scrPrimCount = d[2];
             scrPrimFlags = d[3];
-            scrPrimPos = (PrimVec *)&d[4];
+            scrPrimPos = (Vec *)&d[4];
             scrPrimColors = &d[7];
             d += (scrPrimFlags & 0x100) ? 1 : scrPrimCount;
             memcpy(scrPrimUV, &d[7], sizeof(scrPrimUV[0]));
@@ -1048,7 +1044,7 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 41:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = rankViewUpdate(*a, *b);
+        thread->cond = thread->result = rankViewUpdate((RankView *) *a, *b);
         break;
     case 42:
         p = scrGetTwoOperands(script, thread, &a, &b, p);

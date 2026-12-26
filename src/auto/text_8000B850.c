@@ -31,7 +31,7 @@ static s16 fileAccessMode;
 s32 osHeapBlockCount;
 
 void fileInit(s32 unused0) {
-    M2C_UNK F_SetMode();
+    void F_SetMode();
     F_SetMode();
     fcacheInit(0, 0);
     packInit(0);

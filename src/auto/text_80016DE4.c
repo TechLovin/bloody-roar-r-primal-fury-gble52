@@ -11,8 +11,6 @@
 #include "dolphin/mtx.h"
 
 typedef struct { f32 a, b, c, d; } V4_17;
-typedef struct { f32 x, y, z; } V3_17;
-
 
 /* sysWork: the shape a search found and its set */
 
@@ -68,19 +66,19 @@ static inline void set_x4(f32 *v, f32 x) {
     v[3] = 0.0f;
 }
 
-static inline void sum_v3(V3_17 *dst, V3_17 *a, V3_17 *b) {
+static inline void sum_v3(Vec *dst, Vec *a, Vec *b) {
     dst->x = a->x + b->x;
     dst->y = a->y + b->y;
     dst->z = a->z + b->z;
 }
 
-static inline void scale_v3(V3_17 *dst, V3_17 *src, f32 s) {
+static inline void scale_v3(Vec *dst, Vec *src, f32 s) {
     dst->x = src->x * s;
     dst->y = src->y * s;
     dst->z = src->z * s;
 }
 
-static inline void normalize_v3(V3_17 *dst, V3_17 *src) {
+static inline void normalize_v3(Vec *dst, Vec *src) {
     f32 len = PSVECMag((Vec *) src);
     if (0.0f != len) {
         scale_v3(dst, src, 1.0f / len);
@@ -379,8 +377,8 @@ f32 colSumPush(ColList *list) {
             if ((s->flags & 3) == 0) {
                 v = s->depth;
                 if (v > 0.0f) {
-                    normalize_v3((V3_17 *)d, (V3_17 *)s->pos);
-                    scale_v3((V3_17 *)d, (V3_17 *)d, v);
+                    normalize_v3((Vec *)d, (Vec *)s->pos);
+                    scale_v3((Vec *)d, (Vec *)d, v);
                     *x += d[0];
                     *y += d[1];
                     *z += d[2];
@@ -481,11 +479,11 @@ f32 colFindGround(f32 *point, ColList *list, f32 maxY) {
                 if ((s->flags & 0x10) && (s->flags & 0x8000000)) {
                     ok = 1;
                     get_trans(v1, s->mtx[0]);
-                    sum_v3((V3_17 *)s->pos, (V3_17 *)v1, (V3_17 *)s->end);
+                    sum_v3((Vec *)s->pos, (Vec *)v1, (Vec *)s->end);
                 } else if ((s->flags & 0x20) && (s->flags & 0x4000000)) {
                     ok = 1;
                     get_trans(v2, s->mtx[0]);
-                    sum_v3((V3_17 *)s->pos, (V3_17 *)v2, (V3_17 *)s->start);
+                    sum_v3((Vec *)s->pos, (Vec *)v2, (Vec *)s->start);
                 }
                 if (ok && s->pos[1] < maxY) {
                     d = point[1] - s->pos[1];

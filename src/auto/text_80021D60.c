@@ -283,7 +283,7 @@ void recordDebugPrint(s32 page, s32 *v) {
 
 void *saveDataCollect(void) {
     memcpy(&saveData.options, &optionData, sizeof(saveData.options));
-    memcpy(saveData.option, dbgOptions, sizeof(saveData.option));
+    memcpy(saveData.dbgOptions, &dbgOptions, sizeof(saveData.dbgOptions));
     return &saveData;
 }
 
@@ -303,15 +303,15 @@ void saveDataApply(void *arg0) {
 
     memcpy(&saveData, arg0, sizeof(saveData));
     memcpy(&optionData, &saveData.options, sizeof(saveData.options));
-    memcpy(dbgOptions, saveData.option, sizeof(saveData.option));
+    memcpy(&dbgOptions, saveData.dbgOptions, sizeof(saveData.dbgOptions));
     i = 0;
     saveData.dirty = i;
     optionsApply(&optionData);
-    saveDataInitHeader(dbgOptions);
-    dbgOptions[0] = i;
+    saveDataInitHeader(&dbgOptions);
+    dbgOptions.debug = i;
     i = countKeyBytes(i);
     if (i == 16) {
-        dbgOptions[0] = 1;
+        dbgOptions.debug = 1;
     }
     for (i = 0; i < 16; i++) {
         saveData.key[i] = 0;

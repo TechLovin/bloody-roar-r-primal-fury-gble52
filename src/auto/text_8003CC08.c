@@ -266,10 +266,10 @@ void chrUpdateModel(Chr *p, s32 arg1) {
         *(u32 *) p->model &= ~1;
         var_r4 = 0;
         switch (p->index) {
-        case 0: var_r4 = dbgOptions[0x14 / 2]; break;
-        case 1: var_r4 = dbgOptions[0x16 / 2]; break;
-        case 2: var_r4 = dbgOptions[0x18 / 2]; break;
-        case 3: var_r4 = dbgOptions[0x1A / 2]; break;
+        case 0: var_r4 = dbgOptions.disp[0]; break;
+        case 1: var_r4 = dbgOptions.disp[1]; break;
+        case 2: var_r4 = dbgOptions.disp[2]; break;
+        case 3: var_r4 = dbgOptions.disp[3]; break;
         }
         if (!(var_r4 & 1)) {
             *(u32 *) p->model |= 1;
@@ -323,10 +323,10 @@ void fn_8003D618(void) {
 void chrDebugPrint(Chr *arg0) {
     u32 v = 0;
     if (arg0->index == 0) {
-        v = dbgOptions[0x12];
+        v = dbgOptions.mess[0];
     }
     if (arg0->index == 1) {
-        v = dbgOptions[0x13];
+        v = dbgOptions.mess[1];
     }
     switch (v) {
     case 1:

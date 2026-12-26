@@ -47,7 +47,7 @@ HSD_LObj *lightCreate(void *model, s32 index) {
         HSD_LObjAddAnimAll(lobj, NULL);
     }
     HSD_LObjReqAnimAll(lobj, 0.0f);
-    if (!(*(u32 *) ((u8 *) dbgOptions + 4) & 0x80)) {
+    if (!(dbgOptions.flags & DBG_LIGHT)) {
         p = lobj;
         while (p != NULL) {
             if (p == NULL) {
@@ -92,7 +92,7 @@ HSD_LObj *lightLoad(void *file, s32 index, s32 flags) {
         HSD_LObjAddAnimAll(lobj, NULL);
     }
     HSD_LObjReqAnimAll(lobj, 0.0f);
-    if (!(*(u32 *) ((u8 *) dbgOptions + 4) & 0x80)) {
+    if (!(dbgOptions.flags & DBG_LIGHT)) {
         p = lobj;
         while (p != NULL) {
             if (p == NULL) {
@@ -309,7 +309,7 @@ s32 fogFreeAll(void) {
 void fogGXProc(HSD_GObj *gobj, u32 unused1) {
     s32 pad[2];
     HSD_Fog *fog = gobj->hsd_obj;
-    if (*(u32 *)((u8 *)dbgOptions + 4) & 0x100) {
+    if (dbgOptions.flags & DBG_FOG) {
         HSD_FogSet(fog);
         fogCurrent = fog;
         return;
@@ -319,7 +319,7 @@ void fogGXProc(HSD_GObj *gobj, u32 unused1) {
 }
 
 void fogOn(void) {
-    if (*(u32 *)((u8 *)dbgOptions + 4) & 0x100) {
+    if (dbgOptions.flags & DBG_FOG) {
         HSD_FogSet(fogCurrent);
     } else {
         HSD_FogSet(NULL);

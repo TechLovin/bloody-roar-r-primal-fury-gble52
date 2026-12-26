@@ -5,6 +5,6 @@
 
 void optionsInit(struct Options *options);
 void optionsApply(struct Options *options);
-void saveDataInitHeader(void *arg0);
+void saveDataInitHeader(DbgOptions *options);
 
 #endif

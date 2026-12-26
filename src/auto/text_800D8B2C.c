@@ -116,16 +116,7 @@ s32 *fxSendTwoJoints(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 2;
 }
 
-typedef struct EffVec {
-    f32 x, y, z, w;
-} EffVec;
-
 /* effect parameters at sysWork, read by taskSendList's generators */
-
-typedef struct EffFlags {
-    s32 unk0;
-    u32 flags;
-} EffFlags;
 
 static inline f32 *getJointMtx(Model *src, s32 joint) {
     return src->joints[joint].jobj->mtx[0];
@@ -153,7 +144,7 @@ u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
     f32 *pos;
     f32 *t;
     HSD_Generator *o;
-    if (!(((EffFlags *)dbgOptions)->flags & 8)) {
+    if (!(dbgOptions.flags & DBG_EFFECT)) {
         return b + 0xC;
     }
     t = (f32 *)modelGetMappedJointMtx(*(void **)(a + 0x10C), *(void **)(a + 0x108), *(s32 *)b);
@@ -168,7 +159,7 @@ u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
     sysWork.msgArgs[1] = *(s32 *)(b + 8);
     sysWork.msgFloats[0] = -(1.5f * (f32)*(u32 *)(b + 4) + 10.0f);
     taskSendList(0x10, 0x800, 1);
-    if (((EffFlags *)dbgOptions)->flags & 0x10) {
+    if (dbgOptions.flags & DBG_MOJI) {
         s32 st;
         if (optionData.blood != 0 && ((st = *(s32 *)(a + 0x7F4)) == 0xC || st == 2)) {
             o = psStartGenerator(0, 0, 2);
@@ -273,7 +264,7 @@ u8 *fxStartSpark(s32 unused, Chr *chr, s32 *arg1) {
     s16 *s;
     u8 *p = (u8 *)arg1;
     FxSpark *r;
-    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
+    if (!(dbgOptions.flags & DBG_EFFECT)) {
         p += 4;
         switch (kind) {
         case 0: p += 0x28; break;
@@ -345,7 +336,7 @@ u8 *fxStartSpark(s32 unused, Chr *chr, s32 *arg1) {
 
 void *fxStartTrail(void *unused, Chr *arg0, u8 *arg1) {
     FxTrail *r;
-    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
+    if (!(dbgOptions.flags & DBG_EFFECT)) {
         return arg1 + 0x38;
     }
     r = fxTrailCreate(arg0, (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
@@ -383,7 +374,7 @@ void *fxStartFlare(void *arg0, s32 arg1, void *arg2) {
     void **n;
     s32 r;
     s32 pad[2];
-    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
+    if (!(dbgOptions.flags & DBG_EFFECT)) {
         return (u8 *)arg2 + 0x10;
     }
     r = txgLoad((s32)p, 0);
@@ -455,7 +446,7 @@ u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
     FxTrailMulti *r;
     int i;
 
-    if (!(((EffFlags *)dbgOptions)->flags & 8)) {
+    if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (arg2[0]) {
         case 0:
             arg2 += 2;
@@ -526,7 +517,7 @@ u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
     return (u8 *)arg2;
 }
 /* Translation column of a 3x4 matrix. */
-static inline void mtxGetPos(f32 *m, EffVec *out) {
+static inline void mtxGetPos(f32 *m, Vec4 *out) {
     out->x = m[3];
     out->y = m[7];
     out->z = m[11];
@@ -537,7 +528,7 @@ static inline s32 angleToIndex(s32 angle) {
     return (angle + 2) >> 2;
 }
 
-static inline void vecCopy(EffVec *in, EffVec *out) {
+static inline void vecCopy(Vec4 *in, Vec4 *out) {
     out->x = in->x;
     out->y = in->y;
     out->z = in->z;
@@ -551,7 +542,7 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *arg1) {
     s32 b;
     s32 *p = arg1 + 1;
     s32 d;
-    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
+    if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (kind) {
         case 0: p = (s32 *)((u8 *)p + 0x44); break;
         case 1: p = (s32 *)((u8 *)p + 0x48); break;
@@ -622,7 +613,7 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *arg1) {
     u32 i;
     s32 look;
     s32 *p = arg1 + 1;
-    if (!(((EffFlags *)dbgOptions)->flags & 8)) {
+    if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (kind) {
         case 0: p += 0x11; break;
         case 1: p += 0x11; break;
@@ -650,13 +641,13 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *arg1) {
             f32 s;
             s32 ang = i * step;
             s32 idx;
-            mtxGetPos(b, (EffVec *)v);
+            mtxGetPos(b, (Vec4 *)v);
             s = ((f32 *)p)[3] + (((f32 *)p)[4] - ((f32 *)p)[3]) * (f32)(s32)HSD_Rand() / 65536.0f;
             idx = angleToIndex(ang);
             v[0] += s * sinTable[(idx + 0x1000) & 0x3FFF];
             v[1] = chr->groundY;
             v[2] += s * sinTable[idx & 0x3FFF];
-            vecCopy((EffVec *)v, (EffVec *)&e->pos);
+            vecCopy((Vec4 *)v, (Vec4 *)&e->pos);
             vecFromPolar(&e->dir.x, 182.04445f * ((f32 *)q)[2], 0x18000 - ang);
             e->spreadMin = 182.04445f * ((f32 *)p)[5];
             e->spreadMax = 182.04445f * ((f32 *)p)[6];
@@ -718,7 +709,7 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
     s32 id;
     s32 pad[2];
 
-    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
+    if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (*arg2) {
         case 0:
             arg2 += 0x10;
@@ -776,7 +767,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
     u8 *s;
     f32 sp20[3];
     f32 sp14[3];
-    if ((*(u32 *)((u8 *)dbgOptions + 4) & 0x18) != 0x18) {
+    if ((dbgOptions.flags & (DBG_EFFECT | DBG_MOJI)) != (DBG_EFFECT | DBG_MOJI)) {
         switch (t) {
         case 0: p += 4; break;
         case 1: p += 0x10; break;
@@ -864,7 +855,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
     t = arg0[0];
     a = sysWork.msgPtrs[2];
     b = sysWork.msgPtrs[3];
-    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
+    if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (t) {
         case 0: p += 0xC; break;
         case 1:
@@ -919,7 +910,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
         sysWork.msgArgs[1] = *(s32 *)(p + 8);
     }
     taskSendList(0x10, 0x800, 1);
-    if (*(u32 *)((u8 *)dbgOptions + 4) & 0x10) {
+    if (dbgOptions.flags & DBG_MOJI) {
         if (flag == 0) {
             q = psStartGenerator(0, 5, 0);
             q->random = -(1.5f * (f32)v + 10.0f);
@@ -964,7 +955,7 @@ void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
     u32 w;
     s32 pad[2];
     Model *base = sysWork.msgPtrs[2];
-    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
+    if (!(dbgOptions.flags & DBG_EFFECT)) {
         return arg1 + 0x38;
     }
     r = fxTrailCreate(NULL, base->joints[*(s32 *)arg1].jobj->mtx, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
@@ -1047,7 +1038,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     HSD_psAppSRT *srt;
     u32 *p = args + 1;
     s32 event;
-    if ((*(u32 *)((u8 *)dbgOptions + 4) & 0x18) != 0x18) {
+    if ((dbgOptions.flags & (DBG_EFFECT | DBG_MOJI)) != (DBG_EFFECT | DBG_MOJI)) {
         SKIP_GENERATOR_ARGS(p, type);
         return p;
     }
@@ -1265,7 +1256,7 @@ void *fxStartTrailParticle(void *unused, Chr *arg0, s32 *arg1) {
     s32 *p = arg1 + 1;
     FxTrailParticle *r;
 
-    if ((*(u32 *)((u8 *)dbgOptions + 4) & 0x18) != 0x18) {
+    if ((dbgOptions.flags & (DBG_EFFECT | DBG_MOJI)) != (DBG_EFFECT | DBG_MOJI)) {
         switch (kind) {
         case 0: p = (s32 *)((u8 *)p + 0x20); break;
         case 1: p = (s32 *)((u8 *)p + 0x2C); break;

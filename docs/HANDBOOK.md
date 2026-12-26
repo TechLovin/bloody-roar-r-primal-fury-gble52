@@ -148,7 +148,7 @@ src/auto/                    whatever is not identified yet
 |---|---|---|---|
 | `extern` lines pasted into source files | 4987 | 10,691 | 165 |
 | Pragma lines | 3829 | 1253 | 1,502 (1,214 came with the MetroTRK source) |
-| `M2C_*` decompiler macros | 147 | 2116 | 342 |
+| `M2C_*` decompiler macros | 147 | 2116 | 0 |
 
 What Gauntlet learned while removing them:
 

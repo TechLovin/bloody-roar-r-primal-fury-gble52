@@ -17,6 +17,7 @@
 #include "stdio.h"
 #include "string.h"
 
+
 static s32 rankViewPage;
 
 /* per-character record: wins[n] counts the wins against character n */
@@ -53,16 +54,17 @@ void *rankViewCreate(s32 arg0) {
 }
 
 s32 rankViewInit(s32 arg0, s32 unused1) {
-    M2C_FIELD(arg0, s32 *, 0x7C) = 0;
-    M2C_FIELD(arg0, s32 *, 0x80) = 0;
-    M2C_FIELD(arg0, s32 *, 0x84) = 0;
-    M2C_FIELD(arg0, s32 *, 0x88) = 0;
+    RankView *view = (RankView *) arg0;
+    view->unk7C = 0;
+    view->unk80 = 0;
+    view->unk84 = 0;
+    view->unk88 = 0;
     return 0;
 }
 
-s32 rankViewUpdate(s32 a, s32 unused1) {
+s32 rankViewUpdate(RankView *view, s32 unused1) {
     if (!(*(u32 *)&gameWork & 0x81)) {
-        rankViewStart((void *) a, rankViewPage);
+        rankViewStart(view, rankViewPage);
         rankViewPage += 1;
         return 0;
     }
@@ -77,8 +79,8 @@ s32 fn_8006BEB4(s32 unused0, s32 unused1) {
     return 0;
 }
 
-s32 rankViewStart(void *arg0, s32 arg1) {
-    *(s32 *)((u8 *)arg0 + 0x88) = 0;
+s32 rankViewStart(RankView *view, s32 arg1) {
+    view->unk88 = 0;
     sysWork.msgArgs[0] = 0;
     taskSendAll(0x10000);
     return 0;

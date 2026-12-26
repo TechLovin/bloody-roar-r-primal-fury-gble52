@@ -341,12 +341,11 @@ void viewCamGetUp(s32 arg0, void *arg1) {
 }
 
 void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
-    typedef struct { f32 x, y, z; } V3f;
-    f32 mtx[3][4];
-    V3f dir;
-    V3f axis;
-    V3f up = { 0.0f, 1.0f, 0.0f };
-    V3f diff;
+        f32 mtx[3][4];
+    Vec dir;
+    Vec axis;
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    Vec diff;
     f32 sp14[1];
     f32 angle;
     f32 delta;
@@ -807,7 +806,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
             break;
         }
         case 1:
-            assetMakePath(name, 3, dbgOptions[0x2F], 0, 0, ".mot");
+            assetMakePath(name, 3, dbgOptions.viewMotionType, 0, 0, ".mot");
             q = (u32 *)assetLoad((s32)name, 0x800);
             if (q != NULL) motSetBank(w->motions, 4, 0, (MotBank *)((Asset *) q)->motion);
             q = (u32 *)assetLoad((s32)"chr/cmn/0000.mot", 0x800);
@@ -838,24 +837,24 @@ void viewLoad(void) {
     viewModelGrid[2] = 0;
     switch (viewPad) {
     case 0:
-        assetMakePath((char *) sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], ".dat");
+        assetMakePath((char *) sp8, dbgOptions.viewDir, dbgOptions.viewType, dbgOptions.viewBody, dbgOptions.viewNo, ".dat");
         viewModelLoad(sp8, -1, 0);
         viewLightCreate(sp8, -1, 0);
         break;
     case 1:
-        assetMakePath((char *) sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], ".dat");
+        assetMakePath((char *) sp8, dbgOptions.viewDir, dbgOptions.viewType, dbgOptions.viewBody, dbgOptions.viewNo, ".dat");
         viewModelLoad(sp8, -1, 1);
         viewLightCreate(sp8, -1, 0);
         break;
     case 2:
-        assetMakePath((char *) sp8, 1, dbgOptions[0x36 / 2], dbgOptions[0x3E / 2], 0, ".dat");
+        assetMakePath((char *) sp8, 1, dbgOptions.type[0], dbgOptions.body[0], 0, ".dat");
         viewModelLoad(sp8, -1, 0);
         viewLightCreate(sp8, -1, 0);
-        assetMakePath((char *) sp8, 1, dbgOptions[0x38 / 2], dbgOptions[0x40 / 2], 0, ".dat");
+        assetMakePath((char *) sp8, 1, dbgOptions.type[1], dbgOptions.body[1], 0, ".dat");
         viewModelLoad(sp8, -1, 0);
-        assetMakePath((char *) sp8, 1, dbgOptions[0x3A / 2], dbgOptions[0x42 / 2], 0, ".dat");
+        assetMakePath((char *) sp8, 1, dbgOptions.type[2], dbgOptions.body[2], 0, ".dat");
         viewModelLoad(sp8, -1, 0);
-        assetMakePath((char *) sp8, 1, dbgOptions[0x3C / 2], dbgOptions[0x44 / 2], 0, ".dat");
+        assetMakePath((char *) sp8, 1, dbgOptions.type[3], dbgOptions.body[3], 0, ".dat");
         viewModelLoad(sp8, -1, 0);
         break;
     case -1:
@@ -1067,12 +1066,12 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
             case 3:
                 if (padAll.repeat & 0x800) {
                     char name[0x100];
-                    assetMakePath(name, 1, dbgOptions[0x1D], dbgOptions[0x21], 0, ".dat");
+                    assetMakePath(name, 1, dbgOptions.type[2], dbgOptions.body[2], 0, ".dat");
                     viewModelLoad(name, -1, 0);
                 }
                 if (padAll.repeat & 0x400) {
                     char name[0x100];
-                    assetMakePath(name, 1, dbgOptions[0x1E], dbgOptions[0x22], 0, ".dat");
+                    assetMakePath(name, 1, dbgOptions.type[3], dbgOptions.body[3], 0, ".dat");
                     viewModelLoad(name, -1, 0);
                 }
                 if (padAll.repeat & 0x200) {
@@ -1324,7 +1323,7 @@ void viewMenuUpdate(HSD_GObj *gobj) {
     u32 *in;
 
     obj = gobj->user_data;
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         switch (viewPad) {
         case 0:
         case 1:
@@ -1486,7 +1485,7 @@ void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
             if (*(void **)(p + 0xAC) != NULL) {
                 viewDrawJoint(*(void **)(p + 0xAC));
             }
-            if (dbgOptions[0x17] & 2) {
+            if (dbgOptions.stageDisp & 2) {
                 viewDrawGrid();
                 viewDrawAxes();
             }
@@ -1842,7 +1841,7 @@ s32 viewRun(s32 arg0) {
     case 2:
         break;
     case 3:
-        assetMakePath(path, dbgOptions[0x2B], dbgOptions[0x2C], dbgOptions[0x2E], dbgOptions[0x2D], ".txg");
+        assetMakePath(path, dbgOptions.viewDir, dbgOptions.viewType, dbgOptions.viewBody, dbgOptions.viewNo, ".txg");
         txgLoad((s32)path, 0x800);
         break;
     }
@@ -1918,13 +1917,13 @@ s32 fightTestRun(u32 arg0) {
     }
     frameInit(0);
     frameLoopBegin();
-    gamePreload(dbgOptions[0x19], dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[0x1C], dbgOptions[0x20], 2);
-    gameWork.stage = dbgOptions[0x19];
+    gamePreload(dbgOptions.stage, dbgOptions.type[0], dbgOptions.body[0], dbgOptions.type[1], dbgOptions.body[1], 2);
+    gameWork.stage = dbgOptions.stage;
     fightCreate(0);
-    chrCreate(0, dbgOptions[0x27], dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 0);
-    chrCreate(1, dbgOptions[0x28], dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 0);
+    chrCreate(0, dbgOptions.cpu[0], dbgOptions.type[0], dbgOptions.body[0], dbgOptions.chrFlags[0], dbgOptions.life[0], 0);
+    chrCreate(1, dbgOptions.cpu[1], dbgOptions.type[1], dbgOptions.body[1], dbgOptions.chrFlags[1], dbgOptions.life[1], 0);
     gameApplyOptions(&optionData);
-    gameApplyDebugMenu((u8 *)dbgOptions);
+    gameApplyDebugMenu(&dbgOptions);
     if (!(arg0 & 0x10)) {
         sysWork.result = 0;
         sysWork.unk50 = 0;

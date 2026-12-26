@@ -272,7 +272,7 @@ int seSetVolume(int v) {
 }
 
 void sndSetStereo(s32 arg0) {
-    M2C_UNK sndOutputMode(M2C_UNK);
+    void sndOutputMode(s32);
     switch (arg0) {                                 /* irregular */
     case 0:
         sndOutputMode(0);

@@ -140,54 +140,18 @@ void HSD_GObj_JObjCallback(HSD_GObj *gobj, u32 pass) {
     HSD_JObjDispAll(jobj, 0, gobjGetRenderPass(pass), 0);
 }
 
-void gobjUnrefCObj(void *arg0) {
-    s32 var_r0;
-    u16 temp_r4;
-    void *temp_r4_2;
-    void *temp_r4_3;
-
-    if (arg0 != NULL) {
-        temp_r4 = M2C_FIELD(arg0, u16 *, 4);
-        var_r0 = temp_r4 == 0xFFFF;
-        switch (var_r0) {
-        case 0:
-            M2C_FIELD(arg0, u16 *, 4) = (u16) (temp_r4 - 1);
-            var_r0 = temp_r4 == 0;
-            break;
-        default:
-            break;
-        }
-        if ((var_r0 != 0) && (arg0 != NULL)) {
-            temp_r4_2 = M2C_FIELD(arg0, void **, 0);
-            M2C_FIELD(temp_r4_2, M2C_UNK (**)(void *, void *), 0x30)(arg0, temp_r4_2);
-            temp_r4_3 = M2C_FIELD(arg0, void **, 0);
-            M2C_FIELD(temp_r4_3, M2C_UNK (**)(void *, void *), 0x34)(arg0, temp_r4_3);
+void gobjUnrefCObj(void *obj) {
+    if (obj != NULL) {
+        if (ref_DEC(obj)) {
+            hsdDelete(obj);
         }
     }
 }
 
-void gobjUnrefFog(void *arg0) {
-    s32 var_r0;
-    u16 temp_r4;
-    void *temp_r4_2;
-    void *temp_r4_3;
-
-    if (arg0 != NULL) {
-        temp_r4 = M2C_FIELD(arg0, u16 *, 4);
-        var_r0 = temp_r4 == 0xFFFF;
-        switch (var_r0) {
-        case 0:
-            M2C_FIELD(arg0, u16 *, 4) = (u16) (temp_r4 - 1);
-            var_r0 = temp_r4 == 0;
-            break;
-        default:
-            break;
-        }
-        if ((var_r0 != 0) && (arg0 != NULL)) {
-            temp_r4_2 = M2C_FIELD(arg0, void **, 0);
-            M2C_FIELD(temp_r4_2, M2C_UNK (**)(void *, void *), 0x30)(arg0, temp_r4_2);
-            temp_r4_3 = M2C_FIELD(arg0, void **, 0);
-            M2C_FIELD(temp_r4_3, M2C_UNK (**)(void *, void *), 0x34)(arg0, temp_r4_3);
+void gobjUnrefFog(void *obj) {
+    if (obj != NULL) {
+        if (ref_DEC(obj)) {
+            hsdDelete(obj);
         }
     }
 }

@@ -258,8 +258,6 @@ static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
 }
 
 
-typedef struct V3 { f32 x, y, z; } V3;
-
 static inline u32 SpriteWork_find(SpriteWork *t, u16 id) {
     u16 *p;
     u32 ret = 0;
@@ -472,7 +470,6 @@ static inline u8 *textBuf_putString(TextObj **pb, const char *str) {
     return dst;
 }
 
-typedef struct { f32 x, y, z; } Vec3_;
 void drawInit(u16 arg0, s32 arg1) {
     s32 i;
     objListClear();
@@ -3675,64 +3672,64 @@ void primDrawLineStrip(u8 *arg0, s32 arg1, u8 arg2) {
 void primDrawSprite(void *arg0, f32 *arg1, u8 prev) {
     EffSprite *obj = (EffSprite *)arg0;
     f32 s0, t0, s1, t1, s2, t2, s3, t3;
-    f32 rot[12];
-    f32 bill[12];
-    f32 m[12];
-    f32 trans[12];
+    Mtx rot;
+    Mtx bill;
+    Mtx m;
+    Mtx trans;
     f32 sz;
     f32 x0, y0, x1, y1;
 
     texLoad(texIdFind(obj->tex), obj->hi, ((u8 *)&obj->w28)[1], ((u8 *)&obj->w28)[2], ((u8 *)&obj->w28)[3]);
-    PSMTXIdentity((f32 (*)[4]) trans);
+    PSMTXIdentity(trans);
     mtxSetTrans(trans, obj->pos[0], obj->pos[1], obj->pos[2]);
-    PSMTXConcat((f32 (*)[4]) arg1, (f32 (*)[4]) trans, (f32 (*)[4]) trans);
-    PSMTXIdentity((f32 (*)[4]) bill);
-    PSMTXIdentity((f32 (*)[4]) rot);
-    PSMTXIdentity((f32 (*)[4]) m);
+    PSMTXConcat((f32 (*)[4]) arg1, trans, trans);
+    PSMTXIdentity(bill);
+    PSMTXIdentity(rot);
+    PSMTXIdentity(m);
     if (obj->h24 & 0xE0) {
         if (obj->h24 & 0x20) {
-            bill[1] = arg1[1];
-            bill[2] = arg1[2];
-            bill[5] = arg1[5];
-            bill[6] = arg1[6];
-            bill[9] = arg1[9];
-            bill[10] = arg1[10];
+            bill[0][1] = arg1[1];
+            bill[0][2] = arg1[2];
+            bill[1][1] = arg1[5];
+            bill[1][2] = arg1[6];
+            bill[2][1] = arg1[9];
+            bill[2][2] = arg1[10];
         }
         if (obj->h24 & 0x40) {
-            bill[0] = arg1[0];
-            bill[2] = arg1[2];
-            bill[4] = arg1[4];
-            bill[6] = arg1[6];
-            bill[8] = arg1[8];
-            bill[10] = arg1[10];
+            bill[0][0] = arg1[0];
+            bill[0][2] = arg1[2];
+            bill[1][0] = arg1[4];
+            bill[1][2] = arg1[6];
+            bill[2][0] = arg1[8];
+            bill[2][2] = arg1[10];
         } else if (obj->h24 & 0x80) {
-            bill[0] = arg1[0];
-            bill[1] = arg1[1];
-            bill[4] = arg1[4];
-            bill[5] = arg1[5];
-            bill[8] = arg1[8];
-            bill[9] = arg1[9];
+            bill[0][0] = arg1[0];
+            bill[0][1] = arg1[1];
+            bill[1][0] = arg1[4];
+            bill[1][1] = arg1[5];
+            bill[2][0] = arg1[8];
+            bill[2][1] = arg1[9];
         }
     }
     if (obj->scale && (obj->h24 & 0xE)) {
         if (obj->h24 & 2) {
-            PSMTXRotRad((f32 (*)[4]) rot, 'x', 0.017453292f * -obj->scale);
-            PSMTXConcat((f32 (*)[4]) m, (f32 (*)[4]) rot, (f32 (*)[4]) m);
+            PSMTXRotRad(rot, 'x', 0.017453292f * -obj->scale);
+            PSMTXConcat(m, rot, m);
         }
         if (obj->h24 & 4) {
-            PSMTXRotRad((f32 (*)[4]) rot, 'y', 0.017453292f * -obj->scale);
-            PSMTXConcat((f32 (*)[4]) m, (f32 (*)[4]) rot, (f32 (*)[4]) m);
+            PSMTXRotRad(rot, 'y', 0.017453292f * -obj->scale);
+            PSMTXConcat(m, rot, m);
         }
         if (obj->h24 & 8) {
-            PSMTXRotRad((f32 (*)[4]) rot, 'z', 0.017453292f * -obj->scale);
-            PSMTXConcat((f32 (*)[4]) m, (f32 (*)[4]) rot, (f32 (*)[4]) m);
+            PSMTXRotRad(rot, 'z', 0.017453292f * -obj->scale);
+            PSMTXConcat(m, rot, m);
         }
     }
-    PSMTXConcat((f32 (*)[4]) bill, (f32 (*)[4]) m, (f32 (*)[4]) m);
-    m[3] = trans[3];
-    m[7] = trans[7];
-    m[11] = trans[11];
-    GXLoadPosMtxImm((f32 (*)[4]) m, 0);
+    PSMTXConcat(bill, m, m);
+    m[0][3] = trans[0][3];
+    m[1][3] = trans[1][3];
+    m[2][3] = trans[2][3];
+    GXLoadPosMtxImm(m, 0);
     x1 = obj->size[0];
     y1 = -obj->size[1];
     if (obj->h24 & 1) {
@@ -3814,10 +3811,10 @@ void primDrawTriStrip(EffMesh *mesh, void *arg1) {
         PSMTXIdentity(m);
         if (mesh->rot != NULL) {
             rotToAxis(quat, mesh->rot);
-            axisToMtx(quat, (f32 *)m);
+            axisToMtx(quat, m);
         }
         if (mesh->scale != NULL) {
-            mtxSetTransVec(mesh->scale, m);
+            mtxSetTransVec((Vec *) mesh->scale, m);
         }
         PSMTXConcat(arg1, m, m);
     } else {
@@ -3859,10 +3856,10 @@ void primDrawTriFan(EffMesh *mesh, void *arg1) {
         PSMTXIdentity(m);
         if (mesh->rot != NULL) {
             rotToAxis(quat, mesh->rot);
-            axisToMtx(quat, (f32 *)m);
+            axisToMtx(quat, m);
         }
         if (mesh->scale != NULL) {
-            mtxSetTransVec(mesh->scale, m);
+            mtxSetTransVec((Vec *) mesh->scale, m);
         }
         PSMTXConcat(arg1, m, m);
     } else {
@@ -4156,25 +4153,25 @@ void dbgDrawLine(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
 
 void dbgDrawAxes(void *arg0, void *arg1, f32 farg0) {
     f32 v[3];
-    f32 sp2C[3], sp20[3], sp14[3];
+    f32 x[3], y[3], z[3];
     f32 *p;
 
     v[0] = ((f32 *)arg1)[3];
     v[1] = ((f32 *)arg1)[7];
     v[2] = ((f32 *)arg1)[11];
-    mtxGetAxis(arg1, 0x78, sp2C);
-    mtxGetAxis(arg1, 0x79, sp20);
-    mtxGetAxis(arg1, 0x7A, sp14);
-    PSVECScale((Vec *) sp2C, (Vec *) sp2C, farg0);
-    PSVECScale((Vec *) sp20, (Vec *) sp20, farg0);
-    PSVECScale((Vec *) sp14, (Vec *) sp14, farg0);
-    PSVECAdd((Vec *) sp2C, (Vec *) v, (Vec *) sp2C);
-    PSVECAdd((Vec *) sp20, (Vec *) v, (Vec *) sp20);
-    PSVECAdd((Vec *) sp14, (Vec *) v, (Vec *) sp14);
+    mtxGetAxis(arg1, 'x', (Vec *) x);
+    mtxGetAxis(arg1, 'y', (Vec *) y);
+    mtxGetAxis(arg1, 'z', (Vec *) z);
+    PSVECScale((Vec *) x, (Vec *) x, farg0);
+    PSVECScale((Vec *) y, (Vec *) y, farg0);
+    PSVECScale((Vec *) z, (Vec *) z, farg0);
+    PSVECAdd((Vec *) x, (Vec *) v, (Vec *) x);
+    PSVECAdd((Vec *) y, (Vec *) v, (Vec *) y);
+    PSVECAdd((Vec *) z, (Vec *) v, (Vec *) z);
     p = (f32 *)primAlloc(1);
     if (p != 0) {
         p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
-        p[5] = sp2C[0]; p[6] = sp2C[1]; p[7] = sp2C[2];
+        p[5] = x[0]; p[6] = x[1]; p[7] = x[2];
         *(u32 *)(p + 8) = 0xFF0000FF;
         *(u32 *)(p + 9) = 0xFF000000;
         *((u8 *)p + 7) = 6;
@@ -4184,7 +4181,7 @@ void dbgDrawAxes(void *arg0, void *arg1, f32 farg0) {
     p = (f32 *)primAlloc(1);
     if (p != 0) {
         p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
-        p[5] = sp20[0]; p[6] = sp20[1]; p[7] = sp20[2];
+        p[5] = y[0]; p[6] = y[1]; p[7] = y[2];
         *(u32 *)(p + 8) = 0xFF00FF;
         *(u32 *)(p + 9) = 0xFF0000;
         *((u8 *)p + 7) = 6;
@@ -4194,7 +4191,7 @@ void dbgDrawAxes(void *arg0, void *arg1, f32 farg0) {
     p = (f32 *)primAlloc(1);
     if (p != 0) {
         p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
-        p[5] = sp14[0]; p[6] = sp14[1]; p[7] = sp14[2];
+        p[5] = z[0]; p[6] = z[1]; p[7] = z[2];
         *(u32 *)(p + 8) = 0xFFFF;
         *(u32 *)(p + 9) = 0xFF00;
         *((u8 *)p + 7) = 6;
@@ -4306,7 +4303,7 @@ void dbgDrawCircle(s32 unused, f32 *p, s32 arg2, f32 a) {
 }
 
 void dbgDrawQuad(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
-    Vec3_ v[4];
+    Vec v[4];
     u32 i;
     for (i = 0; i < 4; i++) {
         vecZero((f32 *)&v[i]);
@@ -4321,7 +4318,7 @@ void dbgDrawQuad(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
 
 void dbgDrawTriangle(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
     extern void primAddTriStrip(void *, void *, s32, s32, s32, s32, s32, s32, s32);
-    Vec3_ v[3];
+    Vec v[3];
     u32 i;
     s32 k = 0x300;
     for (i = 0; i < 3; i++) {
@@ -4337,7 +4334,7 @@ void dbgDrawTriangle(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
 
 void dbgDrawDisc(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
     f32 mtx[14];
-    V3 v[18];
+    Vec v[18];
     s32 list[18];
     f32 ang;
     int i;

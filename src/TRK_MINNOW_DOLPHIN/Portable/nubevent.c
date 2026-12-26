@@ -87,10 +87,10 @@ s32 TRKPostEvent(TRKEvent *event) {
     return ret;
 }
 #pragma pop
-void TRKConstructEvent(void *arg0, s8 arg1) {
-    M2C_FIELD(arg0, s8 *, 0) = arg1;
-    M2C_FIELD(arg0, s32 *, 4) = 0;
-    M2C_FIELD(arg0, s32 *, 8) = -1;
+void TRKConstructEvent(TRKEvent *event, s8 type) {
+    event->eventType = type;
+    event->eventID = 0;
+    event->msgBufID = -1;
 }
 #pragma push
 #pragma scheduling 401

@@ -21,7 +21,7 @@ extern HSD_Joint fxViewModel2Joint4;
 void vecFromPolarDeg(f32 *out, f32 x, f32 y);
 void vecFromPolar(f32 *out, s32 x, s32 y);
 void vecFromPolarX(f32 *out, s32 x, s32 y);
-void vec2Lerp(void *arg0, void *arg1, void *arg2, f32 farg0);
+void vec2Lerp(Vec *out, Vec *a, Vec *b, f32 t);
 void mtxFromYAxis(f32 *out, f32 *in);
 void mtxFromYDir(f32 *arg0, f32 *arg1);
 void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2);

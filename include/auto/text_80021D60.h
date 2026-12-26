@@ -14,7 +14,7 @@ typedef struct WinEntry {
 typedef struct WinWork {
     u8 key[0x20];
     s32 dirty;
-    s16 option[0x36];
+    u8 dbgOptions[0x6C];         /* copy of dbgOptions but for its last word */
     Options options;             /* copy of optionData */
     u8 padEC[0x54C - 0xEC];
     WinEntry entries[18];

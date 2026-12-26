@@ -839,7 +839,7 @@ MoviePlayer *hvqmOpen(char *name, s32 readBlockSize, s32 readBlockCount, u32 fra
 }
 
 void hvqmInit(void) {
-    M2C_UNK hvqmDecodeInit();
+    void hvqmDecodeInit(); /* keeps it from being inlined */
     hvqmWork = 0;
     hvqmAudioNodes = 0;
     hvqmReadInit();

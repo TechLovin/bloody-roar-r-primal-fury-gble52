@@ -329,12 +329,12 @@ void dbgTextReset(void) {
 }
 
 void dbgSetupGX(void) {
-    M2C_UNK sp8[12];
+    Mtx mtx;
 
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp8);
-    GXLoadPosMtxImm((f32 (*)[4]) sp8, 0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+    GXLoadPosMtxImm(mtx, 0);
     HSD_StateSetLineWidth(dbgText.lineWidth, 5);
     HSD_StateSetPointSize(dbgText.lineWidth, 5);
     HSD_SetupRenderMode(0x68000002);

@@ -361,7 +361,7 @@ void pauseInit(s32 arg0) {
     case 0:
         break;
     case 1:
-        if (dbgOptions[0] != 0) {
+        if (dbgOptions.debug != 0) {
             pauseDebugInit();
         }
         break;
@@ -474,7 +474,7 @@ void sysInitHSD(void) {
 }
 
 PauseState pauseState;
-s16 dbgOptions[56];
+DbgOptions dbgOptions;
 Options optionData;
 u8 videoConfig[0x40];
 SysWork sysWork;

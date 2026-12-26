@@ -148,11 +148,11 @@ s32 obj2dTask(s32 *arg0, u32 arg1) {
             obj2dUpdate((Obj2d *) arg0);
         }
         if (obj->flags & 0x10) {
-            if (!(*(u32 *)((u8 *)dbgOptions + 4) & 4)) {
+            if (!(dbgOptions.flags & DBG_GAUGE)) {
                 return 0;
             }
         } else if (obj->flags & 0x20) {
-            if (!(*(u32 *)((u8 *)dbgOptions + 4) & 0x10)) {
+            if (!(dbgOptions.flags & DBG_MOJI)) {
                 return 0;
             }
         }

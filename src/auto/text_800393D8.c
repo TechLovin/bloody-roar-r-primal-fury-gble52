@@ -60,9 +60,7 @@ void moveStoreDelta(Chr *arg0) {
     arg0->lastMove[2] = v[2] - arg0->pos[2];
 }
 
-typedef struct { f32 x, y, z; } V3_394;
-
-static inline void V3_394_sub(V3_394 *r, V3_394 *a, V3_394 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
+static inline void V3_394_sub(Vec *r, Vec *a, Vec *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
 
 /* Not `inline`: its constants are pooled here, before moveUpdatePos's. */
 static f32 sqrtf_80039694(f32 x) {
@@ -78,9 +76,9 @@ static f32 sqrtf_80039694(f32 x) {
     return x;
 }
 
-static inline void V3_394_copy(V3_394 *r, V3_394 *a) { r->x = a->x; r->y = a->y; r->z = a->z; }
+static inline void V3_394_copy(Vec *r, Vec *a) { r->x = a->x; r->y = a->y; r->z = a->z; }
 
-static inline void V3_394_lerp(V3_394 *r, V3_394 *a, V3_394 *b, f32 t) {
+static inline void V3_394_lerp(Vec *r, Vec *a, Vec *b, f32 t) {
     r->x = t * (b->x - a->x) + a->x;
     r->y = t * (b->y - a->y) + a->y;
     r->z = t * (b->z - a->z) + a->z;
@@ -90,14 +88,14 @@ static inline f32 (*modelGetJointMtx(Model *model, int joint))[4] {
     return model->joints[joint].jobj->mtx;
 }
 
-static inline void mtxGetPos(f32 (*mtx)[4], V3_394 *pos) {
+static inline void mtxGetPos(f32 (*mtx)[4], Vec *pos) {
     pos->x = mtx[0][3];
     pos->y = mtx[1][3];
     pos->z = mtx[2][3];
 }
 
 /* World position of one of the model's joints. */
-static inline void modelGetJointPos(Model *model, int joint, V3_394 *pos) {
+static inline void modelGetJointPos(Model *model, int joint, Vec *pos) {
     f32 (*mtx)[4] = modelGetJointMtx(model, joint);
     mtxGetPos(mtx, pos);
 }
@@ -118,7 +116,7 @@ void moveUpdatePos(Chr *arg0, s32 arg1) {
     modelGetPos(arg0->model, (f32 *)arg0->pos);
     arg0->modelAngle = modelGetAngle(arg0->model);
     arg0->angle = moveAngleToDir(arg0, arg0->modelAngle);
-    V3_394_sub((V3_394 *)d, (V3_394 *)arg0->pos, (V3_394 *)v);
+    V3_394_sub((Vec *)d, (Vec *)arg0->pos, (Vec *)v);
     arg0->centerAngle = ((mathAtan2(d[0], -d[2]) - arg0->modelAngle) << 16) >> 16;
     arg0->centerDist = PSVECMag((Vec *) d);
     joints = arg0->model->joints;
@@ -141,7 +139,7 @@ s32 moveDirToAngle(Chr *arg0, s32 arg1) {
 }
 
 /* Heading of a vector in the ground plane. */
-static inline s32 V3_394_yaw(V3_394 *v) { return mathAtan2(v->x, -v->z); }
+static inline s32 V3_394_yaw(Vec *v) { return mathAtan2(v->x, -v->z); }
 
 /* Drops two points onto the ground plane. */
 static inline void flattenPoints(f32 *a, f32 *b) {
@@ -174,19 +172,19 @@ void moveUpdateTarget(Chr *self, int unused) {
     pos[1] = stageGetGroundY(0);
     pos[2] = *(f32 *)((u8 *)stageGetCenterMtx(0) + 0x2C);
     if (p != NULL) {
-        modelGetJointPos(p->model, 6, (V3_394 *)a);
-        modelGetJointPos(p->model, 3, (V3_394 *)b);
-        V3_394_lerp((V3_394 *)mid0, (V3_394 *)b, (V3_394 *)a, 0.5f);
-        V3_394_copy((V3_394 *)tgt, (V3_394 *)p->pos);
+        modelGetJointPos(p->model, 6, (Vec *)a);
+        modelGetJointPos(p->model, 3, (Vec *)b);
+        V3_394_lerp((Vec *)mid0, (Vec *)b, (Vec *)a, 0.5f);
+        V3_394_copy((Vec *)tgt, (Vec *)p->pos);
     } else {
-        V3_394_copy((V3_394 *)mid0, (V3_394 *)pos);
-        V3_394_copy((V3_394 *)tgt, (V3_394 *)pos);
+        V3_394_copy((Vec *)mid0, (Vec *)pos);
+        V3_394_copy((Vec *)tgt, (Vec *)pos);
     }
-    modelGetJointPos(arg0->model, 6, (V3_394 *)a);
-    modelGetJointPos(arg0->model, 3, (V3_394 *)b);
-    V3_394_lerp((V3_394 *)mid1, (V3_394 *)b, (V3_394 *)a, 0.5f);
-    V3_394_sub((V3_394 *)d, (V3_394 *)arg0->pos, (V3_394 *)tgt);
-    arg0->angleDiff = ((V3_394_yaw((V3_394 *)d) - arg0->modelAngle) << 16) >> 16;
+    modelGetJointPos(arg0->model, 6, (Vec *)a);
+    modelGetJointPos(arg0->model, 3, (Vec *)b);
+    V3_394_lerp((Vec *)mid1, (Vec *)b, (Vec *)a, 0.5f);
+    V3_394_sub((Vec *)d, (Vec *)arg0->pos, (Vec *)tgt);
+    arg0->angleDiff = ((V3_394_yaw((Vec *)d) - arg0->modelAngle) << 16) >> 16;
     arg0->enemyPitch = mathAtan2(d[1], sqrtf_80039694(d[0] * d[0] + d[2] * d[2]));
     arg0->heightDiff = arg0->pos[1] - tgt[1];
     flattenPoints(mid0, mid1);

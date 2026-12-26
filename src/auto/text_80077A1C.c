@@ -260,7 +260,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
         s32 z;
         c = scrGetOperand(script, thread, &p58, c);
         obj = (Chr *) *p58;
-        if (!(*(s32 *)((u8 *)dbgOptions + 4) & 8)) {
+        if (!(dbgOptions.flags & DBG_EFFECT)) {
             return c += 5;
         }
         x = c[2];

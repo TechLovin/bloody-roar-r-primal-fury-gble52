@@ -26,7 +26,6 @@ s32 poolCreate(s32 arg0, s32 arg1);
 static AssetList assetList;
 
 void assetInit(s32 arg0) {
-    s32 poolCreate(M2C_UNK, M2C_UNK);
     AssetList *h = &assetList;
     if (arg0 == 0) {
         h->flags = 0;

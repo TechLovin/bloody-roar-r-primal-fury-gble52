@@ -9,6 +9,6 @@ s32 howToInit(s32 arg0, s32 unused1);
 s32 fn_8005A718(s32 unused0, s32 unused1);
 s32 fn_8005A720(s32 unused0, s32 unused1);
 s32 howToFree(s32 unused0, s32 unused1);
-s32 fn_8005A768(void *arg0);
+s32 fn_8005A768(s32 *work);
 
 #endif

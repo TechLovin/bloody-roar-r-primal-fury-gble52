@@ -1,12 +1,14 @@
 #ifndef AUTO_TEXT_80006718_H
 #define AUTO_TEXT_80006718_H
 
+#include "dolphin/mtx.h"
+
 #include "common.h"
 
 void mathInitTables(void);
 s32 mathAtan2(f32 x, f32 y);
-s32 vecGetYaw(void *arg0);
-s32 vecGetPitch(void *arg0);
+s32 vecGetYaw(Vec *v);
+s32 vecGetPitch(Vec *v);
 void vecFromAngles(f32 *out, s32 x, s32 y);
 void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale);
 void vecBounce(f32 *v, f32 *w, f32 k);

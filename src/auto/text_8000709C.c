@@ -40,16 +40,16 @@ s32 frameWait(void) {
     s32 HSD_PadGetRawQueueCount();
     u8 r;
 
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfSetTotalTime();
     }
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfInitStat();
     }
     do {
         r = HSD_PadGetRawQueueCount();
     } while (r == 0);
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfSetStartTime();
     }
     return r;
@@ -66,7 +66,7 @@ void frameRender(void) {
             HSD_StartRender(0);
             frameDrawScene(0);
             hsdEndRender();
-            if (dbgOptions[0] != 0) {
+            if (dbgOptions.debug != 0) {
                 HSD_PerfSetDrawTime();
             }
         } else {
@@ -77,7 +77,7 @@ void frameRender(void) {
             HSD_StartRender(2);
             frameDrawScene(0);
             hsdEndRender();
-            if (dbgOptions[0] != 0) {
+            if (dbgOptions.debug != 0) {
                 HSD_PerfSetDrawTime();
             }
         }
@@ -88,7 +88,7 @@ void frameRender(void) {
 }
 
 void framePresent(void) {
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfSetCPUTime();
     }
     if (fn_80150484() != 0) {
@@ -108,7 +108,7 @@ void frameDraw(void) {
     void fn_80007624();
     SysWork *p = &sysWork;
     p->renderCount++;
-    if (dbgOptions[0] != 0) {
+    if (dbgOptions.debug != 0) {
         HSD_PerfSetCPUTime();
     }
     fn_80007624(0);
@@ -118,7 +118,7 @@ void frameDraw(void) {
             HSD_StartRender(0);
             frameDrawScene(0);
             hsdEndRender();
-            if (dbgOptions[0] != 0) {
+            if (dbgOptions.debug != 0) {
                 HSD_PerfSetDrawTime();
             }
             taskRunLists(0x19, 0x1E);
@@ -133,7 +133,7 @@ void frameDraw(void) {
             HSD_StartRender(2);
             frameDrawScene(0);
             hsdEndRender();
-            if (dbgOptions[0] != 0) {
+            if (dbgOptions.debug != 0) {
                 HSD_PerfSetDrawTime();
             }
             taskRunLists(0x19, 0x1E);
@@ -187,31 +187,14 @@ void frameInit(void) {
 }
 
 void frameExit(void) {
-    HSD_CObj *temp_r31;
-    s32 var_r0;
-    u16 temp_r4;
-    void *temp_r4_2;
-    void *temp_r4_3;
+    HSD_CObj *cobj;
 
     dbgTextExit();
     perfGraphRemove((u32) &dbgInitMemGraph);
     perfGraphRemove((u32) &perfGetGraph);
-    if ((temp_r31 = dbgScreenCObj) != NULL) {
-        temp_r4 = M2C_FIELD(temp_r31, u16 *, 4);
-        var_r0 = temp_r4 == 0xFFFF;
-        switch (var_r0) {
-        case 0:
-            M2C_FIELD(temp_r31, u16 *, 4) = (u16) (temp_r4 - 1);
-            var_r0 = temp_r4 == 0;
-            break;
-        default:
-            break;
-        }
-        if ((var_r0 != 0) && (temp_r31 != NULL)) {
-            temp_r4_2 = M2C_FIELD(temp_r31, void **, 0);
-            M2C_FIELD(temp_r4_2, M2C_UNK (**)(void *, void *), 0x30)(temp_r31, temp_r4_2);
-            temp_r4_3 = M2C_FIELD(temp_r31, void **, 0);
-            M2C_FIELD(temp_r4_3, M2C_UNK (**)(void *, void *), 0x34)(temp_r31, temp_r4_3);
+    if ((cobj = dbgScreenCObj) != NULL) {
+        if (ref_DEC(cobj)) {
+            hsdDelete(cobj);
         }
     }
 }
@@ -233,13 +216,13 @@ void frameDrawDebug(s32 arg0) {
     s32 var_r31;
 
     var_r31 = arg0;
-    if (!(M2C_FIELD(dbgOptions, s32 *, 4) & 0x40)) {
+    if (!(dbgOptions.flags & DBG_CPU)) {
         var_r31 |= 3;
     }
-    if (dbgOptions[0] == 0) {
+    if (dbgOptions.debug == 0) {
         var_r31 |= 3;
     }
-    if (dbgOptions[0] == 1) {
+    if (dbgOptions.debug == 1) {
         var_r31 |= 2;
     }
     if (!(var_r31 & 1)) {
