@@ -6,8 +6,8 @@
 #include "auto/text_80010120.h"
 
 s32 texGetSize(u32 fmt, s32 w, s32 h);
-void texPrintInfo(Txg *table, s32 no, s32 img, s32 pal, s32 arg4);
-void texDrawPreview(Txg *table, s32 no, s32 img, s32 pal, s32 arg4);
+void texPrintInfo(Txg *table, s32 no, s32 img, s32 pal, s32 unused4);
+void texDrawPreview(Txg *table, s32 no, s32 img, s32 pal, s32 unused4);
 void modelRemoveShadows(Model *model);
 
 #endif

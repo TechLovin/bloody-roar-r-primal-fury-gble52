@@ -76,7 +76,7 @@ void modelUpdateShadows(Model *model, s32 unused1) {
     }
 }
 
-HSD_LObj *lightGetNth(s32 arg0, s32 unused1) {
+HSD_LObj *lightGetNth(s32 index, s32 unused1) {
     s32 i;
     s32 cnt = -1;
     HSD_LObj *s;
@@ -92,7 +92,7 @@ HSD_LObj *lightGetNth(s32 arg0, s32 unused1) {
                     next = (s == 0) ? 0 : s->next;
                     if (s->flags & 3) {
                         cnt++;
-                        if (cnt == arg0) {
+                        if (cnt == index) {
                             return s;
                         }
                     }
@@ -348,7 +348,7 @@ void chrClearState(Chr *p, s32 unused1) {
     chrClearStatusFlags(p, 0);
 }
 
-void chrRumble(Chr *chr, int arg1, int arg2) {
+void chrRumble(Chr *chr, int pattern, int duration) {
     switch (replayState(-1)) {
     case 3:
     case 4:
@@ -359,7 +359,7 @@ void chrRumble(Chr *chr, int arg1, int arg2) {
         break;
     }
     if (chr->control == 0) {
-        padRumblePlay(chr->index, arg1, arg2);
+        padRumblePlay(chr->index, pattern, duration);
     }
 }
 
@@ -397,7 +397,7 @@ void chrUpdateInputTimers(Chr *a, int unused) {
     }
 }
 
-void chrClearStatusFlags(Chr *chr, s32 arg1) {
+void chrClearStatusFlags(Chr *chr, s32 unused1) {
     chr->chrState &= 0xFFE07FFF;
     chr->stateFlags &= 0x7FF7FFFF;
 }
@@ -527,7 +527,7 @@ s32 chrCheckGround(Chr *p) {
     return ret;
 }
 
-s32 chrCheckRingOut(Chr *p, s32 arg1) {
+s32 chrCheckRingOut(Chr *p, s32 unused1) {
     u32 old;
     u32 v;
     s32 ret;
@@ -553,7 +553,7 @@ s32 chrCheckRingOut(Chr *p, s32 arg1) {
     return ret;
 }
 
-void chrUpdateEnemyFlags(Chr *p, s32 arg1) {
+void chrUpdateEnemyFlags(Chr *p, s32 unused1) {
     Chr *q;
     u32 f;
     p->effectFlags &= 0xFFFFF7FF;

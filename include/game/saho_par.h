@@ -7,7 +7,7 @@
 
 extern HSD_psUserFunc *parUserFuncs[]; /* without a size: it is in .data, not .sdata */
 
-void parInit(s32 arg0, s32 arg1, s32 num);
+void parInit(s32 numParticles, s32 numGenerators, s32 num);
 void parDraw(HSD_GObj *gobj);
 void parExit(void);
 void parKillRange(u32 lo, u32 hi);

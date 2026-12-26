@@ -38,8 +38,8 @@ static void *hvqmReadDoneMsgs[0x10];
 static char hvqmReadMutex[0x18];
 static char hvqmReadName[0x100];
 
-void hvqmReadDone(s32 arg0) {
-    if (arg0 == -1) {
+void hvqmReadDone(s32 result) {
+    if (result == -1) {
         OSSendMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage) 4, 0);
     } else {
         OSSendMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage) 1, 0);
@@ -68,7 +68,7 @@ s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
     return 0;
 }
 
-s32 hvqmReadRelease(s32 arg0) {
+s32 hvqmReadRelease(s32 size) {
     char *b = hvqmReadOSThread;
     MoviePlayer *base = hvqmWork;
     MovieReadBlock *e;
@@ -78,9 +78,9 @@ s32 hvqmReadRelease(s32 arg0) {
     for (i = 0; i < hvqmReadBlockCount; i++, e++) {
         if (e->loopNo == base->decodeLoopNo && e->state == 2
             && e->start <= hvqmReadPos && hvqmReadPos < e->end
-            && e->end <= hvqmReadPos + arg0) {
+            && e->end <= hvqmReadPos + size) {
             e->state = 0;
-            hvqmReadPos += arg0;
+            hvqmReadPos += size;
             OSUnlockMutex((OSMutex *) (b + 0x1370));
             OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 3, 1);
             return 1;
@@ -185,13 +185,13 @@ s32 hvqmReadGetStatus(void) {
     return -1;
 }
 
-s32 hvqmRead(u8 *dst, s32 arg1) {
+s32 hvqmRead(u8 *dst, s32 size) {
     char *b = hvqmReadOSThread;
     MoviePlayer *p = hvqmWork;
     s32 left, n, off;
     MovieReadBlock *e;
     u32 i;
-    if (hvqmReadLength < hvqmReadNext + arg1) {
+    if (hvqmReadLength < hvqmReadNext + size) {
         hvqmReadNext = 0;
         OSLockMutex((OSMutex *) (b + 0x1370));
         e = hvqmReadBlocks;
@@ -206,7 +206,7 @@ s32 hvqmRead(u8 *dst, s32 arg1) {
         OSUnlockMutex((OSMutex *) (b + 0x1370));
         OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 3, 1);
     }
-    left = arg1;
+    left = size;
     off = hvqmReadNext;
     while (1) {
         n = hvqmReadCopy(dst, off, left);
@@ -218,9 +218,9 @@ s32 hvqmRead(u8 *dst, s32 arg1) {
     }
     off = hvqmReadNext;
     hvqmReadPos = off;
-    hvqmReadNext = off + arg1;
-    hvqmReadRelease(arg1);
-    return arg1;
+    hvqmReadNext = off + size;
+    hvqmReadRelease(size);
+    return size;
 }
 
 s32 hvqmReadStop(OSThread *thread) {

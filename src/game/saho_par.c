@@ -68,11 +68,11 @@ void parLoad(void *ptl, void *txg, void *ref) {
     }
 }
 
-void parInit(s32 arg0, s32 arg1, s32 num) {
+void parInit(s32 numParticles, s32 numGenerators, s32 num) {
     s32 parTask(); /* keeps it from being inlined */
     parActive = 1;
-    psInit(arg0);
-    psInitGenerators(arg1);
+    psInit(numParticles);
+    psInitGenerators(numGenerators);
     psInitAppSRT(num, sizeof(HSD_psAppSRT));
     psSetCallbackTable(parCallbackTable);
     HSD_JObjSetSPtclCallback(psStartGeneratorJObjDelayed);
@@ -118,13 +118,13 @@ void parKillRange(u32 lo, u32 hi) {
     }
 }
 
-s32 parTask(ParTask *task, u32 arg1) {
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+s32 parTask(ParTask *task, u32 msg) {
+    if (msg != 0) {
+        if (msg & 1) {
             task->state = 0xF0;
             return 1;
         }
-        if ((arg1 & 0x800) && sysWork.msg == 0x3E9) {
+        if ((msg & 0x800) && sysWork.msg == 0x3E9) {
             parKillGame();
             return 1;
         }

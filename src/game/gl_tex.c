@@ -46,7 +46,7 @@ s32 texGetSize(u32 fmt, s32 w, s32 h) {
     return size;
 }
 
-void texPrintInfo(Txg *table, s32 no, s32 img, s32 pal, s32 arg4) {
+void texPrintInfo(Txg *table, s32 no, s32 img, s32 pal, s32 unused4) {
     s32 size = texGetSize(table->entries[no]->type, table->entries[no]->width, table->entries[no]->height);
 
     dbgPrintf("tex %x numTexGroup %d\n", table, table->count);
@@ -114,7 +114,7 @@ void texPrintInfo(Txg *table, s32 no, s32 img, s32 pal, s32 arg4) {
     dbgPrintf("TlutNo  %3d %x\n", pal, table->entries[no]->data[table->entries[no]->count + pal]);
 }
 
-void texDrawPreview(Txg *table, s32 no, s32 img, s32 pal, s32 arg4) {
+void texDrawPreview(Txg *table, s32 no, s32 img, s32 pal, s32 unused4) {
     f32 vmtx[3][4];
     char tlut[12];
     char tex[0x20];

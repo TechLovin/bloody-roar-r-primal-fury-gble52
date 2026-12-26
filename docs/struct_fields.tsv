@@ -2202,6 +2202,7 @@ mcPlane	30	rowBlockStep		MCPlane: initMCHandler fills it
 mcSaveSector	0	data		McSaveSector: mcStepLoad and mcStepSave write and compare the checksum; saveData
 mcSaveSector	1FFC	checksum		McSaveSector: mcStepLoad and mcStepSave write and compare the checksum
 mcTask	0	state		McTask: mcLoadTask and the steps of the memory card use it
+mcTask	4	autoSave	unk4	McTask: argument of mcRunSave and mcStartSave; if set, it saves only when saveData.dirty is set and skips the question; GUESS
 mcTask	8	timer		McTask: mcLoadTask and the steps of the memory card use it; also the selected answer
 mcTask	18	count		McTask: mcLoadTask and the steps of the memory card use it
 mcTask	20	noComment		McTask: mcLoadTask and the steps of the memory card use it; the save file has no comment yet
