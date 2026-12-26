@@ -55,18 +55,11 @@ asm void dbgSaveContext(void) {
 }
 /* clang-format on */
 
-#pragma push
-#pragma dont_inline on
-#pragma peephole off
 void __assert(void *a, int b, void *c) {
     OSReport("assertion \"%s\" failed", c);
     HSD_Panic(a, b, "");
 }
-#pragma pop
 
-#pragma push
-#pragma dont_inline on
-#pragma peephole off
 void HSD_Panic(void *a, s32 b, void *c) {
     if (dbgPanicCallback != NULL) {
         dbgSaveContext();
@@ -75,4 +68,3 @@ void HSD_Panic(void *a, s32 b, void *c) {
     }
     OSPanic(a, b, c);
 }
-#pragma pop

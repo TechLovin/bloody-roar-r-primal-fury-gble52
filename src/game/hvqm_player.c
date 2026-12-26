@@ -60,10 +60,6 @@ static inline void q_push(MovieAudioNode **head, MovieAudioNode *n) {
     OSRestoreInterrupts(en);
 }
 
-#pragma push
-#pragma inline_depth(1000)
-#pragma opt_strength_reduction on
-#pragma auto_inline on
 s32 hvqmGetFreeFrame(MoviePlayer *a, MovieFrame **list, u32 n) {
     s32 ret;
     u32 i;
@@ -92,7 +88,6 @@ s32 hvqmGetFreeFrame(MoviePlayer *a, MovieFrame **list, u32 n) {
     OSRestoreInterrupts(lvl);
     return ret;
 }
-#pragma pop
 
 /* Read position: polled while the audio side advances it. */
 #define READ_POS(p) (*(u8 *volatile *)&(p)->audioRead)
@@ -760,8 +755,6 @@ s32 hvqmGetHeight(void) {
     return hvqmWork->height;
 }
 
-#pragma push
-#pragma opt_common_subs off
 void hvqmSetVolume(f32 farg0, f32 farg1) {
 
     if (farg0 < 0.0f) {
@@ -777,7 +770,6 @@ void hvqmSetVolume(f32 farg0, f32 farg1) {
     hvqmVolumeLeft = (s16)(256.0f * farg0 + 0.5f);
     hvqmVolumeRight = (s16)(256.0f * farg1 + 0.5f);
 }
-#pragma pop
 
 s32 hvqmClose(void) {
     extern s32 hvqmDecodeStop(OSThread *thread); /* keeps it from being inlined */

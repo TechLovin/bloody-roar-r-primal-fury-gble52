@@ -2,8 +2,6 @@
 
 #include <mem_funcs.h>
 
-#pragma ANSI_strict off
-#pragma defer_codegen on
 
 #define cps ((unsigned char*) src)
 #define cpd ((unsigned char*) dst)

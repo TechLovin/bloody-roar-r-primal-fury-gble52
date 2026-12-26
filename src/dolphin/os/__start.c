@@ -1,4 +1,4 @@
-/* dolphin/os/__start.c: 0x800051EC-0x80005470 (.init). Startup code (file boundaries from sabishii-bit's Gauntlet decomp). */
+/* dolphin/os/__start.c: 0x800051EC-0x8000541C (.init). Startup code (file boundaries from sabishii-bit's Gauntlet decomp). */
 #include <stdlib.h>
 #include <string.h>
 #include <dolphin/os.h>
@@ -182,34 +182,4 @@ static void __init_data(void) {
         __init_bss_section(bii->addr, bii->size);
         bii++;
     }
-}
-
-asm void __init_hardware(){
-    nofralloc
-    mfmsr r0
-    ori r0,r0,0x2000
-    mtmsr r0
-    mflr r31
-    bl __OSPSInit
-    bl __OSCacheInit
-    mtlr r31
-    blr
-}
-
-asm void __flush_cache(void* addr, u32 size) {
-    nofralloc
-    lis r5, 0xFFFFFFF1@h
-    ori r5, r5, 0xFFFFFFF1@l
-    and r5, r5, r3
-    subf r3, r5, r3
-    add r4, r4, r3
-loop:
-    dcbst 0, r5
-    sync
-    icbi 0, r5
-    addic r5, r5, 8
-    addic. r4, r4, -8
-    bge loop
-    isync
-    blr
 }

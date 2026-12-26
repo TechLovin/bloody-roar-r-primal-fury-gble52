@@ -361,8 +361,6 @@ static inline void frames_to_time(s32 frames, s32 *min, s32 *sec, s32 *centi) {
     *min = frames;
 }
 
-#pragma push
-#pragma auto_inline off
 char *nameEntryFormatResult(NameEntry *entry, s32 arg1) {
     static char buf[16];
     s32 min, sec, centi;
@@ -385,7 +383,6 @@ char *nameEntryFormatResult(NameEntry *entry, s32 arg1) {
     }
     return buf;
 }
-#pragma pop
 
 int nameEntrySetSizes(NameEntry *entry, int idx) {
     Obj2d* e;
@@ -479,8 +476,6 @@ static inline void setTextPosX(Obj2d *e, s32 x) {
     e->x = (x + 0x20) << 16;
 }
 
-#pragma push
-#pragma auto_inline off
 s32 nameEntryInitSprites(NameEntry *entry, s32 arg1) {
     Obj2d *e;
     s32 w;
@@ -546,7 +541,6 @@ s32 nameEntryInitSprites(NameEntry *entry, s32 arg1) {
     taskSendAll(0x10000);
     return 0;
 }
-#pragma pop
 s32 nameEntryMoveLetters(NameEntry *entry, s32 arg1) {
     const s32 *var_r6 = nameSlotZ;
     const f32 *var_r7 = nameSlotScale;

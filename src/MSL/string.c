@@ -2,8 +2,6 @@
 #include <string.h>
 
 #ifdef __MWERKS__
-#pragma push
-#pragma ANSI_strict off
 #endif
 
 static unsigned int K1 = 0x80808080L;
@@ -320,5 +318,4 @@ unsigned long(strlen)(const char* s)
 }
 
 #ifdef __MWERKS__
-#pragma pop
 #endif

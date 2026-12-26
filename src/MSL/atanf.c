@@ -160,12 +160,10 @@ f32 atan(f32 x)
 f32 atanf(f32 x);
 static f32 __rsqrtf(f32 x);
 
-#pragma dont_inline on
 f32 asinf(f32 x)
 {
     return atanf(x * __rsqrtf(1.0f - x * x));
 }
-#pragma dont_inline reset
 
 f32 atanf(f32 x)
 {
@@ -192,12 +190,10 @@ huge:
     return __float_huge.f;
 }
 
-#pragma dont_inline on
 f32 acosf(f32 x)
 {
     return 1.5707964f - atanf(x * __rsqrtf(1.0f - x * x));
 }
-#pragma dont_inline reset
 
 f32 atan2(f32 y, f32 x)
 {

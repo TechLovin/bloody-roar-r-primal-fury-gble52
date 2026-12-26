@@ -179,12 +179,9 @@ void *hsdGetMemReport(void) {
     return &MemReport;
 }
 
-#pragma push
-#pragma dont_inline off
 s32 HSD_GetCurrentRenderPass(void) {
     return hsdRenderPass;
 }
-#pragma pop
 
 void HSD_StartRender(s32 arg0) {
     GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;

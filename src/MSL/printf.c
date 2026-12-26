@@ -10,7 +10,6 @@
 #include <string.h>
 #include <wchar.h>
 
-#pragma defer_codegen on
 
 enum justification_options {
     left_justification,

@@ -156,7 +156,6 @@ void GXSetNumIndStages(u8 nIndStages)
     gx->dirtyState |= 6;
 }
 
-#pragma dont_inline on
 void GXSetTevDirect(GXTevStageID tev_stage)
 {
     GXSetTevIndirect(tev_stage, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_NONE,
@@ -170,7 +169,6 @@ void GXSetTevIndWarp(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXBool s
                      matrix_sel, wrap, wrap, 0U, 0, 0);
 }
 
-#pragma dont_inline off
 
 void __GXUpdateBPMask(void)
 {

@@ -890,7 +890,11 @@ dolphin/os/OSTime.c:
 	.text       start:0x800FDCA8 end:0x800FE0CC
 	.data       start:0x801A0780 end:0x801A07E0
 
+dolphin/os/__start.c:
+	.init       start:0x800051EC end:0x8000541C
+
 dolphin/os/__ppc_eabi_init.c:
+	.init       start:0x8000541C end:0x80005470
 	.text       start:0x800FE0CC end:0x800FE160
 
 dolphin/exi/EXIBios.c:
@@ -1671,6 +1675,3 @@ auto/text_801710F0.c:
 auto/text_80178410.c:
 	.text       start:0x80178410 end:0x8017882C
 	.data       start:0x801A85B8 end:0x801A875C
-
-dolphin/os/__start.c:
-	.init       start:0x800051EC end:0x80005470

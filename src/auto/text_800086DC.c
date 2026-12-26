@@ -160,26 +160,18 @@ void dbgSetPos(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-#pragma push
-#pragma dont_inline on
 void dbgSetColor(u8 a, u8 b, u8 c, u8 d) {
     dbgText.red = a;
     dbgText.green = b;
     dbgText.blue = c;
     dbgText.alpha = d;
 }
-#pragma pop
 
-#pragma push
-#pragma dont_inline on
 void dbgSetCharSize(f32 a, f32 b) {
     dbgText.charWidth = a;
     dbgText.charHeight = b;
 }
-#pragma pop
 
-#pragma push
-#pragma dont_inline on
 s32 dbgPrintf(const char *fmt, ...) {
     DbgTextEntry *e;
     va_list ap;
@@ -208,7 +200,6 @@ s32 dbgPrintf(const char *fmt, ...) {
     dbgText.cursorY = 10000.0f;
     return 0;
 }
-#pragma pop
 
 s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
     va_list ap;

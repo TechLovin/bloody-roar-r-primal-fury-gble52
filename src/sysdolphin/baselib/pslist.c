@@ -5,8 +5,8 @@
 #include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/pslist.h"
 
-static u32 psListChanged[16];
-static u32 lbl_801FCD88[16];
+static s32 psListChanged[16];
+static HSD_Particle *psParticleTails[16];
 HSD_Particle *psParticleLists[16];
 
 static HSD_Particle *psParticleFree;
@@ -18,7 +18,7 @@ s32 psInitParticleList(s32 n) {
     for (i = 0; i < 16; i++) {
         psParticleLists[i] = NULL;
         psListChanged[i] = 0;
-        lbl_801FCD88[i] = 0;
+        psParticleTails[i] = NULL;
     }
     psParticleFree = NULL;
     for (j = n - 1; j >= 0; j--) {
@@ -50,7 +50,7 @@ void psFreeParticleList(void) {
         }
         psParticleLists[i] = NULL;
         psListChanged[i] = 0;
-        lbl_801FCD88[i] = 0;
+        psParticleTails[i] = NULL;
     }
 }
 
@@ -82,13 +82,8 @@ HSD_Particle *psAllocParticle(HSD_Particle *prev, s32 linkNo) {
 
 typedef struct SortBucket {
     /* 0x0 */ HSD_Particle *head;
-    /* 0x4 */ HSD_Particle **tail;
+    /* 0x4 */ HSD_Particle *tail;
 } SortBucket;
-typedef struct SortLists {
-    /* 0x00 */ s32 dirty[16];
-    /* 0x40 */ HSD_Particle *tail[16];
-    /* 0x80 */ HSD_Particle *head[16];
-} SortLists;
 void psRemoveParticle(HSD_Particle *pp, HSD_Particle *parent) {
     psListChanged[pp->linkNo] = 1;
     if (parent == NULL) {
@@ -118,20 +113,24 @@ HSD_Particle *psGetParticleList(s32 linkNo) {
     return psParticleLists[linkNo];
 }
 
-#pragma push
-#pragma dont_inline on
+
+
+/* bucket of a particle in particleSort: bits 25-27 of kind, those with bit 3 set first */
+static inline int sortKey(HSD_Particle *pp) {
+    return ((pp->kind >> 25) & 7) + ((pp->kind & 8) ? 0 : 1) * 8;
+}
+
 HSD_Particle *particleSort(s32 linkNo, HSD_Particle **first, HSD_Particle **second) {
-    SortLists *t = (SortLists *)psListChanged;
     SortBucket b[16];
     HSD_Particle *cur;
     HSD_Particle *nxt;
     HSD_Particle *h0, *h1;
-    HSD_Particle **t0, **t1;
+    HSD_Particle *t0, *t1;
     HSD_Particle *r;
     s32 i, k;
     SortBucket *p;
-    cur = t->head[linkNo];
-    if (t->dirty[linkNo] == 0) {
+    cur = psParticleLists[linkNo];
+    if (psListChanged[linkNo] == 0) {
         if (cur == NULL) {
             *first = NULL;
             *second = NULL;
@@ -142,63 +141,62 @@ HSD_Particle *particleSort(s32 linkNo, HSD_Particle **first, HSD_Particle **seco
         } else {
             *first = NULL;
         }
-        *second = t->tail[linkNo];
+        *second = psParticleTails[linkNo];
         return cur;
     }
-    k = 0;
-    t->dirty[linkNo] = 0;
+    psListChanged[linkNo] = 0;
     if (cur == NULL) {
-        t->tail[linkNo] = NULL;
+        psParticleTails[linkNo] = NULL;
         *first = NULL;
         *second = NULL;
         return NULL;
     }
     memset(b, 0, sizeof(b));
-    k = ((cur->kind >> 25) & 7) + ((cur->kind & 8) ? k : 1) * 8;
+    k = sortKey(cur);
     b[k].head = cur;
     nxt = cur->next;
     while (nxt != NULL) {
         if ((cur->kind ^ nxt->kind) & 0x0E000008) {
-            b[k].tail = (HSD_Particle **)cur;
-            k = ((nxt->kind >> 25) & 7) + ((nxt->kind & 8) ? 0 : 1) * 8;
+            b[k].tail = cur;
+            k = sortKey(nxt);
             if (b[k].head == NULL) {
                 b[k].head = nxt;
             } else {
-                *(HSD_Particle **) b[k].tail = nxt;
+                b[k].tail->next = nxt;
             }
         }
         cur = nxt;
         nxt = nxt->next;
     }
-    b[k].tail = (HSD_Particle **)cur;
+    b[k].tail = cur;
     t0 = NULL; h0 = NULL; t1 = NULL; h1 = NULL;
     p = b;
     for (i = 0; i < 8; i++, p++) {
         if (p->head != NULL) {
-            if (h0 == NULL) h0 = p->head; else *t0 = p->head;
+            if (h0 == NULL) h0 = p->head; else t0->next = p->head;
             t0 = p->tail;
         }
     }
     p = &b[8];
     for (i = 0; i < 8; i++, p++) {
         if (p->head != NULL) {
-            if (h1 == NULL) h1 = p->head; else *t1 = p->head;
+            if (h1 == NULL) h1 = p->head; else t1->next = p->head;
             t1 = p->tail;
         }
     }
     r = NULL;
     if (t0 != NULL) {
         r = h0;
-        *t0 = h1;
+        t0->next = h1;
     }
     if (t1 != NULL) {
         if (r == NULL) r = h1;
-        *t1 = NULL;
+        t1->next = NULL;
     }
-    t->head[linkNo] = r;
-    t->tail[linkNo] = h1;
+    psParticleLists[linkNo] = r;
+    psParticleTails[linkNo] = h1;
     *first = h0;
     *second = h1;
     return r;
 }
-#pragma pop
+

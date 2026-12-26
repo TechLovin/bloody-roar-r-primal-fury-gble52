@@ -6,8 +6,6 @@ extern float lbl_8017ADC8[];
 extern float lbl_80201750[2];
 extern float lbl_80201758, lbl_8020175C, lbl_80201760, lbl_80201764, lbl_80201768, lbl_8020176C, lbl_80201770, lbl_80201774, lbl_80201778, lbl_8020177C;
 
-#pragma push
-#pragma always_inline on
 static inline int p_class(float x) {
     union { float f; int s; } u;
     u.f = x;
@@ -17,10 +15,7 @@ static inline int p_class(float x) {
     default: return 4;
     }
 }
-#pragma pop
 
-#pragma push
-#pragma always_inline on
 static inline float log2_inline(float x, const float *tbl) {
     float b;
     struct Log2Coef { float a, b; } t;
@@ -59,7 +54,6 @@ static inline float exp2_inline(float x, const float *tbl) {
     r = f * (f * (f * (f * (f * (f * (f * (f * (f * tbl[0x224 / 4] + tbl[0x220 / 4]) + tbl[0x21C / 4]) + tbl[0x218 / 4]) + tbl[0x214 / 4]) + tbl[0x210 / 4]) + tbl[0x20C / 4]) + tbl[0x208 / 4]) + tbl[0x204 / 4]);
     return scale * (0.75f + (0.25f + r));
 }
-#pragma pop
 
 extern f32 lbl_8017A8B4[];
 extern f32 lbl_8017ADC8[];

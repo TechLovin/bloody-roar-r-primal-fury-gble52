@@ -3069,9 +3069,6 @@ sndRequest	2	arg		SndRequest: sndRequest stores its arguments, sndRequestRun run
 sndRequest	6	delay		SndRequest: sndRequest stores its arguments, sndRequestRun runs them; frames
 sortBucket	0	head		SortBucket: descriptive, from the code that uses it; GUESS
 sortBucket	4	tail		SortBucket: descriptive, from the code that uses it; GUESS
-sortLists	0	dirty		SortLists: descriptive, from the code that uses it; GUESS
-sortLists	40	tail		SortLists: descriptive, from the code that uses it; GUESS
-sortLists	80	head		SortLists: descriptive, from the code that uses it; GUESS
 soundMenu	0	menu		SoundMenu: descriptive, from the code that uses it; GUESS
 soundMenu	1C	state		SoundMenu: descriptive, from the code that uses it; GUESS
 soundMenu	20	result		SoundMenu: descriptive, from the code that uses it; GUESS

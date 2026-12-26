@@ -1383,8 +1383,6 @@ s32 JObjInit(void *self) {
     return ret;
 }
 
-#pragma push
-#pragma inline_depth(1)
 void JObjReleaseChild(HSD_JObj *jobj) {
     HSD_JObj *child;
     if ((child = jobj->child) != NULL) {
@@ -1428,7 +1426,6 @@ void JObjReleaseChild(HSD_JObj *jobj) {
         jobj->aobj = NULL;
     }
 }
-#pragma pop
 
 void JObjRelease(void *self) {
     HSD_JObj *jobj = self;

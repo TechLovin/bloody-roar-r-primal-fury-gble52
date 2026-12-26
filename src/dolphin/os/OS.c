@@ -11,8 +11,6 @@
 #include <__dvd.h>
 #include <__os.h>
 
-#pragma peephole off
-
 void EnableMetroTRKInterrupts(void); /* TRK_MINNOW_DOLPHIN */
 
 extern unsigned char __ArenaLo[];
@@ -44,6 +42,17 @@ static int AreWeInitialized;
 static __OSExceptionHandler* OSExceptionTable;
 
 static void OSExceptionInit(void);
+
+/* GUESS: later versions of the SDK begin this file with such a function, there with more code; nothing calls it here,
+ * so the linker dropped it. The file must begin with an asm function: MWCC leaves the peephole optimizer off after
+ * one, and no function of this file has it. */
+asm void __OSFPRInit(void) {
+    nofralloc
+    mfmsr r3
+    ori r3, r3, 0x2000
+    mtmsr r3
+    blr
+}
 
 unsigned long OSGetConsoleType() {
     if ((!BootInfo) || (BootInfo->consoleType == 0)) {

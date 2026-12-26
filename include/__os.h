@@ -61,7 +61,7 @@ void __OSThreadInit(void);
 /* OSTime.c */
 OSTime __OSGetSystemTime(void);
 
-/* __start.c: __init_hardware and __flush_cache are declared there with __declspec(section ".init");
+/* __ppc_eabi_init.c: __init_hardware and __flush_cache are declared there and in __start.c with __declspec(section ".init");
  * a plain declaration seen first would put their definitions in .text. */
 
 #ifdef __cplusplus

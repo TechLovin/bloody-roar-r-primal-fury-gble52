@@ -1019,7 +1019,6 @@ static inline Vec *Trail_AllocBuffers(s32 count, s32 points, s32 steps) {
 }
 
 void fxTrailClawGXProc(HSD_GObj *gobj, u32 pass);
-#pragma scheduling on
 FxTrailClaw *fxTrailClawCreate(s32 tex, Chr *owner, MtxPtr mtx, s32 count, s32 points, s32 steps) {
     Vec *buf;
     Vec *next;
@@ -1064,7 +1063,6 @@ FxTrailClaw *fxTrailClawCreate(s32 tex, Chr *owner, MtxPtr mtx, s32 count, s32 p
     return o;
 }
 void fxTrailClawAddPoint(FxTrailClaw *o);
-#pragma scheduling reset
 s32 fxTrailClawTask(FxTrailClaw *o, u32 flags) {
     Vec dir;
     Vec unit;
@@ -2281,7 +2279,6 @@ void fxTrailParticleAddParticle(FxTrailParticle *s) {
     }
 }
 
-#pragma scheduling on
 FxFlare *fxFlareCreate(Txg *tex, int flags, int count) {
     int size;
     HSD_GObj *gobj;
@@ -2314,7 +2311,6 @@ FxFlare *fxFlareCreate(Txg *tex, int flags, int count) {
     }
     return flare;
 }
-#pragma scheduling reset
 s32 fxFlareTask(FxFlare *flare, u32 arg1) {
     ListNode *n;
     FxFlarePart *part;

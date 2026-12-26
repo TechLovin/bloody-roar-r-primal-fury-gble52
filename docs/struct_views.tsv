@@ -353,7 +353,6 @@ shards	ShardWork	src/auto/text_80048C78.c	0
 sndGroup	SndGroup	src/auto/text_8008DFB4.c	0
 sndRequest	SndRequest	src/auto/text_8008DFB4.c	0
 sortBucket	SortBucket	src/sysdolphin/baselib/pslist.c	0
-sortLists	SortLists	src/sysdolphin/baselib/pslist.c	0
 soundMenu	SoundMenu	src/auto/text_8008FAB4.c	0
 sprite	Sprite	include/game/d_put.h	0
 spriteList	SpriteList	include/game/d_put.h	0

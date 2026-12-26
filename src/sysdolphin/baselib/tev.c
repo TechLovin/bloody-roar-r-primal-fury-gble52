@@ -221,8 +221,6 @@ void HSD_SetupTevStage(HSD_TevDesc *desc) {
     GXSetTevKAlphaSel(desc->stage, desc->kasel);
 }
 
-#pragma push
-#pragma dont_inline on
 void HSD_SetupTevStageAll(HSD_TevDesc *desc) {
     s32 max = 0;
     HSD_TevDesc *p = desc;
@@ -238,7 +236,6 @@ void HSD_SetupTevStageAll(HSD_TevDesc *desc) {
     GXSetNumTevStages((u8)stateNumTevStages);
     stateNumTevStages = 0;
 }
-#pragma pop
 
 s32 HSD_Channel2Num(s32 arg0) {
     switch (arg0) {

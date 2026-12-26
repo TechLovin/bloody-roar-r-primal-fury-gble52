@@ -2159,7 +2159,6 @@ s32 optionsShowMain(TitleWork *arg0, s32 arg1) {
 }
 #pragma pop
 
-#pragma push
 s32 optionsUpdateMain(TitleWork *arg0, void *arg1) {
     s32 ret = 1;
     OptionMenu *p = &arg0->menu;
@@ -2264,7 +2263,6 @@ s32 optionsUpdateMain(TitleWork *arg0, void *arg1) {
     }
     return 1;
 }
-#pragma pop
 
 s32 optionsShowGame(TitleWork *arg0, s32 arg1) {
     OptionMenu *m = &arg0->menu;

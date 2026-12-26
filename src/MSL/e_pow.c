@@ -44,8 +44,6 @@ static const f64 ivln2_l = 1.92596299112661746887e-08; /* 1/ln2 tail */
 extern s32 lbl_801FF908;
 f64 powSqrt(f64 x);
 
-#pragma push
-#pragma ppc_unroll_speculative on
 f64 __ieee754_pow(f64 x, f64 y) {
     extern f64 fabs(f64);
     extern f64 ldexp(f64, int);
@@ -297,4 +295,3 @@ f64 __ieee754_pow(f64 x, f64 y) {
     }
     return s * z;
 }
-#pragma pop

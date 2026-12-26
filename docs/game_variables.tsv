@@ -714,6 +714,7 @@ address	symbol	old_symbol	evidence
 0x801FCCF8	projection	-	used by dispFormAppSRT, dispForm, psDispParticles
 0x801FCD14	projView	-	projection * viewMtx; used by dispForm, psDispParticles
 0x801FCD48	psListChanged	lbl_801FCD48	set when a particle list gets or loses its first entry
+0x801FCD88	psParticleTails	lbl_801FCD88	particleSort stores the last particle of the sorted list there; GUESS
 0x801FCDC8	psParticleLists	lbl_801FCDC8	returned by psGetParticleList
 0x801FCE08	hvqm4ClipTable	lbl_801FCE08	clamps a sample to 0..255; read from its middle
 0x801FD008	hvqm4DivTable	lbl_801FD008	division factors by range, 16 entries

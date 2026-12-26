@@ -131,7 +131,6 @@ void ReadROM(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-#pragma push
 u32 OSLoadFont(OSFontHeader *fontData, u8 *temp) {
     extern OSFontHeader *FontData;
     extern s32 SheetImage;
@@ -184,7 +183,6 @@ u32 OSLoadFont(OSFontHeader *fontData, u8 *temp) {
     return size;
 }
 
-#pragma pop
 u8 *OSGetFontTexel(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
     extern OSFontHeader *FontData;
     extern u8 *WidthTable;

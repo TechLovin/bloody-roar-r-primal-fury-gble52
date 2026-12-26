@@ -210,8 +210,6 @@ void HSD_AObjFree(HSD_AObj *aobj) {
     }
 }
 
-#pragma push
-#pragma dont_inline off
 void callbackForeachFunc(void *a, void *b, s32 c, HSD_ForeachAnimFunc fn, s32 idx, s32 args) {
     switch (idx) {
     case 0: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
@@ -228,7 +226,6 @@ void callbackForeachFunc(void *a, void *b, s32 c, HSD_ForeachAnimFunc fn, s32 id
     case 11: ((void (*)(void *, void *, s32, s32))fn)(a, b, c, *(s32 *)args); break;
     }
 }
-#pragma pop
 
 void TObjForeachAnim(HSD_TObj *tobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     for (; tobj != NULL; tobj = tobj->next) {
@@ -301,8 +298,6 @@ static inline void FogForeachAnim(HSD_Fog *fog, s32 mask, HSD_ForeachAnimFunc fu
     if ((mask & 0x10) && fog != NULL && fog->aobj != NULL) callbackForeachFunc(fog->aobj, fog, 5, func, type, arg);
 }
 
-#pragma push
-#pragma dont_inline off
 void HSD_ForeachAnim(void *obj, u32 type, s32 mask, HSD_ForeachAnimFunc func, u32 arg_type, ...) {
     va_list ap;
     union { f32 f; s32 i; } arg;
@@ -360,7 +355,6 @@ void HSD_ForeachAnim(void *obj, u32 type, s32 mask, HSD_ForeachAnimFunc func, u3
         break;
     }
 }
-#pragma pop
 
 void HSD_AObjSetRewindFrame(HSD_AObj *aobj, f32 frame) {
     if (aobj != NULL) {

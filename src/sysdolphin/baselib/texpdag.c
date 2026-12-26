@@ -1087,8 +1087,6 @@ second:
 }
 
 
-#pragma push
-#pragma dont_inline on
 s32 HSD_TExpSimplify(HSD_TExp *texp) {
     HSD_TETev *tev = (HSD_TETev *) texp;
     s32 ret = 0;
@@ -1107,7 +1105,6 @@ s32 HSD_TExpSimplify(HSD_TExp *texp) {
     texpSimplifyStage(tev);
     return ret;
 }
-#pragma pop
 
 static inline s32 IsThroughColor(HSD_TETev *tev) {
     return tev->c_op == 0 && tev->c_in[0].sel == 7 && tev->c_in[1].sel == 7 && tev->c_bias == 0 && tev->c_scale == 0;

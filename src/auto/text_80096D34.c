@@ -642,7 +642,6 @@ void testCamProcBounce(HSD_GObj *gobj) {
     testCamApply(gobj);
 }
 
-#pragma push
 /* Moves the screen offset with a pad's analog stick, limited to one 320x240 screen. */
 static inline void Pad_MoveScreenOffset(s32 port) {
     HSD_PadStatus *pad = &HSD_PadCopyStatus[port];
@@ -695,7 +694,6 @@ void testCamProcWindow(HSD_GObj *gobj) {
     testCamInput(gobj, 0);
     testCamApply(gobj);
 }
-#pragma pop
 
 void testCamProcPause(HSD_GObj *gobj) {
     testCamInput(gobj, 0);
@@ -4591,8 +4589,6 @@ void faceEditUpdate(void *arg0) {
 }
 
 
-#pragma push
-#pragma inline_depth(0)
 s32 faceEditTask(void *arg0, u32 arg1) {
     PoseEditor *m = arg0;
     Model *obj;
@@ -4721,7 +4717,6 @@ s32 faceEditTask(void *arg0, u32 arg1) {
     }
     return 0;
 }
-#pragma pop
 
 s32 testFaceEdit(void) {
     static const GXColor clear = { 0, 0, 0, 0xFF };

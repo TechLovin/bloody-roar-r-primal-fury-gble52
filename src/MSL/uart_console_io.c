@@ -9,7 +9,6 @@ s32 ReadUARTN(u8*, u32);
 
 static int uart_initialized;
 
-#pragma defer_codegen on
 
 int __read_console(u32 arg0, u8* buf, u32* n, void (*unused)(void))
 {

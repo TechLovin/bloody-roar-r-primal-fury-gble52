@@ -1183,8 +1183,6 @@ void fn_80034204(Chr *arg0) {
 
 }
 
-#pragma push
-#pragma dont_inline on
 s32 hitUpdate(Chr *arg0, s32 arg1) {
     f32 sp20[4];
     f32 sp10[4];
@@ -1288,7 +1286,6 @@ s32 hitUpdate(Chr *arg0, s32 arg1) {
     }
     return 1;
 }
-#pragma pop
 
 void chrEnableCollision(Chr *arg0, s32 arg1) {
     colSetEnable(arg0->bodySet, 1);

@@ -287,8 +287,6 @@ static inline void HSD_PadScale(HSD_PadStatus *mp) {
     mp->nml_analogB = (f32)mp->analogB / p->scale_analogAB;
 }
 
-#pragma push
-#pragma inline_depth(1)
 void HSD_PadRenewMasterStatus(void) {
     PadLibData *h = &HSD_PadLibData;
     HSD_PadStatus *slot = HSD_PadMasterStatus;
@@ -348,7 +346,6 @@ void HSD_PadRenewMasterStatus(void) {
     OSRestoreInterrupts(en);
 }
 
-#pragma pop
 void HSD_PadRenewCopyStatus(void) {
     PadLibData *base = &HSD_PadLibData;
     HSD_PadStatus *src = HSD_PadMasterStatus;
@@ -416,10 +413,3 @@ void HSD_PadInit(u8 arg0, HSD_PadData *arg1, u16 arg2, HSD_PadRumbleListData *ar
     }
     PADInit();
 }
-
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma dont_inline off
-#pragma pop

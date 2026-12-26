@@ -1,7 +1,6 @@
 /* MSL/buffer_io.c: 0x800ECC3C-0x800ECD3C. Imported from Gauntlet Dark Legacy, source by sabishii-bit's decomp (MSL/buffer_io.c), names as in this project. */
 #include <buffer_io.h>
 
-#pragma defer_codegen on
 
 void __prep_buffer(FILE* file)
 {

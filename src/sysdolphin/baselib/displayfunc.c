@@ -428,8 +428,6 @@ void _HSD_ZListDisp(void) {
     _HSD_ZListClear();
 }
 
-#pragma push
-#pragma dont_inline off
 void _HSD_ZListClear(void) {
     HSD_ZList *zlist = zlistTop;
     HSD_ZList *next;
@@ -450,7 +448,6 @@ void _HSD_ZListClear(void) {
     zlistXluBottom = &zlistXluTop;
     zlistXluCount = 0;
 }
-#pragma pop
 
 void zlistSetMode(s32 arg0, s32 arg1) {
     zlistEnabled = arg0;

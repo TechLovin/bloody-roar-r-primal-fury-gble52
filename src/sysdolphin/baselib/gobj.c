@@ -191,8 +191,6 @@ void gobjGetInitDefaults(HSD_GObjLibInitDataType *data) {
     *data = gobjInitDefaults;
 }
 
-#pragma push
-#pragma dont_inline on
 void HSD_GObjInit(HSD_GObjLibInitDataType *data) {
     s32 i, n;
     HSD_GObjObjTable *p;
@@ -240,7 +238,6 @@ void HSD_GObjInit(HSD_GObjLibInitDataType *data) {
     gobjCameraCurrent = NULL;
     gobjDrawCurrent = NULL;
 }
-#pragma pop
 
 /* defined last: before their first use, MWCC addresses them from one base */
 GObjRunState gobjRunState;

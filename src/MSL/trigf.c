@@ -4,30 +4,21 @@
 
 f32 cosf(void);
 f32 sinf(f32 x);
-#pragma push
-#pragma ppc_unroll_speculative on
 f32 tanf(f32 x) {
     f32 d = cosf();
     return sinf(x) / d;
 }
 
-#pragma pop
-#pragma push
-#pragma ppc_unroll_speculative on
 f32 cosf(void) {
     f32 cos();
     return cos();
 }
 
-#pragma pop
-#pragma push
-#pragma ppc_unroll_speculative on
 f32 sinf(f32 x) {
     f32 sin();
     return sin();
 }
 
-#pragma pop
 /* MSL/trigf.c: 0x800F0344-0x800F06AC. Imported from Gauntlet Dark Legacy, source by sabishii-bit's decomp (MSL/sincos.c), names as in this project. */
 /*
  * trigf.c - MSL float sin/cos (quadrant-table algorithm), named sin/cos

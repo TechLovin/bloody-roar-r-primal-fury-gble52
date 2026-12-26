@@ -8,8 +8,6 @@ HSD_RumbleData padRumbleLists[4];
 
 static HSD_RumbleData padRumbleListDefault = { 0, 0, 0, 0, NULL };
 
-#pragma push
-#pragma dont_inline on
 void HSD_PadRumbleFree(HSD_RumbleData *q, HSD_PadRumbleListData *n) {
     HSD_PadRumbleInfo *pool = &HSD_PadLibData.rumble_info;
     HSD_PadRumbleListData **pp = &q->listdatap;
@@ -21,7 +19,6 @@ void HSD_PadRumbleFree(HSD_RumbleData *q, HSD_PadRumbleListData *n) {
     n->next = pool->listdatap;
     pool->listdatap = n;
 }
-#pragma pop
 void HSD_PadRumbleRemove(u8 arg0) {
     HSD_RumbleData *q = &padRumbleLists[arg0];
     HSD_PadRumbleInfo *pool;
@@ -56,15 +53,12 @@ static inline void removeAllNodes(u8 no) {
     }
     OSRestoreInterrupts(en);
 }
-#pragma push
-#pragma dont_inline off
 void HSD_PadRumbleRemoveAll(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
         removeAllNodes(i);
     }
 }
-#pragma pop
 static inline void insertNode(HSD_RumbleData *q, HSD_PadRumbleListData *n) {
     HSD_PadRumbleListData **pp = &q->listdatap;
     HSD_PadRumbleListData *cur;

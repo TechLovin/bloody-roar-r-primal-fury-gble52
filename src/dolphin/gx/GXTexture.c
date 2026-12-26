@@ -61,7 +61,6 @@ void __GetImageTileCount(GXTexFmt arg0, u16 arg1, u16 arg2, u32 *arg3, u32 *arg4
     *arg5 = (arg0 == 6 || arg0 == 0x16) ? 2 : 1;
 }
 
-#pragma push
 /* dolphin/gx/GXTexture.c: 0x8011AF54-0x8011BCEC. Imported from Gauntlet Dark Legacy, source by sabishii-bit's decomp (dolphin/gx/GXTexture.c), names as in this project. */
 // GXTexObj internal data
 typedef struct __GXTexObjInt_struct {
@@ -427,7 +426,6 @@ static void __SetSURegs(u32 tmap, u32 tcoord)
     gx->bpSent = 0;
 }
 
-#pragma dont_inline on
 void __GXSetSUTexRegs(void)
 {
     u32 i;
@@ -482,7 +480,6 @@ void __GXSetSUTexRegs(void)
     }
 }
 
-#pragma dont_inline off
 void __GXSetTmemConfig(u32 arg0)
 {
     switch (arg0) {
@@ -558,4 +555,3 @@ void __GXSetTmemConfig(u32 arg0)
     }
 }
 
-#pragma pop

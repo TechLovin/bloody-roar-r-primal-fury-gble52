@@ -6,14 +6,23 @@
 
 #include <__gx.h>
 
-#pragma peephole off
-
 static struct __GXData_struct gxData;
 struct __GXData_struct* gx = &gxData;
 u16* __memReg;
 u16* __peReg;
 u16* __cpReg;
 u32* __piReg;
+
+/* GUESS: nothing here calls it, so the linker dropped it. The file must begin with an asm function: MWCC leaves
+ * the peephole optimizer off after one, and no function of this file has it. */
+static asm BOOL IsWriteGatherBufferEmpty(void)
+{
+    nofralloc
+    sync
+    mfspr r3, 0x399 /* WPAR */
+    andi. r3, r3, 1
+    blr
+}
 
 static void EnableWriteGatherPipe(void)
 {

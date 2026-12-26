@@ -84,7 +84,6 @@ static void GetDates(s32 days, OSCalendarTime* td) {
     td->mday = days - p_days[month] + 1;
 }
 
-#pragma dont_inline on
 void OSTicksToCalendarTime(OSTime ticks, OSCalendarTime* td) {
     int days;
     int secs;
@@ -110,4 +109,3 @@ void OSTicksToCalendarTime(OSTime ticks, OSCalendarTime* td) {
     td->min = secs / 60 % 60;
     td->sec = secs % 60;
 }
-#pragma dont_inline reset

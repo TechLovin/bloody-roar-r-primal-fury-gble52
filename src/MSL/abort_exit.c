@@ -54,7 +54,6 @@ void exit(int code)
     __exit(code);
 }
 
-#pragma dont_inline on
 void abort(void)
 {
     raise(SIGABRT);

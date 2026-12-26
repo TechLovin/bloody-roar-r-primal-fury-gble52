@@ -95,8 +95,6 @@ s32 dvdFileLoad(s32 arg0, s32 arg1) {
     return temp_r31;
 }
 
-#pragma push
-#pragma dont_inline on
 s32 F_LoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 temp_r3;
 
@@ -114,7 +112,6 @@ s32 F_LoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         return 0;
     }
 }
-#pragma pop
 
 s32 dvdFileLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 sp18[0x40];
@@ -233,8 +230,6 @@ s32 dvdFileIsFile(s32 arg0) {
     return 0;
 }
 
-#pragma push
-#pragma dont_inline on
 s32 F_GetLength(s32 arg0) {
     u32 r;
     s32 t = fcacheFind(arg0);
@@ -262,7 +257,6 @@ s32 F_GetLength(s32 arg0) {
         return 0;
     }
 }
-#pragma pop
 
 u32 dvdFileGetLength(s32 arg0) {
     DVDFileInfo info;
@@ -283,29 +277,13 @@ s32 osHeapGetCount(void) {
     return osHeapBlockCount;
 }
 
-#pragma push
-#pragma dont_inline on
 s32 osHeapAlloc(s32 arg0) {
     s32 r = (s32) (OSAllocFromHeap(HSD_GetHeap(), arg0));
     osHeapBlockCount++;
     return r;
 }
-#pragma pop
 
-#pragma push
-#pragma dont_inline on
 void osHeapRelease(void *arg0) {
     osHeapBlockCount -= 1;
     OSFreeToHeap(HSD_GetHeap(), arg0);
 }
-#pragma pop
-
-#pragma push
-#pragma dont_inline on
-
-#pragma pop
-
-#pragma push
-#pragma dont_inline on
-
-#pragma pop

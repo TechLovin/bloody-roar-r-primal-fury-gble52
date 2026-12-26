@@ -751,8 +751,6 @@ void ipicAotSumBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
     st->prevValue = st->next.value;
 }
 
-#pragma push
-#pragma auto_inline off
 s32 GetAotSum(SeqWork *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     u8 buf[16];
     s32 m;
@@ -797,7 +795,6 @@ s32 GetAotSum(SeqWork *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     }
     return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
 }
-#pragma pop
 void ipicOrgBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
     u32 d, c, b, a;
     u32 **pp = (u32 **)&ctx->fixed[st->plane].ptr;
@@ -1216,8 +1213,6 @@ void decode_PB_cc(SeqWork *ctx, MCPlane *mcplanes, s32 proc, s32 ref) {
     }
 }
 #pragma pop
-#pragma push
-#pragma auto_inline off
 void prediAotBlock0(SeqWork *ctx, u8 *dst, s32 src, s32 stride, s32 unused1, u16 unused2, s32 plane, s32 sel) {
     s32 q[16];
     s32 b;
@@ -1254,7 +1249,6 @@ void prediAotBlock0(SeqWork *ctx, u8 *dst, s32 src, s32 stride, s32 unused1, u16
     dst[2] = t[(base + scale * q[14]) >> shift];
     dst[3] = t[(base + scale * q[15]) >> shift];
 }
-#pragma pop
 
 #define NEST_WEIGHT_OUT(op) \
     out[0] op r * buf[0]; \
@@ -1313,8 +1307,6 @@ static inline s32 ReadNestMulti(SeqWork *ctx, s32 *out, u8 count, u8 *nest, s32 
     return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
 }
 
-#pragma push
-#pragma auto_inline off
 void PrediAotBlock(SeqWork *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest, s32 nestStride, s32 plane, s32 sel) {
     s32 w[16];
     s32 q[16];
@@ -1358,7 +1350,6 @@ void PrediAotBlock(SeqWork *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest
     dst[2] = t[(w[14] + base + scale * q[14]) >> shift];
     dst[3] = t[(w[15] + base + scale * q[15]) >> shift];
 }
-#pragma pop
 
 
 s32 GetMCAotBasis(SeqWork *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {

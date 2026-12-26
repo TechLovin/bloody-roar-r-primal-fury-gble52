@@ -1528,8 +1528,6 @@ void boneSetWind(f32 x, f32 y, f32 z) {
     }
 }
 
-#pragma push
-#pragma inline_depth(0)
 void boneInitSlots(BoneSlot *slots, s32 n, s32 unused) {
     f32 tmp[6];
     BoneSlot *q = slots;
@@ -1565,7 +1563,6 @@ void boneInitSlots(BoneSlot *slots, s32 n, s32 unused) {
         q->w7C[0] = 0;
     }
 }
-#pragma pop
 
 void boneStartSwing(Model *model, BoneSwing *swing, s32 arg2, s32 arg3) {
     BoneSlot *slot;

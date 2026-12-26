@@ -1088,8 +1088,6 @@ void fightCamApplyAll(FightCam *cam, HSD_CObj *cobj) {
 }
 
 
-#pragma push
-#pragma opt_common_subs off
 void fightCamPrint(FightCam *cam, s32 unused1) {
     if (cam != NULL) {
         HSD_CObj *h;
@@ -1114,7 +1112,6 @@ void fightCamPrint(FightCam *cam, s32 unused1) {
         dbgPrintf("FOV %4.2f\n", f);
     }
 }
-#pragma pop
 
 void fightCamShake(s32 arg0, s32 arg1) {
     s32 v = arg0;

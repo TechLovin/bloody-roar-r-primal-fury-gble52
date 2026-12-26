@@ -143,12 +143,9 @@ void HSD_VIGXDrawDoneCB(void) {
     }
 }
 
-#pragma push
-#pragma dont_inline on
 s32 HSD_VIGetDrawDoneWaitingFlag(void) {
     return HSD_VIData.drawdone.waiting;
 }
-#pragma pop
 
 s32 HSD_VIGetXFBDrawEnable(void) {
     s32 idx = -1;
@@ -168,8 +165,6 @@ s32 HSD_VIGetXFBDrawEnable(void) {
     return idx;
 }
 
-#pragma push
-#pragma dont_inline on
 void HSD_VICopyEFB2XFBPtr(HSD_VIStatus *vi, void *buffer, s32 rpass) {
     GXRenderModeObj *rmode = &vi->rmode;
     u32 n_xfb_lines;
@@ -216,10 +211,7 @@ void HSD_VICopyEFB2XFBPtr(HSD_VIStatus *vi, void *buffer, s32 rpass) {
     }
     GXPixModeSync();
 }
-#pragma pop
 
-#pragma push
-#pragma dont_inline on
 void viCopyEFB(s32 rpass) {
     s32 idx;
     s32 pad[4];
@@ -240,7 +232,6 @@ void viCopyEFB(s32 rpass) {
         GXDrawDone();
     }
 }
-#pragma pop
 
 static inline void HSD_VIDrawDoneXFB(s32 idx) {
     s32 intr = OSDisableInterrupts();
@@ -297,8 +288,6 @@ s32 fn_80150484(void) {
     return r;
 }
 
-#pragma push
-#pragma dont_inline off
 void viDrawDoneSingle(void) {
     BOOL intr;
     s32 pad[2];
@@ -318,7 +307,6 @@ void viDrawDoneSingle(void) {
     HSD_VIData.efb.status = HSD_VI_EFB_DRAWDONE;
     OSRestoreInterrupts(intr);
 }
-#pragma pop
 
 void HSD_VISetConfigure(GXRenderModeObj *rmode) {
     HSD_VIData.current.vi.rmode = *rmode;

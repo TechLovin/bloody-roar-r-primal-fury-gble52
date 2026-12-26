@@ -142,7 +142,8 @@ void *heapRealloc(Heap *heap, void *ptr, int size) {
     return r;
 }
 
-u32 heapGetLargestFree(Heap *heap) {
+/* GUESS: heapReport has this expanded twice, while the file was built without automatic inlining */
+static inline u32 heapLargestFree(Heap *heap) {
     HeapBlk *blk = &heap->list;
     u32 best = 0;
     do {
@@ -155,6 +156,10 @@ u32 heapGetLargestFree(Heap *heap) {
         blk = blk->next;
     } while (blk != &heap->list);
     return best;
+}
+
+u32 heapGetLargestFree(Heap *heap) {
+    return heapLargestFree(heap);
 }
 
 void heapReport(Heap *heap) {
@@ -176,8 +181,8 @@ void heapReport(Heap *heap) {
         }
         blk = next;
     } while (blk != &heap->list);
-    heapGetLargestFree(heap);
-    heapGetLargestFree(heap);
+    heapLargestFree(heap);
+    heapLargestFree(heap);
 }
 
 s32 heapCountFree(Heap *heap) {
@@ -568,9 +573,6 @@ void taskReportList(Task *head) {
     }
 }
 
-#pragma push
-#pragma dont_inline on
 void taskReport(void) {
     taskReportList(taskLists);
 }
-#pragma pop

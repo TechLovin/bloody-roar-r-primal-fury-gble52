@@ -167,9 +167,8 @@ s32 mcIsAbsent(s32 arg0) {
     return 1;
 }
 
-#pragma auto_inline off
 s32 mcCheckRemoved(s32 arg0) {
-    if (mcIsAbsent(arg0) != 0) {
+    if ((mcSlotState[arg0] & 1) ? 0 : 1) { /* mcIsAbsent, written out */
         switch (mcGetError(arg0)) {
         case 0x17:
         case 0x18:
@@ -188,13 +187,9 @@ s32 mcIsUnmounted(s32 arg0) {
     return 1;
 }
 
-
-#pragma push
-#pragma dont_inline on
 s32 mcGetError(s32 arg0) {
     return mcErrors[arg0];
 }
-#pragma pop
 
 u16 mcGetMemSize(s32 arg0) {
     return mcMemSizes[arg0];
@@ -2182,8 +2177,6 @@ void mcStartSave(s32 arg0) {
 }
 
 
-#pragma push
-#pragma inline_depth(0)
 s32 mcStepFormat(McTask *s, u32 cmd, s32 *p) {
     s16 t;
     s32 r;
@@ -2265,11 +2258,8 @@ s32 mcStepFormat(McTask *s, u32 cmd, s32 *p) {
     }
     return 0;
 }
-#pragma pop
 
 
-#pragma push
-#pragma inline_depth(0)
 s32 mcStepLoad(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     u32 a, b;
     s32 r;
@@ -2366,11 +2356,8 @@ c2:
     }
     return 0;
 }
-#pragma pop
 
 
-#pragma push
-#pragma inline_depth(0)
 s32 mcStepSave(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     switch (arg1) {
@@ -2472,10 +2459,7 @@ c2:
     }
     return 0;
 }
-#pragma pop
 
-#pragma push
-#pragma auto_inline off
 s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     switch (arg1) {
@@ -2612,10 +2596,7 @@ s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     }
     return 0;
 }
-#pragma pop
 
-#pragma push
-#pragma auto_inline off
 s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     u32 btn;
@@ -2852,7 +2833,6 @@ s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     }
     return 0;
 }
-#pragma pop
 s32 mcStepStartupError(McTask *ctx, s32 arg1, s32 *cmd) {
     u32 p;
     s32 s;

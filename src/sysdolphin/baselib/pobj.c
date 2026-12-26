@@ -1008,7 +1008,8 @@ void SetupEnvelopeModelMtx(HSD_PObj *pobj, Mtx vmtx) {
     s32 flags;
 
     jobj = HSD_JObjGetCurrent();
-    HSD_PObjClearMtxMark(NULL, 2);
+    HSD_PObjSetMtxMark(0, NULL, 2);
+    HSD_PObjSetMtxMark(1, NULL, 2);
     flags = GetSetupFlags(jobj);
     right = _HSD_mkEnvelopeModelNodeMtx(jobj, node_mtx);
     for (i = 0, list = pobj->u.envelope_list; i < 10 && list != NULL; list = list->next, i++) {
@@ -1093,8 +1094,6 @@ void PObjSetupMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx, u32 rendermode) {
     }
 }
 
-#pragma push
-#pragma dont_inline on
 void HSD_PObjDisp(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx, u32 rendermode) {
     switch (pobj->flags & 0xC000) {
     case 0:
@@ -1123,7 +1122,6 @@ void HSD_PObjDisp(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx, u32 rendermode) {
     setupVtxDesc(pobj);
     GXCallDisplayList(pobj->display, pobj->n_display << 5);
 }
-#pragma pop
 
 static inline void freeShapeSet(HSD_ShapeSet *shape_set) {
     if (shape_set != NULL) {

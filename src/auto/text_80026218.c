@@ -208,8 +208,6 @@ void editCheckAction(void) {
     }
 }
 
-#pragma push
-#pragma dont_inline on
 void editBeginAction(void) {
     EditWork *s = &editWork;
     Chr *p = gameWork.chrs[s->chrIndex];
@@ -227,7 +225,6 @@ void editBeginAction(void) {
         }
     }
 }
-#pragma pop
 
 void editWaitFrames(void) {
     EditWork *s = &editWork;

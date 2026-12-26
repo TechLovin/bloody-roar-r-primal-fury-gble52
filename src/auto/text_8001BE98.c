@@ -1027,8 +1027,6 @@ s32 chrTakeCommand(Chr *p) {
     return -1;
 }
 
-#pragma push
-#pragma inline_depth(0)
 s32 chrStartHyper(Chr *arg0, int arg1) {
     Chr *q;
     if (arg0->chrState & 0x10) {
@@ -1072,7 +1070,6 @@ s32 chrStartHyper(Chr *arg0, int arg1) {
     chrPlayHyperVoice(arg0);
     return 1;
 }
-#pragma pop
 
 void chrRequestForm(Chr *self, int arg) {
     u16 h;

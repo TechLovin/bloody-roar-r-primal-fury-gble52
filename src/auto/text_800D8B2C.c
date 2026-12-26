@@ -697,8 +697,6 @@ typedef struct TrailBoltDef {
     /* 0x2C */ TrailBoltItemDef items[1];
 } TrailBoltDef;
 
-#pragma push
-#pragma inline_depth(0)
 u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
     TrailBoltDef *e;
     FxTrailItem *it;
@@ -754,7 +752,6 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
     }
     return (u8 *)arg2;
 }
-#pragma pop
 
 s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
     s32 t = args[0];

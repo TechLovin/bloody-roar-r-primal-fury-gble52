@@ -118,19 +118,11 @@ void HSD_GObjProc_RemoveProc(HSD_GObjProc *n) {
     HSD_ObjFree(&gobjProcAllocData, n);
 }
 
-#pragma push
-#pragma dont_inline on
 void HSD_GObjProc_RemoveAllProcs(HSD_GObj *t) {
     HSD_GObjProc *p = t->proc;
     HSD_GObjProc *next;
     for (; p != NULL; p = next) {
         next = p->child;
-        if (!gobjRunState.flushing && p == gobjProcRunning) {
-            gobjRunState.remove_proc = 1;
-        } else {
-            HSD_GObjProc_UnlinkProcFromGObj(p);
-            HSD_ObjFree(&gobjProcAllocData, p);
-        }
+        HSD_GObjProc_RemoveProc(p);
     }
 }
-#pragma pop

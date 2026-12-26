@@ -99,10 +99,6 @@ s32 movieMenuUpdate(MovieMenu *menu, u32 msg) {
     return 0;
 }
 
-#pragma push
-#pragma inline_depth(1000)
-#pragma opt_strength_reduction on
-#pragma auto_inline on
 s32 movieMenuProc(MovieMenu *arg0, u16 arg1) {
     s32 pad[2];
     switch (arg1) {
@@ -132,4 +128,3 @@ s32 movieMenuProc(MovieMenu *arg0, u16 arg1) {
     }
     return 0;
 }
-#pragma pop
