@@ -589,29 +589,35 @@ void ipicAot1Block(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
 }
 
 
-#pragma push
-/* GetAot1 and GetAotSum need getBit called: MWCC expands it without this */
-#pragma dont_inline on
-s32 GetAot1(SeqWork *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
-    u8 buf[16];
-    register u32 hi, lo;
-    u32 t;
-    s32 step;
+/* MWCC has no global optimizer in functions with asm, inlined or not */
+static inline s32 cntlzw(register u32 value) {
+    register s32 count;
+
+    asm {
+        cntlzw count, value
+    }
+    return count;
+}
+
+/*
+ * Reads a basis of a plane from the nest (4 x 4 pixels, one or two apart) into buf, adds its scale to *acc and
+ * returns the factor for its pixels. GetMCAotBasis is the same for motion compensated blocks. GUESS: GetAot1 and
+ * GetAotSum inline this; in them the bit reader of decodeHuff is one level too deep for MWCC to expand.
+ */
+static inline s32 GetAotBasis(SeqWork *ctx, u8 *buf, s32 *acc, u8 *base, s32 stride, s32 idx) {
+    s32 low;
     u8 *src;
     u16 v;
+    s32 step;
+    u32 t;
     u16 flag;
-    u16 code;
-    s32 row, x;
-    s32 b;
-    register s32 a;
-    register s32 z;
-    s32 n;
-    BitReader *rd;
-    HuffTree *tree;
-    s32 dc, val, m, s;
+    s32 x;
+    u32 lo;
+    u32 hi;
+    s32 high;
+    s32 row;
 
-    t = *ctx->fixed[idx].ptr++;
-    v = (t << 8) | *ctx->fixed[idx].ptr++;
+    v = (*ctx->fixed[idx].ptr++ << 8) | *ctx->fixed[idx].ptr++;
     if (ctx->landscape != 0) {
         row = ((v >> 6) & 0x1F) * stride;
         step = stride << ((v >> 12) & 1);
@@ -630,24 +636,22 @@ s32 GetAot1(SeqWork *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     } else {
         BASIS_READ(src, step, t, lo, hi, 2)
     }
-    asm {
-        cntlzw a, hi
-        cntlzw z, lo
-    }
-    b = 31 - z;
-    tree = ctx->scales[idx].tree;
-    rd = &ctx->scales[idx];
-    n = tree->root;
-    while (n >= 0x100) {
-        n = tree->child[getBit(rd)][n];
-    }
-    dc = tree->child[0][n];
-    code = v;
+    low = cntlzw(hi);
+    high = 31 - cntlzw(lo);
+    *acc += decodeHuff(&ctx->scales[idx]);
     if (v & 0x8000) {
-        m = (dc + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
+        return (*acc + ((v >> 13) & 3)) * -(s32)hvqm4DivTable[high - low];
     } else {
-        m = (dc + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b - a];
+        return (*acc + ((v >> 13) & 3)) * (s32)hvqm4DivTable[high - low];
     }
+}
+
+s32 GetAot1(SeqWork *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
+    u8 buf[16];
+    s32 sum = 0;
+    s32 val, m, s;
+
+    m = GetAotBasis(ctx, buf, &sum, base, stride, idx);
     val = m * buf[0]; out[0] = val; s = val;
     val = m * buf[1]; out[1] = val; s += val;
     val = m * buf[2]; out[2] = val; s += val;
@@ -692,73 +696,10 @@ void ipicAotSumBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
 /* Adds up `count` bases of a plane from the nest, each scaled, and returns the average. */
 s32 GetAotSum(SeqWork *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     u8 buf[16];
-    register u32 hi, lo;
-    u32 t;
-    s32 step;
-    u8 *src;
-    u16 v;
-    u16 flag;
-    u16 code;
-    s32 row, x;
-    register s32 z;
-    s32 n;
-    BitReader *rd;
-    HuffTree *tree;
-    SeqWork *streamCtx; /* ctx moved on to the stream of the plane; ctx->fixed[idx] uses other registers */
-    s32 b;
-    register s32 a;
-    /* GUESS: the same for the bases after the first. Second variables are the only form found that
-     * matches; the order of all these decides the registers */
-    register u32 hi2, lo2;
-    u32 t2;
-    s32 step2;
-    u8 *src2;
-    u16 v2;
-    s32 b2;
-    register s32 a2;
-    s32 n2;
-    BitReader *rd2;
-    HuffTree *tree2;
-    s32 dc, m, sum;
+    s32 sum = 0;
+    s32 m;
 
-    v = (*ctx->fixed[idx].ptr++ << 8) | *ctx->fixed[idx].ptr++;
-    if (ctx->landscape != 0) {
-        row = ((v >> 6) & 0x1F) * stride;
-        step = stride << ((v >> 12) & 1);
-        x = v & 0x3F;
-        src = base + (x + row);
-        flag = 0x800;
-    } else {
-        row = (v & 0x3F) * stride;
-        step = stride << ((v >> 11) & 1);
-        x = (v >> 6) & 0x1F;
-        src = base + (x + row);
-        flag = 0x1000;
-    }
-    if (!(v & flag)) {
-        BASIS_READ(src, step, t, lo, hi, 1)
-    } else {
-        BASIS_READ(src, step, t, lo, hi, 2)
-    }
-    asm {
-        cntlzw a, hi
-        cntlzw z, lo
-    }
-    b = 31 - z;
-    rd = &ctx->scales[idx];
-    tree = ctx->scales[idx].tree;
-    n = tree->root;
-    while (n >= 0x100) {
-        n = tree->child[getBit(rd)][n];
-    }
-    dc = tree->child[0][n];
-    sum = dc;
-    code = v;
-    if (v & 0x8000) {
-        m = (sum + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
-    } else {
-        m = (sum + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b - a];
-    }
+    m = GetAotBasis(ctx, buf, &sum, base, stride, idx);
     out[0] = m * buf[0];
     out[1] = m * buf[1];
     out[2] = m * buf[2];
@@ -776,45 +717,7 @@ s32 GetAotSum(SeqWork *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     out[14] = m * buf[14];
     out[15] = m * buf[15];
     while (--count != 0) {
-        streamCtx = (SeqWork *) ((ByteStream *) ctx + idx);
-        v2 = (*streamCtx->fixed[0].ptr++ << 8) | *streamCtx->fixed[0].ptr++;
-        if (ctx->landscape != 0) {
-            row = ((v2 >> 6) & 0x1F) * stride;
-            step2 = stride << ((v2 >> 12) & 1);
-            x = v2 & 0x3F;
-            src2 = base + (x + row);
-            flag = 0x800;
-        } else {
-            row = (v2 & 0x3F) * stride;
-            step2 = stride << ((v2 >> 11) & 1);
-            x = (v2 >> 6) & 0x1F;
-            src2 = base + (x + row);
-            flag = 0x1000;
-        }
-        if (!(v2 & flag)) {
-            BASIS_READ(src2, step2, t2, lo2, hi2, 1)
-        } else {
-            BASIS_READ(src2, step2, t2, lo2, hi2, 2)
-        }
-        asm {
-            cntlzw a2, hi2
-            cntlzw z, lo2
-        }
-        b2 = 31 - z;
-        rd2 = &ctx->scales[idx];
-        tree2 = ctx->scales[idx].tree;
-        n2 = tree2->root;
-        while (n2 >= 0x100) {
-            n2 = tree2->child[getBit(rd2)][n2];
-        }
-        dc = tree2->child[0][n2];
-        sum += dc;
-        code = v2;
-        if (v2 & 0x8000) {
-            m = (sum + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b2 - a2];
-        } else {
-            m = (sum + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b2 - a2];
-        }
+        m = GetAotBasis(ctx, buf, &sum, base, stride, idx);
         out[0] += m * buf[0];
         out[1] += m * buf[1];
         out[2] += m * buf[2];
@@ -834,7 +737,6 @@ s32 GetAotSum(SeqWork *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     }
     return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
 }
-#pragma pop
 
 void ipicOrgBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
     u32 d, c, b, a;
@@ -869,12 +771,16 @@ void ipicDcBlock(SeqWork *unused0, u8 *dst, s32 stride, BlockCursor *st) {
     st->prevValue = v;
 }
 
+/* GUESS: an inline of its own, for the frame its results take. */
+static inline BlockData *blockCurrent(BlockCursor *st) {
+    return st->line;
+}
+
 void IpicLineDec(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st, s32 cols) {
     s32 n = cols - 1;
     BlockData *q;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
-    st->next = *st->line;
-    st->prevValue = st->line->value;
+    st->next = *blockCurrent(st);
+    st->prevValue = blockCurrent(st)->value;
     while (n > 0) {
         st->cur = st->next;
         q = st->line + 1;

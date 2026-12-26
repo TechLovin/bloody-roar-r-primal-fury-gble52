@@ -275,14 +275,21 @@ void HSD_JObjDispSub(HSD_JObj *jobj, Mtx vmtx, Mtx pmtx, s32 trsp_mask, u32 rend
     HSD_JObjSetCurrent(NULL);
 }
 
+static inline HSD_ZList *zlistAlloc(void) {
+    HSD_ZList *zlist = HSD_ObjAlloc(&zlistAllocData);
+
+    memset(&zlist->vmtx, 0, sizeof(HSD_ZList) - sizeof(Mtx));
+    return zlist;
+}
+
 void HSD_JObjDispDObj(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
     Mtx pmtx;
-    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     u32 trsp;
     if (!(jobj->flags & 0x10) && (trsp = jobj->flags & (flags << 18))) {
         HSD_JObjSetupMatrix(jobj);
         if (vmtx == NULL) {
-            vmtx = HSD_CObjGetCurrent()->view_mtx;
+            HSD_CObj *cobj = HSD_CObjGetCurrent();
+            vmtx = HSD_CObjGetViewingMtxPtrDirect(cobj);
         }
         HSD_JOBJ_METHOD(jobj)->make_pmtx(jobj, vmtx, pmtx);
         if (trsp & 0x40000) {
@@ -296,11 +303,8 @@ void HSD_JObjDispDObj(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
                 HSD_JOBJ_METHOD(jobj)->disp(jobj, vmtx, pmtx, 2, rendermode);
             }
         } else if (trsp & 0x180000) {
-            HSD_ZList *zlist = HSD_ObjAlloc(&zlistAllocData);
-            MtxPtr dst;
-            memset(&zlist->vmtx, 0, sizeof(HSD_ZList) - sizeof(Mtx));
-            dst = zlist->pmtx; /* needs dst: the call sets r4 first */
-            PSMTXCopy(pmtx, dst);
+            HSD_ZList *zlist = zlistAlloc();
+            PSMTXCopy(pmtx, zlist->pmtx);
             if (vmtx != NULL) {
                 zlist->vmtx = HSD_MtxAlloc();
                 PSMTXCopy(vmtx, zlist->vmtx);

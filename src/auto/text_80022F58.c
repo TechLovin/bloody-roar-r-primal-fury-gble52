@@ -150,10 +150,8 @@ void gameClear(s32 unused0) {
 
 void gameStart(s32 unused0) {
     GSt *g = &gameWork;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 *q;
     s32 i;
-    pad[0] = 0;
     if (sysWork.sysMode == 9) {
         gameApplyDebugMenu(&dbgOptions);
     }
@@ -173,28 +171,17 @@ void gameStart(s32 unused0) {
     for (; i < g->playerMax; i++) {
         playerInitSelection(&g->players[i], 0);
     }
-    gameWork.chrs[0] = 0;
-    gameWork.chrs[1] = 0;
-    g->chrs[2] = 0;
-    g->chrs[3] = 0;
+    for (i = 0; i < 4; i++) {
+        g->chrs[i] = NULL;
+    }
     gameSetLife(&optionData);
     g->round = 0;
-    g->players[0].loseCount = 0;
-    g->players[0].keptDamage = 0;
-    g->players[0].keptForm = 0;
-    g->players[0].keptBeast = 0x1E00;
-    g->players[1].loseCount = 0;
-    g->players[1].keptDamage = 0;
-    g->players[1].keptForm = 0;
-    g->players[1].keptBeast = 0x1E00;
-    g->players[2].loseCount = 0;
-    g->players[2].keptDamage = 0;
-    g->players[2].keptForm = 0;
-    g->players[2].keptBeast = 0x1E00;
-    g->players[3].loseCount = 0;
-    g->players[3].keptDamage = 0;
-    g->players[3].keptForm = 0;
-    g->players[3].keptBeast = 0x1E00;
+    for (i = 0; i < 4; i++) {
+        g->players[i].loseCount = 0;
+        g->players[i].keptDamage = 0;
+        g->players[i].keptForm = 0;
+        g->players[i].keptBeast = 0x1E00;
+    }
     opponentsSetCurrent(unused0);
     cpuInitLevel(0);
     g->f678 = 0;

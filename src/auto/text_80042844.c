@@ -1323,14 +1323,13 @@ HSD_CObj *camGetCObj(s32 unused) {
 }
 
 s32 camGetAngleY(s32 unused) {
-    f32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
-    HSD_GObj *h = gobjFind(0);
-    MtxPtr mtx;
-    if (h == NULL) {
-        h = camCreateGObj(0, 0, 0x80);
-    }
-    mtx = HSD_CObjGetInvViewingMtxPtr(h->hsd_obj);
-    return -mathAtan2(mtx[2][0], mtx[2][2]);
+    HSD_GObj *gobj = camGetGObj();
+    MtxPtr mtx = HSD_CObjGetInvViewingMtxPtr(HSD_GObjGetHSDObj(gobj));
+    Vec dir; /* GUESS: the axis the camera looks along; it takes the frame space the original has */
+    dir.x = mtx[2][0];
+    dir.y = mtx[2][1];
+    dir.z = mtx[2][2];
+    return -mathAtan2(dir.x, dir.z);
 }
 
 f32 stageGetFighterDepth(FightCam *cam, s32 unused1) {

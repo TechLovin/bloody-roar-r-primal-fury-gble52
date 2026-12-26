@@ -1409,31 +1409,26 @@ void vecFromRollDeg(f32 *out, f32 x) {
     out[2] = out[3] = 0.0f;
 }
 
+/* whether it is an expression (type 0) */
+static inline s32 robjIsExp(HSD_RObj *robj) {
+    return !(robj->flags & 0x70000000) ? 1 : 0;
+}
+
 s32 boneClearRObj(Model *model, s32 idx, s32 flags) {
     HSD_RObj *q;
     HSD_JObj *p;
-    s32 ok;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (idx >= model->count) {
         return 0;
     }
     p = model->joints[idx].jobj;
     if (!(flags & 0x100)) {
-        p = (p == NULL) ? NULL : p->parent;
+        p = HSD_JObjGetParent(p);
     }
     if (p != NULL) {
-        if (p == NULL) {
-            __assert("jobj.h", 0x193, "jobj");
-        }
-        if ((q = p->robj) != NULL) {
+        if ((q = HSD_JObjGetRObj(p)) != NULL) {
             fn_801544DC(q);
-            if (!(q->flags & 0x70000000)) {
-                ok = 1;
-            } else {
-                ok = 0;
-            }
-            if (ok != 0) {
+            if (robjIsExp(q) != 0) {
                 if (flags & 0x10) {
                     if (flags & 1) {
                         HSD_RObjSetFlags(q, 0x80000000);
@@ -1635,13 +1630,16 @@ void boneFindParents(Model *model) {
     }
 }
 
+/* GUESS: an inline of its own, for the frame its result takes. */
+static inline HSD_JObj *jobjUpdateGetParent(HSD_JObj *jobj) {
+    HSD_JObjGetMtxPtr(jobj);
+    return HSD_JObjGetParent(jobj);
+}
+
 HSD_JObj *boneFindParent(HSD_JObj *jobj, BoneSlot *slot) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     HSD_JObj *v;
     if (jobj != NULL) {
-        HSD_ASSERT("jobj.h", 0x476, jobj);
-        jobjSetupDirtyMtx(jobj);
-        v = jobj == NULL ? NULL : jobj->parent;
+        v = jobjUpdateGetParent(jobj);
         if (v != NULL) {
             slot->parent = v;
             return v;

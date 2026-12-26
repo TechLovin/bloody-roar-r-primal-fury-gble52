@@ -732,13 +732,17 @@ void modelUpdateAll(Model *model) {
     } \
     (joint)->flags |= 0x1D0
 
+/* GUESS: an inline of its own, for the frame its result takes. */
+static inline Model *jointGetModel(ModelJoint *joint) {
+    return joint->model;
+}
+
 void modelUpdateRootMtx(Model *model, s32 keepPose) {
     ModelJoint *joint = model->joints;
     HSD_JObj *jobj = joint->jobj;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (keepPose == 0) {
-        makeJointMtx(jobj, joint, joint->model->poseMtx);
+        makeJointMtx(jobj, joint, jointGetModel(joint)->poseMtx);
     }
     CONCAT_ROOT_MTX(model, joint, jobj);
 }
@@ -972,21 +976,22 @@ static inline void vecCopy4(Quaternion *dst, Quaternion *src) {
     dst->w = src->w;
 }
 
+/* GUESS: an inline of its own, for the frame its result takes. */
+static inline HSD_JObj *jointGetJObj(ModelJoint *joint) {
+    return joint->jobj;
+}
+
 void modelCopyPose(Model *dst, Model *src, s32 count) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
-    s32 off, i;
+    s32 i;
     PSMTXCopy(src->unk3C, dst->unk3C);
     PSMTXCopy(src->mtx, dst->mtx);
     PSMTXCopy(src->poseMtx, dst->poseMtx);
-    i = 0;
-    off = 0;
-    for (; i < count; i++) {
-        PSMTXCopy(((ModelJoint *) ((u8 *) src->joints + off))->jobj->mtx, ((ModelJoint *) ((u8 *) dst->joints + off))->jobj->mtx);
-        vecCopy3(&((ModelJoint *) ((u8 *) dst->joints + off))->translate, &((ModelJoint *) ((u8 *) src->joints + off))->translate);
-        vecCopy3(&((ModelJoint *) ((u8 *) dst->joints + off))->scale, &((ModelJoint *) ((u8 *) src->joints + off))->scale);
-        vecCopy3(&((ModelJoint *) ((u8 *) dst->joints + off))->rotate, &((ModelJoint *) ((u8 *) src->joints + off))->rotate);
-        vecCopy4(&((ModelJoint *) ((u8 *) dst->joints + off))->quat, &((ModelJoint *) ((u8 *) src->joints + off))->quat);
-        off += sizeof(ModelJoint);
+    for (i = 0; i < count; i++) {
+        PSMTXCopy(jointGetJObj(&src->joints[i])->mtx, dst->joints[i].jobj->mtx);
+        vecCopy3(&dst->joints[i].translate, &src->joints[i].translate);
+        vecCopy3(&dst->joints[i].scale, &src->joints[i].scale);
+        vecCopy3(&dst->joints[i].rotate, &src->joints[i].rotate);
+        vecCopy4(&dst->joints[i].quat, &src->joints[i].quat);
     }
 }
 

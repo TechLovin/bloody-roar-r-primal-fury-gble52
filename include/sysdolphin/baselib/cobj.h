@@ -131,7 +131,7 @@ extern HSD_CObjInfo hsdCObj;
 
 #define HSD_COBJ_METHOD(o) ((HSD_CObjInfo *) ((HSD_Class *) (o))->class_info)
 
-void CObjUpdateFunc(void *obj, s32 type, f32 *val);
+void CObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val);
 s32 setupNormalCamera(HSD_CObj *cobj);
 s32 setupTopHalfCamera(HSD_CObj *cobj);
 s32 setupBottomHalfCamera(HSD_CObj *cobj);

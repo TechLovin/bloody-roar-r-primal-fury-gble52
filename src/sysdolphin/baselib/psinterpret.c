@@ -1284,25 +1284,24 @@ void psRunParticles(u32 skipMask) {
     HSD_Particle *cur;
     HSD_Particle *prev;
     s32 i;
-    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
     for (i = 0; i < 16; i++, skipMask >>= 1) {
         if (!(skipMask & 0x10000)) {
             prev = NULL;
             cur = psGetParticleList(i);
             while (cur != NULL) {
                 HSD_Particle *r;
-                next = cur->next;
+                next = psNextParticle(cur);
                 r = psInterpretParticle(cur, prev);
                 if (next != NULL) {
-                    if (cur->next == next) {
+                    if (psNextParticle(cur) == next) {
                         prev = cur;
                     } else if (r != next) {
                         prev = r;
-                        while (prev->next != next) {
+                        while (psNextParticle(prev) != next) {
                             if (prev == NULL) {
                                 __assert("psinterpret.c", 0x5A4, "lastPP");
                             }
-                            prev = prev->next;
+                            prev = psNextParticle(prev);
                         }
                     }
                 }

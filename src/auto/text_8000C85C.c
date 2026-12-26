@@ -201,26 +201,28 @@ s32 aramFileAdd(const char *name, void *buf, s32 size, s32 flags) {
     return addFile(name, buf, size, flags);
 }
 
+/* Takes an object from its pool. */
+static inline void *poolGet(Pool *pool) {
+    void **obj = pool->free;
+    void *data;
+    if (obj == NULL) {
+        data = NULL;
+    } else {
+        data = obj + 1;
+        pool->free = *obj;
+    }
+    return data;
+}
+
 AramFile *aramFileNew(s32 offset, const char *name) {
     AramFiles *files = &aramFiles;
     AramFile *file;
     ListNode *head;
-    s32 *n;
     s32 len;
     s32 s;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     files->count += 1;
-    {
-        s32 **fl = (s32 **) files->pool;
-        n = *fl;
-        if (n == 0) {
-            file = NULL;
-        } else {
-            file = (AramFile *) (n + 1);
-            *fl = (s32 *)*n;
-        }
-    }
+    file = poolGet((Pool *) files->pool);
     s = (s32) name;
     head = files->head.prev;
     head->next->prev = &file->node;

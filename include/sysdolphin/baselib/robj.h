@@ -73,7 +73,7 @@ s32 fn_801544DC(HSD_RObj *robj);
 void HSD_RObjSetFlags(HSD_RObj *robj, u32 flags);
 void fn_8015450C(HSD_RObj *robj, u32 flags);
 HSD_RObj *HSD_RObjGetByType(HSD_RObj *robj, u32 type, u32 subtype);
-void RObjUpdateFunc(void *obj, s32 type, f32 *val);
+void RObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val);
 void HSD_RObjAnimAll(HSD_RObj *robj);
 void HSD_RObjReqAnimAllByFlags(HSD_RObj *robj, u32 flags, f32 frame);
 void HSD_RObjReqAnimAll(HSD_RObj *robj, f32 frame);

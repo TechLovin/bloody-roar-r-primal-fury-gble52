@@ -750,7 +750,7 @@ static inline u32 padEntry_unk28(s32 i) {
 /* Moves unk58[idx] to the previous or next usable entry; the buttons depend on the side. */
 static inline void moveCursor(SelectWork *obj, SelectView *par, s32 idx, s32 port) {
     s32 next, prev;
-    u32 pad; /* needs 4 more bytes of frame here; cause unknown */
+    u32 pressed;
 
     if (idx == par->players[0]) {
         if (par->flags & 1) {
@@ -769,8 +769,8 @@ static inline void moveCursor(SelectWork *obj, SelectView *par, s32 idx, s32 por
             next = 0x50009;
         }
     }
-    pad = padEntry_unk20(port);
-    if (prev & pad) {
+    pressed = padEntry_unk20(port);
+    if (prev & pressed) {
         sndRequest(0x300, 0, 0x7F00, 0);
         do {
             obj->cursor[idx]--;
@@ -780,7 +780,7 @@ static inline void moveCursor(SelectWork *obj, SelectView *par, s32 idx, s32 por
         } while (obj->chars[obj->cursor[idx]] & 0x1000);
         selectMoveLeft(obj, par, idx, prev);
         selectMarkSame(obj, par, idx);
-    } else if (next & pad) {
+    } else if (next & pressed) {
         sndRequest(0x300, 0, 0x7F00, 0);
         do {
             obj->cursor[idx]++;
@@ -1493,16 +1493,13 @@ s32 selectDrawHelp(SelectWork *work, SelectView *view, s32 unused2) {
     return 1;
 }
 
-void selectCamCreate(void) {
-    Vec v;
-    HSD_RectF32 viewport;
+static inline HSD_CObj *selectCamInit(void) {
     HSD_RectU16 scissor;
-    HSD_CObj *o;
+    HSD_RectF32 viewport;
+    Vec v;
     Vec *p;
-    HSD_GObj *q;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
+    HSD_CObj *o;
 
-    q = GObj_Create(0, 0, 0x80);
     o = HSD_CObjAlloc();
     HSD_CObjSetFlags(o, 0);
     HSD_CObjSetProjectionType(o, 1);
@@ -1524,13 +1521,20 @@ void selectCamCreate(void) {
     HSD_CObjSetFar(o, 32768.0f);
     HSD_CObjSetOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f);
     HSD_CObjSetPerspective(o, 25.0f, 1.27f);
-    {
-        HSD_CObj *oo = o;
-        u8 b = gobjKindCObj;
-        gobjSetObj(q, b, oo);
-    }
-    GObj_SetupGXLinkMax(q, camGXProc, 0xA);
-    q->gxlink_prios = 0x40100401;
+    return o;
+}
+
+static inline void camInitGObj(HSD_GObj *gobj, HSD_CObj *cobj) {
+    u8 kind = gobjKindCObj;
+    gobjSetObj(gobj, kind, cobj);
+    GObj_SetupGXLinkMax(gobj, camGXProc, 0xA);
+    gobj->gxlink_prios = 0x40100401;
+}
+
+void selectCamCreate(void) {
+    HSD_GObj *gobj = GObj_Create(0, 0, 0x80);
+    HSD_CObj *cobj = selectCamInit();
+    camInitGObj(gobj, cobj);
 }
 
 void selectCamFree(void) {
@@ -3014,21 +3018,17 @@ static char *selectDeciderTexts[5] = {
 };
 
 s32 selectOpenOptions(SelectWork *obj, SelectView *par, s32 unused2) {
-    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     Obj2d *t;
     s32 i;
 
     if (par->flags & 1) {
-        t = par->stagePics[1];
-        t->image = selectStagePics[obj->stage];
-        t->palette = selectStagePics[obj->stage];
-        t->x = 0x01400000;
-        t->y = 0xA00000;
-        t = par->stagePics[2];
-        t->image = selectStagePics[obj->stage];
-        t->palette = selectStagePics[obj->stage];
-        t->x = 0x03C00000;
-        t->y = 0xA00000;
+        for (i = 0; i < 2; i++) {
+            t = par->stagePics[i + 1];
+            t->image = selectStagePics[obj->stage];
+            t->palette = selectStagePics[obj->stage];
+            t->x = (0x140 + i * 0x280) << 16;
+            t->y = 0xA00000;
+        }
     } else {
         obj->stage = 0;
     }

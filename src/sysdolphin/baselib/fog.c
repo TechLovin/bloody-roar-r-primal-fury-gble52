@@ -94,19 +94,14 @@ void HSD_FogSet(HSD_Fog *fog) {
 
 static inline HSD_Fog *HSD_FogAlloc(void) {
     HSD_Fog *fog = hsdNew(&hsdFog);
-    if (fog == NULL) {
-        __assert("fog.c", 0x98, "fog");
-    }
+    HSD_ASSERT("fog.c", 0x98, fog);
     return fog;
 }
 
 HSD_Fog *HSD_FogLoadDesc(HSD_FogDesc *desc) {
     HSD_Fog *fog = HSD_FogAlloc();
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
-    if (fog == NULL) {
-        __assert("fog.c", 0xA5, "fog");
-    }
+    HSD_ASSERT("fog.c", 0xA5, fog);
     HSD_FogInit(fog, desc);
     if (desc->fog_adj != NULL) {
         fog->fog_adj = HSD_FogAdjLoadDesc(desc->fog_adj);
@@ -137,19 +132,14 @@ void HSD_FogInit(HSD_Fog *fog, HSD_FogDesc *desc) {
 
 static inline HSD_FogAdj *HSD_FogAdjAlloc(void) {
     HSD_FogAdj *adj = hsdNew(&hsdFogAdj);
-    if (adj == NULL) {
-        __assert("fog.c", 0xE2, "adj");
-    }
+    HSD_ASSERT("fog.c", 0xE2, adj);
     return adj;
 }
 
 HSD_FogAdj *HSD_FogAdjLoadDesc(HSD_FogAdjDesc *desc) {
     HSD_FogAdj *adj = HSD_FogAdjAlloc();
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
-    if (adj == NULL) {
-        __assert("fog.c", 0xF2, "adj");
-    }
+    HSD_ASSERT("fog.c", 0xF2, adj);
     HSD_FogAdjInit(adj, desc);
     return adj;
 }
@@ -201,33 +191,33 @@ static inline void HSD_FogAdjSetWidth(HSD_FogAdj *adj, s32 width) {
     }
 }
 
-void FogUpdateFunc(void *obj, s32 type, f32 *val) {
+void FogUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     HSD_Fog *fog = obj;
     if (fog != NULL) {
         switch (type) {
         case 1:
-            fog->start = *val;
+            fog->start = val->fv;
             break;
         case 2:
-            fog->end = *val;
+            fog->end = val->fv;
             break;
         case 5:
-            fog->color.r = (s32) (255.0f * *val);
+            fog->color.r = (s32) (255.0f * val->fv);
             break;
         case 6:
-            fog->color.g = (s32) (255.0f * *val);
+            fog->color.g = (s32) (255.0f * val->fv);
             break;
         case 7:
-            fog->color.b = (s32) (255.0f * *val);
+            fog->color.b = (s32) (255.0f * val->fv);
             break;
         case 8:
-            fog->color.a = (s32) (255.0f * *val);
+            fog->color.a = (s32) (255.0f * val->fv);
             break;
         case 20:
-            HSD_FogAdjSetCenter(fog != NULL ? fog->fog_adj : NULL, *val);
+            HSD_FogAdjSetCenter(fog != NULL ? fog->fog_adj : NULL, val->fv);
             break;
         case 21:
-            HSD_FogAdjSetWidth(fog != NULL ? fog->fog_adj : NULL, *val);
+            HSD_FogAdjSetWidth(fog != NULL ? fog->fog_adj : NULL, val->fv);
             break;
         case 0:
         case 3:

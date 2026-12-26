@@ -34,7 +34,7 @@ void HSD_WObjAddAnim(HSD_WObj *wobj, HSD_WObjAnim *anim) {
     }
 }
 
-void WObjUpdateFunc(void *obj, s32 type, f32 *val) {
+void WObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     HSD_WObj *wobj = obj;
     Vec pos;
     HSD_JObj *jobj;
@@ -42,11 +42,11 @@ void WObjUpdateFunc(void *obj, s32 type, f32 *val) {
     if (wobj != NULL) {
         switch (type) {
         case 4:
-            if (*val < 0.0) {
-                *val = 0.0f;
+            if (val->fv < 0.0) {
+                val->fv = 0.0f;
             }
-            if (1.0 < *val) {
-                *val = 1.0f;
+            if (1.0 < val->fv) {
+                val->fv = 1.0f;
             }
             if (wobj->aobj == NULL) {
                 __assert("wobj.c", 0x98, "wobj->aobj");
@@ -58,18 +58,18 @@ void WObjUpdateFunc(void *obj, s32 type, f32 *val) {
             if (jobj->u.spline == NULL) {
                 __assert("wobj.c", 0x9B, "jp->u.spline");
             }
-            splArcLengthPoint(&pos, jobj->u.spline, *val);
+            splArcLengthPoint(&pos, jobj->u.spline, val->fv);
             HSD_WObjSetPosition(wobj, &pos);
             wobj->flags |= 1;
             break;
         case 5:
-            HSD_WObjSetPositionX(wobj, *val);
+            HSD_WObjSetPositionX(wobj, val->fv);
             break;
         case 6:
-            HSD_WObjSetPositionY(wobj, *val);
+            HSD_WObjSetPositionY(wobj, val->fv);
             break;
         case 7:
-            HSD_WObjSetPositionZ(wobj, *val);
+            HSD_WObjSetPositionZ(wobj, val->fv);
             break;
         }
     }

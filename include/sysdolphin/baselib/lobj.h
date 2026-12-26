@@ -99,7 +99,7 @@ s32 HSD_LObjGetLightMaskSpecular(void);
 s32 HSD_LObjGetNbActive(void);
 HSD_LObj *HSD_LObjGetActiveByID(s32 id);
 HSD_LObj *HSD_LObjGetActiveByIndex(s32 i);
-void LObjUpdateFunc(void *obj, s32 type, f32 *val);
+void LObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val);
 void HSD_LObjAnimAll(HSD_LObj *lobj);
 void HSD_LObjReqAnimAll(HSD_LObj *lobj, f32 frame);
 void HSD_LObjGetLightVector(HSD_LObj *lobj, Vec *dir);

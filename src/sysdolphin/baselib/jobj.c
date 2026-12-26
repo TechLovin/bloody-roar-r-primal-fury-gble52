@@ -21,12 +21,6 @@ void JObjInfoInit(void);
 
 static HSD_JObjInfo hsdJObj = { JObjInfoInit };
 
-typedef union HSD_ObjData {
-    f32 fv;
-    s32 iv;
-    Vec p;
-} HSD_ObjData;
-
 typedef struct JObjUserCallback {
     /* 0x0 */ struct JObjUserCallback *next;
     /* 0x4 */ void (*func)(HSD_JObj *, s32, f32);
@@ -549,10 +543,17 @@ void HSD_JObjAnimAll(HSD_JObj *jobj) {
     }
 }
 
+/* GUESS: written out in HSD_JObjDispAll, its frame is 8 bytes smaller */
+static inline MtxPtr jobjGetViewMtx(void) {
+    HSD_CObj *cobj = HSD_CObjGetCurrent();
+
+    HSD_ASSERT("jobj.c", 0x350, cobj);
+    return cobj->view_mtx;
+}
+
 void HSD_JObjDispAll(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
-    HSD_CObj *cobj;
+    MtxPtr view_mtx;
     Mtx mtx;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (jobj != NULL) {
         if (jobj->flags & 0x1000) {
@@ -561,14 +562,8 @@ void HSD_JObjDispAll(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
                 HSD_JObjSetupMatrix(jobj->child);
                 PSMTXInverse(jobj->child->mtx, mtx);
                 PSMTXConcat(jobj->mtx, mtx, mtx);
-                cobj = HSD_CObjGetCurrent();
-                if (cobj == NULL) {
-                    __assert("jobj.c", 0x350, "cobj");
-                }
-                {
-                    MtxPtr view_mtx = cobj->view_mtx;
-                    PSMTXConcat(view_mtx, mtx, mtx);
-                }
+                view_mtx = jobjGetViewMtx();
+                PSMTXConcat(view_mtx, mtx, mtx);
                 HSD_JObjDispAll(jobj->child, mtx, flags, rendermode);
             }
         } else {
@@ -639,7 +634,7 @@ void HSD_JObjResolveRefs(HSD_JObj *jobj, HSD_Joint *joint) {
     HSD_RObjResolveRefsAll(jobj->robj, joint->robjdesc);
     if (jobjFlags(jobj) & 0x1000) {
         HSD_JObjUnref(jobj->child);
-        jobj->child = HSD_IDGetDataFromTable(NULL, (u32) joint->child, NULL);
+        jobj->child = HSD_IDGetData((u32) joint->child, NULL);
         if (jobj->child == NULL) {
             __assert("jobj.c", 0x440, "jobj->child");
         }
@@ -1361,7 +1356,7 @@ void JObjReleaseChild(HSD_JObj *jobj) {
 void JObjRelease(void *self) {
     HSD_JObj *jobj = self;
     HSD_JOBJ_METHOD(self)->release_child(self);
-    if (HSD_IDGetDataFromTable(NULL, (u32) jobj->id, NULL) == jobj) {
+    if (HSD_IDGetData((u32) jobj->id, NULL) == jobj) {
         HSD_IDRemoveByID((u32) jobj->id);
     }
     if (jobj->scl != NULL) {

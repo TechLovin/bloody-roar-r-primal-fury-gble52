@@ -364,7 +364,7 @@ FxTrailArgs *fxStartTrail(s32 unused, Chr *chr, FxTrailArgs *args) {
 
 s32 *fxStartFlare(Script *script, s32 unused, s32 *args) {
     /* the name of the texture file, then flags, number of parts and radius, then the parts' values */
-    s32 *p = (s32 *)(SCR_MAIN(script)->script.code + args[0]);
+    s32 *p = scrGetData(script, args[0]);
     FxFlare *flare;
     s16 *image;
     f32 *dist;
@@ -372,7 +372,6 @@ s32 *fxStartFlare(Script *script, s32 unused, s32 *args) {
     FxFlarePart *part;
     ListNode *n;
     s32 tex;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         return args + 4;
     }
@@ -704,7 +703,6 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *args) {
     FxTrailBolt *r;
     s32 i;
     s32 id;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (*args) {
@@ -723,7 +721,7 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *args) {
         args += 0x10;
         break;
     case 1:
-        e = (TrailBoltDef *)(SCR_MAIN(script)->script.code + args[1]);
+        e = scrGetData(script, args[1]);
         args += 2;
         break;
     }
@@ -762,7 +760,6 @@ s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
     HSD_Generator *o;
     MtxPtr mtx;
     Vec dir;
-    Vec pad; /* needs 12 more bytes of frame here; cause unknown */
     if ((dbgOptions.flags & (DBG_EFFECT | DBG_MOJI)) != (DBG_EFFECT | DBG_MOJI)) {
         switch (t) {
         case 0: p++; break;
@@ -797,7 +794,7 @@ s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
         o->pos.x = mtx[0][3];
         o->pos.y = mtx[1][3];
         o->pos.z = mtx[2][3];
-        mtx = chr->model->joints[0].jobj->mtx;
+        mtx = (MtxPtr) getJointMtx(chr->model, 0);
         vecFromPolarX(&dir, -(p[1] * 16 - 0x8000), p[2] * 16 + 0x4000);
         PSMTXMultVecSR(mtx, &dir, &o->vel);
         o->random = -(f32)(u32)p[3];
@@ -836,7 +833,6 @@ s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
 
 s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
     f32 sp[4];
-    f32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     s32 t;
     Chr *target;
     Chr *attacker;
@@ -880,7 +876,7 @@ s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
         }
         break;
     case 1: {
-        MtxPtr mat = attacker->model->joints[0].jobj->mtx;
+        MtxPtr mat = (MtxPtr) getJointMtx(attacker->model, 0);
         vecFromPolarX((Vec *) sp, -(p[3] * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) &sysWork.workVec[1]);
         v = p[5];
@@ -888,7 +884,7 @@ s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
         break;
     }
     case 2: {
-        MtxPtr mat = target->model->joints[0].jobj->mtx;
+        MtxPtr mat = (MtxPtr) getJointMtx(target->model, 0);
         vecFromPolarX((Vec *) sp, -(p[3] * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) &sysWork.workVec[1]);
         v = p[5];
@@ -949,12 +945,11 @@ FxTrailArgs *fxStartTrailPart(s32 unused, s32 unused2, FxTrailArgs *args) {
     FxTrail *r;
     u32 v;
     u32 w;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     Model *base = sysWork.msgPtrs[2];
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         return args + 1;
     }
-    r = fxTrailCreate(NULL, base->joints[args->joint].jobj->mtx, args->flags, args->points, args->steps);
+    r = fxTrailCreate(NULL, (MtxPtr) getJointMtx(base, args->joint), args->flags, args->points, args->steps);
     if (r != NULL) {
         r->pos.x = args->pos.x;
         r->pos.y = args->pos.y;

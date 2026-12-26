@@ -43,7 +43,7 @@ void HSD_TExpRef(HSD_TExp *texp, u8 sel) {
 }
 
 void HSD_TExpUnref(HSD_TExp *texp, u8 sel) {
-    HSD_TETev *tev = (HSD_TETev *) texp;
+    HSD_TETev *tev = &texp->tev;
     HSD_TECnst *cnst = (HSD_TECnst *) texp;
     s32 i;
 
@@ -232,40 +232,42 @@ HSD_TExp *HSD_TExpCnst(void *val, s32 comp, s32 type, HSD_TExp **texp_list) {
 }
 
 void HSD_TExpColorOp(HSD_TExp *texp, u32 op, s8 bias, s8 scale, u8 clamp) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
+    HSD_TETev *tev = &texp->tev;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     if (texp == NULL) {
         __assert("texp.c", 0x19A, "texp");
     }
     if (HSD_TExpGetType(texp) != 1) {
         __assert("texp.c", 0x19B, "HSD_TExpGetType(texp) == HSD_TE_TEV");
     }
-    texp->tev.c_op = op;
-    texp->tev.c_clamp = clamp ? 1 : 0;
+    tev->c_op = op;
+    tev->c_clamp = clamp ? 1 : 0;
     if (op <= 1) {
-        texp->tev.c_bias = bias;
-        texp->tev.c_scale = scale;
+        tev->c_bias = bias;
+        tev->c_scale = scale;
     } else {
-        texp->tev.c_bias = 0;
-        texp->tev.c_scale = 0;
+        tev->c_bias = 0;
+        tev->c_scale = 0;
     }
 }
 
 void HSD_TExpAlphaOp(HSD_TExp *texp, u32 op, s8 bias, s8 scale, u8 clamp) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
+    HSD_TETev *tev = &texp->tev;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     if (texp == NULL) {
         __assert("texp.c", 0x1B4, "texp");
     }
     if (HSD_TExpGetType(texp) != 1) {
         __assert("texp.c", 0x1B5, "HSD_TExpGetType(texp) == HSD_TE_TEV");
     }
-    texp->tev.a_op = op;
-    texp->tev.a_clamp = clamp ? 1 : 0;
+    tev->a_op = op;
+    tev->a_clamp = clamp ? 1 : 0;
     if (op <= 1) {
-        texp->tev.a_bias = bias;
-        texp->tev.a_scale = scale;
+        tev->a_bias = bias;
+        tev->a_scale = scale;
     } else {
-        texp->tev.a_bias = 0;
-        texp->tev.a_scale = 0;
+        tev->a_bias = 0;
+        tev->a_scale = 0;
     }
 }
 
@@ -377,7 +379,7 @@ void HSD_TExpColorInSub(HSD_TETev *tev, s32 sel, HSD_TExp *exp, s32 idx) {
 }
 
 void HSD_TExpColorIn(HSD_TExp *texp, s32 sel_a, HSD_TExp *exp_a, s32 sel_b, HSD_TExp *exp_b, s32 sel_c, HSD_TExp *exp_c, s32 sel_d, HSD_TExp *exp_d) {
-    HSD_TETev *tev = (HSD_TETev *) texp;
+    HSD_TETev *tev = &texp->tev;
     if (texp == NULL) {
         __assert("texp.c", 0x2B5, "texp");
     }
@@ -461,7 +463,7 @@ void HSD_TExpAlphaInSub(HSD_TETev *tev, s32 sel, HSD_TExp *exp, s32 idx) {
 }
 
 void HSD_TExpAlphaIn(HSD_TExp *texp, s32 sel_a, HSD_TExp *exp_a, s32 sel_b, HSD_TExp *exp_b, s32 sel_c, HSD_TExp *exp_c, s32 sel_d, HSD_TExp *exp_d) {
-    HSD_TETev *tev = (HSD_TETev *) texp;
+    HSD_TETev *tev = &texp->tev;
     if (texp == NULL) {
         __assert("texp.c", 0x337, "texp");
     }
@@ -753,8 +755,7 @@ s32 TExpAssignReg(HSD_TExp *texp, HSD_TExpRes *res) {
 
 void TExp2TevDesc(HSD_TExp *texp, HSD_TExpTevDesc *tdesc, s32 *init_cprev, s32 *init_aprev) {
     static s32 out_reg[4] = { 1, 2, 3, 0 };
-    HSD_TETev *tev = (HSD_TETev *) texp;
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
+    HSD_TETev *tev = &texp->tev;
     if (texp == NULL) __assert("texp.c", 0x509, "texp");
     if (tdesc == NULL) __assert("texp.c", 0x50A, "desc");
     if (HSD_TExpGetType(texp) != 1) __assert("texp.c", 0x50B, "HSD_TExpGetType(texp) == HSD_TE_TEV");

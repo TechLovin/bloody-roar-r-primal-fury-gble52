@@ -418,28 +418,31 @@ void fxViewInit(void) {
     fxViewToolsCreate();
 }
 
+static inline HSD_GObj *gobjFirstInLink(s32 link) {
+    return gobjPLinkHeads[link];
+}
+
 void fxViewFree(void) {
     HSD_GObj *p;
     HSD_GObj *q;
-    s32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
-    while ((q = gobjPLinkHeads[0xA]) != 0) {
+    while ((q = gobjFirstInLink(0xA)) != 0) {
         HSD_GObjFree(q);
     }
-    while ((p = gobjPLinkHeads[0xB]) != 0) {
+    while ((p = gobjFirstInLink(0xB)) != 0) {
         psSetCamera(0);
         p->obj_kind = 0xFF;
         HSD_GObjFree(p);
     }
-    while ((q = gobjPLinkHeads[0xC]) != 0) {
+    while ((q = gobjFirstInLink(0xC)) != 0) {
         HSD_GObjFree(q);
     }
-    while ((q = gobjPLinkHeads[0xD]) != 0) {
+    while ((q = gobjFirstInLink(0xD)) != 0) {
         HSD_GObjFree(q);
     }
-    while ((q = gobjPLinkHeads[0xE]) != 0) {
+    while ((q = gobjFirstInLink(0xE)) != 0) {
         HSD_GObjFree(q);
     }
-    while ((q = gobjPLinkHeads[0x10]) != 0) {
+    while ((q = gobjFirstInLink(0x10)) != 0) {
         HSD_GObjFree(q);
     }
 }
@@ -583,10 +586,9 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
     static s32 pitchUpPow = 4;
     static s32 pitchDownPow = 4;
     extern f64 pow(f32, f64);
-    f32 v[3];
-    f32 pad[5]; /* needs 20 more bytes of frame here; cause unknown */
+    Vec v;
     f32 speed;
-    HSD_CObj *cobj = gobj->hsd_obj;
+    HSD_CObj *cobj = HSD_GObjGetHSDObj(gobj);
     FxViewCam *cam = HSD_GObjGetUserData(gobj);
     speed = 1.0f;
     if (PAD0.held & 0x100) {
@@ -608,16 +610,16 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
         cam->dist = 0.1f;
     }
     if (PAD0.stickX > 0.01f) {
-        cam->yaw -= speed * __fabsf((f32)(2.0 * pow(PAD0.stickX, (f64)yawLeftPow)));
+        cam->yaw -= speed * fabsf((f32)(2.0 * pow(PAD0.stickX, (f64)yawLeftPow)));
     }
     if (PAD0.stickX < -0.01f) {
-        cam->yaw += speed * __fabsf((f32)(2.0 * pow(PAD0.stickX, (f64)yawRightPow)));
+        cam->yaw += speed * fabsf((f32)(2.0 * pow(PAD0.stickX, (f64)yawRightPow)));
     }
     if (PAD0.stickY > 0.01f) {
-        cam->pitch += speed * __fabsf((f32)(2.0 * pow(PAD0.stickY, (f64)pitchUpPow)));
+        cam->pitch += speed * fabsf((f32)(2.0 * pow(PAD0.stickY, (f64)pitchUpPow)));
     }
     if (PAD0.stickY < -0.01f) {
-        cam->pitch -= speed * __fabsf((f32)(2.0 * pow(PAD0.stickY, (f64)pitchDownPow)));
+        cam->pitch -= speed * fabsf((f32)(2.0 * pow(PAD0.stickY, (f64)pitchDownPow)));
     }
     if (cam->pitch < -180.0f) {
         cam->pitch += 360.0f;
@@ -632,17 +634,17 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
         cam->yaw -= 360.0f;
     }
     if (PAD0.held & 0x100) {
-        v[0] = cos(0.017453292f * cam->pitch) * cos(0.017453292f * (180.0f + cam->yaw));
-        v[1] = sin(0.017453292f * (180.0f + cam->pitch));
-        v[2] = cos(0.017453292f * cam->pitch) * sin(0.017453292f * (180.0f + cam->yaw));
-        PSVECScale((Vec *) v, (Vec *) v, cam->dist);
-        PSVECAdd(&cam->eye, (Vec *) v, &cam->interest);
+        v.x = cos(0.017453292f * cam->pitch) * cos(0.017453292f * (180.0f + cam->yaw));
+        v.y = sin(0.017453292f * (180.0f + cam->pitch));
+        v.z = cos(0.017453292f * cam->pitch) * sin(0.017453292f * (180.0f + cam->yaw));
+        PSVECScale(&v, &v, cam->dist);
+        PSVECAdd(&cam->eye, &v, &cam->interest);
     } else {
-        v[0] = cos(0.017453292f * cam->pitch) * cos(0.017453292f * cam->yaw);
-        v[1] = sin(0.017453292f * cam->pitch);
-        v[2] = cos(0.017453292f * cam->pitch) * sin(0.017453292f * cam->yaw);
-        PSVECScale((Vec *) v, (Vec *) v, cam->dist);
-        PSVECAdd(&cam->interest, (Vec *) v, &cam->eye);
+        v.x = cos(0.017453292f * cam->pitch) * cos(0.017453292f * cam->yaw);
+        v.y = sin(0.017453292f * cam->pitch);
+        v.z = cos(0.017453292f * cam->pitch) * sin(0.017453292f * cam->yaw);
+        PSVECScale(&v, &v, cam->dist);
+        PSVECAdd(&cam->interest, &v, &cam->eye);
     }
     HSD_CObjSetEyePosition(cobj, &cam->eye);
     HSD_CObjSetInterest(cobj, &cam->interest);

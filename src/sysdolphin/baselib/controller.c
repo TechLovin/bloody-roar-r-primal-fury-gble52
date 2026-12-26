@@ -82,23 +82,26 @@ skip:
 
 void HSD_PadFlushQueue(s32 mode) {
     s32 en;
-    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
     PadLibData *p = &HSD_PadLibData;
     HSD_PadData *b;
     HSD_PadData *a;
+    int i;
     u8 v;
     en = OSDisableInterrupts();
     switch (mode) {
     case 0:
         while (p->qcount > 1) {
+            PADStatus *src;
+            PADStatus *dst;
             u8 old = p->qread;
             a = &p->queue[old];
             p->qread = (old + 1) % p->qnum;
             b = &p->queue[p->qread];
-            b->stat[0].button = a->stat[0].button | b->stat[0].button;
-            b->stat[1].button = a->stat[1].button | b->stat[1].button;
-            b->stat[2].button = a->stat[2].button | b->stat[2].button;
-            b->stat[3].button = a->stat[3].button | b->stat[3].button;
+            src = a->stat;
+            dst = b->stat;
+            for (i = 0; i < 4; i++) {
+                dst[i].button = src[i].button | dst[i].button;
+            }
             p->qcount = p->qcount - 1;
         }
         break;
@@ -253,6 +256,11 @@ static inline void HSD_PadScale(HSD_PadStatus *mp) {
     mp->nml_analogB = (f32)mp->analogB / p->scale_analogAB;
 }
 
+/* GUESS: written out below, the frame is 8 bytes smaller */
+static inline u8 HSD_PadHasMotor(u32 motors, int i) {
+    return (motors & padDirBits[i]) ? 1 : 0;
+}
+
 void HSD_PadRenewMasterStatus(void) {
     PadLibData *h = &HSD_PadLibData;
     HSD_PadStatus *slot = HSD_PadMasterStatus;
@@ -260,7 +268,6 @@ void HSD_PadRenewMasterStatus(void) {
     s32 flags;
     int i;
     s32 en;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     en = OSDisableInterrupts();
     if (h->qcount != 0) {
         src = h->queue[h->qread].stat;
@@ -270,7 +277,7 @@ void HSD_PadRenewMasterStatus(void) {
         for (i = 0; i < 4; i++, slot++, src++) {
             slot->last_button = slot->button;
             slot->err = src->err;
-            slot->support_rumble = (flags & padDirBits[i]) ? 1 : 0;
+            slot->support_rumble = HSD_PadHasMotor(flags, i);
             if (slot->err == 0) {
                 slot->button = src->button;
                 slot->stickX = src->stickX;

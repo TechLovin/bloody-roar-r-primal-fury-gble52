@@ -70,8 +70,8 @@ u32 HSD_ObjAllocAddFree(HSD_ObjAllocData *data, u32 count) {
     u32 bytes;
     char *blk;
     s32 i;
+    HSD_ObjAllocLink *link;
     u32 end, avail;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (data == NULL) {
         __assert("objalloc.c", 0xED, "data");
     }
@@ -100,17 +100,19 @@ u32 HSD_ObjAllocAddFree(HSD_ObjAllocData *data, u32 count) {
         objHeap.remain -= bytes;
     }
     for (i = 0; i < count - 1; i++) {
-        *(void **) (blk + data->size * i) = blk + data->size * (i + 1);
+        link = (HSD_ObjAllocLink *) (blk + data->size * i);
+        link->next = (HSD_ObjAllocLink *) (blk + data->size * (i + 1));
     }
-    *(void **) (blk + data->size * i) = data->freehead;
-    data->freehead = blk;
+    link = (HSD_ObjAllocLink *) (blk + data->size * i);
+    link->next = data->freehead;
+    data->freehead = (HSD_ObjAllocLink *) blk;
     data->free += count;
     return count;
 }
 
 void *HSD_ObjAlloc(HSD_ObjAllocData *data) {
     ObjHeap *heap = &objHeap;
-    void *obj;
+    HSD_ObjAllocLink *obj;
     u32 remain;
     if (data->num_limit_flag && data->used >= data->num_limit) {
         return NULL;
@@ -146,7 +148,7 @@ void *HSD_ObjAlloc(HSD_ObjAllocData *data) {
         }
     }
     obj = data->freehead;
-    data->freehead = *(void **) obj;
+    data->freehead = obj->next;
     data->used++;
     data->free--;
     if (data->used > data->peak) {
@@ -156,8 +158,10 @@ void *HSD_ObjAlloc(HSD_ObjAllocData *data) {
 }
 
 void HSD_ObjFree(HSD_ObjAllocData *data, void *obj) {
-    *(void **) obj = data->freehead;
-    data->freehead = obj;
+    HSD_ObjAllocLink *link = obj;
+
+    link->next = data->freehead;
+    data->freehead = link;
     data->free++;
     data->used--;
 }

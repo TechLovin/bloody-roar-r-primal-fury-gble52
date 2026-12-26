@@ -26,4 +26,9 @@ static inline void HSD_IDRemoveByID(u32 id) {
     HSD_IDRemoveByIDFromTable(NULL, id);
 }
 
+/* GUESS: not in an assert, but its parameter explains 4 bytes of the frame of HSD_RvalueResolveRefsAll */
+static inline void *HSD_IDGetData(u32 id, BOOL *found) {
+    return HSD_IDGetDataFromTable(NULL, id, found);
+}
+
 #endif

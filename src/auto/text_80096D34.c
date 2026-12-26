@@ -446,42 +446,38 @@ void testCamReset(HSD_GObj *gobj) {
     cam->dist = 50.0f;
 }
 
+/* As in text_800B083C.c; gen_fabsf of sysdolphin is the same. */
+static inline f32 absBits(f32 x) {
+    *(u32 *) &x &= 0x7FFFFFFF;
+    return x;
+}
+
 void testCamApply(HSD_GObj *gobj) {
     TestCam *cam;
     HSD_CObj *cobj;
     HSD_WObj *interest;
     s32 outOfRange;
-    f32 v[3];
+    Vec v;
     Mtx rot;
-    f32 absX;
-    f32 absX2;
-    f32 absX3;
-    f32 pad[7]; /* needs 28 more bytes of frame here; cause unknown */
 
-    cam = gobj->user_data;
-    cobj = gobj->hsd_obj;
+    cam = HSD_GObjGetUserData(gobj);
+    cobj = HSD_GObjGetHSDObj(gobj);
     interest = HSD_CObjGetInterestWObj(cam->cobj);
-    v[1] = 0.0f;
-    v[0] = 0.0f;
-    v[2] = cam->dist;
+    v.y = 0.0f;
+    v.x = 0.0f;
+    v.z = cam->dist;
     PSMTXRotRad(rot, 0x78, cam->pitch);
-    PSMTXMultVecSR(rot, (Vec *) v, (Vec *) v);
+    PSMTXMultVecSR(rot, &v, &v);
     PSMTXRotRad(rot, 0x79, cam->yaw);
-    PSMTXMultVecSR(rot, (Vec *) v, (Vec *) v);
+    PSMTXMultVecSR(rot, &v, &v);
     outOfRange = 0;
-    absX = HSD_WObjGetPositionX(interest);
-    *(u32 *)&absX &= 0x7FFFFFFF;
-    if (absX > 16777215.0f) {
+    if (absBits(HSD_WObjGetPositionX(interest)) > 16777215.0f) {
         outOfRange |= 1;
     }
-    absX2 = HSD_WObjGetPositionX(interest);
-    *(u32 *)&absX2 &= 0x7FFFFFFF;
-    if (absX2 > 16777215.0f) {
+    if (absBits(HSD_WObjGetPositionX(interest)) > 16777215.0f) {
         outOfRange |= 2;
     }
-    absX3 = HSD_WObjGetPositionX(interest);
-    *(u32 *)&absX3 &= 0x7FFFFFFF;
-    if (absX3 > 16777215.0f) {
+    if (absBits(HSD_WObjGetPositionX(interest)) > 16777215.0f) {
         outOfRange |= 4;
     }
     if (outOfRange != 0) {
@@ -489,11 +485,11 @@ void testCamApply(HSD_GObj *gobj) {
         HSD_WObjSetPositionY(interest, 0.0f);
         HSD_WObjSetPositionZ(interest, 0.0f);
     } else {
-        v[0] += HSD_WObjGetPositionX(interest);
-        v[1] += HSD_WObjGetPositionY(interest);
-        v[2] += HSD_WObjGetPositionZ(interest);
+        v.x += HSD_WObjGetPositionX(interest);
+        v.y += HSD_WObjGetPositionY(interest);
+        v.z += HSD_WObjGetPositionZ(interest);
     }
-    HSD_CObjSetEyePosition(cobj, (Vec *) v);
+    HSD_CObjSetEyePosition(cobj, &v);
 }
 
 /* Removes the +-0.1 dead zone of an analog axis and rescales the rest to -1..1. */
@@ -3441,10 +3437,10 @@ TestModel *testModelCallback(u8 op, HSD_GObj *gobj) {
 }
 
 s32 testNormal(void) {
-    s32 *st = &sysWork.result;
+    SysWork *g = &sysWork;
+    s32 *st = &g->result;
     u32 *cnt;
     s32 i;
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     switch (*st) {
     case 0:
@@ -3512,7 +3508,6 @@ s32 testNormal(void) {
         sysWork.menuResult = 1;
         break;
     }
-    pad = 0;
     return sysWork.menuResult;
 }
 
@@ -3571,12 +3566,16 @@ void testNormalInit(void) {
     *taskCreate(0xF, testFadeTask, 0x38) = 0;
 }
 
+/* GUESS: a function with the color as a value explains the frame of the three callers. */
+static inline void setClearColor(GXColor color) {
+    HSD_VIData.current.vi.clear_clr = color;
+}
+
 s32 testGame(void) {
-    static const GXColor clear = { 0, 0, 0, 0xFF };
-    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
-    s32 *state = &sysWork.result;
+    SysWork *g = &sysWork;
+    s32 *state = &g->result;
     switch (*state) {
-    case 0: {
+    case 0:
         drawInit(0x100, 0);
         optionData.roundTime = 4;
         dbgRunGameMenu(0);
@@ -3598,10 +3597,9 @@ s32 testGame(void) {
         pauseInit(1);
         frameInit(0);
         frameLoopBegin();
-        (*state)++;
+        *state += 1;
         testFrameStart();
         break;
-    }
     case 1: {
         u32 *cnt;
         frameWait();
@@ -3632,8 +3630,9 @@ s32 testGame(void) {
         break;
     }
     case -1: {
+        GXColor clear = { 0, 0, 0, 0xFF };
         s32 i;
-        HSD_VIData.current.vi.clear_clr = clear;
+        setClearColor(clear);
         taskSendAll(1);
         taskRunAll();
         frameLoopEnd();
@@ -4665,8 +4664,6 @@ s32 faceEditTask(void *menu, u32 msg) {
 }
 
 s32 testFaceEdit(void) {
-    static const GXColor clear = { 0, 0, 0, 0xFF };
-    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     SysWork *g = &sysWork;
     s32 *st = &g->result;
     u32 *cnt;
@@ -4689,19 +4686,19 @@ s32 testFaceEdit(void) {
         fn_800C9A68();
         testFaceEditInit();
         testFrameCount = 0;
-        g->menuResult = 0;
+        sysWork.menuResult = 0;
         pauseInit(1);
         frameInit(0);
         frameLoopBegin();
         boneSetWind(0.0f, 0.0f, 0.0f);
-        (*st)++;
+        *st += 1;
         testFrameStart();
         break;
     case 1:
         testFrameWait();
         sysCheckReset();
         frameRender();
-        cnt = (u32 *) &g->padCount;
+        cnt = &sysWork.padCount;
         *cnt = 0;
         fn_800BBB48(1);
         padUpdate();
@@ -4726,8 +4723,9 @@ s32 testFaceEdit(void) {
             *cnt = *cnt - 1;
         }
         break;
-    case -1:
-        HSD_VIData.current.vi.clear_clr = clear;
+    case -1: {
+        GXColor clear = { 0, 0, 0, 0xFF };
+        setClearColor(clear);
         taskSendAll(1);
         taskRunAll();
         frameLoopEnd();
@@ -4744,6 +4742,7 @@ s32 testFaceEdit(void) {
         padSetConfig(0);
         sysWork.menuResult = 1;
         break;
+    }
     }
     return sysWork.menuResult;
 }
@@ -4855,8 +4854,6 @@ s32 seqEditTask(s32 *state, u32 msg) {
 }
 
 s32 testSeqEdit(void) {
-    static const GXColor clear = { 0, 0, 0, 0xFF };
-    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     SysWork *g = &sysWork;
     s32 *st = &g->result;
     u32 *cnt;
@@ -4879,19 +4876,19 @@ s32 testSeqEdit(void) {
         fn_800C9A68();
         testSeqEditInit();
         testFrameCount = 0;
-        g->menuResult = 0;
+        sysWork.menuResult = 0;
         pauseInit(1);
         frameInit(0);
         frameLoopBegin();
         boneSetWind(0.0f, 0.0f, 0.0f);
-        (*st)++;
+        *st += 1;
         testFrameStart();
         break;
     case 1:
         testFrameWait();
         sysCheckReset();
         frameRender();
-        cnt = (u32 *) &g->padCount;
+        cnt = &sysWork.padCount;
         *cnt = 0;
         fn_800BBB48(1);
         padUpdate();
@@ -4916,8 +4913,9 @@ s32 testSeqEdit(void) {
             *cnt = *cnt - 1;
         }
         break;
-    case -1:
-        HSD_VIData.current.vi.clear_clr = clear;
+    case -1: {
+        GXColor clear = { 0, 0, 0, 0xFF };
+        setClearColor(clear);
         editClear();
         taskSendAll(1);
         taskRunAll();
@@ -4935,6 +4933,7 @@ s32 testSeqEdit(void) {
         padSetConfig(0);
         sysWork.menuResult = 1;
         break;
+    }
     }
     return sysWork.menuResult;
 }

@@ -2,10 +2,18 @@
 #define SYSDOLPHIN_BASELIB_FOBJ_H
 
 #include "common.h"
+#include "dolphin/mtx.h"
 #include "sysdolphin/baselib/objalloc.h"
 
+/* An animated value, read as its type says. */
+typedef union HSD_ObjData {
+    f32 fv;
+    s32 iv;
+    Vec p;
+} HSD_ObjData;
+
 /* Stores an animated value of the given type in an object. */
-typedef void (*HSD_ObjUpdateFunc)(void *obj, s32 type, f32 *val);
+typedef void (*HSD_ObjUpdateFunc)(void *obj, s32 type, HSD_ObjData *val);
 
 typedef struct HSD_FObj {
     /* 0x00 */ struct HSD_FObj *next;

@@ -346,18 +346,18 @@ s32 HSD_TexCoordID2Num(s32 coord) {
     return 0;
 }
 
-void ChanUpdateFunc(void *obj, s32 type, f32 *val) {
+void ChanUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     HSD_Chan *ch = obj;
     if (ch != NULL) {
         switch (type) {
-        case 5: ch->mat_color.r = 255.0 * *val; break;
-        case 6: ch->mat_color.g = 255.0 * *val; break;
-        case 7: ch->mat_color.b = 255.0 * *val; break;
-        case 8: ch->mat_color.a = 255.0 * *val; break;
-        case 9: ch->amb_color.r = 255.0 * *val; break;
-        case 10: ch->amb_color.g = 255.0 * *val; break;
-        case 11: ch->amb_color.b = 255.0 * *val; break;
-        case 12: ch->amb_color.a = 255.0 * *val; break;
+        case 5: ch->mat_color.r = 255.0 * val->fv; break;
+        case 6: ch->mat_color.g = 255.0 * val->fv; break;
+        case 7: ch->mat_color.b = 255.0 * val->fv; break;
+        case 8: ch->mat_color.a = 255.0 * val->fv; break;
+        case 9: ch->amb_color.r = 255.0 * val->fv; break;
+        case 10: ch->amb_color.g = 255.0 * val->fv; break;
+        case 11: ch->amb_color.b = 255.0 * val->fv; break;
+        case 12: ch->amb_color.a = 255.0 * val->fv; break;
         }
     }
 }

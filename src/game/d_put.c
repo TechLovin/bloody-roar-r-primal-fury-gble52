@@ -2829,13 +2829,14 @@ void drawSetViewport(s16 left, s16 right, s16 top, s16 bottom) {
 
 void drawSetScissor(s16 left, s16 right, s16 top, s16 bottom) {
     f32 sx, sy, y, x, w, h, w2, h2;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
+    GXRenderModeObj *rmode;
     if (right == 0) {
         GXSetScissor(drawSavedScissorX, drawSavedScissorY, drawSavedScissorW, drawSavedScissorH);
         return;
     }
-    sx = (f32)HSD_VIData.current.vi.rmode.fbWidth / (f32)HSD_VIData.current.vi.rmode.viWidth;
-    sy = (f32)HSD_VIData.current.vi.rmode.efbHeight / (f32)HSD_VIData.current.vi.rmode.viHeight;
+    rmode = &HSD_VIData.current.vi.rmode;
+    sx = (f32)rmode->fbWidth / (f32)rmode->viWidth;
+    sy = (f32)rmode->efbHeight / (f32)rmode->viHeight;
     x = (f32)left * sx;
     w = (f32)right * sx;
     y = (f32)top * sy;
@@ -3577,7 +3578,6 @@ u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count,
 }
 
 void primDrawLineStrip(PrimLineStrip *strip, MtxPtr mtx, u8 prev) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     f32 *v = strip->verts;
     u32 *c = strip->colors;
     u32 i;
@@ -3590,13 +3590,8 @@ void primDrawLineStrip(PrimLineStrip *strip, MtxPtr mtx, u8 prev) {
     for (i = 0; i < strip->count; i++) {
         GXPosition3f32(v[0], v[1], v[2]);
         v += 3;
-        if (!(strip->flags & 0x100)) {
-            GXWGFifo.u32 = *c++;
-        } else {
-            GXWGFifo.u32 = (u32)c;
-        }
-        GXWGFifo.f32 = 0.0f;
-        GXWGFifo.f32 = 0.0f;
+        effPutColor(&c, strip->flags);
+        GXTexCoord2f32(0.0f, 0.0f);
     }
 }
 

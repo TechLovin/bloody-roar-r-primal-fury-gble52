@@ -575,13 +575,14 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
     return p;
 }
 
+/* GUESS: an inline of its own, for the frame its results take. */
+static inline HSD_JObj *modelGetJObj(Model *model, s32 joint) {
+    return model->joints[joint].jobj;
+}
+
 u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
     s32 *a;
     s32 *b;
-    f32 pad3; /* needs 4 more bytes of frame here; cause unknown */
-    f32 v[3];
-    f32 w[3];
-    f32 pad[8]; /* needs 32 more bytes of frame here; cause unknown */
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:
@@ -622,10 +623,12 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         thread->sp += 1;
         break;
-    case 8:
+    case 8: {
+        s32 r;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = fn_80047FB8((Stage *) *a, *b);
         break;
+    }
     case 9:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = stageCheckBehindFlag((Model *) *a, *b);
@@ -660,6 +663,8 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
         thread->cond = r;
         break;
     case 14: {
+        Vec v;
+        Vec w;
         f32 best;
         f32 d;
         FightCam *cam;
@@ -669,14 +674,14 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         cam = gameWork.fight->camera;
         o = (Model *)*a;
-        w[0] = o->joints[*b].jobj->mtx[0][3];
-        w[1] = o->joints[*b].jobj->mtx[1][3];
-        w[2] = o->joints[*b].jobj->mtx[2][3];
+        w.x = modelGetJObj(o, *b)->mtx[0][3];
+        w.y = modelGetJObj(o, *b)->mtx[1][3];
+        w.z = modelGetJObj(o, *b)->mtx[2][3];
         best = 1000.0f;
         bestObj = 0;
         c = gameWork.chrs[0];
         if (c != 0) {
-            d = PSVECDistance((Vec *) w, (Vec *) c->pos);
+            d = PSVECDistance(&w, (Vec *) c->pos);
             if (best > d) {
                 best = d;
                 bestObj = c;
@@ -684,17 +689,17 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
         }
         c = gameWork.chrs[1];
         if (c != 0) {
-            d = PSVECDistance((Vec *) w, (Vec *) c->pos);
+            d = PSVECDistance(&w, (Vec *) c->pos);
             if (best > d) {
                 best = d;
                 bestObj = c;
             }
         }
         if (cam != NULL) {
-            v[0] = cam->at.x;
-            v[1] = 0.0f;
-            v[2] = cam->at.z;
-            d = PSVECDistance((Vec *) w, (Vec *) v);
+            v.x = cam->at.x;
+            v.y = 0.0f;
+            v.z = cam->at.z;
+            d = PSVECDistance(&w, &v);
             d += 30.0;
             if (best > d) {
                 best = d;
@@ -835,11 +840,6 @@ static inline s32 scrEnemyAngle(Chr *chr, s32 angle) {
 /* Whether a command works on the enemy. */
 static inline s8 scrIsEnemy(u32 cmd) {
     return cmd;
-}
-
-/* Address of script data at an offset. */
-static inline u32 *scrGetData(Script *owner, u32 offset) {
-    return (u32 *)(SCR_MAIN(owner)->script.code + offset);
 }
 
 static inline f32 scrAbs(f32 x) {

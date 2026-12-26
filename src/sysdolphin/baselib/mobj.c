@@ -55,55 +55,55 @@ void HSD_MObjReqAnimByFlags(HSD_MObj *mobj, u32 flags, f32 frame) {
     }
 }
 
-void MObjUpdateFunc(void *obj, s32 type, f32 *val) {
+void MObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     HSD_MObj *mobj = obj;
     if (mobj == NULL) {
         return;
     }
     switch (type) {
     case 1:
-        mobj->mat->ambient.r = 255.0 * *val;
+        mobj->mat->ambient.r = 255.0 * val->fv;
         break;
     case 2:
-        mobj->mat->ambient.g = 255.0 * *val;
+        mobj->mat->ambient.g = 255.0 * val->fv;
         break;
     case 3:
-        mobj->mat->ambient.b = 255.0 * *val;
+        mobj->mat->ambient.b = 255.0 * val->fv;
         break;
     case 4:
-        mobj->mat->diffuse.r = 255.0 * *val;
+        mobj->mat->diffuse.r = 255.0 * val->fv;
         break;
     case 5:
-        mobj->mat->diffuse.g = 255.0 * *val;
+        mobj->mat->diffuse.g = 255.0 * val->fv;
         break;
     case 6:
-        mobj->mat->diffuse.b = 255.0 * *val;
+        mobj->mat->diffuse.b = 255.0 * val->fv;
         break;
     case 10:
-        mobj->mat->alpha = 1.0f - *val;
+        mobj->mat->alpha = 1.0f - val->fv;
         break;
     case 7:
-        mobj->mat->specular.r = 255.0 * *val;
+        mobj->mat->specular.r = 255.0 * val->fv;
         break;
     case 8:
-        mobj->mat->specular.g = 255.0 * *val;
+        mobj->mat->specular.g = 255.0 * val->fv;
         break;
     case 9:
-        mobj->mat->specular.b = 255.0 * *val;
+        mobj->mat->specular.b = 255.0 * val->fv;
         break;
     case 11:
         if (mobj->pe != NULL) {
-            mobj->pe->ref0 = 255.0 * *val;
+            mobj->pe->ref0 = 255.0 * val->fv;
         }
         break;
     case 12:
         if (mobj->pe != NULL) {
-            mobj->pe->ref1 = 255.0 * *val;
+            mobj->pe->ref1 = 255.0 * val->fv;
         }
         break;
     case 13:
         if (mobj->pe != NULL) {
-            mobj->pe->dst_alpha = 255.0 * *val;
+            mobj->pe->dst_alpha = 255.0 * val->fv;
         }
         break;
     case 0:

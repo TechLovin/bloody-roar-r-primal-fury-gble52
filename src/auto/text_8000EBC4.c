@@ -186,29 +186,43 @@ s32 assetSetDefaultFlags(s32 flags) {
     return old;
 }
 
+/* Takes an object from its pool. */
+static inline void *poolGet(Pool *pool) {
+    void **obj = pool->free;
+    void *data;
+    if (obj == NULL) {
+        data = NULL;
+    } else {
+        data = obj + 1;
+        pool->free = *obj;
+    }
+    return data;
+}
+
+/* Puts a node behind another one of the list. */
+static inline void listInsert(ListNode *prev, ListNode *node, void *item) {
+    prev->next->prev = node;
+    node->item = item;
+    node->prev = prev;
+    node->next = prev->next;
+    prev->next = node;
+}
+
+/* Puts a node at the end of the list. */
+static inline void listAppend(ListNode *head, ListNode *node, void *item) {
+    ListNode *prev = head->prev;
+    listInsert(prev, node, item);
+}
+
 Asset *assetNew(const char *name) {
     AssetList *h = &assetList;
     Asset *e;
-    u32 *f;
-    ListNode *r;
-    u32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     h->count++;
-    f = (u32 *)*h->pool;
-    if (f == NULL) {
-        e = NULL;
-    } else {
-        e = (Asset *)(f + 1);
-        *h->pool = *f;
-    }
+    e = poolGet((Pool *) h->pool);
     if (e == NULL) {
         *(u32 *)1 = 0;
     }
-    r = h->list.prev;
-    r->next->prev = &e->node;
-    e->node.item = e;
-    e->node.prev = r;
-    e->node.next = r->next;
-    r->next = &e->node;
+    listAppend(&h->list, &e->node, e);
     assetCopyName(e->name, name);
     e->flags = 0;
     e->unk4 = 0;
@@ -559,19 +573,23 @@ void assetReportPtl(void *particle) {
 }
 
 void *assetAlloc(s32 size, u32 atEnd) {
-    if (atEnd == 0U) {
-        return (void *) heapAlloc(&mainHeap, size);
+    void *mem;
+    if (atEnd == 0) {
+        mem = (void *) heapAlloc(&mainHeap, size);
     } else {
-        return (void *) heapAllocEnd(&mainHeap, size);
+        mem = heapAllocEnd(&mainHeap, size);
     }
+    return mem;
 }
 
 void *assetLoadFile(void *path, u32 atEnd) {
-    if (atEnd == 0U) {
-        return (void *) fileLoadAlloc((s32) path);
+    void *mem;
+    if (atEnd == 0) {
+        mem = (void *) fileLoadAlloc((s32) path);
     } else {
-        return (void *) fileLoadAllocEnd((s32) path);
+        mem = (void *) fileLoadAllocEnd((s32) path);
     }
+    return mem;
 }
 
 void assetFreeArchive(HSD_Archive *archive) {
@@ -591,26 +609,26 @@ void assetFreeArchive(HSD_Archive *archive) {
     }
 }
 
-HSD_Archive *assetParseArchive(s32 path, u32 arg1) {
-    u32 archive;
-    u32 fileData;
-    u8 pad[8]; /* needs 8 more bytes of frame here; cause unknown */
+HSD_Archive *assetParseArchive(s32 path, u32 atEnd) {
+    void *data;
+    s32 size;
+    HSD_Archive *archive;
 
-    fileData = (arg1 == 0U) ? fileLoadAlloc((s32) path) : fileLoadAllocEnd((s32) path);
-    if (fileData == 0) {
+    data = assetLoadFile((void *) path, atEnd);
+    if (data == NULL) {
         return NULL;
     }
-    archive = (arg1 == 0U) ? heapAlloc(&mainHeap, sizeof(HSD_Archive)) : (u32)heapAllocEnd(&mainHeap, sizeof(HSD_Archive));
-    arg1 = archive;
-    if (archive == 0) {
-        heapFree(&mainHeap, (void *) fileData);
+    archive = assetAlloc(sizeof(HSD_Archive), atEnd);
+    if (archive == NULL) {
+        heapFree(&mainHeap, data);
         return NULL;
     }
-    memcpy((void *)arg1, (void *)fileData, 0x20);
-    if (HSD_ArchiveParse((HSD_Archive *) arg1, (u8 *) fileData, *(s32 *)archive) != 0) {
-        heapFree(&mainHeap, (void *) arg1);
-        heapFree(&mainHeap, (void *) fileData);
+    memcpy(archive, data, 0x20);
+    size = archive->header.file_size;
+    if (HSD_ArchiveParse(archive, data, size) != 0) {
+        heapFree(&mainHeap, archive);
+        heapFree(&mainHeap, data);
         return NULL;
     }
-    return (void *)archive;
+    return archive;
 }

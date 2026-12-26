@@ -49,11 +49,12 @@ static u32 FrameBuffer[3];     /* lbl_801F9A68 */
 static HSD_MemReport MemReport; /* lbl_801F9A74 */
 void HSD_InitComponent(void) {
     HSD_VIStatus vi;
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
+    GXRenderModeObj *rmode;
     static const GXColor black = { 0, 0, 0, 0 };
 
     HSD_OSInit();
-    vi.rmode = *iparamRmode;
+    rmode = iparamRmode;
+    vi.rmode = *rmode;
     vi.black = 1;
     vi.vf = 1;
     vi.gamma = 0;

@@ -30,7 +30,7 @@ f32 cobjHalfAngle(f32 fov, f32 roll) {
     return 0.5 * roll + 0.5f * (0.017453292f * fov);
 }
 
-void CObjUpdateFunc(void *obj, s32 type, f32 *val) {
+void CObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     HSD_CObj *cobj = obj;
     Vec v;
 
@@ -38,45 +38,45 @@ void CObjUpdateFunc(void *obj, s32 type, f32 *val) {
         switch (type) {
         case 1:
             HSD_CObjGetEyePosition(cobj, &v);
-            v.x = *val;
+            v.x = val->fv;
             HSD_CObjSetEyePosition(cobj, &v);
             break;
         case 2:
             HSD_CObjGetEyePosition(cobj, &v);
-            v.y = *val;
+            v.y = val->fv;
             HSD_CObjSetEyePosition(cobj, &v);
             break;
         case 3:
             HSD_CObjGetEyePosition(cobj, &v);
-            v.z = *val;
+            v.z = val->fv;
             HSD_CObjSetEyePosition(cobj, &v);
             break;
         case 5:
             HSD_CObjGetInterest(cobj, &v);
-            v.x = *val;
+            v.x = val->fv;
             HSD_CObjSetInterest(cobj, &v);
             break;
         case 6: /* sets x again: a mistake in the original */
             HSD_CObjGetInterest(cobj, &v);
-            v.x = *val;
+            v.x = val->fv;
             HSD_CObjSetInterest(cobj, &v);
             break;
         case 7:
             HSD_CObjGetInterest(cobj, &v);
-            v.x = *val;
+            v.x = val->fv;
             HSD_CObjSetInterest(cobj, &v);
             break;
         case 9:
-            HSD_CObjSetRoll(cobj, *val);
+            HSD_CObjSetRoll(cobj, val->fv);
             break;
         case 10:
-            HSD_CObjSetFov(cobj, *val);
+            HSD_CObjSetFov(cobj, val->fv);
             break;
         case 11:
-            HSD_CObjSetNear(cobj, *val);
+            HSD_CObjSetNear(cobj, val->fv);
             break;
         case 12:
-            HSD_CObjSetFar(cobj, *val);
+            HSD_CObjSetFar(cobj, val->fv);
             break;
         }
     }

@@ -22,11 +22,6 @@ static inline s32 scrGetArg(u32 cmd) {
     return (cmd >> 8) & 0xFF;
 }
 
-/* Address of script data at an offset. */
-static inline s32 scrGetData(Script *vm, u32 offset) {
-    return SCR_MAIN(vm)->script.code + offset;
-}
-
 /* Restart flags of a material animation. */
 static inline void scrSetMatLoop(BoneSlot *mat, u8 mode) {
     mat->flags &= ~0x08000000;
@@ -183,7 +178,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         p = scrGetOperand(vm, thread, &a, p);
         mat = &((Model *)*a)->bones[p[0]];
         value = scrGetArg(w);
-        mat->w7C[0] = scrGetData(vm, p[1]);
+        mat->w7C[0] = (s32) scrGetData(vm, p[1]);
         scrSetMatLoop(mat, value);
         key = (f32 *) mat->w7C[0];
         mat->vel[0] = key[0];
@@ -204,7 +199,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
     case 20:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        boneSetCommands((Model *) *a, p[0], scrGetData(vm, p[1]), arg);
+        boneSetCommands((Model *) *a, p[0], (s32) scrGetData(vm, p[1]), arg);
         p += 2;
         break;
     case 21:
@@ -251,7 +246,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
     case 43:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        boneSetInt((Model *) *a, p[0], arg, scrGetData(vm, p[1]));
+        boneSetInt((Model *) *a, p[0], arg, (s32) scrGetData(vm, p[1]));
         p += 2;
         break;
     case 128:

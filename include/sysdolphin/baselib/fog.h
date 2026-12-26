@@ -54,6 +54,6 @@ void HSD_FogInit(HSD_Fog *fog, HSD_FogDesc *desc);
 HSD_FogAdj *HSD_FogAdjLoadDesc(HSD_FogAdjDesc *desc);
 void HSD_FogAdjInit(HSD_FogAdj *adj, HSD_FogAdjDesc *desc);
 s32 fn_80157338(HSD_FogAdj *adj);
-void FogUpdateFunc(void *obj, s32 type, f32 *val);
+void FogUpdateFunc(void *obj, s32 type, HSD_ObjData *val);
 
 #endif

@@ -16,6 +16,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
+#include "math.h"
 #include "string.h"
 
 HSD_TObjInfo hsdTObj = { { { { TObjInfoInit } } } };
@@ -85,45 +86,45 @@ void HSD_TObjReqAnimAllByFlags(HSD_TObj *tobj, u32 flags, f32 frame) {
     }
 }
 
-void TObjUpdateFunc(void *obj, s32 type, f32 *val) {
+void TObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     HSD_TObj *tobj = obj;
     if (tobj == NULL) return;
     switch (type) {
     case 1: {
         int n;
         if (tobj->imagetbl == NULL) __assert("tobj.c", 0x115, "tobj->imagetbl");
-        n = (int) *val;
-        if (tobj->imagetbl[(int) *val] != NULL) {
+        n = (int) val->fv;
+        if (tobj->imagetbl[(int) val->fv] != NULL) {
             tobj->imagedesc = tobj->imagetbl[n];
         }
         break;
     }
     case 10:
-        if (tobj->tluttbl != NULL) tobj->tlut_no = (s32) *val;
+        if (tobj->tluttbl != NULL) tobj->tlut_no = (s32) val->fv;
         break;
     case 9:
-        tobj->blending = *val;
+        tobj->blending = val->fv;
         break;
-    case 6: tobj->rotate.x = *val; goto mtx_dirty;
-    case 7: tobj->rotate.y = *val; goto mtx_dirty;
-    case 8: tobj->rotate.z = *val; goto mtx_dirty;
-    case 2: tobj->translate.x = *val; goto mtx_dirty;
-    case 3: tobj->translate.y = *val; goto mtx_dirty;
-    case 4: tobj->scale.x = *val; goto mtx_dirty;
+    case 6: tobj->rotate.x = val->fv; goto mtx_dirty;
+    case 7: tobj->rotate.y = val->fv; goto mtx_dirty;
+    case 8: tobj->rotate.z = val->fv; goto mtx_dirty;
+    case 2: tobj->translate.x = val->fv; goto mtx_dirty;
+    case 3: tobj->translate.y = val->fv; goto mtx_dirty;
+    case 4: tobj->scale.x = val->fv; goto mtx_dirty;
     case 5:
-        tobj->scale.y = *val;
+        tobj->scale.y = val->fv;
     mtx_dirty:
         tobj->flags |= 0x80000000;
         break;
     case 11:
-        if (tobj->lod != NULL) tobj->lod->LODBias = *val;
+        if (tobj->lod != NULL) tobj->lod->LODBias = val->fv;
         break;
-#define TEV_COLOR(n, field) case n: if (tobj->tev != NULL) tobj->tev->field = (s32) (255.0f * *val); break;
+#define TEV_COLOR(n, field) case n: if (tobj->tev != NULL) tobj->tev->field = (s32) (255.0f * val->fv); break;
     TEV_COLOR(12, konst.r) TEV_COLOR(13, konst.g) TEV_COLOR(14, konst.b) TEV_COLOR(15, konst.a)
     TEV_COLOR(16, tev0.r) TEV_COLOR(17, tev0.g) TEV_COLOR(18, tev0.b) TEV_COLOR(19, tev0.a)
     TEV_COLOR(20, tev1.r) TEV_COLOR(21, tev1.g) TEV_COLOR(22, tev1.b) TEV_COLOR(23, tev1.a)
     case 24:
-        tobj->blending = *val;
+        tobj->blending = val->fv;
         break;
     }
 }
@@ -237,27 +238,28 @@ s32 HSD_TexMapID2PTTexMtx(s32 id) {
 }
 
 void MakeTextureMtx(HSD_TObj *tobj) {
-    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
+    Vec scale;
     Mtx mtx;
-    s32 pad2[4]; /* needs 16 more bytes of frame here; cause unknown */
+    Vec trans;
+    float offset;
     Vec rot;
-    s32 pad3[2]; /* needs 8 more bytes of frame here; cause unknown */
-    float scale_s, scale_t, scale_r, offset, trans;
     int ok = 0;
     if (tobj->repeat_s != 0 && tobj->repeat_t != 0) ok = 1;
     if (ok == 0) __assert("tobj.c", 0x258, "tobj->repeat_s && tobj->repeat_t");
-    if (__fabsf(tobj->scale.x) < 1e-10f) scale_s = 0.0f; else scale_s = (float) tobj->repeat_s / tobj->scale.x;
-    if (__fabsf(tobj->scale.y) < 1e-10f) scale_t = 0.0f; else scale_t = (float) tobj->repeat_t / tobj->scale.y;
-    scale_r = tobj->scale.z;
+    if (fabsf(tobj->scale.x) < 1e-10f) scale.x = 0.0f; else scale.x = (float) tobj->repeat_s / tobj->scale.x;
+    if (fabsf(tobj->scale.y) < 1e-10f) scale.y = 0.0f; else scale.y = (float) tobj->repeat_t / tobj->scale.y;
+    scale.z = tobj->scale.z;
     rot.x = tobj->rotate.x;
     rot.y = tobj->rotate.y;
     rot.z = -tobj->rotate.z;
-    trans = -tobj->translate.x;
-    if (tobj->wrap_t == GX_MIRROR) offset = 1.0f / ((float) tobj->repeat_t / tobj->scale.y); else offset = 0.0f;
-    PSMTXTrans(tobj->mtx, trans, -(tobj->translate.y + offset), tobj->translate.z);
+    trans.x = -tobj->translate.x;
+    offset = (tobj->wrap_t == GX_MIRROR) ? 1.0f / ((float) tobj->repeat_t / tobj->scale.y) : 0.0f;
+    trans.y = -(tobj->translate.y + offset);
+    trans.z = tobj->translate.z;
+    PSMTXTrans(tobj->mtx, trans.x, trans.y, trans.z);
     HSD_MkRotationMtx(mtx, &rot);
     PSMTXConcat(mtx, tobj->mtx, tobj->mtx);
-    PSMTXScale(mtx, scale_s, scale_t, scale_r);
+    PSMTXScale(mtx, scale.x, scale.y, scale.z);
     PSMTXConcat(mtx, tobj->mtx, tobj->mtx);
 }
 

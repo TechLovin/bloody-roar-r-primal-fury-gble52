@@ -110,9 +110,18 @@ static inline void trail_strip_vtx(Vec *p, GXColor *c, u8 alpha) {
 }
 
 
+static inline void *Trail_Alloc(s32 size) {
+    void *buf = (void *)heapAlloc(&mainHeap, size);
+    return buf;
+}
+
+static inline Vec *Trail_AllocPoints(s32 count) {
+    Vec *points = Trail_Alloc(count * (sizeof(Vec) + sizeof(s32)));
+    return points;
+}
+
 static inline FxTrail *FxTrail_setBuffers(FxTrail *p, s32 items) {
-    s32 end = items;
-    end += p->max * 0xC;
+    s32 end = items + p->max * sizeof(Vec);
     p->points = (Vec *)items;
     p->hidden = (s32 *)end;
     return p;
@@ -122,7 +131,6 @@ s32 fxTrailTask(FxTrail *trail, u32 msg);
 FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps) {
     HSD_GObj *h;
     f32 z;
-    s32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     FxTrail *p = (FxTrail *)taskCreateFromPool(0x10, fxTrailTask, fxTrailTaskPool);
     if (p == NULL) {
         return NULL;
@@ -150,7 +158,7 @@ FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps)
         p->flags |= 4;
         p->flags &= ~8;
     }
-    return FxTrail_setBuffers(p, heapAlloc(&mainHeap, p->max * 0x10));
+    return FxTrail_setBuffers(p, (s32) Trail_AllocPoints(p->max));
 }
 
 static void Trail_VecNormalize(Vec *v, Vec *o) {
@@ -601,6 +609,11 @@ void fxTrailFree(void *data) {
 }
 
 s32 fxTrailMultiTask(FxTrailMulti *trail, u32 msg);
+static inline FxTrailMultiItem *Trail_AllocMultiItems(s32 count, s32 points) {
+    FxTrailMultiItem *items = Trail_Alloc(count * sizeof(FxTrailMultiItem) + points * (count * sizeof(Vec)));
+    return items;
+}
+
 FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s32 points, s32 steps) {
     s32 off;
     HSD_GObj *temp;
@@ -608,10 +621,8 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
     u8 *items;
     FxTrailMultiItem *item;
     s32 i;
-    f32 zero;
     FxTrailMulti *obj;
     s32 step;
-    s32 pad[5]; /* needs 20 more bytes of frame here; cause unknown */
 
     obj = (FxTrailMulti *)taskCreateFromPool(0x10, fxTrailMultiTask, fxTrailMultiTaskPool);
     if (obj == NULL) {
@@ -632,18 +643,15 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
     obj->maxPoints = points * steps;
     obj->steps = steps;
     obj->center = center;
-    zero = 1.0f;
-    obj->taper = zero;
-    obj->alpha = zero;
+    obj->alpha = obj->taper = 1.0f;
     obj->fadeTime = obj->maxPoints;
     if (obj->owner == NULL) {
         obj->flags |= 4;
         obj->flags &= ~8;
     }
-    off = count * 0x34;
-    items = (u8 *)heapAlloc(&mainHeap, off + obj->maxPoints * (count * 0xC));
+    items = (u8 *)Trail_AllocMultiItems(count, obj->maxPoints);
     obj->items = (FxTrailMultiItem *)items;
-    p = items + off;
+    p = items + count * sizeof(FxTrailMultiItem);
     for (i = 0, off = 0; i < count; i++) {
         item = (FxTrailMultiItem *)((u8 *)obj->items + off);
         memset(item, 0, sizeof(FxTrailMultiItem));
@@ -1008,11 +1016,6 @@ void fxTrailMultiFree(void *data) {
     taskDelete(data);
 }
 
-static inline void *Trail_Alloc(s32 size) {
-    void *buf = (void *)heapAlloc(&mainHeap, size);
-    return buf;
-}
-
 static inline Vec *Trail_AllocBuffers(s32 count, s32 points, s32 steps) {
     Vec *buf = Trail_Alloc(count * (2 * sizeof(Vec)) * points * steps);
     return buf;
@@ -1354,13 +1357,37 @@ void fxTrailClawFree(void *data) {
 }
 
 s32 fxTrailGlowTask(FxTrailGlow *trail, u32 msg);
+static inline void Trail_InitList(FxTrailNode *list) {
+    list->item = (FxTrailItem *) LIST_END;
+    list->prev = list;
+    list->next = list;
+}
+
+static inline void Trail_AddItem(FxTrailNode *list, FxTrailItem *item) {
+    list->next->prev = &item->node;
+    item->node.item = item;
+    item->node.prev = list;
+    item->node.next = list->next;
+    list->next = &item->node;
+}
+
+/* Gives an item the buffer behind it; returns the item after that. */
+static inline FxTrailItem *Trail_SetPoints(FxTrailItem *item, Vec *points, s32 max) {
+    item->points = points;
+    return (FxTrailItem *) (points + max);
+}
+
+static inline FxTrailItem *Trail_AllocGlowItems(s32 count, s32 points, s32 steps) {
+    FxTrailItem *items = Trail_Alloc(count * sizeof(FxTrailItem) + count * (steps * (points * sizeof(Vec))));
+    return items;
+}
+
 FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 steps) {
     FxTrailItem *n;
     HSD_GObj *h;
     FxTrailGlow *p;
     FxTrailItem *next;
     s32 i;
-    s32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     p = (FxTrailGlow *)taskCreateFromPool(0x10, fxTrailGlowTask, fxTrailGlowTaskPool);
     if (p == NULL) {
         return NULL;
@@ -1368,11 +1395,9 @@ FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 s
     h = GObj_Create(0x8000, 0x1E, 0);
     GObj_SetupGXLink(h, fxTrailGlowGXProc, 0x14, 0xFF);
     GObj_InitUserData(h, 0x70, fxTrailGlowFree, p);
-    n = (FxTrailItem *)heapAlloc(&mainHeap, (count << 6) + count * (steps * (points * 0xC)));
+    n = Trail_AllocGlowItems(count, points, steps);
     memset(p, 0, sizeof(FxTrailGlow));
-    p->list.item = (FxTrailItem *)1;
-    p->list.prev = &p->list;
-    p->list.next = &p->list;
+    Trail_InitList(&p->list);
     p->flags = 9;
     p->state = 0;
     p->tex = (Txg *)tex;
@@ -1394,17 +1419,9 @@ FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 s
     for (i = 0; i < count; i++) {
         next = n + 1;
         memset(n, 0, sizeof(FxTrailItem));
-        p->list.next->prev = &n->node;
-        n->node.item = n;
-        n->node.prev = &p->list;
-        n->node.next = p->list.next;
-        p->list.next = &n->node;
+        Trail_AddItem(&p->list, n);
         n->effect = p;
-        {
-            FxTrailItem *prev = n;
-            n = (FxTrailItem *)((char *)next + p->max * 0xC);
-            prev->points = (Vec *)next;
-        }
+        n = Trail_SetPoints(n, (Vec *) next, p->max);
     }
     return p;
 }
@@ -1685,13 +1702,17 @@ void fxTrailGlowFree(void *data) {
 }
 
 s32 fxTrailBoltTask(FxTrailBolt *trail, u32 msg);
+static inline FxTrailItem *Trail_AllocBoltItems(s32 count, s32 points) {
+    FxTrailItem *items = Trail_Alloc(count * sizeof(FxTrailItem) + points * (count * sizeof(Vec)));
+    return items;
+}
+
 FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 points, s32 steps) {
     FxTrailItem *n;
     HSD_GObj *h;
     FxTrailBolt *p;
     FxTrailItem *next;
     s32 i;
-    s32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     p = (FxTrailBolt *)taskCreateFromPool(0x10, fxTrailBoltTask, fxTrailBoltTaskPool);
     if (p == NULL) {
         return NULL;
@@ -1699,11 +1720,9 @@ FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 po
     h = GObj_Create(0x8000, 0x1E, 0);
     GObj_SetupGXLink(h, fxTrailBoltGXProc, 0x14, 0xFF);
     GObj_InitUserData(h, 0x70, fxTrailBoltFree, p);
-    n = (FxTrailItem *)heapAlloc(&mainHeap, (count << 6) + points * (count * 0xC));
+    n = Trail_AllocBoltItems(count, points);
     memset(p, 0, sizeof(FxTrailBolt));
-    p->list.item = (FxTrailItem *)1;
-    p->list.prev = &p->list;
-    p->list.next = &p->list;
+    Trail_InitList(&p->list);
     p->flags = flags;
     p->state = 0;
     p->tex = (Txg *)tex;
@@ -1725,11 +1744,7 @@ FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 po
     for (i = 0; i < count; i++) {
         next = n + 1;
         memset(n, 0, sizeof(FxTrailItem));
-        p->list.next->prev = &n->node;
-        n->node.item = n;
-        n->node.prev = &p->list;
-        n->node.next = p->list.next;
-        p->list.next = &n->node;
+        Trail_AddItem(&p->list, n);
         n->effect = p;
         {
             FxTrailItem *prev = n;

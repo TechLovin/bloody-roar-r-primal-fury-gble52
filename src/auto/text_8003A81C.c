@@ -246,14 +246,14 @@ void inputUpdate(Chr *chr, int buttons) {
     s32 angle;
     s32 flags;
     s32 front;
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
+    s32 keys;
     s32 cur;
 
     front = 0;
-    pad = 0;
+    keys = 0;
     base = camGetAngleY(0);
     if (!(chr->chrState & 0x10)) {
-        pad = buttons;
+        keys = buttons;
         if ((chr->stateFlags & 0x40) || (chr->moveSetFlags & 0x10)) {
             angle = base + chr->angle;
         } else {
@@ -264,37 +264,37 @@ void inputUpdate(Chr *chr, int buttons) {
             front = !front;
         }
         if (chr->control == 0) {
-            pad = inputMapButtons(saveData.padMaps[chr->index], buttons);
+            keys = inputMapButtons(saveData.padMaps[chr->index], buttons);
             if (front != 0) {
                 /* Mirror: swap the left and right bits. */
-                buttons = pad & ~3;
-                if (pad & 2) {
+                buttons = keys & ~3;
+                if (keys & 2) {
                     buttons |= 1;
                 }
-                if (pad & 1) {
+                if (keys & 1) {
                     buttons |= 2;
                 }
-                pad = buttons;
+                keys = buttons;
             }
-            if (!(chr->moveSetFlags & 0x400000) && ((chr->chrFlags & 1) || (pad & 0x80))) {
-                pad |= 0x400;
+            if (!(chr->moveSetFlags & 0x400000) && ((chr->chrFlags & 1) || (keys & 0x80))) {
+                keys |= 0x400;
             }
         }
     }
-    if ((chr->chrFlags & 1) && (pad & 2)) {
-        pad |= 0x80;
+    if ((chr->chrFlags & 1) && (keys & 2)) {
+        keys |= 0x80;
     }
     flags = chr->moveSetFlags;
     if (flags & 0x80000000) {
-        pad &= ~0x3A0F;
+        keys &= ~0x3A0F;
     }
     if (flags & 0x20000) {
-        pad &= 0x3A0F;
+        keys &= 0x3A0F;
     }
     if (front != 0) {
-        pad |= 0x100;
+        keys |= 0x100;
     }
-    cur = replayInput(chr->index, pad, 0);
+    cur = replayInput(chr->index, keys, 0);
     cpuFlags = (s32 *) chr->cpu;
     if (cpuFlags != NULL && (*cpuFlags & 0x40000)) {
         *cpuFlags &= ~0x40000;

@@ -555,12 +555,13 @@ void hudUpdateBeast(Hud *hud) {
     }
 }
 
+static inline HudCombo *hudGetCombo(Hud *hud, s32 player) {
+    return &hud->combos[player];
+}
+
 void hudUpdateCombo(Hud *hud) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
-    HudCombo *p = &hud->combos[0];
-    hudUpdate(hud, hud->chrs[1], hud->chrs[0], p, 0x20);
-    p = &hud->combos[1];
-    hudUpdate(hud, hud->chrs[0], hud->chrs[1], p, 0x800);
+    hudUpdate(hud, hud->chrs[1], hud->chrs[0], hudGetCombo(hud, 0), 0x20);
+    hudUpdate(hud, hud->chrs[0], hud->chrs[1], hudGetCombo(hud, 1), 0x800);
 }
 
 void keyLogUpdate(Hud *hud) {

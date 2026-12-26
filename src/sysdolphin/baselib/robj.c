@@ -112,10 +112,10 @@ HSD_RObj *HSD_RObjGetByType(HSD_RObj *robj, u32 type, u32 subtype) {
     return NULL;
 }
 
-void RObjUpdateFunc(void *obj, s32 type, f32 *val) {
+void RObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     HSD_RObj *robj = obj;
     if (robj != NULL && type == 1) {
-        if (*val >= 0.5) {
+        if (val->fv >= 0.5) {
             robj->flags |= ROBJ_ACTIVE;
         } else {
             robj->flags &= ~ROBJ_ACTIVE;
@@ -203,7 +203,7 @@ s32 HSD_RObjGetGlobalPosition(HSD_RObj *robj, s32 id, Vec *pos) {
 
 void set_dirup_matrix(Vec *dir, Vec *up, Vec *scale, void *obj, HSD_ObjUpdateFunc update_func) {
     Vec right;
-    Vec v;
+    HSD_ObjData v;
     f32 dirLen;
     f32 rightLen;
 
@@ -213,18 +213,18 @@ void set_dirup_matrix(Vec *dir, Vec *up, Vec *scale, void *obj, HSD_ObjUpdateFun
     rightLen = robj_rsqrtf(PSVECDotProduct(&right, &right));
     PSVECScale(&right, &right, rightLen);
     PSVECCrossProduct(&right, dir, up);
-    v.x = dir->x * scale->x;
-    v.y = dir->y * scale->x;
-    v.z = dir->z * scale->x;
-    update_func(obj, 0x32, &v.x);
-    v.x = up->x * scale->y;
-    v.y = up->y * scale->y;
-    v.z = up->z * scale->y;
-    update_func(obj, 0x33, &v.x);
-    v.x = right.x * scale->z;
-    v.y = right.y * scale->z;
-    v.z = right.z * scale->z;
-    update_func(obj, 0x34, &v.x);
+    v.p.x = dir->x * scale->x;
+    v.p.y = dir->y * scale->x;
+    v.p.z = dir->z * scale->x;
+    update_func(obj, 0x32, &v);
+    v.p.x = up->x * scale->y;
+    v.p.y = up->y * scale->y;
+    v.p.z = up->z * scale->y;
+    update_func(obj, 0x33, &v);
+    v.p.x = right.x * scale->z;
+    v.p.y = right.y * scale->z;
+    v.p.z = right.z * scale->z;
+    update_func(obj, 0x34, &v);
     update_func(obj, 0x37, NULL);
 }
 
@@ -285,7 +285,7 @@ static s32 robjRotTypes[3] = { 50, 51, 52 };
 void robjUpdateRot(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_func) {
     Mtx mtx;
     HSD_RObj *ref;
-    Vec v;
+    HSD_ObjData v;
     f32 len;
     s32 i;
 
@@ -296,19 +296,19 @@ void robjUpdateRot(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_func
     if (ref != NULL) {
         PSMTXCopy(HSD_JObjGetMtxPtr(ref->u.jobj), mtx);
         for (i = 0; i < 3; i++) {
-            v.x = mtx[0][i];
-            v.y = mtx[1][i];
-            v.z = mtx[2][i];
-            len = PSVECMag(&v);
+            v.p.x = mtx[0][i];
+            v.p.y = mtx[1][i];
+            v.p.z = mtx[2][i];
+            len = PSVECMag(&v.p);
             if (len > 1e-10f) {
                 len = 1.0f / len;
             }
             len *= sqrtf(jobj->mtx[1][i] * jobj->mtx[1][i] + jobj->mtx[0][i] * jobj->mtx[0][i] +
                             jobj->mtx[2][i] * jobj->mtx[2][i]);
-            v.x *= len;
-            v.y *= len;
-            v.z *= len;
-            update_func(jobj, robjRotTypes[i], &v.x);
+            v.p.x *= len;
+            v.p.y *= len;
+            v.p.z *= len;
+            update_func(jobj, robjRotTypes[i], &v);
         }
         update_func(jobj, 0x37, NULL);
     }
@@ -390,11 +390,11 @@ void resolveLimits(HSD_RObj *robj, void *obj, HSD_ObjUpdateFunc update_func) {
 void expEvaluate(HSD_Exp *exp, u32 type, void *obj, HSD_ObjUpdateFunc update_func);
 
 void HSD_RObjUpdateAll(HSD_RObj *robj, void *obj, HSD_ObjUpdateFunc update_func) {
-    Vec pos;
+    HSD_ObjData pos;
     HSD_RObj *p;
     if ((p = robj) != NULL) {
-        if (HSD_RObjGetGlobalPosition(p, 1, &pos) != 0) {
-            update_func(obj, 0x35, &pos.x);
+        if (HSD_RObjGetGlobalPosition(p, 1, &pos.p) != 0) {
+            update_func(obj, 0x35, &pos);
             update_func(obj, 0x38, NULL);
         }
         resolveCnsDirUp(p, obj, update_func);
@@ -415,7 +415,7 @@ void HSD_RObjResolveRefsAll(HSD_RObj *robj, HSD_RObjDesc *desc) {
             switch (robjGetFlags(robj) & ROBJ_TYPE) {
             case ROBJ_TYPE_JOBJ:
                 HSD_JObjUnrefThis(robj->u.jobj);
-                robj->u.jobj = HSD_IDGetDataFromTable(NULL, (u32) desc->u.jobj_id, NULL);
+                robj->u.jobj = HSD_IDGetData((u32) desc->u.jobj_id, NULL);
                 if (robj->u.jobj == NULL) {
                     __assert("robj.c", 0x330, "robj->u.jobj");
                 }
@@ -514,8 +514,9 @@ void expEvaluate(HSD_Exp *exp, u32 type, void *obj, HSD_ObjUpdateFunc update_fun
     Vec scale;
     s32 pad2; /* needs 4 more bytes of frame here; cause unknown */
     Vec rotate;
-    f32 val[4];
-    s32 pad[1]; /* needs 4 more bytes of frame here; cause unknown */
+    s32 pad3; /* needs 4 more bytes of frame here; cause unknown */
+    HSD_ObjData val;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     s32 bit;
     u32 nb_args;
     HSD_Rvalue *q;
@@ -575,14 +576,14 @@ void expEvaluate(HSD_Exp *exp, u32 type, void *obj, HSD_ObjUpdateFunc update_fun
         }
     }
     if (exp->is_bytecode) {
-        val[0] = HSD_ByteCodeEval((u8 *) exp->func, robjExpArgs, exp->nb_args);
+        val.fv = HSD_ByteCodeEval((u8 *) exp->func, robjExpArgs, exp->nb_args);
     } else {
-        val[0] = exp->func(robjExpArgs);
+        val.fv = exp->func(robjExpArgs);
     }
     if (type - 1 <= 2) {
-        val[0] = 0.017453292f * val[0];
+        val.fv = 0.017453292f * val.fv;
     }
-    update_func(obj, type, val);
+    update_func(obj, type, &val);
 }
 
 f32 dummy_func(f32 *args) {
@@ -656,15 +657,13 @@ void bcexpLoadDesc(HSD_Exp *exp, HSD_ExpDesc *desc) {
 }
 
 void HSD_RvalueResolveRefsAll(HSD_Rvalue *rvalue, HSD_RvalueObjDesc *desc) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
-
     if (desc == NULL) {
         return;
     }
     for (; rvalue != NULL && desc->jobj_id != NULL; rvalue = rvalue->next, desc++) {
         if (rvalue != NULL && desc != NULL) {
             HSD_JObjUnrefThis(rvalue->jobj);
-            rvalue->jobj = HSD_IDGetDataFromTable(NULL, (u32) desc->jobj_id, NULL);
+            rvalue->jobj = HSD_IDGetData((u32) desc->jobj_id, NULL);
             if (rvalue->jobj == NULL) {
                 __assert("robj.c", 0x4F2, "rvalue->jobj");
             }

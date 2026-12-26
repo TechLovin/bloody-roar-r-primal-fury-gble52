@@ -43,7 +43,6 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
     s32 *a;
     s32 *b;
     s32 *t;
-    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     switch ((*p >> 16) & 0xFF) {
     case 0:
         p++;
@@ -199,7 +198,7 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
     case 30: {
         s32 *q;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        q = (s32 *)(SCR_MAIN(script)->script.code + *p);
+        q = scrGetData(script, *p);
         if ((u32)*b != 0) {
             textPutMoveX((s8)q[0]);
             textPutMoveY((s8)q[1]);

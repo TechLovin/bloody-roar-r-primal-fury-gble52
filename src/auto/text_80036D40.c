@@ -427,7 +427,7 @@ s32 dbgGameMenu0(DbgGameMenu *p, u16 item) {
 }
 
 s32 dbgGameMenu1(DbgGameMenu *p, u16 item) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
+    s32 result = 0; /* GUESS: takes the 4 bytes of frame the original has */
     switch (item) {
     case 0x100:
         dbgPrintf("    GAME MENU 1\n\n");
@@ -569,7 +569,7 @@ s32 dbgGameMenu1(DbgGameMenu *p, u16 item) {
     default:
         return 1;
     }
-    return 0;
+    return result;
 }
 
 void dbgInitViewerMenu(s32 unused0) {

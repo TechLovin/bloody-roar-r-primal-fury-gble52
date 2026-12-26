@@ -301,8 +301,6 @@ static f32 viewingRectSolve(f32 a) {
 void makeMatrix(HSD_Shadow *shadow) {
     Mtx mtx;
     HSD_CObj *cobj = shadow->camera;
-    f32 pad[1]; /* needs 4 more bytes of frame here; cause unknown */
-    pad[0] = 0;
     switch (HSD_CObjGetProjectionType(cobj)) {
     case PROJ_PERSPECTIVE:
         cobj = shadow->camera;
@@ -320,7 +318,7 @@ void makeMatrix(HSD_Shadow *shadow) {
         HSD_ASSERT("shadow.c", 0x2BA, 0);
         break;
     }
-    PSMTXConcat(mtx, shadow->camera->view_mtx, shadow->texture->mtx);
+    PSMTXConcat(mtx, HSD_CObjGetViewingMtxPtrDirect(shadow->camera), shadow->texture->mtx);
 }
 
 void HSD_ViewingRectInit(HSD_ViewingRect *rect, Vec *position, Vec *interest, Vec *up, s32 perspective) {

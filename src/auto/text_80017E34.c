@@ -86,12 +86,20 @@ s32 colTestSet(ColSet *set, ColSet *unused, ColShape *shape) {
     return count;
 }
 
+/* The radius of a sphere whose matrix scales it. GUESS: an inline; every use has 4 bytes of frame for its result. */
+static inline f32 colScaledRadius(ColShape *shape) {
+    f32 v[3];
+    v[0] = shape->radius;
+    v[1] = 0.0f;
+    v[2] = 0.0f;
+    mtxMultVecSR(v, shape->mtx, v);
+    return PSVECMag((Vec *) v);
+}
+
 s32 colSphereSphere(ColShape *a, ColShape *b, f32 *out) {
     f32 va[4];
     f32 vb[4];
     f32 ra, rb;
-    f32 t[3], u[3];
-    f32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (a->flags & 0x800) {
         MtxPtr mtx = a->mtx;
         va[0] = mtx[0][3];
@@ -117,20 +125,12 @@ s32 colSphereSphere(ColShape *a, ColShape *b, f32 *out) {
     if (!(a->flags & 0x10000)) {
         ra = a->radius;
     } else {
-        t[0] = a->radius;
-        t[1] = 0.0f;
-        t[2] = 0.0f;
-        mtxMultVecSR(t, a->mtx, t);
-        ra = PSVECMag((Vec *) t);
+        ra = colScaledRadius(a);
     }
     if (!(b->flags & 0x10000)) {
         ra = ra + b->radius;
     } else {
-        u[0] = b->radius;
-        u[1] = 0.0f;
-        u[2] = 0.0f;
-        mtxMultVecSR(u, b->mtx, u);
-        ra = ra + PSVECMag((Vec *) u);
+        ra = ra + colScaledRadius(b);
     }
     out[0] = va[0] - vb[0];
     out[1] = va[1] - vb[1];
@@ -141,6 +141,17 @@ s32 colSphereSphere(ColShape *a, ColShape *b, f32 *out) {
     return 1;
 }
 
+/* The radius of a sphere whose matrix scales it. GUESS: an inline; as colScaledRadius, but the vector has four elements. */
+static inline f32 colScaledRadius4(ColShape *shape) {
+    f32 v[4];
+    v[0] = shape->radius;
+    v[1] = 0.0f;
+    v[2] = 0.0f;
+    v[3] = 0.0f;
+    mtxMultVecSR(v, shape->mtx, v);
+    return PSVECMag((Vec *) v);
+}
+
 s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
     f32 p[4];
     f32 e[4];
@@ -148,23 +159,16 @@ s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
     f32 d[4];
     f32 n[4];
     f32 m[12];
-    f32 w[4];
     f32 r31, r30, r29, f;
     u32 flags;
     s32 sel;
     u32 cnt;
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     sel = 0;
     if (!(a->flags & 0x10000)) {
         r29 = a->radius;
     } else {
-        w[0] = a->radius;
-        w[1] = 0.0f;
-        w[2] = 0.0f;
-        w[3] = 0.0f;
-        mtxMultVecSR(w, a->mtx, w);
-        r29 = PSVECMag((Vec *) w);
+        r29 = colScaledRadius4(a);
     }
     flags = b->flags;
     if (a->flags & 0x800) {
@@ -356,21 +360,14 @@ have:
 s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
     f32 p[3];
     f32 m[12];
-    f32 w[4];
     f32 r31, r30, f;
     u32 flags;
     s32 sel;
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     if (!(a->flags & 0x10000)) {
         r30 = a->radius;
     } else {
-        w[0] = a->radius;
-        w[1] = 0.0f;
-        w[2] = 0.0f;
-        w[3] = 0.0f;
-        mtxMultVecSR(w, a->mtx, w);
-        r30 = PSVECMag((Vec *) w);
+        r30 = colScaledRadius4(a);
     }
     flags = b->flags;
     if (a->flags & 0x800) {

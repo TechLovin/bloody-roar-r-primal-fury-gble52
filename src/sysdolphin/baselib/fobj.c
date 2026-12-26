@@ -144,19 +144,18 @@ void FObjLaunchKeyData(HSD_FObj *fobj) {
     fobj->p0 = fobj->p1;
 }
 void FObjUpdateAnim(HSD_FObj *fobj, void *obj, HSD_ObjUpdateFunc update_func) {
-    f32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
-    f32 val;
+    HSD_ObjData val;
     if (update_func == NULL) return;
     switch (fobj->op_intrp) {
     case 6:
         if (fobj->flags & 0x80) {
-            val = fobj->p0;
+            val.fv = fobj->p0;
             fobj->flags &= ~0x80;
             break;
         }
         return;
     case 1:
-        val = (fobj->time >= (f32) fobj->fterm) ? fobj->p1 : fobj->p0;
+        val.fv = (fobj->time >= (f32) fobj->fterm) ? fobj->p1 : fobj->p0;
         break;
     case 2:
         if (fobj->flags & 0x20) {
@@ -168,15 +167,15 @@ void FObjUpdateAnim(HSD_FObj *fobj, void *obj, HSD_ObjUpdateFunc update_func) {
                 fobj->p0 = fobj->p1;
             }
         }
-        val = fobj->d0 * fobj->time + fobj->p0;
+        val.fv = fobj->d0 * fobj->time + fobj->p0;
         break;
     case 3:
     case 4:
     case 5:
         if (fobj->fterm != 0) {
-            val = splGetHelmite(1.0 / fobj->fterm, fobj->time, fobj->p0, fobj->p1, fobj->d0, fobj->d1);
+            val.fv = splGetHelmite(1.0 / fobj->fterm, fobj->time, fobj->p0, fobj->p1, fobj->d0, fobj->d1);
         } else {
-            val = fobj->p1;
+            val.fv = fobj->p1;
         }
         break;
     default:

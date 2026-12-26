@@ -107,7 +107,7 @@ typedef struct HSD_PObjInfo {
 
 void HSD_PObjAddAnimAll(HSD_PObj *pobj, HSD_ShapeAnim *shapeanim);
 void HSD_PObjReqAnimAllByFlags(HSD_PObj *pobj, u32 flags, f32 frame);
-void PObjUpdateFunc(void *obj, s32 type, f32 *val);
+void PObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val);
 void HSD_PObjAnimAll(HSD_PObj *pobj);
 HSD_SList *loadEnvelopeDesc(HSD_EnvelopeDesc **edesc_p);
 HSD_ShapeSet *loadShapeSetDesc(HSD_ShapeSetDesc *desc);

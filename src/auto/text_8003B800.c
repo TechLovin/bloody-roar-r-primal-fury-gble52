@@ -557,11 +557,15 @@ void playerLeave(Player *player, s32 gameOver) {
     }
 }
 
+/* GUESS: an inline of its own, for the frame its result takes. */
+static inline s32 playerGetState(Player *p) {
+    return p->state;
+}
+
 void playerDraw(Player *p, int unused1) {
     GSt *g = &gameWork;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (p->flags & 1) {
-        if ((g->flags & 1) || ((p->state != 3) && (gameCountContinue(0) == 1)) || (opponentIsSpecial() != 0) || (opponentsAreFinished() != 0)) {
+        if ((g->flags & 1) || ((playerGetState(p) != 3) && (gameCountContinue(0) == 1)) || (opponentIsSpecial() != 0) || (opponentsAreFinished() != 0)) {
             playerDrawStatus(p, 1, unused1);
             return;
         }

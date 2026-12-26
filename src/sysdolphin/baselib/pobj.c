@@ -64,14 +64,14 @@ void HSD_PObjReqAnimAllByFlags(HSD_PObj *pobj, u32 flags, f32 frame) {
     }
 }
 
-void PObjUpdateFunc(void *obj, s32 type, f32 *val) {
+void PObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     HSD_PObj *pobj = obj;
     if (pobj != NULL && (pobj->flags & 0x3000) == 0x1000) {
         HSD_ShapeSet *shape_set = pobj->u.shape_set;
         if (shape_set->flags & 2) {
-            shape_set->blend.bp[type - 2] = *val;
+            shape_set->blend.bp[type - 2] = val->fv;
         } else {
-            shape_set->blend.bl = *val;
+            shape_set->blend.bl = val->fv;
         }
     }
 }
@@ -224,7 +224,7 @@ void resolveEnvelope(HSD_SList *list, HSD_EnvelopeDesc **edesc_p) {
     for (; list != NULL && *edesc_p != NULL; list = list->next, edesc_p++) {
         for (env = list->data, edesc = *edesc_p; env != NULL && edesc->joint != NULL; env = env->next, edesc++) {
             HSD_JObjUnrefThis(env->jobj);
-            env->jobj = HSD_IDGetDataFromTable(NULL, (u32) edesc->joint, NULL);
+            env->jobj = HSD_IDGetData((u32) edesc->joint, NULL);
             if (env->jobj == NULL) {
                 __assert("pobj.c", 0x2CA, "env->jobj");
             }
@@ -247,7 +247,7 @@ void HSD_PObjResolveRefsAll(HSD_PObj *pobj, HSD_PObjDesc *desc) {
                 HSD_JObjUnrefThis(pobj->u.jobj);
                 pobj->u.jobj = NULL;
                 if (desc->u.joint != NULL) {
-                    pobj->u.jobj = HSD_IDGetDataFromTable(NULL, (u32) desc->u.joint, NULL);
+                    pobj->u.jobj = HSD_IDGetData((u32) desc->u.joint, NULL);
                     if (pobj->u.jobj == NULL) {
                         __assert("pobj.c", 0x2E5, "pobj->u.jobj");
                     }

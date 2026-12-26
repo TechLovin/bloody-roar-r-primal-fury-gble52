@@ -1290,13 +1290,12 @@ void viewMenuCreate(void) {
 
 void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
     ViewMenu *menu;
-    f32 sp[3];
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
+    Vec sp;
     if (pass == 0) {
-        menu = gobj->user_data;
+        menu = HSD_GObjGetUserData(gobj);
         if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
-            HSD_CObjGetInterest(gobjFind(0)->hsd_obj, (Vec *) sp);
-            viewDrawCross(sp, 0x80, 0x80, 0x80, 0x80);
+            HSD_CObjGetInterest(HSD_GObjGetHSDObj(gobjFind(0)), &sp);
+            viewDrawCross((f32 *) &sp, 0x80, 0x80, 0x80, 0x80);
             if (menu->target != NULL) {
                 viewDrawJoint(menu->target);
             }

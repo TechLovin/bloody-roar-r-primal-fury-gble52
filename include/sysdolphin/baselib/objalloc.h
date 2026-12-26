@@ -4,11 +4,16 @@
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
 
+/* a free object: it starts with the pointer to the next one */
+typedef struct HSD_ObjAllocLink {
+    /* 0x00 */ struct HSD_ObjAllocLink *next;
+} HSD_ObjAllocLink;
+
 /* A pool of objects of one size. It takes memory for one more object when it has none free. */
 typedef struct HSD_ObjAllocData {
     /* 0x00 */ u32 num_limit_flag : 1;
     /* 0x00 */ u32 heap_limit_flag : 1;
-    /* 0x04 */ void *freehead;
+    /* 0x04 */ HSD_ObjAllocLink *freehead;
     /* 0x08 */ u32 used;
     /* 0x0C */ u32 free;
     /* 0x10 */ u32 peak;

@@ -30,9 +30,7 @@ static s32 lobjMaskAlpha;
     (GXInitLightAttn(lobj, 0.0F, 0.0F, 1.0F, (shininess) / 2.0F, 0.0F, 1.0F - (shininess) / 2.0F))
 
 static inline u8 HSD_LObjGetPriority(HSD_LObj *lobj) {
-    if (lobj == NULL) {
-        __assert("lobj.h", 0x164, "lobj");
-    }
+    HSD_ASSERT("lobj.h", 0x164, lobj);
     return lobj->priority;
 }
 
@@ -82,12 +80,12 @@ HSD_LObj *HSD_LObjGetActiveByIndex(s32 i) {
     }
     return NULL;
 }
-void LObjUpdateFunc(void *obj, s32 type, f32 *val) {
+void LObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     HSD_LObj *lobj = obj;
     if (obj != NULL) {
         switch (type) {
         case 12:
-            if (*val >= 0.5) {
+            if (val->fv >= 0.5) {
                 lobj->flags &= ~0x20;
             } else {
                 lobj->flags |= 0x20;
@@ -96,53 +94,53 @@ void LObjUpdateFunc(void *obj, s32 type, f32 *val) {
         case 13:
         case 19:
             if (lobj->flags & 0x40) {
-                lobj->u.attn.a0 = *val;
+                lobj->u.attn.a0 = val->fv;
             } else {
-                lobj->u.spot.cutoff = *val;
+                lobj->u.spot.cutoff = val->fv;
             }
             break;
         case 14:
         case 20:
             if (lobj->flags & 0x40) {
-                lobj->u.attn.a1 = *val;
+                lobj->u.attn.a1 = val->fv;
             } else {
-                lobj->u.spot.ref_dist = *val;
+                lobj->u.spot.ref_dist = val->fv;
             }
             break;
         case 15:
         case 21:
             if (lobj->flags & 0x40) {
-                lobj->u.attn.a2 = *val;
+                lobj->u.attn.a2 = val->fv;
             } else {
-                lobj->u.spot.ref_br = *val;
+                lobj->u.spot.ref_br = val->fv;
             }
             break;
         case 16:
             if (lobj->flags & 0x40) {
-                lobj->u.attn.k0 = *val;
+                lobj->u.attn.k0 = val->fv;
             }
             break;
         case 17:
             if (lobj->flags & 0x40) {
-                lobj->u.attn.k1 = *val;
+                lobj->u.attn.k1 = val->fv;
             }
             break;
         case 18:
             if (lobj->flags & 0x40) {
-                lobj->u.attn.k2 = *val;
+                lobj->u.attn.k2 = val->fv;
             }
             break;
         case 9:
-            lobj->color.r = 255.0 * *val;
+            lobj->color.r = 255.0 * val->fv;
             break;
         case 10:
-            lobj->color.g = 255.0 * *val;
+            lobj->color.g = 255.0 * val->fv;
             break;
         case 11:
-            lobj->color.b = 255.0 * *val;
+            lobj->color.b = 255.0 * val->fv;
             break;
         case 22:
-            lobj->color.a = 255.0 * *val;
+            lobj->color.a = 255.0 * val->fv;
             break;
         }
     }
@@ -241,7 +239,7 @@ void HSD_LObjSetupSpecularInit(Mtx pmtx) {
                 PSVECAdd(&lobj->lvec, &ncdir, &half);
                 break;
             default:
-                __assert("lobj.c", 0x26B, "0");
+                HSD_ASSERT("lobj.c", 0x26B, 0);
                 break;
             }
             PSVECNormalize(&half, &half);
@@ -268,7 +266,7 @@ void setup_spec_lightobj(HSD_LObj *lobj, Mtx vmtx, GXLightID spec_id) {
             PSVECNormalize(&lobj->lvec, &lobj->lvec);
             break;
         default:
-            __assert("lobj.c", 0x2AB, "0");
+            HSD_ASSERT("lobj.c", 0x2AB, 0);
             break;
         }
         lobj->flags |= 0x100;
@@ -371,7 +369,7 @@ static inline void setup_diffuse_lightobj(HSD_LObj *lobj) {
         lobjMaskAttnFunc |= lobj->id;
         break;
     default:
-        __assert("lobj.c", 0x283, "0");
+        HSD_ASSERT("lobj.c", 0x283, 0);
         break;
     }
     if (lobj->flags & 4) {
@@ -539,7 +537,7 @@ s32 HSD_LightID2Index(GXLightID id) {
     case 0x80: r = 7; break;
     case 0x100: r = 8; break;
     default:
-        __assert("lobj.c", 0x487, "0");
+        HSD_ASSERT("lobj.c", 0x487, 0);
         break;
     }
     return r;
@@ -586,14 +584,10 @@ void HSD_LObjSetDistAttn(HSD_LObj *lobj, f32 ref_dist, f32 ref_br, GXDistAttnFn 
     }
 }
 void HSD_LObjSetPosition(HSD_LObj *lobj, Vec *pos) {
-    if (lobj == NULL) {
-        __assert("lobj.c", 0x54E, "lobj");
-    }
+    HSD_ASSERT("lobj.c", 0x54E, lobj);
     if (lobj->position == NULL) {
         lobj->position = HSD_WObjAlloc();
-        if (lobj->position == NULL) {
-            __assert("lobj.c", 0x551, "lobj->position");
-        }
+        HSD_ASSERT("lobj.c", 0x551, lobj->position);
     }
     HSD_WObjSetPosition(lobj->position, pos);
 }
@@ -605,14 +599,10 @@ s32 HSD_LObjGetPosition(HSD_LObj *lobj, Vec *pos) {
     return 0;
 }
 void HSD_LObjSetInterest(HSD_LObj *lobj, Vec *pos) {
-    if (lobj == NULL) {
-        __assert("lobj.c", 0x572, "lobj");
-    }
+    HSD_ASSERT("lobj.c", 0x572, lobj);
     if (lobj->interest == NULL) {
         lobj->interest = HSD_WObjAlloc();
-        if (lobj->interest == NULL) {
-            __assert("lobj.c", 0x575, "lobj->interest");
-        }
+        HSD_ASSERT("lobj.c", 0x575, lobj->interest);
     }
     HSD_WObjSetPosition(lobj->interest, pos);
 }
@@ -632,25 +622,17 @@ void HSD_LObjSetDefaultClass(HSD_LObjInfo *info) {
 }
 
 HSD_LObj *HSD_LObjAlloc(void) {
-    HSD_LObj *lobj;
+    HSD_LObj *new;
 
-    lobj = hsdNew(lobjDefaultClass ? lobjDefaultClass : HSD_CLASS_INFO(&hsdLObj));
-    if (lobj == NULL) {
-        __assert("lobj.c", 0x5BB, "new");
-    }
-    return lobj;
+    new = hsdNew(lobjDefaultClass ? lobjDefaultClass : HSD_CLASS_INFO(&hsdLObj));
+    HSD_ASSERT("lobj.c", 0x5BB, new);
+    return new;
 }
 HSD_WObj *HSD_LObjGetPositionWObj(HSD_LObj *lobj) {
-    if (lobj != NULL) {
-        return lobj->position;
-    }
-    return NULL;
+    return lobj != NULL ? lobj->position : NULL; /* GUESS: an if fits as well here, but not where it is inlined in LObjRelease */
 }
 HSD_WObj *HSD_LObjGetInterestWObj(HSD_LObj *lobj) {
-    if (lobj != NULL) {
-        return lobj->interest;
-    }
-    return NULL;
+    return lobj != NULL ? lobj->interest : NULL; /* GUESS: an if fits as well here, but not where it is inlined in LObjRelease */
 }
 static inline void HSD_LObjSetAttnA(HSD_LObj *lobj, f32 a0, f32 a1, f32 a2) {
     if (lobj != NULL) {
@@ -721,24 +703,21 @@ s32 LObjLoad(HSD_LObj *lobj, HSD_LObjDesc *desc) {
 }
 HSD_LObj *HSD_LObjLoadDesc(HSD_LObjDesc *desc) {
     HSD_LObj *head;
-    HSD_LObj **tail = &head;
+    HSD_LObj **p = &head;
     HSD_ClassInfo *info;
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     while (desc != NULL) {
         if (desc->class_name == NULL || (info = hsdSearchClassInfo(desc->class_name)) == NULL) {
-            *tail = HSD_LObjAlloc();
+            *p = HSD_LObjAlloc();
         } else {
-            *tail = hsdNew(info);
-            if (*tail == NULL) {
-                __assert("lobj.c", 0x661, "*p");
-            }
+            *p = hsdNew(info);
+            HSD_ASSERT("lobj.c", 0x661, *p);
         }
-        HSD_LOBJ_METHOD(*tail)->load(*tail, desc);
+        HSD_LOBJ_METHOD(*p)->load(*p, desc);
         desc = desc->next;
-        tail = &(*tail)->next;
+        p = &(*p)->next;
     }
-    *tail = NULL;
+    *p = NULL;
     return head;
 }
 void HSD_LObjAddAnimAll(HSD_LObj *lobj, HSD_LightAnim *anim) {
@@ -760,7 +739,6 @@ void HSD_LObjAddAnimAll(HSD_LObj *lobj, HSD_LightAnim *anim) {
 }
 void LObjRelease(void *self) {
     HSD_LObj *lobj = self;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     HSD_AObjRemove(lobj->aobj);
     HSD_WObjUnref(HSD_LObjGetPositionWObj(lobj));

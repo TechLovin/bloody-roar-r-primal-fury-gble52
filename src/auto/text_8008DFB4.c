@@ -64,32 +64,38 @@ static s32 sndGroupCount;
 static s32 lbl_801FF644;
 static s32 sndBankGroup;
 
+/* GUESS: inlines of their own, for the frame their results take. */
+static inline s32 sndLoadFile(char *buffer, char *format, s32 name) {
+    sprintf(buffer, format, name);
+    return fileLoadAudioAlloc((s32) buffer);
+}
+
+static inline s32 sndLoadSample(char *buffer, char *format, s32 name) {
+    sprintf(buffer, format, name);
+    return fileLoadAlloc((s32) buffer);
+}
+
 s32 sndLoadGroup(s32 path, u16 gid) {
     s32 a, b, c, d;
     SndGroup *node;
     s32 r27;
     char fileName[200];
-    char pad[16]; /* needs 16 more bytes of frame here; cause unknown */
 
     sndGroupCount += 1;
     lbl_801FF644 += 1;
-    sprintf(fileName, "%s.poo", path);
-    a = fileLoadAudioAlloc((s32) fileName);
+    a = sndLoadFile(fileName, "%s.poo", path);
     if (a == 0) {
         return 0;
     }
-    sprintf(fileName, "%s.pro", path);
-    b = fileLoadAudioAlloc((s32) fileName);
+    b = sndLoadFile(fileName, "%s.pro", path);
     if (b == 0) {
         return 0;
     }
-    sprintf(fileName, "%s.sdi", path);
-    c = fileLoadAudioAlloc((s32) fileName);
+    c = sndLoadFile(fileName, "%s.sdi", path);
     if (c == 0) {
         return 0;
     }
-    sprintf(fileName, "%s.sam", path);
-    d = fileLoadAlloc((s32)fileName);
+    d = sndLoadSample(fileName, "%s.sam", path);
     if (d == 0) {
         return 0;
     }

@@ -203,24 +203,44 @@ void HSD_VICopyEFB2XFBPtr(HSD_VIStatus *vi, void *buffer, s32 rpass) {
     GXPixModeSync();
 }
 
+/* GUESS: this getter, HSD_VIGetXFBPtr, HSD_VIDrawDone and HSD_VIWaitXFBDrawEnable. The last two are blocks that
+ * stand twice or have their own nb_xfb test; written out, or without the getters, the frames of viCopyEFB and
+ * viDrawDoneSingle are 8 to 16 bytes smaller. viWaitDrawDone reads nb_xfb directly: with the getter its frame is larger */
+static inline s32 HSD_VIGetNbXFB(void) {
+    return HSD_VIData.nb_xfb;
+}
+
+static inline void *HSD_VIGetXFBPtr(s32 idx) {
+    return HSD_VIData.xfb[idx].buffer;
+}
+
+static inline void HSD_VIDrawDone(s32 arg) {
+    while (HSD_VIGetDrawDoneWaitingFlag() != 0) {
+        GXWaitDrawDone();
+    }
+    HSD_VIData.drawdone.waiting = 1;
+    HSD_VIData.drawdone.arg = arg;
+    GXDrawDone();
+}
+
+static inline s32 HSD_VIWaitXFBDrawEnable(void) {
+    s32 idx = -1;
+
+    if (HSD_VIGetNbXFB() >= 2) {
+        while ((idx = HSD_VIGetXFBDrawEnable()) == -1) {
+            VIWaitForRetrace();
+        }
+    }
+    return idx;
+}
+
 void viCopyEFB(s32 rpass) {
     s32 idx;
-    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
 
-    if (HSD_VIData.nb_xfb >= 2) {
-        idx = -1;
-        if (HSD_VIData.nb_xfb >= 2) {
-            while ((idx = HSD_VIGetXFBDrawEnable()) == -1) {
-                VIWaitForRetrace();
-            }
-        }
-        HSD_VICopyEFB2XFBPtr(&HSD_VIData.current.vi, HSD_VIData.xfb[idx].buffer, rpass);
-        while (HSD_VIGetDrawDoneWaitingFlag() != 0) {
-            GXWaitDrawDone();
-        }
-        HSD_VIData.drawdone.waiting = 1;
-        HSD_VIData.drawdone.arg = idx;
-        GXDrawDone();
+    if (HSD_VIGetNbXFB() >= 2) {
+        idx = HSD_VIWaitXFBDrawEnable();
+        HSD_VICopyEFB2XFBPtr(&HSD_VIData.current.vi, HSD_VIGetXFBPtr(idx), rpass);
+        HSD_VIDrawDone(idx);
     }
 }
 
@@ -281,17 +301,11 @@ s32 fn_80150484(void) {
 
 void viDrawDoneSingle(void) {
     BOOL intr;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
-    if (HSD_VIData.nb_xfb > 1) {
+    if (HSD_VIGetNbXFB() > 1) {
         return;
     }
-    while (HSD_VIGetDrawDoneWaitingFlag() != 0) {
-        GXWaitDrawDone();
-    }
-    HSD_VIData.drawdone.waiting = 1;
-    HSD_VIData.drawdone.arg = -1;
-    GXDrawDone();
+    HSD_VIDrawDone(-1);
     intr = OSDisableInterrupts();
     HSD_VIData.efb.vi_all = HSD_VIData.current;
     HSD_VIData.current.chg_flag = 0;

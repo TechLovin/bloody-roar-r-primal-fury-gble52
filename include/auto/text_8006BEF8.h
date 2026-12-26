@@ -66,6 +66,11 @@ typedef struct ScrTask {
 
 #define SCR_MAIN(script) ((ScrMain *)(script)->threads)
 
+/* An address in the script's own file. */
+static inline void *scrGetData(Script *script, u32 offset) {
+    return (void *) (SCR_MAIN(script)->script.code + offset);
+}
+
 typedef u32 *(*ScrOp)(Script *script, ScrThread *thread, u32 *pc);
 
 s32 unlockRun(s32 unused0);

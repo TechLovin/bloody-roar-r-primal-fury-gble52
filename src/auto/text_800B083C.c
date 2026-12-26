@@ -1398,19 +1398,23 @@ u32 keyRecRead(KeyRec *rec) {
     return ret;
 }
 
+/* the same as in text_8003A81C.c */
+static inline s32 isAngleFront(s32 angle) {
+    if (((angle << 16) >> 16) < 0) {
+        return 0;
+    }
+    return 1;
+}
+
 u32 inputMapMirror(Chr *s, Chr *chr, s32 buttons) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
-    s32 neg = 0;
+    s32 front = 0;
     u32 ret = 0;
     s32 t = camGetAngleY(0);
     if (!(s->chrState & 0x10)) {
-        if ((((t + chr->angle) << 16) >> 16) < 0) {
-            neg = 0;
-        } else {
-            neg = 1;
-        }
+        front = isAngleFront(t + chr->angle);
         ret = inputMapButtons(saveData.padMaps[s->index], buttons);
-        if (neg != 0) {
+        if (front) {
+            /* Mirror: swap the left and right bits. */
             buttons = ret & ~3;
             if (ret & 2) buttons |= 1;
             if (ret & 1) buttons |= 2;

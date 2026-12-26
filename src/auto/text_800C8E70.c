@@ -81,15 +81,25 @@ static inline void linkItem(FxControlList *list, FxControl *item) {
     list->count++;
 }
 
-FxControl *fxViewAddControl(s32 flags, char *title, void *arg, FxControlFunc update, FxControlFunc free) {
-    char *name = title;
+/* Takes an object from its pool. */
+static inline void *poolGet(Pool *pool) {
+    void **obj = pool->free;
+    void *data;
+    if (obj == NULL) {
+        data = NULL;
+    } else {
+        data = obj + 1;
+        pool->free = *obj;
+    }
+    return data;
+}
+
+FxControl *fxViewAddControl(s32 flags, char *name, void *arg, FxControlFunc update, FxControlFunc free) {
     FxControl *item;
     FxControlList *list;
     ListNode *n;
     s32 count;
     HSD_GObj *gobj;
-    void **head;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if ((u32)strlen(name) >= 0x20) {
         return NULL;
     }
@@ -97,14 +107,8 @@ FxControl *fxViewAddControl(s32 flags, char *title, void *arg, FxControlFunc upd
     if (gobj == NULL) {
         return NULL;
     }
-    list = gobj->user_data;
-    head = fxViewControlPool->free;
-    if (head == NULL) {
-        item = NULL;
-    } else {
-        item = (FxControl *)(head + 1);
-        fxViewControlPool->free = *head;
-    }
+    list = HSD_GObjGetUserData(gobj);
+    item = poolGet(fxViewControlPool);
     if (item == NULL) {
         return NULL;
     }

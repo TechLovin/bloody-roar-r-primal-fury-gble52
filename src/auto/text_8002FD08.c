@@ -712,13 +712,16 @@ end:
     return 0;
 }
 
+static inline Player *chrGetPlayer(s32 n) {
+    return gameWork.chrs[n]->player;
+}
+
 s32 fightLoserLeaves(FightWork *fight, s32 winner) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 r;
     Player *a, *b;
     r = 0;
-    a = gameWork.chrs[0]->player;
-    b = gameWork.chrs[1]->player;
+    a = chrGetPlayer(0);
+    b = chrGetPlayer(1);
     if (gameWork.mode == 7) {
         return 0;
     }
