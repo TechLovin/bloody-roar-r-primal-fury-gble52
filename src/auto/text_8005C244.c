@@ -265,12 +265,6 @@ static inline s32 rowY(int row, int top) {
     return (0x119 / menuWork.cur.chrCount * row + top) << 16;
 }
 
-/* set an item's text and show it */
-static inline void setItemText(Obj2d *o, char *str) {
-    o->text = str;
-    o->flags &= ~0x10000;
-}
-
 static inline s32 prevSlot(s32 sel) {
     sel--;
     if (sel < 0) {
@@ -1844,7 +1838,6 @@ static PageRange page3Ranges[10] = {
 s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32 player) {
 #define LOCKED(v, n, flags, bit) ((v) == (n) && !((flags) & (bit)))
 #define EXTRA(n) (cheatsWork[n])
-    extern s32 statsShowVersus(TitleWork *, s32, void *); /* see statsShowPage */
     u32 flags2, flags;
     OptionMenu *items;
     Obj2d *o;
@@ -1986,7 +1979,7 @@ s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32
             flags = optionData.unlockedChrs;
             STEP_ROW_WHILE(menuWork.cur.statsChr, page4Values, menuWork.cur.statsChr == 0 || SLOT_HIDDEN(menuWork.cur.statsChr, flags));
             if (menuWork.cur.statsPage == 4) {
-                statsShowVersus(menu, menuWork.cur.statsChr, slide);
+                statsShowVersus(menu, menuWork.cur.statsChr, (s32) slide);
             }
             if (menuWork.cur.statsPage == 5) {
                 statsMoveMatrix(menu, menuWork.cur.statsChr, slide);
@@ -2898,7 +2891,7 @@ static inline void showRankRow(OptionMenu *b, int i, int chr, s32 slide) {
     }
 }
 
-s32 statsShowMatrix(TitleWork *work, s32 slot) {
+s32 statsShowMatrix(TitleWork *work, s32 slot, s32 unused2) {
     CharRecord rec[18];
     OptionMenu *b = &work->menu;
     Obj2d *o;
@@ -2927,7 +2920,8 @@ s32 statsShowMatrix(TitleWork *work, s32 slot) {
     o->destX = o->x;
     o->y = ROW_Y(0);
     o->color = 0x40FF40FF;
-    setItemText(o, statsLines[0]);
+    o->text = statsLines[0];
+    o->flags &= ~0x10000;
     flags = UNLOCKS;
     do {
         first--;
@@ -3039,16 +3033,15 @@ s32 statsMoveMatrix(TitleWork *work, s32 slot, void *unused2) {
     return 0;
 }
 
-s32 statsShowOverall(TitleWork *work) {
+s32 statsShowOverall(TitleWork *work, s32 unused1) {
     CharRecord rec[18];
     int order[18];
     OptionMenu *b = &work->menu;
     Obj2d *o;
     CharRecord *p;
-    char **line;
     int i, j, k;
     int row;
-    int n, tmp, total, use, win, ko, div;
+    int n, tmp, total, use, win, ko, div, wins;
 
     for (i = 0; i < 18; i++) {
         memcpy(&rec[i], &saveData.entries[i], sizeof(CharRecord));
@@ -3074,8 +3067,7 @@ s32 statsShowOverall(TitleWork *work) {
     if (total == 0) total = 1;
     row = 0;
     sprintf(statsLines[0], "  NAME     PLAY  VS COM   VS HUMAN");
-    line = &statsLines[1];
-    sprintf(*line, "           RATE  WIN RATE WIN RATE");
+    sprintf(statsLines[1], "           RATE  WIN RATE WIN RATE");
     o = b->items[4];
     o->w = 0x10;
     o->h = 0x10;
@@ -3083,7 +3075,8 @@ s32 statsShowOverall(TitleWork *work) {
     o->destX = o->x;
     o->y = ROW_Y(row);
     o->color = 0x40FF40FF;
-    setItemText(o, statsLines[0]);
+    o->text = statsLines[0];
+    o->flags &= ~0x10000;
     row++;
     o = b->items[5];
     o->w = 0x10;
@@ -3092,7 +3085,8 @@ s32 statsShowOverall(TitleWork *work) {
     o->destX = o->x;
     o->y = ROW_Y(row);
     o->color = 0x40FF40FF;
-    setItemText(o, *line);
+    o->text = statsLines[1];
+    o->flags &= ~0x10000;
     row++;
     for (k = 0, i = 1; i < 18; i++, k++) {
         n = order[i];
@@ -3101,10 +3095,12 @@ s32 statsShowOverall(TitleWork *work) {
         use = p->uses * 1000 / total;
         div = p->comFights;
         if (div == 0) div = 1;
-        win = p->comWins * 1000 / div;
+        wins = p->comWins;
+        win = wins * 1000 / div;
         div = p->humanFights;
         if (div == 0) div = 1;
-        ko = p->humanWins * 1000 / div;
+        wins = p->humanWins;
+        ko = wins * 1000 / div;
         sprintf(statsLines[i + 2], "%8s  %3d.%1d%%", statsChrNames[n], use / 10, use % 10);
         o = b->items[k + 6];
         o->w = 0x10;
@@ -3148,7 +3144,7 @@ s32 statsShowOverall(TitleWork *work) {
     return 0;
 }
 
-s32 statsShowVersus(TitleWork *work, s32 slot) {
+s32 statsShowVersus(TitleWork *work, s32 slot, s32 unused2) {
     CharRecord rec[18];
     OptionMenu *b = &work->menu;
     Obj2d *o;
@@ -3170,7 +3166,8 @@ s32 statsShowVersus(TitleWork *work, s32 slot) {
     o->destX = o->x;
     o->y = ROW_Y(0);
     o->color = 0x40FF40FF;
-    setItemText(o, statsLines[0]);
+    o->text = statsLines[0];
+    o->flags &= ~0x10000;
     for (i = 1, row = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         wins = rec[slot].winsAgainst[i];
@@ -3222,10 +3219,6 @@ s32 statsShowVersus(TitleWork *work, s32 slot) {
 }
 
 s32 statsShowPage(TitleWork *work, s32 slide) {
-    /* the callers pass the direction as the last argument; as a parameter it makes the frame 8 bytes too big, cause unknown */
-    extern s32 statsShowOverall(TitleWork *, s32);
-    extern s32 statsShowVersus(TitleWork *, s32, s32);
-    extern s32 statsShowMatrix(TitleWork *, s32, s32);
     OptionMenu *b = &work->menu;
     int i, j;
     RankEntry *e;
@@ -3721,7 +3714,8 @@ s32 titleSkipLogo(TitleWork *work, s32 unused1) {
 #define BAR_Y(i) menuBarY[i]
 #define BAR_ALPHA(i) menuBarAlpha[i]
 
-/* Drops one row: everything below the middle moves up. */
+/* GUESS: an unused function stood here, which the linker dropped: the five arrays lie in the order in which it
+   uses them, not in that of titleInitRing. Drops one row: everything below the middle moves up. */
 static void removeMenuRow(void) {
     int i;
 
@@ -3735,7 +3729,9 @@ static void removeMenuRow(void) {
     titleMenuCount--;
 }
 
-s32 titleInitRing(void) {
+s32 titleInitRing(TitleWork *work, s32 unused1) {
+    int i;
+
     TEXT_ALPHA(0) = 0xFF;
     TEXT_ALPHA(1) = 0x80;
     TEXT_ALPHA(2) = 0x40;
@@ -3793,14 +3789,36 @@ s32 titleInitRing(void) {
     BAR_Y(10) = 320 << 16;
     titleMenuCount = 11;
 
+    /* Each missing item drops one row: everything below the middle moves up. */
     if (!(optionData.unlockedModes & 1)) {
-        removeMenuRow();
+        for (i = 5; i < 10; i++) {
+            TEXT_ALPHA(i) = TEXT_ALPHA(i + 1);
+            ROW_H(i) = ROW_H(i + 1);
+            TEXT_Y(i) = TEXT_Y(i + 1);
+            BAR_Y(i) = BAR_Y(i + 1);
+            BAR_ALPHA(i) = TEXT_ALPHA(i + 1);
+        }
+        titleMenuCount--;
     }
     if (!(optionData.unlockedModes & 2)) {
-        removeMenuRow();
+        for (i = 5; i < 10; i++) {
+            TEXT_ALPHA(i) = TEXT_ALPHA(i + 1);
+            ROW_H(i) = ROW_H(i + 1);
+            TEXT_Y(i) = TEXT_Y(i + 1);
+            BAR_Y(i) = BAR_Y(i + 1);
+            BAR_ALPHA(i) = TEXT_ALPHA(i + 1);
+        }
+        titleMenuCount--;
     }
     if (optionData.unlockedCheats == 0) {
-        removeMenuRow();
+        for (i = 5; i < 10; i++) {
+            TEXT_ALPHA(i) = TEXT_ALPHA(i + 1);
+            ROW_H(i) = ROW_H(i + 1);
+            TEXT_Y(i) = TEXT_Y(i + 1);
+            BAR_Y(i) = BAR_Y(i + 1);
+            BAR_ALPHA(i) = TEXT_ALPHA(i + 1);
+        }
+        titleMenuCount--;
     }
     return 0;
 }
@@ -3811,8 +3829,6 @@ static inline void setSpriteCmd(Obj2d *sprite, s32 *cmd) {
     sprite->cmdStart = sprite->cmd = cmd;
     sprite->wait = 0;
 }
-
-s32 titleInitRing(); /* the callers pass two arguments; as parameters they make the frame too big, cause unknown */
 
 static char *titleMenuNames[11] = {
     "ARCADE", "VERSUS", "TIME ATTACK", "SURVIVAL", "TEAM BATTLE", "VS TEAM BATTLE", "TRAINING", "COM BATTLE",
@@ -4564,7 +4580,7 @@ s32 moviePlayerClose(TitleWork *work, void *unused1) {
     u32 c;
     Obj2d *t;
 
-    titleInitRing(work, unused1);
+    titleInitRing(work, (s32) unused1);
     for (i = 0, n = 0; i < 11; i++) {
         v = titleItemAt(work, i);
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
@@ -4841,7 +4857,7 @@ s32 cheatsClose(TitleWork *work, void *unused1) {
     u32 c;
     Obj2d *t;
 
-    titleInitRing(work, unused1);
+    titleInitRing(work, (s32) unused1);
     for (i = 0, n = 0; i < 11; i++) {
         v = titleItemAt(work, i);
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
