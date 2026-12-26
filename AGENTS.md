@@ -121,6 +121,8 @@ All other 3,928 functions match. None of these is a compiler or flag question: e
 | `GetAotSum` | `text_801710F0.c` | 99.86 | registers, 20 rows | an 18-row form exists, but only with raw offsets and a pragma; not used (I9) |
 | `psDispParticles` | `sysdolphin/baselib/psdisp.c` | 99.64 | right instruction count; order of the rotation in `dispForm`, and stack slots | the original loads `rot[0][1]`, `rot[1][1]`, `rot[2][1]` first and does all six products with y before the others |
 
+`int` against `s32` (and `unsigned int` against `u32`) was tried on all seven on 2026-12-25, without success: the whole file at once, each of the 7,367 places in the source and its headers alone, and about 10,700 pairs and random mixes in the functions and their inlines. In six of the functions no single swap changes the code at all; in `cpuRunOp` four do, for the worse. Also tried: 2,016 forms of a getter for `e` and 9,555 forms of `aramFileAdd` with its inlines. What they showed about `cpuRunOp`: with `Cpu *e = scriptCpu(ctx);` (a `static inline` that returns `(Cpu *) ctx->globals`) only the copy at the start is missing and everything else is right; a cast on the call, `(Cpu *) scriptCpu(ctx)`, brings the copy back and the wrong registers with it. A count of wrong words can mislead here: a swap in a loop adds an instruction elsewhere and only seems to help, so compare aligned.
+
 Inline `asm` in a function turns off MWCC's global optimizer for all of it. That is what the original did in the video decoder (`cntlzw`) and in the SDK's fast casts (`OSFastCast`), so the `asm` there is not a trick.
 
 ## 5. Structural tasks (fleet stopped)
