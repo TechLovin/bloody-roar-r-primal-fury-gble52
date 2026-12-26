@@ -19,16 +19,6 @@ void TRKDestructEvent(TRKEvent *event);
 s32 TRKInitializeMutex(void *mutex);
 s32 TRKAcquireMutex(void *mutex);
 s32 TRKReleaseMutex(void *mutex);
-#pragma scheduling off
-#pragma scheduling reset
-#pragma push
-#pragma scheduling off
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma scheduling 603
 s32 TRKInitializeEventQueue(void) {
     TRKInitializeMutex(&gTRKEventQueue);
     TRKAcquireMutex(&gTRKEventQueue);
@@ -38,15 +28,12 @@ s32 TRKInitializeEventQueue(void) {
     TRKReleaseMutex(&gTRKEventQueue);
     return 0;
 }
-#pragma pop
 void *TRK_memcpy(void *dst, const void *src, u32 n);
 void TRKReleaseBuffer(s32 bufID);
 void TRKCopyEvent(TRKEvent *dstEvent, const TRKEvent *srcEvent);
 void TRKCopyEvent(TRKEvent *dstEvent, const TRKEvent *srcEvent) {
     TRK_memcpy(dstEvent, srcEvent, sizeof(TRKEvent));
 }
-#pragma push
-#pragma dont_inline on
 s32 TRKGetNextEvent(TRKEvent *event) {
     s32 status = 0;
 
@@ -63,9 +50,6 @@ s32 TRKGetNextEvent(TRKEvent *event) {
     TRKReleaseMutex(&gTRKEventQueue);
     return status;
 }
-#pragma pop
-#pragma push
-#pragma dont_inline on
 s32 TRKPostEvent(TRKEvent *event) {
     s32 ret = 0;
     s32 nextEventID;
@@ -86,14 +70,11 @@ s32 TRKPostEvent(TRKEvent *event) {
     TRKReleaseMutex(&gTRKEventQueue);
     return ret;
 }
-#pragma pop
 void TRKConstructEvent(TRKEvent *event, s8 type) {
     event->eventType = type;
     event->eventID = 0;
     event->msgBufID = -1;
 }
-#pragma push
-#pragma scheduling 401
 void TRKDestructEvent(TRKEvent *event) {
     TRKReleaseBuffer(event->msgBufID);
 }

@@ -354,6 +354,7 @@ u32 packLoadFile(const char *name, void *dst) {
 }
 
 #pragma push
+/* needs ref in one register all the time: without this the distance and the address get two (19 instructions) */
 #pragma opt_lifetimes off
 u32 lzDecode(u8 *arg0, u8 *arg1, u32 arg2, u32 arg3) {
     u8 *dst = arg0;

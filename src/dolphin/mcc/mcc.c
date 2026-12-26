@@ -1137,8 +1137,6 @@ BOOL MCCWrite(s32 chID, u32 offset, void *data, s32 size, s32 mode) {
     return FALSE;
 }
 
-#pragma push
-#pragma inline_depth(4) /* needs GetChannelStatus inlined four levels down: it is called without this */
 BOOL MCCCheckAsyncDone(void) {
     u32 state;
 
@@ -1155,4 +1153,3 @@ BOOL MCCCheckAsyncDone(void) {
     }
     return TRUE;
 }
-#pragma pop

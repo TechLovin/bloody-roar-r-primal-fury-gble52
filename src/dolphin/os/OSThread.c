@@ -168,10 +168,10 @@ static void SetRun(struct OSThread* thread) {
     RunQueueHint = 1;
 }
 
-#pragma dont_inline on
 static void UnsetRun(struct OSThread* thread) {
     struct OSThreadQueue* queue;
 
+    ((void) 0); /* an ASSERT of the debug version (GUESS): with the empty statement MWCC does not expand the function */
     queue = thread->queue;
 
     DEQUEUE_THREAD(thread, queue, link);
@@ -181,7 +181,6 @@ static void UnsetRun(struct OSThread* thread) {
     }
     thread->queue = NULL;
 }
-#pragma dont_inline off
 
 long __OSGetEffectivePriority(struct OSThread* thread) {
     long priority = thread->base;

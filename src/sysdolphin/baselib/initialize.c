@@ -203,15 +203,11 @@ void HSD_StartRender(s32 arg0) {
     }
 }
 
-#pragma push
-#pragma optimization_level 0
 void hsdEndRender(void) {
-    switch (hsdRenderPass) {
-    case 3:
-        break;
+    if (hsdRenderPass == 3) {
+        return;
     }
 }
-#pragma pop
 
 /* The next two are not in the game, but their strings are; GUESS: names and code */
 char *HSD_GetLibraryName(void) {

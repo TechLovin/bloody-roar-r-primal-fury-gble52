@@ -29,96 +29,19 @@ s32 TRKTargetFlushCache(u8 options, u32 start, u32 end);
 s32 TRKPostEvent(TRKEvent *event);
 s32 TRKTargetStopped(void);
 s32 TRKTargetContinue(void);
-#pragma scheduling off
-#pragma scheduling reset
-#pragma push
-#pragma scheduling off
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma dont_inline on
 s32 TRKPostEvent(TRKEvent *event);
-#pragma pop
 void TRKConstructEvent(void *arg0, s8 arg1);
-#pragma push
-#pragma scheduling 401
-#pragma pop
-#pragma scheduling reset
-#pragma scheduling 401
-#pragma scheduling reset
-#pragma push
-#pragma scheduling 750
-#pragma pop
 s32 TRKMessageSend(TRKBuffer *buf);
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma scheduling 603
-#pragma scheduling reset
-#pragma pop
-#pragma scheduling 750
 s32 TRKResetBuffer(void *buffer, s32 arg1);
-#pragma scheduling reset
 s32 TRKSetBufferPosition(void *arg0, u32 arg1);
-#pragma push
-#pragma dont_inline on
 s32 TRKAppendBuffer(TRKBuffer *buf, const void *data, u32 length);
-#pragma pop
-#pragma push
-#pragma exceptions on
-#pragma scheduling 750
 s32 TRKReadBuffer(void *buffer, void *data, u32 length);
-#pragma pop
 s32 TRKAppendBuffer1_ui16(void *buffer, u16 data);
-#pragma scheduling 750
-#pragma scheduling reset
-#pragma scheduling 750
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma scheduling 603
 s32 TRKReadBuffer1_ui8(void *buffer, u8 *data);
-#pragma push
-#pragma scheduling 750
 s32 TRKReadBuffer1_ui16(void *buf, u16 *out);
-#pragma pop
 s32 TRKReadBuffer1_ui32(void *buffer, u32 *data);
-#pragma pop
-#pragma scheduling reset
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma scheduling 603
-#pragma pop
 s32 TRKStandardACK(void *buffer, s32 command, s32 error);
-#pragma push
-#pragma dont_inline on
-#pragma scheduling 7400
 s32 TRKSetBufferPosition(void *arg0, u32 arg1);
-#pragma push
-#pragma scheduling 603
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma dont_inline on
-#pragma scheduling 603
-#pragma push
-#pragma scheduling 603
 void TRKMessageIntoReply(TRKBuffer *b, u8 commandId, u8 replyError) {
     TRKResetBuffer(b, 1);
 
@@ -132,7 +55,6 @@ void TRKMessageIntoReply(TRKBuffer *b, u8 commandId, u8 replyError) {
         b->length++;
     }
 }
-#pragma pop
 s32 TRKSendACK(TRKBuffer *buffer) {
     s32 n = 3;
     s32 r;
@@ -143,7 +65,6 @@ s32 TRKSendACK(TRKBuffer *buffer) {
     } while (r != 0 && n > 0);
     return r;
 }
-#pragma scheduling reset
 s32 TRKStandardACK(void *buffer, s32 command, s32 error) {
     void TRKMessageIntoReply(void *, s32, s32);
     s32 TRKSendACK(void *);
@@ -151,17 +72,12 @@ s32 TRKStandardACK(void *buffer, s32 command, s32 error) {
     TRKMessageIntoReply(buffer, command, error);
     return TRKSendACK(buffer);
 }
-#pragma push
-#pragma scheduling 401
 s32 TRKDoUnsupported(void *buffer) {
     return TRKStandardACK(buffer, 0x80, 0x10);
 }
-#pragma pop
 s32 TRKDoConnect(void *buffer) {
     return TRKStandardACK(buffer, 0x80, 0);
 }
-#pragma push
-#pragma scheduling 603
 s32 TRKDoDisconnect(void *buffer) {
     s32 error = TRKStandardACK(buffer, 0x80, 0);
 
@@ -178,13 +94,7 @@ s32 TRKDoReset(void *p) {
     __TRK_reset();
     return 0;
 }
-#pragma pop
-#pragma push
-#pragma dont_inline off
-#pragma scheduling 603
 s32 TRKTargetVersions(void *arg0);
-#pragma push
-#pragma scheduling 603
 s32 TRKDoVersions(TRKBuffer *buf) {
     typedef struct DSVersionsRef {
         u8 kernelMajor;
@@ -224,7 +134,6 @@ s32 TRKDoVersions(TRKBuffer *buf) {
 
     return TRKSendACK(buf);
 }
-#pragma pop
 s32 TRKTargetSupportMask(u8 *mask);
 s32 TRKDoSupportMask(TRKBuffer *buffer) {
     u8 mask[32];
@@ -252,8 +161,6 @@ s32 TRKDoSupportMask(TRKBuffer *buffer) {
     }
     return TRKSendACK(buffer);
 }
-#pragma push
-#pragma scheduling 603
 s32 TRKDoCPUType(TRKBuffer *buf) {
     typedef struct DSCPUTypeRef {
         u8 cpuMajor;
@@ -309,7 +216,6 @@ s32 TRKDoCPUType(TRKBuffer *buf) {
 
     return TRKSendACK(buf);
 }
-#pragma pop
 s32 TRKDoReadMemory(TRKBuffer *b) {
     s32 TRKReadBuffer1_ui16(void *buffer, u16 *data);
     s32 TRKMessageIntoReply(void *buffer, s32 command, s32 error);
@@ -387,10 +293,6 @@ s32 TRKDoReadMemory(TRKBuffer *b) {
     }
     return TRKSendACK(b);
 }
-#pragma pop
-#pragma dont_inline on
-#pragma push
-#pragma dont_inline on
 void TRKDoWriteMemory(TRKBuffer *b) {
     s32 TRKReadBuffer1_ui16(void *buffer, u16 *data);
     s32 TRKMessageIntoReply(void *buffer, s32 command, s32 error);
@@ -475,9 +377,6 @@ void TRKDoWriteMemory(TRKBuffer *b) {
         TRKSendACK(b);
     }
 }
-#pragma push
-#pragma dont_inline on
-#pragma scheduling 603
 void TRKDoReadRegisters(TRKBuffer *b) {
     s32 TRKReadBuffer1_ui16(void *buffer, u16 *data);
     s32 TRKMessageIntoReply(void *buffer, s32 command, s32 error);
@@ -568,7 +467,6 @@ void TRKDoReadRegisters(TRKBuffer *b) {
         TRKSendACK(b);
     }
 }
-#pragma pop
 void TRKDoWriteRegisters(void *b) {
     s32 TRKTargetAccessDefault(u32 firstRegister, u32 lastRegister, void *b, u32 *registersLengthPtr, s32 read);
     s32 TRKTargetAccessFP(u32 firstRegister, u32 lastRegister, void *b, u32 *registersLengthPtr, s32 read);
@@ -659,8 +557,6 @@ void TRKDoWriteRegisters(void *b) {
         TRKSendACK(b);
     }
 }
-#pragma push
-#pragma scheduling 750
 s32 TRKDoFlushCache(TRKBuffer *buffer) {
     u32 end;
     u32 start;
@@ -709,9 +605,6 @@ s32 TRKDoFlushCache(TRKBuffer *buffer) {
     }
     return TRKSendACK(buffer);
 }
-#pragma pop
-#pragma pop
-#pragma dont_inline reset
 s32 TRKDoContinue(void* buffer) {
     s32 TRKStandardACK(void*, s32, s32);
     s32 TRKTargetStopped(void);
@@ -731,7 +624,6 @@ s32 TRKDoContinue(void* buffer) {
 s32 TRKTargetSingleStep(u32 count, s32 stepOut);
 s32 TRKTargetStepOutOfRange(u32 rangeStart, u32 rangeEnd, s32 stepOut);
 s32 TRKTargetGetPC(void);
-#pragma dont_inline on
 s32 TRKDoStep(TRKBuffer *b) {
     struct {
         u8 cmd;

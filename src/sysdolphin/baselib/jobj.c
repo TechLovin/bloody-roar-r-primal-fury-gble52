@@ -238,7 +238,9 @@ void HSD_JObjMakeMatrix(HSD_JObj *jobj) {
 }
 
 void HSD_JObjReqAnimByFlags(HSD_JObj *jobj, u32 flags, f32 frame) {
-    if (jobj != NULL) {
+    if (jobj == NULL) {
+        return;
+    }
         if (flags & 1) {
             HSD_AObjReqAnim(jobj->aobj, frame);
         }
@@ -246,11 +248,8 @@ void HSD_JObjReqAnimByFlags(HSD_JObj *jobj, u32 flags, f32 frame) {
             HSD_DObjReqAnimAllByFlags(jobj->u.dobj, flags, frame);
         }
         HSD_RObjReqAnimAllByFlags(jobj->robj, flags, frame);
-    }
 }
 
-#pragma push
-#pragma inline_depth(1)
 void HSD_JObjReqAnimAllByFlags(HSD_JObj *jobj, u32 flags, f32 frame) {
     HSD_JObj *child;
     if (jobj != NULL) {
@@ -266,7 +265,6 @@ void HSD_JObjReqAnimAllByFlags(HSD_JObj *jobj, u32 flags, f32 frame) {
 void HSD_JObjReqAnimAll(HSD_JObj *jobj, f32 frame) {
     HSD_JObjReqAnimAllByFlags(jobj, 0x7FF, frame);
 }
-#pragma pop
 
 void JObjSortAnim(HSD_AObj *aobj) {
     HSD_FObj **fobj_ptr;

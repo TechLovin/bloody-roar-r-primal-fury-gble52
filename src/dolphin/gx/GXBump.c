@@ -18,6 +18,7 @@ void GXSetTevIndirect(GXTevStageID tev_stage, GXIndTexStageID ind_stage,
 {
     u32 reg;
 
+    ((void) 0); /* an ASSERT of the debug version (GUESS): with the empty statement MWCC does not expand the function */
     reg = 0;
     SET_REG_FIELD(0x81, reg, 2, 0, ind_stage);
     SET_REG_FIELD(0x82, reg, 2, 2, format);

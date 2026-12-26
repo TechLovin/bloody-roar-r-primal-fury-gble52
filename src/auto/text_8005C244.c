@@ -2100,18 +2100,13 @@ s32 menuHighlightItem(TitleWork *a, PadPage *b, void *c) {
     return 0;
 }
 
-#pragma push
-#pragma opt_strength_reduction off
 s32 optionsShowMain(TitleWork *arg0, s32 arg1) {
     OptionMenu *base = &arg0->menu;
-    Obj2d **list = (Obj2d **)base;
-    Obj2d **q;
-    s32 y;
     s32 i;
     Obj2d *it;
     switch (arg1) {
     case 1:
-        it = list[0];
+        it = base->mainItems[0];
         it->w = 0x16;
         it->h = 0x16;
         it->x = 0x200000;
@@ -2122,14 +2117,14 @@ s32 optionsShowMain(TitleWork *arg0, s32 arg1) {
         it->posTime = 0x14;
         it->animFlags |= 0x02000000;
         it->flags &= 0xFFFEFFFF;
-        for (i = 1, y = 0x5C, q = list + 1; i < 7; i++) {
-            it = *q;
+        for (i = 1; i < 7; i++) {
+            it = base->mainItems[i];
             it->w = 0x12;
             it->h = 0x12;
             it->x = 0x200000;
             it->destX = it->x;
             it->y = -(it->h * 4) << 16;
-            it->destY = y << 16;
+            it->destY = (i * 0x2C + 0x30) << 16;
             it->posTime = 0x14;
             it->animFlags |= 0x02000000;
             it->flags &= 0xFFFEFFFF;
@@ -2138,15 +2133,13 @@ s32 optionsShowMain(TitleWork *arg0, s32 arg1) {
             } else {
                 it->color = 0x808080FF;
             }
-            q++;
-            y += 0x2C;
         }
         menuSetValues(arg0, 0, 0, 0);
         menuSetLabels(arg0, 0, 1, 0);
         break;
     case 0:
         for (i = 0; i < 7; i++) {
-            it = list[i];
+            it = base->mainItems[i];
             it->destX = it->x;
             it->destY = -(it->h * 4) << 16;
             it->posTime = 0x14;
@@ -2157,7 +2150,6 @@ s32 optionsShowMain(TitleWork *arg0, s32 arg1) {
     base->wait = 0x14;
     return 0;
 }
-#pragma pop
 
 s32 optionsUpdateMain(TitleWork *arg0, void *arg1) {
     s32 ret = 1;

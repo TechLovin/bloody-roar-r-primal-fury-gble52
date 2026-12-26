@@ -166,9 +166,6 @@ void UnreserveEXI2Port(void) {
     gDBCommTable.close_func();
 }
 
-#pragma push
-#pragma peephole off
 void TRK_board_display(char* str) {
     OSReport(str);
 }
-#pragma pop

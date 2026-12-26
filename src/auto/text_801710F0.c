@@ -259,6 +259,7 @@ void BitReader_ReadTree(BitReader *reader, s32 isSigned, s32 scale) {
 }
 
 #pragma push
+/* needs the bit reader expanded: MWCC calls BitReader_GetBit without this */
 #pragma inline_depth(4)
 void Ipic_BasisNumDec(SeqWork *work) {
     {
@@ -579,6 +580,7 @@ void ipicAot1Block(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
 
 
 #pragma push
+/* needs getBit called: MWCC expands it without this */
 #pragma dont_inline on
 s32 GetAot1(SeqWork *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u8 buf[16];
@@ -1140,6 +1142,7 @@ void MotionComp(PlaneDesc *planes, MCPlane *mcplanes, s32 dx, s32 dy) {
 }
 
 #pragma push
+/* needs the bit reader expanded: MWCC calls BitReader_GetBit without this */
 #pragma inline_depth(4)
 void decode_PB_cc(SeqWork *ctx, MCPlane *mcplanes, s32 proc, s32 ref) {
     BlockData *blocks;
@@ -1763,6 +1766,7 @@ static inline void getMVector(s32 *mv, BitReader *r, s32 residualBits) {
 }
 
 #pragma push
+/* needs the vector decoding expanded down to the bit reader: 56 instructions less without this */
 #pragma inline_depth(3)
 void BpicPlaneDec(SeqObj *obj, s32 dst, s32 past, s32 future) {
     SeqWork *ctx = obj->work;

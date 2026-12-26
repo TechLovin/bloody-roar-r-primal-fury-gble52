@@ -65,6 +65,7 @@ static void GetDates(s32 days, OSCalendarTime* td) {
     s32* p_days;
     s32 month;
 
+    ((void) 0); /* an ASSERT of the debug version (GUESS): with the empty statement MWCC does not expand the function */
     td->wday = (days + 6) % 7;
 
     for (year = days / 365; days < (totalDays = year * 365 + GetLeapDays(year)); year--) {

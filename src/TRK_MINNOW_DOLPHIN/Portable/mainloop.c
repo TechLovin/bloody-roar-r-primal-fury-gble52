@@ -15,24 +15,17 @@ s32 TRKDispatchMessage(void *buffer);
 s32 TRKTargetSupportRequest(void);
 s32 TRKTargetStopped(void);
 s32 TRKTargetContinue(void);
-#pragma scheduling off
 void TRKHandleRequestEvent(TRKEvent *event) {
     TRKDispatchMessage(TRKGetBuffer(event->msgBufID));
 }
-#pragma scheduling reset
 void TRKHandleSupportEvent(TRKEvent *event) {
     TRKTargetSupportRequest();
 }
-#pragma push
-#pragma scheduling off
 void TRKIdle(void) {
     if (TRKTargetStopped() == 0) {
         TRKTargetContinue();
     }
 }
-#pragma pop
-#pragma push
-#pragma dont_inline on
 void TRKNubMainLoop(void) {
     TRKEvent event;
     BOOL isShutdownRequested;

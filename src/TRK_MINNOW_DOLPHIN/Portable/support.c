@@ -20,133 +20,22 @@ s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 arg2, s32 arg3, s32 arg4
 s32 TRKAppendBuffer1_ui32(void *buffer, u32 data);
 s32 TRKReadBuffer1_ui8(void *buffer, u8 *data);
 void *TRKGetBuffer(s32 bufID);
-#pragma scheduling off
-#pragma scheduling reset
-#pragma push
-#pragma scheduling off
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma scheduling 603
-#pragma pop
 void TRKReleaseBuffer(s32 bufID);
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma scheduling 401
-#pragma pop
-#pragma scheduling reset
-#pragma scheduling 401
-#pragma scheduling reset
-#pragma push
-#pragma scheduling 750
-#pragma pop
 s32 TRKMessageSend(TRKBuffer *buf);
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma scheduling 603
 s32 TRKGetFreeBuffer(s32 *bufID, TRKBuffer **outBuf);
-#pragma scheduling reset
-#pragma pop
 void *TRKGetBuffer(s32 bufID);
 void TRKReleaseBuffer(s32 bufID);
-#pragma scheduling 750
-#pragma scheduling reset
 s32 TRKSetBufferPosition(void *arg0, u32 arg1);
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma exceptions on
-#pragma scheduling 750
-#pragma pop
 s32 TRKAppendBuffer1_ui16(void *buffer, u16 data);
-#pragma scheduling 750
 s32 TRKAppendBuffer1_ui32(void *buffer, u32 data);
-#pragma scheduling reset
-#pragma scheduling 750
 s32 TRKAppendBuffer_ui8(void *buffer, const u8 *data, s32 count);
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma scheduling 603
 s32 TRKReadBuffer1_ui8(void *buffer, u8 *data);
-#pragma push
-#pragma scheduling 750
 s32 TRKReadBuffer1_ui16(void *buf, u16 *out);
-#pragma pop
-#pragma pop
-#pragma scheduling reset
-#pragma push
-#pragma scheduling 603
-#pragma pop
 s32 TRKReadBuffer_ui8(void *buffer, u8 *data, s32 count);
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma scheduling 7400
 s32 TRKTestForPacket(void);
 void TRKProcessInput(s32 bufID);
 s32 TRKSetBufferPosition(void *arg0, u32 arg1);
-#pragma push
-#pragma scheduling 603
-#pragma push
-#pragma scheduling 603
 void TRKProcessInput(s32 bufID);
-#pragma pop
-#pragma dont_inline on
-#pragma scheduling 603
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma scheduling reset
-#pragma push
-#pragma scheduling 401
-#pragma pop
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma dont_inline off
-#pragma scheduling 603
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma pop
-#pragma dont_inline on
-#pragma push
-#pragma dont_inline on
-#pragma push
-#pragma dont_inline on
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma scheduling 750
-#pragma pop
-#pragma pop
-#pragma dont_inline reset
-#pragma dont_inline on
-#pragma push
-#pragma dont_inline off
-#pragma optimize_for_size off
 s32 TRKSuppAccessFile(u32 file_handle, u8 *data, u32 *count, u8 *io_result, BOOL need_reply, BOOL read) {
     TRKBuffer *replyBuffer;
     s32 replyBufferId;
@@ -248,10 +137,6 @@ s32 TRKSuppAccessFile(u32 file_handle, u8 *data, u32 *count, u8 *io_result, BOOL
     *count = i;
     return error;
 }
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma optimize_for_size on
 s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 arg2, s32 arg3, s32 arg4) {
     s32 error = 0;
     TRKBuffer *buffer;

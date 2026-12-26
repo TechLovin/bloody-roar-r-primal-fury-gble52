@@ -96,15 +96,6 @@ void HSD_VIPreRetraceCB(u32 retrace_count) {
     }
 }
 
-static inline void HSD_VISetXFBStatus(s32 idx, s32 status) {
-    s32 *p = &HSD_VIData.xfb[idx].status;
-    *p = status;
-}
-
-#pragma push
-/* needs the parameter copied after HSD_VIData's address is taken: r30 and r31
-   swap without it */
-#pragma opt_dead_assignments off
 void HSD_VIPostRetraceCB(u32 retrace_count) {
     s32 next;
     s32 display;
@@ -115,18 +106,19 @@ void HSD_VIPostRetraceCB(u32 retrace_count) {
     if (next != -1) {
         display = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_DISPLAY);
         if (display != -1) {
-            HSD_VISetXFBStatus(display, HSD_VI_XFB_FREE);
+            HSD_VIData.xfb[display].status = HSD_VI_XFB_FREE;
         }
-        HSD_VISetXFBStatus(next, HSD_VI_XFB_DISPLAY);
+        HSD_VIData.xfb[next].status = HSD_VI_XFB_DISPLAY;
         done = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_DRAWDONE);
         if (done != -1) {
-            HSD_VISetXFBStatus(done, HSD_VI_XFB_NEXT);
+            s32 *status = &HSD_VIData.xfb[done].status;
+            *status = HSD_VI_XFB_NEXT;
         }
     } else {
         copy = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_COPYEFB);
         if (copy != -1) {
             HSD_VICopyEFB2XFBPtr(&HSD_VIData.efb.vi_all.vi, HSD_VIData.xfb[copy].buffer, 0);
-            HSD_VISetXFBStatus(copy, HSD_VI_XFB_DISPLAY);
+            HSD_VIData.xfb[copy].status = HSD_VI_XFB_DISPLAY;
             HSD_VIData.efb.status = HSD_VI_EFB_FREE;
         }
     }
@@ -134,7 +126,6 @@ void HSD_VIPostRetraceCB(u32 retrace_count) {
         HSD_VIData.post_cb(retrace_count);
     }
 }
-#pragma pop
 
 void HSD_VIGXDrawDoneCB(void) {
     HSD_VIData.drawdone.waiting = 0;

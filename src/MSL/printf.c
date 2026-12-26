@@ -1068,9 +1068,6 @@ int vprintf(const char* format, va_list arg)
     return __pformatter(&__FileWrite, stdout, format, arg);
 }
 
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wsign-compare"
-#pragma clang diagnostic pop
 
 static int __vsnprintf_inline(char* s, size_t n, const char* format, va_list arg)
 {

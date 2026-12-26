@@ -1001,6 +1001,7 @@ f32 motKeyToTime(Motion *motion, s32 idx) {
 
 
 #pragma push
+/* needs 60.0f * time computed twice in the second and third secToIndex: without this it is kept (8 instructions) */
 #pragma opt_common_subs off
 void motDebugPrint(Motion *motion) {
     MotData *in;

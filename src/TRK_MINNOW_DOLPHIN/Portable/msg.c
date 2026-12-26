@@ -8,32 +8,6 @@ typedef struct TRKBuffer {
     /* 0x10 */ u8 data[0x880];
 } TRKBuffer;
 s32 TRK_WriteUARTN(void *data, u32 length);
-#pragma scheduling off
-#pragma scheduling reset
-#pragma push
-#pragma scheduling off
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma scheduling 603
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma scheduling 401
-#pragma pop
-#pragma scheduling reset
-#pragma scheduling 401
-#pragma scheduling reset
-#pragma push
-#pragma scheduling 750
-#pragma pop
 s32 TRKMessageSend(TRKBuffer *buf) {
     return TRK_WriteUARTN(buf->data, buf->length);
 }

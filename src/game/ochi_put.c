@@ -1199,10 +1199,11 @@ s32 viewMenuModel(ViewMenu *menu, u16 arg1) {
 }
 
 void jobjSetupDirtyMtx(HSD_JObj *o) {
-    if (o == NULL || !eobj_check4(o)) {
+    HSD_JObj *j = o; /* needed: MWCC expands the function in viewMenuUpdate without this copy */
+    if (j == NULL || !eobj_check4(j)) {
         return;
     }
-    HSD_JObjSetupMatrixSub(o);
+    HSD_JObjSetupMatrixSub(j);
 }
 
 void viewCountTObj(HSD_JObj *o) {
@@ -1260,13 +1261,10 @@ void viewMenuFree(void *data) {
     heapFree(&mainHeap, data);
 }
 
-#pragma push
-#pragma dont_inline on
-#pragma opt_propagation off
 void viewMenuUpdate(HSD_GObj *gobj) {
     f32 sp24[3];
     f32 sp18[3];
-    f32 sp0c[3];
+
     ViewMenu *menu;
     Model *model;
     s32 n;
@@ -1356,19 +1354,10 @@ void viewMenuUpdate(HSD_GObj *gobj) {
         break;
     }
     if (menu->target != 0 && menu->lockCam != 0) {
-        HSD_GObj *t = gobjFind(0);
-        HSD_JObj *q = menu->target;
-        DebugCam *r = t->user_data;
-        if (!q) {
-            __assert("jobj.h", 0x476, "jobj");
-        }
-        jobjSetupDirtyMtx(q);
-        r->interest.x = q->mtx[0][3];
-        r->interest.y = q->mtx[1][3];
-        r->interest.z = q->mtx[2][3];
+        DebugCam *r = HSD_GObjGetUserData(gobjFind(0));
+        setCameraTarget(r, eobj_getMtx(menu->target));
     }
 }
-#pragma pop
 
 void viewMenuCreate(void) {
     HSD_GObj *h = GObj_Create(0x9000, 0x14, 0x80);

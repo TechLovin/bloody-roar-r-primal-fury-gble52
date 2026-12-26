@@ -87,6 +87,7 @@ static u16 shdwRegs[59];
 
 #define SET_REG_FIELD(line, reg, size, shift, val)                            \
     do {                                                                      \
+        ((void) 0); /* ASSERTMSGLINE(line, ...) of the debug version */       \
         (reg) = ((u32)(reg) & ~(((1 << (size)) - 1) << (shift))) |            \
                 ((u32)(val) << (shift));                                      \
     } while (0)
@@ -221,7 +222,6 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext *context)
     OSSetCurrentContext(context);
 }
 
-#pragma dont_inline on
 VIRetraceCallback VISetPreRetraceCallback(VIRetraceCallback cb)
 {
     int enabled;
@@ -248,6 +248,7 @@ VIRetraceCallback VISetPostRetraceCallback(VIRetraceCallback cb)
 
 static VITiming *getTiming(VITVMode mode)
 {
+    ((void) 0); /* an ASSERT of the debug version (GUESS): with the empty statement MWCC does not expand the function */
     switch (mode) {
     case VI_TVMODE_NTSC_INT:  return &timing[0];
     case VI_TVMODE_NTSC_DS:   return &timing[1];
@@ -265,7 +266,6 @@ static VITiming *getTiming(VITVMode mode)
     default: return NULL;
     }
 }
-#pragma dont_inline off
 
 void __VIInit(VITVMode mode)
 {
