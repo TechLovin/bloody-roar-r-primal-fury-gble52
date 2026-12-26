@@ -254,7 +254,7 @@ s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 tolerance) {
     f32 viewport[8];
     char viewMtx[0x30];
     char projMtx[0x40];
-    f32 o[3];
+    Vec o;
     u32 peekedZ[2];
     s32 n;
     f32 t;
@@ -281,15 +281,15 @@ s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 tolerance) {
     viewport[3] = cobj->viewport.bottom;
     viewport[4] = 0.0f;
     viewport[5] = 1.0f;
-    GXProject(c[0], c[1], c[2], (MtxPtr) viewMtx, (f32 *) projection, viewport, &o[0], &o[1], &o[2]);
-    if (o[0] < cobj->viewport.left || o[0] > cobj->viewport.right) {
+    GXProject(c[0], c[1], c[2], (MtxPtr) viewMtx, (f32 *) projection, viewport, &o.x, &o.y, &o.z);
+    if (o.x < cobj->viewport.left || o.x > cobj->viewport.right) {
         return 1;
     }
-    if (o[1] < cobj->viewport.top || o[1] > cobj->viewport.bottom) {
+    if (o.y < cobj->viewport.top || o.y > cobj->viewport.bottom) {
         return 1;
     }
-    GXPeekZ(o[0], o[1], &peekedZ[1]);
-    t = 16777215.0f * o[2];
+    GXPeekZ(o.x, o.y, &peekedZ[1]);
+    t = 16777215.0f * o.z;
     a = __cvt_fp2unsigned(t);
     if (peekedZ[1] < __cvt_fp2unsigned(t)) {
         b = peekedZ[1] - a;

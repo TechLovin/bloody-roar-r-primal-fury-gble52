@@ -1724,7 +1724,7 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
     HSD_LObj *lobj;
     s32 *t;
     LightSlot *slot;
-    f32 v[3];
+    Vec v;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
@@ -1834,10 +1834,10 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
     case 28:
         p = scrGetOperand(script, thread, &a, p);
         slot = (LightSlot *)*a;
-        v[0] = 0.1 * slot->pos.x;
-        v[1] = 0.1 * slot->pos.y;
-        v[0] = 0.1 * slot->pos.z;
-        HSD_LObjSetPosition(slot->lobj, (Vec *)v);
+        v.x = 0.1 * slot->pos.x;
+        v.y = 0.1 * slot->pos.y;
+        v.x = 0.1 * slot->pos.z;
+        HSD_LObjSetPosition(slot->lobj, &v);
         break;
     case 29:
         p = scrGetOperand(script, thread, &a, p);

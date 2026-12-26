@@ -506,7 +506,7 @@ void testCamInput(HSD_GObj *gobj, s32 flip) {
     HSD_CObj *b = gobj->hsd_obj;
     Stick stick;
     Stick trigger;
-    f32 v[3];
+    Vec v;
     f32 tmp[12];
 
     if (a->no == testCamSel) {
@@ -547,16 +547,16 @@ void testCamInput(HSD_GObj *gobj, s32 flip) {
         if (a->dist > 10000.0f) a->dist = 10000.0f;
         break;
     case 1:
-        v[0] = stick.x;
-        v[1] = stick.y;
-        v[2] = trigger.x - trigger.y;
+        v.x = stick.x;
+        v.y = stick.y;
+        v.z = trigger.x - trigger.y;
         PSMTXRotRad((f32 (*)[4]) tmp, 0x78, a->pitch);
-        PSMTXMultVecSR((f32 (*)[4]) tmp, (Vec *) v, (Vec *) v);
+        PSMTXMultVecSR((f32 (*)[4]) tmp, &v, &v);
         PSMTXRotRad((f32 (*)[4]) tmp, 0x79, a->yaw);
-        PSMTXMultVecSR((f32 (*)[4]) tmp, (Vec *) v, (Vec *) v);
-        wobjAddPositionX(b->interest, v[0]);
-        wobjAddPositionY(b->interest, v[1]);
-        wobjAddPositionZ(b->interest, v[2]);
+        PSMTXMultVecSR((f32 (*)[4]) tmp, &v, &v);
+        wobjAddPositionX(b->interest, v.x);
+        wobjAddPositionY(b->interest, v.y);
+        wobjAddPositionZ(b->interest, v.z);
         break;
     }
 }
@@ -1223,15 +1223,15 @@ s32 testPrimTask(s32 *state, u32 msg) {
             };
             u32 colors[10] = { 0xFFFFFFFF }; /* not used */
             f32 rot[4];
-            f32 pos[3];
+            Vec pos;
             f32 scale[2];
-            pos[0] = rot[0] = pos[1] = rot[1] = 0.0f;
-            pos[2] = -64.0f;
+            pos.x = rot[0] = pos.y = rot[1] = 0.0f;
+            pos.z = -64.0f;
             rot[2] = 0.0f;
             rot[3] = testPrimFrame % 360;
             scale[0] = 0.9f;
             scale[1] = 0.9f;
-            primAddTriFan(strip, (void *) -0x80, scale, rot, pos, 10, 0x10000000, 0, 0x716);
+            primAddTriFan(strip, (void *) -0x80, scale, rot, &pos, 10, 0x10000000, 0, 0x716);
         }
         {
             Vec boxMin = { -16.0f, -16.0f, -16.0f };
@@ -1604,7 +1604,7 @@ s32 testBoneTask(TestBoneWork *work, u32 msg) {
                             { 0.0f, 1.6f, 0.0f },
                     };
                     f32 rot[4];
-                    f32 centre[3];
+                    Vec centre;
                     f32 scale[2];
                     HSD_JObj *leftHand;
                     HSD_JObj *rightHand;
@@ -1618,8 +1618,8 @@ s32 testBoneTask(TestBoneWork *work, u32 msg) {
                         axisToRot(rot, rot);
                         degrees = testBoneFrame * 8 % 360;
                         rot[3] = degrees;
-                        mtxGetTrans(handMtx, (Vec *) centre);
-                        primAddTriFan(strip, (void *) -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
+                        mtxGetTrans(handMtx, &centre);
+                        primAddTriFan(strip, (void *) -1, scale, rot, &centre, 10, 0x10000000, 0, 0x716);
                     }
                     if ((rightHand = getJointObj(joints, 14)) != NULL) {
                         handMtx = jobjGetMtx(rightHand);
@@ -1628,8 +1628,8 @@ s32 testBoneTask(TestBoneWork *work, u32 msg) {
                         axisToRot(rot, rot);
                         degrees = testBoneFrame * 8 % 360;
                         rot[3] = degrees;
-                        mtxGetTrans(handMtx, (Vec *) centre);
-                        primAddTriFan(strip, (void *) -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
+                        mtxGetTrans(handMtx, &centre);
+                        primAddTriFan(strip, (void *) -1, scale, rot, &centre, 10, 0x10000000, 0, 0x716);
                     }
                     primFlagsAnd(-2);
                 }

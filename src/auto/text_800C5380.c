@@ -549,7 +549,7 @@ static HSD_CObjPerspectiveDesc fxViewCamDesc = {
 };
 
 void fxViewCamCreate(void) {
-    f32 v[3];
+    Vec v;
     HSD_GObj *o;
     FxViewCam *cam;
     HSD_CObj *r;
@@ -565,11 +565,11 @@ void fxViewCamCreate(void) {
     cam->pitch = 0.0f;
     cam->yaw = 90.0f;
     cam->dist = 30.0f;
-    v[0] = cos(0.017453292f * cam->pitch) * cos(0.017453292f * cam->yaw);
-    v[1] = sin(0.017453292f * cam->pitch);
-    v[2] = cos(0.017453292f * cam->pitch) * sin(0.017453292f * cam->yaw);
-    PSVECScale((Vec *) v, (Vec *) v, cam->dist);
-    PSVECAdd(&cam->interest, (Vec *) v, &cam->eye);
+    v.x = cos(0.017453292f * cam->pitch) * cos(0.017453292f * cam->yaw);
+    v.y = sin(0.017453292f * cam->pitch);
+    v.z = cos(0.017453292f * cam->pitch) * sin(0.017453292f * cam->yaw);
+    PSVECScale(&v, &v, cam->dist);
+    PSVECAdd(&cam->interest, &v, &cam->eye);
     HSD_CObjSetEyePosition(r, &cam->eye);
     HSD_CObjSetInterest(r, &cam->interest);
     GObj_SetupGXLink(GObj_Create(0xC, 0xB, 0), fxViewDrawTarget, 0xC, 0);

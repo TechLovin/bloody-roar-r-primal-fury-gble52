@@ -228,25 +228,25 @@ void viewDrawGrid(void) {
 }
 
 void viewCamGetUp(DebugCam *cam, Vec *up) {
-    f32 a[3];
-    f32 b[3];
-    f32 q[3];
+    Vec a;
+    Vec b;
+    Vec q;
     f32 m[12];
 
-    PSVECSubtract(&cam->interest, &cam->eye, (Vec *) a);
-    PSVECNormalize((Vec *) a, (Vec *) a);
-    if (1.0 - fabsf(a[1]) < 0.0001) {
-        b[0] = sqrtf(a[1] * a[1] + a[2] * a[2]);
-        b[1] = a[1] * (-a[0] / b[0]);
-        b[2] = a[2] * (-a[0] / b[0]);
+    PSVECSubtract(&cam->interest, &cam->eye, &a);
+    PSVECNormalize(&a, &a);
+    if (1.0 - fabsf(a.y) < 0.0001) {
+        b.x = sqrtf(a.y * a.y + a.z * a.z);
+        b.y = a.y * (-a.x / b.x);
+        b.z = a.z * (-a.x / b.x);
     } else {
-        b[1] = sqrtf(a[0] * a[0] + a[2] * a[2]);
-        b[0] = a[0] * (-a[1] / b[1]);
-        b[2] = a[2] * (-a[1] / b[1]);
+        b.y = sqrtf(a.x * a.x + a.z * a.z);
+        b.x = a.x * (-a.y / b.y);
+        b.z = a.z * (-a.y / b.y);
     }
-    PSMTXRotAxisRad((f32 (*)[4]) m, (Vec *) a, -cam->roll);
-    PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) b, (Vec *) q);
-    PSVECNormalize((Vec *) q, up);
+    PSMTXRotAxisRad((f32 (*)[4]) m, &a, -cam->roll);
+    PSMTXMultVecSR((f32 (*)[4]) m, &b, &q);
+    PSVECNormalize(&q, up);
 }
 
 void viewCamOrbit(DebugCam *cam, f32 stickX, f32 stickY) {
@@ -288,29 +288,29 @@ void viewCamOrbit(DebugCam *cam, f32 stickX, f32 stickY) {
 void viewCamApply(HSD_CObj *cobj, DebugCam *cam) {
     f32 t;
     f32 *dp;
-    f32 b[3];
-    f32 a[3];
+    Vec b;
+    Vec a;
     f32 d[3];
 
     dp = d;
-    HSD_CObjGetEyePosition(cobj, (Vec *) a);
-    dp[0] = cam->eye.x - a[0];
-    dp[1] = cam->eye.y - a[1];
-    dp[2] = cam->eye.z - a[2];
+    HSD_CObjGetEyePosition(cobj, &a);
+    dp[0] = cam->eye.x - a.x;
+    dp[1] = cam->eye.y - a.y;
+    dp[2] = cam->eye.z - a.z;
     vecScale_80092294(dp, cam->speed);
-    a[0] += dp[0];
-    a[1] += dp[1];
-    a[2] += dp[2];
-    HSD_CObjSetEyePosition(cobj, (Vec *) a);
-    HSD_CObjGetInterest(cobj, (Vec *) b);
-    dp[0] = cam->interest.x - b[0];
-    dp[1] = cam->interest.y - b[1];
-    dp[2] = cam->interest.z - b[2];
+    a.x += dp[0];
+    a.y += dp[1];
+    a.z += dp[2];
+    HSD_CObjSetEyePosition(cobj, &a);
+    HSD_CObjGetInterest(cobj, &b);
+    dp[0] = cam->interest.x - b.x;
+    dp[1] = cam->interest.y - b.y;
+    dp[2] = cam->interest.z - b.z;
     vecScale_80092294(dp, cam->speed);
-    b[0] += dp[0];
-    b[1] += dp[1];
-    b[2] += dp[2];
-    HSD_CObjSetInterest(cobj, (Vec *) b);
+    b.x += dp[0];
+    b.y += dp[1];
+    b.z += dp[2];
+    HSD_CObjSetInterest(cobj, &b);
     t = HSD_CObjGetRoll(cobj);
     HSD_CObjSetRoll(cobj, cam->speed * (cam->roll - t) + t);
     t = HSD_CObjGetFov(cobj);

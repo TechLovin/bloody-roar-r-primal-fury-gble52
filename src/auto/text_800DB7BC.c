@@ -175,9 +175,9 @@ static void Trail_VecNormalize(Vec *v, Vec *o) {
    Not called yet: the constant pool has a 0.5f here, so the original had a static helper at this
    point. fxTrailAddPoint and fxTrailGlowAddPoint do the same step but don't match through this version. */
 static void Trail_SplinePoint(Vec *prev, Vec *cur, Vec *pos, Vec *o, f32 t, f32 u) {
-    f32 v[3];
-    f32 d[3];
-    f32 w[3];
+    Vec v;
+    Vec d;
+    Vec w;
 
     Trail_VecScale(prev, (Vec *)&v, u * u / 2);
     Trail_VecScale(cur, (Vec *)&d, u * t + 0.5f);
@@ -279,9 +279,9 @@ void fxTrailAddPoint(FxTrail *a) {
     f32 one = 1.0f;
     f32 step, t, u;
     f32 pos[3];
-    f32 v[3];
-    f32 d[3];
-    f32 w[3];
+    Vec v;
+    Vec d;
+    Vec w;
 
     mtx = a->mtx;
     step = one / a->steps;
@@ -472,10 +472,10 @@ void fxTrailDraw(HSD_CObj *cobj, FxTrail *strip) {
 }
 
 void fxTrailDrawSingle(HSD_CObj *cobj, FxTrail *strip) {
-    f32 up[3];
-    f32 side[3];
-    f32 right[3];
-    f32 left[3];
+    Vec up;
+    Vec side;
+    Vec right;
+    Vec left;
     f32 t;
     u8 alpha;
     s32 cur;
@@ -483,9 +483,9 @@ void fxTrailDrawSingle(HSD_CObj *cobj, FxTrail *strip) {
     s32 i;
 
     if (strip->flags & 0x80000) {
-        up[0] = 0.0f;
-        up[1] = 1.0f;
-        up[2] = 0.0f;
+        up.x = 0.0f;
+        up.y = 1.0f;
+        up.z = 0.0f;
     } else {
         Trail_VecSub((Vec *)&cobj->eyepos->pos, (Vec *)&cobj->interest->pos, (Vec *)&right);
         Trail_VecNormalize((Vec *)&right, (Vec *)&up);
@@ -500,10 +500,10 @@ void fxTrailDrawSingle(HSD_CObj *cobj, FxTrail *strip) {
         t = (f32)i / (strip->count - 1);
         next = (cur + 1) % strip->max;
         Trail_VecSub(&strip->points[cur], &strip->points[next], (Vec *)&right);
-        right[0] += 1e-5f;
+        right.x += 1e-5f;
         Trail_VecNormalize((Vec *)&right, (Vec *)&left);
         Trail_VecCross((Vec *)&left, (Vec *)&up, (Vec *)&right);
-        right[0] += 1e-5f;
+        right.x += 1e-5f;
         Trail_VecNormalize((Vec *)&right, (Vec *)&side);
         Trail_VecScale((Vec *)&side, (Vec *)&right, strip->width * ((1.0f - strip->taper) * t + strip->taper));
         Trail_VecScale((Vec *)&side, (Vec *)&left, -strip->width * ((1.0f - strip->taper) * t + strip->taper));
@@ -514,9 +514,9 @@ void fxTrailDrawSingle(HSD_CObj *cobj, FxTrail *strip) {
             alpha = 0;
         }
         cur = next;
-        GXPosition3f32(right[0], right[1], right[2]);
+        GXPosition3f32(right.x, right.y, right.z);
         GXColor4u8(strip->color.r, strip->color.g, strip->color.b, alpha);
-        GXPosition3f32(left[0], left[1], left[2]);
+        GXPosition3f32(left.x, left.y, left.z);
         GXColor4u8(strip->color.r, strip->color.g, strip->color.b, alpha);
     }
     Trail_VecScale((Vec *)&side, (Vec *)&right, strip->width * (1.0f - strip->taper));
@@ -524,9 +524,9 @@ void fxTrailDrawSingle(HSD_CObj *cobj, FxTrail *strip) {
     Trail_VecAdd((Vec *)&right, &strip->points[cur], (Vec *)&right);
     Trail_VecAdd((Vec *)&left, &strip->points[cur], (Vec *)&left);
     alpha = strip->color.a * strip->alpha;
-    GXPosition3f32(right[0], right[1], right[2]);
+    GXPosition3f32(right.x, right.y, right.z);
     GXColor4u8(strip->color.r, strip->color.g, strip->color.b, alpha);
-    GXPosition3f32(left[0], left[1], left[2]);
+    GXPosition3f32(left.x, left.y, left.z);
     GXColor4u8(strip->color.r, strip->color.g, strip->color.b, alpha);
     if (strip->hidden[strip->head] == 0) {
         fxTrailDrawTip(cobj, strip, alpha, alpha);
@@ -779,17 +779,17 @@ void fxTrailMultiAddPoint(FxTrailMultiItem *item) {
     void *mtx;
     f32 one = 1.0f;
     f32 step, t, u;
-    f32 pos[3];
-    f32 v[3];
-    f32 d[3];
-    f32 w[3];
+    Vec pos;
+    Vec v;
+    Vec d;
+    Vec w;
 
     e = item->effect;
     mtx = item->mtx;
     step = one / e->steps;
     t = step;
     idx = e->head;
-    PSMTXMultVec(mtx, &item->pos, (Vec *) pos);
+    PSMTXMultVec(mtx, &item->pos, &pos);
     for (i = 0; i < e->steps; i++) {
         u = one - t;
         Trail_VecScale(&item->prev, (Vec *)&v, u * u / 2);
@@ -1163,12 +1163,12 @@ s32 fxTrailClawTask(FxTrailClaw *o, u32 flags) {
 }
 
 void fxTrailClawAddPoint(FxTrailClaw *o) {
-    f32 dir[3];
-    f32 unit[3];
-    f32 w[3];
-    f32 base[3];
-    f32 cur[3];
-    f32 end[3];
+    Vec dir;
+    Vec unit;
+    Vec w;
+    Vec base;
+    Vec cur;
+    Vec end;
     s32 i, j;
     s32 idx, prev;
     f32 step, t, u, len;
@@ -1176,9 +1176,9 @@ void fxTrailClawAddPoint(FxTrailClaw *o) {
     step = 1.0f / o->steps;
     Trail_MtxGetTranslate(o->mtx, (Vec *)&base);
     for (i = 0; i < o->count; i++) {
-        PSMTXMultVec(o->mtx, &o->items[i].pos, (Vec *) cur);
+        PSMTXMultVec(o->mtx, &o->items[i].pos, &cur);
         Trail_VecSub((Vec *)&cur, (Vec *)&base, (Vec *)&dir);
-        dir[0] += 0.00001f;
+        dir.x += 0.00001f;
         Trail_VecNormalize((Vec *)&dir, (Vec *)&unit);
         Trail_VecScale((Vec *)&unit, (Vec *)&dir, o->items[i].length);
         Trail_VecAdd((Vec *)&dir, (Vec *)&cur, (Vec *)&end);
@@ -1205,13 +1205,13 @@ void fxTrailClawAddPoint(FxTrailClaw *o) {
         }
         Trail_VecSub((Vec *)&cur, &o->items[i].points[prev], (Vec *)&dir);
         Trail_VecSub((Vec *)&end, &o->items[i].tipPoints[prev], (Vec *)&unit);
-        len = PSVECMag((Vec *) dir);
-        unit[0] += 0.00001f;
+        len = PSVECMag(&dir);
+        unit.x += 0.00001f;
         Trail_VecNormalize((Vec *)&unit, (Vec *)&dir);
         Trail_VecScale((Vec *)&dir, (Vec *)&unit, len);
         Trail_VecAdd((Vec *)&unit, &o->items[i].tipPoints[prev], (Vec *)&end);
         Trail_VecSub((Vec *)&end, (Vec *)&cur, (Vec *)&dir);
-        dir[0] += 0.00001f;
+        dir.x += 0.00001f;
         Trail_VecNormalize((Vec *)&dir, (Vec *)&unit);
         Trail_VecScale((Vec *)&unit, (Vec *)&dir, 1.8f * o->items[i].length);
         Trail_VecAdd((Vec *)&dir, (Vec *)&cur, (Vec *)&end);
@@ -1513,10 +1513,10 @@ s32 fxTrailGlowTask(FxTrailGlow *trail, u32 msg) {
 void fxTrailGlowAddPoint(FxTrailGlow *a, FxTrailItem *b) {
     s32 i, idx;
     void *mtx;
-    f32 pos[3];
-    f32 v[3];
-    f32 d[3];
-    f32 w[3];
+    Vec pos;
+    Vec v;
+    Vec d;
+    Vec w;
     f32 step, t, u;
     f32 one = 1.0f;
 
@@ -1524,7 +1524,7 @@ void fxTrailGlowAddPoint(FxTrailGlow *a, FxTrailItem *b) {
     step = one / a->steps;
     t = step;
     idx = b->head;
-    PSMTXMultVec(mtx, &b->pos, (Vec *) pos);
+    PSMTXMultVec(mtx, &b->pos, &pos);
     for (i = 0; i < a->steps; i++) {
         u = one - t;
         Trail_VecScale(&b->prev, (Vec *)&v, u * u / 2);
@@ -1589,7 +1589,7 @@ void fxTrailGlowSetupGX(s32 flags) {
 
 void fxTrailGlowGXProc(HSD_GObj *gobj, u32 pass) {
     void fxTrailGlowDraw(FxTrailGlow *, FxTrailItem *, Vec *);
-    f32 v[3];
+    Vec v;
     FxTrailGlow *p = gobj->user_data;
     HSD_CObj *cobj = HSD_CObjGetCurrent();
     if (pass == 2 && p->state >= 2) {
@@ -1608,23 +1608,23 @@ void fxTrailGlowGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
         b = (f32 *) &cobj->interest->pos;
         a = (f32 *) &cobj->eyepos->pos;
-        v[0] = a[0] - b[0];
-        v[1] = a[1] - b[1];
-        v[2] = a[2] - b[2];
+        v.x = a[0] - b[0];
+        v.y = a[1] - b[1];
+        v.z = a[2] - b[2];
         {
-            f32 len = PSVECMag((Vec *) v);
+            f32 len = PSVECMag(&v);
             if (0.0f != len) {
                 f32 inv = 1.0f / len;
-                v[0] *= inv;
-                v[1] *= inv;
-                v[2] *= inv;
+                v.x *= inv;
+                v.y *= inv;
+                v.z *= inv;
             }
         }
         n = p->list.next;
         while ((u32)n->item != 1) {
             FxTrailItem *e = n->item;
             if (e->count > 1) {
-                fxTrailGlowDraw(p, e, (Vec *)v);
+                fxTrailGlowDraw(p, e, &v);
             }
             n = n->next;
         }
@@ -1633,10 +1633,10 @@ void fxTrailGlowGXProc(HSD_GObj *gobj, u32 pass) {
 }
 
 void fxTrailGlowDraw(FxTrailGlow *a, FxTrailItem *b, Vec *up) {
-    f32 side[3];
-    f32 right[3];
-    f32 left[3];
-    f32 dir[3];
+    Vec side;
+    Vec right;
+    Vec left;
+    Vec dir;
     f32 t;
     f32 s0;
     f32 s1;
@@ -1666,10 +1666,10 @@ void fxTrailGlowDraw(FxTrailGlow *a, FxTrailItem *b, Vec *up) {
         Trail_VecAdd((Vec *)&left, &b->points[cur], (Vec *)&left);
         cur = next;
         alpha = a->alpha * (255.0f * ((f32)i / (b->count - 1)));
-        GXPosition3f32(right[0], right[1], right[2]);
+        GXPosition3f32(right.x, right.y, right.z);
         GXColor4u8(0, 0, 0, alpha);
         GXTexCoord2f32(s0, 0.0f);
-        GXPosition3f32(left[0], left[1], left[2]);
+        GXPosition3f32(left.x, left.y, left.z);
         GXColor4u8(0, 0, 0, alpha);
         GXTexCoord2f32(s0, 1.0f);
         s0 = s1 - s0;
@@ -1678,20 +1678,20 @@ void fxTrailGlowDraw(FxTrailGlow *a, FxTrailItem *b, Vec *up) {
     }
     GXSetTevOrder(0, 0, 0, 4);
     GXBegin(0x98, 0, 4);
-    GXPosition3f32(right[0], right[1], right[2]);
+    GXPosition3f32(right.x, right.y, right.z);
     GXColor4u8(0, 0, 0, alpha);
     GXTexCoord2f32(1.0f, 0.0f);
-    GXPosition3f32(left[0], left[1], left[2]);
+    GXPosition3f32(left.x, left.y, left.z);
     GXColor4u8(0, 0, 0, alpha);
     GXTexCoord2f32(1.0f, 1.0f);
     Trail_VecScale((Vec *)&side, (Vec *)&right, a->width);
     Trail_VecScale((Vec *)&side, (Vec *)&left, -a->width);
     Trail_VecAdd((Vec *)&right, &b->points[next], (Vec *)&right);
     Trail_VecAdd((Vec *)&left, &b->points[next], (Vec *)&left);
-    GXPosition3f32(right[0], right[1], right[2]);
+    GXPosition3f32(right.x, right.y, right.z);
     GXColor4u8(0, 0, 0, alpha);
     GXTexCoord2f32(0.0f, 0.0f);
-    GXPosition3f32(left[0], left[1], left[2]);
+    GXPosition3f32(left.x, left.y, left.z);
     GXColor4u8(0, 0, 0, alpha);
     GXTexCoord2f32(0.0f, 1.0f);
 }
@@ -1871,18 +1871,18 @@ static inline f32 Trail_RandRange(f32 hi, f32 lo) {
 void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b) {
     s32 i, j, idx;
     void *mtx;
-    f32 pos[3];
-    f32 last[3];
+    Vec pos;
+    Vec last;
     f32 dir[3];
-    f32 v[3];
-    f32 d[3];
-    f32 w[3];
+    Vec v;
+    Vec d;
+    Vec w;
     f32 m[12];
     f32 seg, step, t, len, r;
 
     mtx = b->mtx;
     step = 1.0f / a->steps;
-    PSMTXMultVec(mtx, &b->pos, (Vec *) pos);
+    PSMTXMultVec(mtx, &b->pos, &pos);
     idx = b->head;
     t = 0.0f;
     if (b->count != 0) {
@@ -1902,7 +1902,7 @@ void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b) {
         Trail_VecAdd((Vec *)&v, (Vec *)&d, (Vec *)&d);
         Trail_VecAdd((Vec *)&d, (Vec *)&w, (Vec *)&v);
         Trail_VecSub((Vec *)&v, (Vec *)&last, (Vec *)&d);
-        len = PSVECMag((Vec *) d);
+        len = PSVECMag(&d);
         seg = a->segLength;
         r = seg / 2;
         seg = Trail_RandRange(seg, r);
@@ -1911,8 +1911,8 @@ void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b) {
                 Trail_VecNormalize((Vec *)&d, (Vec *)&dir);
                 mtxFromYAxis(m, dir);
             }
-            vecFromPolarDeg((Vec *) d, 90.0f, -180.0f + 360.0f * HSD_Rand() / 65536.0f);
-            PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) d, (Vec *) d);
+            vecFromPolarDeg(&d, 90.0f, -180.0f + 360.0f * HSD_Rand() / 65536.0f);
+            PSMTXMultVecSR((f32 (*)[4]) m, &d, &d);
             Trail_VecNormalize((Vec *)&d, (Vec *)&d);
             Trail_VecScale((Vec *)&dir, (Vec *)&v, seg);
             r = a->jitter;
@@ -1981,7 +1981,7 @@ void fxTrailBoltSetupGX(s32 *flagsPtr) {
 
 void fxTrailBoltGXProc(HSD_GObj *gobj, u32 pass) {
     void fxTrailBoltDraw(FxTrailBolt *, FxTrailItem *, Vec *);
-    f32 v[3];
+    Vec v;
     HSD_CObj *cobj = HSD_CObjGetCurrent();
     FxTrailBolt *p = HSD_GObjGetUserData(gobj);
 
@@ -2002,22 +2002,22 @@ void fxTrailBoltGXProc(HSD_GObj *gobj, u32 pass) {
         fxTexLoad(p->tex->entries[0], p->image, 0, 0);
         b = (f32 *) &cobj->interest->pos;
         a = (f32 *) &cobj->eyepos->pos;
-        v[0] = a[0] - b[0];
-        v[1] = a[1] - b[1];
-        v[2] = a[2] - b[2];
+        v.x = a[0] - b[0];
+        v.y = a[1] - b[1];
+        v.z = a[2] - b[2];
         {
-            f32 len = PSVECMag((Vec *) v);
+            f32 len = PSVECMag(&v);
             if (0.0f != len) {
                 f32 inv = 1.0f / len;
-                v[0] *= inv;
-                v[1] *= inv;
-                v[2] *= inv;
+                v.x *= inv;
+                v.y *= inv;
+                v.z *= inv;
             }
         }
         n = p->list.next;
         while ((u32)n->item != 1) {
             FxTrailItem *it = n->item;
-            fxTrailBoltDraw(p, it, (Vec *)v);
+            fxTrailBoltDraw(p, it, &v);
             n = n->next;
         }
         HSD_StateInvalidate(-1);
@@ -2233,15 +2233,15 @@ void fxTrailParticleAdd(FxTrailParticle *s) {
     f32 one = 1.0f;
     f32 step, t, u;
     f32 len;
-    f32 pos[3];
-    f32 v[3];
-    f32 d[3];
-    f32 w[3];
+    Vec pos;
+    Vec v;
+    Vec d;
+    Vec w;
 
     mtx = s->mtx;
     step = one / s->steps;
     t = step;
-    PSMTXMultVec(mtx, &s->pos, (Vec *) pos);
+    PSMTXMultVec(mtx, &s->pos, &pos);
     for (i = 0; i < s->steps; i++) {
         u = one - t;
         Trail_VecScale(&s->prev, (Vec *)&v, u * u / 2);
@@ -2250,7 +2250,7 @@ void fxTrailParticleAdd(FxTrailParticle *s) {
         Trail_VecAdd((Vec *)&v, (Vec *)&d, (Vec *)&d);
         Trail_VecAdd((Vec *)&d, (Vec *)&w, (Vec *)&v);
         Trail_VecSub((Vec *)&v, (Vec *)s->last, (Vec *)&d);
-        len = PSVECMag((Vec *) d);
+        len = PSVECMag(&d);
         for (k = 0; len > s->spacing; k++) {
             if (k == 0) {
                 Trail_VecNormalize((Vec *)&d, (Vec *)&v);
@@ -2366,8 +2366,8 @@ s32 fxFlareTask(FxFlare *flare, u32 msg) {
 void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
     Vec p;
     Vec pos;
-    f32 center[3];
-    f32 point[3];
+    Vec center;
+    Vec point;
     GXColor color;
     FxFlare *flare = gobj->user_data;
     FxFlare *e2 = flare;
@@ -2430,12 +2430,12 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
         }
         v27 = 1.0f - len / (30.0f + d);
         v27 = v27 < 0.4f ? 0.4f : v27;
-        center[0] = cx;
-        center[1] = cy;
-        center[2] = 0.0f;
-        point[0] = flare->screenPos.x;
-        point[1] = flare->screenPos.y;
-        point[2] = 0.0f;
+        center.x = cx;
+        center.y = cy;
+        center.z = 0.0f;
+        point.x = flare->screenPos.x;
+        point.y = flare->screenPos.y;
+        point.z = 0.0f;
         vec2Lerp((Vec *)&center, (Vec *)&center, (Vec *)&point, 2.0f);
         fxFlareSetupGX();
         GXClearVtxDesc();

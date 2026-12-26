@@ -98,7 +98,7 @@ static inline void modelGetJointPos(Model *model, int joint, Vec *pos) {
 static inline f32 jointGetPosY(HSD_JObj *jobj) { return jobj->mtx[1][3]; }
 
 void moveUpdatePos(Chr *chr, s32 unused1) {
-    f32 d[3];
+    Vec d;
     f32 v[3];
     ModelJoint *joints;
     f32 a, b, c;
@@ -110,9 +110,9 @@ void moveUpdatePos(Chr *chr, s32 unused1) {
     modelGetPos(chr->model, chr->pos);
     chr->modelAngle = modelGetAngle(chr->model);
     chr->angle = moveAngleToDir(chr, chr->modelAngle);
-    V3_394_sub((Vec *)d, (Vec *)chr->pos, (Vec *)v);
-    chr->centerAngle = ((mathAtan2(d[0], -d[2]) - chr->modelAngle) << 16) >> 16;
-    chr->centerDist = PSVECMag((Vec *) d);
+    V3_394_sub(&d, (Vec *)chr->pos, (Vec *)v);
+    chr->centerAngle = ((mathAtan2(d.x, -d.z) - chr->modelAngle) << 16) >> 16;
+    chr->centerDist = PSVECMag(&d);
     joints = chr->model->joints;
     a = jointGetPosY(joints[3].jobj);
     b = jointGetPosY(joints[20].jobj);

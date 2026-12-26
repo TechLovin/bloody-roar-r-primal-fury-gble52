@@ -91,25 +91,25 @@ void fightCamFindTargets(FightCam *cam, s32 unused1) {
 }
 
 void fightCamGetUp(FightCam *cam, void *up) {
-    f32 a[3];
-    f32 b[3];
-    f32 q[3];
+    Vec a;
+    Vec b;
+    Vec q;
     f32 m[12];
 
-    PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, (Vec *) a);
-    PSVECNormalize((Vec *) a, (Vec *) a);
-    if (1.0 - fabsf(a[1]) < 0.0001) {
-        b[0] = sqrtf(a[1] * a[1] + a[2] * a[2]);
-        b[1] = a[1] * (-a[0] / b[0]);
-        b[2] = a[2] * (-a[0] / b[0]);
+    PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, &a);
+    PSVECNormalize(&a, &a);
+    if (1.0 - fabsf(a.y) < 0.0001) {
+        b.x = sqrtf(a.y * a.y + a.z * a.z);
+        b.y = a.y * (-a.x / b.x);
+        b.z = a.z * (-a.x / b.x);
     } else {
-        b[1] = sqrtf(a[0] * a[0] + a[2] * a[2]);
-        b[0] = a[0] * (-a[1] / b[1]);
-        b[2] = a[2] * (-a[1] / b[1]);
+        b.y = sqrtf(a.x * a.x + a.z * a.z);
+        b.x = a.x * (-a.y / b.y);
+        b.z = a.z * (-a.y / b.y);
     }
-    PSMTXRotAxisRad((f32 (*)[4]) m, (Vec *) a, -cam->roll);
-    PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) b, (Vec *) q);
-    PSVECNormalize((Vec *) q, up);
+    PSMTXRotAxisRad((f32 (*)[4]) m, &a, -cam->roll);
+    PSMTXMultVecSR((f32 (*)[4]) m, &b, &q);
+    PSVECNormalize(&q, up);
 }
 
 void fightCamOrbit(FightCam *cam, f32 stickX, f32 stickY) {
@@ -700,9 +700,9 @@ void fightCamUpdate(FightCam *cam) {
     f32 a[3];
     f32 b[3];
     f32 mid[3];
-    f32 d[3];
+    Vec d;
     f32 up[3];
-    f32 dir[3];
+    Vec dir;
     f32 mtx[12];
     Chr *o1 = cam->targets[0];
     Chr *o2 = cam->targets[1];
@@ -745,9 +745,9 @@ void fightCamUpdate(FightCam *cam) {
     }
     camVecCopy(&cam->at, (Vec *)mid);
     camVecSet((Vec *)up, 0.0f, 1.0f, 0.0f);
-    camVecSub((Vec *)d, (Vec *)a, (Vec *)b);
-    d[1] = 0.0f;
-    dist = camVecLength((Vec *)d);
+    camVecSub(&d, (Vec *)a, (Vec *)b);
+    d.y = 0.0f;
+    dist = camVecLength(&d);
     low = a[1] < b[1] ? a[1] - base : b[1] - base;
     height = camAbs(a[1] - b[1]);
     if (cam->flags & 0x60000) {
@@ -762,21 +762,21 @@ void fightCamUpdate(FightCam *cam) {
         low = 50.0f;
     }
     if (dist < 5.0 || (cam->flags & 0x100)) {
-        camVecSub((Vec *)d, (Vec *)a, (Vec *)b);
-        fightCamGetTargetMtx_norm((Vec *)d);
-        camVecCopy((Vec *)dir, &cam->side);
+        camVecSub(&d, (Vec *)a, (Vec *)b);
+        fightCamGetTargetMtx_norm(&d);
+        camVecCopy(&dir, &cam->side);
     } else {
-        camVecSub((Vec *)d, (Vec *)a, (Vec *)b);
-        fightCamGetTargetMtx_norm((Vec *)d);
-        camVecCross((Vec *)dir, (Vec *)up, (Vec *)d);
-        fightCamGetTargetMtx_norm((Vec *)dir);
-        if (camVecDot(&cam->side, (Vec *)dir) < 0.2f) {
+        camVecSub(&d, (Vec *)a, (Vec *)b);
+        fightCamGetTargetMtx_norm(&d);
+        camVecCross(&dir, (Vec *)up, &d);
+        fightCamGetTargetMtx_norm(&dir);
+        if (camVecDot(&cam->side, &dir) < 0.2f) {
             cam->flags ^= 0x40;
         }
     }
-    camVecCopy(&cam->side, (Vec *)dir);
+    camVecCopy(&cam->side, &dir);
     if (cam->flags & 0x40) {
-        camVecScale((Vec *)dir, (Vec *)dir, -1.0f);
+        camVecScale(&dir, &dir, -1.0f);
     }
     angle = cam->angle;
     if (cam->flags & 0x40200) {
@@ -795,7 +795,7 @@ void fightCamUpdate(FightCam *cam) {
     }
     if (angle != 0) {
         camMtxRotY(mtx, angle);
-        PSMTXMultVec((f32 (*)[4]) mtx, (Vec *) dir, (Vec *) dir);
+        PSMTXMultVec((f32 (*)[4]) mtx, &dir, &dir);
     }
     if (pauseState.active == 0 && cam->angleSpeed != 0) {
         cam->angle += cam->angleSpeed;
@@ -820,8 +820,8 @@ void fightCamUpdate(FightCam *cam) {
     if (cam->flags & 0x600) {
         len *= cam->distScale;
     }
-    camVecScale((Vec *)dir, (Vec *)dir, len);
-    camVecAdd(&cam->eye, (Vec *)dir, (Vec *)mid);
+    camVecScale(&dir, &dir, len);
+    camVecAdd(&cam->eye, &dir, (Vec *)mid);
     if (cam->flags & 0x60000) {
         len0 *= 0.6;
     }
@@ -849,10 +849,10 @@ void fightCamReset(FightCam *cam, s32 keepZoom) {
     f32 z, y, x;
     f32 a[3];
     f32 b[3];
-    f32 d[3];
+    Vec d;
     f32 up[3];
-    f32 side[3];
-    f32 dir[3];
+    Vec side;
+    Vec dir;
     Chr *o1;
     Chr *o2;
     s32 r1, r2;
@@ -869,17 +869,17 @@ void fightCamReset(FightCam *cam, s32 keepZoom) {
         x = a[0];
         x -= b[0];
         y = a[1] - b[1];
-        ((Vec *)d)->x = x;
-        ((Vec *)d)->y = y;
+        (&d)->x = x;
+        (&d)->y = y;
         z = a[2] - b[2];
-        ((Vec *)d)->z = z;
-        fightCamGetTargetMtx_norm((Vec *)d);
-        camVecCross((Vec *)side, (Vec *)up, (Vec *)d);
-        fightCamGetTargetMtx_norm((Vec *)side);
-        camVecCopy(&cam->side, (Vec *)side);
-        camVecSub((Vec *)dir, &cam->eye, &cam->at);
-        fightCamGetTargetMtx_norm((Vec *)dir);
-        if (camVecDot((Vec *)side, (Vec *)dir) >= 0.0f) {
+        (&d)->z = z;
+        fightCamGetTargetMtx_norm(&d);
+        camVecCross(&side, (Vec *)up, &d);
+        fightCamGetTargetMtx_norm(&side);
+        camVecCopy(&cam->side, &side);
+        camVecSub(&dir, &cam->eye, &cam->at);
+        fightCamGetTargetMtx_norm(&dir);
+        if (camVecDot(&side, &dir) >= 0.0f) {
             cam->flags &= ~0x40;
         } else {
             cam->flags |= 0x40;

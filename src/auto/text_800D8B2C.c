@@ -635,17 +635,17 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args) {
         switch (kind) {
         case 0:
         case 1: {
-            f32 v[3];
+            Vec v;
             f32 s;
             s32 ang = i * step;
             s32 idx;
-            mtxGetPos(b, (Vec4 *)v);
+            mtxGetPos(b, (Vec4 *)&v);
             s = ((f32 *)p)[3] + (((f32 *)p)[4] - ((f32 *)p)[3]) * HSD_Rand() / 65536.0f;
             idx = angleToIndex(ang);
-            v[0] += s * sinTable[(idx + 0x1000) & 0x3FFF];
-            v[1] = chr->groundY;
-            v[2] += s * sinTable[idx & 0x3FFF];
-            vecCopy((Vec4 *)v, (Vec4 *)&e->pos);
+            v.x += s * sinTable[(idx + 0x1000) & 0x3FFF];
+            v.y = chr->groundY;
+            v.z += s * sinTable[idx & 0x3FFF];
+            vecCopy((Vec4 *)&v, (Vec4 *)&e->pos);
             vecFromPolar(&e->dir, 182.04445f * ((f32 *)q)[2], 0x18000 - ang);
             e->spreadMin = 182.04445f * ((f32 *)p)[5];
             e->spreadMax = 182.04445f * ((f32 *)p)[6];

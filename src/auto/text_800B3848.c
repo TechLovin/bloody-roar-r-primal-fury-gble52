@@ -1885,42 +1885,42 @@ void boneSetupParentMtx(BoneSlot *p, ModelJoint *joint) {
 }
 
 void boneAddSpread(BoneSlot *slot, ModelJoint *joints, s32 idx, f32 *dir) {
-    f32 a[3];
-    f32 b[3];
+    Vec a;
+    Vec b;
     BoneSwing *swing = slot->swing;
 
     if (swing->flags & 0x200) {
-        mtxGetTrans(jobjGetMtx(joints[(u8)swing->refs].jobj), (Vec *) a);
-        mtxGetTrans(jobjGetMtx(joints[(swing->refs >> 8) & 0xFF].jobj), (Vec *) b);
-        a[0] += b[0];
-        a[1] += b[1];
-        a[2] += b[2];
-        a[0] *= 0.5f;
-        a[1] *= 0.5f;
-        a[2] *= 0.5f;
-        mtxGetTrans(jobjGetMtx(joints[idx].jobj), (Vec *) b);
-        a[0] = b[0] - a[0];
-        a[1] = b[1] - a[1];
-        a[2] = b[2] - a[2];
-        a[0] *= 0.75f;
-        a[1] *= 0.75f;
-        a[2] *= 0.75f;
-        dir[0] += a[0];
-        dir[1] += a[1];
-        dir[2] += a[2];
+        mtxGetTrans(jobjGetMtx(joints[(u8)swing->refs].jobj), &a);
+        mtxGetTrans(jobjGetMtx(joints[(swing->refs >> 8) & 0xFF].jobj), &b);
+        a.x += b.x;
+        a.y += b.y;
+        a.z += b.z;
+        a.x *= 0.5f;
+        a.y *= 0.5f;
+        a.z *= 0.5f;
+        mtxGetTrans(jobjGetMtx(joints[idx].jobj), &b);
+        a.x = b.x - a.x;
+        a.y = b.y - a.y;
+        a.z = b.z - a.z;
+        a.x *= 0.75f;
+        a.y *= 0.75f;
+        a.z *= 0.75f;
+        dir[0] += a.x;
+        dir[1] += a.y;
+        dir[2] += a.z;
     }
     if (swing->flags & 0x2000) {
         f32 s;
         switch (swing->refs) {
         case 0:
-            mtxGetAxis(jobjGetMtx(joints->jobj), 'y', (Vec *) a);
+            mtxGetAxis(jobjGetMtx(joints->jobj), 'y', &a);
             s = slot->f6C[0];
-            a[0] *= s;
-            a[1] *= s;
-            a[2] *= s;
-            dir[0] += a[0];
-            dir[1] += a[1];
-            dir[2] += a[2];
+            a.x *= s;
+            a.y *= s;
+            a.z *= s;
+            dir[0] += a.x;
+            dir[1] += a.y;
+            dir[2] += a.z;
             break;
         }
     }

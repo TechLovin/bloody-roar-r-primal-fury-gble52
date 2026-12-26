@@ -4070,26 +4070,28 @@ void dbgDrawLine(s32 unused, f32 *start, f32 *end, s32 color) {
 }
 
 void dbgDrawAxes(void *unused, MtxPtr mtx, f32 length) {
-    f32 v[3];
-    f32 x[3], y[3], z[3];
+    Vec v;
+    Vec x;
+    Vec y;
+    Vec z;
     PrimLine *p;
 
-    v[0] = mtx[0][3];
-    v[1] = mtx[1][3];
-    v[2] = mtx[2][3];
-    mtxGetAxis(mtx, 'x', (Vec *) x);
-    mtxGetAxis(mtx, 'y', (Vec *) y);
-    mtxGetAxis(mtx, 'z', (Vec *) z);
-    PSVECScale((Vec *) x, (Vec *) x, length);
-    PSVECScale((Vec *) y, (Vec *) y, length);
-    PSVECScale((Vec *) z, (Vec *) z, length);
-    PSVECAdd((Vec *) x, (Vec *) v, (Vec *) x);
-    PSVECAdd((Vec *) y, (Vec *) v, (Vec *) y);
-    PSVECAdd((Vec *) z, (Vec *) v, (Vec *) z);
+    v.x = mtx[0][3];
+    v.y = mtx[1][3];
+    v.z = mtx[2][3];
+    mtxGetAxis(mtx, '&x', &x);
+    mtxGetAxis(mtx, '&y', &y);
+    mtxGetAxis(mtx, '&z', &z);
+    PSVECScale(&x, &x, length);
+    PSVECScale(&y, &y, length);
+    PSVECScale(&z, &z, length);
+    PSVECAdd(&x, &v, &x);
+    PSVECAdd(&y, &v, &y);
+    PSVECAdd(&z, &v, &z);
     p = primAlloc(1);
     if (p != 0) {
-        p->start[0] = v[0]; p->start[1] = v[1]; p->start[2] = v[2];
-        p->end[0] = x[0]; p->end[1] = x[1]; p->end[2] = x[2];
+        p->start[0] = v.x; p->start[1] = v.y; p->start[2] = v.z;
+        p->end[0] = x.x; p->end[1] = x.y; p->end[2] = x.z;
         p->color0 = 0xFF0000FF;
         p->color1 = 0xFF000000;
         p->lineWidth = 6;
@@ -4098,8 +4100,8 @@ void dbgDrawAxes(void *unused, MtxPtr mtx, f32 length) {
     }
     p = primAlloc(1);
     if (p != 0) {
-        p->start[0] = v[0]; p->start[1] = v[1]; p->start[2] = v[2];
-        p->end[0] = y[0]; p->end[1] = y[1]; p->end[2] = y[2];
+        p->start[0] = v.x; p->start[1] = v.y; p->start[2] = v.z;
+        p->end[0] = y.x; p->end[1] = y.y; p->end[2] = y.z;
         p->color0 = 0xFF00FF;
         p->color1 = 0xFF0000;
         p->lineWidth = 6;
@@ -4108,8 +4110,8 @@ void dbgDrawAxes(void *unused, MtxPtr mtx, f32 length) {
     }
     p = primAlloc(1);
     if (p != 0) {
-        p->start[0] = v[0]; p->start[1] = v[1]; p->start[2] = v[2];
-        p->end[0] = z[0]; p->end[1] = z[1]; p->end[2] = z[2];
+        p->start[0] = v.x; p->start[1] = v.y; p->start[2] = v.z;
+        p->end[0] = z.x; p->end[1] = z.y; p->end[2] = z.z;
         p->color0 = 0xFFFF;
         p->color1 = 0xFF00;
         p->lineWidth = 6;

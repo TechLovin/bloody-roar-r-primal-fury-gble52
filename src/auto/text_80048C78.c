@@ -91,7 +91,7 @@ static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
 
 s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type) {
     Vec v;
-    f32 base[3];
+    Vec base;
     ModelJoint *part;
     Model *model;
     Model *src;

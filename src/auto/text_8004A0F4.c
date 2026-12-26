@@ -139,7 +139,7 @@ static void set_slot_color(LightSlot *slot) {
 }
 
 void fightLightUpdate(FightWork *fight, s32 unused1) {
-    f32 pos[3];
+    Vec pos;
     s32 i;
     HSD_CObj *cobj;
 
@@ -148,11 +148,11 @@ void fightLightUpdate(FightWork *fight, s32 unused1) {
         if (fight->lights[i].flags & 1) {
             if (fight->lights[i].flags & 0x40) {
                 void *mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
-                pos[0] = 0.1 * fight->lights[i].pos.x;
-                pos[1] = 0.1 * fight->lights[i].pos.y;
-                pos[2] = 0.1 * fight->lights[i].pos.z;
-                PSMTXMultVec(mtx, (Vec *) pos, (Vec *) pos);
-                HSD_LObjSetPosition(fight->lights[i].lobj, (Vec *) pos);
+                pos.x = 0.1 * fight->lights[i].pos.x;
+                pos.y = 0.1 * fight->lights[i].pos.y;
+                pos.z = 0.1 * fight->lights[i].pos.z;
+                PSMTXMultVec(mtx, &pos, &pos);
+                HSD_LObjSetPosition(fight->lights[i].lobj, &pos);
             }
             lightUpdateBlend(fight, &fight->lights[i], unused1);
             if (!(fight->lights[i].flags & 0x20)) {

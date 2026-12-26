@@ -358,7 +358,7 @@ have:
 }
 
 s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
-    f32 p[3];
+    Vec p;
     f32 m[12];
     f32 r31, r30, f;
     u32 flags;
@@ -372,58 +372,58 @@ s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
     flags = b->flags;
     if (a->flags & 0x800) {
         MtxPtr mtx = a->mtx;
-        p[0] = mtx[0][3];
-        p[1] = mtx[1][3];
-        p[2] = mtx[2][3];
+        p.x = mtx[0][3];
+        p.y = mtx[1][3];
+        p.z = mtx[2][3];
     } else {
-        p[0] = a->start[0];
-        p[1] = a->start[1];
-        p[2] = a->start[2];
-        PSMTXMultVec(a->mtx, (Vec *) p, (Vec *) p);
+        p.x = a->start[0];
+        p.y = a->start[1];
+        p.z = a->start[2];
+        PSMTXMultVec(a->mtx, &p, &p);
     }
     if (b->mtx != NULL) {
-        p[0] -= b->mtx[0][3];
-        p[1] -= b->mtx[1][3];
-        p[2] -= b->mtx[2][3];
+        p.x -= b->mtx[0][3];
+        p.y -= b->mtx[1][3];
+        p.z -= b->mtx[2][3];
         PSMTXInverse(b->mtx, (f32 (*)[4]) m);
-        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) p, (Vec *) p);
+        PSMTXMultVecSR((f32 (*)[4]) m, &p, &p);
     }
     r31 = 3.4028235e38f;
     sel = 0;
     if (flags & 0x100000) {
         sel = 0x4000000;
-        r31 = p[1] - b->start[1];
+        r31 = p.y - b->start[1];
     }
     if (flags & 0x200000) {
-        f = b->end[1] - p[1];
+        f = b->end[1] - p.y;
         if (f < r31) {
             r31 = f;
             sel = 0x8000000;
         }
     }
     if (flags & 0x10000) {
-        f = p[2] - b->start[2];
+        f = p.z - b->start[2];
         if (f < r31) {
             r31 = f;
             sel = 0x400000;
         }
     }
     if (flags & 0x40000) {
-        f = b->end[2] - p[2];
+        f = b->end[2] - p.z;
         if (f < r31) {
             r31 = f;
             sel = 0x1000000;
         }
     }
     if (flags & 0x20000) {
-        f = p[0] - b->start[0];
+        f = p.x - b->start[0];
         if (f < r31) {
             r31 = f;
             sel = 0x800000;
         }
     }
     if (flags & 0x80000) {
-        f = b->end[0] - p[0];
+        f = b->end[0] - p.x;
         if (f < r31) {
             r31 = f;
             sel = 0x2000000;
@@ -436,40 +436,40 @@ s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
     b->flags |= sel;
     switch (sel) {
     case 0x800000:
-        p[0] = 1.0f;
-        p[2] = p[1] = 0.0f;
+        p.x = 1.0f;
+        p.z = p.y = 0.0f;
         break;
     case 0x2000000:
-        p[0] = -1.0f;
-        p[2] = p[1] = 0.0f;
+        p.x = -1.0f;
+        p.z = p.y = 0.0f;
         break;
     case 0x4000000:
-        p[0] = 0.0f;
-        p[1] = 1.0f;
-        p[2] = 0.0f;
+        p.x = 0.0f;
+        p.y = 1.0f;
+        p.z = 0.0f;
         break;
     case 0x8000000:
-        p[0] = 0.0f;
-        p[1] = -1.0f;
-        p[2] = 0.0f;
+        p.x = 0.0f;
+        p.y = -1.0f;
+        p.z = 0.0f;
         break;
     case 0x400000:
-        p[0] = 0.0f;
-        p[1] = 0.0f;
-        p[2] = 1.0f;
+        p.x = 0.0f;
+        p.y = 0.0f;
+        p.z = 1.0f;
         break;
     case 0x1000000:
-        p[0] = 0.0f;
-        p[1] = 0.0f;
-        p[2] = -1.0f;
+        p.x = 0.0f;
+        p.y = 0.0f;
+        p.z = -1.0f;
         break;
     }
     if (b->mtx != NULL) {
-        PSMTXMultVecSR(b->mtx, (Vec *) p, (Vec *) out);
+        PSMTXMultVecSR(b->mtx, &p, (Vec *) out);
     } else {
-        out[0] = p[0];
-        out[1] = p[1];
-        out[2] = p[2];
+        out[0] = p.x;
+        out[1] = p.y;
+        out[2] = p.z;
     }
     out[3] = r30 - r31;
     return 1;

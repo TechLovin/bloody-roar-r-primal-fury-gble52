@@ -291,7 +291,7 @@ s32 hitAddShape(Chr *chr, s32 hitsStage, s32 jointId, f32 *sphere) {
         ColShape *e = &(chr->hitSetA)->shapes[i];
         if (e->flags & 3) {
             Model *model = getModel(chr);
-            f32 v[3];
+            Vec v;
 
             if (chr->motion->flags & 4) {
                 sphere[2] *= -1.0f;
@@ -326,11 +326,11 @@ s32 hitAddShape(Chr *chr, s32 hitsStage, s32 jointId, f32 *sphere) {
                 offset[0] = sphere[0];
                 offset[1] = sphere[1];
                 offset[2] = sphere[2];
-                v[0] = sphere[0];
-                v[1] = sphere[1];
-                v[2] = sphere[2];
+                v.x = sphere[0];
+                v.y = sphere[1];
+                v.z = sphere[2];
                 pos = e->end;
-                PSMTXMultVec(getJoint(model, idx)->jobj->mtx, (Vec *) v, (Vec *) pos);
+                PSMTXMultVec(getJoint(model, idx)->jobj->mtx, &v, (Vec *) pos);
                 e->start[0] = pos[0];
                 e->start[1] = pos[1];
                 e->start[2] = pos[2];
@@ -1327,7 +1327,7 @@ void bodyPushApart(Chr *a, s32 unused1) {
     f32 total;
     f32 wo;
     f32 wa;
-    f32 v[3];
+    Vec v;
     f32 u[3];
     f32 w[3];
     s32 i;
@@ -1371,30 +1371,30 @@ void bodyPushApart(Chr *a, s32 unused1) {
     total = wo + wa;
     dist = bodyFindOverlap(a, 0);
     if (dist > 0.0f) {
-        v[0] = a->pos[0] - o->pos[0];
-        v[1] = a->pos[1] - o->pos[1];
-        v[2] = a->pos[2] - o->pos[2];
+        v.x = a->pos[0] - o->pos[0];
+        v.y = a->pos[1] - o->pos[1];
+        v.z = a->pos[2] - o->pos[2];
         if (((a->actionFlags & 0x80000) || (o->actionFlags & 0x80000))
-            && (0.0f != v[0] || 0.0f != v[2])) {
-            v[1] = 0.0f;
-            BtlVec_Normalize((Vec *)v);
-            pushVec((Vec *)u, (Vec *)v, dist, wo, total);
-            pushVec((Vec *)w, (Vec *)v, -dist, wa, total);
+            && (0.0f != v.x || 0.0f != v.z)) {
+            v.y = 0.0f;
+            BtlVec_Normalize(&v);
+            pushVec((Vec *)u, &v, dist, wo, total);
+            pushVec((Vec *)w, &v, -dist, wa, total);
         } else {
-            v[0] = a->model->joints[0].jobj->mtx[2][2];
-            v[1] = 0.0f;
-            v[2] = -a->model->joints[0].jobj->mtx[0][2];
+            v.x = a->model->joints[0].jobj->mtx[2][2];
+            v.y = 0.0f;
+            v.z = -a->model->joints[0].jobj->mtx[0][2];
             if (a->stateFlags & 0x400000) {
                 wo *= -1.0f;
             }
-            pushVec((Vec *)u, (Vec *)v, dist, wo, total);
-            v[0] = o->model->joints[0].jobj->mtx[2][2];
-            v[1] = 0.0f;
-            v[2] = -o->model->joints[0].jobj->mtx[0][2];
+            pushVec((Vec *)u, &v, dist, wo, total);
+            v.x = o->model->joints[0].jobj->mtx[2][2];
+            v.y = 0.0f;
+            v.z = -o->model->joints[0].jobj->mtx[0][2];
             if (o->stateFlags & 0x400000) {
                 wa *= -1.0f;
             }
-            pushVec((Vec *)w, (Vec *)v, dist, wa, total);
+            pushVec((Vec *)w, &v, dist, wa, total);
         }
         modelMove(a->model, u);
         modelMove(o->model, w);

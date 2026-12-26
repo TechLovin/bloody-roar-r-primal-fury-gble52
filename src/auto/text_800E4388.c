@@ -225,7 +225,7 @@ static inline void mtxSetAxes_E6E2C(f32 (*m)[4], Vec *x, Vec *y, Vec *z) {
 
 /* Length of segment i, measured the first time it is needed. */
 static inline f32 segLength_E61FC(FxSpark *a, u32 i) {
-    f32 from[3];
+    Vec from;
     f32 to[4];
     f32 len;
     if (0.0f != a->lengths[i]) {
@@ -234,7 +234,7 @@ static inline f32 segLength_E61FC(FxSpark *a, u32 i) {
     mtxGetPos_E61FC(a->mtxs[i][0], (Vec *)&from);
     mtxGetPos_E61FC(a->mtxs[i + 1][0], (Vec *)&to);
     vecSub_E4768((Vec *)&to, (Vec *)&from, (Vec *)&from);
-    len = PSVECMag((Vec *) from);
+    len = PSVECMag(&from);
     a->lengths[i] = len;
     return len;
 }
@@ -639,7 +639,7 @@ void fxBoltSetupGX(s32 flags) {
 
 void fxBoltDraw(FxBoltBranch *bolt, Vec *dir);
 void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
-    f32 v[3];
+    Vec v;
     FxBolt *p = gobj->user_data;
     HSD_CObj *cobj = HSD_CObjGetCurrent();
     if (pass == 2) {
@@ -656,21 +656,21 @@ void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
         b = (f32 *) &cobj->interest->pos;
         a = (f32 *) &cobj->eyepos->pos;
-        v[0] = a[0] - b[0];
-        v[1] = a[1] - b[1];
-        v[2] = a[2] - b[2];
+        v.x = a[0] - b[0];
+        v.y = a[1] - b[1];
+        v.z = a[2] - b[2];
         {
-            f32 len = PSVECMag((Vec *) v);
+            f32 len = PSVECMag(&v);
             if (0.0f != len) {
                 f32 inv = 1.0f / len;
-                v[0] *= inv;
-                v[1] *= inv;
-                v[2] *= inv;
+                v.x *= inv;
+                v.y *= inv;
+                v.z *= inv;
             }
         }
         n = p->list.next;
         while (n->item != LIST_END) {
-            fxBoltDraw(n->item, (Vec *) v);
+            fxBoltDraw(n->item, &v);
             n = n->next;
         }
         HSD_StateInvalidate(-1);
@@ -684,10 +684,10 @@ void fxBoltDraw(FxBoltBranch *bolt, Vec *dir) {
     FxBoltPoint *cur;
     FxBoltPoint *pt;
     FxBoltPoint *next;
-    f32 normal[3];
-    f32 left[3];
-    f32 right[3];
-    f32 delta[3];
+    Vec normal;
+    Vec left;
+    Vec right;
+    Vec delta;
     f32 width;
     f32 s0;
     f32 s1;
@@ -716,15 +716,15 @@ void fxBoltDraw(FxBoltBranch *bolt, Vec *dir) {
         vecAddPoint_E53D0((Vec *)&left, pt, (Vec *)&left);
         vecAddPoint_E53D0((Vec *)&right, pt, (Vec *)&right);
         if (!(side++ & 1)) {
-            f32 len = PSVECMag((Vec *) delta) / width;
+            f32 len = PSVECMag(&delta) / width;
             s0 = owner->texStart;
             s1 = 0.4f * texLength_E53D0(len);
             s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
         }
-        GXPosition3s16(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
+        GXPosition3s16(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
         GXColor4u8(0, 0, 0, alpha);
         GXTexCoord2f32(s0, 0.0f);
-        GXPosition3s16(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
+        GXPosition3s16(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
         GXColor4u8(0, 0, 0, alpha);
         GXTexCoord2f32(s0, 1.0f);
         s0 = s1 - s0;
@@ -738,10 +738,10 @@ void fxBoltDraw(FxBoltBranch *bolt, Vec *dir) {
     vecScale_E4C50((Vec *)&normal, (Vec *)&right, -param->width);
     vecAddPoint_E53D0((Vec *)&left, pt, (Vec *)&left);
     vecAddPoint_E53D0((Vec *)&right, pt, (Vec *)&right);
-    GXPosition3s16(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
+    GXPosition3s16(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
     GXColor4u8(0, 0, 0, 0);
     GXTexCoord2f32(s0, 0.0f);
-    GXPosition3s16(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
+    GXPosition3s16(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
     GXColor4u8(0, 0, 0, 0);
     GXTexCoord2f32(s0, 1.0f);
 }
@@ -1141,7 +1141,7 @@ void fxSparkSetupGX(FxSpark *unused0) {
 
 void fxSparkDraw(FxSparkItem *seg, Vec *dir);
 void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
-    f32 v[3];
+    Vec v;
     FxSpark *p;
     HSD_CObj *cobj;
     Chr *q;
@@ -1164,22 +1164,22 @@ void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
             GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
             b = (f32 *) &cobj->interest->pos;
             a = (f32 *) &cobj->eyepos->pos;
-            v[0] = a[0] - b[0];
-            v[1] = a[1] - b[1];
-            v[2] = a[2] - b[2];
+            v.x = a[0] - b[0];
+            v.y = a[1] - b[1];
+            v.z = a[2] - b[2];
             {
-                f32 len = PSVECMag((Vec *) v);
+                f32 len = PSVECMag(&v);
                 if (0.0f != len) {
                     f32 inv = 1.0f / len;
-                    v[0] *= inv;
-                    v[1] *= inv;
-                    v[2] *= inv;
+                    v.x *= inv;
+                    v.y *= inv;
+                    v.z *= inv;
                 }
             }
             n = p->list.next;
             while ((h = n->item) != LIST_END) {
                 if (h->active != 0) {
-                    fxSparkDraw(h, (Vec *) v);
+                    fxSparkDraw(h, &v);
                 }
                 n = n->next;
             }
@@ -1195,14 +1195,14 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
     s32 i;
     s32 node;
     f32 mtx[3][4];
-    f32 axis[3];
-    f32 normal[3];
-    f32 prevPt[3];
-    f32 curPt[3];
-    f32 pos[3];
-    f32 nextPos[3];
-    f32 left[3];
-    f32 right[3];
+    Vec axis;
+    Vec normal;
+    Vec prevPt;
+    Vec curPt;
+    Vec pos;
+    Vec nextPos;
+    Vec left;
+    Vec right;
     f32 alpha;
     f32 half;
     f32 s0;
@@ -1227,13 +1227,13 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
     mtxGetPos_E61FC(obj->mtxs[node][0], (Vec *)&pos);
     mtxGetPos_E61FC(obj->mtxs[node + 1][0], (Vec *)&nextPos);
     vecSub_E4768((Vec *)&nextPos, (Vec *)&pos, (Vec *)&left);
-    left[1] += 0.00001f;
+    left.y += 0.00001f;
     vecNormalize_E4C50((Vec *)&left, (Vec *)&axis);
     mtxGetAxisY_E6E2C(obj->mtxs[node][0], (Vec *)&left);
     vecCross_E53D0((Vec *)&axis, (Vec *)&left, (Vec *)&right);
     mtxSetAxes_E6E2C(mtx, (Vec *)&left, (Vec *)&axis, (Vec *)&right);
-    vecFromPolar((Vec *) left, 0x4000, 182.04445f * seg->angles[cur]);
-    PSMTXMultVecSR(mtx, (Vec *) left, (Vec *) right);
+    vecFromPolar(&left, 0x4000, 182.04445f * seg->angles[cur]);
+    PSMTXMultVecSR(mtx, &left, &right);
     vecNormalize_E4C50((Vec *)&right, (Vec *)&left);
     vecScale_E4C50((Vec *)&left, (Vec *)&right, seg->radii[cur]);
     vecScale_E4C50((Vec *)&axis, (Vec *)&left, seg->dists[cur]);
@@ -1249,14 +1249,14 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
             mtxGetPos_E61FC(obj->mtxs[node][0], (Vec *)&pos);
             mtxGetPos_E61FC(obj->mtxs[node + 1][0], (Vec *)&nextPos);
             vecSub_E4768((Vec *)&nextPos, (Vec *)&pos, (Vec *)&left);
-            left[1] += 0.00001f;
+            left.y += 0.00001f;
             vecNormalize_E4C50((Vec *)&left, (Vec *)&axis);
             mtxGetAxisY_E6E2C(obj->mtxs[node][0], (Vec *)&left);
             vecCross_E53D0((Vec *)&axis, (Vec *)&left, (Vec *)&right);
             mtxSetAxes_E6E2C(mtx, (Vec *)&left, (Vec *)&axis, (Vec *)&right);
         }
-        vecFromPolar((Vec *) left, 0x4000, 182.04445f * seg->angles[next]);
-        PSMTXMultVecSR(mtx, (Vec *) left, (Vec *) right);
+        vecFromPolar(&left, 0x4000, 182.04445f * seg->angles[next]);
+        PSMTXMultVecSR(mtx, &left, &right);
         vecNormalize_E4C50((Vec *)&right, (Vec *)&left);
         vecScale_E4C50((Vec *)&left, (Vec *)&right, seg->radii[next]);
         vecScale_E4C50((Vec *)&axis, (Vec *)&left, seg->dists[next]);
@@ -1266,7 +1266,7 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
         next = (cur + 1) % seg->maxPoints;
         vecSub_E4768((Vec *)&curPt, (Vec *)&prevPt, (Vec *)&left);
         if (!(i & 1)) {
-            f32 len = PSVECMag((Vec *) left) / width;
+            f32 len = PSVECMag(&left) / width;
             s0 = obj->texStart;
             s1 = 0.4f * texLength_E53D0(len);
             s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
@@ -1279,10 +1279,10 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
         vecAdd_E4C50((Vec *)&left, (Vec *)&prevPt, (Vec *)&left);
         vecAdd_E4C50((Vec *)&right, (Vec *)&prevPt, (Vec *)&right);
         a = alpha * clamp01_E6E2C(i / half);
-        GXPosition3s16(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
+        GXPosition3s16(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
         GXColor4u8(0, 0, 0, a);
         GXTexCoord2f32(s0, 0.0f);
-        GXPosition3s16(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
+        GXPosition3s16(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
         GXColor4u8(0, 0, 0, a);
         GXTexCoord2f32(s0, 1.0f);
         s0 = s1 - s0;
@@ -1293,10 +1293,10 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
     vecScale_E4C50((Vec *)&normal, (Vec *)&right, -obj->width);
     vecAdd_E4C50((Vec *)&left, (Vec *)&curPt, (Vec *)&left);
     vecAdd_E4C50((Vec *)&right, (Vec *)&curPt, (Vec *)&right);
-    GXPosition3s16(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
+    GXPosition3s16(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
     GXColor4u8(0, 0, 0, 0);
     GXTexCoord2f32(s0, 0.0f);
-    GXPosition3s16(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
+    GXPosition3s16(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
     GXColor4u8(0, 0, 0, 0);
     GXTexCoord2f32(s0, 1.0f);
 }
