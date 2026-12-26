@@ -228,13 +228,14 @@ static f32 truncScales[8][2] = {
 f32 truncDecimals(u32 decimals, f32 value) {
     u32 i;
     f32 res;
-    f64 tmp;
+    s32 digits;
     if (decimals != 0U) {
         i = decimals - 1;
         if (i > 7U) {
             i = 7;
         }
-        res = (s32) (value * truncScales[i][0]) * truncScales[i][1];
+        digits = value * truncScales[i][0];
+        res = digits * truncScales[i][1];
     } else {
         res = (s32) value;
     }

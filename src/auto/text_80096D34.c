@@ -908,9 +908,9 @@ s32 testLightLoad(u8 gx_link, char *name, u32 params) {
 /* Sends the cube's vertex indices from i on: position, normal and colour share one index. */
 static inline void cubeSendIndices(s32 i) {
     for (; i < 14; i++) {
-        GXWGFifo.u8 = i;
-        GXWGFifo.u8 = i;
-        GXWGFifo.u8 = i;
+        GXPosition1x8(i);
+        GXNormal1x8(i);
+        GXColor1x8(i);
     }
 }
 
@@ -942,17 +942,17 @@ void testGridSendLines(void) {
     for (i = 0; i < 0x65; i++) {
         GXBegin(0xB0, 0, 0x65);
         for (j = 0; j < 0x65; j++) {
-            GXWGFifo.u16 = i * 0x65 + j;
-            GXWGFifo.u16 = i * 0x65 + j;
-            GXWGFifo.u16 = i * 0x65 + j;
+            GXPosition1x16(i * 0x65 + j);
+            GXNormal1x16(i * 0x65 + j);
+            GXColor1x16(i * 0x65 + j);
         }
     }
     for (i = 0; i < 0x65; i++) {
         GXBegin(0xB0, 0, 0x65);
         for (j = 0; j < 0x65; j++) {
-            GXWGFifo.u16 = i + j * 0x65;
-            GXWGFifo.u16 = i + j * 0x65;
-            GXWGFifo.u16 = i + j * 0x65;
+            GXPosition1x16(i + j * 0x65);
+            GXNormal1x16(i + j * 0x65);
+            GXColor1x16(i + j * 0x65);
         }
     }
 }
@@ -3657,7 +3657,7 @@ s32 testGame(void) {
 }
 
 void testGameInit(void) {
-    s32 buf[6];
+    s32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     HSD_GObj *h;
     s32 *p;
     h = GObj_Create(0x9000, 0x14, 0);

@@ -2708,17 +2708,13 @@ void fxSpriteGXProc(HSD_GObj *gobj, u32 pass) {
             Trail_VecScale(pup, pup, size);
         }
         GXPosition3f32(pos.x - right.x + up.x, pos.y - right.y + up.y, pos.z - right.z + up.z);
-        GXWGFifo.f32 = 0.0f;
-        GXWGFifo.f32 = 0.0f;
+        GXTexCoord2f32(0.0f, 0.0f);
         GXPosition3f32(pos.x + right.x + up.x, pos.y + right.y + up.y, pos.z + right.z + up.z);
-        GXWGFifo.f32 = 1.0f;
-        GXWGFifo.f32 = 0.0f;
+        GXTexCoord2f32(1.0f, 0.0f);
         GXPosition3f32(pos.x - right.x - up.x, pos.y - right.y - up.y, pos.z - right.z - up.z);
-        GXWGFifo.f32 = 0.0f;
-        GXWGFifo.f32 = 1.0f;
+        GXTexCoord2f32(0.0f, 1.0f);
         GXPosition3f32(pos.x + right.x - up.x, pos.y + right.y - up.y, pos.z + right.z - up.z);
-        GXWGFifo.f32 = 1.0f;
-        GXWGFifo.f32 = 1.0f;
+        GXTexCoord2f32(1.0f, 1.0f);
         HSD_StateInvalidate(-1);
     }
 }

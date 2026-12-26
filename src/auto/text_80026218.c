@@ -856,7 +856,7 @@ void editAtkPow(Script *script, ScrThread *unused1, FrameCmd *cmd) {
 void editSetCamRot(Script *script, ScrThread *thread, f32 *entry) {
     EditWork *s;
     s32 *tmp;
-    s32 gap;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     f32 orig[3];
     f32 v[3];
     char buf[0x80];
@@ -955,7 +955,7 @@ void editSetCamRot(Script *script, ScrThread *thread, f32 *entry) {
 void editSetTarRot(Script *script, ScrThread *thread, f32 *entry) {
     EditWork *s;
     s32 *tmp;
-    s32 gap;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     f32 orig[3];
     f32 v[3];
     char buf[0x80];
@@ -1054,7 +1054,7 @@ void editSetTarRot(Script *script, ScrThread *thread, f32 *entry) {
 void editMoveCam(Script *script, ScrThread *thread, u32 *entry) {
     EditWork *s;
     s32 *tmp;
-    s32 gap;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     s32 orig[4];
     s32 v[4];
     char buf[0x80];
@@ -1155,7 +1155,7 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *entry) {
 void editMoveTar(Script *script, ScrThread *thread, u32 *entry) {
     EditWork *s;
     s32 *tmp;
-    s32 gap;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     s32 orig[4];
     s32 v[4];
     char buf[0x80];
@@ -1256,7 +1256,7 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *entry) {
 void editReversal(Script *script, ScrThread *thread, u32 *entry) {
     EditWork *s;
     s32 *tmp;
-    s32 gap;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     s32 orig[2];
     s32 v[2];
     char buf[0x80];

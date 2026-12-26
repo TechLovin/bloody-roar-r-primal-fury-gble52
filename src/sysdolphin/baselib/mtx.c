@@ -137,7 +137,7 @@ void HSD_MtxGetTranslate(Mtx m, Vec *out) {
 }
 
 void HSD_MtxGetScale(Mtx m, Vec *out) {
-    Vec e;
+    Vec pad; /* needs 12 more bytes of frame here; cause unknown */
     Vec a;
     Vec b;
     Vec c;

@@ -340,7 +340,7 @@ void psKillAllParticles(void) {
     HSD_Particle *next;
     HSD_Particle *pp;
     int i;
-    int tmp[2];
+    int pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     for (i = 0; i < 16; i++) {
         pp = psGetParticleList(i);
         while (pp != NULL) {

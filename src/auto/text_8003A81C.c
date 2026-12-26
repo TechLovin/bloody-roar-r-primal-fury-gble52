@@ -310,8 +310,7 @@ void inputPrint(Chr *p, s32 unused) {
 
 void inputPrintHistory(Chr *chr, s32 unused) {
     ChrInput *in = &chr->input;
-    u8 buf2[8];
-    u8 buf[8];
+    char buf[16];
     s32 idx;
     s32 i = 0;
     idx = in->head + 1;
@@ -336,7 +335,7 @@ void inputPrintHistory(Chr *chr, s32 unused) {
         if (*e & 0x200) buf[4] = 'G'; else buf[4] = '-';
         buf[5] = ' ';
         buf[6] = 0;
-        dbgPrintf((char *)buf);
+        dbgPrintf(buf);
         if (i == 7) {
             dbgPrintf("\n");
         }

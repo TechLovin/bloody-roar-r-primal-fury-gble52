@@ -25,9 +25,6 @@
 
 static s32 versusTestGridFrame;
 
-#define PV_80091CEC(x, y, z, r, g, b, a) \
-    GXWGFifo.f32 = x; GXWGFifo.f32 = y; GXWGFifo.f32 = z; \
-    GXWGFifo.u8 = r; GXWGFifo.u8 = g; GXWGFifo.u8 = b; GXWGFifo.u8 = a;
 
 static inline void vecScale_8008C154(Vec *v, f32 s) {
     v->x *= s;
@@ -448,12 +445,18 @@ void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
         GXLoadPosMtxImm(mtx, 0);
         HSD_StateSetLineWidth(0xC, 5);
         GXBegin(0xA8, 0, 6);
-        PV_80091CEC(-5.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
-        PV_80091CEC(5.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
-        PV_80091CEC(0.0f, -5.0f, 0.0f, 0, 0xFF, 0, 0xFF)
-        PV_80091CEC(0.0f, 5.0f, 0.0f, 0, 0xFF, 0, 0xFF)
-        PV_80091CEC(0.0f, 0.0f, -5.0f, 0, 0, 0xFF, 0xFF)
-        PV_80091CEC(0.0f, 0.0f, 5.0f, 0, 0, 0xFF, 0xFF)
+        GXPosition3f32(-5.0f, 0.0f, 0.0f);
+        GXColor4u8(0xFF, 0, 0, 0xFF);
+        GXPosition3f32(5.0f, 0.0f, 0.0f);
+        GXColor4u8(0xFF, 0, 0, 0xFF);
+        GXPosition3f32(0.0f, -5.0f, 0.0f);
+        GXColor4u8(0, 0xFF, 0, 0xFF);
+        GXPosition3f32(0.0f, 5.0f, 0.0f);
+        GXColor4u8(0, 0xFF, 0, 0xFF);
+        GXPosition3f32(0.0f, 0.0f, -5.0f);
+        GXColor4u8(0, 0, 0xFF, 0xFF);
+        GXPosition3f32(0.0f, 0.0f, 5.0f);
+        GXColor4u8(0, 0, 0xFF, 0xFF);
         HSD_StateInitDirect(0, 2);
         HSD_StateSetZMode(1, 3, 1);
         HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
@@ -464,10 +467,14 @@ void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
         nlim = -lim;
         for (i = -10; i < 11; i++) {
             x = 10.0f * i;
-            PV_80091CEC(x, 0.0f, nlim, 0x7F, 0x7F, 0x7F, 0xFF)
-            PV_80091CEC(x, 0.0f, lim, 0x7F, 0x7F, 0x7F, 0xFF)
-            PV_80091CEC(nlim, 0.0f, x, 0x7F, 0x7F, 0x7F, 0xFF)
-            PV_80091CEC(lim, 0.0f, x, 0x7F, 0x7F, 0x7F, 0xFF)
+            GXPosition3f32(x, 0.0f, nlim);
+            GXColor4u8(0x7F, 0x7F, 0x7F, 0xFF);
+            GXPosition3f32(x, 0.0f, lim);
+            GXColor4u8(0x7F, 0x7F, 0x7F, 0xFF);
+            GXPosition3f32(nlim, 0.0f, x);
+            GXColor4u8(0x7F, 0x7F, 0x7F, 0xFF);
+            GXPosition3f32(lim, 0.0f, x);
+            GXColor4u8(0x7F, 0x7F, 0x7F, 0xFF);
         }
     }
 }

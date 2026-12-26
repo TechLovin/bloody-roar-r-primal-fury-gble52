@@ -424,35 +424,26 @@ void movePrintSpeed(Chr *a, s32 unused) {
     dbgPrintf("ROLL%4.2f MOVE%4.2f,%4.2f,%4.2f\n", ANGLE_TO_DEG * a->turnDelta, a->move.x, a->move.y, a->move.z);
 }
 
+/* GUESS: the inlines; they explain the frame of movePrintMtx. */
+static inline f32 *getJointMtx(Model *model, s32 idx) {
+    return model->joints[idx].jobj->mtx[0];
+}
+
+static inline void printMtx(f32 *row) {
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", row[0], row[1], row[2], row[3]);
+    row += 4;
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", row[0], row[1], row[2], row[3]);
+    row += 4;
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", row[0], row[1], row[2], row[3]);
+}
+
 void movePrintMtx(Chr *chr, s32 unused) {
-    f32 *p;
-    f32 tmp[6];
     dbgPrintf("LM\n");
-    p = chr->model->mtx[0];
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
-    p += 4;
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
-    p += 4;
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
+    printMtx(chr->model->mtx[0]);
     dbgPrintf("TSR_LM\n");
-    p = chr->model->poseMtx[0];
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
-    p += 4;
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
-    p += 4;
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
+    printMtx(chr->model->poseMtx[0]);
     dbgPrintf("J_MOVE\n");
-    p = chr->model->joints[0].jobj->mtx[0];
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
-    p += 4;
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
-    p += 4;
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
+    printMtx(getJointMtx(chr->model, 0));
     dbgPrintf("J_HIP\n");
-    p = chr->model->joints[3].jobj->mtx[0];
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
-    p += 4;
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
-    p += 4;
-    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
+    printMtx(getJointMtx(chr->model, 3));
 }

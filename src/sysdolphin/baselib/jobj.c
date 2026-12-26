@@ -1004,7 +1004,7 @@ static inline void jobjUpdateRObj(HSD_JObj *jobj) {
 void resolveIKJoint1(HSD_JObj *jobj) {
     Vec scale;
     Vec pos;
-    Vec unused;
+    Vec pad; /* needs 12 more bytes of frame here; cause unknown */
     Vec xAxis;
     Vec dir;
     Vec zAxis;
