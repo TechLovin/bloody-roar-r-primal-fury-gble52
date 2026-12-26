@@ -234,62 +234,62 @@ void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     case 0:
         if (a0 > 0) {
             packMakePath(buf, 4, 0, 0, 0, 0);
-            aramFileLoad((s32)buf, 0x2000);
+            aramFileLoad(buf, 0x2000);
             packMakePath(buf, 2, a0, 0, 0, 0);
-            aramFileLoad((s32)buf, 0x10000);
+            aramFileLoad(buf, 0x10000);
         }
         if (a1 > 0) {
             packMakePath(buf, 1, 0, 0, 0, 0);
-            aramFileLoad((s32)buf, 0x2000);
+            aramFileLoad(buf, 0x2000);
             packMakePath(buf, 1, a1, 0xA, 0, 0);
-            aramFileLoad((s32)buf, 0x40000);
+            aramFileLoad(buf, 0x40000);
             packMakePath(buf, 1, a1, 0x1E, 0, 0);
-            aramFileLoad((s32)buf, 0x40000);
+            aramFileLoad(buf, 0x40000);
             packMakePath(buf, 1, a1, a2, 0, 0);
-            aramFileLoad((s32)buf, 0x400000);
+            aramFileLoad(buf, 0x400000);
         }
         if (a3 > 0) {
             packMakePath(buf, 1, 0, 0, 0, 0);
-            aramFileLoad((s32)buf, 0x2000);
+            aramFileLoad(buf, 0x2000);
             packMakePath(buf, 1, a3, 0xA, 0, 0);
-            aramFileLoad((s32)buf, 0x80000);
+            aramFileLoad(buf, 0x80000);
             packMakePath(buf, 1, a3, 0x1E, 0, 0);
-            aramFileLoad((s32)buf, 0x80000);
+            aramFileLoad(buf, 0x80000);
             packMakePath(buf, 1, a3, a4, 0, 0);
-            aramFileLoad((s32)buf, 0x800000);
+            aramFileLoad(buf, 0x800000);
         }
         break;
     case 1:
     case 2:
         if (a0 > 0) {
             packMakePath(buf, 4, 0, 0, 0, 0);
-            fileReqLoadAram((s32)buf, 0x2000);
+            fileReqLoadAram(buf, 0x2000);
             packMakePath(buf, 2, a0, 0, 0, 0);
-            fileReqLoadAram((s32)buf, 0x10000);
+            fileReqLoadAram(buf, 0x10000);
         }
         if (a1 > 0) {
             packMakePath(buf, 1, 0, 0, 0, 0);
-            fileReqLoadAram((s32)buf, 0x2000);
+            fileReqLoadAram(buf, 0x2000);
             packMakePath(buf, 1, a1, 0xA, 0, 0);
-            fileReqLoadAram((s32)buf, 0x40000);
+            fileReqLoadAram(buf, 0x40000);
             packMakePath(buf, 1, a1, 0x1E, 0, 0);
             if (a5 == 2) {
-                fileReqLoadAram((s32)buf, 0x40000);
+                fileReqLoadAram(buf, 0x40000);
             }
             packMakePath(buf, 1, a1, a2, 0, 0);
-            fileReqLoadAram((s32)buf, 0x400000);
+            fileReqLoadAram(buf, 0x400000);
         }
         if (a3 > 0) {
             packMakePath(buf, 1, 0, 0, 0, 0);
-            fileReqLoadAram((s32)buf, 0x2000);
+            fileReqLoadAram(buf, 0x2000);
             packMakePath(buf, 1, a3, 0xA, 0, 0);
-            fileReqLoadAram((s32)buf, 0x80000);
+            fileReqLoadAram(buf, 0x80000);
             packMakePath(buf, 1, a3, 0x1E, 0, 0);
             if (a5 == 2) {
-                fileReqLoadAram((s32)buf, 0x80000);
+                fileReqLoadAram(buf, 0x80000);
             }
             packMakePath(buf, 1, a3, a4, 0, 0);
-            fileReqLoadAram((s32)buf, 0x800000);
+            fileReqLoadAram(buf, 0x800000);
         }
         break;
     }

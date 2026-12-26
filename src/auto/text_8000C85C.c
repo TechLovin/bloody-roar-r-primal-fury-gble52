@@ -26,7 +26,7 @@ typedef struct AramFiles {
     /* 0x0C */ u32 **pool;
     /* 0x10 */ ListNode head;
 } AramFiles;
-s32 poolCreate(s32 count, s32 blockSize);
+void *poolCreate(s32 count, s32 blockSize);
 
 static AramFiles aramFiles;
 static char aramRequest[0x20];
@@ -121,20 +121,20 @@ s32 aramFileFree(AramFile *file) {
     return *head;
 }
 
-s32 aramFileLoad(s32 name, s32 flags) {
-    s32 res;
-    s32 blk;
-    u32 r;
-    r = (u32)aramFileFind(name);
-    if (r != 0) {
-        return r;
+AramFile *aramFileLoad(char *name, s32 flags) {
+    AramFile *res;
+    void *blk;
+    AramFile *file;
+    file = aramFileFind(name);
+    if (file != NULL) {
+        return file;
     }
     blk = fileLoadAlloc(name);
-    if (blk == 0) {
-        return 0;
+    if (blk == NULL) {
+        return NULL;
     }
-    res = aramFileAdd((const char *) name, (void *) blk, heapGetBlockSize(&mainHeap, blk), flags);
-    heapFree(&mainHeap, (void *) blk);
+    res = aramFileAdd(name, blk, heapGetBlockSize(&mainHeap, blk), flags);
+    heapFree(&mainHeap, blk);
     return res;
 }
 
@@ -144,13 +144,13 @@ s32 aramFileSetCacheFlags(s32 flags) {
     return old;
 }
 
-s32 aramFileCache(s32 a, s32 b, s32 c) {
+AramFile *aramFileCache(char *name, void *buf, s32 size) {
     u32 d;
 
     if ((d = aramFiles.flags) == 0) {
-        return 0;
+        return NULL;
     }
-    return aramFileAdd((const char *) a, (void *) b, c, d);
+    return aramFileAdd(name, buf, size, d);
 }
 
 
@@ -168,14 +168,14 @@ static inline void advancePos(s32 size) {
 }
 
 /* Appends size bytes to the ARAM file area and makes the entry for them. */
-static inline s32 addFile(const char *name, void *buf, s32 size, s32 flags) {
+static inline AramFile *addFile(const char *name, void *buf, s32 size, s32 flags) {
     AramFile *entry;
     u32 end;
     u32 offset;
     void *src;
 
     if ((end = endOffset(offset = aramFiles.pos, size)) >= aramFileAreaSize) {
-        return 0;
+        return NULL;
     }
     /* copy the file to the ARAM and wait for the transfer */
     src = buf;
@@ -189,14 +189,14 @@ static inline s32 addFile(const char *name, void *buf, s32 size, s32 flags) {
     entry->size = size;
     entry->flags = flags;
     entry->unk18 = 0;
-    return (s32)entry;
+    return entry;
 }
 
-s32 aramFileAdd(const char *name, void *buf, s32 size, s32 flags) {
+AramFile *aramFileAdd(const char *name, void *buf, s32 size, s32 flags) {
 
     size = (size + 0x1F) & ~0x1F;
     if (aramFiles.count + 1 >= aramFiles.max) {
-        return 0;
+        return NULL;
     }
     return addFile(name, buf, size, flags);
 }
@@ -219,42 +219,40 @@ AramFile *aramFileNew(s32 offset, const char *name) {
     AramFile *file;
     ListNode *head;
     s32 len;
-    s32 s;
+    const char *s;
 
     files->count += 1;
     file = poolGet((Pool *) files->pool);
-    s = (s32) name;
+    s = name;
     head = files->head.prev;
     head->next->prev = &file->node;
     file->node.item = file;
     file->node.prev = head;
     file->node.next = head->next;
     head->next = &file->node;
-    len = strlen((char *) s);
+    len = strlen(s);
     if (len > 0xF) {
-        s = len + s;
-        s -= 0xF;
+        s += len - 0xF;
     }
-    strcpy(file->name, (const char *) s);
+    strcpy(file->name, s);
     file->offset = offset;
     return file;
 }
 
 /* Entries only keep the last 15 characters of a name. */
-static inline s32 compareEntryName(char *entryName, s32 name) {
-    s32 len = strlen((char *)name);
+static inline s32 compareEntryName(char *entryName, char *name) {
+    s32 len = strlen(name);
     if (len > 0xF) {
-        name = len + name;
-        name -= 0xF;
+        name += len - 0xF;
     }
-    return strcmp((const char *) entryName, (const char *) name);
+    return strcmp(entryName, name);
 }
 
-AramFile *aramFileFind(s32 name) {
+AramFile *aramFileFind(char *name) {
     AramFile *e;
     ListNode *p;
     for (p = aramFiles.head.next; (e = p->item) != LIST_END; p = p->next) {
-        if (compareEntryName(e->name, (s32)name) == 0) {
+        if (compareEntryName(e->name, name) == 0) {
             return e;
         }
     }
@@ -268,18 +266,17 @@ static inline ListNode *firstEntry(void) {
 static inline AramFile *findEntry(char *name) {
     AramFile *e;
     s32 len;
-    s32 tail;
+    char *tail;
     char *entryName;
     ListNode *p;
     for (p = firstEntry(); (e = p->item) != LIST_END; p = p->next) {
-        tail = (s32)name;
+        tail = name;
         entryName = e->name;
-        len = strlen((char *)tail);
+        len = strlen(tail);
         if (len > 0xF) {
-            tail = len + tail;
-            tail -= 0xF;
+            tail += len - 0xF;
         }
-        if (strcmp((const char *) entryName, (const char *) tail) == 0) {
+        if (strcmp(entryName, tail) == 0) {
             return e;
         }
     }
@@ -306,7 +303,7 @@ static inline AramFile *lookupEntry(char *name) {
     ListNode *p;
     for (p = aramFiles.head.next; p->item != LIST_END; p = p->next) {
         AramFile *e = p->item;
-        if (compareEntryName(e->name, (s32)name) == 0) {
+        if (compareEntryName(e->name, name) == 0) {
             return e;
         }
     }
@@ -314,17 +311,17 @@ static inline AramFile *lookupEntry(char *name) {
 }
 
 /* Copies an entry's data from ARAM to main memory and waits for the transfer. */
-static inline void readEntry(AramFile *e, s32 dst) {
+static inline void readEntry(AramFile *e, void *dst) {
     s32 size = e->size;
     s32 offset = e->offset;
     aramFileBusy = 1;
-    DCInvalidateRange((void *) dst, size);
-    ARQPostRequest((ARQRequest *) aramRequest, 0, 1, 1, aramFileBase + offset, dst, size, (ARQCallback) aramFileTransferDone);
+    DCInvalidateRange(dst, size);
+    ARQPostRequest((ARQRequest *) aramRequest, 0, 1, 1, aramFileBase + offset, (u32) dst, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
 
-u32 aramFileRead(char *name, s32 dst) {
+u32 aramFileRead(char *name, void *dst) {
     AramFile *e = lookupEntry(name);
     if (e == NULL) {
         return 0;
@@ -334,16 +331,16 @@ u32 aramFileRead(char *name, s32 dst) {
 }
 
 /* Copies size bytes at offset in the ARAM file area to main memory and waits for the transfer. */
-static inline void readAram(s32 offset, s32 dst, s32 size) {
+static inline void readAram(s32 offset, void *dst, s32 size) {
     aramFileBusy = 1;
-    DCInvalidateRange((void *) dst, size);
-    ARQPostRequest((ARQRequest *) aramRequest, 0, 1, 1, aramFileBase + offset, dst, size, (ARQCallback) aramFileTransferDone);
+    DCInvalidateRange(dst, size);
+    ARQPostRequest((ARQRequest *) aramRequest, 0, 1, 1, aramFileBase + offset, (u32) dst, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
 
-s32 aramFileReadSize(s32 arg, s32 dst, s32 offset, s32 size) {
-    AramFile *e = lookupEntry((char *)arg);
+s32 aramFileReadSize(char *name, void *dst, s32 offset, s32 size) {
+    AramFile *e = lookupEntry(name);
     if (e == NULL) {
         return 0;
     }
@@ -352,19 +349,19 @@ s32 aramFileReadSize(s32 arg, s32 dst, s32 offset, s32 size) {
 }
 
 /* Copies size bytes from main memory to offset in the ARAM file area and waits for the transfer. */
-static inline void writeAramReq(char *req, s32 offset, s32 src, s32 size) {
+static inline void writeAramReq(char *req, s32 offset, void *src, s32 size) {
     aramFileBusy = 1;
-    DCFlushRange((void *) src, (size + 0x1F) & ~0x1F);
-    ARQPostRequest((ARQRequest *) req, 0, 0, 1, src, aramFileBase + offset, size, (ARQCallback) aramFileTransferDone);
+    DCFlushRange(src, (size + 0x1F) & ~0x1F);
+    ARQPostRequest((ARQRequest *) req, 0, 0, 1, (u32) src, aramFileBase + offset, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
 
 /* readAram with the caller's ARQ request. */
-static inline void readAramReq(char *req, s32 offset, s32 dst, s32 size) {
+static inline void readAramReq(char *req, s32 offset, void *dst, s32 size) {
     aramFileBusy = 1;
-    DCInvalidateRange((void *) dst, size);
-    ARQPostRequest((ARQRequest *) req, 0, 1, 1, aramFileBase + offset, dst, size, (ARQCallback) aramFileTransferDone);
+    DCInvalidateRange(dst, size);
+    ARQPostRequest((ARQRequest *) req, 0, 1, 1, aramFileBase + offset, (u32) dst, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
@@ -394,10 +391,10 @@ void aramFileCompact(s32 unused0) {
         if (best->offset == *pos) {
             *pos += best->size;
         } else {
-            buf = (void *) heapAlloc(&mainHeap, best->size);
-            readAramReq((char *) (files + 1), best->offset, (s32) buf, best->size);
+            buf = heapAlloc(&mainHeap, best->size);
+            readAramReq((char *) (files + 1), best->offset, buf, best->size);
             best->offset = *pos;
-            writeAramReq((char *) (files + 1), best->offset, (s32) buf, best->size);
+            writeAramReq((char *) (files + 1), best->offset, buf, best->size);
             *pos += best->size;
             heapFree(&mainHeap, buf);
         }

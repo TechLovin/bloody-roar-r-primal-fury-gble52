@@ -178,7 +178,7 @@ void parTaskFree(void *data) {
 }
 
 s32 parFollowInit(HSD_Particle *pp) {
-    void **pool = (void **) parFollowPool;
+    void **pool = parFollowPool;
     void **head = *pool;
     ParFollow *follow;
     if (head == NULL) {

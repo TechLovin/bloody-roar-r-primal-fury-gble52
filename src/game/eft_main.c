@@ -34,17 +34,17 @@ void **fxTrailGlowTaskPool;
 void **fxTrailBoltTaskPool;
 void **fxSparkTaskPool;
 void **fxBoltTaskPool;
-s32 fxBoltEntryPool;
-s32 fxBoltPool;
+void **fxBoltEntryPool;
+void **fxBoltPool;
 s32 **fxSparkPool;
 s32 **fxScriptPool;
 s32 **fxModelPool;
-s32 fxOpModelPool;
+void **fxOpModelPool;
 s32 **fxAnimPool;
-s32 parFollowPool;
+void **parFollowPool;
 s32 **fxHitPool;
 
-s32 poolCreate(s32 count, s32 blockSize);
+void *poolCreate(s32 count, s32 blockSize);
 void fxInit(void) {
     fxPoolInit();
     parInit(0x4B0, 0x78, 0x78);
@@ -96,23 +96,23 @@ void fxCamFree(void *data) {
 }
 
 void fxPoolInit(void) {
-    fxTaskPool = (void **) taskPoolCreate(0x3C, 0x70);
-    fxTrailTaskPool = (void **) taskPoolCreate(0x18, sizeof(FxTrail));
-    fxTrailMultiTaskPool = (void **) taskPoolCreate(0x10, sizeof(FxTrailMulti));
-    fxTrailClawTaskPool = (void **) taskPoolCreate(0x10, sizeof(FxTrailClaw));
-    fxTrailGlowTaskPool = (void **) taskPoolCreate(0x10, sizeof(FxTrailGlow));
-    fxTrailBoltTaskPool = (void **) taskPoolCreate(0x18, sizeof(FxTrailBolt));
-    fxSparkTaskPool = (void **) taskPoolCreate(0x18, 0x70);
-    fxBoltTaskPool = (void **) taskPoolCreate(0x28, 0x90);
+    fxTaskPool = taskPoolCreate(0x3C, 0x70);
+    fxTrailTaskPool = taskPoolCreate(0x18, sizeof(FxTrail));
+    fxTrailMultiTaskPool = taskPoolCreate(0x10, sizeof(FxTrailMulti));
+    fxTrailClawTaskPool = taskPoolCreate(0x10, sizeof(FxTrailClaw));
+    fxTrailGlowTaskPool = taskPoolCreate(0x10, sizeof(FxTrailGlow));
+    fxTrailBoltTaskPool = taskPoolCreate(0x18, sizeof(FxTrailBolt));
+    fxSparkTaskPool = taskPoolCreate(0x18, 0x70);
+    fxBoltTaskPool = taskPoolCreate(0x28, 0x90);
     fxBoltEntryPool = poolCreate(0x320, 0x18);
     fxBoltPool = poolCreate(0x12C, 0x70);
-    fxSparkPool = (s32 **) poolCreate(0x78, 0x44);
-    fxScriptPool = (s32 **) poolCreate(0x8C, 0x70);
-    fxModelPool = (s32 **) poolCreate(0x8C, 0x10);
+    fxSparkPool = poolCreate(0x78, 0x44);
+    fxScriptPool = poolCreate(0x8C, 0x70);
+    fxModelPool = poolCreate(0x8C, 0x10);
     fxOpModelPool = poolCreate(0x78, 0xA4);
-    fxAnimPool = (s32 **) poolCreate(0x190, 0x48);
+    fxAnimPool = poolCreate(0x190, 0x48);
     parFollowPool = poolCreate(4, 0x14);
-    fxHitPool = (s32 **) poolCreate(0x20, 0x40);
+    fxHitPool = poolCreate(0x20, 0x40);
 }
 
 void fxPoolFree(void) {
@@ -124,14 +124,14 @@ void fxPoolFree(void) {
     heapFree(&mainHeap, fxTrailBoltTaskPool);
     heapFree(&mainHeap, fxSparkTaskPool);
     heapFree(&mainHeap, fxBoltTaskPool);
-    heapFree(&mainHeap, (void *) fxBoltEntryPool);
-    heapFree(&mainHeap, (void *) fxBoltPool);
+    heapFree(&mainHeap, fxBoltEntryPool);
+    heapFree(&mainHeap, fxBoltPool);
     heapFree(&mainHeap, fxSparkPool);
     heapFree(&mainHeap, fxScriptPool);
     heapFree(&mainHeap, fxModelPool);
-    heapFree(&mainHeap, (void *) fxOpModelPool);
+    heapFree(&mainHeap, fxOpModelPool);
     heapFree(&mainHeap, fxAnimPool);
-    heapFree(&mainHeap, (void *) parFollowPool);
+    heapFree(&mainHeap, parFollowPool);
     heapFree(&mainHeap, fxHitPool);
 }
 

@@ -263,7 +263,7 @@ static inline void releaseBolt_E4C50(FxBoltBranch *bolt) {
         next = e->next;
         prev->next = next;
         next->prev = prev;
-        poolFree_E4C50((void **) fxBoltEntryPool, e);
+        poolFree_E4C50(fxBoltEntryPool, e);
         n = n->next;
     }
     {
@@ -271,7 +271,7 @@ static inline void releaseBolt_E4C50(FxBoltBranch *bolt) {
         ListNode *boltNext = bolt->node.next;
         boltPrev->next = boltNext;
         boltNext->prev = boltPrev;
-        poolFree_E4C50((void **) fxBoltPool, bolt);
+        poolFree_E4C50(fxBoltPool, bolt);
     }
 }
 
@@ -408,7 +408,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
     s32 n;
     FxBoltPoint *pt;
 
-    bolt = poolAlloc_E4768((void **) fxBoltPool);
+    bolt = poolAlloc_E4768(fxBoltPool);
     if (bolt == NULL) {
         return NULL;
     }
@@ -438,7 +438,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
         bolt->param.length = param->length;
         bolt->param.branchRate = param->branchRate;
         for (i = 0; i < bolt->param.maxPoints;) {
-            ent = poolAlloc_E4768((void **) fxBoltEntryPool);
+            ent = poolAlloc_E4768(fxBoltEntryPool);
             if (ent == NULL) {
                 bolt->param.maxPoints = i;
                 break;
@@ -478,7 +478,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
         bolt->param.length = randRange_E4C50(param->length, param->length / 4.0f);
         bolt->param.branchRate = 0.6f * param->branchRate;
         for (i = 0; i < bolt->param.maxPoints;) {
-            ent = poolAlloc_E4768((void **) fxBoltEntryPool);
+            ent = poolAlloc_E4768(fxBoltEntryPool);
             if (ent == NULL) {
                 bolt->param.maxPoints = i;
                 break;
@@ -526,7 +526,7 @@ void fxBoltRemoveBranch(FxBoltBranch *bolt) {
         ent = (void **) e - 1;
         prev->next = next;
         next->prev = prev;
-        pool = (void **) fxBoltEntryPool;
+        pool = fxBoltEntryPool;
         ent[0] = *pool;
         *pool = ent;
         n = n->next;
@@ -536,7 +536,7 @@ void fxBoltRemoveBranch(FxBoltBranch *bolt) {
     ent = (void **) bolt - 1;
     prev->next = next;
     next->prev = prev;
-    pool = (void **) fxBoltPool;
+    pool = fxBoltPool;
     ent[0] = *pool;
     *pool = ent;
 }

@@ -113,7 +113,7 @@ u32 *HSD_AllocateXFB(s32 count, GXRenderModeObj *mode) {
     return FrameBuffer;
 }
 
-u32 HSD_AllocateFifo(s32 size) {
+void *HSD_AllocateFifo(s32 size) {
     u32 ret;
     u32 lo;
     u32 hi;
@@ -132,7 +132,7 @@ u32 HSD_AllocateFifo(s32 size) {
         }
         OSSetArenaLo((void *) lo);
     }
-    return ret;
+    return (void *) ret;
 }
 
 void HSD_GXInit(void) {

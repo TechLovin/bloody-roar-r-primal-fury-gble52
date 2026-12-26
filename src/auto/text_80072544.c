@@ -47,7 +47,7 @@ u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
-        r = heapAlloc(&mainHeap, *a);
+        r = (s32) heapAlloc(&mainHeap, *a);
         thread->result = r;
         thread->cond = r;
         break;
@@ -59,7 +59,7 @@ u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 2:
         p = scrGetOperand(script, thread, &a, p);
-        r = heapAlloc(&mainHeap, heapGetLargestFree(&mainHeap));
+        r = (s32) heapAlloc(&mainHeap, heapGetLargestFree(&mainHeap));
         thread->result = r;
         thread->cond = r;
         break;
@@ -123,7 +123,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
-        r = F_Load((s32)p, *a);
+        r = F_Load((char *) p, (void *) *a);
         thread->result = r;
         thread->cond = r;
         for (;;) {
@@ -150,7 +150,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         }
         break;
     case 2:
-        r = fileLoadAlloc((s32)p);
+        r = (s32) fileLoadAlloc((char *) p);
         thread->result = r;
         p++;
         thread->cond = r;
@@ -164,7 +164,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         }
         break;
     case 3:
-        r = fileLoadAllocEnd((s32)p);
+        r = (s32) fileLoadAllocEnd((char *) p);
         thread->result = r;
         p++;
         thread->cond = r;
@@ -178,7 +178,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         }
         break;
     case 4:
-        r = F_IsFile((s32)p);
+        r = F_IsFile((char *) p);
         thread->result = r;
         p++;
         thread->cond = r;
@@ -193,7 +193,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 5:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = F_Load(*b, *a);
+        r = F_Load((char *) *b, (void *) *a);
         thread->result = r;
         thread->cond = r;
         break;
@@ -207,19 +207,19 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 7:
         p = scrGetOperand(script, thread, &a, p);
-        r = fileLoadAlloc(*a);
+        r = (s32) fileLoadAlloc((char *) *a);
         thread->result = r;
         thread->cond = r;
         break;
     case 8:
         p = scrGetOperand(script, thread, &a, p);
-        r = fileLoadAllocEnd(*a);
+        r = (s32) fileLoadAllocEnd((char *) *a);
         thread->result = r;
         thread->cond = r;
         break;
     case 9:
         p = scrGetOperand(script, thread, &a, p);
-        r = F_IsFile(*a);
+        r = F_IsFile((char *) *a);
         thread->result = r;
         thread->cond = r;
         break;
@@ -231,7 +231,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 11:
         p = scrGetOperand(script, thread, &a, p);
-        aramFileLoad((s32)p, *a);
+        aramFileLoad((char *) p, *a);
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -243,7 +243,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 12:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        aramFileLoad(*a, *b);
+        aramFileLoad((char *) *a, *b);
         break;
     case 13:
         p = scrGetOperand(script, thread, &a, p);
@@ -253,7 +253,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 14:
         p = scrGetOperand(script, thread, &a, p);
-        r = packOpen(p, *a);
+        r = packOpen((char *) p, *a);
         thread->result = r;
         thread->cond = r;
         for (;;) {
@@ -295,7 +295,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 20:
         p = scrGetOperand(script, thread, &a, p);
-        r = fileReqLoadAram((s32)p, *a);
+        r = fileReqLoadAram((char *) p, *a);
         thread->result = r;
         thread->cond = r;
         for (;;) {
@@ -309,7 +309,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 21:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fileReqLoadAram(*a, *b);
+        r = fileReqLoadAram((char *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;

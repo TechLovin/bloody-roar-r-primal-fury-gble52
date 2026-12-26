@@ -659,8 +659,8 @@ static char *efNames[64] = {
     "COMBO0", "COMBO1", "TESCAPE", "TIGER", "FLAG0", "FLAG1", "FLAG2", "FLAG3",
 };
 
-s32 chrGetAttackFlagName(s32 bit) {
-    return (s32)kfNames[bit];
+char *chrGetAttackFlagName(s32 bit) {
+    return kfNames[bit];
 }
 
 void chrPrintFlags(Chr *chr, s32 kind) {

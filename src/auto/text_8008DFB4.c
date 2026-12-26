@@ -20,9 +20,9 @@
 /* The files of a sound group, kept until sndBankUnload. */
 typedef struct SndGroup {
     /* 0x00 */ struct SndGroup *next;
-    /* 0x04 */ s32 pool;
-    /* 0x08 */ s32 project;
-    /* 0x0C */ s32 sampleDir;
+    /* 0x04 */ void *pool;
+    /* 0x08 */ void *project;
+    /* 0x0C */ void *sampleDir;
 } SndGroup; /* size: 0x10 */
 
 /* A command that waits for sndRequestRun. */
@@ -65,49 +65,45 @@ static s32 lbl_801FF644;
 static s32 sndBankGroup;
 
 /* GUESS: inlines of their own, for the frame their results take. */
-static inline s32 sndLoadFile(char *buffer, char *format, s32 name) {
+static inline void *sndLoadFile(char *buffer, char *format, char *name) {
     sprintf(buffer, format, name);
-    return fileLoadAudioAlloc((s32) buffer);
+    return fileLoadAudioAlloc(buffer);
 }
 
-static inline s32 sndLoadSample(char *buffer, char *format, s32 name) {
+static inline void *sndLoadSample(char *buffer, char *format, char *name) {
     sprintf(buffer, format, name);
-    return fileLoadAlloc((s32) buffer);
+    return fileLoadAlloc(buffer);
 }
 
-s32 sndLoadGroup(s32 path, u16 gid) {
-    s32 a, b, c, d;
+s32 sndLoadGroup(char *path, u16 gid) {
+    void *pool, *project, *sampleDir, *samples;
     SndGroup *node;
-    s32 r27;
+    s32 ret;
     char fileName[200];
 
     sndGroupCount += 1;
     lbl_801FF644 += 1;
-    a = sndLoadFile(fileName, "%s.poo", path);
-    if (a == 0) {
+    if ((pool = sndLoadFile(fileName, "%s.poo", path)) == NULL) {
         return 0;
     }
-    b = sndLoadFile(fileName, "%s.pro", path);
-    if (b == 0) {
+    if ((project = sndLoadFile(fileName, "%s.pro", path)) == NULL) {
         return 0;
     }
-    c = sndLoadFile(fileName, "%s.sdi", path);
-    if (c == 0) {
+    if ((sampleDir = sndLoadFile(fileName, "%s.sdi", path)) == NULL) {
         return 0;
     }
-    d = sndLoadSample(fileName, "%s.sam", path);
-    if (d == 0) {
+    if ((samples = sndLoadSample(fileName, "%s.sam", path)) == NULL) {
         return 0;
     }
-    r27 = sndPushGroup((void *) b, gid, (void *) d, (void *) c, (void *) a);
-    heapFree(&mainHeap, (void *) d);
+    ret = sndPushGroup(project, gid, samples, sampleDir, pool);
+    heapFree(&mainHeap, samples);
     node = HSD_AudioMalloc(sizeof(SndGroup));
-    node->pool = a;
-    node->project = b;
-    node->sampleDir = c;
+    node->pool = pool;
+    node->project = project;
+    node->sampleDir = sampleDir;
     node->next = sndGroupList;
     sndGroupList = node;
-    return r27;
+    return ret;
 }
 
 void seFreeFinished(void) {
@@ -415,7 +411,7 @@ s32 sndBankLoad(s32 bankNo, s32 kind, s32 unused2) {
     if (result == 0) {
         return -1;
     }
-    if (sndLoadGroup((s32) &name, sndBankGroup) == 0) {
+    if (sndLoadGroup(name, sndBankGroup) == 0) {
         return 0;
     }
     sndBankCount += 1;
@@ -429,9 +425,9 @@ static inline s32 sndUnloadGroup(void) {
     sndGroupCount--;
     r = sndPopGroup();
     p = sndGroupList;
-    HSD_AudioFree((void *) p->pool);
-    HSD_AudioFree((void *) p->project);
-    HSD_AudioFree((void *) p->sampleDir);
+    HSD_AudioFree(p->pool);
+    HSD_AudioFree(p->project);
+    HSD_AudioFree(p->sampleDir);
     sndGroupList = p->next;
     HSD_AudioFree(p);
     return r;

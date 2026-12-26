@@ -224,7 +224,7 @@ s32 bootLoadTask(s32 *w, u32 msg) {
     case 2:
         switch (w[3]) {
         case 0:
-            if (fileReqLoadAram((s32)("fpack/game0000.fpk"), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram("fpack/game0000.fpk", 0x2000) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -235,7 +235,7 @@ s32 bootLoadTask(s32 *w, u32 msg) {
     case 3:
         switch (w[3]) {
         case 0:
-            if (fileReqLoadAram((s32)("fpack/game0003.fpk"), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram("fpack/game0003.fpk", 0x2000) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -246,7 +246,7 @@ s32 bootLoadTask(s32 *w, u32 msg) {
     case 4:
         switch (w[3]) {
         case 0:
-            if (fileReqLoadAram((s32)("fpack/game0002.fpk"), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram("fpack/game0002.fpk", 0x2000) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -257,7 +257,7 @@ s32 bootLoadTask(s32 *w, u32 msg) {
     case 5:
         switch (w[3]) {
         case 0:
-            if (fileReqLoadAram((s32)("fpack/chr/cmn0000.fpk"), 0x200) >= 0) w[3]++;
+            if (fileReqLoadAram("fpack/chr/cmn0000.fpk", 0x200) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -268,7 +268,7 @@ s32 bootLoadTask(s32 *w, u32 msg) {
     case 6:
         switch (w[3]) {
         case 0:
-            if (fileReqLoadAram((s32)("fpack/seq0000.fpk"), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram("fpack/seq0000.fpk", 0x2000) >= 0) w[3]++;
             break;
         case 1:
             packOpen("fpack/seq0000.fpk", 4);

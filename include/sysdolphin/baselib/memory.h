@@ -4,6 +4,6 @@
 #include "common.h"
 
 void HSD_Free(void *ptr);
-s32 HSD_MemAlloc(s32 size);
+void *HSD_MemAlloc(s32 size);
 
 #endif

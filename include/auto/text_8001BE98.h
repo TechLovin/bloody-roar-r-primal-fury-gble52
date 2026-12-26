@@ -31,7 +31,7 @@ s32 chrMapVoice(Chr *p, s32 voice);
 void chrPrintAction(Chr *chr, s32 unused);
 void chrPrintAttack(Chr *chr, s32 unused);
 void chrPrintTimers(Chr *chr, s32 unused);
-s32 chrGetAttackFlagName(s32 bit);
+char *chrGetAttackFlagName(s32 bit);
 void chrPrintFlags(Chr *chr, s32 kind);
 void chrPrintCombo(Chr *chr, s32 unused);
 void chrUpdateLookTarget(Chr *arg0);

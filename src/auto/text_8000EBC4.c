@@ -21,7 +21,7 @@ typedef struct AssetList {
 /* Debug reports are compiled out; their arguments are still evaluated. */
 #define SCENE_REPORT (void)
 
-s32 poolCreate(s32 count, s32 blockSize);
+void *poolCreate(s32 count, s32 blockSize);
 
 static AssetList assetList;
 
@@ -402,7 +402,7 @@ void *assetLoad(s32 name, s32 flags) {
         ent->flags = flags;
         ent->jcv = 0;
         setExtension(path, (const char *)name, ".jcv");
-        if (F_IsFile((s32) path) == 0) {
+        if (F_IsFile(path) == 0) {
             s32 i;
             s32 cnt = 0;
             ent->jcv = (u32)assetLoadFile(path, flags & 0x800);
@@ -585,9 +585,9 @@ void *assetAlloc(s32 size, u32 atEnd) {
 void *assetLoadFile(void *path, u32 atEnd) {
     void *mem;
     if (atEnd == 0) {
-        mem = (void *) fileLoadAlloc((s32) path);
+        mem = (void *) fileLoadAlloc(path);
     } else {
-        mem = (void *) fileLoadAllocEnd((s32) path);
+        mem = (void *) fileLoadAllocEnd(path);
     }
     return mem;
 }

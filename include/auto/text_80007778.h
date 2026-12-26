@@ -43,7 +43,7 @@ typedef struct ListNode {
 
 void heapInit(Heap *heap, HeapBlk *blk, s32 size);
 void heapFree(Heap *heap, void *ptr);
-int heapAlloc(Heap *heap, s32 size);
+void *heapAlloc(Heap *heap, s32 size);
 void *heapAllocEnd(Heap *heap, s32 size);
 void *heapRealloc(Heap *heap, void *ptr, int size);
 u32 heapGetLargestFree(Heap *heap);
@@ -52,10 +52,10 @@ s32 heapCountFree(Heap *heap);
 s32 heapCountUsed(Heap *heap);
 void heapDrawMap(Heap *heap, s32 x0, s32 y);
 s32 fn_80007D6C(Heap *heap, void *ptr, s32 unused2);
-s32 heapGetBlockSize(Heap *heap, s32 ptr);
+s32 heapGetBlockSize(Heap *heap, void *ptr);
 s32 *taskCreateFirst(s32 list, void *func, s32 size);
 s32 *taskCreate(s32 list, void *func, s32 size);
-s32 taskPoolCreate(s32 count, s32 size);
+void *taskPoolCreate(s32 count, s32 size);
 void *taskCreateFromPool(s32 list, void *func, void **pool);
 void taskInit(void);
 void taskRunAll(void);

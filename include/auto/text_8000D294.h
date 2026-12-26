@@ -32,8 +32,11 @@ typedef struct FileReqWork {
 s32 fileUpdate(s32 unused);
 s32 fileReqTask(FileReqWork *work, u32 msg);
 int fileReqGetCount(void);
-s32 fileReqLoadSize(s32 path, s32 data, s32 offset, s32 size);
-s32 fileReqLoadAram(s32 path, s32 cacheFlags);
+s32 fileReqLoadSize(char *path, void *data, s32 offset, s32 size);
+void *fileReqLoadAlloc(char *path);
+void *fileReqLoadAllocEnd(char *path);
+void *fileReqLoadOSAlloc(char *path);
+s32 fileReqLoadAram(char *path, s32 cacheFlags);
 void fileReqInit(s32 max);
 void fileReqFreeAll(void);
 FileReq *fileReqNew(const char *name);

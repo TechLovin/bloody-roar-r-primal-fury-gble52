@@ -3,16 +3,17 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/memory.h"
+#include "dolphin/os.h"
 
 void HSD_Free(void *ptr) {
     OSFreeToHeap(HSD_GetHeap(), ptr);
 }
 
-s32 HSD_MemAlloc(s32 size) {
-    s32 adr;
+void *HSD_MemAlloc(s32 size) {
+    void *adr;
 
     if (size <= 0) {
-        return 0;
+        return NULL;
     }
     adr = OSAllocFromHeap(HSD_GetHeap(), size);
     if (adr == 0) {

@@ -7,6 +7,7 @@
 #include "auto/text_8000984C.h"
 #include "auto/text_8000A300.h"
 #include "auto/text_8000B108.h"
+#include "auto/text_8000B850.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000D294.h"
 #include "auto/text_8000DDBC.h"
@@ -67,7 +68,7 @@ static inline void releaseFileReq(FileReq *item) {
     }
 }
 
-s32 poolCreate(s32 count, s32 blockSize);
+void *poolCreate(s32 count, s32 blockSize);
 
 s32 fileUpdate(s32 unused) {
     s32 ret = 0;
@@ -182,13 +183,13 @@ s32 fileReqTask(FileReqWork *work, u32 msg) {
                         req->size = (req->file.length + 0x1F) & ~0x1F;
                     }
                     if (req->flags & 0x22) {
-                        req->data = (void *) heapAlloc(&mainHeap, req->size);
+                        req->data = heapAlloc(&mainHeap, req->size);
                     }
                     if (req->flags & 4) {
                         req->data = heapAllocEnd(&mainHeap, req->size);
                     }
                     if (req->flags & 8) {
-                        req->data = (void *) osHeapAlloc(req->size);
+                        req->data = osHeapAlloc(req->size);
                     }
                     req->step++;
                 }
@@ -240,14 +241,14 @@ int fileReqGetCount() {
     return i;
 }
 
-s32 fileReqLoadSize(s32 path, s32 data, s32 offset, s32 size) {
+s32 fileReqLoadSize(char *path, void *data, s32 offset, s32 size) {
     s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     s32 ret;
     s32 flags;
     FileReq *req;
     FileReq *new;
 
-    req = fileReqFind((char *) path);
+    req = fileReqFind(path);
     if (req != NULL) {
         flags = req->flags;
         if (flags & 0x200) {
@@ -260,107 +261,107 @@ s32 fileReqLoadSize(s32 path, s32 data, s32 offset, s32 size) {
         fileReqFree(req);
         return ret;
     }
-    new = fileReqNew((const char *) path);
+    new = fileReqNew(path);
     new->flags = 1;
     new->wait = 2;
-    new->data = (void *) data;
+    new->data = data;
     new->offset = offset;
     new->size = size;
     new->step = 0;
     return -1;
 }
 
-s32 fileReqLoadAlloc(s32 path) {
+void *fileReqLoadAlloc(char *path) {
     s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
-    s32 ret;
+    void *ret;
     s32 flags;
     FileReq *req;
     FileReq *new;
 
-    req = fileReqFind((char *) path);
+    req = fileReqFind(path);
     if (req != NULL) {
         flags = req->flags;
         if (flags & 0x200) {
-            return -1;
+            return (void *) -1;
         }
         if (!(flags & 0x100)) {
-            return -1;
+            return (void *) -1;
         }
-        ret = (s32) req->data;
+        ret = req->data;
         fileReqFree(req);
         return ret;
     }
-    new = fileReqNew((const char *) path);
+    new = fileReqNew(path);
     new->flags = 2;
     new->wait = 2;
     new->data = NULL;
     new->offset = 0;
     new->size = 0;
     new->step = 0;
-    return -1;
+    return (void *) -1;
 }
 
-s32 fileReqLoadAllocEnd(s32 path) {
+void *fileReqLoadAllocEnd(char *path) {
     s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
-    s32 ret;
+    void *ret;
     s32 flags;
     FileReq *req;
     FileReq *new;
 
-    req = fileReqFind((char *) path);
+    req = fileReqFind(path);
     if (req != NULL) {
         flags = req->flags;
         if (flags & 0x200) {
-            return -1;
+            return (void *) -1;
         }
         if (!(flags & 0x100)) {
-            return -1;
+            return (void *) -1;
         }
-        ret = (s32) req->data;
+        ret = req->data;
         fileReqFree(req);
         return ret;
     }
-    new = fileReqNew((const char *) path);
+    new = fileReqNew(path);
     new->flags = 4;
     new->wait = 2;
     new->data = NULL;
     new->offset = 0;
     new->size = 0;
     new->step = 0;
-    return -1;
+    return (void *) -1;
 }
 
-s32 fileReqLoadOSAlloc(s32 path) {
+void *fileReqLoadOSAlloc(char *path) {
     s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
-    s32 ret;
+    void *ret;
     s32 flags;
     FileReq *req;
     FileReq *new;
 
-    req = fileReqFind((char *) path);
+    req = fileReqFind(path);
     if (req != NULL) {
         flags = req->flags;
         if (flags & 0x200) {
-            return -1;
+            return (void *) -1;
         }
         if (!(flags & 0x100)) {
-            return -1;
+            return (void *) -1;
         }
-        ret = (s32) req->data;
+        ret = req->data;
         fileReqFree(req);
         return ret;
     }
-    new = fileReqNew((const char *) path);
+    new = fileReqNew(path);
     new->flags = 8;
     new->wait = 2;
     new->data = NULL;
     new->offset = 0;
     new->size = 0;
     new->step = 0;
-    return -1;
+    return (void *) -1;
 }
 
-s32 fileReqLoadAram(s32 path, s32 cacheFlags) {
+s32 fileReqLoadAram(char *path, s32 cacheFlags) {
     s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     s32 ret;
     s32 flags;
@@ -368,7 +369,7 @@ s32 fileReqLoadAram(s32 path, s32 cacheFlags) {
     AramFile *entry;
     FileReq *new;
 
-    req = fileReqFind((char *) path);
+    req = fileReqFind(path);
     if (req != NULL) {
         flags = req->flags;
         if (flags & 0x200) {
@@ -385,7 +386,7 @@ s32 fileReqLoadAram(s32 path, s32 cacheFlags) {
     if (entry != NULL) {
         return entry->size;
     }
-    new = fileReqNew((const char *) path);
+    new = fileReqNew(path);
     new->flags = 0x20;
     new->wait = 2;
     new->data = NULL;

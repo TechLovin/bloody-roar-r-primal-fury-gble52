@@ -2584,7 +2584,7 @@ s32 testCardTask(CardMenu *m, u32 msg) {
                                         testCardBuffer = NULL;
                                         break;
                                     }
-                                    if (mcWrite(m->chan, (s32) testCardBuffer, (size + 0x1FFF) / 0x2000, 0, 2) != 0) {
+                                    if (mcWrite(m->chan, testCardBuffer, (size + 0x1FFF) / 0x2000, 0, 2) != 0) {
                                         m->result = 2;
                                     } else {
                                         m->result = 1;
@@ -2604,7 +2604,7 @@ s32 testCardTask(CardMenu *m, u32 msg) {
                                         m->result = 2;
                                         break;
                                     }
-                                    if (mcRead(m->chan, (s32) testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
+                                    if (mcRead(m->chan, testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
                                         heapFree(&mainHeap, testCardBuffer);
                                         testCardBuffer = NULL;
                                         mcClose(m->chan);
@@ -2643,7 +2643,7 @@ s32 testCardTask(CardMenu *m, u32 msg) {
                                         m->result = 2;
                                         break;
                                     }
-                                    if (mcRead(m->chan, (s32) testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
+                                    if (mcRead(m->chan, testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
                                         heapFree(&mainHeap, testCardBuffer);
                                         testCardBuffer = NULL;
                                         mcClose(m->chan);
@@ -2710,7 +2710,7 @@ s32 testCardTask(CardMenu *m, u32 msg) {
                                     m->result = 3;
                                     break;
                                 }
-                                if (mcWrite(m->chan, (s32) testCardBuffer, m->blocks + 1, 0, 2) != 0) {
+                                if (mcWrite(m->chan, testCardBuffer, m->blocks + 1, 0, 2) != 0) {
                                     heapFree(&mainHeap, testCardBuffer);
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);

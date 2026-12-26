@@ -6,6 +6,7 @@
 #include "auto/text_8000984C.h"
 #include "auto/text_8000B850.h"
 #include "auto/text_8000C85C.h"
+#include "auto/text_8000D294.h"
 #include "auto/text_8000DDBC.h"
 #include "sysdolphin/baselib/class.h"
 #include "sysdolphin/baselib/debug.h"
@@ -65,7 +66,7 @@ void packInit(s32 n) {
     }
     packMax = n;
     packCount = 0;
-    packTable = (Pack *) (heapAlloc(&mainHeap, packMax * sizeof(Pack)));
+    packTable = heapAlloc(&mainHeap, packMax * sizeof(Pack));
     for (i = 0; i < packMax; i++) {
         packTable[i].flags = 0;
         packTable[i].archive = NULL;
@@ -73,14 +74,20 @@ void packInit(s32 n) {
     }
 }
 
-s32 packLoad(void *name, s32 flags) {
+/* Archive names keep only the last 127 characters of a path. */
+static inline void copyArchiveName(char *dst, char *name) {
+    s32 len = strlen(name);
+    if (len > 0x7F) {
+        name += len - 0x7F;
+    }
+    strcpy(dst, name);
+}
+
+s32 packLoad(char *name, s32 flags) {
     char buf[0x100];
     char *dot;
     PackHeader *blk;
-    char *dst;
-    s32 len;
     s32 i;
-    s32 s;
 
     strcpy(buf, name);
     dot = strchr(buf, 0x2E);
@@ -93,26 +100,26 @@ s32 packLoad(void *name, s32 flags) {
     }
     switch (flags & 0xF) {
     case 0:
-        blk = (PackHeader *) fileLoadOSAlloc(buf);
+        blk = fileLoadOSAlloc(buf);
         break;
     case 1:
-        blk = (PackHeader *) fileLoadAlloc((s32)buf);
+        blk = fileLoadAlloc(buf);
         break;
     case 2:
-        blk = (PackHeader *) fileReqLoadOSAlloc(buf);
-        if ((s32)blk == -1) {
+        blk = fileReqLoadOSAlloc(buf);
+        if ((s32) blk == -1) {
             return -1;
         }
         break;
     case 3:
-        blk = (PackHeader *) fileReqLoadAlloc(buf);
-        if ((s32)blk == -1) {
+        blk = fileReqLoadAlloc(buf);
+        if ((s32) blk == -1) {
             return -1;
         }
         break;
     case 4:
-        blk = (PackHeader *) fileReqLoadAllocEnd(buf);
-        if ((s32)blk == -1) {
+        blk = fileReqLoadAllocEnd(buf);
+        if ((s32) blk == -1) {
             return -1;
         }
         break;
@@ -128,31 +135,14 @@ s32 packLoad(void *name, s32 flags) {
         PackEntry *e = blk->entries + i;
         e->offset = e->offset + (s32) blk;
     }
-    s = (s32)name;
     packTable[packCount].flags = flags;
     packTable[packCount].archive = blk;
-    dst = packTable[packCount].name;
-    len = strlen((char *)s);
-    if (len > 0x7F) {
-        s = len + s;
-        s -= 0x7F;
-    }
-    strcpy(dst, (const char *) s);
+    copyArchiveName(packTable[packCount].name, name);
     packCount += 1;
     return packCount;
 }
 
-/* Archive names keep only the last 127 characters of a path. */
-static inline void copyArchiveName(char *dst, s32 name) {
-    s32 len = strlen((char *)name);
-    if (len > 0x7F) {
-        name = len + name;
-        name -= 0x7F;
-    }
-    strcpy(dst, (const char *) name);
-}
-
-s32 packOpen(void *name, s32 flags) {
+s32 packOpen(char *name, s32 flags) {
     char buf[0x100];
     PackHeader *blk;
     PackHeader *mem;
@@ -168,19 +158,19 @@ s32 packOpen(void *name, s32 flags) {
     if (packCount + 1 > packMax) {
         *(s32 *)1 = 0;
     }
-    if (F_GetLength((int)name) == 0) {
+    if (F_GetLength(name) == 0) {
         return 0;
     }
-    blk = (PackHeader *) heapAlloc(&mainHeap, 0x20);
-    F_LoadSize((s32)buf, (s32)blk, 0, 0x20);
+    blk = heapAlloc(&mainHeap, 0x20);
+    F_LoadSize(buf, blk, 0, 0x20);
     size = (blk->count * sizeof(PackEntry) + 0x2F) & ~0x1F;
     heapFree(&mainHeap, blk);
     switch (flags & 0xF) {
     case 0:
-        mem = (PackHeader *) osHeapAlloc(size);
+        mem = osHeapAlloc(size);
         break;
     case 1:
-        mem = (PackHeader *) heapAlloc(&mainHeap, size);
+        mem = heapAlloc(&mainHeap, size);
         break;
     case 4:
         mem = heapAllocEnd(&mainHeap, size);
@@ -192,11 +182,11 @@ s32 packOpen(void *name, s32 flags) {
     if (!mem) {
         *(s32 *)1 = 0;
     }
-    F_LoadSize((s32)buf, (s32)mem, 0, size);
+    F_LoadSize(buf, mem, 0, size);
     mem->entries = (PackEntry *) ((s32) mem->entries + (s32) mem);
     packTable[packCount].flags = flags | 0x100;
     packTable[packCount].archive = mem;
-    copyArchiveName(packTable[packCount].name, (s32)name);
+    copyArchiveName(packTable[packCount].name, name);
     packCount += 1;
     return packCount;
 }
@@ -273,13 +263,12 @@ void packReport(s32 verbose) {
 }
 
 /* Entry names keep only the last 15 characters of a path. */
-static inline s32 compareEntryName(PackEntry *e, s32 name) {
-    s32 len = strlen((char *)name);
+static inline s32 compareEntryName(PackEntry *e, const char *name) {
+    s32 len = strlen(name);
     if (len > 15) {
-        name = len + name;
-        name -= 15;
+        name += len - 15;
     }
-    return strcmp((const char *) e, (const char *) name);
+    return strcmp((const char *) e, name);
 }
 
 PackEntry *packFindFile(const char *name)
@@ -296,7 +285,7 @@ PackEntry *packFindFile(const char *name)
         if (p != NULL) {
             for (j = 0; j < p->count; j++) {
                 e = &p->entries[j];
-                if (compareEntryName(e, (s32) name) == 0 && e->offset != 0) {
+                if (compareEntryName(e, name) == 0 && e->offset != 0) {
                     return e;
                 }
             }
@@ -323,7 +312,7 @@ u32 packGetLength(const char *name) {
 u32 packLoadFile(const char *name, void *dst) {
     PackEntry *e = packFindFile(name);
     s32 heap;
-    s32 buf;
+    u8 *buf;
     u32 n;
     if (e == NULL) {
         return 0;
@@ -331,20 +320,20 @@ u32 packLoadFile(const char *name, void *dst) {
     if (packFound->flags & 0x100) {
         heap = 0;
         buf = osHeapAlloc((e->packedSize + 0x3F) & ~0x1F);
-        if (buf == 0) {
+        if (buf == NULL) {
             heap = 1;
-            buf = (s32) (heapAllocEnd(&mainHeap, (e->packedSize + 0x3F) & ~0x1F));
-            if (buf == 0) {
+            buf = heapAllocEnd(&mainHeap, (e->packedSize + 0x3F) & ~0x1F);
+            if (buf == NULL) {
                 *(s32 *)1 = 0;
             }
         }
-        F_LoadSize((s32) packFound->name, buf, e->offset & ~0x1F, (e->packedSize + 0x3F) & ~0x1F);
-        n = lzDecode(dst, (u8 *) (buf + (e->offset & 0x1F)), e->packedSize, e->size);
+        F_LoadSize(packFound->name, buf, e->offset & ~0x1F, (e->packedSize + 0x3F) & ~0x1F);
+        n = lzDecode(dst, buf + (e->offset & 0x1F), e->packedSize, e->size);
         DCFlushRange(dst, (n + 0x1F) & ~0x1F);
         if (heap == 0) {
-            osHeapRelease((void *) buf);
+            osHeapRelease(buf);
         } else {
-            heapFree(&mainHeap, (void *) buf);
+            heapFree(&mainHeap, buf);
         }
         return ((n + 0x1F) >> 5) << 5;
     }

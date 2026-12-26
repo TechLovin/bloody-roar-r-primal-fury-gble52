@@ -58,13 +58,13 @@ void heapFree(Heap *heap, void *ptr) {
     }
 }
 
-int heapAlloc(Heap *heap, s32 size) {
+void *heapAlloc(Heap *heap, s32 size) {
     HeapBlk *start = heap->cur;
     HeapBlk *blk = start;
     HeapBlk *rest;
     u32 avail;
     u32 want = (size + 0x1F) & ~0x1F;
-    int ret;
+    void *ret;
     for (;;) {
         if (blk->used == 0) {
             avail = blk->size - 0x20;
@@ -82,13 +82,13 @@ int heapAlloc(Heap *heap, s32 size) {
                 }
                 blk->used = 1;
                 heap->cur = blk->next;
-                ret = (int) ((u8 *) blk + 0x20);
+                ret = (u8 *) blk + 0x20;
                 break;
             }
         }
         blk = blk->next;
         if (blk == start) {
-            ret = 0;
+            ret = NULL;
             break;
         }
     }
@@ -270,7 +270,7 @@ s32 fn_80007D6C(Heap *heap, void *ptr, s32 unused2) {
     return fn_8000BB90(unused2, (s32) ptr, ((HeapBlk *) ptr - 2)->size - 0x20);
 }
 
-s32 heapGetBlockSize(Heap *heap, s32 ptr) {
+s32 heapGetBlockSize(Heap *heap, void *ptr) {
     if (ptr == 0U) {
         return 0;
     }
@@ -278,10 +278,10 @@ s32 heapGetBlockSize(Heap *heap, s32 ptr) {
 }
 
 void poolInit(Pool *pool, u32 count, s32 blockSize);
-s32 poolCreate(s32 count, s32 blockSize) {
+void *poolCreate(s32 count, s32 blockSize) {
     Pool *r = (Pool *)heapAlloc(&mainHeap, (((blockSize + 0x1F) & ~0x1F) + 4) * count + 0x10);
     poolInit(r, count, blockSize);
-    return (s32)r;
+    return r;
 }
 
 void poolInit(Pool *pool, u32 count, s32 blockSize) {
@@ -340,7 +340,7 @@ s32 *taskCreate(s32 list, void *func, s32 size) {
     return (s32 *) (task + 1);
 }
 
-s32 taskPoolCreate(s32 count, s32 size) {
+void *taskPoolCreate(s32 count, s32 size) {
     poolCreate(count, size + sizeof(Task));
 }
 

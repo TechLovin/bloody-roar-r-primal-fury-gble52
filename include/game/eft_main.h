@@ -7,10 +7,10 @@
 #include "dolphin/mtx.h"
 #include "sysdolphin/baselib/cobj.h"
 
-extern s32 parFollowPool;
-extern s32 fxOpModelPool;
-extern s32 fxBoltPool;
-extern s32 fxBoltEntryPool;
+extern void **parFollowPool;
+extern void **fxOpModelPool;
+extern void **fxBoltPool;
+extern void **fxBoltEntryPool;
 extern void **fxBoltTaskPool;
 extern void **fxSparkTaskPool;
 extern void **fxTrailBoltTaskPool;
