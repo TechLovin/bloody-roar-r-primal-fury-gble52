@@ -36,7 +36,7 @@ fioPacketHeader	FIOPacketHeader	src/dolphin/mcc/fio.c	0
 fioStat	FIOStat	include/dolphin/mcc/fio.h	0
 fxBolt	D8Bolt	src/auto/text_800CA500.c	0
 fxBolt	E4388	include/auto/text_800E4388.h	0
-fxBolt	EffObj	src/auto/text_800D8D78.c	0
+fxBolt	EffObj	src/auto/text_800D8B2C.c	0
 fxModel	FxModel	include/auto/text_800CA500.h	0
 fxOwner	FxOwner	include/auto/text_800CA500.h	0
 fxSpark	E59AC	include/auto/text_800E4388.h	0
@@ -51,7 +51,7 @@ fxTrailClaw	FxTrailClaw	include/auto/text_800DB7BC.h	0
 fxTrailGlow	FxTrailGlow	include/auto/text_800DB7BC.h	0
 fxTrailItem	FxTrailItem	include/auto/text_800DB7BC.h	0
 fxTrailMulti	FxTrailMulti	include/auto/text_800DB7BC.h	0
-fxTrailMultiDef	EffPartsDef	src/auto/text_800D8D78.c	0
+fxTrailMultiDef	EffPartsDef	src/auto/text_800D8B2C.c	0
 fxTrailMultiItem	FxTrailMultiItem	include/auto/text_800DB7BC.h	0
 fxTrailParticle	FxTrailParticle	include/auto/text_800DB7BC.h	0
 fxTrailPoints	FxTrailClawItem	include/auto/text_800DB7BC.h	0
@@ -88,7 +88,7 @@ movieReadBlock	MovieReadBlock	include/game/exhvqm4read.h	0
 nameEntry	EE2CCtx	src/auto/text_8002E124.c	0
 nameEntry	F164Ctx	src/auto/text_8002E124.c	0
 nameEntry	ResultCtx	src/auto/text_8002E124.c	0
-obj2d	Obj2d	include/auto/text_800885B4.h	0
+obj2d	Obj2d	include/auto/text_80089318.h	0
 opponent	Opponent	include/auto/text_80022F58.h	0
 options	Options	include/auto/text_8000984C.h	0
 pack	E88	src/auto/text_8000DDBC.c	0

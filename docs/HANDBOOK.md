@@ -24,11 +24,11 @@ Facts were measured on 24 December 2026 unless a date is given.
 
 ## 1. Where the project stands
 
-3087 of 3936 functions match, 45.8% of the bytes. 156 of 319 files are linked from source. The functions left are
-mostly the larger ones, and two thirds of them are in the game itself.
+3928 of 3935 functions match, 97.4% of the bytes. 303 of 327 files are linked from source, with their data: 89.9% of
+the code (25 December 2026). The seven functions left are listed in `AGENTS.md`, §4.5.
 
 The Dolphin SDK, C library, runtime and debugger stub have their own folders. The game was one file of 81,000 lines until
-24 December 2026; it is now 72 files. Eight have their original names and are in `src/game/`, the rest are in
+24 December 2026; it is now 91 files. Eight have their original names and are in `src/game/`, the rest are in
 `src/auto/` under their start address. [`game_files.tsv`](game_files.tsv) lists them.
 
 The cuts come from the constants each file keeps for itself: when the same constant is stored twice, a new file has
@@ -49,7 +49,7 @@ build/GBLE52/main.dol: OK
 
 If it prints `FAILED`, undo or rework the change.
 
-In Gauntlet that check is enough, because all of its source is linked. Here it is not. A unit marked
+In Gauntlet that check is enough, because all of its source is linked. Here eight files are not. A unit marked
 `NonMatching` in `configure.py` is linked from the *original* object, so the build says `OK` whatever its source
 contains. For those units, look at `objdiff` too and make sure no function got worse.
 
@@ -146,9 +146,9 @@ src/auto/                    whatever is not identified yet
 
 | Leftover | Gauntlet at 100% | Here, before the import | Here, 2026-12-25 |
 |---|---|---|---|
-| `extern` lines pasted into source files | 4987 | 10,691 | 2,587 |
-| Pragma lines | 3829 | 1253 | 1,653 (1,214 came with the MetroTRK source) |
-| `M2C_*` decompiler macros | 147 | 2116 | 747 |
+| `extern` lines pasted into source files | 4987 | 10,691 | 165 |
+| Pragma lines | 3829 | 1253 | 1,502 (1,214 came with the MetroTRK source) |
+| `M2C_*` decompiler macros | 147 | 2116 | 342 |
 
 What Gauntlet learned while removing them:
 

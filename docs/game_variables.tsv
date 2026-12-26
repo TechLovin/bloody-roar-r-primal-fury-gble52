@@ -1,34 +1,486 @@
 address	symbol	old_symbol	evidence
-0x80178A70	rankingDefaults	lbl_80178A70	values rankingInitTable fills a table with
+0x801788C8	nameChars	lbl_801788C8	name entry wheel: characters, their texture cells, and the depth and scale of the 0x17 visible slots; used by nameEntryShowLetter
+0x801788F8	nameGlyphs	-	used by nameEntryScroll, nameEntryInitSprites, nameEntryMoveLetters
+0x801789AC	nameSlotZ	-	used by nameEntryScroll, nameEntryInitSprites, nameEntryMoveLetters
+0x80178A08	nameSlotScale	-	used by nameEntryScroll, nameEntryInitSprites, nameEntryMoveLetters
+0x80178A64	nameSpecial	-	letters of the special name; used by nameEntryFinish
+0x80178A70	rankingDefaultWins	lbl_80178A70	the records before anybody has played; used by rankingInitTable
+0x80178A98	rankingDefaultChrs	-	used by rankingInitTable
+0x80178AC0	rankingDefaultChrsVs	-	used by rankingInitTable
+0x80178AE8	rankingDefaultTimes	-	used by rankingInitTable
+0x80178B10	rankingDefaultTimesVs	-	used by rankingInitTable
 0x80178B38	fightCamUp	lbl_80178B38	up vector of fightCamOrbit
+0x80178B48	charIcons	lbl_80178B48	Sprite frames of each ring entry: ring icon, picked portrait and name.; used by selectInitSprites, selectMoveLeft, selectMoveRight
+0x80178B5C	charPicks	lbl_80178B5C	used by selectInitSprites, selectMoveLeft, selectMoveRight
+0x80178B70	charNames	-	used by selectInitSprites, selectMoveLeft, selectMoveRight
+0x80178B84	selectDefaultChrs	lbl_80178B84	characters of the players and their teams at the start; used by selectInit
+0x80178C14	selectOptionsArcade	-	which options the menu shows: start, stage, handicap, time, rounds; by game mode; used by selectOptionShown
+0x80178C28	selectOptionsVersus	-	used by selectOptionShown
+0x80178C3C	selectOptionsMode7	-	used by selectOptionShown
+0x80178C50	selectOptionsMode8	-	used by selectOptionShown
+0x80178C64	selectOptionsMode9	-	used by selectOptionShown
+0x80178C78	selectOptionsMode4	-	used by selectOptionShown
+0x80178C8C	selectTeamX	-	places of the members of a team; used by selectNextMember
+0x80178CA0	selectTeamY	-	used by selectNextMember
+0x80178CB4	selectStagePics	lbl_80178CB4	picture of each stage; used by selectOpenOptions, selectSlideStage
+0x80178CE8	menuCharOrder	lbl_80178CE8	the music player's tracks; used by optionsUpdateAudio
+0x80178D18	menuVoices	-	sound ids of the sound test: [bank][number]; used by optionsUpdateAudio
 0x801798D0	moviePlayerIds	lbl_801798D0	movie number of each row of the movie player
+0x801798F8	page1Ranges	-	how far each item's value goes, by page: [row], end not included; used by menuChangeValue
+0x80179918	page2Ranges	-	used by menuChangeValue
+0x8017994C	page4Ranges	-	used by menuChangeValue
+0x8017995C	page5Ranges	-	used by menuChangeValue
+0x80179970	page8Ranges	-	used by menuChangeValue
+0x8017997C	voiceRanges	-	by the bank chosen on page 3: how many entries of menuVoices are used; used by menuChangeValue
+0x801799F4	page9Ranges	-	used by menuChangeValue
+0x80179A1C	pageRanges	-	by page: the items the cursor can be on, end not included; used by menuHighlightItem
+0x80179A44	rankIconFrames	-	frame of each character's icon, in the rankings and above the matrix's columns; used by showRankRow
+0x80179A58	matrixIconFrames	-	used by placeIcons
+0x80179A6C	matrixColX	-	the matrix's columns from left to right: x (16.16), alpha and whether it is shown; used by placeRow, placeIcons, statsShowMatrix
+0x80179AB4	matrixColAlpha	-	used by placeRow, placeIcons, statsShowMatrix
+0x80179AFC	matrixColShow	-	used by placeRow, placeIcons, statsShowMatrix
+0x80179B10	titleMenuColors	-	colours of the title menu's bars, and of the pad configuration's button names; used by titleOpenMenu, titleReopenMenu, titleMoveMenu
+0x80179B3C	padButtonColors	lbl_80179B3C	used by padConfigShow
 0x80179D20	versusTestCamUp	lbl_80179D20	up vector of versusTestCamOrbit
 0x80179D70	viewCamUp	lbl_80179D70	up vector of viewCamOrbit
+0x8017B380	padDirBits	lbl_8017B380	used by HSD_PadRenewRawStatus, HSD_PadRenewMasterStatus
+0x8017B3E8	otherTypes	lbl_8017B3E8	the two other types, by the present one; used by spread_PB_descMap
 0x8017B400	dbgFont	lbl_8017B400	13 rows for each glyph of dbgDrawChar
 0x8017B7F8	dbgTextColors	lbl_8017B7F8	colours of dbgDrawString
+0x8017B818	padConfigUnused	lbl_8017B818	its contents; no use found
+0x8017B838	padConfigGame	lbl_8017B838	used by padInit, padSetDefaultConfig, padSetConfig
+0x8017B858	padConfigMenu	lbl_8017B858	used by padSetDefaultConfig, padSetConfig
+0x8017B8B8	rmodePal574	lbl_8017B8B8	574 lines at 50 Hz; GUESS: name. Nothing in the game uses it.
+0x8017B8F4	rmodePal480	-	480 lines at 50 Hz, in the middle of the screen; GUESS: name. Nothing in the game uses it.
+0x8017BCD0	discErrorText	-	What the disc error screen says: one page for each error.; used by discErrorPrint
+0x8017BF98	discErrorTextJp	-	used by discErrorPrint
+0x8017C0A0	const_chan	lbl_8017C0A0	used by modelDrawFlat
+0x8017C0D0	light_chan	-	used by modelDrawFlat
+0x8017C100	const_tev	-	used by modelDrawFlat
+0x8017C174	blend_pe	-	used by modelDrawFlat
+0x8017C180	blend_noz_pe	-	used by modelDrawFlat
+0x8017C18C	add_pe	-	used by modelDrawFlat
+0x8017C198	add_noz_pe	-	used by modelDrawFlat
+0x8017C1A8	motAxisX	lbl_8017C1A8	used by motBindTracks, motUpdate
+0x8017C1B4	motRestValues	lbl_8017C1B4	values of a joint that no motion moves; used by jointInit, resetXf, motBeginBlend
+0x8017C1F4	motDefaultOut	lbl_8017C1F4	used by motClear
+0x8017C234	motJointMap	lbl_8017C234	For each joint of a model the joint of the motion that moves it, and the same for a mirrored motion.; used by motInitJointGroups
+0x8017C2EC	motJointMirrorMap	lbl_8017C2EC	used by motInitJointGroups
+0x8017C3EC	motFlagNames	lbl_8017C3EC	used by motPrintFlags
+0x8017C480	tex_vtx	lbl_8017C480	used by texDrawPreview
+0x8017C4A0	tex_st	-	used by texDrawPreview
+0x8017C4C0	tex_dlist	-	used by texDrawPreview
+0x8017C9B8	afNames	-	Names of the bits in the flag words at 0x120-0x134, lowest bit first.; used by chrPrintFlags
+0x8017CAF4	pfNames	-	used by chrPrintFlags
+0x8017CC0C	nfNames	-	used by chrPrintFlags
+0x8017CD0C	kfNames	lbl_8017CD0C	used by chrGetAttackFlagName, chrPrintFlags
+0x8017CE18	dfNames	-	used by chrPrintFlags
+0x8017CF30	efNames	-	used by chrPrintFlags
+0x8017D24C	recordPageNames	-	names of the pages with the records; used by recordDebugPrint
+0x8017E328	trainingLabels	lbl_8017E328	used by trainingInfoDraw
+0x8017E39C	resultModeNames	lbl_8017E39C	result screen texts: game mode, headline per mode, rank; used by nameEntrySetSizes, nameEntryInitSprites
+0x8017E3D8	resultHeadlines	lbl_8017E3D8	used by nameEntrySetSizes, nameEntryInitSprites
+0x8017E3E8	resultRankNames	-	used by nameEntryInitSprites
+0x8017E538	assetDirNames	lbl_8017E538	Names of the asset directories and, for characters, of the directories in them.; used by dbgViewerMenuItem
+0x8017E550	assetChrNames	-	used by assetMakePath, packMakePath, dbgGameMenu0
+0x8017E598	dbgBodyNames	-	texts of the game menu; used by dbgGameMenu0, dbgViewerMenuItem
+0x8017E5C4	dbgModeNames	-	used by dbgGameMenu0
+0x8017E5E4	dbgKidsNames	-	used by dbgGameMenu0
+0x8017ED08	inputDefaultButtons	lbl_8017ED08	used by inputResetConfig
+0x8017F0A0	opponentStages7	lbl_8017F0A0	used by opponentsForPlayer, opponentsInitArcade, opponentsInitTeamBattle
+0x8017F0B0	opponentStages8	-	used by opponentsForPlayer, opponentsInitSurvival, opponentsInitTimeAttack
+0x8017F0C0	opponentChrs12	-	used by opponentsForPlayer, opponentsInitArcade, opponentsInitOther
+0x8017F0D8	opponentChrs14	-	used by opponentsInitSurvival, opponentsInitTimeAttack, opponentsInitTeamBattle
+0x8017F0F4	opponentChrs16	lbl_8017F0F4	used by opponentsInitTeam
+0x8017F114	opponentChrsNo10	-	used by opponentsForPlayer
+0x8017F12C	opponentChrsNo17	-	used by opponentsForPlayer
+0x8017F144	opponentChrsNo13	-	used by opponentsForPlayer
+0x8017F15C	opponentChrsNo6	-	used by opponentsForPlayer
+0x8017F174	opponentUnused	-	its contents; no use found
+0x8017F18C	opponentLevels	-	used by opponentsInitArcade, opponentsInitTimeAttack, opponentsInitTeamBattle
+0x8017F5A0	renderModes	-	used by pauseScreenItem
+0x8017F654	renderModeNames	-	used by pauseScreenItem
+0x8017F6A8	bufferNames	-	used by pauseScreenItem
+0x8017F6B4	gammaNames	-	used by pauseScreenItem
+0x8017F994	trainingActionNames	-	texts of the values in the training menu; used by trainingMenuItem
+0x8017F9DC	trainingBlockNames	-	used by trainingMenuItem
+0x8017F9E8	trainingCounterNames	-	used by trainingMenuItem
+0x8017FAAC	trainingAirNames	-	used by trainingMenuItem
+0x8017FAE8	trainingEvadeNames	-	used by trainingMenuItem
+0x8017FB10	trainingGaugeNames	-	used by trainingMenuItem
+0x8017FB20	trainingBeastNames	-	used by trainingMenuItem
+0x801801E8	dbgSelectStages	lbl_801801E8	used by dbgSelectInit
+0x80180214	dbgSelectChars	lbl_80180214	used by dbgSelectInit
 0x8018025C	dbgSelectVoices	lbl_8018025C	sound of each character in the debug select screen
 0x80180298	chrNames	lbl_80180298	character names in the rankings
+0x801802E0	stageNames	-	used by dbgSelectDrawStages
+0x80180428	selectStages	lbl_80180428	used by selectInit
+0x80180454	selectChars	lbl_80180454	used by selectInit
+0x801804A0	selectVoices	-	used by selectDecide
+0x801806BC	selectStageTexts	-	used by selectSetOptions
+0x80180748	selectTimeTexts	-	used by selectSetOptions
+0x801807BC	selectRoundTexts	-	used by selectSetOptions
+0x801807EC	selectGaugeTexts	-	used by selectSetOptions
+0x80180914	selectLightPos1	lbl_80180914	lights of the models; GUESS: the first two are not used; part of selectLight1
+0x80180928	selectLightInterest1	lbl_80180928	part of selectLight1
+0x8018093C	selectLightSpot1	lbl_8018093C	part of selectLight1
+0x80180950	selectLight1	-	its contents; no use found
+0x8018096C	selectLightPos2	lbl_8018096C	part of selectLight2
+0x80180980	selectLightInterest2	lbl_80180980	part of selectLight2
+0x80180994	selectLightSpot2	lbl_80180994	part of selectLight2
+0x801809A8	selectLight2	-	its contents; no use found
+0x801809C4	selectLightPos3	lbl_801809C4	part of selectLight3
+0x801809D8	selectLightInterest3	lbl_801809D8	part of selectLight3
+0x801809EC	selectLightSpot3	lbl_801809EC	part of selectLight3
+0x80180A00	selectLight3	lbl_80180A00	part of selectLight4
+0x80180A1C	selectLightPos4	lbl_80180A1C	part of selectLight4
+0x80180A30	selectLightInterest4	lbl_80180A30	part of selectLight4
+0x80180A44	selectLightSpot4	lbl_80180A44	part of selectLight4
+0x80180A58	selectLight4	lbl_80180A58	part of selectLight5
+0x80180A74	selectLightPos5	lbl_80180A74	part of selectLight5
+0x80180A88	selectLightInterest5	lbl_80180A88	part of selectLight5
+0x80180A9C	selectLightSpot5	lbl_80180A9C	part of selectLight5
+0x80180AB0	selectLight5	lbl_80180AB0	part of selectLight6
+0x80180ACC	selectLightPos6	lbl_80180ACC	part of selectLight6
+0x80180AE0	selectLight6	lbl_80180AE0	part of selectAmbientLight
+0x80180AFC	selectAmbientLight	lbl_80180AFC	used by selectLightCreate
+0x80180B64	selectModeNames	-	used by selectInitSprites
+0x80180B9C	selectDeciderNames	lbl_80180B9C	used by selectInitSprites, selectMoveRight
+0x80180CA8	selectStageNames	lbl_80180CA8	used by selectOpenOptions, selectSlideStage
+0x80180D34	selectDeciderTexts	lbl_80180D34	used by selectOpenOptions
+0x801811C4	menuNames	-	the items of the options menu, then of each page: [item][value]; used by menuSetValues
+0x801814C0	page1Values	-	used by menuSetValues, menuChangeValue
+0x80181698	page2Values	-	used by menuSetValues, menuChangeValue
+0x80181FEC	page3Values	-	used by menuSetValues, menuChangeValue
+0x8018270C	page4Values	-	used by menuSetValues, menuChangeValue
+0x8018284C	page5Values	-	used by menuSetValues, menuChangeValue
+0x80182A3C	page8Values	-	used by menuSetValues, menuChangeValue
+0x80182DDC	page9Values	-	used by menuSetValues, menuChangeValue
+0x80183124	menuLabels	-	two lines of help for the item under the cursor, by page; used by menuSetLabels
+0x80183288	page1Labels	-	used by menuSetLabels
+0x801833B0	page2Labels	-	these also depend on the button; used by menuSetLabels
+0x801837F8	page3Labels	-	used by menuSetLabels
+0x801838A8	page5Labels	-	used by menuSetLabels
+0x801838E8	page8Labels	-	used by menuSetLabels
+0x80183A84	page9Labels	-	used by menuSetLabels
+0x80183BA8	page3Ranges	lbl_80183BA8	changes with the bank chosen on page 3; used by menuChangeValue
+0x801843D0	statsLines	-	the statistics' lines of text: overwritten with the numbers; used by showRankRow, statsShowMatrix, statsShowOverall
+0x8018442C	statsRanks	-	used by statsShowPage
+0x8018446C	statsChrNamesOld	-	GUESS: the names of an older order of the characters, not used
+0x801844B4	statsChrNames	-	used by statsShowMatrix, statsShowOverall, statsShowVersus
+0x801844FC	statsCells	-	used by statsShowMatrix, statsShowOverall
+0x8018508C	titleMenuNames	lbl_8018508C	used by titleOpenMenu, titleReopenMenu, titleCloseOptions
+0x801850C4	padButtonNames	lbl_801850C4	used by padConfigShow
 0x801856A8	scrHandlers	lbl_801856A8	function of each script command
-0x80186FFC	cpuKeyTable	lbl_80186FFC	key combinations cpuMakeKeys picks from
+0x80185C2C	scrAxisX	lbl_80185C2C	used by scrOpVec
+0x80186FEC	cpuAirKeys	lbl_80186FEC	The tables of the CPU opponent. Those with 16 entries have one for each level.; used by cpuDecide
+0x80186FFC	cpuWakeKeys	lbl_80186FFC	used by cpuDecide, cpuMakeKeys
+0x8018700C	cpuActFlags	-	used by cpuDecide
+0x80187070	cpuRange	-	used by cpuInitTables
+0x80187080	cpuWaitTable	-	used by cpuInitTables
+0x801870C0	cpuReactTable	-	used by cpuInitTables
+0x801870D0	cpuGuardTable	-	used by cpuInitTables
+0x801870E0	cpuHguardTable	-	used by cpuInitTables
+0x801870F0	cpuUkemiTable	-	used by cpuInitTables
+0x80187100	cpuEscapeTable	-	used by cpuInitTables
+0x80187110	cpuFescapeTable	-	used by cpuInitTables
+0x80187120	cpuLeverTable	-	used by cpuInitTables
+0x80187130	cpuThrowTable	-	used by cpuInitTables
+0x80187140	cpuUkemiAtkTable	-	used by cpuInitTables
+0x80187150	cpuParams	-	used by cpuInitTables
+0x80187620	drawTestColors	-	colours of the counter; used by drawTestTask
+0x8018766C	drawTestUnusedColors	-	not used by any function left in the game
+0x80188DE0	put_vtx	lbl_80188DE0	used by viewDrawTexture
+0x80188E00	put_tex	-	used by viewDrawTexture
+0x80188E20	put_dlist	-	used by viewDrawTexture
 0x80188F38	viewLightPos	lbl_80188F38	position of viewLightDesc
 0x80188F4C	viewLightDesc	lbl_80188F4C	light of the viewer
 0x80188F68	viewAmbientDesc	lbl_80188F68	ambient light of the viewer
+0x80189460	sCubePos	lbl_80189460	part of sCubeVtxDesc
+0x801894A0	sCubeNrm	lbl_801894A0	part of sCubeVtxDesc
+0x801894E0	sCubeClr	lbl_801894E0	part of sCubeVtxDesc
+0x80189520	sSmallCubePos	-	its contents; no use found
+0x80189560	sSmallCubeClr	-	its contents; no use found
+0x80189598	sCubeVtxDesc	lbl_80189598	part of sCubePObjDesc
+0x801895F8	sCubeMaterial	lbl_801895F8	part of sCubeMObjDesc
+0x8018960C	sCubePObjDesc	lbl_8018960C	used by testCubeCallback
+0x80189624	sCubeMObjDesc	lbl_80189624	part of sCubeDObjDesc
+0x8018963C	sCubeDObjDesc	lbl_8018963C	part of sCubeJObjDesc
+0x8018964C	sCubeJObjDesc	-	its contents; no use found
+0x8018968C	sGridVtxDesc	lbl_8018968C	used by testGridCallback
+0x801896EC	sGridMaterial	lbl_801896EC	part of sGridMObjDesc
+0x80189700	sGridPObjDesc	lbl_80189700	used by testGridCallback
+0x80189718	sGridMObjDesc	lbl_80189718	part of sGridDObjDesc
+0x80189730	sGridDObjDesc	lbl_80189730	part of sGridJObjDesc
+0x80189740	sGridJObjDesc	-	its contents; no use found
+0x80189780	testModel1Pos	lbl_80189780	part of testModel1Vtx
+0x8018B520	testModel1Nrm	lbl_8018B520	part of testModel1Vtx
+0x8018C06C	testModel1Mat0	lbl_8018C06C	part of testModel1MObj0
+0x8018C080	testModel1MObj0	lbl_8018C080	part of testModel1DObj6
+0x8018C098	testModel1Mat1	lbl_8018C098	part of testModel1MObj1
+0x8018C0AC	testModel1MObj1	lbl_8018C0AC	part of testModel1DObj5
+0x8018C0C4	testModel1Mat2	lbl_8018C0C4	part of testModel1MObj2
+0x8018C0D8	testModel1MObj2	lbl_8018C0D8	part of testModel1DObj4
+0x8018C0F0	testModel1Mat3	lbl_8018C0F0	part of testModel1MObj3
+0x8018C104	testModel1MObj3	lbl_8018C104	part of testModel1DObj3
+0x8018C11C	testModel1Mat4	lbl_8018C11C	part of testModel1MObj4
+0x8018C130	testModel1MObj4	lbl_8018C130	part of testModel1DObj2
+0x8018C148	testModel1Mat5	lbl_8018C148	part of testModel1MObj5
+0x8018C15C	testModel1MObj5	lbl_8018C15C	part of testModel1DObj1
+0x8018C174	testModel1Mat6	lbl_8018C174	part of testModel1MObj6
+0x8018C188	testModel1MObj6	lbl_8018C188	part of testModel1DObj0
+0x8018C1A0	testModel1Vtx	lbl_8018C1A0	part of testModel1PObj0, testModel1PObj1
+0x8018C200	testModel1Disp0	lbl_8018C200	part of testModel1PObj0
+0x8018D360	testModel1PObj0	lbl_8018D360	part of testModel1DObj0
+0x8018D378	testModel1DObj0	lbl_8018D378	part of testModel1JObj
+0x8018D3A0	testModel1Disp1	lbl_8018D3A0	part of testModel1PObj1
+0x8018D5E0	testModel1PObj1	lbl_8018D5E0	part of testModel1DObj1
+0x8018D5F8	testModel1DObj1	lbl_8018D5F8	part of testModel1DObj0
+0x8018D620	testModel1Disp2	lbl_8018D620	part of testModel1PObj2
+0x8018DA00	testModel1PObj2	lbl_8018DA00	part of testModel1DObj2
+0x8018DA18	testModel1DObj2	lbl_8018DA18	part of testModel1DObj1
+0x8018DA40	testModel1Disp3	lbl_8018DA40	part of testModel1PObj3
+0x8018E1C0	testModel1PObj3	lbl_8018E1C0	part of testModel1DObj3
+0x8018E1D8	testModel1DObj3	lbl_8018E1D8	part of testModel1DObj2
+0x8018E200	testModel1Disp4	lbl_8018E200	part of testModel1PObj4
+0x8018ED40	testModel1PObj4	lbl_8018ED40	part of testModel1DObj4
+0x8018ED58	testModel1DObj4	lbl_8018ED58	part of testModel1DObj3
+0x8018ED80	testModel1Disp5	lbl_8018ED80	part of testModel1PObj5
+0x8018F6A0	testModel1PObj5	lbl_8018F6A0	part of testModel1DObj5
+0x8018F6B8	testModel1DObj5	lbl_8018F6B8	part of testModel1DObj4
+0x8018F6E0	testModel1Disp6	lbl_8018F6E0	part of testModel1PObj6
+0x8018FC80	testModel1PObj6	lbl_8018FC80	part of testModel1DObj6
+0x8018FC98	testModel1DObj6	lbl_8018FC98	part of testModel1DObj5
+0x8018FCA8	testModel1JObj	-	its contents; no use found
+0x8018FD00	testModel2Pos	lbl_8018FD00	part of testModel2Vtx
+0x80191820	testModel2Nrm	lbl_80191820	part of testModel2Vtx
+0x80192D68	testModel2Mat0	lbl_80192D68	part of testModel2MObj0
+0x80192D7C	testModel2MObj0	lbl_80192D7C	part of testModel2DObj1
+0x80192D94	testModel2Mat1	lbl_80192D94	part of testModel2MObj1
+0x80192DA8	testModel2MObj1	lbl_80192DA8	part of testModel2DObj0
+0x80192DC0	testModel2Mat2	lbl_80192DC0	part of testModel2MObj2
+0x80192DD4	testModel2MObj2	lbl_80192DD4	part of testModel2DObj4, testModel2DObj5
+0x80192DEC	testModel2Mat3	lbl_80192DEC	part of testModel2MObj3
+0x80192E00	testModel2MObj3	lbl_80192E00	part of testModel2DObj2
+0x80192E18	testModel2Mat4	lbl_80192E18	part of testModel2MObj4
+0x80192E2C	testModel2MObj4	lbl_80192E2C	part of testModel2DObj3
+0x80192E44	testModel2Vtx	lbl_80192E44	part of testModel2PObj0, testModel2PObj1
+0x80192EA0	testModel2Disp0	lbl_80192EA0	part of testModel2PObj0
+0x801945A0	testModel2PObj0	lbl_801945A0	part of testModel2DObj0
+0x801945B8	testModel2DObj0	lbl_801945B8	part of testModel2JObj1
+0x801945E0	testModel2Disp1	lbl_801945E0	part of testModel2PObj1
+0x80194F20	testModel2PObj1	lbl_80194F20	part of testModel2DObj1
+0x80194F38	testModel2DObj1	lbl_80194F38	part of testModel2DObj0
+0x80194F60	testModel2Disp2	lbl_80194F60	part of testModel2PObj2
+0x80195120	testModel2PObj2	lbl_80195120	part of testModel2DObj2
+0x80195138	testModel2DObj2	lbl_80195138	part of testModel2JObj2
+0x80195160	testModel2Disp3	lbl_80195160	part of testModel2PObj3
+0x80195320	testModel2PObj3	lbl_80195320	part of testModel2DObj3
+0x80195338	testModel2DObj3	lbl_80195338	part of testModel2JObj3
+0x80195360	testModel2Disp4	lbl_80195360	part of testModel2PObj4
+0x80195420	testModel2PObj4	lbl_80195420	part of testModel2DObj4
+0x80195438	testModel2DObj4	lbl_80195438	part of testModel2JObj4
+0x80195460	testModel2Disp5	lbl_80195460	part of testModel2PObj5
+0x80195560	testModel2PObj5	lbl_80195560	part of testModel2DObj5
+0x80195578	testModel2DObj5	lbl_80195578	part of testModel2DObj4
+0x801955A0	testModel2Disp6	lbl_801955A0	part of testModel2PObj6
+0x80195620	testModel2PObj6	lbl_80195620	part of testModel2DObj6
+0x80195638	testModel2DObj6	lbl_80195638	part of testModel2DObj5
+0x80195660	testModel2Disp7	lbl_80195660	part of testModel2PObj7
+0x801956E0	testModel2PObj7	lbl_801956E0	part of testModel2DObj7
+0x801956F8	testModel2DObj7	lbl_801956F8	part of testModel2DObj6
+0x80195708	testModel2JObj0	-	its contents; no use found
+0x80195748	testModel2JObj1	lbl_80195748	part of testModel2JObj0
+0x80195788	testModel2JObj2	lbl_80195788	part of testModel2JObj1
+0x801957C8	testModel2JObj3	lbl_801957C8	part of testModel2JObj2
+0x80195808	testModel2JObj4	lbl_80195808	part of testModel2JObj1
+0x80195848	testModel2Track0	lbl_80195848	part of testModel2FObj0
+0x80195854	testModel2FObj0	lbl_80195854	part of testModel2AObj0
+0x80195868	testModel2AObj0	lbl_80195868	part of testModel2AnimJoint2
+0x80195878	testModel2Track1	lbl_80195878	part of testModel2FObj1
+0x80195890	testModel2FObj1	lbl_80195890	part of testModel2AObj1
+0x801958A4	testModel2AObj1	lbl_801958A4	part of testModel2AnimJoint3
+0x801958B4	testModel2AnimJoint0	-	its contents; no use found
+0x801958C8	testModel2AnimJoint1	lbl_801958C8	part of testModel2AnimJoint0
+0x801958DC	testModel2AnimJoint2	lbl_801958DC	part of testModel2AnimJoint1
+0x801958F0	testModel2AnimJoint3	lbl_801958F0	part of testModel2AnimJoint2
+0x80195904	testModel2AnimJoint4	lbl_80195904	part of testModel2AnimJoint1
+0x80195A20	testColorsUnused1	-	its contents; no use found
+0x80195A60	testPrimUV	-	used by testPrimTask
+0x80195A80	testColorsUnused2	-	its contents; no use found
+0x80195B28	testTextDiscPos	-	used by testTextTask
+0x80195B64	testBoneUnused	-	its contents; no use found
 0x80195C84	testCardBannerVtx	lbl_80195C84	vertex description of testCardDrawBanner
 0x80195CE4	testCardIconVtx	lbl_80195CE4	vertex description of testCardDrawIcon
+0x80195EE8	testCardHeader	-	used by testCardTask
+0x80196940	textGlyph	lbl_80196940	used by textObjInit
+0x80196954	textMargins	-	GUESS: left and right margin per width class, two fonts; used by drawInit
 0x80196A34	fontGlyphTable	lbl_80196A34	glyph of each character from space on
+0x80196AF4	primPass	lbl_80196AF4	used by drawFrameReset, primReset, primFree
+0x80196B04	textCameras	-	used by drawInit, drawExit, textRunCommand
+0x80196B14	spriteVtxDesc	-	attribute, type, component count, component type, fraction bits << 24 | stride, array; ends with 0xFF; used by textRunCommand, drawSpritesAndText, spriteListGXProc
+0x80196B74	textVtxDesc	lbl_80196B74	used by textObjInit
+0x80196BD4	primVtxDesc	-	used by primGXProc
+0x80196C88	texRippleParams	-	used by texSetIndirect
+0x80196D00	texSizes	lbl_80196D00	used by texLoad
+0x80196F98	jobjFlagNames	lbl_80196F98	names of the flags of HSD_JObj, HSD_MObj (render mode) and HSD_PObj; part of objFlagNames
+0x801971C0	renderFlagNames	lbl_801971C0	part of objFlagNames
+0x80197310	pobjFlagNames	lbl_80197310	part of objFlagNames
+0x80197350	objFlagNames	lbl_80197350	used by jobjCountTree
+0x801973C0	mtxAxisSwap	lbl_801973C0	swaps the x and y axes; used by mtxSwapAxes
 0x801973F0	truncScales	lbl_801973F0	factor pairs of truncDecimals
-0x80197A98	mcMessages	lbl_80197A98	message tables given to mcOpenMsg
-0x80197DB8	mcTextures	lbl_80197DB8	palettes loaded by mcLoadTexture
+0x80197548	boneWindForce	lbl_80197548	used by boneRunCommands, boneSetWind, boneUpdatePart
+0x80197558	boneAxisX	lbl_80197558	used by copyVec4, boneSwing
+0x80197568	boneAxisNegX	-	used by copyVec4
+0x80197578	boneCmds4	lbl_80197578	Commands for single joints and the list of them; nothing uses the list.; used by copyVec4
+0x80197598	boneCmds6	lbl_80197598	part of boneCmdList
+0x801975B8	boneCmds21	lbl_801975B8	part of boneCmdList
+0x801975D8	boneCmds30	lbl_801975D8	part of boneCmdList
+0x80197618	boneCmds31	lbl_80197618	part of boneCmdList
+0x80197638	boneCmds32	lbl_80197638	part of boneCmdList
+0x80197668	boneCmds33	lbl_80197668	part of boneCmdList
+0x80197688	boneCmds34	lbl_80197688	part of boneCmdList
+0x801976A8	boneCmds35	lbl_801976A8	part of boneCmdList
+0x801976E8	boneCmds36	lbl_801976E8	part of boneCmdList
+0x80197708	boneCmds37	lbl_80197708	part of boneCmdList
+0x80197738	boneCmds38	lbl_80197738	part of boneCmdList
+0x80197758	boneCmds39	lbl_80197758	part of boneCmdList
+0x80197778	boneCmds40	lbl_80197778	part of boneCmdList
+0x801977A8	boneCmds41	lbl_801977A8	part of boneCmdList
+0x801977C8	boneCmds42	lbl_801977C8	part of boneCmdList
+0x801977F8	boneCmds43	lbl_801977F8	part of boneCmdList
+0x80197818	boneCmds44	lbl_80197818	part of boneCmdList
+0x80197838	boneCmds45	lbl_80197838	part of boneCmdList
+0x80197858	boneCmds46	lbl_80197858	part of boneCmdList
+0x80197888	boneCmds47	lbl_80197888	part of boneCmdList
+0x801978A8	boneCmds48	lbl_801978A8	part of boneCmdList
+0x801978D8	boneCmds49	lbl_801978D8	part of boneCmdList
+0x801978F8	boneCmds50	lbl_801978F8	part of boneCmdList
+0x80197918	boneCmds51	lbl_80197918	part of boneCmdList
+0x80197938	boneCmdList	-	its contents; no use found
+0x80197A08	boneUnusedJoints	-	its contents; no use found
+0x80197A98	cardFileName	lbl_80197A98	used by mcRunStartup, mcLoadTask, mcRunSave
+0x80197AB8	cardHeaderExtreme	-	used by mcStepSaveAll, mcStepCreate
+0x80197C28	cardHeaderPrimalFury	-	used by mcStepSaveAll, mcStepCreate
+0x80197D98	cardGameName	-	used by mcDrawMessage
+0x80197DB8	cardTextures	lbl_80197DB8	used by mcLoadIconsType, mcLoadIcons, mcLoadTexture
+0x80198EC0	fxViewModel1Pos	lbl_80198EC0	part of fxViewModel1Vtx
+0x80198F20	fxViewModel1Colors	lbl_80198F20	part of fxViewModel1Vtx
+0x80198F30	fxViewModel1Material	lbl_80198F30	part of fxViewModel1MObj
+0x80198F44	fxViewModel1MObj	lbl_80198F44	part of fxViewModel1DObj1, fxViewModel1DObj2
+0x80198F5C	fxViewModel1Vtx	lbl_80198F5C	part of fxViewModel1PObj1, fxViewModel1PObj2
+0x80198FC0	fxViewModel1DList1	lbl_80198FC0	part of fxViewModel1PObj1
+0x80198FE0	fxViewModel1PObj1	lbl_80198FE0	part of fxViewModel1DObj1
+0x80198FF8	fxViewModel1DObj1	lbl_80198FF8	part of fxViewModel1Joint1
+0x80199020	fxViewModel1DList2	lbl_80199020	part of fxViewModel1PObj2
+0x80199040	fxViewModel1PObj2	lbl_80199040	part of fxViewModel1DObj2
+0x80199058	fxViewModel1DObj2	lbl_80199058	part of fxViewModel1Joint2
+0x80199080	fxViewModel1DList3	lbl_80199080	part of fxViewModel1PObj3
+0x801990A0	fxViewModel1PObj3	lbl_801990A0	part of fxViewModel1DObj3
+0x801990B8	fxViewModel1DObj3	lbl_801990B8	part of fxViewModel1Joint3
+0x801990E0	fxViewModel1DList4	lbl_801990E0	part of fxViewModel1PObj4
+0x80199100	fxViewModel1PObj4	lbl_80199100	part of fxViewModel1DObj4
+0x80199118	fxViewModel1DObj4	lbl_80199118	part of fxViewModel1Joint4
+0x80199140	fxViewModel1DList5	lbl_80199140	part of fxViewModel1PObj5
+0x80199160	fxViewModel1PObj5	lbl_80199160	part of fxViewModel1DObj5
+0x80199178	fxViewModel1DObj5	lbl_80199178	part of fxViewModel1Joint5
+0x801991A0	fxViewModel1DList6	lbl_801991A0	part of fxViewModel1PObj6
+0x801991C0	fxViewModel1PObj6	lbl_801991C0	part of fxViewModel1DObj6
+0x801991D8	fxViewModel1DObj6	lbl_801991D8	part of fxViewModel1Joint6
+0x801991E8	fxViewModel1Joint1	-	its contents; no use found
+0x80199228	fxViewModel1Joint2	lbl_80199228	part of fxViewModel1Joint1
+0x80199268	fxViewModel1Joint3	lbl_80199268	part of fxViewModel1Joint2
+0x801992A8	fxViewModel1Joint4	lbl_801992A8	part of fxViewModel1Joint3
+0x801992E8	fxViewModel1Joint5	lbl_801992E8	part of fxViewModel1Joint3
+0x80199328	fxViewModel1Joint6	lbl_80199328	part of fxViewModel1Joint5
+0x80199380	fxViewModel2Pos	lbl_80199380	part of fxViewModel2Vtx
+0x80199400	fxViewModel2Colors	lbl_80199400	part of fxViewModel2Vtx
+0x8019940C	fxViewModel2Material1	lbl_8019940C	part of fxViewModel2MObj1
+0x80199420	fxViewModel2MObj1	lbl_80199420	part of fxViewModel2DObj1
+0x80199438	fxViewModel2Material2	lbl_80199438	part of fxViewModel2MObj2
+0x8019944C	fxViewModel2MObj2	lbl_8019944C	part of fxViewModel2DObj2
+0x80199464	fxViewModel2Material3	lbl_80199464	part of fxViewModel2MObj3
+0x80199478	fxViewModel2MObj3	lbl_80199478	part of fxViewModel2DObj3
+0x80199490	fxViewModel2Material4	lbl_80199490	part of fxViewModel2MObj4
+0x801994A4	fxViewModel2MObj4	lbl_801994A4	part of fxViewModel2DObj4
+0x801994BC	fxViewModel2Vtx	lbl_801994BC	part of fxViewModel2PObj1, fxViewModel2PObj2
+0x80199520	fxViewModel2DList1	lbl_80199520	part of fxViewModel2PObj1
+0x80199540	fxViewModel2PObj1	lbl_80199540	part of fxViewModel2DObj1
+0x80199558	fxViewModel2DObj1	lbl_80199558	part of fxViewModel2Joint1
+0x80199580	fxViewModel2DList2	lbl_80199580	part of fxViewModel2PObj2
+0x801995A0	fxViewModel2PObj2	lbl_801995A0	part of fxViewModel2DObj2
+0x801995B8	fxViewModel2DObj2	lbl_801995B8	part of fxViewModel2Joint2
+0x801995E0	fxViewModel2DList3	lbl_801995E0	part of fxViewModel2PObj3
+0x80199600	fxViewModel2PObj3	lbl_80199600	part of fxViewModel2DObj3
+0x80199618	fxViewModel2DObj3	lbl_80199618	part of fxViewModel2Joint3
+0x80199640	fxViewModel2DList4	lbl_80199640	part of fxViewModel2PObj4
+0x80199660	fxViewModel2PObj4	lbl_80199660	part of fxViewModel2DObj4
+0x80199678	fxViewModel2DObj4	lbl_80199678	part of fxViewModel2Joint4
+0x80199688	fxViewModel2Joint1	-	its contents; no use found
+0x801996C8	fxViewModel2Joint2	lbl_801996C8	part of fxViewModel2Joint1
+0x80199708	fxViewModel2Joint3	lbl_80199708	part of fxViewModel2Joint2
+0x80199748	fxViewModel2Joint4	lbl_80199748	part of fxViewModel2Joint3
+0x80199788	fxViewCamEye	lbl_80199788	part of fxViewCamDesc
+0x8019979C	fxViewCamInterest	lbl_8019979C	part of fxViewCamDesc
 0x801997B0	fxViewCamDesc	lbl_801997B0	camera of the effect viewer
+0x801997E8	fxViewLightPos	lbl_801997E8	part of fxViewLightDesc
+0x801997FC	fxViewLightInterest	lbl_801997FC	part of fxViewLightDesc
 0x80199810	fxViewLightDesc	lbl_80199810	light of the effect viewer
 0x8019982C	fxViewAmbientDesc	lbl_8019982C	ambient light of the effect viewer
+0x80199854	fxViewMenuNames	-	used by fxViewFileUpdate
+0x80199878	fxViewMenuFuncs	-	used by fxViewFileUpdate
+0x8019991C	fxViewTsrNames	-	used by fxViewModelUpdate
+0x8019A08C	sCharBankNames	-	used by fxViewLoadParticles
+0x8019A204	fxViewCharFiles	-	its contents; no use found
+0x8019A840	parFollowFuncs	lbl_8019A840	part of parUserFuncs
+0x8019A84C	parUseJointFuncs	lbl_8019A84C	part of parUserFuncs
 0x8019A858	parUserFuncs	lbl_8019A858	functions given to psSetUserFunc
 0x8019A860	parCallbackTable	lbl_8019A860	given to psSetCallbackTable
+0x8019A8C8	fxCamEye	lbl_8019A8C8	part of fxCamDesc
+0x8019A8DC	fxCamInterest	lbl_8019A8DC	part of fxCamDesc
 0x8019A8F0	fxCamDesc	lbl_8019A8F0	camera of fxCamCreate
+0x8019A940	fxPartDefault	lbl_8019A940	position, scale and rotation of a part before a script moves it; used by fxCreateModels, fxSetModel
 0x8019A980	fxScriptOps	lbl_8019A980	function of each effect script command
+0x8019AE74	boltImages	lbl_8019AE74	the same tables as in the next file; used by fxOpCamera
+0x8019AE94	boltTexStarts	-	used by fxOpCamera
+0x8019AEB4	boltTexSpeeds	-	used by fxOpCamera
 0x8019AF10	fxStartFuncs	lbl_8019AF10	function of each effect type
+0x8019AF84	boltImages	-	image and texture position of each kind of bolt and spark; used by fxStartSpark, fxStartBolt, fxStartBolts
+0x8019AFA4	boltTexStarts	-	used by fxStartSpark, fxStartBolt, fxStartBolts
+0x8019AFC4	boltTexSpeeds	-	used by fxStartSpark, fxStartBolt, fxStartBolts
+0x8019B120	chrTrailColors	lbl_8019B120	colour of each character's plain trail
+0x8019B168	fxSparkPath0	lbl_8019B168	part of fxSparkPaths
+0x8019B198	fxSparkPath1	lbl_8019B198	part of fxSparkPaths
+0x8019B1C8	fxSparkPath2	lbl_8019B1C8	part of fxSparkPaths
+0x8019B1EC	fxSparkPath3	lbl_8019B1EC	part of fxSparkPaths
+0x8019B21C	fxSparkPath4	lbl_8019B21C	part of fxSparkPaths
+0x8019B24C	fxSparkPath5	lbl_8019B24C	part of fxSparkPaths
+0x8019B27C	fxSparkPath6	lbl_8019B27C	part of fxSparkPaths
+0x8019B2AC	fxSparkPath7	lbl_8019B2AC	part of fxSparkPaths
+0x8019B2DC	fxSparkPath8	lbl_8019B2DC	part of fxSparkPaths
+0x8019B30C	fxSparkPath9	lbl_8019B30C	part of fxSparkPaths
+0x8019B324	fxSparkPath10	lbl_8019B324	part of fxSparkPaths
+0x8019B33C	fxSparkPath11	lbl_8019B33C	part of fxSparkPaths
+0x8019B36C	fxSparkPath12	lbl_8019B36C	part of fxSparkPaths
+0x8019B39C	fxSparkPath13	lbl_8019B39C	part of fxSparkPaths
+0x8019B3D8	fxSparkPath14	lbl_8019B3D8	part of fxSparkPaths
+0x8019B414	fxSparkPath20	lbl_8019B414	part of fxSparkPaths
+0x8019B454	fxSparkPath21	lbl_8019B454	part of fxSparkPaths
 0x8019B474	fxSparkPaths	lbl_8019B474	path of each spark type
+0x8019B4CC	fxSparkScales	lbl_8019B4CC	used by fxSparkInitPath
+0x8019B514	fxSparkBeastScales	lbl_8019B514	used by fxSparkInitPath
+0x8019B55C	fxSparkUnused1	lbl_8019B55C	not used by any function left in the game; part of fxSparkUnused
+0x8019B5A4	fxSparkUnused2	lbl_8019B5A4	part of fxSparkUnused
+0x8019B5EC	fxSparkUnused	-	its contents; no use found
+0x8019B754	fxSparkJointScales	lbl_8019B754	size of a spark at each joint; used by fxSparkInitPath
 0x8019B9AC	fxTrailTexNames	lbl_8019B9AC	texture file of each character's trail
+0x8019BACC	chrTrailPoints	lbl_8019BACC	used in text_8002A980.c
+0x8019BB14	chrTrailImages	lbl_8019BB14	used in text_8002A980.c
+0x8019BB38	chrTrailParticles	lbl_8019BB38	used in text_8002A980.c
+0x8019BBEC	chrTrailBeastParticles	lbl_8019BBEC	used in text_8002A980.c
+0x8019BCA0	chrTrailHandPos	lbl_8019BCA0	used in text_8002A980.c
+0x8019BF28	chrTrailFootPos	lbl_8019BF28	used in text_8002A980.c
+0x8019C1B0	chrTrailColoredPos	lbl_8019C1B0	used in text_8002A980.c
 0x8019C438	movieInfos	lbl_8019C438	table of movies returned by movieGetInfo
 0x8019F420	HankakuToCode	lbl_8019F420	single-byte table of GetFontCode; name as in the SDK's OSFont.c
 0x8019F5A0	Zenkaku2Code	lbl_8019F5A0	double-byte table of GetFontCode; name as in the SDK's OSFont.c
@@ -36,24 +488,80 @@ address	symbol	old_symbol	evidence
 0x801A1540	mccHostCode	lbl_801A1540	the text itself; expected when the PC has started first
 0x801A53A0	hsdDObj	lbl_801A53A0	class info of HSD_DObj; name as in Melee
 0x801A54C0	hsdTObj	lbl_801A54C0	class info of HSD_TObj; name as in Melee
+0x801A55DC	no_highlight_mtx	lbl_801A55DC	used by TObjSetupMtx; static in tobj.c
+0x801A560C	bump_func	lbl_801A560C	used by setupBumpCoordGen; static in tobj.c
+0x801A562C	tevdesc	-	used by TObjLoad, setup_toon_tev
+0x801A56A0	bump_tevdesc	-	used by HSD_TObjSetupVolatileTev; static in tobj.c
+0x801A5758	texLODDefault	lbl_801A5758	used by HSD_TObjSetup
+0x801A5990	specular_chan	lbl_801A5990	used by HSD_SetupChannelMode; static in state.c
+0x801A59C0	diffuse_chan	-	used by HSD_SetupChannelMode; static in state.c
+0x801A59F0	alpha_chan	-	used by HSD_SetupChannelMode; static in state.c
+0x801A5A20	alpha_vtx_chan	-	used by HSD_SetupChannelMode; static in state.c
+0x801A5A50	color_const_chan	-	used by HSD_SetupChannelMode; static in state.c
+0x801A5A80	alpha_const_chan	-	used by HSD_SetupChannelMode; static in state.c
 0x801A5AB0	stateInvalidateTable	lbl_801A5AB0	mask and function pairs of HSD_StateInvalidate
+0x801A5AF0	tevreg	lbl_801A5AF0	used by HSD_SetTevRegAll, _HSD_StateInvalidateTevRegister
+0x801A5B20	prev_ch	lbl_801A5B20	used by HSD_SetupChannel, _HSD_StateInvalidateColorChannel; static in tev.c
+0x801A5CC0	invalid_ch	lbl_801A5CC0	used by _HSD_StateInvalidateColorChannel; static in tev.c
 0x801A5D80	hsdMObj	lbl_801A5D80	class info of HSD_MObj; name as in Melee
+0x801A5E40	toonTObjDesc	-	used by HSD_MObjSetToonTextureImage
 0x801A5FF8	hsdLObj	lbl_801A5FF8	class info of HSD_LObj; name as in Melee
 0x801A6158	hsdCObj	lbl_801A6158	class info of HSD_CObj; name as in Melee
+0x801A6210	origin	-	used by upvec2roll; static in cobj.c
+0x801A621C	y_axis	-	used by upvec2roll; static in cobj.c
+0x801A624C	default_up	-	used by CObjLoad; static in cobj.c
 0x801A62C8	hsdPObj	lbl_801A62C8	class info of HSD_PObj; name as in Melee
 0x801A6608	hsdJObj	lbl_801A6608	class info of HSD_JObj; name as in Melee
+0x801A69E0	billboardAxisV	lbl_801A69E0	used by mkVBillBoardMtx
+0x801A69EC	billboardAxisH	lbl_801A69EC	used by mkHBillBoardMtx
+0x801A69F8	billboardAxis	-	used by mkBillBoardMtx
+0x801A6A30	displayfuncUnusedTable	-	Nothing in the game uses this table; GUESS: that it belongs to this file, and its type.
+0x801A6C68	statusDefault	lbl_801A6C68	used by HSD_PadInit
+0x801A6CAC	libDefault	lbl_801A6CAC	used by HSD_PadInit
+0x801A6CE0	padRumbleListDefault	lbl_801A6CE0	used by HSD_PadRumbleInit
+0x801A6CF0	hsdIdentityMtx	lbl_801A6CF0	used in shadow.c
+0x801A6D48	objHeap	lbl_801A6D48	used by HSD_ObjSetHeap, objHeapGetInfo, objHeapGetFree
+0x801A6D74	robjRotTypes	lbl_801A6D74	used by robjUpdateRot
 0x801A6ED0	hsdWObj	lbl_801A6ED0	class info of HSD_WObj; name as in Melee
 0x801A6F78	hsdFog	lbl_801A6F78	class info of HSD_Fog; name as in Melee
 0x801A6FB8	hsdFogAdj	lbl_801A6FB8	class info of HSD_FogAdj; name as in Melee
 0x801A7090	perfLastStat	lbl_801A7090	copy of perfStat of the frame before, made by HSD_PerfInitStat
 0x801A7120	perfStat	lbl_801A7120	written by the HSD_PerfSet and HSD_PerfCount functions
 0x801A71B0	hsdObj	lbl_801A71B0	class info of HSD_Obj, parent of the reference-counted classes; name as in Melee
+0x801A7248	shadow_chan	-	used by HSD_ShadowStartRender; static in shadow.c
+0x801A7278	shadow_tev	-	used by HSD_ShadowStartRender; static in shadow.c
+0x801A72EC	shadow_pe	-	used by HSD_ShadowStartRender; static in shadow.c
 0x801A7620	hsdClass	lbl_801A7620	class info of HSD_Class, parent of the others; name as in Melee
+0x801A76D0	memPieceNullFmt	-	Strings of a memory piece dump function that the original linker stripped.
+0x801A76E4	memPieceNullRangeFmt	-	its contents; no use found
+0x801A76FC	memPieceEntryFmt	-	its contents; no use found
+0x801A770C	memPieceStatFmt	-	its contents; no use found
+0x801A7758	classInfoHashEntryName	-	Hash table names used by a class registration function that the original linker stripped.
+0x801A7764	classInfoHashName	-	its contents; no use found
+0x801A79E4	alpha_in	lbl_801A79E4	used by AssignColorReg, AssignAlphaReg; static in texp.c
+0x801A79F4	color_in	-	used by AssignColorReg; static in texp.c
+0x801A7A04	alpha_in	lbl_801A7A04	used by AssignColorReg, AssignAlphaReg; static in texp.c
+0x801A7A14	scalar_sel	-	used by AssignColorKonst, AssignAlphaKonst; static in texp.c
+0x801A7A54	color_sel	-	used by AssignColorKonst; static in texp.c
+0x801A7A64	scalar_sel	-	used by AssignColorKonst, AssignAlphaKonst; static in texp.c
+0x801A7AB0	out_reg	-	used by TExp2TevDesc; static in texp.c
+0x801A7AF8	kcolor_id	-	used by HSD_TExpSetReg; static in texp.c
+0x801A7B08	tevreg_id	-	used by HSD_TExpSetReg; static in texp.c
+0x801A7B74	regToColorArg	-	The GX_CC_*, GX_CC_A* and GX_CA_* inputs that read a TEV register.; used by HSD_TExpSchedule
+0x801A7B84	regToAlphaColorArg	-	used by HSD_TExpSchedule
+0x801A7B94	regToAlphaArg	-	used by HSD_TExpSchedule
 0x801A7DA0	gobjRenderPassTable	lbl_801A7DA0	returned by gobjGetRenderPass
+0x801A7DB0	gobjLibRemoveFuncs	lbl_801A7DB0	part of gobjLibRemoveTable
 0x801A7DC0	gobjLibRemoveTable	lbl_801A7DC0	release table gobjInitObjKinds adds
 0x801A7DD0	perfFont	lbl_801A7DD0	glyph lines of DrawASCII
+0x801A8460	objectFile	lbl_801A8460	object.h's strings: only its unused inlines refer to them.
+0x801A846C	objectNoRef	-	its contents; no use found
+0x801A84A0	texCoords	-	used by psDispParticles
 0x801A8558	ipicLineDecFuncs	lbl_801A8558	decoders of IpicLineDec
 0x801A8598	motionCompFuncs	lbl_801A8598	functions of MotionComp by half-pixel position
+0x801A85A8	motionCompStatsFuncs	lbl_801A85A8	used by prediAotBlock0, PrediAotBlock
+0x801A85B8	sAdpcmIndexTable	lbl_801A85B8	its contents; used elsewhere in text_80178410.c
+0x801A85F8	sAdpcmStepTable	-	its contents; used elsewhere in text_80178410.c
 0x801A8760	mainHeap	lbl_801A8760	the heap sysHeapInit creates; nearly every heapAlloc uses it
 0x801A8778	taskLists	lbl_801A8778	the 30 list heads that taskCreate and taskSendList index
 0x801A8958	dbgText	lbl_801A8958	state of the debug text functions
@@ -71,13 +579,17 @@ address	symbol	old_symbol	evidence
 0x801AA3C0	aramFiles	lbl_801AA3C0	state of the aramFile functions
 0x801AA3DC	aramRequest	lbl_801AA3DC	ARQRequest of the blocking ARAM transfers
 0x801AA400	fileReqs	lbl_801AA400	list and pool of the file requests
+0x801AA414	fileReqWork	lbl_801AA414	used by fileUpdate, fileReqInit
 0x801AA428	assetList	lbl_801AA428	list and pool of the loaded assets
 0x801AA440	modelList	lbl_801AA440	list of the models
 0x801AA450	jobjShiftMtx	lbl_801AA450	matrix used by jobjShiftPos and modelShiftJoints
 0x801AA480	btlHitWork	lbl_801AA480	collision lists of the hit functions
+0x801AA540	comboHits	lbl_801AA540	used by chrPrintCombo
+0x801AA648	comboFlags	-	used by chrPrintCombo
 0x801AA6A0	saveData	lbl_801AA6A0	collected by saveDataCollect and written to the memory card
 0x801AAFF8	gameWork	lbl_801AAFF8	game state: mode, players, opponents, rounds
 0x801AB6B0	editWork	lbl_801AB6B0	state of the parameter editor
+0x801ABBD8	buf	lbl_801ABBD8	used by nameEntryFormatResult
 0x801ABBE8	replayData	lbl_801ABBE8	recorded matches
 0x801ABFF8	replayCtrl	lbl_801ABFF8	recording and playback state, behind the matches
 0x801AC030	dbgSelectChrs	lbl_801AC030	character of each player in the debug select screen
@@ -96,8 +608,11 @@ address	symbol	old_symbol	evidence
 0x801AC57C	selectRingOutTwo	lbl_801AC57C	wider ring the icons of selectRingPosTwo move to when they leave
 0x801AC660	selectRingColors	lbl_801AC660	colour by place on the ring, darkest opposite the chosen icon
 0x801AC6B0	menuWork	lbl_801AC6B0	values, sprites and loaded files of the menus
-0x801AC724	menuSavedWork	lbl_801AC724	copy of menuWork made by loadOptions; menuIsChanged compares the two
+0x801AC798	cheatsWork	lbl_801AC798	the values of the cheats page; used by menuSetValues, menuSetDefaults, menuUpdateArrows
 0x801AC7AC	menuTextAlpha	lbl_801AC7AC	text brightness of each row
+0x801AC7D8	menuRowHeight	-	its contents; used elsewhere in text_8005C244.c
+0x801AC804	menuTextY	-	its contents; used elsewhere in text_8005C244.c
+0x801AC830	menuBarY	-	its contents; used elsewhere in text_8005C244.c
 0x801AC85C	menuBarAlpha	lbl_801AC85C	bar brightness of each row
 0x801AC888	scrPrimUV	lbl_801AC888	texture coordinates for the primAdd functions
 0x801AC8A8	scrDiscColors	lbl_801AC8A8	colours scrOpAttack gives to primAddDisc
@@ -107,12 +622,16 @@ address	symbol	old_symbol	evidence
 0x801AD2A0	bgmTrackInfo	lbl_801AD2A0	DTK track given to DTKQueueTrack
 0x801AD410	viewModelGrid	lbl_801AD410	next grid place of a model in viewModelLoad
 0x801AD420	mtState	lbl_801AD420	the 624 words of the Mersenne Twister
+0x801ADDE8	sNewFileName	lbl_801ADDE8	used by testCardTask
 0x801ADE0C	testCamAllocData	lbl_801ADE0C	object pool of testCamFreeData
 0x801ADE38	testMtxAllocData	lbl_801ADE38	object pool of testMtxFreeData
 0x801ADE64	testJointAllocData	lbl_801ADE64	object pool of testJointFreeData
 0x801ADE90	testModelAllocData	lbl_801ADE90	object pool of testModelFreeData
 0x801ADEBC	seqEditBuffer	lbl_801ADEBC	given to editOpen by seqEditTask
+0x801AEEC0	spriteWork	lbl_801AEEC0	used by drawInit, drawExit, texIdAdd
 0x801AEF0C	fontTable	lbl_801AEF0C	fonts defined with textDefineFont
+0x801AEF24	frameHeap	-	used by EffHeapTake, drawInit, drawFrameReset
+0x801AEF34	texRippleTexObj	-	used by texSetIndirect
 0x801AEF60	texRippleData	lbl_801AEF60	texture made by texMakeRipple
 0x801B0D60	objLists	lbl_801B0D60	cameras, lights and models loaded by the objListLoad functions, 256 a row
 0x801B1D60	boneWind	lbl_801B1D60	wind vectors made by boneSetWind
@@ -120,6 +639,9 @@ address	symbol	old_symbol	evidence
 0x801B21E0	mcWorkBuffer	lbl_801B21E0	memory mcInit divides into mcWorkAreas
 0x801C61E0	mcStats	lbl_801C61E0	CARDStat of each slot
 0x801C62B8	mcFileInfos	lbl_801C62B8	CARDFileInfo of each slot
+0x801C62E0	fxViewUnused	lbl_801C62E0	its contents; no use found
+0x801C6378	fxViewModelPosCm	-	used by fxViewModelMenu
+0x801C6384	fxViewModelPos	-	used by fxViewModelMenu
 0x801C6390	movieReadBuffer	lbl_801C6390	0x4000 bytes for fileReqLoadSize
 0x801CA390	hvqmDecodeOSThread	lbl_801CA390	OSThread of hvqmDecodeThread
 0x801CA6A0	hvqmDecodeStack	lbl_801CA6A0	stack given to OSCreateThread for the decode thread
@@ -139,13 +661,17 @@ address	symbol	old_symbol	evidence
 0x801D12E0	mccInitCode	lbl_801D12E0	buffer for the INITCODE texts
 0x801D1300	mccChannelInfoBuf	lbl_801D1300	LoadChannelInfo reads it from the adapter, FlushChannelInfo writes it
 0x801D1340	fioPacket	lbl_801D1340	the 0x2000 bytes sent and received
+0x801F9900	stateMaterial	lbl_801F9900	used by HSD_SetupChannelMode, HSD_SetMaterialColor, HSD_SetMaterialShininess; static in state.c
 0x801F9918	renderAllocData	lbl_801F9918	pools set up by HSD_RenderInitAllocData
 0x801F9944	tevRegAllocData	lbl_801F9944	returned by HSD_TevRegGetAllocData
 0x801F9970	chanAllocData	lbl_801F9970	returned by HSD_ChanGetAllocData
 0x801F99A0	aobjAllocData	lbl_801F99A0	returned by HSD_AObjGetAllocData
 0x801F99D0	lobjActive	lbl_801F99D0	active lights, for HSD_LObjGetActiveByID and ByIndex
 0x801F99F8	fobjAllocData	lbl_801F99F8	returned by HSD_FObjGetAllocData
+0x801F9A28	mtx_mark	lbl_801F9A28	lbl_801F9A28; used by HSD_PObjSetMtxMark, HSD_PObjGetMtxMark; static in pobj.c
 0x801F9A38	zlistAllocData	lbl_801F9A38	pool set up by HSD_ZListInitAllocData
+0x801F9A68	FrameBuffer	lbl_801F9A68	lbl_801F9A68; used by HSD_InitComponent, HSD_AllocateXFB
+0x801F9A74	MemReport	lbl_801F9A74	lbl_801F9A74; used by HSD_GXSetFifoObj, HSD_AllocateXFB, HSD_OSInit
 0x801F9AA0	garbage	lbl_801F9AA0	takes the lines of the antialiased bottom half that are drawn twice; name as in Melee, video.c defines it
 0x801FAEA0	HSD_VIData	lbl_801FAEA0	state of the video library; name as in Melee, video.c defines it
 0x801FB098	HSD_PadLibData	lbl_801FB098	settings and queue of the pad library; name as in Melee
@@ -167,21 +693,43 @@ address	symbol	old_symbol	evidence
 0x801FC30C	gobjProcAllocData	lbl_801FC30C	pool of GObjProcAlloc
 0x801FC338	gobjRunState	lbl_801FC338	flags and the delayed change while HSD_GObj_RunProcs runs
 0x801FC348	perfGraphItems	lbl_801FC348	items perfGetGraph returns
+0x801FC678	psRefBanks	lbl_801FC678	The particle banks: reference numbers, texture groups, form groups and command lists of each.; used by psInitDataBankLoad, psInit, psExit
+0x801FC778	psTexGroupCounts	-	used by psInitDataBankLoad, psInit
 0x801FC878	psTexBanks	lbl_801FC878	texture groups of each particle bank
 0x801FC978	psFormBanks	lbl_801FC978	shape groups of each particle bank
 0x801FCA78	psCmdCounts	lbl_801FCA78	number of generators in each particle bank
 0x801FCB78	psCmdBanks	lbl_801FCB78	generator descriptions of each particle bank
 0x801FCC78	psPointJObjs	lbl_801FCC78	joints set by psSetPointJObj and psSetTargetJObj
+0x801FCC98	viewMtx	lbl_801FCC98	used by dispForm, psDispParticles
+0x801FCCC8	viewInv	-	used by dispForm, psDispParticles
+0x801FCCF8	projection	-	used by dispFormAppSRT, dispForm, psDispParticles
+0x801FCD14	projView	-	projection * viewMtx; used by dispForm, psDispParticles
 0x801FCD48	psListChanged	lbl_801FCD48	set when a particle list gets or loses its first entry
 0x801FCDC8	psParticleLists	lbl_801FCDC8	returned by psGetParticleList
 0x801FCE08	hvqm4ClipTable	lbl_801FCE08	clamps a sample to 0..255; read from its middle
 0x801FD008	hvqm4DivTable	lbl_801FD008	division factors by range, 16 entries
 0x801FD048	hvqm4McdivTable	lbl_801FD048	division factors by range, 512 entries, for motion compensation
+0x801FD868	padRumbleLong	lbl_801FD868	rumble commands: on, wait, end; used by padRumbleSet, padRumblePlay
+0x801FD870	padRumble4	lbl_801FD870	used by padRumblePlay
+0x801FD878	padRumble8	lbl_801FD878	used by padRumblePlay
+0x801FD880	padRumble10	lbl_801FD880	used by padRumblePlay
+0x801FD8A8	memGraphColorSystem	lbl_801FD8A8	used by dbgInitMemGraph
+0x801FD8AC	memGraphColorXfb	lbl_801FD8AC	used by dbgInitMemGraph
+0x801FD8B0	memGraphColorFifo	lbl_801FD8B0	used by dbgInitMemGraph
+0x801FD8B4	memGraphColorHeap	lbl_801FD8B4	used by dbgInitMemGraph
+0x801FD9E0	tex_color	lbl_801FD9E0	used by texDrawPreview
+0x801FDE60	saveDataKey	lbl_801FDE60	used by countKeyBytes
 0x801FDE9C	editFoundIndex	lbl_801FDE9C	entry found by editFindEntry
+0x801FE2B4	trainingOnOffNames	lbl_801FE2B4	used by trainingMenuItem
 0x801FE3D0	dbgSelectStage	lbl_801FE3D0	stage chosen in the debug select screen
 0x801FE418	selectStage	lbl_801FE418	stage chosen in the select screen
 0x801FE41C	selectOption	lbl_801FE41C	row of the option window of the select screen
+0x801FE420	selectStartText	lbl_801FE420	texts of the options; used by selectSetOptions
+0x801FE424	selectHandicapText	lbl_801FE424	used by selectSetOptions
+0x801FE45C	selectArrowText	lbl_801FE45C	used by selectSetOptions
+0x801FE460	selectLightShininess	lbl_801FE460	part of selectLight6
 0x801FE584	titleSelection	lbl_801FE584	title menu row kept between visits
+0x801FE5AC	menuArrow	lbl_801FE5AC	used by menuSetArrows
 0x801FE9A8	versusTestChr1X	lbl_801FE9A8	"offset" in versusTestEditChr1
 0x801FE9AC	versusTestChr1Y	lbl_801FE9AC	"offset" in versusTestEditChr1
 0x801FE9B0	versusTestChr1Z	lbl_801FE9B0	"offset" in versusTestEditChr1
@@ -220,6 +768,8 @@ address	symbol	old_symbol	evidence
 0x801FEA34	versusTestPlate2Z	lbl_801FEA34	"pos" in versusTestEditPlate2
 0x801FEA38	versusTestPlate2W	lbl_801FEA38	"size" in versusTestEditPlate2
 0x801FEA3C	versusTestPlate2H	lbl_801FEA3C	"size" in versusTestEditPlate2
+0x801FEAF0	viewTevColor	lbl_801FEAF0	used by viewDrawTexture
+0x801FEB10	viewLightShininess	lbl_801FEB10	part of viewLightDesc
 0x801FEB88	mtLeft	lbl_801FEB88	words left before reloadMT
 0x801FEB90	testCamSel	lbl_801FEB90	selected test camera
 0x801FEB92	testViewX	lbl_801FEB92	testCamProcBounce: viewport position, 4 fraction bits
@@ -229,9 +779,43 @@ address	symbol	old_symbol	evidence
 0x801FEBA0	testPrimX	lbl_801FEBA0	sprite x of testPrimTask, moved with the stick
 0x801FEBA4	testPrimY	lbl_801FEBA4	sprite y of testPrimTask, moved with the stick
 0x801FEBA8	testPrimSize	lbl_801FEBA8	sprite size of testPrimTask
+0x801FEBD9	testBoneAlpha1	lbl_801FEBD9	used by testBoneTask
+0x801FEBDA	testBoneAlpha2	lbl_801FEBDA	used by testBoneTask
+0x801FEC5C	testFirstInit	lbl_801FEC5C	used by testInitData
+0x801FECEC	fullTexUv	lbl_801FECEC	used by textDrawRomString
 0x801FED68	hostFile	lbl_801FED68	file handle of hostSaveFile
 0x801FED88	mcDetachCallbacks	lbl_801FED88	callback of each slot for CARDMountAsync
+0x801FED90	mcNotInitialized	lbl_801FED90	only the first is used; used by mcInit
 0x801FED98	mcFlags	lbl_801FED98	changed by mcFlagsAnd, read by mcFlagsTest
+0x801FEE18	zoomOutPow	lbl_801FEE18	used by fxViewCamUpdate
+0x801FEE1C	zoomInPow	lbl_801FEE1C	used by fxViewCamUpdate
+0x801FEE20	yawLeftPow	lbl_801FEE20	used by fxViewCamUpdate
+0x801FEE24	yawRightPow	lbl_801FEE24	used by fxViewCamUpdate
+0x801FEE28	pitchUpPow	lbl_801FEE28	used by fxViewCamUpdate
+0x801FEE2C	pitchDownPow	lbl_801FEE2C	used by fxViewCamUpdate
+0x801FEE30	fxViewTargetAmbient	lbl_801FEE30	used by fxViewDrawTarget
+0x801FEE34	fxViewLightShininess	lbl_801FEE34	part of fxViewLightDesc
+0x801FEE3C	menuDownPow	lbl_801FEE3C	used by fxViewFileUpdate
+0x801FEE40	menuUpPow	lbl_801FEE40	used by fxViewFileUpdate
+0x801FEE68	copies	lbl_801FEE68	used by fxViewModelMenu; static in text_800C5380.c
+0x801FEE7C	modelDownPow	lbl_801FEE7C	used by fxViewModelUpdate
+0x801FEE80	modelUpPow	lbl_801FEE80	used by fxViewModelUpdate
+0x801FEEA0	fxTrailAmbient	lbl_801FEEA0	used by fxTrailSetupGX
+0x801FEEA4	fxTrailMultiAmbient	lbl_801FEEA4	used by fxTrailMultiSetupGX
+0x801FEEA8	fxTrailClawAmbient	lbl_801FEEA8	used by fxTrailClawSetupGX
+0x801FEEAC	fxTrailClawColor	lbl_801FEEAC	used by fxTrailClawSetupGX
+0x801FEEB0	fxTrailGlowAmbient	lbl_801FEEB0	used by fxTrailGlowSetupGX
+0x801FEEB4	fxTrailGlowColor	lbl_801FEEB4	used by fxTrailGlowSetupGX
+0x801FEEB8	fxTrailBoltAmbient	lbl_801FEEB8	used by fxTrailBoltSetupGX
+0x801FEEBC	fxTrailBoltColor	lbl_801FEEBC	used by fxTrailBoltSetupGX
+0x801FEEC0	fxFlareAmbient	lbl_801FEEC0	used by fxFlareSetupGX
+0x801FEEC4	fxFlareColor	lbl_801FEEC4	used by fxFlareSetupGX
+0x801FEEC8	fxSpriteAmbient	lbl_801FEEC8	used by fxSpriteSetupGX
+0x801FEECC	fxSpriteColor	lbl_801FEECC	used by fxSpriteSetupGX
+0x801FEED0	fxBoltAmbient	lbl_801FEED0	used by fxBoltSetupGX
+0x801FEED4	fxBoltColor	lbl_801FEED4	used by fxBoltSetupGX
+0x801FEED8	fxSparkAmbient	lbl_801FEED8	used by fxSparkSetupGX
+0x801FEEDC	fxSparkColor	lbl_801FEEDC	used by fxSparkSetupGX
 0x801FEEE0	movieVolume	lbl_801FEEE0	set by setMovieVolume, in percent
 0x801FEEE4	movieFrameBuffers	lbl_801FEEE4	the two YUV pictures moviePlayTask decodes to
 0x801FEFA0	hioChannel	lbl_801FEFA0	EXI channel from HIOInit, -1 for none
@@ -239,20 +823,26 @@ address	symbol	old_symbol	evidence
 0x801FEFB0	fioStreamBlocks	lbl_801FEFB0	block length given to MCCStreamOpen
 0x801FEFB1	fioChannelBlocks	lbl_801FEFB1	block length of the channel, limits FIOFwriteAsync
 0x801FEFB4	fioPacketReady	lbl_801FEFB4	set when the PC notifies a packet, cleared before sending one
+0x801FF080	stateAmbientDefault	lbl_801FF080	used by HSD_SetupChannelMode
 0x801FF180	zlistBottom	lbl_801FF180	end of the list at zlistTop
 0x801FF184	zlistTexEdgeBottom	lbl_801FF184	end of the list at zlistTexEdgeTop
 0x801FF188	zlistXluBottom	lbl_801FF188	end of the list at zlistXluTop
 0x801FF1A0	hsdHeap	lbl_801FF1A0	returned by HSD_GetHeap
+0x801FF1A4	iparamRmode	lbl_801FF1A4	used by HSD_InitComponent, HSD_SetInitParameter
 0x801FF1A8	hsdZFormat	lbl_801FF1A8	GXSetPixelFmt argument of HSD_StartRender
 0x801FF1AC	hsdFifoSize	lbl_801FF1AC	set by HSD_SetInitParameter, copied to the memory report
+0x801FF1B0	iparamXfbNum	lbl_801FF1B0	used by HSD_SetInitParameter
 0x801FF1B4	hsdHeapMaxNum	lbl_801FF1B4	OSInitAlloc argument, set by HSD_SetInitParameter
 0x801FF1B8	hsdAudioHeapSize	lbl_801FF1B8	size of hsdAudioHeap, set by HSD_SetInitParameter
+0x801FF1BC	lightColor	lbl_801FF1BC	used by HSD_GXInit
 0x801FF338	frameRandSeed	lbl_801FF338	HSD_Rand seed outside of drawing, set by frameLoopBegin
 0x801FF33C	renderRandSeed	lbl_801FF33C	HSD_Rand seed while a frame is drawn
 0x801FF340	hsdRandSeedPtr	lbl_801FF340	seed HSD_Rand uses
+0x801FF3A0	texpArgZero	lbl_801FF3A0	An input that is zero.; used by SimplifySrc, SimplifyThis
 0x801FF3B0	hsdAudioHeap	lbl_801FF3B0	heap of HSD_AudioMalloc
 0x801FF3C0	audioVolumeScale	lbl_801FF3C0	factor of audioApplyVolume
 0x801FF3C4	audioVolume	lbl_801FF3C4	set by audioSetVolume
+0x801FF3D0	gobjInitDefaults	lbl_801FF3D0	used by gobjGetInitDefaults
 0x801FF3D8	perfGlyphW	lbl_801FF3D8	character width of perfGraphSetup
 0x801FF3DC	perfGlyphH	lbl_801FF3DC	character height of perfGraphSetup
 0x801FF3E0	perfLineWidth	lbl_801FF3E0	line width of perfGraphSetup
@@ -292,6 +882,9 @@ address	symbol	old_symbol	evidence
 0x801FF4F0	fogCurrent	lbl_801FF4F0	the fog that fogOn sets
 0x801FF4F8	chrTrailLastChr	lbl_801FF4F8	last character of chrMakeTrail; stops a repeat
 0x801FF4FC	chrTrailLastType	lbl_801FF4FC	last trail type of chrMakeTrail; stops a repeat
+0x801FF500	comboPage	lbl_801FF500	used by chrPrintCombo
+0x801FF504	comboMode	lbl_801FF504	used by chrPrintCombo
+0x801FF508	comboCount	lbl_801FF508	used by chrPrintCombo
 0x801FF510	chrAutoGuardCount	lbl_801FF510	reset by chrDecideAction, raised by chrCanAutoGuard
 0x801FF518	chrNextAction	lbl_801FF518	action number the chrChoose functions decide on
 0x801FF51C	chrNextCommand	lbl_801FF51C	command from chrTakeCommand while an action is chosen
@@ -310,6 +903,8 @@ address	symbol	old_symbol	evidence
 0x801FF55C	trainingValueX	lbl_801FF55C	label width plus value width
 0x801FF560	trainingArrowAnim	lbl_801FF560	counts the arrow movement after a change back to 0
 0x801FF564	trainingLastItem	lbl_801FF564	last selected training menu item
+0x801FF568	selectUnused	lbl_801FF568	used by selectInit
+0x801FF56C	selectCount	lbl_801FF56C	times this screen was opened; used by selectInit
 0x801FF570	selectHiddenTimers	lbl_801FF570	one countdown for each player in selectAnimHidden
 0x801FF578	howToTexture	lbl_801FF578	texture of the how-to-play screen
 0x801FF580	attractMovieToggle	lbl_801FF580	flipped each time; chooses between movies 0x12 and 0x13
@@ -331,6 +926,7 @@ address	symbol	old_symbol	evidence
 0x801FF5DC	scrPrimAngle	lbl_801FF5DC	angle argument of primAddSprite
 0x801FF5E0	scrPrimRadius	lbl_801FF5E0	radius argument of primAddCircle and primAddDisc
 0x801FF5E4	scrPrimFlags	lbl_801FF5E4	flags argument of the primAdd functions
+0x801FF5E6	scrPrimType	lbl_801FF5E6	used by scrOpPrim
 0x801FF5EC	scrDiscSize	lbl_801FF5EC	sizes scrOpAttack gives to primAddDisc
 0x801FF5F8	cpuDebugFlags	lbl_801FF5F8	flags of cpuDebugDraw, switched with the pad
 0x801FF600	drawTestScroll	lbl_801FF600	texture scroll of drawTestTask
@@ -354,6 +950,7 @@ address	symbol	old_symbol	evidence
 0x801FF69C	testCamCount	lbl_801FF69C	number of test cameras, from testCamAddCount
 0x801FF69E	testViewXBack	lbl_801FF69E	testCamProcBounce: the viewport moves left while it is set
 0x801FF6A0	testViewYBack	lbl_801FF6A0	testCamProcBounce: the viewport moves up while it is set
+0x801FF6A4	testCamMain	lbl_801FF6A4	the camera the others copy their point of interest from; used by testCamCreate
 0x801FF6A8	testGridVtxUncached	lbl_801FF6A8	uncached address of testGridVtx
 0x801FF6AC	testCubeDList	lbl_801FF6AC	display list of the test cube
 0x801FF6B0	testCubeDListSize	lbl_801FF6B0	its size from GXEndDisplayList
@@ -364,7 +961,9 @@ address	symbol	old_symbol	evidence
 0x801FF6C4	testGridColors	lbl_801FF6C4	corner colours of the test grid
 0x801FF6C8	testPrimFrame	lbl_801FF6C8	frame counter of testPrimTask
 0x801FF6CC	testPrimScroll	lbl_801FF6CC	texture scroll of testPrimTask
+0x801FF6D0	testPrimImage	lbl_801FF6D0	used by testPrimTask
 0x801FF6D4	testTextFrame	lbl_801FF6D4	frame counter of testTextTask
+0x801FF6D8	testTextUnused	lbl_801FF6D8	only set to 0; used by testTextTask
 0x801FF6DC	testBoneFrame	lbl_801FF6DC	frame counter of testBoneTask
 0x801FF6E0	testBoneFlags	lbl_801FF6E0	switches of testBoneTask
 0x801FF6E4	testScreenFx	lbl_801FF6E4	screen effect settings of the viewer: alpha in bits 8-15, mode in bits 4-7
@@ -424,6 +1023,7 @@ address	symbol	old_symbol	evidence
 0x801FF7DC	mcWorkAreas	lbl_801FF7DC	work area of each slot for CARDMountAsync
 0x801FF7E4	mcEncodings	lbl_801FF7E4	from CARDGetEncoding
 0x801FF7E8	mcFileNos	lbl_801FF7E8	open file number of each slot, -1 for none
+0x801FF7F0	mcUnused	lbl_801FF7F0	set to 0 and never read; used by mcInit
 0x801FF7F8	mcErrors	lbl_801FF7F8	error code returned by mcGetError
 0x801FF800	mcBuffer	lbl_801FF800	0x2000 bytes for the load and save tasks
 0x801FF804	mcStartupDone	lbl_801FF804	mcRunStartup runs once
@@ -638,9 +1238,11 @@ address	symbol	old_symbol	evidence
 0x8020005C	psGeneratorCount	lbl_8020005C	generators in use
 0x8020005E	psParticleCount	lbl_8020005E	particles in use
 0x80200060	psReadBuffer	lbl_80200060	bytes of a float while psReadFloat puts them together
+0x80200068	psMtxCallback	lbl_80200068	used by psInitGenerators, psEmitParticles
 0x8020006C	psStartCallback	lbl_8020006C	called by psStartGenerator if set
 0x80200070	psCamera	lbl_80200070	original name, in an assert; set by psSetCamera
 0x80200074	psDelayedList	lbl_80200074	list of psStartGeneratorJObjDelayed
+0x80200078	psLastGenerator	lbl_80200078	used by psInitGenerators, psKillGenerator, psAllocGenerator
 0x8020007C	psGenerators	lbl_8020007C	first generator
 0x80200080	psGeneratorFree	lbl_80200080	unused generators
 0x80200088	psFog	lbl_80200088	fog set by psDispParticles

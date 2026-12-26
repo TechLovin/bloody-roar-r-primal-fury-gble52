@@ -4,7 +4,8 @@ start	end	functions	unit	start_choices	earliest_start	latest_start	evidence
 0x8000709C	0x80007778	11	auto/text_8000709C.c	7	fn_8000709C	fn_80007420	pool+padding
 0x80007778	0x800086DC	32	auto/text_80007778.c	-	-	-	data sections start again at a multiple of 8
 0x800086DC	0x8000984C	16	auto/text_800086DC.c	23	fn_80007D6C	fn_800086DC	pool
-0x8000984C	0x8000B108	29	auto/text_8000984C.c	7	fn_80009420	fn_80009A6C	pool+padding
+0x8000984C	0x8000A300	12	auto/text_8000984C.c	7	fn_80009420	fn_80009A6C	pool+padding
+0x8000A300	0x8000B108	17	auto/text_8000A300.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
 0x8000B108	0x8000B850	9	auto/text_8000B108.c	6	fn_8000AFAC	fn_8000B380	pool
 0x8000B850	0x8000C1BC	19	auto/text_8000B850.c	-	-	-	data sections start again at a multiple of 8
 0x8000C1BC	0x8000C85C	10	auto/text_8000C1BC.c	-	-	-	data sections start again at a multiple of 8
@@ -22,7 +23,11 @@ start	end	functions	unit	start_choices	earliest_start	latest_start	evidence
 0x8001A544	0x8001AD70	4	game/gl_tex.c	7	fn_8001A26C	fn_8001A908	pool
 0x8001AD70	0x8001BE98	22	game/gl_shad.c	6	fn_8001AD14	fn_8001AF94	pool+padding
 0x8001BE98	0x8001E430	32	auto/text_8001BE98.c	3	fn_8001BE00	fn_8001BF44	pool+padding
-0x8001E430	0x80022F58	35	auto/text_8001E430.c	1	fn_8001E430	fn_8001E430	pool+padding
+0x8001E430	0x8001EADC	3	auto/text_8001E430.c	1	fn_8001E430	fn_8001E430	pool+padding
+0x8001EADC	0x80021D60	13	auto/text_8001EADC.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
+0x80021D60	0x800225B0	9	auto/text_80021D60.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
+0x800225B0	0x80022DCC	5	auto/text_800225B0.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
+0x80022DCC	0x80022F58	5	auto/text_80022DCC.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
 0x80022F58	0x80026218	50	auto/text_80022F58.c	17	fn_80022DCC	fn_80023EA4	pool+padding
 0x80026218	0x8002A980	23	auto/text_80026218.c	43	fn_80023F88	fn_800264A8	pool+padding
 0x8002A980	0x8002BAB4	12	auto/text_8002A980.c	3	fn_8002A8E4	fn_8002A980	pool+padding
@@ -34,8 +39,8 @@ start	end	functions	unit	start_choices	earliest_start	latest_start	evidence
 0x80036D40	0x800393D8	14	auto/text_80036D40.c	6	fn_80036B00	fn_80036F84	pool
 0x800393D8	0x8003A81C	15	auto/text_800393D8.c	1	fn_800393D8	fn_800393D8	pool
 0x8003A81C	0x8003B800	15	auto/text_8003A81C.c	-	-	-	data sections start again at a multiple of 8
-0x8003B800	0x8003D61C	21	auto/text_8003B800.c	7	fn_8003B440	fn_8003B9B0	pool+padding
-0x8003D61C	0x8003DD68	6	auto/text_8003D61C.c	7	fn_8003D19C	fn_8003D61C	pool+padding
+0x8003B800	0x8003CC08	11	auto/text_8003B800.c	7	fn_8003B440	fn_8003B9B0	pool+padding
+0x8003CC08	0x8003DD68	16	auto/text_8003CC08.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
 0x8003DD68	0x800415EC	49	auto/text_8003DD68.c	6	fn_8003D8A4	fn_8003DD68	pool+padding
 0x800415EC	0x80041CD8	4	auto/text_800415EC.c	2	fn_800415E4	fn_800415EC	pool+padding
 0x80041CD8	0x80042844	3	auto/text_80041CD8.c	1	fn_80041CD8	fn_80041CD8	pool+padding
@@ -43,8 +48,10 @@ start	end	functions	unit	start_choices	earliest_start	latest_start	evidence
 0x80046AE8	0x80048C78	22	auto/text_80046AE8.c	1	fn_80046AE8	fn_80046AE8	pool+padding
 0x80048C78	0x8004A0F4	5	auto/text_80048C78.c	2	fn_80048BA8	fn_80048C78	pool+padding
 0x8004A0F4	0x8004A6F8	6	auto/text_8004A0F4.c	3	fn_8004A0F4	fn_8004A230	pool
-0x8004A6F8	0x80051E30	32	auto/text_8004A6F8.c	2	fn_8004A6F8	fn_8004A748	pool
-0x80051E30	0x8005A7A4	38	auto/text_80051E30.c	2	fn_80051E30	fn_80051F1C	pool+padding
+0x8004A6F8	0x8004FA64	20	auto/text_8004A6F8.c	2	fn_8004A6F8	fn_8004A748	pool
+0x8004FA64	0x80051E30	12	auto/text_8004FA64.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
+0x80051E30	0x8005A654	32	auto/text_80051E30.c	2	fn_80051E30	fn_80051F1C	pool+padding
+0x8005A654	0x8005A7A4	6	auto/text_8005A654.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
 0x8005A7A4	0x8005AD58	4	auto/text_8005A7A4.c	6	fn_8005A6E0	main	pool+padding
 0x8005AD58	0x8005C244	6	auto/text_8005AD58.c	4	fn_8005AB14	fn_8005AD58	pool+padding
 0x8005C244	0x8006BDA8	68	auto/text_8005C244.c	3	fn_8005BEE8	fn_8005C244	pool+padding
@@ -57,8 +64,9 @@ start	end	functions	unit	start_choices	earliest_start	latest_start	evidence
 0x80078A50	0x8007C6D4	14	auto/text_80078A50.c	2	fn_80078884	fn_80078A50	pool+padding
 0x8007C6D4	0x800813F0	5	auto/text_8007C6D4.c	10	fn_8007BD7C	fn_8007C6D4	pool+padding
 0x800813F0	0x800876F8	9	auto/text_800813F0.c	1	fn_800813F0	fn_800813F0	pool+padding
-0x800876F8	0x800885B4	5	auto/text_800876F8.c	2	fn_800876F8	fn_80087888	pool+padding
-0x800885B4	0x8008B190	9	auto/text_800885B4.c	2	fn_800885B4	fn_800885F0	pool+padding
+0x800876F8	0x80087A28	3	auto/text_800876F8.c	2	fn_800876F8	fn_80087888	pool+padding
+0x80087A28	0x80089318	7	auto/text_80087A28.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
+0x80089318	0x8008B190	4	auto/text_80089318.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
 0x8008B190	0x8008DFB4	36	auto/text_8008B190.c	5	fn_8008AF5C	fn_8008B284	pool+padding
 0x8008DFB4	0x8008FAB4	30	auto/text_8008DFB4.c	7	fn_8008DFB4	fn_8008E4C8	pool+padding
 0x8008FAB4	0x80090D44	4	auto/text_8008FAB4.c	17	fn_8008F00C	fn_8008FD74	pool+padding
@@ -72,12 +80,13 @@ start	end	functions	unit	start_choices	earliest_start	latest_start	evidence
 0x800BD7EC	0x800C5380	70	game/mc_main.c	68	fn_800BD64C	fn_800C4480	pool+assert+padding
 0x800C5380	0x800C8E70	49	auto/text_800C5380.c	5	fn_800C5284	fn_800C5380	pool+assert+padding
 0x800C8E70	0x800C9390	5	auto/text_800C8E70.c	-	-	-	data sections start again at a multiple of 8
-0x800C9390	0x800C9C24	22	game/saho_par.c	19	fn_800C8E1C	fn_800C9828	pool+assert+padding
-0x800C9C24	0x800CA500	10	game/eft_main.c	11	fn_800C9A68	fn_800C9E4C	pool+assert+padding
-0x800CA500	0x800D8D78	32	auto/text_800CA500.c	6	fn_800CA500	fn_800CB28C	pool+assert+padding
-0x800D8D78	0x800DB7BC	25	auto/text_800D8D78.c	6	fn_800D8B2C	fn_800D8D78	pool+assert+padding
+0x800C9390	0x800C9A70	17	game/saho_par.c	19	fn_800C8E1C	fn_800C9828	pool+assert+padding
+0x800C9A70	0x800CA500	15	game/eft_main.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
+0x800CA500	0x800D8B2C	27	auto/text_800CA500.c	6	fn_800CA500	fn_800CB28C	pool+assert+padding
+0x800D8B2C	0x800DB7BC	30	auto/text_800D8B2C.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
 0x800DB7BC	0x800E4388	55	auto/text_800DB7BC.c	8	fn_800DB118	fn_800DB7BC	pool+assert+padding
 0x800E4388	0x800E7A18	17	auto/text_800E4388.c	3	fn_800E435C	fn_800E44B4	pool+assert+padding
-0x800E7A18	0x800E9068	19	auto/text_800E7A18.c	7	fn_800E79A4	fn_800E7D4C	pool+assert+padding
+0x800E7A18	0x800E8D34	16	auto/text_800E7A18.c	7	fn_800E79A4	fn_800E7D4C	pool+assert+padding
+0x800E8D34	0x800E9068	3	auto/text_800E8D34.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
 0x800E9068	0x800EB0AC	29	game/hvqm_player.c	26	fn_800E9068	fn_800EADC0	pool+padding
 0x800EB0AC	0x800EBEF4	11	game/exhvqm4read.c	1	fn_800EB0AC	fn_800EB0AC	assert+bss
