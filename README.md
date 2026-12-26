@@ -2,15 +2,17 @@
 
 [![Progress](https://bytematch.dev/TechLovin/bloody-roar-r-primal-fury-gble52.svg)](https://bytematch.dev/TechLovin/bloody-roar-r-primal-fury-gble52)
 
-A matching decompilation, in progress, of the GameCube version of Bloody Roar: Primal Fury (USA), built with
+A complete matching decompilation of the GameCube version of Bloody Roar: Primal Fury (USA), built with
 [decomp.wtf](https://decomp.wtf) on [dtk-template](https://github.com/encounter/dtk-template), the layout
 GameCube and Wii decomps use. Every build rebuilds `main.dol` and checks it against your copy of the game, byte
 for byte.
 
 ## Status
 
-In progress: 3924 of 3935 functions and 96.7% of the code matched on 2026-12-25. Units that do not fully match yet
-are linked from the original object, so the rebuilt `main.dol` is identical even though the source is incomplete.
+Complete since 2026-12-25: all 3935 functions match, and all 315 units are linked from source with their data, so nothing
+in the rebuilt `main.dol` comes from an original object. Two unused test models and the sound chip's program are game
+content and not in this repository; the build takes them from your copy of the game. What is left is cleaning up: names
+that are guesses are marked `GUESS`.
 
 ## Working on it
 

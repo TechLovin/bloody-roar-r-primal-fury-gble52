@@ -49,10 +49,9 @@ build/GBLE52/main.dol: OK
 
 If it prints `FAILED`, undo or rework the change.
 
-In Gauntlet that check is enough, because all of its source is linked. Since 25 December 2026 that is true here as well, as long as no file goes back to
-`NonMatching`. A unit marked
-`NonMatching` in `configure.py` is linked from the *original* object, so the build says `OK` whatever its source
-contains. For such a unit, look at `objdiff` too and make sure no function got worse.
+That is enough because all of the source is linked, since 25 December 2026. Keep it that way: a unit marked
+`NonMatching` in `configure.py` is linked from the *original* object, and then the build says `OK` whatever its source
+contains.
 
 `objdiff` has a blind spot as well: it does not compare the values of constants or the contents of jump tables. Two
 light functions showed 100% with wrong numbers in them, and only linking them exposed it. A file is proven when it is
