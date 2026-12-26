@@ -412,7 +412,7 @@ typedef struct FxAnimColor {
     /* 0x34 */ s32 time;
 } FxAnimColor;
 typedef struct FxAnimCircle {
-    /* 0x00 */ s16 type; /* 0x04 */ ListNode node; /* 0x10 */ Vec center; /* 0x1C */ f32 radius; /* 0x20 */ s32 angle; /* 0x24 */ s32 speed; /* 0x28 */ s32 accel; /* 0x2C */ f32 (*target)[4]; /* 0x30 */ s32 time;
+    /* 0x00 */ s16 type; /* 0x04 */ ListNode node; /* 0x10 */ f32 center[3]; /* 0x1C */ f32 radius; /* 0x20 */ s32 angle; /* 0x24 */ s32 speed; /* 0x28 */ s32 accel; /* 0x2C */ f32 (*target)[4]; /* 0x30 */ s32 time;
 } FxAnimCircle;
 typedef struct FxAnimPos {
     /* 0x00 */ s16 type;
@@ -517,8 +517,8 @@ void fxRunAnims(ListNode *list) {
             FxAnimCircle *a = (FxAnimCircle *)e;
             a->angle += a->speed;
             a->speed += a->accel;
-            a->target[0][3] = a->radius * sinTable[(((a->angle + 2) >> 2) + 0x1000) & 0x3FFF] + a->center.x;
-            a->target[2][3] = a->radius * sinTable[((a->angle + 2) >> 2) & 0x3FFF] + a->center.z;
+            a->target[0][3] = a->radius * sinTable[(((a->angle + 2) >> 2) + 0x1000) & 0x3FFF] + a->center[0];
+            a->target[2][3] = a->radius * sinTable[((a->angle + 2) >> 2) & 0x3FFF] + a->center[2];
             if (--a->time == 0) release_entry(e);
             break;
         }
@@ -3478,7 +3478,6 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
     s32 *a;
     s32 *b;
     u32 kind;
-    Vec *out;
 
     kind = (p[0] >> 16) & 0xFF;
     switch (kind) {
@@ -3756,6 +3755,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         if ((mask & 7) == 7) {
+            Vec *out;
             FxAnimVecAccel *last;
             d4_vec_normalize((Vec *)p, (Vec *)accel);
             fx_vec_scale((Vec *)accel, (Vec *)accel, ((f32 *)p)[3]);
@@ -3854,6 +3854,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         if ((mask & 7) == 7) {
+            Vec *out;
             FxAnimVecAccel *last;
             d4_vec_normalize((Vec *)vel, (Vec *)accel);
             fx_vec_scale((Vec *)accel, (Vec *)accel, *acc);
@@ -4073,8 +4074,8 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         f32 *start;
         f32 *stop;
         f32 *accel;
-        Vec pos;
-        Vec delta;
+        f32 pos[3];
+        f32 delta[3];
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         i = *b;
         joint = p[0];
@@ -4099,13 +4100,11 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             e->type = 7;
             e->time = *a;
             e->target = obj->models[i]->model->joints[joint].mtx;
-            out = &pos;
-            d4_vec_copy(&e->center, center);
-            d4_mtx_get_pos(e->target, out);
-            out = &e->center;
-            fx_vec_sub(out, &pos, &delta);
-            e->radius = PSVECMag((Vec *) &delta);
-            e->angle = mathAtan2(delta.x, delta.z);
+            d4_vec_copy((Vec *) e->center, center);
+            d4_mtx_get_pos(e->target, (Vec *) pos);
+            fx_vec_sub((Vec *) e->center, (Vec *) pos, (Vec *) delta);
+            e->radius = PSVECMag((Vec *) delta);
+            e->angle = mathAtan2(delta[0], delta[2]);
             e->speed = lo + ((hi - lo) * (u16)HSD_Rand()) / 65536;
             if (lo == 0) {
                 e->accel = (s32)(182.04445f * *accel);

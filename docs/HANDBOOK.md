@@ -24,8 +24,8 @@ Facts were measured on 24 December 2026 unless a date is given.
 
 ## 1. Where the project stands
 
-3928 of 3935 functions match, 97.4% of the bytes. 303 of 327 files are linked from source, with their data: 89.9% of
-the code (25 December 2026). The seven functions left are listed in `AGENTS.md`, §4.5.
+All 3935 functions match and all 315 files are linked from source, with their data (25 December 2026). How the last
+seven functions were solved is in `AGENTS.md`, §4.5 and §4.6. What is left is making the source clearer.
 
 The Dolphin SDK, C library, runtime and debugger stub have their own folders. The game was one file of 81,000 lines until
 24 December 2026; it is now 91 files. Eight have their original names and are in `src/game/`, the rest are in
@@ -49,9 +49,10 @@ build/GBLE52/main.dol: OK
 
 If it prints `FAILED`, undo or rework the change.
 
-In Gauntlet that check is enough, because all of its source is linked. Here eight files are not. A unit marked
+In Gauntlet that check is enough, because all of its source is linked. Since 25 December 2026 that is true here as well, as long as no file goes back to
+`NonMatching`. A unit marked
 `NonMatching` in `configure.py` is linked from the *original* object, so the build says `OK` whatever its source
-contains. For those units, look at `objdiff` too and make sure no function got worse.
+contains. For such a unit, look at `objdiff` too and make sure no function got worse.
 
 `objdiff` has a blind spot as well: it does not compare the values of constants or the contents of jump tables. Two
 light functions showed 100% with wrong numbers in them, and only linking them exposed it. A file is proven when it is

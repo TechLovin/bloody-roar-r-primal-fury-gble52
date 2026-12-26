@@ -406,7 +406,7 @@ config.libs = [
             Object(Matching, "auto/text_800C8E70.c"),
             Object(Matching, "game/saho_par.c"),
             Object(Matching, "game/eft_main.c"),
-            Object(NonMatching, "auto/text_800CA500.c"),
+            Object(Matching, "auto/text_800CA500.c"),
             Object(Matching, "auto/text_800D8B2C.c"),
             Object(Matching, "auto/text_800DB7BC.c"),
             Object(Matching, "auto/text_800E4388.c"),
