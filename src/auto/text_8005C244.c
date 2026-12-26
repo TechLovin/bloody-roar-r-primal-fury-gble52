@@ -1823,7 +1823,7 @@ s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32
 #define LOCKED(v, n, flags, bit) ((v) == (n) && !((flags) & (bit)))
 #define VALUE(n) (menuWork[n])
 #define EXTRA(n) (cheatsWork[n])
-    extern s32 statsShowVersus(TitleWork *, s32, void *);
+    extern s32 statsShowVersus(TitleWork *, s32, void *); /* see statsShowPage */
     u32 flags2, flags;
     OptionMenu *items;
     Obj2d *o;
@@ -3201,6 +3201,7 @@ s32 statsShowVersus(TitleWork *work, s32 slot) {
 }
 
 s32 statsShowPage(TitleWork *work, s32 slide) {
+    /* the callers pass the direction as the last argument; as a parameter it makes the frame 8 bytes too big, cause unknown */
     extern s32 statsShowOverall(TitleWork *, s32);
     extern s32 statsShowVersus(TitleWork *, s32, s32);
     extern s32 statsShowMatrix(TitleWork *, s32, s32);
@@ -3702,12 +3703,6 @@ s32 titleSkipLogo(TitleWork *work, s32 unused1) {
 #define BAR_Y(i) menuBarY[i]
 #define BAR_ALPHA(i) menuBarAlpha[i]
 
-/* Unlock bits that add option menu rows, from the save data. */
-/* titleInitRing reads the word as a struct: as a u32 its register is another */
-typedef struct MenuRowUnlocks {
-    /* 0x0 */ u32 bits;
-} MenuRowUnlocks;
-
 /* Drops one row: everything below the middle moves up. */
 static void removeMenuRow(void) {
     int i;
@@ -3723,8 +3718,6 @@ static void removeMenuRow(void) {
 }
 
 s32 titleInitRing(void) {
-    MenuRowUnlocks unlocks;
-
     TEXT_ALPHA(0) = 0xFF;
     TEXT_ALPHA(1) = 0x80;
     TEXT_ALPHA(2) = 0x40;
@@ -3782,11 +3775,10 @@ s32 titleInitRing(void) {
     BAR_Y(10) = 320 << 16;
     titleMenuCount = 11;
 
-    unlocks = *(MenuRowUnlocks *)&optionData.unlockedModes;
-    if (!(unlocks.bits & 1)) {
+    if (!(optionData.unlockedModes & 1)) {
         removeMenuRow();
     }
-    if (!(unlocks.bits & 2)) {
+    if (!(optionData.unlockedModes & 2)) {
         removeMenuRow();
     }
     if (optionData.unlockedCheats == 0) {
@@ -3802,7 +3794,7 @@ static inline void setSpriteCmd(Obj2d *sprite, s32 *cmd) {
     sprite->wait = 0;
 }
 
-s32 titleInitRing();
+s32 titleInitRing(); /* the callers pass two arguments; as parameters they make the frame too big, cause unknown */
 
 static char *titleMenuNames[11] = {
     "ARCADE", "VERSUS", "TIME ATTACK", "SURVIVAL", "TEAM BATTLE", "VS TEAM BATTLE", "TRAINING", "COM BATTLE",

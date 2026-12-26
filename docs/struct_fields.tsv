@@ -2222,7 +2222,6 @@ menuNode	4	entries		MenuNode: descriptive, from the code that uses it; GUESS
 menuNode	8	count		MenuNode: descriptive, from the code that uses it; GUESS
 menuNode	A	sel		MenuNode: descriptive, from the code that uses it; GUESS
 menuNode	C	path		MenuNode: descriptive, from the code that uses it; GUESS
-menuRowUnlocks	0	bits		MenuRowUnlocks: descriptive, from the code that uses it; GUESS
 model	0	flags		Model: descriptive, from the code that uses it; GUESS
 model	4	link	unk4	modelCreate puts it into modelList
 model	10	children	unk10	modelAddChildren appends the parts, modelGetChild walks them

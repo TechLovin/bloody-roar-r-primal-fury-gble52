@@ -259,7 +259,6 @@ mcTask	McTask	src/game/mc_main.c	0
 mccChannel	MCCChannel	src/dolphin/mcc/mcc.c	0
 mccChannelInfo	MCCChannelInfo	include/dolphin/mcc/mcc.h	0
 menuNode	MenuNode	src/auto/text_800BBB4C.c	0
-menuRowUnlocks	MenuRowUnlocks	src/auto/text_8005C244.c	0
 model	Model	include/auto/text_80010120.h	0
 modelDesc	ModelDesc	include/auto/text_8000EBC4.h	0
 modelJoint	ModelJoint	include/auto/text_80010120.h	0

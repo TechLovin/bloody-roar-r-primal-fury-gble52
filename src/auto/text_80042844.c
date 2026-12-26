@@ -906,8 +906,8 @@ void fightCamSetMode(FightCam *cam, s32 mode) {
 }
 
 void fightCamRun(FightCam *cam, s32 unused1) {
-    extern void fightCamDebugMove(void *, s32);
-    extern void fightCamUpdate(void *, s32);
+    extern void fightCamDebugMove(void *, s32); /* the callers pass a second argument; as a parameter it makes the frame too big, cause unknown */
+    extern void fightCamUpdate(void *, s32); /* the same */
     if (dbgOptions.debug >= 3) {
         switch (cam->mode) {
         case 2:
