@@ -315,6 +315,21 @@ inline s32 _readTree(s32 *t, void *arg1) {
     return leaf;
 }
 
+/* inlined into both callers; the linker dropped the function itself */
+void BitReader_ReadTree(BitReader *reader, s32 isSigned, s32 scale) {
+    HuffTree *tree = (HuffTree *)reader->tree;
+    BitReader *r;
+    readTreeSigned = isSigned;
+    readTreeScale = scale;
+    tree->count = 0x100;
+    r = reader;
+    if (r->unk4 != 0) {
+        tree->root = _readTree((s32 *)tree, r);
+    } else {
+        tree->root = 0;
+    }
+}
+
 #pragma push
 #pragma inline_depth(4)
 void Ipic_BasisNumDec(char *arg0) {
@@ -2044,20 +2059,6 @@ void HVQM4SetBuffer(SeqObj *obj, u8 *work) {
             setBorder(p);
             p += plane->uC;
         }
-    }
-}
-
-static inline void BitReader_ReadTree(BitReader *reader, s32 isSigned, s32 scale) {
-    HuffTree *tree = (HuffTree *)reader->tree;
-    BitReader *r;
-    readTreeSigned = isSigned;
-    readTreeScale = scale;
-    tree->count = 0x100;
-    r = reader;
-    if (r->unk4 != 0) {
-        tree->root = _readTree((s32 *)tree, r);
-    } else {
-        tree->root = 0;
     }
 }
 

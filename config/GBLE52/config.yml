@@ -101,3 +101,7 @@ extract:
 - symbol: testModel2Disp7
   header: assets/testModel2Disp7.inc
   header_type: raw
+# the microcode of the DSP mixer, for musyx/runtime/dsp_import.c
+- symbol: dspSlave
+  header: assets/dspSlave.inc
+  header_type: raw

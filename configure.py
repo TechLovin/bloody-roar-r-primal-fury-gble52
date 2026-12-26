@@ -527,7 +527,7 @@ config.libs = [
             Object(Matching, "dolphin/os/OSCache.c"),
             Object(Matching, "dolphin/os/OSContext.c"),
             Object(Matching, "dolphin/os/OSError.c"),
-            Object(NonMatching, "dolphin/os/OSFont.c"),
+            Object(Matching, "dolphin/os/OSFont.c"),
             Object(Matching, "dolphin/os/OSInterrupt.c"),
             Object(Matching, "dolphin/os/OSLink.c"),
             Object(Matching, "dolphin/os/OSMemory.c"),
@@ -565,7 +565,7 @@ config.libs = [
             Object(Matching, "MSL/uart_console_io.c"),
             Object(Matching, "MSL/wchar_io.c"),
             Object(Matching, "MSL/w_fabs.c"),
-            Object(NonMatching, "MSL/e_pow.c"),
+            Object(Matching, "MSL/e_pow.c"),
             Object(Matching, "MSL/s_ldexp.c"),
             Object(Matching, "MSL/s_fpclassify.c"),
             Object(Matching, "MSL/s_copysign.c"),
@@ -586,7 +586,7 @@ config.libs = [
     DolphinLib(
         "dolphin_odemuexi2",
         [
-            Object(NonMatching, "dolphin/OdemuExi2/DebuggerDriver.c"),
+            Object(Matching, "dolphin/OdemuExi2/DebuggerDriver.c", extra_cflags=["-inline deferred"]),
         ],
     ),
     DolphinLib(
@@ -611,7 +611,7 @@ config.libs = [
             Object(Matching, "dolphin/mcc/fio.c"),
             Object(Matching, "dolphin/gx/GXLight.c"),
             Object(Matching, "dolphin/gx/GXStubs.c"),
-            Object(NonMatching, "dolphin/gx/GXDisplayList.c"),
+            Object(Matching, "dolphin/gx/GXDisplayList.c"),
         ],
     ),
     DolphinLib(
@@ -724,7 +724,7 @@ config.libs = [
             Object(Matching, "dolphin/gx/GXBump.c"),
             Object(Matching, "dolphin/gx/GXTev.c"),
             Object(Matching, "dolphin/gx/GXPixel.c"),
-            Object(NonMatching, "dolphin/gx/GXTransform.c"),
+            Object(Matching, "dolphin/gx/GXTransform.c"),
             Object(Matching, "dolphin/gx/GXPerf.c"),
         ],
     ),
@@ -757,7 +757,7 @@ config.libs = [
             Object(Matching, "musyx/runtime/hw_aramdma.c"),
             Object(Matching, "musyx/runtime/hw_dolphin.c"),
             # The DSP microcode; binary data, linked from the DOL, so there is no source file
-            Object(NonMatching, "musyx/runtime/dsp_import.c"),
+            Object(Matching, "musyx/runtime/dsp_import.c"),
             Object(Matching, "musyx/runtime/hw_memory.c"),
             Object(Matching, "musyx/runtime/StdReverb/reverb_fx.c"),
             Object(Matching, "musyx/runtime/StdReverb/reverb.c"),

@@ -662,6 +662,8 @@ MSL/w_fabs.c:
 
 MSL/e_pow.c:
 	.text       start:0x800EF3C4 end:0x800EFBDC
+	.rodata     start:0x8017A5B8 end:0x8017A5E8
+	.sdata2     start:0x802015C0 end:0x802016D0
 
 MSL/s_ldexp.c:
 	.text       start:0x800EFBDC end:0x800EFBFC
@@ -837,6 +839,7 @@ dolphin/os/OSError.c:
 dolphin/os/OSFont.c:
 	.text       start:0x800F8EF4 end:0x800F9EAC
 	.sdata      start:0x801FEF38 end:0x801FEF40
+	.sdata2     start:0x802017B8 end:0x802017C0
 
 dolphin/os/OSInterrupt.c:
 	.text       start:0x800F9EAC end:0x800FA714
@@ -1125,10 +1128,12 @@ dolphin/gx/GXStubs.c:
 
 dolphin/gx/GXDisplayList.c:
 	.text       start:0x8011D708 end:0x8011D914
+	.bss        start:0x801D38B8 end:0x801D3DD8
+	.sbss       start:0x801FFC98 end:0x801FFCA0
 
 dolphin/gx/GXTransform.c:
 	.text       start:0x8011D914 end:0x8011E118
-	.sdata2     start:0x802018E8 end:0x80201900
+	.sdata2     start:0x802018E0 end:0x80201900
 
 dolphin/gx/GXPerf.c:
 	.text       start:0x8011E118 end:0x8011E9C0

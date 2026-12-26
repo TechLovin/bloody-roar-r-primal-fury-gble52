@@ -30,6 +30,6 @@ These parts match, but their exact wording is ours:
 
 ## Not included
 
-- `dsp_import.c` holds the DSP microcode (`dspSlave`). It is binary data, so it has no source file here and is linked
-  from your own copy of the game.
+- The DSP microcode (`dspSlave` in `dsp_import.c`). It is binary data, so the build takes it from your own copy of the
+  game (`extract:` in `config.yml`) and the source file only includes it.
 - The PC backend, the debugger, the chorus and cheap reverb effects, and the virtual samples of later versions.
