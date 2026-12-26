@@ -993,15 +993,15 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 24:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = optionsUpdate((TitleWork *) *a, (void *) *b);
+        thread->cond = thread->result = optionsUpdate((TitleWork *) *a, *b);
         break;
     case 25:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = moviePlayerUpdate((TitleWork *) *a, (void *) *b);
+        thread->cond = thread->result = moviePlayerUpdate((TitleWork *) *a, *b);
         break;
     case 26:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = cheatsUpdate((TitleWork *) *a, (void *) *b);
+        thread->cond = thread->result = cheatsUpdate((TitleWork *) *a, *b);
         break;
     case 27:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
@@ -1093,7 +1093,7 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 71:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = padConfigUpdate((PadPage *) *a, (void *) *b);
+        thread->cond = thread->result = padConfigUpdate((PadPage *) *a, *b);
         break;
     case 72:
         p = scrGetTwoOperands(script, thread, &a, &b, p);

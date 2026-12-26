@@ -191,13 +191,9 @@ static inline f32 camGetFovRad(FightCam *cam) {
     return 0.017453292f * (0.0054931640625f * (cam->fov / 2));
 }
 
-static s32 camDegToAngle(f32 deg) {
-    return 182.04444885253906f * deg;
-}
-
 /* Widen the field of view by deg degrees, within limits. */
 static void camAddFov(FightCam *cam, f32 deg) {
-    cam->fov += camDegToAngle(deg) * 2;
+    cam->fov += (s32) (182.04444885253906f * deg) * 2;
     if (cam->fov < 0x444) {
         cam->fov = 0x444;
     }
@@ -264,7 +260,7 @@ static inline void camPan(FightCam *cam, f32 x, f32 y) {
     }
 }
 
-void fightCamDebugMove(FightCam *cam) {
+void fightCamDebugMove(FightCam *cam, s32 unused1) {
 
     if (!(cam->flags & 0x20)) {
         camZoom(cam, padStates[1].subStickY);
@@ -687,15 +683,13 @@ static inline f32 camVecLength(Vec *v) {
     return len;
 }
 
-static inline f32 camVecDot(Vec *a, Vec *b) {
-    return a->x * b->x + a->y * b->y + a->z * b->z;
-}
+#define camVecDot(a, b) ((a)->x * (b)->x + (a)->y * (b)->y + (a)->z * (b)->z)
 
 static inline f32 camAbs(f32 x) {
     return __fabsf(x);
 }
 
-void fightCamUpdate(FightCam *cam) {
+void fightCamUpdate(FightCam *cam, s32 unused1) {
     f64 eyeY;
     f32 a[3];
     f32 b[3];
@@ -856,6 +850,7 @@ void fightCamReset(FightCam *cam, s32 keepZoom) {
     Chr *o1;
     Chr *o2;
     s32 r1, r2;
+    f32 dot;
 
     if (keepZoom == 0) {
         cam->flags &= ~8;
@@ -869,17 +864,18 @@ void fightCamReset(FightCam *cam, s32 keepZoom) {
         x = a[0];
         x -= b[0];
         y = a[1] - b[1];
-        (&d)->x = x;
-        (&d)->y = y;
+        d.x = x;
+        d.y = y;
         z = a[2] - b[2];
-        (&d)->z = z;
+        d.z = z;
         fightCamGetTargetMtx_norm(&d);
         camVecCross(&side, (Vec *)up, &d);
         fightCamGetTargetMtx_norm(&side);
         camVecCopy(&cam->side, &side);
         camVecSub(&dir, &cam->eye, &cam->at);
         fightCamGetTargetMtx_norm(&dir);
-        if (camVecDot(&side, &dir) >= 0.0f) {
+        dot = camVecDot(&side, &dir);
+        if (dot >= 0.0f) {
             cam->flags &= ~0x40;
         } else {
             cam->flags |= 0x40;
@@ -906,8 +902,6 @@ void fightCamSetMode(FightCam *cam, s32 mode) {
 }
 
 void fightCamRun(FightCam *cam, s32 unused1) {
-    extern void fightCamDebugMove(void *, s32); /* the callers pass a second argument; as a parameter it makes the frame too big, cause unknown */
-    extern void fightCamUpdate(void *, s32); /* the same */
     if (dbgOptions.debug >= 3) {
         switch (cam->mode) {
         case 2:

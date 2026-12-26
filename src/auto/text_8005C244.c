@@ -516,7 +516,7 @@ s32 titleUpdateMenu(TitleWork *p, s32 arg) {
     return ret;
 }
 
-s32 optionsUpdate(TitleWork *work, void *slide) {
+s32 optionsUpdate(TitleWork *work, s32 slide) {
     OptionMenu *p = &work->menu;
     s32 ret = 1;
     if (work->menu.wait != 0) {
@@ -538,7 +538,7 @@ s32 optionsUpdate(TitleWork *work, void *slide) {
         }
         break;
     case 3:
-        ret = optionsUpdateAudio(work, (s32) slide);
+        ret = optionsUpdateAudio(work, slide);
         break;
     case 4:
         ret = optionsUpdateStats(work, slide);
@@ -1835,7 +1835,7 @@ static PageRange page3Ranges[10] = {
     { 0, 0 }, { 0, 2 }, { 0, 101 }, { 0, 101 }, { 0, 23 }, { 0, 0 }, { 0, 29 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 };
 
-s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32 player) {
+s32 menuChangeValue(TitleWork *menu, PadPage *menu2, s32 slide, s32 delta, s32 player) {
 #define LOCKED(v, n, flags, bit) ((v) == (n) && !((flags) & (bit)))
 #define EXTRA(n) (cheatsWork[n])
     u32 flags2, flags;
@@ -1973,13 +1973,13 @@ s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32
             } else {
                 items->items[2]->flags |= 0x10000;
             }
-            statsShowPage(menu, (s32) slide);
+            statsShowPage(menu, slide);
             break;
         case 2:
             flags = optionData.unlockedChrs;
             STEP_ROW_WHILE(menuWork.cur.statsChr, page4Values, menuWork.cur.statsChr == 0 || SLOT_HIDDEN(menuWork.cur.statsChr, flags));
             if (menuWork.cur.statsPage == 4) {
-                statsShowVersus(menu, menuWork.cur.statsChr, (s32) slide);
+                statsShowVersus(menu, menuWork.cur.statsChr, slide);
             }
             if (menuWork.cur.statsPage == 5) {
                 statsMoveMatrix(menu, menuWork.cur.statsChr, slide);
@@ -2063,7 +2063,7 @@ s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32
 #undef LOCKED
 }
 
-s32 menuHighlightItem(TitleWork *a, PadPage *b, void *c) {
+s32 menuHighlightItem(TitleWork *a, PadPage *b, s32 c) {
     s32 start;
     s32 end;
     OptionMenu *p;
@@ -2163,7 +2163,7 @@ s32 optionsShowMain(TitleWork *work, s32 show) {
     return 0;
 }
 
-s32 optionsUpdateMain(TitleWork *work, void *unused1) {
+s32 optionsUpdateMain(TitleWork *work, s32 unused1) {
     s32 ret = 1;
     OptionMenu *p = &work->menu;
     Obj2d *q;
@@ -2324,7 +2324,7 @@ s32 optionsShowGame(TitleWork *work, s32 show) {
     return 0;
 }
 
-s32 optionsUpdateGame(TitleWork *work, void *slide) {
+s32 optionsUpdateGame(TitleWork *work, s32 slide) {
     OptionMenu *p = &work->menu;
     Obj2d *q;
     s32 *v;
@@ -2628,7 +2628,7 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
                 p->cursor--;
                 if (p->cursor < 1) p->cursor = 9;
             } while (p->cursor == 5);
-            menuHighlightItem(work, 0, (void *) slide);
+            menuHighlightItem(work, 0, slide);
             menuUpdateArrows(work, 0, 2, 0);
             menuSetLabels(work, 0, 1, 0);
             if (p->cursor == 7) {
@@ -2646,7 +2646,7 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
                 p->cursor++;
                 if (p->cursor > 9) p->cursor = 1;
             } while (p->cursor == 5);
-            menuHighlightItem(work, 0, (void *) slide);
+            menuHighlightItem(work, 0, slide);
             menuUpdateArrows(work, 0, 2, 0);
             menuSetLabels(work, 0, 1, 0);
             if (p->cursor == 7) {
@@ -2660,11 +2660,11 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
                 p->items[5]->color = 0xFF8020FF;
             }
         } else if (padAll.repeat & 0x40001) {
-            if (menuChangeValue(work, 0, (void *)slide, -1, 0) != 0) {
+            if (menuChangeValue(work, 0, slide, -1, 0) != 0) {
                 menuUpdateArrows(work, 0, 3, 0);
             }
         } else if (padAll.repeat & 0x80002) {
-            if (menuChangeValue(work, 0, (void *)slide, 1, 0) != 0) {
+            if (menuChangeValue(work, 0, slide, 1, 0) != 0) {
                 menuUpdateArrows(work, 0, 4, 0);
             }
         }
@@ -2676,7 +2676,7 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
         sndRequest(0x303, -1, 0x7F00, 0);
         sndRequest(0x300, 5, 0x7F00, 0);
         p->cursor = 9;
-        menuHighlightItem(work, 0, (void *) slide);
+        menuHighlightItem(work, 0, slide);
         menuUpdateArrows(work, 0, 2, 0);
         menuSetLabels(work, 0, 1, 0);
         q = p->items[9];
@@ -3002,7 +3002,7 @@ s32 statsShowMatrix(TitleWork *work, s32 slot, s32 unused2) {
     return 0;
 }
 
-s32 statsMoveMatrix(TitleWork *work, s32 slot, void *unused2) {
+s32 statsMoveMatrix(TitleWork *work, s32 slot, s32 unused2) {
     OptionMenu *b = &work->menu;
     Obj2d *o;
     u32 flags;
@@ -3389,7 +3389,7 @@ s32 optionsShowStats(TitleWork *work, s32 show) {
     return 0;
 }
 
-s32 optionsUpdateStats(TitleWork *work, void *slide) {
+s32 optionsUpdateStats(TitleWork *work, s32 slide) {
     OptionMenu *p = &work->menu;
     Obj2d *q;
     s32 *v;
@@ -3569,7 +3569,7 @@ static inline void loadOptions(void) {
     memcpy(menuWork.saved.buttons[3], menuWork.cur.buttons[3], sizeof(menuWork.cur.buttons[3]));
 }
 
-s32 optionsUpdateCard(TitleWork *work, void *slide) {
+s32 optionsUpdateCard(TitleWork *work, s32 slide) {
     OptionMenu *p = &work->menu;
     if (mcFlagsTest(2) != 0) {
         return 1;
@@ -4237,7 +4237,7 @@ static inline void closeMenu2P(PadPage *menu, s32 i) {
     menu->wait[1] = 0x18;
 }
 
-s32 padConfigUpdate(PadPage *menu, void *slide) {
+s32 padConfigUpdate(PadPage *menu, s32 slide) {
     u32 masks[2] = { 4, 8 };
     s32 i;
     s32 sel;
@@ -4574,13 +4574,13 @@ s32 moviePlayerOpen(TitleWork *work, s32 unused1) {
     return 0;
 }
 
-s32 moviePlayerClose(TitleWork *work, void *unused1) {
+s32 moviePlayerClose(TitleWork *work, s32 unused1) {
     Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
     Obj2d *t;
 
-    titleInitRing(work, (s32) unused1);
+    titleInitRing(work, unused1);
     for (i = 0, n = 0; i < 11; i++) {
         v = titleItemAt(work, i);
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
@@ -4663,7 +4663,7 @@ static inline void movieCloseMenu(OptionMenu *menu) {
     menu->wait = 0x18;
 }
 
-s32 moviePlayerUpdate(TitleWork *work, void *slide) {
+s32 moviePlayerUpdate(TitleWork *work, s32 slide) {
     OptionMenu *p = &work->menu;
     if (work->menu.wait != 0) {
         p->wait -= 1;
@@ -4851,13 +4851,13 @@ s32 cheatsOpen(TitleWork *work, s32 unused1) {
     return 0;
 }
 
-s32 cheatsClose(TitleWork *work, void *unused1) {
+s32 cheatsClose(TitleWork *work, s32 unused1) {
     Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
     Obj2d *t;
 
-    titleInitRing(work, (s32) unused1);
+    titleInitRing(work, unused1);
     for (i = 0, n = 0; i < 11; i++) {
         v = titleItemAt(work, i);
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
@@ -4943,7 +4943,7 @@ s32 cheatsSetColors(TitleWork *work, s32 cheatsOn) {
     return 0;
 }
 
-s32 cheatsUpdate(TitleWork *work, void *slide) {
+s32 cheatsUpdate(TitleWork *work, s32 slide) {
     OptionMenu *p = &work->menu;
     Obj2d *q;
     s32 s;
