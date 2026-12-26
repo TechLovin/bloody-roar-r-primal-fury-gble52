@@ -250,7 +250,6 @@ void fxPackViewport(f32 *vp, HSD_CObj *cobj) {
 }
 
 s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 tolerance) {
-    extern void GXPeekZ(u32, u32, u32 *); /* used differently here than in its header */
     char projection[0x20];
     f32 viewport[8];
     char viewMtx[0x30];
@@ -289,7 +288,7 @@ s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 tolerance) {
     if (o[1] < cobj->viewport.top || o[1] > cobj->viewport.bottom) {
         return 1;
     }
-    GXPeekZ((s32)o[0], (s32)o[1], &peekedZ[1]);
+    GXPeekZ(o[0], o[1], &peekedZ[1]);
     t = 16777215.0f * o[2];
     a = __cvt_fp2unsigned(t);
     if (peekedZ[1] < __cvt_fp2unsigned(t)) {

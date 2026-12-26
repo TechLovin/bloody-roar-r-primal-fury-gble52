@@ -171,10 +171,6 @@ MovieInfo movieInfos[60] = {
     { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
 };
 
-static inline s32 currentBuffer(s32 *fb) {
-    return fb[movieFlags];
-}
-
 /* Undoes movieAudioInit: frees the streams and their buffers, restores the DMA callback. */
 static inline void stopMovieAudio(void) {
     s32 ints;
@@ -224,7 +220,6 @@ static inline void waitMovieFile(char *name) {
 
 /* Plays a movie; returns 1 if the player skipped it. */
 s32 moviePlay(s32 id, s32 control, s32 flags) {
-    extern s32 discErrorCheck(); /* takes the status, but with it the registers change */
     s32 flip;
     s32 drops;
     s32 started;
@@ -232,7 +227,7 @@ s32 moviePlay(s32 id, s32 control, s32 flags) {
     s32 skipped;
     s32 i;
     MovieInfo *movie;
-    s32 fb[2];
+    void *fb[2];
 
     skipped = 0;
     if (!(flags & 1)) {
@@ -246,7 +241,7 @@ s32 moviePlay(s32 id, s32 control, s32 flags) {
     HSD_VISetBlack(0);
     HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) movieRetraceCallback);
     for (i = 0; i < 2; i++) {
-        fb[i] = (s32) HSD_VIData.xfb[i].buffer;
+        fb[i] = HSD_VIData.xfb[i].buffer;
     }
     hvqmInit();
     started = 0;
@@ -271,9 +266,8 @@ s32 moviePlay(s32 id, s32 control, s32 flags) {
         s32 result;
 
         bgmStop();
-        result = hvqmUpdate((u8 *) currentBuffer(fb));
-        hvqmReadGetStatus();
-        if (discErrorCheck() != 0) {
+        result = hvqmUpdate(fb[movieFlags]);
+        if (discErrorCheck(hvqmReadGetStatus()) != 0) {
             do {
                 HSD_VISetBlack(0);
                 VISetBlack(0);
@@ -283,8 +277,7 @@ s32 moviePlay(s32 id, s32 control, s32 flags) {
                 frameWait();
                 padUpdate();
                 if (!(sysWork.flags & 2)) {
-                    hvqmReadGetStatus();
-                    discErrorCheck();
+                    discErrorCheck(hvqmReadGetStatus());
                     sysWork.flags |= 4;
                     if (sysWork.flags & 0x10) {
                         if (hvqmGetState() == 0) {
@@ -303,7 +296,7 @@ s32 moviePlay(s32 id, s32 control, s32 flags) {
     resume:
         switch (result) {
         case 1:
-            VISetNextFrameBuffer((void *) currentBuffer(fb));
+            VISetNextFrameBuffer(fb[movieFlags]);
             VIFlush();
             if (flip != 0) {
                 movieFlags ^= 1;

@@ -730,7 +730,6 @@ s32 pausePadConfigTask(PausePadConfig *p, u32 msg) {
 }
 
 s32 pauseQuitTask(PauseQuit *p, u32 msg) {
-    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     char buf[0x50];
     s32 size[2];
     s32 len;
@@ -750,7 +749,7 @@ s32 pauseQuitTask(PauseQuit *p, u32 msg) {
     case 1:
         sprintf(buf, "YES   ");
         len = strlen(buf);
-        textPutSprite(0, (s32)(textMeasureString(buf, 0x12, 0x12, 0, 0, (f32 *) size) - 9.0f), 0x58, 0xA0, (len + 1) * 0x12, 0x3A, 0);
+        textPutSprite(0, textMeasureString(buf, 0x12, 0x12, 0, 0, (f32 *) size) - 9.0f, 0x58, 0xA0, (len + 1) * 0x12, 0x3A, 0);
         textPutFlagsOr(2);
         textPutColor(-1);
         textPutSize(0x12, 0x12);
@@ -943,7 +942,6 @@ decide:
 }
 
 s32 pauseMenuItem(void *menu, u16 item) {
-    void textPutSprite(s32, s32, s32, s32, s32, s32, s32); /* used differently here than in its header */
     char buf[0x58];
     s32 size[2];
     s32 id = item;
@@ -971,7 +969,7 @@ s32 pauseMenuItem(void *menu, u16 item) {
     case 0x100:
         sprintf(buf, "CONTROLLER CONFIGURATION");
         len = strlen(buf);
-        textPutSprite(0, (s32) (textMeasureString(buf, 0x12, 0x12, 0, 0, (f32 *) size) - 9.0f), y - 9, 0xA0, (len + 1) * 0x12, 0x5E, 0);
+        textPutSprite(0, textMeasureString(buf, 0x12, 0x12, 0, 0, (f32 *) size) - 9.0f, y - 9, 0xA0, (len + 1) * 0x12, 0x5E, 0);
         textPutFlagsOr(2);
         textPutColor(-1);
         textPutStringPtr("PAUSE\n");

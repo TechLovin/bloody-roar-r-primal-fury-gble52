@@ -367,9 +367,7 @@ void dbgPrintPad(PadInput *pad) {
     dbgPrintf("%+1.2f %+1.2f\n", pad->analogL, pad->analogR);
 }
 
-void padRumbleSet(u8 pad, s32 mode) {
-    extern void HSD_PadRumbleAdd(); /* used differently here than in its header */
-    extern void HSD_PadRumbleRemove(); /* used differently here than in its header */
+void padRumbleSet(s32 pad, s32 mode) {
     switch (mode) {
     case 3:
         HSD_PadRumbleAdd(pad, 0, 0xA, 0, padRumbleLong);

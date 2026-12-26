@@ -1823,7 +1823,6 @@ s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32
 #define LOCKED(v, n, flags, bit) ((v) == (n) && !((flags) & (bit)))
 #define VALUE(n) (menuWork[n])
 #define EXTRA(n) (cheatsWork[n])
-    extern void padRumbleSet(s32, s32);
     extern s32 statsShowVersus(TitleWork *, s32, void *);
     u32 flags2, flags;
     OptionMenu *items;

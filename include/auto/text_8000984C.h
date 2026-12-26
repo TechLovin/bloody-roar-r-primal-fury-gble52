@@ -59,7 +59,7 @@ void padFlush(s32 unused0);
 void padClear(void);
 void padUpdate(void);
 void dbgPrintPad(PadInput *pad);
-void padRumbleSet(u8 pad, s32 mode);
+void padRumbleSet(s32 pad, s32 mode);
 void padRumbleStopAll(void);
 void padRumblePlay(s32 a, s32 b, s32 unused2);
 
