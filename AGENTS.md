@@ -179,7 +179,7 @@ To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `
 2. Header assert strings (`jobj.h`, `objalloc.h`, `shadow.h`): each file that inlines from the header gets its own copy, so each copy is a different file.
 3. Literal pools: a constant repeated in `.sdata2` means a new file. Within a file each value appears once.
 4. `.data`, `.sdata`, `.bss` and `extab` run in the same file order as `.text`.
-End each section where its data ends, not at the next unit's alignment. The padding after it needs no unit; with it, objdiff counts the section as not matching. What objdiff still does not count as matched (3,900 bytes of 567,000) are sections in which our object holds more than the DOL: constants and exception tables of functions the linker dropped (`atanf.c`, MusyX).
+End each section where its data ends, not at the next unit's alignment. The padding after it needs no unit; with it, objdiff counts the section as not matching. What objdiff still does not count as matched (4,112 bytes of 566,986) are sections in which our object holds more than the DOL: constants and exception tables of functions the linker dropped (`atanf.c`, MusyX).
 
 sysdolphin source: doldecomp/melee publishes matching source for this library, but no licence was found in it. Use it as a reference for names and boundaries; ask the user before copying source. It builds sysdolphin with 1.2.5n; this game's copy does not look like that, and it may be another library version.
 
@@ -295,7 +295,7 @@ grep -rhoE '\blbl_[0-9A-F]{8}\b' src | sort -u | wc -l
 grep -rn GUESS src | wc -l
 ls src/auto | wc -l
 ```
-2026-12-25, after the padding pass: 157 externs (1,939 before, 10,691 at the start), 29 pragma lines by the command above (1,502 before the pragma pass; most did nothing), no `M2C_*` uses (282 before; the macros stay in `include/common.h` for decomp.wtf's drafts), 76 different `lbl_` names, 87 units in `src/auto`; 3,928 of 3,935 functions and 97.4% of code matched, 89.9% linked (303 of 327 units; 27.3% and 190 of 326 before). 95 `pad` locals are left (185 before), nearly all marked `cause unknown`: `git grep "more bytes of frame"`. Left at that time: seven functions, all matched since (§4.5).
+2026-12-25, after the last function: all 3,935 functions and 315 units, code 100%, data 99.27% matched by objdiff and 100% linked. Earlier the same day, after the padding pass: 157 externs (1,939 before, 10,691 at the start), 29 pragma lines by the command above (1,502 before the pragma pass; most did nothing), no `M2C_*` uses (282 before; the macros stay in `include/common.h` for decomp.wtf's drafts), 76 different `lbl_` names, 87 units in `src/auto`; 3,928 of 3,935 functions and 97.4% of code matched, 89.9% linked (303 of 327 units; 27.3% and 190 of 326 before). 95 `pad` locals are left (185 before), nearly all marked `cause unknown`: `git grep "more bytes of frame"`. Left at that time: seven functions, all matched since (§4.5).
 
 ## 9. After 100%
 
