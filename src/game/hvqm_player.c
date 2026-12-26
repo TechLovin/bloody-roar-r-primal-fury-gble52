@@ -136,7 +136,7 @@ void hvqmDecodeVideo(MoviePlayer *arg0, u16 arg1, s32 arg2) {
         list[0] = list[1];
         list[1] = s;
         s->state = 0;
-        HVQM4DecodeIpic(&arg0->seqObj, (u8 *) data, s->buf);
+        HVQM4DecodeIpic(&arg0->seqObj, (FrameHead *) data, s->buf);
         s->frameNo = base + arg0->blockFrameNo;
         s->loopNo = arg0->decodeLoopNo;
         s->state = 1;
@@ -147,7 +147,7 @@ void hvqmDecodeVideo(MoviePlayer *arg0, u16 arg1, s32 arg2) {
         list[0] = list[1];
         list[1] = s;
         s->state = 0;
-        HVQM4DecodePpic(&arg0->seqObj, (u8 *) data, (s32)s->buf, (s32)list[0]->buf);
+        HVQM4DecodePpic(&arg0->seqObj, (FrameHead *) data, (s32)s->buf, (s32)list[0]->buf);
         s->frameNo = base + arg0->blockFrameNo;
         s->loopNo = arg0->decodeLoopNo;
         s->state = 1;
@@ -155,7 +155,7 @@ void hvqmDecodeVideo(MoviePlayer *arg0, u16 arg1, s32 arg2) {
     case 0x30:
         s = list[idx];
         s->state = 0;
-        HVQM4DecodeBpic(&arg0->seqObj, (u8 *) data, (s32)s->buf, (s32)list[0]->buf, (s32)list[1]->buf);
+        HVQM4DecodeBpic(&arg0->seqObj, (FrameHead *) data, (s32)s->buf, (s32)list[0]->buf, (s32)list[1]->buf);
         s->frameNo = base + arg0->blockFrameNo;
         s->loopNo = arg0->decodeLoopNo;
         s->state = 1;
@@ -349,7 +349,7 @@ OSThread *hvqmDecodeStart(MoviePlayer *p, u32 n) {
     p->blocks = (MovieBlock *) p->audioEnd;
     p->blockWrite = 0;
     p->blockRead = 0;
-    HVQM4SetBuffer(&p->seqObj, (u8 *) p->blocks + ROUND_UP_32(p->blockMax * sizeof(MovieBlock)));
+    HVQM4SetBuffer(&p->seqObj, (SeqWork *) ((u8 *) p->blocks + ROUND_UP_32(p->blockMax * sizeof(MovieBlock))));
     while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeQueue, (OSMessage *) sp10, 0) != 0) {
     }
     while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) sp10, 0) != 0) {

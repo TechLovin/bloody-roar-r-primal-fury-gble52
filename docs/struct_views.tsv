@@ -7,7 +7,11 @@ HSD_psAppSRT	HSD_psAppSRT	include/sysdolphin/baselib/psappsrt.h	0
 aramFile	AramFile	include/auto/text_8000C85C.h	0
 asset	Asset	include/auto/text_8000EBC4.h	0
 assetList	AssetList	src/auto/text_8000EBC4.c	0
+bitReader	BitReader	include/auto/text_801710F0.h	0
+blockCursor	BlockCursor	src/auto/text_801710F0.c	0
+blockData	BlockData	include/auto/text_801710F0.h	0
 bone	BoneSlot	include/auto/text_800B3848.h	0
+byteStream	ByteStream	include/auto/text_801710F0.h	0
 cardHeader	CardHeader	include/game/mc_main.h	0
 charRecord	CharRecord	include/auto/text_80021D60.h	0
 clutHeader	CLUTHeader	include/game/mc_main.h	0
@@ -32,6 +36,7 @@ fioCommandHeader	FIOCommandHeader	src/dolphin/mcc/fio.c	0
 fioFindData	FIOFindData	include/dolphin/mcc/fio.h	0
 fioPacketHeader	FIOPacketHeader	src/dolphin/mcc/fio.c	0
 fioStat	FIOStat	include/dolphin/mcc/fio.h	0
+frameHead	FrameHead	include/auto/text_801710F0.h	0
 fxBolt	FxBolt	include/auto/text_800E4388.h	0
 fxBoltBranch	FxBoltBranch	src/auto/text_800E4388.c	0
 fxBoltParam	FxBoltParam	include/auto/text_800E4388.h	0
@@ -72,11 +77,13 @@ hudCombo	HudCombo	include/auto/text_8002BAB4.h	0
 hudLifeGauge	HudGauge	include/auto/text_8002BAB4.h	0
 hudLog	HudLog	include/auto/text_8002BAB4.h	0
 hudView	Hud	include/auto/text_8002BAB4.h	0
+huffTree	HuffTree	include/auto/text_801710F0.h	0
 jointEdit	JointEdit	src/auto/text_80096D34.c	0
 jointPose	JointPose	include/auto/text_800B3848.h	0
 jointViewer	JointViewer	include/auto/text_800C5380.h	0
 keyRec	KeyRec	include/auto/text_800B083C.h	0
 listNode	ListNode	include/auto/text_80007778.h	0
+mcPlane	MCPlane	src/auto/text_801710F0.c	0
 mcSaveSector	McSaveSector	src/game/mc_main.c	0
 mcTask	McTask	src/game/mc_main.c	0
 mccChannel	MCCChannel	src/dolphin/mcc/mcc.c	0
@@ -113,6 +120,7 @@ parFollow	ParFollow	src/game/saho_par.c	0
 particleFiles	ParticleFiles	include/auto/text_8000EBC4.h	0
 particleViewer	ParticleViewer	include/auto/text_800C5380.h	0
 pauseMenu	PauseMenu	src/auto/text_8004A6F8.c	0
+planeDesc	PlaneDesc	include/auto/text_801710F0.h	0
 player	Player	include/auto/text_80022F58.h	0
 pool	Pool	include/auto/text_80007778.h	0
 prim	Prim	include/game/d_put.h	0
@@ -139,6 +147,8 @@ scriptThread	ScrThread	include/auto/text_8006BEF8.h	0
 selectLoader	SelectLoader	include/auto/text_80051E30.h	0
 selectView	SelectView	include/auto/text_80051E30.h	0
 selectWork	SelectWork	include/auto/text_80051E30.h	0
+seqObj	SeqObj	include/auto/text_801710F0.h	0
+seqWork	SeqWork	include/auto/text_801710F0.h	0
 shards	ShardWork	src/auto/text_80048C78.c	0
 sndGroup	SndGroup	src/auto/text_8008DFB4.c	0
 sndRequest	SndRequest	src/auto/text_8008DFB4.c	0

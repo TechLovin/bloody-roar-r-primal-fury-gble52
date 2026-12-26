@@ -8,6 +8,21 @@ aramFile	4	node		AramFile: aramFileNew fills it
 aramFile	10	offset		AramFile: aramFileNew fills it; in the ARAM file area
 aramFile	14	size		AramFile: aramFileNew fills it
 aramFile	1C	name		AramFile: aramFileNew fills it; the last 15 characters of the path
+bitReader	0	ptr		BitReader: getBit and decodeHuff
+bitReader	4	size		BitReader: getBit and decodeHuff; 0: the stream is empty
+bitReader	8	cache		BitReader: getBit and decodeHuff
+bitReader	C	bits		BitReader: getBit and decodeHuff; number of the next bit in cache, -1: read a new word
+bitReader	10	tree		BitReader: getBit and decodeHuff
+blockCursor	0	plane		BlockCursor: IpicLineDec moves it
+blockCursor	4	above		BlockCursor: IpicLineDec moves it
+blockCursor	8	line		BlockCursor: IpicLineDec moves it
+blockCursor	C	below		BlockCursor: IpicLineDec moves it
+blockCursor	10	next		BlockCursor: IpicLineDec moves it
+blockCursor	12	cur		BlockCursor: IpicLineDec moves it
+blockCursor	14	prevValue		BlockCursor: IpicLineDec moves it
+byteStream	0	ptr		ByteStream: ipicOrgBlock and GetAot1 read it
+byteStream	4	size		ByteStream: ipicOrgBlock and GetAot1 read it
+byteStream	C	bits		ByteStream: ipicOrgBlock and GetAot1 read it; set like a BitReader's, not used
 cardHeader	0	title		CardHeader: mcFillHeader copies it to the file and to the CARDStat
 cardHeader	20	subtitle		CardHeader: mcFillHeader copies it to the file and to the CARDStat
 cardHeader	40	comment		CardHeader: mcFillHeader copies it to the file and to the CARDStat
@@ -103,6 +118,10 @@ fileReq	20	step		FileReq: fileReqNew fills it, fileReqTask works through its ste
 fileReq	24	cacheFlags		FileReq: fileReqNew fills it, fileReqTask works through its steps; of the ARAM entry
 fileReq	28	file		FileReq: fileReqNew fills it, fileReqTask works through its steps
 fileReq	64	name		FileReq: fileReqNew fills it, fileReqTask works through its steps; the last 63 characters of the path
+frameHead	0	dcScale		FrameHead: HVQM4DecodeIpic and HVQM4DecodeBpic read it
+frameHead	1	dcShift		FrameHead: HVQM4DecodeIpic and HVQM4DecodeBpic read it
+frameHead	2	mvBits		FrameHead: HVQM4DecodeIpic and HVQM4DecodeBpic read it; x and y for the past, x and y for the future
+frameHead	8	streams		FrameHead: HVQM4DecodeIpic and HVQM4DecodeBpic read it; 16 in an I picture
 fxBoltBranch	0	state		fxBoltTask makes the bolts and their branches from it
 fxBoltBranch	4	node		fxBoltTask makes the bolts and their branches from it
 fxBoltBranch	10	owner		fxBoltTask makes the bolts and their branches from it
@@ -1344,6 +1363,9 @@ hudView	10	gauges		hudTask and hudReset use it
 hudView	30	beasts		hudTask and hudReset use it
 hudView	B8	combos		hudTask and hudReset use it
 hudView	140	log		hudTask and hudReset use it
+huffTree	0	count		HuffTree: _readTree and decodeHuff
+huffTree	4	root		HuffTree: _readTree and decodeHuff
+huffTree	8	child		HuffTree: _readTree and decodeHuff
 jointEdit	0	state		JointEdit: testBoneMenuDraw prints the fields
 jointEdit	8	x		JointEdit: testBoneMenuDraw prints the fields
 jointEdit	A	y		JointEdit: testBoneMenuDraw prints the fields
@@ -1377,6 +1399,18 @@ keyRec	14	total		frames recorded; the position when playing
 listNode	0	item		the list functions of text_80007778.c link it
 listNode	4	prev	unk4	link to the node before
 listNode	8	next		the list functions of text_80007778.c link it
+mcPlane	0	run		MCPlane: initMCHandler fills it
+mcPlane	4	value		MCPlane: initMCHandler fills it
+mcPlane	8	blocks		MCPlane: initMCHandler fills it
+mcPlane	C	rowBlocks		MCPlane: initMCHandler fills it
+mcPlane	10	rowPos		MCPlane: initMCHandler fills it
+mcPlane	14	pos		MCPlane: initMCHandler fills it
+mcPlane	18	ref		MCPlane: initMCHandler fills it
+mcPlane	1C	refs		MCPlane: initMCHandler fills it; past, future
+mcPlane	24	colPosStep		MCPlane: initMCHandler fills it
+mcPlane	28	rowPosStep		MCPlane: initMCHandler fills it
+mcPlane	2C	colBlockStep		MCPlane: initMCHandler fills it
+mcPlane	30	rowBlockStep		MCPlane: initMCHandler fills it
 mcSaveSector	0	data		McSaveSector: mcStepLoad and mcStepSave write and compare the checksum; saveData
 mcSaveSector	1FFC	checksum		McSaveSector: mcStepLoad and mcStepSave write and compare the checksum
 mcTask	0	state		McTask: mcLoadTask and the steps of the memory card use it
@@ -1785,6 +1819,22 @@ pauseMenu	1C	step	f1C/w1c	switch of the menu task
 pauseMenu	20	timer		the pause menu's task uses it
 pauseMenu	24	result		the pause menu's task uses it
 pauseMenu	28	pad		the pause menu's task uses it
+planeDesc	0	border		PlaneDesc: setHVQPlaneDesc fills it; the blocks with a border of one block around them
+planeDesc	4	blocks		PlaneDesc: setHVQPlaneDesc fills it; the first one inside the border
+planeDesc	8	cols		PlaneDesc: setHVQPlaneDesc fills it
+planeDesc	A	rows		PlaneDesc: setHVQPlaneDesc fills it
+planeDesc	C	stride		PlaneDesc: setHVQPlaneDesc fills it; cols and rows with the border
+planeDesc	E	lines		PlaneDesc: setHVQPlaneDesc fills it
+planeDesc	10	blockIdx		PlaneDesc: setHVQPlaneDesc fills it; the blocks that cover 8x8 pixels of the picture
+planeDesc	18	offsets		PlaneDesc: setHVQPlaneDesc fills it; and where their pixels are
+planeDesc	28	width		PlaneDesc: setHVQPlaneDesc fills it
+planeDesc	2A	height		PlaneDesc: setHVQPlaneDesc fills it
+planeDesc	2C	size		PlaneDesc: setHVQPlaneDesc fills it
+planeDesc	30	shiftX		PlaneDesc: setHVQPlaneDesc fills it; 1: half the picture's width
+planeDesc	31	shiftY		PlaneDesc: setHVQPlaneDesc fills it
+planeDesc	32	blocksX		PlaneDesc: setHVQPlaneDesc fills it; blocks that cover 8x8 pixels
+planeDesc	33	blocksY		PlaneDesc: setHVQPlaneDesc fills it
+planeDesc	34	blockCount		PlaneDesc: setHVQPlaneDesc fills it
 player	0	flags	f0/f4C/s0	bits: 1 exists, 2 joined, 4 winner, 0x40 character chosen
 player	4	index	f4	playerInit stores the player number
 player	6	state	f6/s6	playerUpdate switches on it: 0 absent, 1 joining, 2 playing, 3 continue
@@ -2033,6 +2083,38 @@ selectWork	68	color	f68/unk68/unk_68	per player: costume, changed by button X
 selectWork	78	memberCount	f78/unk78	per player: team members chosen so far, compared with the team size
 selectWork	88	members	f88/unk88	per player: characters of the team members chosen
 selectWork	118	memberColors	f118/unk118	per player: costumes of the team members chosen
+seqObj	0	work		SeqObj: HVQM4InitSeqObj copies them from the header
+seqObj	4	width		SeqObj: HVQM4InitSeqObj copies them from the header
+seqObj	6	height		SeqObj: HVQM4InitSeqObj copies them from the header
+seqObj	8	hSamp		SeqObj: HVQM4InitSeqObj copies them from the header
+seqObj	9	vSamp		SeqObj: HVQM4InitSeqObj copies them from the header
+seqWork	0	planes		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	A8	dcTree		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	10B0	runTree		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees; for the zeros of the values and of the types
+seqWork	20B8	scaleTree		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	30C0	typeTree		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	40C8	vectorTree		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	50D0	procTree		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	60D8	dcValues		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	6114	dcRuns		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	6150	scales		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	618C	typeReaders		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees; Y; U and V
+seqWork	61B4	runReaders		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	61DC	fixed		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	620C	vectorX		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	6220	vectorY		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	6234	procReader		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees; how a block of a P or B picture is made
+seqWork	6248	refReader		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees; from which picture
+seqWork	625C	nestStride		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	625E	nestHeight		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	6260	landscape		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	6261	nest		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees; 4 bits of the averages, the source of the bases
+seqWork	6CC8	dcMax		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	6CCC	dcMin		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	6CD0	dcShift		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	6CD1	dcScale		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
+seqWork	6CD2	mvBitsX		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees; past, future
+seqWork	6CD4	mvBitsY		SeqWork: the decoder's functions share it; SETUP and setupStreams pair readers and trees
 shards	0	state		shardCreate fills it, the shards' task uses it
 shards	4	kind		0: a wall, 1: the floor
 shards	8	flags	unk8	from the parameters
