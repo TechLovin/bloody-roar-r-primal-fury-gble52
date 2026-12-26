@@ -65,7 +65,7 @@ s32 sndMenuRun(s32 unused0) {
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            sysWork.padCount = sysWork.padCount - 1;
+            sysWork.padCount--;
         }
         frameDraw();
     }
@@ -99,7 +99,7 @@ s32 sndMenuUpdate(SoundMenu *menu, u32 msg) {
     case 0:
         menu->result = 0;
         bgmStop();
-        dbgMenuInit(&menu->menu, (void *) ((s32)sndMenuProc), 0xE);
+        dbgMenuInit(&menu->menu, (void *) sndMenuProc, 0xE);
         menu->stereo = 0;
         menu->bgmPaused = 0;
         menu->bank = 0;
@@ -117,7 +117,7 @@ s32 sndMenuUpdate(SoundMenu *menu, u32 msg) {
         menu->group = 0;
         menu->loadedBanks = 0;
         menu->movieVol = movieVolume;
-        menu->state = menu->state + 1;
+        menu->state++;
         break;
     case 1:
         if (padAll.pressed & 0x1000) {

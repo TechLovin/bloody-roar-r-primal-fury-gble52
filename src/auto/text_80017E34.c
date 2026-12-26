@@ -128,9 +128,9 @@ s32 colSphereSphere(ColShape *a, ColShape *b, f32 *out) {
         ra = colScaledRadius(a);
     }
     if (!(b->flags & 0x10000)) {
-        ra = ra + b->radius;
+        ra += b->radius;
     } else {
-        ra = ra + colScaledRadius(b);
+        ra += colScaledRadius(b);
     }
     out[0] = va[0] - vb[0];
     out[1] = va[1] - vb[1];
@@ -344,8 +344,8 @@ have:
         }
         }
     }
-    b->flags = b->flags & 0xF03FFFFF;
-    b->flags = b->flags | sel;
+    b->flags &= 0xF03FFFFF;
+    b->flags |= sel;
     if (b->mtx != NULL) {
         PSMTXMultVecSR(b->mtx, (Vec *) p, (Vec *) out);
     } else {
@@ -432,8 +432,8 @@ s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
     if (r31 >= r30) {
         return 0;
     }
-    b->flags = b->flags & 0xF03FFFFF;
-    b->flags = b->flags | sel;
+    b->flags &= 0xF03FFFFF;
+    b->flags |= sel;
     switch (sel) {
     case 0x800000:
         p[0] = 1.0f;

@@ -504,7 +504,7 @@ void drawSetVtxDesc(HSD_VtxDescList *p) {
             GXSetVtxDesc(p->attr, p->attr_type);
             GXSetVtxAttrFmt(0, p->attr, p->comp_cnt, p->comp_type, p->frac);
             if (p->attr_type != 1) {
-                GXSetArray(p->attr, p->vertex, (u8)p->stride);
+                GXSetArray(p->attr, p->vertex, p->stride);
             }
             p++;
         }
@@ -610,8 +610,8 @@ void texMakeRipple(u8 function, f32 phase, f32 frequency, f32 amplitude, f32 rot
             }
             s = sin(dist * frequency + phase);
             p = &texRippleData[(((y >> 2) << 8) | (((y & 3) << 2) | (((x >> 2) << 4) | (x & 3)))) * 2];
-            p[0] = (s8)(128.0f + 127.0f * (amplitude * (fx * s)));
-            p[1] = (s8)(128.0f + 127.0f * (amplitude * (fy * s)));
+            p[0] = 128.0f + 127.0f * (amplitude * (fx * s));
+            p[1] = 128.0f + 127.0f * (amplitude * (fy * s));
         }
     }
     DCFlushRange(texRippleData, 0x1E00);
@@ -651,13 +651,13 @@ void texSetIndirect(s32 shift) {
     texRipplePhase -= 0.06f;
     if ((sysWork.frame >> 2) & 1) {
         if (texRippleBack & 1) {
-            texRippleParams[3].value = texRippleParams[3].value + texRippleParams[3].step;
+            texRippleParams[3].value += texRippleParams[3].step;
             if (0.0f != texRippleParams[3].max && texRippleParams[3].value > texRippleParams[3].max) {
                 texRippleParams[3].value = texRippleParams[3].max;
                 texRippleBack &= ~1;
             }
         } else {
-            texRippleParams[3].value = texRippleParams[3].value - texRippleParams[3].step;
+            texRippleParams[3].value -= texRippleParams[3].step;
             if (0.0f != texRippleParams[3].min && texRippleParams[3].value < texRippleParams[3].min) {
                 texRippleParams[3].value = texRippleParams[3].min;
                 texRippleBack |= 1;
@@ -726,16 +726,16 @@ void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
             {
                 u32 fl = (obj->type == 8) ? 0x10 : 0x100;
                 if (texFlags & 0x20) {
-                    GXInitTlutObj(&tlutObj, (void *) (((s32 *)w)[palette + image * (obj->paletteCount + 1)]), obj->tlutFormat, (u16)fl);
+                    GXInitTlutObj(&tlutObj, (void *) (((s32 *)w)[palette + image * (obj->paletteCount + 1)]), obj->tlutFormat, fl);
                 } else {
-                    GXInitTlutObj(&tlutObj, (void *) (((s32 *)w)[palette]), obj->tlutFormat, (u16)fl);
+                    GXInitTlutObj(&tlutObj, (void *) (((s32 *)w)[palette]), obj->tlutFormat, fl);
                 }
             }
             GXLoadTlut(&tlutObj, 0);
-            GXInitTexObjCI(&texObj, (void *) obj->data[image], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0, 0);
+            GXInitTexObjCI(&texObj, (void *) obj->data[image], obj->width, obj->height, obj->type, f1, f2, 0, 0);
             break;
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-            GXInitTexObj(&texObj, (void *) obj->data[image], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0);
+            GXInitTexObj(&texObj, (void *) obj->data[image], obj->width, obj->height, obj->type, f1, f2, 0);
             break;
         default:
             __assert("d_put.c", 0x2D6, "0");
@@ -794,8 +794,8 @@ void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
             GXInitTexObj(&texObj, movieGetFrame(), movieGetWidth(), movieGetHeight(), 1, 0, 0, 0);
             GXInitTexObjLOD(&texObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj(&texObj, 1);
-            c = (u16)((s32)movieGetHeight() / 2);
-            b = (u16)((s32)movieGetWidth() / 2);
+            c = movieGetHeight() / 2;
+            b = movieGetWidth() / 2;
             GXInitTexObj(&chromaTexObj, (u8 *) movieGetFrame() + movieGetWidth() * movieGetHeight(), b, c, 3, 0, 0, 0);
             GXInitTexObjLOD(&chromaTexObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj(&chromaTexObj, 0);
@@ -822,7 +822,7 @@ s32 texIdGetTexture(u16 id, u32 idx) {
 
 /* Allocates a 640x480 texture buffer of the given format. */
 static inline void allocTexTo(void **tex, s32 format) {
-    s32 size = (s32)GXGetTexBufferSize(0x280, 0x1E0, format, 0, 0);
+    s32 size = GXGetTexBufferSize(0x280, 0x1E0, format, 0, 0);
     *tex = (void *)heapAlloc(&mainHeap, size);
 }
 
@@ -974,8 +974,8 @@ void drawSetRenderMode(u32 renderMode, s32 tevChange) {
     }
     GXSetNumChans(1);
     mat = lbl_80201184;
-    GXSetChanAmbColor(4, *(GXColor *) &lbl_80201180);
-    GXSetChanMatColor(4, *(GXColor *) &mat);
+    GXSetChanAmbColor(4, *&lbl_80201180);
+    GXSetChanMatColor(4, *&mat);
     if (mode & 4) {
         GXSetChanCtrl(4, 0, 0, 1, 0, 2, 2);
     } else if (mode & 8) {
@@ -2560,7 +2560,7 @@ void textDrawString(TextObj *ctx, u8 *str, HSD_CObj *cobj) {
         case 10:
             first = 1;
             ctx->x = ctx->startX;
-            ctx->y += (f32)ctx->height;
+            ctx->y += ctx->height;
             break;
         default:
             idx = fontGlyphTable[c - 0x20];
@@ -2571,39 +2571,39 @@ void textDrawString(TextObj *ctx, u8 *str, HSD_CObj *cobj) {
                         textCur->glyph->uv[0].y = textCur->glyph->uv[1].y = 0;
                         textCur->glyph->uv[1].x = textCur->glyph->uv[2].x = 0x80;
                         textCur->glyph->uv[2].y = textCur->glyph->uv[3].y = 0x80;
-                        texLoad(fontTable.tex[(u8)textCur->font], 0x10, textCur->texIdx, (u8)idx, textCur->palette);
+                        texLoad(fontTable.tex[textCur->font], 0x10, textCur->texIdx, (u8)idx, textCur->palette);
                     } else {
                         u8 col = (u8)idx % fontTable.cell[(u8)textCur->font][2];
                         u8 row = (u8)idx / fontTable.cell[(u8)textCur->font][2];
                         textCur->glyph->uv[0].x = textCur->glyph->uv[3].x = col * fontTable.cell[(u8)textCur->font][0];
-                        textCur->glyph->uv[1].x = textCur->glyph->uv[2].x = (col + 1) * fontTable.cell[(u8)textCur->font][0];
-                        textCur->glyph->uv[0].y = textCur->glyph->uv[1].y = row * fontTable.cell[(u8)textCur->font][1];
-                        textCur->glyph->uv[2].y = textCur->glyph->uv[3].y = (row + 1) * fontTable.cell[(u8)textCur->font][1];
+                        textCur->glyph->uv[1].x = textCur->glyph->uv[2].x = (col + 1) * fontTable.cell[textCur->font][0];
+                        textCur->glyph->uv[0].y = textCur->glyph->uv[1].y = row * fontTable.cell[textCur->font][1];
+                        textCur->glyph->uv[2].y = textCur->glyph->uv[3].y = (row + 1) * fontTable.cell[textCur->font][1];
                     }
                 }
                 if ((ctx->flags & 1) && fontTable.widths[ctx->font] != NULL) {
-                    ctx->x -= (f32)ctx->width * fontTable.widths[ctx->font][(idx >> 8) & 0xFF].left;
+                    ctx->x -= ctx->width * fontTable.widths[ctx->font][(idx >> 8) & 0xFF].left;
                 }
                 m[0][3] = ctx->x;
                 m[1][3] = ctx->y;
-                m[2][3] = (f32)ctx->depth - 128.0f;
+                m[2][3] = ctx->depth - 128.0f;
                 GXLoadPosMtxImm(m, 0);
                 glyph = ctx->glyph;
                 GXBegin(0x80, 0, 4);
                 drawQuad(glyph->pos, &glyph->color, glyph->uv);
             }
             if ((ctx->flags & 1) && fontTable.widths[ctx->font] != NULL) {
-                ctx->x += (f32)ctx->width * fontTable.widths[ctx->font][(idx >> 8) & 0xFF].right;
+                ctx->x += ctx->width * fontTable.widths[ctx->font][(idx >> 8) & 0xFF].right;
             } else {
-                ctx->x += (f32)ctx->width;
+                ctx->x += ctx->width;
             }
             break;
         case 32:
             if (ctx->flags & 1) {
-                adv = 0.5f * (f32)ctx->width;
-                ctx->x += (f32)adv;
+                adv = 0.5f * ctx->width;
+                ctx->x += adv;
             } else {
-                ctx->x += (f32)ctx->width;
+                ctx->x += ctx->width;
             }
             break;
         }
@@ -2639,7 +2639,7 @@ f32 textMeasureString(char *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out) {
         case 13:
         case 10:
             ctx->x = ctx->startX;
-            ctx->y += (f32) ctx->height;
+            ctx->y += ctx->height;
             if (maxH < ctx->y) {
                 maxH = ctx->y;
             }
@@ -2648,20 +2648,20 @@ f32 textMeasureString(char *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out) {
         default:
             glyph = fontGlyphTable[c - 0x20];
             if (c > 0x20 && (ctx->flags & 1) && fontTable.widths[ctx->font] != NULL) {
-                ctx->x -= (f32) ctx->width * fontTable.widths[ctx->font][(glyph >> 8) & 0xFF].left;
+                ctx->x -= ctx->width * fontTable.widths[ctx->font][(glyph >> 8) & 0xFF].left;
             }
             if ((ctx->flags & 1) && fontTable.widths[ctx->font] != NULL) {
-                ctx->x += (f32) ctx->width * fontTable.widths[ctx->font][(glyph >> 8) & 0xFF].right;
+                ctx->x += ctx->width * fontTable.widths[ctx->font][(glyph >> 8) & 0xFF].right;
             } else {
-                ctx->x += (f32) ctx->width;
+                ctx->x += ctx->width;
             }
             break;
         case 32:
             if (ctx->flags & 1) {
-                adv = 0.5f * (f32) ctx->width;
-                ctx->x += (f32) adv;
+                adv = 0.5f * ctx->width;
+                ctx->x += adv;
             } else {
-                ctx->x += (f32) ctx->width;
+                ctx->x += ctx->width;
             }
             break;
         }
@@ -2799,8 +2799,8 @@ void drawCamSetViewport(HSD_GObj *gobj, s16 left, s16 right, s16 top, s16 bottom
 
 /* size of the embedded frame buffer relative to the screen */
 static inline void getEfbScale(f32 *sx, f32 *sy) {
-    *sx = (f32)HSD_VIData.current.vi.rmode.fbWidth / (f32)HSD_VIData.current.vi.rmode.viWidth;
-    *sy = (f32)HSD_VIData.current.vi.rmode.efbHeight / (f32)HSD_VIData.current.vi.rmode.viHeight;
+    *sx = HSD_VIData.current.vi.rmode.fbWidth / (f32)HSD_VIData.current.vi.rmode.viWidth;
+    *sy = HSD_VIData.current.vi.rmode.efbHeight / (f32)HSD_VIData.current.vi.rmode.viHeight;
 }
 
 /* screen edges to a scaled position and size */
@@ -2835,12 +2835,12 @@ void drawSetScissor(s16 left, s16 right, s16 top, s16 bottom) {
         return;
     }
     rmode = &HSD_VIData.current.vi.rmode;
-    sx = (f32)rmode->fbWidth / (f32)rmode->viWidth;
-    sy = (f32)rmode->efbHeight / (f32)rmode->viHeight;
-    x = (f32)left * sx;
-    w = (f32)right * sx;
-    y = (f32)top * sy;
-    h = (f32)bottom * sy;
+    sx = rmode->fbWidth / (f32)rmode->viWidth;
+    sy = rmode->efbHeight / (f32)rmode->viHeight;
+    x = left * sx;
+    w = right * sx;
+    y = top * sy;
+    h = bottom * sy;
     w2 = w - x;
     h2 = h - y;
     GXGetScissor(&drawSavedScissorX, &drawSavedScissorY, &drawSavedScissorW, &drawSavedScissorH);
@@ -2983,8 +2983,8 @@ s32 camSetupScaled(HSD_CObj *cobj) {
     if (cobj == NULL) {
         return 0;
     }
-    sx = (f32) rmode->fbWidth / (f32) rmode->viWidth;
-    sy = (f32) rmode->efbHeight / (f32) rmode->viHeight;
+    sx = rmode->fbWidth / (f32) rmode->viWidth;
+    sy = rmode->efbHeight / (f32) rmode->viHeight;
     {
         f32 h, bottom;
         left = cobj->viewport.left * sx;
@@ -3001,10 +3001,10 @@ s32 camSetupScaled(HSD_CObj *cobj) {
     }
     {
         f32 h, bottom;
-        left = (f32) cobj->scissor.left * sx;
-        top = (f32) cobj->scissor.top * sy;
-        right = (f32) cobj->scissor.right * sx;
-        bottom = (f32) cobj->scissor.bottom * sy;
+        left = cobj->scissor.left * sx;
+        top = cobj->scissor.top * sy;
+        right = cobj->scissor.right * sx;
+        bottom = cobj->scissor.bottom * sy;
         w = right - left;
         h = bottom - top;
         GXSetScissor(__cvt_fp2unsigned(left), __cvt_fp2unsigned(top), __cvt_fp2unsigned(w), __cvt_fp2unsigned(h));
@@ -3045,7 +3045,7 @@ void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
                         GXSetVtxDesc(e->attr, e->attr_type);
                         GXSetVtxAttrFmt(0, e->attr, e->comp_cnt, e->comp_type, e->frac);
                         if (e->attr_type != 1) {
-                            GXSetArray(e->attr, e->vertex, (u8)e->stride);
+                            GXSetArray(e->attr, e->vertex, e->stride);
                         }
                         e++;
                     }
@@ -3277,7 +3277,7 @@ PrimSprite *primAddSprite(u16 kind, f32 *pos, f32 *size, s32 color, u32 tex, s32
     PrimSprite *node;
     u32 i;
     u32 n;
-    node = (PrimSprite *)primAlloc(3);
+    node = primAlloc(3);
     if (node != NULL) {
         node->pos[0] = pos[0];
         node->pos[1] = pos[1];
@@ -3828,7 +3828,7 @@ void primDrawCircle(PrimCircle *circle, MtxPtr mtx, u8 prev) {
     n[2][3] = m[2][3];
     GXLoadPosMtxImm(n, 0);
     GXSetLineWidth(circle->lineWidth, 5);
-    step = 360.0f / (f32)circle->count;
+    step = 360.0f / circle->count;
     GXBegin(0xB0, 0, circle->count + 1);
     angle = 0.0f;
     for (i = 0; i < circle->count + 1; i++) {
@@ -4409,7 +4409,7 @@ static inline Glyph *textGetGlyph(TextObj *ctx) {
 
 /* scale from the font's own cell width to the text's character width */
 static inline f32 textGetWidthRatio(TextObj *ctx) {
-    return (f32)ctx->width / (f32)romFontData->width;
+    return ctx->width / (f32)romFontData->width;
 }
 
 void textDrawRomString(TextObj *ctx, u8 *s, HSD_CObj *cobj) {
@@ -4445,12 +4445,12 @@ void textDrawRomString(TextObj *ctx, u8 *s, HSD_CObj *cobj) {
                 first = 1;
                 s++;
                 ctx->x = ctx->startX;
-                ctx->y += (f32)ctx->height;
+                ctx->y += ctx->height;
                 break;
             default:
                 m[0][3] = ctx->x;
                 m[1][3] = ctx->y;
-                m[2][3] = (f32)ctx->depth - 128.0f;
+                m[2][3] = ctx->depth - 128.0f;
                 GXLoadPosMtxImm(m, 0);
                 if (textRomFlags & 0xF) {
                     if (romFontTexels != NULL) {
@@ -4464,10 +4464,10 @@ void textDrawRomString(TextObj *ctx, u8 *s, HSD_CObj *cobj) {
                 } else {
                     f32 u, v, w, h;
                     s = OSGetFontTexture(s, &image, &x, &y, (u32 *) &width);
-                    u = 128.0f * ((f32)x / (f32)romFontData->sheetWidth);
-                    v = 128.0f * ((f32)y / (f32)romFontData->sheetHeight);
-                    w = 128.0f * ((f32)romFontData->cellWidth / (f32)romFontData->sheetWidth);
-                    h = 128.0f * ((f32)romFontData->cellHeight / (f32)romFontData->sheetHeight);
+                    u = 128.0f * (x / (f32)romFontData->sheetWidth);
+                    v = 128.0f * (y / (f32)romFontData->sheetHeight);
+                    w = 128.0f * (romFontData->cellWidth / (f32)romFontData->sheetWidth);
+                    h = 128.0f * (romFontData->cellHeight / (f32)romFontData->sheetHeight);
                     uv[0].x = u;
                     uv[0].y = v;
                     uv[1].x = u + w;
@@ -4498,11 +4498,11 @@ void textDrawRomString(TextObj *ctx, u8 *s, HSD_CObj *cobj) {
                     }
                 }
                 if (ctx->flags & 1) {
-                    adv = (f32)width * ratio;
+                    adv = width * ratio;
                 } else {
                     adv = ctx->width;
                 }
-                ctx->x += (f32)adv;
+                ctx->x += adv;
                 break;
             case 32:
                 if (ctx->flags & 1) {
@@ -4511,7 +4511,7 @@ void textDrawRomString(TextObj *ctx, u8 *s, HSD_CObj *cobj) {
                     adv = ctx->width;
                 }
                 s++;
-                ctx->x += (f32)adv;
+                ctx->x += adv;
                 break;
             }
         }
@@ -4539,7 +4539,7 @@ f32 textMeasureRomString(u8 *str, u8 sx, u8 sy, u32 flags, f32 *extent) {
     initTextCtxFont(ctx, sx, sy, flags, 0);
     saved = textCur;
     textCur = ctx;
-    ratio = (f32) ctx->width / (f32) romFontData->width;
+    ratio = ctx->width / (f32) romFontData->width;
     while (*str != 0 && more != 0) {
         if (maxW < ctx->x) {
             maxW = ctx->x;
@@ -4548,7 +4548,7 @@ f32 textMeasureRomString(u8 *str, u8 sx, u8 sy, u32 flags, f32 *extent) {
         case 13:
         case 10:
             ctx->x = ctx->startX;
-            ctx->y += (f32) ctx->height;
+            ctx->y += ctx->height;
             if (maxH < ctx->y) {
                 maxH = ctx->y;
             }
@@ -4558,11 +4558,11 @@ f32 textMeasureRomString(u8 *str, u8 sx, u8 sy, u32 flags, f32 *extent) {
         default:
             str = OSGetFontWidth(str, (u32 *) &tmp);
             if (ctx->flags & 1) {
-                adv = (f32) tmp * ratio;
+                adv = tmp * ratio;
             } else {
                 adv = ctx->width;
             }
-            ctx->x += (f32) adv;
+            ctx->x += adv;
             break;
         case 32:
             if (ctx->flags & 1) {
@@ -4571,7 +4571,7 @@ f32 textMeasureRomString(u8 *str, u8 sx, u8 sy, u32 flags, f32 *extent) {
                 adv = ctx->width;
             }
             str++;
-            ctx->x += (f32) adv;
+            ctx->x += adv;
             break;
         }
     }

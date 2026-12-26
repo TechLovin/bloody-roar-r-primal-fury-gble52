@@ -67,8 +67,8 @@ static inline void str_join(char *dst, char *a, char *b) {
 
 
 void vecFromPolarDeg(Vec *out, f32 x, f32 y) {
-    s32 xi = (s32)(182.04445f * x);
-    s32 yi = (s32)(182.04445f * y);
+    s32 xi = 182.04445f * x;
+    s32 yi = 182.04445f * y;
     s32 a = (xi + 2) >> 2;
     s32 b = (yi + 2) >> 2;
     f32 s = sinTable[a & 0x3FFF];
@@ -596,10 +596,10 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
         speed *= 6.0f;
     }
     if (PAD0.analogL > 0.0f) {
-        cam->dist += 2.0f * speed * pow(PAD0.analogL, (f64)zoomOutPow);
+        cam->dist += 2.0f * speed * pow(PAD0.analogL, zoomOutPow);
     }
     if (PAD0.analogR > 0.0f) {
-        cam->dist -= 2.0f * speed * pow(PAD0.analogR, (f64)zoomInPow);
+        cam->dist -= 2.0f * speed * pow(PAD0.analogR, zoomInPow);
     }
     if (cam->dist > 1000.0) {
         cam->dist = 1000.0f;
@@ -608,16 +608,16 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
         cam->dist = 0.1f;
     }
     if (PAD0.stickX > 0.01f) {
-        cam->yaw -= speed * fabsf((f32)(2.0 * pow(PAD0.stickX, (f64)yawLeftPow)));
+        cam->yaw -= speed * fabsf(2.0 * pow(PAD0.stickX, yawLeftPow));
     }
     if (PAD0.stickX < -0.01f) {
-        cam->yaw += speed * fabsf((f32)(2.0 * pow(PAD0.stickX, (f64)yawRightPow)));
+        cam->yaw += speed * fabsf(2.0 * pow(PAD0.stickX, yawRightPow));
     }
     if (PAD0.stickY > 0.01f) {
-        cam->pitch += speed * fabsf((f32)(2.0 * pow(PAD0.stickY, (f64)pitchUpPow)));
+        cam->pitch += speed * fabsf(2.0 * pow(PAD0.stickY, pitchUpPow));
     }
     if (PAD0.stickY < -0.01f) {
-        cam->pitch -= speed * fabsf((f32)(2.0 * pow(PAD0.stickY, (f64)pitchDownPow)));
+        cam->pitch -= speed * fabsf(2.0 * pow(PAD0.stickY, pitchDownPow));
     }
     if (cam->pitch < -180.0f) {
         cam->pitch += 360.0f;
@@ -722,7 +722,7 @@ static f32 fxViewLightShininess = 16.0f;
 static HSD_WObjDesc fxViewLightPos = {NULL, {200, 200, 200}, NULL};
 static HSD_WObjDesc fxViewLightInterest = {NULL, {0, 0, 0}, NULL};
 static HSD_LObjDesc fxViewLightDesc = {
-    NULL, NULL, 13, 0, {255, 255, 255, 255}, &fxViewLightPos, &fxViewLightInterest, (HSD_LightAttn *) &fxViewLightShininess,
+    NULL, NULL, 13, 0, {255, 255, 255, 255}, &fxViewLightPos, &fxViewLightInterest, &fxViewLightShininess,
 };
 static HSD_LObjDesc fxViewAmbientDesc = {NULL, &fxViewLightDesc, 0, 0, {40, 40, 40, 255}, NULL, NULL, NULL};
 
@@ -827,7 +827,7 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     if (padStates->analogR > 0.0f) {
         menu->y -= 10.0 * pow(padStates->analogR, menuUpPow);
     }
-    dbgMoveTo(0x1E, (s32)menu->y);
+    dbgMoveTo(0x1E, menu->y);
     memset(path, 0, 0x78);
     for (i = 1; i <= menu->depth; i++) {
         str_join(path, path, menu->names[i]);

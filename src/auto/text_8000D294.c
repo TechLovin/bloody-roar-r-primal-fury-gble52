@@ -78,7 +78,7 @@ s32 fileUpdate(s32 unused) {
     bgmCheckDiscError();
     movieCheckDiscError();
     g = &sysWork;
-    flags = (u32 *) &g->flags;
+    flags = &g->flags;
     if (g->flags & 1) {
         discErrorBegin();
         do {
@@ -134,7 +134,7 @@ s32 fileReqTask(FileReqWork *work, u32 msg) {
             }
         }
         if (req->step == 0) {
-            req->step = req->step + 1;
+            req->step++;
         }
         cnt = req->wait;
         if (cnt != 0) {
@@ -152,12 +152,12 @@ s32 fileReqTask(FileReqWork *work, u32 msg) {
             return 0;
         }
         if (req->flags & 0x80) {
-            switch ((s32) req->step) {
+            switch (req->step) {
             case 0:
             case 1:
                 if (DVDOpen(req->name, &req->file) == 1) {
                     req->size = (req->file.length + 0x1F) & ~0x1F;
-                    req->step = req->step + 1;
+                    req->step++;
                 }
                 return 0;
             case 2:
@@ -169,7 +169,7 @@ s32 fileReqTask(FileReqWork *work, u32 msg) {
             }
         }
         if (req->flags & 0x3F) {
-            switch ((s32) req->step) {
+            switch (req->step) {
             case 0:
             case 1:
                 if (DVDConvertPathToEntrynum(req->name) < 0) {
@@ -190,22 +190,22 @@ s32 fileReqTask(FileReqWork *work, u32 msg) {
                     if (req->flags & 8) {
                         req->data = (void *) osHeapAlloc(req->size);
                     }
-                    req->step = req->step + 1;
+                    req->step++;
                 }
                 break;
             case 2:
                 if (DVDReadAsyncPrio(&req->file, req->data, req->size, req->offset, 0, 2) != 0) {
-                    req->step = req->step + 1;
+                    req->step++;
                 }
                 break;
             case 3:
                 if (DVDGetCommandBlockStatus(&req->file.cb) == 0) {
-                    req->step = req->step + 1;
+                    req->step++;
                 }
                 break;
             case 4:
                 if (DVDClose(&req->file) == 1) {
-                    req->step = req->step + 1;
+                    req->step++;
                 }
             case 5:
                 if (req->flags & 0x20) {
@@ -430,7 +430,7 @@ s32 fileReqFree(FileReq *req) {
         return 0;
     }
     link = (u32 *) req - 1;
-    list->count = list->count - 1;
+    list->count--;
     head = (u32 *) req->node.next;
     req->flags = 0;
     req->wait = 0;

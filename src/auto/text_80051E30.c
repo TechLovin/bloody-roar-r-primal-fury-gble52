@@ -284,7 +284,7 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
     case 0xF1:
         selectCamFree();
         selectLightFree();
-        heapFree(&mainHeap, (void *) ((s32)gameWork.fight));
+        heapFree(&mainHeap, gameWork.fight);
         taskDelete(loader);
         break;
     }
@@ -882,7 +882,7 @@ s32 selectDecideStage(SelectWork *work) {
     if (selectStage < 0) {
         selectStage = gameWork.stage;
     }
-    work->stageDecided = work->stageDecided + 1;
+    work->stageDecided++;
     return 1;
 }
 
@@ -1130,7 +1130,7 @@ s32 selectChangeOption(SelectWork *work, SelectView *view, s32 delta) {
     if (delta < 0) {
         p = view->arrow[0];
         p->destW = p->w;
-        p->w = p->w << 1;
+        p->w <<= 1;
         p->destH = p->h;
         p->destColor = 0xFF8020FF;
         p->color = -1;
@@ -1140,7 +1140,7 @@ s32 selectChangeOption(SelectWork *work, SelectView *view, s32 delta) {
     } else if (delta > 0) {
         p = view->arrow[1];
         p->destW = p->w;
-        p->w = p->w << 1;
+        p->w <<= 1;
         p->destH = p->h;
         p->destColor = 0xFF8020FF;
         p->color = -1;
@@ -1219,7 +1219,7 @@ s32 selectUpdateOptions(SelectWork *work, SelectView *view, s32 unused2) {
     if ((a & 0x10008) && !(a & 0xC0003)) {
         sndRequest(0x300, 7, 0x7F00, 0);
         do {
-            view->option = view->option - 1;
+            view->option--;
             if (view->option < 0) {
                 view->option = 4;
             }
@@ -1231,7 +1231,7 @@ s32 selectUpdateOptions(SelectWork *work, SelectView *view, s32 unused2) {
     } else if ((a & 0x20004) && !(a & 0xC0003)) {
         sndRequest(0x300, 7, 0x7F00, 0);
         do {
-            view->option = view->option + 1;
+            view->option++;
             if (view->option < 0) {
                 view->option = 4;
             }
@@ -1549,36 +1549,36 @@ static HSD_WObjDesc selectLightPos1 = { NULL, { 0.0f, -30.0f, -60.0f }, NULL };
 static HSD_WObjDesc selectLightInterest1 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
 static HSD_LightSpot selectLightSpot1 = { 29.999956f, GX_SP_COS2, 0.99f, 10000.0f, GX_DA_STEEP };
 static HSD_LObjDesc selectLight1 = {
-    NULL, NULL, 0xE, 0, { 15, 255, 15, 0 }, &selectLightPos1, &selectLightInterest1, (HSD_LightAttn *) &selectLightSpot1,
+    NULL, NULL, 0xE, 0, { 15, 255, 15, 0 }, &selectLightPos1, &selectLightInterest1, &selectLightSpot1,
 };
 static HSD_WObjDesc selectLightPos2 = { NULL, { 0.0f, -10.0f, 60.0f }, NULL };
 static HSD_WObjDesc selectLightInterest2 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
 static HSD_LightSpot selectLightSpot2 = { 29.999956f, GX_SP_COS2, 0.99f, 10000.0f, GX_DA_STEEP };
 static HSD_LObjDesc selectLight2 = {
-    NULL, NULL, 0xE, 0, { 30, 30, 30, 0 }, &selectLightPos2, &selectLightInterest2, (HSD_LightAttn *) &selectLightSpot2,
+    NULL, NULL, 0xE, 0, { 30, 30, 30, 0 }, &selectLightPos2, &selectLightInterest2, &selectLightSpot2,
 };
 static HSD_WObjDesc selectLightPos3 = { NULL, { 0.0f, 14.0f, 40.0f }, NULL };
 static HSD_WObjDesc selectLightInterest3 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
 static HSD_LightSpot selectLightSpot3 = { 29.999956f, GX_SP_COS2, 0.99f, 10000.0f, GX_DA_STEEP };
 static HSD_LObjDesc selectLight3 = {
-    NULL, NULL, 0xE, 0, { 255, 255, 255, 0 }, &selectLightPos3, &selectLightInterest3, (HSD_LightAttn *) &selectLightSpot3,
+    NULL, NULL, 0xE, 0, { 255, 255, 255, 0 }, &selectLightPos3, &selectLightInterest3, &selectLightSpot3,
 };
 static HSD_WObjDesc selectLightPos4 = { NULL, { 100.0f, 30.0f, -100.0f }, NULL };
 static HSD_WObjDesc selectLightInterest4 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
 static HSD_LightSpot selectLightSpot4 = { 29.999956f, GX_SP_COS2, 0.99f, 10000.0f, GX_DA_STEEP };
 static HSD_LObjDesc selectLight4 = {
-    NULL, &selectLight3, 0xE, 0, { 0, 255, 255, 0 }, &selectLightPos4, &selectLightInterest4, (HSD_LightAttn *) &selectLightSpot4,
+    NULL, &selectLight3, 0xE, 0, { 0, 255, 255, 0 }, &selectLightPos4, &selectLightInterest4, &selectLightSpot4,
 };
 static HSD_WObjDesc selectLightPos5 = { NULL, { -100.0f, 30.0f, -100.0f }, NULL };
 static HSD_WObjDesc selectLightInterest5 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
 static HSD_LightSpot selectLightSpot5 = { 29.999956f, GX_SP_COS2, 0.99f, 10000.0f, GX_DA_STEEP };
 static HSD_LObjDesc selectLight5 = {
-    NULL, &selectLight4, 0xE, 0, { 0, 255, 255, 0 }, &selectLightPos5, &selectLightInterest5, (HSD_LightAttn *) &selectLightSpot5,
+    NULL, &selectLight4, 0xE, 0, { 0, 255, 255, 0 }, &selectLightPos5, &selectLightInterest5, &selectLightSpot5,
 };
 static f32 selectLightShininess = 16.0f;
 static HSD_WObjDesc selectLightPos6 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
 static HSD_LObjDesc selectLight6 = {
-    NULL, &selectLight5, 0xD, 0, { 0, 0, 0, 0 }, &selectLightPos6, NULL, (HSD_LightAttn *) &selectLightShininess,
+    NULL, &selectLight5, 0xD, 0, { 0, 0, 0, 0 }, &selectLightPos6, NULL, &selectLightShininess,
 };
 static HSD_LObjDesc selectAmbientLight = {
     NULL, &selectLight6, 0x4, 0, { 95, 20, 95, 0 }, NULL, NULL, NULL,
@@ -3138,7 +3138,7 @@ s32 selectAnimRandom(SelectWork *obj, SelectView *par, s32 unused2) {
 
     if (par->flags & 0x10) {
         s32 cnt, i, target;
-        target = ((obj->charCount - 1) * (s32)(u16) HSD_Rand()) / 65536 + 1;
+        target = ((obj->charCount - 1) * (u16) HSD_Rand()) / 65536 + 1;
         cnt = 0;
         i = 0;
         for (;;) {
@@ -3157,7 +3157,7 @@ s32 selectAnimRandom(SelectWork *obj, SelectView *par, s32 unused2) {
     }
     if (par->flags & 0x20) {
         s32 target, cnt, i;
-        target = ((obj->charCount - 1) * (s32)(u16) HSD_Rand()) / 65536 + 1;
+        target = ((obj->charCount - 1) * (u16) HSD_Rand()) / 65536 + 1;
         cnt = 0;
         i = 0;
         for (;;) {
