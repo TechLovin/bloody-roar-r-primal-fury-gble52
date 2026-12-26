@@ -6,6 +6,7 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000D294.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
@@ -16,7 +17,7 @@
 #include "auto/text_80022F58.h"
 #include "auto/text_8002E124.h"
 #include "auto/text_80036D40.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_80096184.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
@@ -43,11 +44,11 @@
 #include "math.h"
 #include "string.h"
 
-extern s32 viewModelGrid[3];
-extern s32 viewPObjCount;
-extern s32 viewPObjWanted;
-extern s32 viewPad;
-extern void *viewPObjFound;
+static s32 viewModelGrid[4]; /* the last one is not used */
+static s32 viewPad;
+static s32 viewPObjCount;
+static s32 viewPObjWanted;
+static void *viewPObjFound;
 
 static inline void vecScale_80092294(f32 *v, f32 s) {
     v[0] *= s;
@@ -62,7 +63,7 @@ typedef struct TevColor915 { u8 r, g, b, a; } TevColor915;
 static f32 put_vtx[4][2] = { { -5.0f, 10.0f }, { 5.0f, 10.0f }, { 5.0f, 0.0f }, { -5.0f, 0.0f } };
 static f32 put_tex[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 static u8 put_dlist[0x30] = { 0x80, 0x00, 0x04, 0x00, 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03 };
-extern TevColor915 lbl_801FEAF0;
+static TevColor915 viewTevColor = {255, 255, 255, 255};
 typedef struct Obj94B6C {
     DbgMenu menus[4]; /* model, motion, texture, texture animation */
     u8 pad70[0xA8 - 0x70];
@@ -180,7 +181,7 @@ void viewDrawTexture(F915Obj *obj) {
     GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
     GXSetTevColorIn(0, 0xF, 2, 8, 0xF);
     GXSetTevAlphaIn(0, 7, 6, 4, 7);
-    GXSetTevColor(1, *(GXColor *) &lbl_801FEAF0);
+    GXSetTevColor(1, *(GXColor *) &viewTevColor);
     GXSetZMode(1, 7, 0);
     PSMTXIdentity(tmtx);
     GXLoadTexMtxImm(tmtx, 0x1E, 1);
@@ -654,9 +655,9 @@ void viewCamFree(void) {
     }
 }
 
-extern HSD_LightAttn lbl_801FEB10;
+static f32 viewLightShininess = 16.0f;
 HSD_WObjDesc viewLightPos = { NULL, { 0.57f, 0.57f, 0.57f }, NULL };
-HSD_LObjDesc viewLightDesc = { NULL, NULL, 0xD, 0, { 255, 255, 255, 255 }, &viewLightPos, NULL, &lbl_801FEB10 };
+HSD_LObjDesc viewLightDesc = { NULL, NULL, 0xD, 0, { 255, 255, 255, 255 }, &viewLightPos, NULL, &viewLightShininess };
 HSD_LObjDesc viewAmbientDesc = { NULL, &viewLightDesc, 0, 0, { 255, 0, 0, 255 }, NULL, NULL, NULL };
 
 void viewLightCreate(void *arg0) {
@@ -698,7 +699,7 @@ void viewModelUpdate(HSD_GObj *gobj) {
     ViewModel *b = gobj->user_data;
     f32 f, x;
     s32 k[2];
-    if (pauseState[0] == 0) {
+    if (pauseState.active == 0) {
         f = b->turnSpeed;
         if (a == NULL) {
             __assert("jobj.h", 0x40F, "jobj");
@@ -1141,7 +1142,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         }
         break;
     case 0x103:
-        dbgPrintf("TSR        ");
+        dbgPrintf("TSR      ");
         switch (menu->axis) {
         case 0: dbgPrintf("TRANS\n"); break;
         case 1: dbgPrintf("SCALE\n"); break;

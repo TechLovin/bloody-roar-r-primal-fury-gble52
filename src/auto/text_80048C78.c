@@ -2,13 +2,14 @@
 #include "common.h"
 #include "auto/text_80006718.h"
 #include "auto/text_80007778.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80016DE4.h"
 #include "auto/text_80046AE8.h"
 #include "auto/text_80048C78.h"
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800C5380.h"
+#include "game/saho_par.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
@@ -241,7 +242,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
     case 0:
         work->state++;
     case 1:
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             ColList *lists;
             SysWork *game;
 
@@ -300,7 +301,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                             *(f32 *)(e + 0x28) = bone->mtx[1][3];
                             *(f32 *)(e + 0x2C) = bone->mtx[2][3];
                             *(f32 *)(e + 8) = -6.0f;
-                            psSetUserFunc((void *) ((s32)e), parUserFuncs[1]);
+                            psSetUserFunc((void *) ((s32)e), (s32) parUserFuncs[1]);
                             game->msgTarget = 0;
                             game->msg = 0x16;
                             game->msgPtrs[1] = (u8 *) bone->mtx;
@@ -525,7 +526,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
         work->state++;
         work->frame = 0;
     case 1:
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             work->timer--;
             if (work->timer <= 0) {
                 shardReset((void *)work, 1);

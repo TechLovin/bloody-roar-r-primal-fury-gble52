@@ -6,10 +6,11 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80017E34.h"
-#include "auto/text_8001E430.h"
+#include "auto/text_80021D60.h"
 #include "auto/text_8003A81C.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800BBB4C.h"
@@ -21,16 +22,47 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/perf.h"
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
 #include "string.h"
 
-extern s32 jobjCountDObjs;
-extern s32 jobjCountJoints;
-extern s32 jobjCountMObjs;
-extern s32 jobjFindDepth;
-extern void *jobjFindNthResult;
+static s32 jobjCountJoints;
+static s32 jobjCountDObjs;
+static s32 jobjCountMObjs;
+static s32 jobjFindDepth;
+static void *jobjFindNthResult;
+static Fade *fadeCur;
+static u16 objListCounts[4]; /* objects in each list of objLists */
+static s32 objLists[4][256]; /* cameras, lights, models and an unused list */
+
+/* names of the flags of HSD_JObj, HSD_MObj (render mode) and HSD_PObj */
+static char *jobjFlagNames[32] = {
+    "JOBJ_SKELTON", "JOBJ_SKELTON_ROOT", "JOBJ_ENVELOPE_MODEL", "JOBJ_CLASSICAL_SCALING",
+    "JOBJ_HIDDEN", "JOBJ_PTCL", "JOBJ_MTX_DIRTY", "JOBJ_LIGHTING", "JOBJ_TEXGEN",
+    "JOBJ_BILLBOARD", "JOBJ_BILLBOARD", "JOBJ_BILLBOARD", "JOBJ_INSTANCE",
+    "JOBJ_PBILLBOARD", "JOBJ_SPLINE", "JOBJ_FLIP_IK", "JOBJ_SPECULAR",
+    "JOBJ_USE_QUATERNION", "JOBJ_OPA", "JOBJ_XLU", "JOBJ_TEXEDGE", "JOBJ_TYPE", "JOBJ_TYPE",
+    "JOBJ_USER_DEFINED_MTX\011", "JOBJ_MTX_INDEPEND_PARENT", "JOBJ_MTX_INDEPEND_SRT\011",
+    "JOBJ_26", "JOBJ_27", "JOBJ_ROOT_OPA", "JOBJ_ROOT_XLU", "JOBJ_ROOT_TEXEDGE",
+    "JOBJ_SHADOW ",
+};
+static char *renderFlagNames[32] = {
+    "RENDER_CONSTANT", "RENDER_VERTEX", "RENDER_DIFFUSE", "RENDER_SPECULAR", "RENDER_TEX0",
+    "RENDER_TEX1", "RENDER_TEX2", "RENDER_TEX3", "RENDER_TEX4", "RENDER_TEX5",
+    "RENDER_TEX6", "RENDER_TEX7", "RENDER_TOON", "RENDER_13", "RENDER_14", "RENDER_15",
+    "RENDER_16", "RENDER_17", "RENDER_18", "RENDER_19", "RENDER_20", "RENDER_21",
+    "RENDER_22", "RENDER_23", "RENDER_24", "RENDER_25", "RENDER_SHADOW",
+    "RENDER_ZMODE_ALWAYS", "RENDER_DF_NONE", "RENDER_NO_ZUPDATE", "RENDER_XLU",
+    "RENDER_USER",
+};
+static char *pobjFlagNames[16] = {
+    "POBJ_00 ", "POBJ_01 ", "POBJ_02 ", "POBJ_03 ", "POBJ_04 ", "POBJ_05 ", "POBJ_06 ",
+    "POBJ_07 ", "POBJ_08 ", "POBJ_09 ", "POBJ_10 ", "POBJ_11 ", "POBJ_SHAPEANIM",
+    "POBJ_ENVELOPE", "POBJ_CULLFRONT", "POBJ_CULLBACK",
+};
+static char **objFlagNames[3] = {jobjFlagNames, renderFlagNames, pobjFlagNames};
 
 static inline f32 absBits(f32 x) {
     *(u32 *)&x &= 0x7FFFFFFF;
@@ -42,7 +74,6 @@ static inline f32 fabs_bits(f32 v) {
     return v;
 }
 
-typedef struct LblObj { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; s16 delay; u16 hold; LblEnt e[4]; } LblObj;
 void vecZero(f32 *v) {
     v[0] = v[1] = v[2] = 0.0f;
 }
@@ -159,13 +190,41 @@ void mtxCopyTrans(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0x2C) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
 }
 
-void mtxSwapAxes(void *arg0, void *arg1) {
-    extern char lbl_801973C0[];
-    PSMTXConcat(arg0, (f32 (*)[4]) lbl_801973C0, arg1);
+/* not in the game, but their strings are; GUESS: names and code */
+void mtxPrint(f32 (*m)[4]) {
+    OSReport("Mtx %+2.4f,%+2.4f,%+2.4f:%+2.4f\n", m[0][0], m[0][1], m[0][2], m[0][3]);
+    OSReport("    %+2.4f,%+2.4f,%+2.4f:%+2.4f\n", m[1][0], m[1][1], m[1][2], m[1][3]);
+    OSReport("    %+2.4f,%+2.4f,%+2.4f:%+2.4f\n", m[2][0], m[2][1], m[2][2], m[2][3]);
 }
 
+void vecPrint(f32 *v) {
+    OSReport("Vec %+2.4f,%+2.4f,%+2.4f\n", v[0], v[1], v[2]);
+}
+
+/* swaps the x and y axes */
+static f32 mtxAxisSwap[3][4] = {
+    {0.0f, 1.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 1.0f, 0.0f},
+    {1.0f, 0.0f, 0.0f, 0.0f},
+};
+
+void mtxSwapAxes(void *arg0, void *arg1) {
+    PSMTXConcat(arg0, mtxAxisSwap, arg1);
+}
+
+/* factor and its reciprocal for 1 to 8 decimals */
+static f32 truncScales[8][2] = {
+    {10.0f, 0.1f},
+    {100.0f, 0.01f},
+    {1000.0f, 0.001f},
+    {10000.0f, 0.0001f},
+    {100000.0f, 1e-05f},
+    {1000000.0f, 1e-06f},
+    {1e+07f, 1e-07f},
+    {1e+08f, 1e-08f},
+};
+
 f32 truncDecimals(u32 arg0, f32 farg0) {
-    extern f32 truncScales[][2];
     u32 i;
     f32 res;
     f64 tmp;
@@ -412,7 +471,6 @@ static inline void countDObjs(HSD_JObj *jobj) {
 }
 
 void jobjCountTree(HSD_JObj *arg0, s32 arg1) {
-    extern s32 lbl_80197350[];
     typedef struct { u8 d[0x100]; } Blk;
 
     if (arg0 == NULL) return;
@@ -448,7 +506,7 @@ void jobjCountTree(HSD_JObj *arg0, s32 arg1) {
         };
         s32 names;
         countDObjs(arg0);
-        names = lbl_80197350[0];
+        names = (s32) objFlagNames[0];
         strcatFlagNames((s32) &buf, (s32 *) names, HSD_JObjGetFlags(arg0));
         break;
     }
@@ -630,7 +688,6 @@ s32 testMenuDraw(u8 *arg0) {
 }
 
 void fadeStart(s16 arg0, u16 arg1) {
-    extern LblObj *fadeCur;
     if (fadeCur != NULL) {
         if (arg1 & 0x400) {
             fadeCur->flags = arg1 & ~0x400;
@@ -644,9 +701,8 @@ void fadeStart(s16 arg0, u16 arg1) {
 }
 
 void fadeSetHold(s16 arg0) {
-    extern void *fadeCur;
-    if ((void *) fadeCur != NULL) {
-        M2C_FIELD(fadeCur, s16 *, 0xE) = arg0;
+    if (fadeCur != NULL) {
+        fadeCur->hold = arg0;
     }
 }
 
@@ -656,7 +712,6 @@ static inline void setEntryStep(LblEnt *e) {
 }
 
 void fadeTo(u32 arg0, f32 farg0, f32 farg1) {
-    extern LblObj *fadeCur;
     if (fadeCur != NULL && arg0 < 4U && !(fadeCur->flags & 0x800)) {
         fadeCur->active &= ~(1 << arg0);
         fadeCur->e[arg0].v2 = farg0;
@@ -667,7 +722,6 @@ void fadeTo(u32 arg0, f32 farg0, f32 farg1) {
 }
 
 void fadeFromTo(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
-    extern LblObj *fadeCur;
     if (fadeCur != NULL && arg0 < 4U && !(fadeCur->flags & 0x800)) {
         fadeCur->active &= ~(1 << arg0);
         fadeCur->e[arg0].v3 = farg0;
@@ -679,72 +733,64 @@ void fadeFromTo(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
 }
 
 void fadeSetLayer(u8 arg0) {
-    extern u8 *fadeCur;
-    u8 *p = fadeCur;
+    Fade *p = fadeCur;
     if (p != NULL) {
-        *(s8 *)(p + 0xB) = arg0;
+        p->layer = arg0;
     }
 }
 
 void fadeSetFlags(s16 arg0) {
-    extern u8 *fadeCur;
-    u8 *p = fadeCur;
+    Fade *p = fadeCur;
     if (p != NULL) {
-        *(s16 *)(p + 6) = arg0;
+        p->flags = arg0;
     }
 }
 
 void fadeFlagsOr(s16 arg0) {
-    extern u8 *fadeCur;
-    u8 *p = fadeCur;
+    Fade *p = fadeCur;
     if (p != NULL) {
-        *(u16 *)(p + 6) |= arg0;
+        p->flags |= arg0;
     }
 }
 
 void fadeFlagsAnd(s16 arg0) {
-    extern u8 *fadeCur;
-    u8 *p = fadeCur;
+    Fade *p = fadeCur;
     if (p != NULL) {
-        *(u16 *)(p + 6) &= arg0;
+        p->flags &= arg0;
     }
 }
 
 s32 fadeFlagsTest(u16 arg0) {
-    extern u8 *fadeCur;
-    u8 *p = fadeCur;
+    Fade *p = fadeCur;
     if (p != NULL) {
-        return *(u16 *)(p + 6) & arg0;
+        return p->flags & arg0;
     }
     return 0;
 }
 
 u8 fadeGetDone(void) {
-    extern u8 *fadeCur;
-    u8 *p = fadeCur;
+    Fade *p = fadeCur;
     if (p != NULL) {
-        return *(u8 *)(p + 0xA);
+        return p->done;
     }
     return 0;
 }
 
-extern u8 *fadeCur;
 u16 fadeGetHold(void) {
-    u8 *p = fadeCur;
+    Fade *p = fadeCur;
     if (p != NULL) {
-        return *(u16 *)(p + 0xE);
+        return p->hold;
     }
     return 0;
 }
 
 void fadeRun(void) {
-    extern u8 *fadeCur;
     if (fadeCur != NULL) {
-        taskRun(fadeCur);
+        taskRun((s32 *) fadeCur);
     }
 }
 
-s32 fadeTask(LblObjB *obj, u32 arg1) {
+s32 fadeTask(Fade *obj, u32 arg1) {
     int i, done;
     if (arg1 != 0) {
         return 0;
@@ -755,7 +801,7 @@ s32 fadeTask(LblObjB *obj, u32 arg1) {
             taskDelete(obj);
             break;
         }
-        fadeCur = (u8 *)obj;
+        fadeCur = obj;
         obj->active = 0;
         obj->flags = 1;
         obj->unk8 = 0;
@@ -780,7 +826,7 @@ s32 fadeTask(LblObjB *obj, u32 arg1) {
             }
             return 0;
         }
-        if (pauseState[0] == 0 || !(obj->flags & 0x40)) {
+        if (pauseState.active == 0 || !(obj->flags & 0x40)) {
             if (obj->delay != 0) {
                 obj->delay--;
             } else {
@@ -893,24 +939,10 @@ typedef struct TexInfo {
     u16 unk14;
 } TexInfo;
 
-extern char lbl_80196DD0[];
-extern char lbl_801FED0C[8];
-extern char lbl_801FED14[8];
-extern char lbl_801FED1C[8];
-extern char lbl_801FED24[8];
-extern char lbl_801FED2C[8];
-extern char lbl_801FED34[4];
-extern char lbl_801FED38[4];
-extern char lbl_801FED3C[8];
-extern char lbl_801FED44[4];
-extern char lbl_801FED48[4];
-extern char lbl_801FED4C[4];
-extern char lbl_801FED50[4];
 
 s32 testTxgTask(TexTest *obj, u32 arg1) {
     extern u32 *texIdFind(u16);
     extern void spriteCurSetTex(u8, u8, u8);
-    char *str = lbl_80196DD0;
     u16 *no = &obj->no;
     s16 *idx = &obj->idx;
     s16 *pal = &obj->pal;
@@ -960,80 +992,80 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
         tex = texIdFind(*no);
         dbgSetPos(0x10, 0x158, 0);
         if (!(padAll.held & 0x10)) {
-            dbgPrintf(str + 0x660, *no, *idx, *pal, *lod);
+            dbgPrintf("TEX_ID %x:GROUP %d:TEX %d:TLUT %d:", *no, *idx, *pal, *lod);
             if (obj->flags & 1) {
-                dbgPrintf(lbl_801FED0C);
+                dbgPrintf("NEAR ");
             }
             if (obj->flags & 2) {
-                dbgPrintf(lbl_801FED14);
+                dbgPrintf("BACK ");
             }
             if (obj->flags & 4) {
-                dbgPrintf(lbl_801FED1C);
+                dbgPrintf("OFF ");
             }
             if (!(obj->flags & 8)) {
-                dbgPrintf(lbl_801FED24);
+                dbgPrintf("LINK ");
             }
-            dbgPrintf(lbl_801FED2C);
+            dbgPrintf("\nUV ");
             if (uv->x % 8 == 0) {
-                dbgPrintfColor(0xFFFF00FF, lbl_801FED34, uv->x);
+                dbgPrintfColor(0xFFFF00FF, "%3d", uv->x);
             } else {
-                dbgPrintf(lbl_801FED34, uv->x);
+                dbgPrintf("%3d", uv->x);
             }
-            dbgPrintf(lbl_801FED38);
+            dbgPrintf(",");
             if (uv->y % 8 == 0) {
-                dbgPrintfColor(0xFFFF00FF, lbl_801FED34, uv->y);
+                dbgPrintfColor(0xFFFF00FF, "%3d", uv->y);
             } else {
-                dbgPrintf(lbl_801FED34, uv->y);
+                dbgPrintf("%3d", uv->y);
             }
-            dbgPrintf(lbl_801FED3C);
+            dbgPrintf(":SIZE ");
             if (size->x % 8 == 0) {
-                dbgPrintfColor(0xFFFF00FF, lbl_801FED34, size->x);
+                dbgPrintfColor(0xFFFF00FF, "%3d", size->x);
             } else {
-                dbgPrintf(lbl_801FED34, size->x);
+                dbgPrintf("%3d", size->x);
             }
-            dbgPrintf(lbl_801FED38);
+            dbgPrintf(",");
             if (size->y % 8 == 0) {
-                dbgPrintfColor(0xFFFF00FF, lbl_801FED34, size->y);
+                dbgPrintfColor(0xFFFF00FF, "%3d", size->y);
             } else {
-                dbgPrintf(lbl_801FED34, size->y);
+                dbgPrintf("%3d", size->y);
             }
-            dbgPrintf(str + 0x684, *rot);
+            dbgPrintf(":SCALE %2.2f\n", *rot);
         } else {
-            dbgPrintf(str + 0x694, ofs->x, ofs->y);
+            dbgPrintf("POS %3d %3d:", ofs->x, ofs->y);
             if (obj->flags & 1) {
-                dbgPrintf(lbl_801FED0C);
+                dbgPrintf("NEAR ");
             }
             if (obj->flags & 2) {
-                dbgPrintf(lbl_801FED14);
+                dbgPrintf("BACK ");
             }
             if (obj->flags & 4) {
-                dbgPrintf(lbl_801FED1C);
+                dbgPrintf("OFF ");
             }
             if (!(obj->flags & 8)) {
-                dbgPrintf(lbl_801FED24);
+                dbgPrintf("LINK ");
             }
-            dbgPrintf(lbl_801FED44);
+            dbgPrintf("\n");
         }
         if (*timer != 0) {
             (*timer)--;
             switch (*msg) {
             case 0:
-                dbgPrintf(str + 0x6A4, *no);
+                dbgPrintf("file load Tex_id : %x\n", *no);
                 break;
             case 1:
-                dbgPrintf(str + 0x6BC);
+                dbgPrintf("file load error\n");
                 break;
             case 2:
-                dbgPrintf(str + 0x6D0);
+                dbgPrintf("fileserver error\n");
                 break;
             case 16:
-                dbgPrintf(str + 0x6A4, *no);
+                dbgPrintf("file load Tex_id : %x\n", *no);
                 break;
             case 17:
-                dbgPrintf(str + 0x6BC);
+                dbgPrintf("file load error\n");
                 break;
             case 18:
-                dbgPrintf(str + 0x6E4);
+                dbgPrintf("filefind error\n");
                 break;
             }
         }
@@ -1090,21 +1122,21 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
                     spriteCurClear();
                 }
                 if (*tex <= *idx) {
-                    dbgPrintfColor(0xFF0000FF, lbl_801FED48, *tex);
+                    dbgPrintfColor(0xFF0000FF, "%d ", *tex);
                 } else {
-                    dbgPrintf(lbl_801FED48, *tex);
+                    dbgPrintf("%d ", *tex);
                 }
                 if (info->unk0 <= *pal) {
-                    dbgPrintfColor(0xFF0000FF, lbl_801FED48, info->unk0);
+                    dbgPrintfColor(0xFF0000FF, "%d ", info->unk0);
                 } else {
-                    dbgPrintf(lbl_801FED48, info->unk0);
+                    dbgPrintf("%d ", info->unk0);
                 }
                 if (*lod != 0 && info->unk14 <= *lod) {
-                    dbgPrintfColor(0xFF0000FF, lbl_801FED4C, info->unk14);
+                    dbgPrintfColor(0xFF0000FF, "%d", info->unk14);
                 } else {
-                    dbgPrintf(lbl_801FED4C, info->unk14);
+                    dbgPrintf("%d", info->unk14);
                 }
-                dbgPrintf(str + 0x6F4, pos->x, pos->y, s0, t0, s1, t1);
+                dbgPrintf(":ST (%4.4f,%4.4f)(%4.4f,%4.4f):%3d,%3d\n", pos->x, pos->y, s0, t0, s1, t1);
             }
             if (obj->flags & 2) {
                 spriteBegin(0, 3);
@@ -1119,7 +1151,7 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
             if (padAll.held & 0x100) {
                 if (padAll.pressed & 0x400) {
                     *timer = 0xB4;
-                    if (dvdSelectFile(name, (s32) lbl_801FED50, 0x10) != 0) {
+                    if (dvdSelectFile(name, (s32) "txg", 0x10) != 0) {
                         file = txgLoad((s32) name, 0x800);
                         if (file != 0) {
                             for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
@@ -1131,7 +1163,7 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
                     }
                 } else if (padAll.pressed & 0x200) {
                     *timer = 0xB4;
-                    if (hostSelectFile(name, (s32) lbl_801FED50, 0x10) != 0) {
+                    if (hostSelectFile(name, (s32) "txg", 0x10) != 0) {
                         file = txgLoad((s32) name, 0x800);
                         if (file != 0) {
                             for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
@@ -1460,8 +1492,6 @@ void testCamGXProc(HSD_GObj *gobj, u32 unused1) {
     }
 }
 
-extern u16 objListCounts;
-extern s32 objLists[];
 void testLightGXProc(HSD_GObj *gobj, u32 pass) {
     u16 *p = gobj->user_data;
     if (pass == 0 && !(*p & 1)) {
@@ -1475,12 +1505,12 @@ void objListClear(void) {
     u32 i;
     int k;
 
-    (&objListCounts)[0] = 0;
-    (&objListCounts)[1] = 0;
-    (&objListCounts)[2] = 0;
-    (&objListCounts)[3] = 0;
+    objListCounts[0] = 0;
+    objListCounts[1] = 0;
+    objListCounts[2] = 0;
+    objListCounts[3] = 0;
     for (i = 0; i < 4; i++) {
-        s32 *row = &objLists[i * 256];
+        s32 *row = objLists[i];
         for (k = 0; k < 256; k++) {
             row[k] = 0;
         }
@@ -1492,18 +1522,18 @@ HSD_CObj *objListLoadCObj(HSD_CObjDesc *desc, HSD_WObjDesc *eye, HSD_WObjDesc *i
     desc->eye_desc = eye;
     desc->interest_desc = interest;
     r = HSD_CObjLoadDesc(desc);
-    if (objListCounts < 0x80) {
-        objLists[objListCounts] = (s32) r;
-        objListCounts++;
+    if (objListCounts[0] < 0x80) {
+        objLists[0][objListCounts[0]] = (s32) r;
+        objListCounts[0]++;
     }
     return r;
 }
 
 HSD_LObj *objListLoadLObj(HSD_LObjDesc *desc) {
     HSD_LObj *lobj = HSD_LObjLoadDesc(desc);
-    if ((&objListCounts)[1] < 0x80) {
-        objLists[0x100 + (&objListCounts)[1]] = (s32) lobj;
-        (&objListCounts)[1]++;
+    if (objListCounts[1] < 0x80) {
+        objLists[1][objListCounts[1]] = (s32) lobj;
+        objListCounts[1]++;
     }
     return lobj;
 }
@@ -1516,9 +1546,9 @@ void lightDescSet(HSD_LObjDesc *desc, HSD_LObjDesc *next, HSD_WObjDesc *position
 
 s32 objListLoadJObj(HSD_Joint *joint) {
     s32 r = (s32) HSD_JObjLoadJoint(joint);
-    if ((&objListCounts)[2] < 0x80) {
-        objLists[0x200 + (&objListCounts)[2]] = r;
-        (&objListCounts)[2]++;
+    if (objListCounts[2] < 0x80) {
+        objLists[2][objListCounts[2]] = r;
+        objListCounts[2]++;
     }
     return r;
 }
@@ -1560,4 +1590,11 @@ void testFrameStart(void) {
     hostUpdate();
     padUpdate();
     frameDraw();
+}
+
+/* not in the game, but its string is; GUESS: name and code (an inline of that header without its usual "data") */
+void testObjAllocCheck(HSD_ObjAllocData *data) {
+    if (data == NULL) {
+        __assert("objalloc.h", 0xCD, NULL);
+    }
 }

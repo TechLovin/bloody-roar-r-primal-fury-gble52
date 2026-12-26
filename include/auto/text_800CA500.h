@@ -50,6 +50,5 @@ u32 *fxOpMtx(void *unused, void *ctx, u32 *p);
 u32 *fxOpPartAxis(u8 *arg0, u8 *arg1, u32 *arg2);
 u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p);
 u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2);
-void fxStart(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5);
 
 #endif

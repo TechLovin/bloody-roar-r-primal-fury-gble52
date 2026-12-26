@@ -1,15 +1,100 @@
-/* 0x800C9C24-0x800CA500. Original file name, from an assert; boundaries from constant pools. */
+/* 0x800C9A70-0x800CA500. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_80007778.h"
 #include "auto/text_800DB7BC.h"
 #include "game/eft_main.h"
+#include "auto/text_8000A300.h"
+#include "string.h"
+#include "game/saho_par.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/gobjuserdata.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/debug.h"
 #include "dolphin/dtk.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 
+typedef struct FxCam {
+    s32 unk0;
+    HSD_GObj *gobj;
+} FxCam;
+
+static FxCam *fxCam;
+s32 fxTaskPool;
+s32 fxTrailTaskPool;
+s32 fxTrailMultiTaskPool;
+s32 fxTrailClawTaskPool;
+s32 fxTrailGlowTaskPool;
+s32 fxTrailBoltTaskPool;
+s32 fxSparkTaskPool;
+s32 fxBoltTaskPool;
+s32 fxBoltEntryPool;
+s32 fxBoltPool;
+s32 **fxSparkPool;
+s32 **fxScriptPool;
+s32 **fxModelPool;
+s32 fxOpModelPool;
+s32 **fxAnimPool;
+s32 parFollowPool;
+s32 **fxHitPool;
+
 s32 poolCreate(s32 arg0, s32 arg1);
+void fxInit(void) {
+    fxPoolInit();
+    parInit(0x4B0, 0x78, 0x78);
+    fxCamCreate();
+}
+
+void fxExit(void) {
+    HSD_GObjFree(fxCam->gobj);
+    parExit();
+    fxPoolFree();
+}
+
+static HSD_WObjDesc fxCamEye = {NULL, {0.0f, 0.0f, 1.0f}, NULL};
+static HSD_WObjDesc fxCamInterest = {NULL, {0.0f, 0.0f, 0.0f}, NULL};
+static HSD_CObjOrthoDesc fxCamDesc = {
+    NULL, 0, PROJ_ORTHO, {0, 640, 0, 480}, {0, 640, 0, 480}, &fxCamEye, &fxCamInterest, 0.0f, NULL, 0.0f, 32768.0f,
+    0.0f, 480.0f, 0.0f, 640.0f,
+};
+
+void fxCamCreate(void) {
+    HSD_GObj *a;
+    FxCam *b;
+    HSD_CObj *n;
+    a = GObj_Create(0xA06E, 0xA, 0);
+    n = HSD_CObjLoadDesc((HSD_CObjDesc *) &fxCamDesc);
+    gobjSetObj(a, gobjKindCObj, n);
+    GObj_SetupGXLinkMax(a, fxCamGXProc, 0xE);
+    a->gxlink_prios = 0x100000000000;
+    b = (FxCam *) heapAlloc((Blk **) mainHeap, sizeof(FxCam));
+    memset(b, 0, sizeof(FxCam));
+    b->gobj = a;
+    GObj_InitUserData(a, 0x14, fxCamFree, b);
+    fxCam = b;
+}
+
+void fxCamGXProc(HSD_GObj *gobj, u32 unused1) {
+    HSD_CObj *temp_r31;
+    s32 pad[2];
+
+    temp_r31 = gobj->hsd_obj;
+    HSD_StateInvalidate(-1);
+    if (HSD_CObjSetCurrent(temp_r31) != 0) {
+        gobjRunGXLinks(gobj, 7);
+        HSD_CObjEndCurrent();
+    }
+}
+
+void fxCamFree(void *data) {
+    heapFree((Blk **) mainHeap, (Blk *) data);
+}
+
 void fxPoolInit(void) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
     fxTaskPool = taskPoolCreate(0x3C, 0x70);

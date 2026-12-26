@@ -3,18 +3,19 @@
 #include "auto/text_80006680.h"
 #include "auto/text_80006718.h"
 #include "auto/text_80007778.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
 #include "auto/text_80016DE4.h"
 #include "auto/text_8001BE98.h"
 #include "auto/text_8001E430.h"
+#include "auto/text_800225B0.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_80026218.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
 #include "auto/text_800393D8.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80042844.h"
 #include "auto/text_80046AE8.h"
@@ -24,7 +25,6 @@
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
 
-s32 replayAlloc(void);
 
 /* Script operands: 8.8 position, 1.15 speed, 1.7 ratio. */
 #define SCR_HI(w) ((s16)((w) >> 16))
@@ -1836,7 +1836,6 @@ end:
     return p;
 }
 
-extern s32 replayAlloc();
 u32 *scrOpReplay(Script *script, ScrThread *thread, u32 *p) {
     s32 *a;
     s32 *b;
@@ -1844,7 +1843,7 @@ u32 *scrOpReplay(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        replayInit((s32 *)*a, *b);
+        replayInit((FightWork *)*a, *b);
         break;
     case 1:
         p += 1;

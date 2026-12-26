@@ -5,6 +5,7 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000B108.h"
 #include "auto/text_8000C1BC.h"
 #include "auto/text_8000D294.h"
@@ -13,7 +14,7 @@
 #include "auto/text_80017E34.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8002E124.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_8005A7A4.h"
 #include "auto/text_8005AD58.h"
 #include "auto/text_8005C244.h"
@@ -307,20 +308,20 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
         textPutFlagsOr(0x13);
         textPutPos(0x10, 0x48);
         textPutSize(0x20, 0x20);
-        textPutString((char *)"BLOODY ROAR(R): PRIMAL FURY\n");
+        textPutString("BLOODY ROAR(R): PRIMAL FURY\n");
         textPutString("\n");
         textPutSize(0x16, 0x18);
-        textPutString((char *)"(C) 2002 HUDSON SOFT / (C) EIGHTING 2002\n");
-        textPutString((char *)"All rights reserved.\n");
-        textPutString((char *)"Published and distributed by\n");
-        textPutString((char *)"Activision Publishing, Inc. and its affiliates.\n");
-        textPutString((char *)"Activision is a registered trademark of\n");
-        textPutString((char *)"Activision, Inc. and its affiliates.\n");
-        textPutString((char *)"All other trademarks and trade names are\n");
-        textPutString((char *)"properties of their respective owners.\n");
+        textPutString("(C) 2002 HUDSON SOFT / (C) EIGHTING 2002\n");
+        textPutString("All rights reserved.\n");
+        textPutString("Published and distributed by\n");
+        textPutString("Activision Publishing, Inc. and its affiliates.\n");
+        textPutString("Activision is a registered trademark of\n");
+        textPutString("Activision, Inc. and its affiliates.\n");
+        textPutString("All other trademarks and trade names are\n");
+        textPutString("properties of their respective owners.\n");
         textPutString("\n");
         textPutSize(0x1C, 0x1C);
-        textPutString((char *)"Licensed by Nintendo\n");
+        textPutString("Licensed by Nintendo\n");
         textPutFlagsAnd(-4);
         textPutFlagsAnd(-0x31);
     }

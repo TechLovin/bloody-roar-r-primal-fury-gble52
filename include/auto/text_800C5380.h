@@ -17,7 +17,6 @@ extern HSD_Joint fxViewModel2Joint2;
 extern HSD_Joint fxViewModel2Joint3;
 extern HSD_Joint fxViewModel2Joint4;
 
-extern u32 parUserFuncs[];
 
 void vecFromPolarDeg(f32 *out, f32 x, f32 y);
 void vecFromPolar(f32 *out, s32 x, s32 y);

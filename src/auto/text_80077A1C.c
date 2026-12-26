@@ -2,19 +2,19 @@
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_80007778.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
 #include "auto/text_80013F24.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_8002A980.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_80042844.h"
 #include "auto/text_80046AE8.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800C5380.h"
-#include "auto/text_800CA500.h"
+#include "auto/text_800D8B2C.h"
 #include "game/eft_main.h"
 #include "game/saho_par.h"
 #include "sysdolphin/baselib/cobj.h"
@@ -197,8 +197,6 @@ u32 *scrOpMtxJoint(Script *script, ScrThread *thread, u32 *c) {
     return c;
 }
 
-extern u32 *(*fxStartFuncs[])(Script *, s32, u32 *);
-
 static inline u32 *scriptPtr(Script *vm, u32 offset) {
     return (u32 *)(SCR_MAIN(vm)->script.code + offset);
 }
@@ -211,7 +209,6 @@ typedef struct ModelSet77E88 {
 } ModelSet77E88;
 
 u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
-    extern u32 *fxStart(void *, s32, s32, s32, s32, u32 *);
     extern void chrTrailClaw(Chr *, s32, s32, s32, s32, s32);
     s32 *p58;
     s32 *p54;
@@ -224,7 +221,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
         c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         group = c[0] >> 16;
         index = c[0];
-        c = fxStart(script, group, index, *p58, *p54, c + 1);
+        c = fxStart(script, group, index, (s32 *) *p58, *p54, c + 1);
         break;
     }
     case 1: {

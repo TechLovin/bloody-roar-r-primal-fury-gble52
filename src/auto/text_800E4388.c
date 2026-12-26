@@ -2,9 +2,9 @@
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_80007778.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80013358.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800E4388.h"
 #include "game/eft_main.h"
@@ -382,7 +382,7 @@ s32 fxBoltTask(u8 *p, u32 flags) {
         }
         return 0;
     }
-    if (pauseState[0] != 0) {
+    if (pauseState.active != 0) {
         return 0;
     }
     if (!(*(u32 *)p & 0x10000)) {
@@ -885,7 +885,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
     case 1:
     case 2:
     case 0xF0:
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return 0;
         }
         if (!(this->flags & 4) && this->ownerModel != this->o18->v108) {
@@ -989,10 +989,6 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
     return 0;
 }
 
-extern f32 lbl_8019B4CC[];
-extern f32 lbl_8019B514[];
-extern f32 lbl_8019B754[];
-
 void fxSparkInitPath(E5Owner *arg0) {
     E5List *it;
     u32 v;
@@ -1014,17 +1010,17 @@ void fxSparkInitPath(E5Owner *arg0) {
     walkNodes_E5F70(arg0, &it, p);
     if (arg0->src->formFlags & 1) {
         v = (u32) arg0->src->forms[0].model;
-        scale = lbl_8019B4CC[arg0->src->type];
+        scale = fxSparkScales[arg0->src->type];
     } else if (arg0->src->formFlags & 6) {
         v = (u32) arg0->src->forms[1].model;
-        scale = lbl_8019B514[arg0->src->type];
+        scale = fxSparkBeastScales[arg0->src->type];
     } else {
         if (arg0->src->forms[3].model != NULL) {
             v = (u32) arg0->src->forms[3].model;
         } else {
             v = (u32) arg0->src->forms[1].model;
         }
-        scale = lbl_8019B514[arg0->src->type];
+        scale = fxSparkBeastScales[arg0->src->type];
     }
     arg0->ownerModel = v;
     h = (s32) arg0->src->motion;
@@ -1032,7 +1028,7 @@ void fxSparkInitPath(E5Owner *arg0) {
     sp++;
     for (ofs = 0; *sp > 0; ofs += sizeof(f32)) {
         *(s32 *)(arg0->f38 + ofs) = modelGetMappedJointMtx((void *) h, (Model *) v, *sp);
-        *(f32 *)(arg0->f3C + ofs) = scale * lbl_8019B754[*sp++];
+        *(f32 *)(arg0->f3C + ofs) = scale * fxSparkJointScales[*sp++];
     }
 }
 
@@ -1374,3 +1370,333 @@ void fxSparkFree(void *a) {
     }
     taskDelete(arg0);
 }
+
+/* The rest is data only. The functions do not address it from one base, so it comes after them or
+ * from a file without functions (GUESS). */
+
+/* colour of each character's plain trail */
+GXColor chrTrailColors[18] = {
+    {0xFF, 0xFF, 0xFF, 0xA0},
+    {0xFF, 0x28, 0xFF, 0xA0},
+    {0xFF, 0x28, 0x28, 0xA0},
+    {0x28, 0xFF, 0x28, 0xA0},
+    {0xFF, 0xFF, 0x28, 0xA0},
+    {0xFF, 0x50, 0x14, 0xA0},
+    {0xFF, 0x80, 0x28, 0xA0},
+    {0x50, 0x50, 0x50, 0xA0},
+    {0xB4, 0x28, 0x80, 0xA0},
+    {0x70, 0xC8, 0xFF, 0xA0},
+    {0x80, 0xFF, 0x28, 0xA0},
+    {0xFF, 0x80, 0x28, 0xA0},
+    {0xB4, 0x28, 0xFF, 0xA0},
+    {0x28, 0x28, 0xFF, 0xA0},
+    {0x28, 0xFF, 0xFF, 0xA0},
+    {0x28, 0xFA, 0xFF, 0xA0},
+    {0xFF, 0x14, 0x28, 0xA0},
+    {0xFF, 0x50, 0x14, 0xA0},
+};
+
+/* Joints a spark runs along: runs of joint numbers that end with 0, the whole ends with -1.
+ * The first number of a run is the number of joints in it. */
+static s16 fxSparkPath0[] = {
+    10, 66, 10, 32, 30, 5, 4, 40, 42, 17, 45, 0,
+    10, 81, 14, 37, 35, 5, 4, 46, 48, 20, 51, -1,
+};
+static s16 fxSparkPath1[] = {
+    10, 45, 17, 42, 40, 4, 5, 30, 32, 10, 66, 0,
+    10, 51, 20, 48, 46, 4, 5, 35, 37, 14, 81, -1,
+};
+static s16 fxSparkPath2[] = {
+    7, 66, 10, 32, 30, 5, 4, 3, 0,
+    7, 81, 14, 37, 35, 5, 4, 3, -1,
+};
+static s16 fxSparkPath3[] = {
+    10, 45, 17, 42, 40, 4, 5, 30, 32, 10, 66, 0,
+    10, 51, 20, 48, 46, 4, 5, 30, 32, 10, 66, -1,
+};
+static s16 fxSparkPath4[] = {
+    10, 45, 17, 42, 40, 4, 5, 35, 37, 14, 81, 0,
+    10, 51, 20, 48, 46, 4, 5, 35, 37, 14, 81, -1,
+};
+static s16 fxSparkPath5[] = {
+    10, 66, 10, 32, 30, 5, 4, 40, 42, 17, 45, 0,
+    10, 66, 10, 32, 30, 5, 4, 46, 48, 20, 51, -1,
+};
+static s16 fxSparkPath6[] = {
+    10, 81, 14, 37, 35, 5, 4, 40, 42, 17, 45, 0,
+    10, 81, 14, 37, 35, 5, 4, 46, 48, 20, 51, -1,
+};
+static s16 fxSparkPath7[] = {
+    10, 45, 17, 42, 40, 4, 5, 30, 32, 10, 66, 0,
+    10, 45, 17, 42, 40, 4, 5, 35, 37, 14, 81, -1,
+};
+static s16 fxSparkPath8[] = {
+    10, 51, 20, 48, 46, 4, 5, 30, 32, 10, 66, 0,
+    10, 51, 20, 48, 46, 4, 5, 35, 37, 14, 81, -1,
+};
+static s16 fxSparkPath9[] = {
+    9, 66, 10, 32, 30, 21, 35, 37, 14, 81, -1,
+};
+static s16 fxSparkPath10[] = {
+    9, 81, 14, 37, 35, 21, 30, 32, 10, 66, -1,
+};
+static s16 fxSparkPath11[] = {
+    10, 66, 10, 32, 30, 5, 4, 40, 42, 17, 45, 0,
+    10, 81, 14, 37, 35, 5, 4, 40, 42, 17, 45, -1,
+};
+static s16 fxSparkPath12[] = {
+    10, 66, 10, 32, 30, 5, 4, 46, 48, 20, 51, 0,
+    10, 81, 14, 37, 35, 5, 4, 46, 48, 20, 51, -1,
+};
+static s16 fxSparkPath13[] = {
+    5, 5, 30, 32, 10, 66, 0,
+    5, 5, 35, 37, 14, 81, 0,
+    6, 5, 4, 40, 42, 17, 45, 0,
+    6, 5, 4, 46, 48, 20, 51, -1,
+};
+static s16 fxSparkPath14[] = {
+    5, 66, 10, 32, 30, 5, 0,
+    5, 81, 14, 37, 35, 5, 0,
+    6, 45, 17, 42, 40, 4, 5, 0,
+    6, 51, 20, 48, 46, 4, 5, -1,
+};
+static s16 fxSparkPath20[] = {
+    4, 132, 133, 134, 135, 0,
+    4, 136, 137, 138, 139, 0,
+    2, 140, 141, 0,
+    2, 142, 143, 0,
+    4, 90, 144, 145, 146, 0,
+    4, 90, 147, 148, 149, -1,
+};
+static s16 fxSparkPath21[] = {
+    2, 134, 138, 0,
+    2, 135, 139, 0,
+    2, 141, 143, 0,
+    2, 149, 146, -1,
+};
+s16 *fxSparkPaths[22] = {
+    fxSparkPath0,
+    fxSparkPath1,
+    fxSparkPath2,
+    fxSparkPath3,
+    fxSparkPath4,
+    fxSparkPath5,
+    fxSparkPath6,
+    fxSparkPath7,
+    fxSparkPath8,
+    fxSparkPath9,
+    fxSparkPath10,
+    fxSparkPath11,
+    fxSparkPath12,
+    fxSparkPath13,
+    fxSparkPath14,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    fxSparkPath20,
+    fxSparkPath21,
+};
+
+/* size of each character as a human and as a beast */
+f32 fxSparkScales[18] = {
+    0.0f, 0.96f, 1.25f, 1.4f, 1.1f, 1.0f,
+    1.35f, 2.2f, 0.96f, 1.25f, 1.25f, 1.0f,
+    1.1f, 2.0f, 0.96f, 0.96f, 1.05f, 1.1f,
+};
+f32 fxSparkBeastScales[18] = {
+    0.0f, 1.6f, 1.55f, 2.0f, 1.82f, 1.4f,
+    1.4f, 2.9f, 1.1f, 1.6f, 2.0f, 1.6f,
+    2.0f, 2.6f, 1.1f, 2.3f, 1.3f, 1.4f,
+};
+
+/* not used by any function left in the game */
+static f32 fxSparkUnused1[18] = {0.0f};
+static f32 fxSparkUnused2[18] = {0.0f};
+f32 *fxSparkUnused[18][5] = {
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused2, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+    {fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1, fxSparkUnused1},
+};
+
+/* size of a spark at each joint */
+f32 fxSparkJointScales[150] = {
+    0.0f, 0.0f, 0.0f, 1.4f, 1.2f, 1.6f, 1.2f, 1.7f, 0.6f, 0.6f,
+    0.52f, 1.7f, 0.6f, 0.6f, 0.52f, 1.2f, 0.8f, 0.6f, 1.2f, 0.8f,
+    0.6f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    1.2f, 0.6f, 0.74f, 0.6f, 0.0f, 1.2f, 0.6f, 0.74f, 0.6f, 0.0f,
+    1.3f, 1.2f, 1.0f, 0.8f, 0.0f, 0.5f, 1.3f, 1.2f, 1.0f, 0.8f,
+    0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.2f, 0.15f, 0.15f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f,
+    0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.2f, 0.15f, 0.15f, 0.1f, 0.1f,
+    0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.1f, 0.1f, 0.6f, 0.5f, 0.4f, 0.1f, 0.6f, 0.5f, 0.4f, 0.1f,
+    0.4f, 0.3f, 0.4f, 0.3f, 0.4f, 0.3f, 0.1f, 0.4f, 0.3f, 0.1f,
+};
+
+/* Trails of the hits, one row per character: textures, number of points, image, particles and
+ * positions at the hands, the feet and the joints of the coloured trail. */
+char fxTrailTexNames[18][16] = {
+    "chr/cmn/1101",
+    "chr/ali/1100",
+    "chr/bak/1100",
+    "chr/bus/1100",
+    "chr/chr/1100",
+    "chr/fan/1100",
+    "chr/gad/1100",
+    "chr/gan/1100",
+    "chr/jen/1100",
+    "chr/cmn/1100",
+    "chr/lon/1100",
+    "chr/mar/1100",
+    "chr/she/1100",
+    "chr/cmn/1100",
+    "chr/uli/1100",
+    "chr/ura/1100",
+    "chr/cmn/1100",
+    "chr/yug/1100",
+};
+s16 chrTrailPoints[18][2] = {
+    {0, 0},
+    {2, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+    {2, 3},
+    {3, 3},
+    {3, 3},
+    {3, 3},
+};
+s16 chrTrailImages[18] = {
+    0, 2, 3, 1, 3, 3, 3, 0, 2,
+    3, 1, 3, 0, 0, 0, 0, 2, 3,
+};
+ChrTrailParticle chrTrailParticles[18] = {
+    {0, 0, 0, 0, 0},
+    {0, 11, 0, 0, 0},
+    {0, 12, 0, 0, 0},
+    {0, 13, 0, 0, 0},
+    {0, 14, 11, 0, 0},
+    {0, 27, 0, 0, 0},
+    {0, 15, 0, 0, 0},
+    {0, 16, 0, 0, 0},
+    {0, 17, 0, 0, 0},
+    {0, 18, 0, 0, 0},
+    {0, 19, 0, 0, 0},
+    {0, 20, 0, 0, 0},
+    {0, 21, 0, 0, 0},
+    {0, 22, 0, 0, 0},
+    {1, 23, 15, 0, 0},
+    {0, 24, 0, 0, 0},
+    {0, 25, 0, 0, 0},
+    {0, 26, 0, 0, 0},
+};
+ChrTrailParticle chrTrailBeastParticles[18] = {
+    {0, 0, 0, 0, 0},
+    {0, 11, 0, 0, 0},
+    {0, 12, 0, 0, 0},
+    {0, 13, 0, 0, 0},
+    {0, 14, 23, 14, 22},
+    {0, 27, 0, 0, 0},
+    {0, 15, 0, 0, 0},
+    {0, 16, 0, 0, 0},
+    {0, 17, 0, 0, 0},
+    {0, 18, 0, 0, 0},
+    {0, 19, 0, 0, 0},
+    {0, 20, 0, 0, 0},
+    {0, 21, 0, 0, 0},
+    {0, 22, 0, 0, 0},
+    {1, 23, 15, 0, 0},
+    {0, 24, 0, 0, 0},
+    {0, 25, 0, 0, 0},
+    {0, 26, 0, 0, 0},
+};
+Vec chrTrailHandPos[18][3] = {
+    {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{1.2f, 0.6f, 0.0f}, {1.4f, 0.0f, 0.0f}, {1.2f, -0.6f, 0.0f}},
+    {{0.01f, 0.0f, 0.0f}, {0.01f, 0.0f, 0.0f}, {0.01f, 0.0f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{4.2f, 1.0f, 0.0f}, {4.5f, 0.0f, 0.0f}, {4.2f, -1.0f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{3.2f, 0.8f, 0.3f}, {3.4f, 0.0f, 0.3f}, {3.2f, -0.8f, 0.3f}},
+    {{0.6f, 0.3f, 0.0f}, {0.7f, 0.0f, 0.0f}, {0.6f, -0.3f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+    {{1.6f, 0.6f, 0.0f}, {1.8f, 0.0f, 0.0f}, {1.6f, -0.6f, 0.0f}},
+};
+Vec chrTrailFootPos[18][3] = {
+    {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{0.01f, 0.0f, 0.3f}, {0.2f, 0.0f, 0.0f}, {0.01f, 0.0f, -0.3f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{2.6f, 0.0f, 1.2f}, {2.6f, 0.0f, 0.0f}, {2.6f, 0.0f, -1.2f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{3.0f, 0.5f, 1.6f}, {3.0f, 0.5f, -1.6f}, {3.4f, 0.5f, 0.0f}},
+    {{0.6f, 0.0f, 0.4f}, {0.8f, 0.0f, 0.0f}, {0.6f, 0.0f, -0.4f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+};
+Vec chrTrailColoredPos[18][3] = {
+    {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{0.01f, 0.0f, 0.3f}, {0.2f, 0.0f, 0.0f}, {0.01f, 0.0f, -0.3f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{0.6f, 0.0f, 0.6f}, {0.8f, 0.0f, 0.0f}, {0.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+    {{1.6f, 0.0f, 0.6f}, {1.8f, 0.0f, 0.0f}, {1.6f, 0.0f, -0.6f}},
+};

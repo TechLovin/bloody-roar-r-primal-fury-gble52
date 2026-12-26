@@ -5,8 +5,9 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80010120.h"
-#include "auto/text_8003D61C.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_80042844.h"
 #include "auto/text_80046AE8.h"
 #include "game/d_put.h"
@@ -849,7 +850,7 @@ void fightCamUpdate(Camera430E8 *cam) {
         camMtxRotY(mtx, angle);
         PSMTXMultVec((f32 (*)[4]) mtx, (Vec *) dir, (Vec *) dir);
     }
-    if (pauseState[0] == 0 && cam->angleSpeed != 0) {
+    if (pauseState.active == 0 && cam->angleSpeed != 0) {
         cam->angle += cam->angleSpeed;
     }
     len = dist;
@@ -977,13 +978,13 @@ void fightCamRun(s32 *p, s32 arg1) {
         if (padStates[1].pressed & 0x10) {
             p[0] ^= 0x20;
         }
-        if (pauseState[0] == 0xF || (p[0] & 0x20)) {
+        if (pauseState.active == 0xF || (p[0] & 0x20)) {
             fightCamReset(p, 1);
             fightCamDebugMove(p, arg1);
             return;
         }
     }
-    if (pauseState[0] == 0) {
+    if (pauseState.active == 0) {
         if (p[2] == 0 || (p[0] & 0x80)) {
             p[2]++;
             switch (p[1]) {

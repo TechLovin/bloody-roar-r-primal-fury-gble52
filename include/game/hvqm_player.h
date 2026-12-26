@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "auto/text_801710F0.h"
+#include "auto/text_80178410.h"
 #include "dolphin/os.h"
 
 struct MoviePlayer;

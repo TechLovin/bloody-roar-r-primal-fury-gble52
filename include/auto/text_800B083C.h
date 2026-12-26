@@ -2,14 +2,15 @@
 #define AUTO_TEXT_800B083C_H
 
 #include "common.h"
+#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/lobj.h"
-#include "auto/text_8003B800.h"
 
 typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
 typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
-typedef struct LblObjB { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; u16 delay; u16 hold; LblEnt e[4]; } LblObjB;
+typedef struct Fade { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; u16 delay; u16 hold; LblEnt e[4]; } Fade;
 typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
 typedef struct Seq800B { u32 flags; u32 *data; s32 count; u16 wait; u16 val; s32 last; s32 idx; } Seq800B;
 typedef struct RunBuf {
@@ -95,7 +96,7 @@ s32 fadeFlagsTest(u16 arg0);
 u8 fadeGetDone(void);
 u16 fadeGetHold(void);
 void fadeRun(void);
-s32 fadeTask(LblObjB *obj, u32 arg1);
+s32 fadeTask(Fade *obj, u32 arg1);
 void testCamSetTarget(void *arg0, void *arg1);
 void testCamControl(s32 arg0, s32 arg1);
 s32 testTxgTask(TexTest *obj, u32 arg1);

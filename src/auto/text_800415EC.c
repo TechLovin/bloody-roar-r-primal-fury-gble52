@@ -1,9 +1,9 @@
 /* 0x800415EC-0x80041CD8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_800086DC.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_800315DC.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_800415EC.h"
 #include "auto/text_8006BEF8.h"
 

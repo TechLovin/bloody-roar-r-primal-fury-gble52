@@ -1,8 +1,6 @@
-/* 0x801710F0-0x8017882C. Hudson HVQM4 video decoder (function names in docs/game_functions.tsv); file name unknown. */
+/* 0x801710F0-0x80178410. Hudson HVQM4 video decoder (function names in docs/game_functions.tsv); file name unknown. */
 #include "common.h"
 #include "auto/text_801710F0.h"
-
-extern u32 hvqm4DivTable[];
 
 #define NIB(o, off) { u32 t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
 
@@ -39,63 +37,56 @@ typedef struct Fn7F8Ent {
 } Fn7F8Ent;
 /* IMA ADPCM tables */
 
-static s32 sAdpcmIndexTable[16] = {
-    -1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8,
+void ipicWeightImBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3);
+void ipicAot1Block(u8 *arg0, u8 *dst, s32 stride, u8 *arg3);
+void ipicAotSumBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3);
+void ipicOrgBlock(u8 *base, u8 *dst, s32 stride, u8 *st);
+void ipicDcBlock(s32 a, u8 *dst, s32 stride, u8 *st);
+void _MotionComp_00(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3);
+void _MotionComp_01(u8 *dst, s32 dstStride, u8 *src, s32 srcStride);
+void _MotionComp_10(u8 *dst, s32 dstStride, u8 *src, s32 srcStride);
+void _MotionComp_11(u8 *dst, s32 dstStride, u8 *src, s32 srcStride);
+void motionCompStats00(s32* out, s32* avg, s32* range, u8* src, s32 stride);
+void motionCompStats01(s32* out, s32* avg, s32* range, u8* a, s32 stride);
+void motionCompStats10(s32* out, s32* avg, s32* range, u8* a, s32 stride);
+void motionCompStats11(s32* out, s32* avg, s32* range, u8* a, s32 stride);
+
+/* decoders of a line's block, by its type */
+static void (*ipicLineDecFuncs[16])(void *, u8 *, s32, void *) = {
+    (void *) ipicWeightImBlock,
+    (void *) ipicAot1Block,
+    (void *) ipicAotSumBlock,
+    (void *) ipicAotSumBlock,
+    (void *) ipicAotSumBlock,
+    (void *) ipicAotSumBlock,
+    (void *) ipicOrgBlock,
+    (void *) ipicAotSumBlock,
+    (void *) ipicDcBlock,
+    (void *) ipicAotSumBlock,
+    (void *) ipicAotSumBlock,
+    (void *) ipicAotSumBlock,
+    (void *) ipicAotSumBlock,
+    (void *) ipicAotSumBlock,
+    (void *) ipicAotSumBlock,
+    (void *) ipicAotSumBlock,
 };
-static s32 sAdpcmStepTable[89] = {
-    7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45,
-    50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307,
-    337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066,
-    2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899,
-    15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767,
+/* motion compensation, by the half-pixel bits of the vector */
+static void (*motionCompFuncs[4])(s32, s32, s32, s32) = {
+    (void *) _MotionComp_00,
+    (void *) _MotionComp_01,
+    (void *) _MotionComp_10,
+    (void *) _MotionComp_11,
 };
-
-#define ADPCM_DECODE_NIBBLE(ST, NIB) \
-    do { \
-        index = (ST)->index; \
-        pred = (ST)->pred; \
-        step = sAdpcmStepTable[index]; \
-        diff = step >> 3; \
-        if ((NIB) & 1) diff += step >> 2; \
-        if ((NIB) & 2) diff += step >> 1; \
-        if ((NIB) & 4) diff += step; \
-        if ((NIB) & 8) { \
-            pred -= diff; \
-            if (pred < -0x8000) pred = -0x8000; \
-        } else { \
-            pred += diff; \
-            if (pred > 0x7FFF) pred = 0x7FFF; \
-        } \
-        index += sAdpcmIndexTable[NIB]; \
-        if (index < 0) index = 0; \
-        else if (index > 88) index = 88; \
-        (ST)->pred = pred; \
-        (ST)->index = index; \
-    } while (0)
-
-static inline s16 AdpcmDecodeHigh(AdpcmState *st, u8 code) {
-    s32 step;
-    s32 diff;
-    s32 pred;
-    s32 index;
-    s16 sample;
-
-    ADPCM_DECODE_NIBBLE(st, code >> 4);
-    sample = pred;
-    return sample;
-}
-
-static inline s16 AdpcmDecodeLow(AdpcmState *st, u8 code) {
-    s32 step;
-    s32 diff;
-    s32 pred;
-    s32 index;
-    s16 sample;
-
-    ADPCM_DECODE_NIBBLE(st, code & 0xF);
-    sample = pred;
-    return sample;
-}
+static void (*motionCompStatsFuncs[4])(s32 *, s32 *, s32 *, s32, s32) = {
+    (void *) motionCompStats00,
+    (void *) motionCompStats01,
+    (void *) motionCompStats10,
+    (void *) motionCompStats11,
+};
+/* the two other types, by the present one */
+static const s32 otherTypes[2][3] = {{1, 2, 0}, {2, 0, 1}};
+static s32 readTreeSigned;
+static s32 readTreeScale;
 
 /* Lookup tables filled by hvqm4InitTables: pixel clamp, basis scale and reciprocals */
 u8 hvqm4ClipTable[0x200];
@@ -147,7 +138,6 @@ typedef struct Fn176Ctx {
     u16 w;
     u16 h;
 } Fn176Ctx;
-extern s32 lbl_8017B3E8[2][3];
 
 typedef struct HuffTree {
     s32 count;
@@ -199,9 +189,6 @@ typedef struct E801738C0 {
     u16 w;
     u8 pad2[0x38 - 0x2a];
 } E801738C0;
-extern void (*motionCompFuncs[4])(s32, s32, s32, s32);
-extern void (*lbl_801A85A8[])(s32 *, s32 *, s32 *, s32, s32);
-extern s32 hvqm4McdivTable[];
 typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0x18]; } In34;
 typedef struct { u8 pad0[0xC]; u16 fC; u16 fE; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
 typedef struct { Pl38 pl[3]; u8 pad[0x618C - 3 * 0x38]; BitReader typeReaders[2]; BitReader runReaders[2]; s32 *f61DC; u8 pad61E0[0x620C - 0x61E0]; BitReader mvReaderX; BitReader mvReaderY; u8 pad6234[0x6CD2 - 0x6234]; u8 mvBitsX[2]; u8 mvBitsY[2]; } Ctx;
@@ -296,8 +283,6 @@ s32 getByte(BitReader *r) {
     return v;
 }
 
-extern s32 readTreeSigned;
-extern s32 readTreeScale;
 inline s32 _readTree(s32 *t, void *arg1) {
     HuffTree *tree = (HuffTree *)t;
     BitReader *r = arg1;
@@ -654,7 +639,6 @@ void ipicWeightImBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     st->prevValue = value;
 }
 
-extern u8 hvqm4ClipTable[];
 extern s32 GetAot1();
 void ipicAot1Block(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 sp[16];
@@ -928,8 +912,6 @@ typedef struct {
     u16 f12;
     u8 f14;
 } Fn80173784St;
-typedef void (*Fn80173784Fn)(void *, u8 *, s32, void *);
-extern Fn80173784Fn ipicLineDecFuncs[];
 void ipicDcBlock(s32 a, u8 *dst, s32 stride, u8 *st) {
     u8 *p = dst + stride;
     u32 v = st[0x12];
@@ -1355,7 +1337,7 @@ void prediAotBlock0(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 unused1, u16 u
     s32 scale;
     u8 *t;
 
-    lbl_801A85A8[sel](q, &b, &c, src, stride);
+    motionCompStatsFuncs[sel](q, &b, &c, src, stride);
     shift = ctx->dcShift;
     base = BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale << shift;
     scale = hvqm4McdivTable[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
@@ -1459,7 +1441,7 @@ void PrediAotBlock(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest, 
     } else {
         avg = ReadNestMulti((u8 *)ctx, w, cnt - 1, nest, nestStride, plane);
     }
-    lbl_801A85A8[sel](q, &b, &c, src, stride);
+    motionCompStatsFuncs[sel](q, &b, &c, src, stride);
     shift = ctx->dcShift;
     base = (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale << shift) - avg;
     scale = hvqm4McdivTable[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
@@ -1837,7 +1819,7 @@ void spread_PB_descMap(Fn176Ctx **arg0, Fn176Plane *planes) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
             if (typeCount == 0) {
-                type = lbl_8017B3E8[getBitInline(&state->typeReader)][type];
+                type = otherTypes[getBitInline(&state->typeReader)][type];
                 initRun(&state->typeReader, &typeCount);
             }
             typeCount--;
@@ -2157,70 +2139,4 @@ void HVQM4DecodeBpic(SeqObj *obj, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(s32 *)(ctx + 0x6cc8) = 0x7f << arg1[0];
     *(s32 *)(ctx + 0x6ccc) = -0x80 << arg1[0];
     BpicPlaneDec(obj, arg2, arg3, arg4);
-}
-
-void hvqm4DecodeAudio(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, AdpcmState *st) {
-    s16 *buf;
-    s16 *end;
-    u8 code;
-
-    if (src == NULL) return;
-    buf = st->buf;
-    end = st->end;
-    if (channels == 2) {
-        if (first == 1) {
-            u8 a = src[0];
-            u8 b = src[1];
-            st[0].pred = (a << 8) | (b & 0x80);
-            st[0].index = b & 0x7F;
-            a = src[2];
-            b = src[3];
-            src += 4;
-            st[1].pred = (a << 8) | (b & 0x80);
-            st[1].index = b & 0x7F;
-            dst[1] = st[0].pred;
-            dst[0] = st[1].pred;
-            dst += 2;
-            if (dst >= end) dst = buf;
-            count--;
-        }
-        while (count != 0) {
-            code = *src;
-            dst[1] = AdpcmDecodeHigh(&st[0], code);
-            dst[0] = AdpcmDecodeLow(&st[1], code);
-            src++;
-            dst += 2;
-            if (dst >= end) dst = buf;
-            count--;
-        }
-        st[0].src = src;
-        st[1].src = src;
-        st[0].dst = dst;
-        st[1].dst = dst;
-        return;
-    }
-    if (first == 1) {
-        u8 a = src[0];
-        u8 b = src[1];
-        src += 2;
-        st->pred = (a << 8) | (b & 0x80);
-        st->index = b & 0x7F;
-        dst[0] = dst[1] = st->pred;
-        dst += 2;
-        if (dst >= end) dst = buf;
-        count--;
-    }
-    while (count != 0) {
-        /* The original passes the state pointer, not *src, as the code byte. */
-        dst[0] = dst[1] = AdpcmDecodeHigh(st, (u32)st);
-        dst += 2;
-        if (dst >= end) dst = buf;
-        dst[2] = dst[3] = AdpcmDecodeLow(st, (u32)st);
-        src++;
-        dst += 2;
-        if (dst >= end) dst = buf;
-        count -= 2;
-    }
-    st->src = src;
-    st->dst = dst;
 }

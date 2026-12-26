@@ -4,6 +4,7 @@
 #include "common.h"
 #include "auto/text_80010120.h"
 #include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/shadow.h"
 

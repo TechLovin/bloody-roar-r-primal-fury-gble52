@@ -1,8 +1,9 @@
-/* 0x80051E30-0x8005A7A4. Original file name unknown; boundaries from constant pools. */
+/* 0x80051E30-0x8005A654. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
 #include "auto/text_8000EBC4.h"
@@ -10,11 +11,11 @@
 #include "auto/text_80013358.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_80022F58.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80051E30.h"
 #include "auto/text_8006BEF8.h"
-#include "auto/text_800885B4.h"
+#include "auto/text_80089318.h"
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/cobj.h"
@@ -24,12 +25,6 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "string.h"
-
-extern char lbl_80180428[];
-extern char *lbl_80180CA8[];
-extern s32 selectOption;
-extern s32 selectStage;
-
 
 static s32 selectChrs[4];
 static s32 selectColors[4];
@@ -49,25 +44,72 @@ static s32 selectRandomChrs[4];
     }
 
 
-extern u8 lbl_80178CB4[];
-extern s32 lbl_80178B48[];
-extern HSD_LObjDesc lbl_80180AFC;
+
+/* Sprite frames of each ring entry: ring icon, picked portrait and name. */
+static const u8 charIcons[20] = {
+    0x10, 0x01, 0x04, 0x05, 0x0D, 0x14, 0x08, 0x0C, 0x06, 0x0E,
+    0x02, 0x0A, 0x09, 0x07, 0x0F, 0x03, 0x0B, 0x00, 0x11, 0x00,
+};
+static const u8 charPicks[20] = {
+    0x10, 0x01, 0x04, 0x05, 0x0D, 0x12, 0x08, 0x0C, 0x06, 0x0E,
+    0x02, 0x0A, 0x13, 0x07, 0x0F, 0x03, 0x0B, 0x00, 0x11, 0x00,
+};
+static const u8 charNames[20] = {
+    0x10, 0x01, 0x04, 0x05, 0x0D, 0x00, 0x08, 0x0C, 0x06, 0x0E,
+    0x02, 0x0A, 0x09, 0x07, 0x0F, 0x03, 0x0B, 0x00, 0x11, 0x00,
+};
+
+/* characters of the players and their teams at the start */
+static const s32 selectDefaultChrs[4][9] = {
+    { 17, 1, 2, 6, 11, 0, 0, 0, 0 },
+    { 11, 6, 2, 1, 17, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+};
+static const s16 selectDefaultColors[4] = { 0, 1, 0, 0 };
+
+/* which options the menu shows: start, stage, handicap, time, rounds; by game mode */
+static const s32 selectOptionsArcade[5] = { 1, 0, 0, 1, 1 };
+static const s32 selectOptionsVersus[5] = { 1, 1, 1, 1, 1 };
+static const s32 selectOptionsMode7[5] = { 1, 1, 0, 1, 1 };
+static const s32 selectOptionsMode8[5] = { 1, 1, 1, 1, 0 };
+static const s32 selectOptionsMode9[5] = { 1, 0, 0, 1, 0 };
+static const s32 selectOptionsMode4[5] = { 1, 1, 0, 0, 0 };
+
+/* places of the members of a team */
+static const s32 selectTeamX[5] = { 260, 220, 260, 220, 260 };
+static const s32 selectTeamY[5] = { 0x780000, 0xB80000, 0xF80000, 0x1380000, 0x1780000 };
+
+/* picture of each stage */
+static const u8 selectStagePics[11] = { 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10 };
+
+static s32 selectStages[11] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 0x1008, 0x1009, 0x100A,
+};
+static s32 selectChars[19] = {
+    0, 1, 2, 3, 0x1004, 0x1005, 6, 0x1007, 8, 0x1009, 10, 12, 11, 13, 0x100F, 14, 16, 17, 0x1012,
+};
+static s16 selectVoices[19] = {
+    -1, 0x501, 0x502, 0x508, 0x50D, 0x50F, 0x504, 0x50C, 0x50A, 0x50E, 0x506, 0x507, 0x503, 0x509, 0x510, 0x505, 0x50B, 0x500, -1,
+};
+static s32 selectStage = -1;
+static s32 selectOption = 4; /* handicap */
+
 ScrTask *selectCreate(s32 arg0) {
-    char *b = lbl_80180428;
     s32 a;
     ScrTask *r;
     aramFileSetCacheFlags(0x2000);
-    a = packOpen(b + 0xA0, 0);
-    texIdSet(txgLoad((s32)(b + 0xB4), 0x800), 0x6A);
+    a = packOpen("fpack/game0000.fpk", 0);
+    texIdSet(txgLoad((s32)("game/0010.txg"), 0x800), 0x6A);
     packClose(a);
     aramFileSetCacheFlags(0);
     aramFileSetCacheFlags(0x2000);
-    a = packOpen(b + 0xC4, 0);
-    texIdSet(txgLoad((s32)(b + 0xD8), 0x800), 0x6B);
-    texIdSet(txgLoad((s32)(b + 0xE8), 0x800), 0x69);
+    a = packOpen("fpack/game0003.fpk", 0);
+    texIdSet(txgLoad((s32)("game/0070.txg"), 0x800), 0x6B);
+    texIdSet(txgLoad((s32)("game/0160.txg"), 0x800), 0x69);
     packClose(a);
     aramFileSetCacheFlags(0);
-    r = scrCreate((s32)(b + 0xF8), 3, 0);
+    r = scrCreate((s32)("game/select01"), 3, 0);
     if (r != 0) {
         r->script.threads[1].regs[0] = arg0;
     }
@@ -75,8 +117,6 @@ ScrTask *selectCreate(s32 arg0) {
 }
 
 s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
-    extern s32 lbl_80180530[];
-    extern s32 selectModelChrs[];
     SelectView *parent = loader->parent;
     SelectWork *source = loader->source;
     s32 i;
@@ -97,7 +137,7 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
         selectLightCreate(0, 0, 0);
         gameWork.fight = (FightWork *)heapAlloc((Blk **) mainHeap, sizeof(FightWork));
         memset(gameWork.fight, 0, sizeof(FightWork));
-        r = scrCreate((s32)lbl_80180530, 0xC, 0);
+        r = scrCreate((s32) "game/player00", 0xC, 0);
         if (r != 0) {
             r->script.threads[1].regs[0] = (s32)gameWork.fight;
         }
@@ -268,8 +308,6 @@ int selectFindSlot(SelectWork *arg0, int arg1) {
     return 0;
 }
 
-extern const s32 lbl_80178B84[4][9];
-const s16 lbl_802009D8[4] = { 0, 1, 0, 0 };
 
 /* Slot of a character in the character list, or the first one that isn't locked.
    Same search as selectFindSlot, expanded in place. */
@@ -309,21 +347,21 @@ static inline int findStage(SelectWork *obj, int stage) {
     return 0;
 }
 
+static s32 selectUnused;
+static s32 selectCount; /* times this screen was opened */
+
 s32 selectInit(SelectWork *obj, SelectView *par, s32 arg2) {
-    extern s32 lbl_801FF568;
-    extern s32 lbl_801FF56C;
-    extern s32 lbl_80180454[];
     int selectInitSprites();
     int i, j;
 
     if (selectStage < 0) {
         for (i = 0; i < 4; i++) {
-            selectChrs[i] = lbl_80178B84[i][0];
-            selectColors[i] = lbl_802009D8[i];
+            selectChrs[i] = selectDefaultChrs[i][0];
+            selectColors[i] = selectDefaultColors[i];
             selectRandomChrs[i] = 0;
             for (j = 0; j < 9; j++) {
-                selectMembers[i][j] = lbl_80178B84[i][j];
-                selectMemberColors[i][j] = lbl_802009D8[i];
+                selectMembers[i][j] = selectDefaultChrs[i][j];
+                selectMemberColors[i][j] = selectDefaultColors[i];
             }
         }
         selectStage = 0;
@@ -338,12 +376,12 @@ s32 selectInit(SelectWork *obj, SelectView *par, s32 arg2) {
             }
             if ((selectChrs[i] == 5 || selectChrs[i] == 0x1005) && !(gameWork.players[i].flags & 0x40)) {
                 selectChrs[i] = 0x11;
-                selectColors[i] = lbl_802009D8[i];
+                selectColors[i] = selectDefaultColors[i];
             }
             for (j = 0; j < 9; j++) {
                 if (selectMembers[i][j] == 5 || selectMembers[i][j] == 0x1005) {
                     selectMembers[i][j] = 0x11;
-                    selectMemberColors[i][j] = lbl_802009D8[i];
+                    selectMemberColors[i][j] = selectDefaultColors[i];
                 }
             }
         }
@@ -351,8 +389,8 @@ s32 selectInit(SelectWork *obj, SelectView *par, s32 arg2) {
     obj->workFlags = 0;
     obj->state = 0;
     obj->unk4 = 0;
-    obj->stages = (s32 *) lbl_80180428;
-    obj->chars = lbl_80180454;
+    obj->stages = selectStages;
+    obj->chars = selectChars;
     obj->stageCount = 11;
     obj->charCount = 19;
     obj->stage = findStage(obj, selectStage);
@@ -427,8 +465,8 @@ s32 selectInit(SelectWork *obj, SelectView *par, s32 arg2) {
     } else {
         obj->workFlags |= 1;
     }
-    lbl_801FF568 = 0;
-    lbl_801FF56C++;
+    selectUnused = 0;
+    selectCount++;
     return 0;
 }
 
@@ -436,7 +474,6 @@ s32 fn_80053D18(s32 unused0, s32 unused1, s32 unused2) {
     return 0;
 }
 
-extern s32 howToTexture;
 s32 fn_80053D20(void) {
     switch (gameWork.mode) {
     case 5:
@@ -567,7 +604,6 @@ static inline s32 getCharaId(SelectWork *obj, s32 idx) {
 s32 selectDecide(SelectWork *obj, SelectView *par, s32 slot, s32 color) {
     extern u16 HSD_Rand();
     s32 idx, i, j, v;
-    char *b = lbl_80180428;
     s32 sp[2] = { 0x10000, 0x20000 };
     u32 random = 0;
 
@@ -621,9 +657,9 @@ s32 selectDecide(SelectWork *obj, SelectView *par, s32 slot, s32 color) {
         sndRequest(0x300, 1, 0x7F00, 0);
         if (!(obj->workFlags & 8)) {
             if (slot == 0) {
-                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->cursor[slot]], 0x7F00, 5);
+                sndRequest(0x300, selectVoices[obj->cursor[slot]], 0x7F00, 5);
             } else if (slot == 1) {
-                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->cursor[slot]] + 0x30, 0x7F00, 5);
+                sndRequest(0x300, selectVoices[obj->cursor[slot]] + 0x30, 0x7F00, 5);
             }
         }
         if (random) {
@@ -670,9 +706,9 @@ s32 selectDecide(SelectWork *obj, SelectView *par, s32 slot, s32 color) {
         sndRequest(0x300, 1, 0x7F00, 0);
         if (!(obj->workFlags & 8)) {
             if (slot == 0) {
-                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->cursor[slot]], 0x7F00, 5);
+                sndRequest(0x300, selectVoices[obj->cursor[slot]], 0x7F00, 5);
             } else if (slot == 1) {
-                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->cursor[slot]] + 0x30, 0x7F00, 5);
+                sndRequest(0x300, selectVoices[obj->cursor[slot]] + 0x30, 0x7F00, 5);
             }
         }
         if (obj->decider < 0) {
@@ -852,23 +888,22 @@ s32 selectDecideStage(SelectWork *work) {
 }
 
 s32 selectOptionShown(SelectView *view, s32 idx) {
-    s32 *p = lbl_80178B48;
     switch (gameWork.mode) {
     case 2:
         if (view->flags & 1) {
-            return (p + 0x38)[idx];
+            return selectOptionsVersus[idx];
         }
-        return (p + 0x33)[idx];
+        return selectOptionsArcade[idx];
     case 3:
-        return (p + 0x38)[idx];
+        return selectOptionsVersus[idx];
     case 7:
-        return (p + 0x3d)[idx];
+        return selectOptionsMode7[idx];
     case 8:
-        return (p + 0x42)[idx];
+        return selectOptionsMode8[idx];
     case 9:
-        return (p + 0x47)[idx];
+        return selectOptionsMode9[idx];
     case 4:
-        return (p + 0x4c)[idx];
+        return selectOptionsMode4[idx];
     case 5: return 0;
     case 6: return 0;
     case 10: return 0;
@@ -880,11 +915,34 @@ s32 selectOptionShown(SelectView *view, s32 idx) {
     }
 }
 
+/* texts of the options */
+static char *selectStartText = "       START";
+static char *selectStageTexts[11] = {
+    "   STAGE   RANDOM", "   STAGE  STAGE 1", "   STAGE  STAGE 2", "   STAGE  STAGE 3",
+    "   STAGE  STAGE 4", "   STAGE  STAGE 5", "   STAGE  STAGE 6", "   STAGE  STAGE 7",
+    "   STAGE  STAGE 8", "   STAGE  STAGE 9", "   STAGE  STAGE 10",
+};
+static char *selectHandicapText = "HANDICAP";
+static char *selectTimeTexts[5] = {
+    "    TIME     20", "    TIME     40", "    TIME     60", "    TIME     90",
+    "    TIME  INFINITE",
+};
+static char *selectRoundTexts[6] = {
+    "  ROUNDS  ERROR", "   ROUND      1", "  ROUNDS      2", "  ROUNDS      3",
+    "  ROUNDS      4", "  ROUNDS      5",
+};
+
+/* not in the game, but its string is; GUESS: name and code */
+void selectSetCpuText(Obj2d *p) {
+    p->text = "     CPU";
+}
+
+static char *selectGaugeTexts[9] = {
+    "", "@", "@@", "@@@", "@@@@", "@@@@@", "@@@@@@", "@@@@@@@", "@@@@@@@@",
+};
+static char *selectArrowText = ">";
+
 s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
-    extern char *lbl_801FE420;
-    extern char *lbl_801FE424;
-    extern char *lbl_801FE45C;
-    char *b = lbl_80180428;
     s32 x;
     s32 y;
     s32 gap;
@@ -917,7 +975,7 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
         p->destColor = 0xFF8020FF;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = lbl_801FE420;
+        p->text = selectStartText;
 
         p = view->arrow[0];
         p->x = (x + p->w) << 16;
@@ -928,7 +986,7 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
             p->h = 0x18;
         }
         p->color = 0xFF8020FF;
-        p->text = lbl_801FE45C;
+        p->text = selectArrowText;
         p->flags |= 0x10000;
 
         p = view->arrow[1];
@@ -939,7 +997,7 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
             p->h = 0x18;
         }
         p->color = 0xFF8020FF;
-        p->text = lbl_801FE45C;
+        p->text = selectArrowText;
         p->flags |= 0x10000;
         break;
     case 20:
@@ -962,11 +1020,11 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
         p->destColor = color;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((char **)(b + 0x294))[work->stage];
+        p->text = selectStageTexts[work->stage];
         break;
     case 1:
         p = view->label[1];
-        p->text = ((char **)(b + 0x294))[work->stage];
+        p->text = selectStageTexts[work->stage];
         break;
     case 12:
         if (selectOptionShown(view, 2)) {
@@ -995,7 +1053,7 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
         p->destColor = color;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = lbl_801FE424;
+        p->text = selectHandicapText;
 
         left = selectOption;
         right = 8 - left;
@@ -1006,7 +1064,7 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
         p->destColor = color1;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((char **)(b + 0x3C4))[left];
+        p->text = selectGaugeTexts[left];
 
         p = view->gauge[1];
         p->x = (x + p->w * left + p->w) << 16;
@@ -1015,16 +1073,16 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
         p->destColor = color2;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((char **)(b + 0x3C4))[right];
+        p->text = selectGaugeTexts[right];
         break;
     case 2:
         left = selectOption;
         right = 8 - left;
         p = view->gauge[0];
-        p->text = ((char **)(b + 0x3C4))[left];
+        p->text = selectGaugeTexts[left];
         p = view->gauge[1];
         p->x = (x + p->w * left + p->w) << 16;
-        p->text = ((char **)(b + 0x3C4))[right];
+        p->text = selectGaugeTexts[right];
         break;
     case 13:
         if (selectOptionShown(view, 3)) {
@@ -1039,11 +1097,11 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
         p->destColor = color;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((char **)(b + 0x320))[gameWork.roundTime];
+        p->text = selectTimeTexts[gameWork.roundTime];
         break;
     case 3:
         p = view->label[3];
-        p->text = ((char **)(b + 0x320))[gameWork.roundTime];
+        p->text = selectTimeTexts[gameWork.roundTime];
         break;
     case 14:
         if (selectOptionShown(view, 4)) {
@@ -1058,11 +1116,11 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
         p->destColor = color;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((char **)(b + 0x394))[gameWork.winsNeeded];
+        p->text = selectRoundTexts[gameWork.winsNeeded];
         break;
     case 4:
         p = view->label[4];
-        p->text = ((char **)(b + 0x394))[gameWork.winsNeeded];
+        p->text = selectRoundTexts[gameWork.winsNeeded];
         break;
     }
     return 0;
@@ -1485,6 +1543,46 @@ void selectCamFree(void) {
     }
 }
 
+/* lights of the models; GUESS: the first two are not used */
+static HSD_WObjDesc selectLightPos1 = { NULL, { 0.0f, -30.0f, -60.0f }, NULL };
+static HSD_WObjDesc selectLightInterest1 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
+static HSD_LightSpot selectLightSpot1 = { 29.999956f, GX_SP_COS2, 0.99f, 10000.0f, GX_DA_STEEP };
+static HSD_LObjDesc selectLight1 = {
+    NULL, NULL, 0xE, 0, { 15, 255, 15, 0 }, &selectLightPos1, &selectLightInterest1, (HSD_LightAttn *) &selectLightSpot1,
+};
+static HSD_WObjDesc selectLightPos2 = { NULL, { 0.0f, -10.0f, 60.0f }, NULL };
+static HSD_WObjDesc selectLightInterest2 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
+static HSD_LightSpot selectLightSpot2 = { 29.999956f, GX_SP_COS2, 0.99f, 10000.0f, GX_DA_STEEP };
+static HSD_LObjDesc selectLight2 = {
+    NULL, NULL, 0xE, 0, { 30, 30, 30, 0 }, &selectLightPos2, &selectLightInterest2, (HSD_LightAttn *) &selectLightSpot2,
+};
+static HSD_WObjDesc selectLightPos3 = { NULL, { 0.0f, 14.0f, 40.0f }, NULL };
+static HSD_WObjDesc selectLightInterest3 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
+static HSD_LightSpot selectLightSpot3 = { 29.999956f, GX_SP_COS2, 0.99f, 10000.0f, GX_DA_STEEP };
+static HSD_LObjDesc selectLight3 = {
+    NULL, NULL, 0xE, 0, { 255, 255, 255, 0 }, &selectLightPos3, &selectLightInterest3, (HSD_LightAttn *) &selectLightSpot3,
+};
+static HSD_WObjDesc selectLightPos4 = { NULL, { 100.0f, 30.0f, -100.0f }, NULL };
+static HSD_WObjDesc selectLightInterest4 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
+static HSD_LightSpot selectLightSpot4 = { 29.999956f, GX_SP_COS2, 0.99f, 10000.0f, GX_DA_STEEP };
+static HSD_LObjDesc selectLight4 = {
+    NULL, &selectLight3, 0xE, 0, { 0, 255, 255, 0 }, &selectLightPos4, &selectLightInterest4, (HSD_LightAttn *) &selectLightSpot4,
+};
+static HSD_WObjDesc selectLightPos5 = { NULL, { -100.0f, 30.0f, -100.0f }, NULL };
+static HSD_WObjDesc selectLightInterest5 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
+static HSD_LightSpot selectLightSpot5 = { 29.999956f, GX_SP_COS2, 0.99f, 10000.0f, GX_DA_STEEP };
+static HSD_LObjDesc selectLight5 = {
+    NULL, &selectLight4, 0xE, 0, { 0, 255, 255, 0 }, &selectLightPos5, &selectLightInterest5, (HSD_LightAttn *) &selectLightSpot5,
+};
+static f32 selectLightShininess = 16.0f;
+static HSD_WObjDesc selectLightPos6 = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
+static HSD_LObjDesc selectLight6 = {
+    NULL, &selectLight5, 0xD, 0, { 0, 0, 0, 0 }, &selectLightPos6, NULL, (HSD_LightAttn *) &selectLightShininess,
+};
+static HSD_LObjDesc selectAmbientLight = {
+    NULL, &selectLight6, 0x4, 0, { 95, 20, 95, 0 }, NULL, NULL, NULL,
+};
+
 void selectLightCreate(void *arg0) {
     s32 pad[2];
     HSD_GObj *h2;
@@ -1502,7 +1600,7 @@ void selectLightCreate(void *arg0) {
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
-        def = HSD_LObjLoadDesc(&lbl_80180AFC);
+        def = HSD_LObjLoadDesc(&selectAmbientLight);
         gobjSetObj(h2, gobjKindLObj, def);
         GObj_SetupGXLink(h2, lightGXProc, 0, 0x80);
     }
@@ -1676,18 +1774,13 @@ static inline void setIconChara(Obj2d *icon, u16 id) {
     icon->primImage = id | (id << 8);
 }
 
-/* Sprite frames of each ring entry: ring icon, picked portrait and name. */
-static const u8 charIcons[20] = {
-    0x10, 0x01, 0x04, 0x05, 0x0D, 0x14, 0x08, 0x0C, 0x06, 0x0E,
-    0x02, 0x0A, 0x09, 0x07, 0x0F, 0x03, 0x0B, 0x00, 0x11, 0x00,
+
+static char *selectModeNames[8] = {
+    "ARCADE", "VERSUS", "TRAINING", "SURVIVAL", "TIME ATTACK", "COM BATTLE", "TEAM BATTLE",
+    "VS TEAM BATTLE",
 };
-static const u8 charPicks[20] = {
-    0x10, 0x01, 0x04, 0x05, 0x0D, 0x12, 0x08, 0x0C, 0x06, 0x0E,
-    0x02, 0x0A, 0x13, 0x07, 0x0F, 0x03, 0x0B, 0x00, 0x11, 0x00,
-};
-static const u8 charNames[20] = {
-    0x10, 0x01, 0x04, 0x05, 0x0D, 0x00, 0x08, 0x0C, 0x06, 0x0E,
-    0x02, 0x0A, 0x09, 0x07, 0x0F, 0x03, 0x0B, 0x00, 0x11, 0x00,
+static char *selectDeciderNames[3] = {
+    "PLAYER 1", "PLAYER 2", "COM",
 };
 
 /* Sets up the character select sprites for the current mode. */
@@ -1695,8 +1788,6 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
     int i, j, n;
     int count;
     Vec5664C *ring;
-    char *str = lbl_80180428;
-    const u8 *chars = charIcons;
     int side;
     s32 idx;
     s32 a, b;
@@ -1828,7 +1919,7 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
                             n--;
                         } else {
                             icon = par->icons[side][idx];
-                            setIconChara(icon, chars[idx]);
+                            setIconChara(icon, charIcons[idx]);
                             copyPos(&ring[n], (Vec5664C *) icon->pos3d);
                             icon->color = selectRingColors[n];
                         }
@@ -1840,7 +1931,7 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
                             n--;
                         } else {
                             icon = par->icons[side][idx];
-                            setIconChara(icon, chars[idx]);
+                            setIconChara(icon, charIcons[idx]);
                             copyPos(&ring[n], (Vec5664C *) icon->pos3d);
                             icon->color = selectRingColors[n];
                         }
@@ -1918,28 +2009,28 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
     case 1:
         break;
     case 2:
-        icon->text = *(char **)(str + 0x73C);
+        icon->text = selectModeNames[0];
         break;
     case 3:
-        icon->text = *(char **)(str + 0x740);
+        icon->text = selectModeNames[1];
         break;
     case 4:
-        icon->text = *(char **)(str + 0x744);
+        icon->text = selectModeNames[2];
         break;
     case 5:
-        icon->text = *(char **)(str + 0x748);
+        icon->text = selectModeNames[3];
         break;
     case 6:
-        icon->text = *(char **)(str + 0x74C);
+        icon->text = selectModeNames[4];
         break;
     case 7:
-        icon->text = *(char **)(str + 0x750);
+        icon->text = selectModeNames[5];
         break;
     case 9:
-        icon->text = *(char **)(str + 0x754);
+        icon->text = selectModeNames[6];
         break;
     case 8:
-        icon->text = *(char **)(str + 0x758);
+        icon->text = selectModeNames[7];
         break;
     case 10:
     case 11:
@@ -2039,20 +2130,20 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
             icon->x = labelX[i];
             switch (gameWork.mode) {
             case 7:
-                icon->text = ((char **)(str + 0x774))[2];
+                icon->text = selectDeciderNames[2];
                 if (i == 0) {
                     icon->x += 0x3C0000;
                 }
                 break;
             case 3:
             case 8:
-                icon->text = ((char **)(str + 0x774))[i];
+                icon->text = selectDeciderNames[i];
                 break;
             default:
                 if (obj->playerFlags[i] & 1) {
-                    icon->text = ((char **)(str + 0x774))[i];
+                    icon->text = selectDeciderNames[i];
                 } else {
-                    icon->text = ((char **)(str + 0x774))[2];
+                    icon->text = selectDeciderNames[2];
                     if (i == 0) {
                         icon->x += 0x3C0000;
                     }
@@ -2072,7 +2163,6 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
 s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
     s32 i, n;
     Vec5664C *ring;
-    u8 *chars = (u8 *)lbl_80178B48;
     s32 sel, idx;
     Obj2d *icon;
 
@@ -2137,8 +2227,8 @@ s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
             }
         }
         icon = par->name[0];
-        icon->image = chars[sel + 0x28];
-        icon->palette = chars[sel + 0x28];
+        icon->image = charNames[sel];
+        icon->palette = charNames[sel];
         if (sel == 0x12) {
             icon->flags |= 0x10000;
         } else {
@@ -2146,7 +2236,7 @@ s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
         }
         icon = par->picks[0][obj->memberCount[slot]];
         if (!(par->flags & 0x10)) {
-            icon->image = chars[sel + 0x14];
+            icon->image = charPicks[sel];
         }
         if (gameWork.chrs[slot] != 0) {
             gameWork.chrs[slot]->moveSetFlags |= 2;
@@ -2219,8 +2309,8 @@ s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
             icon->w = 0x100;
             icon->x = 0x1800000;
         } else {
-            icon->image = chars[sel];
-            icon->palette = chars[sel];
+            icon->image = charIcons[sel];
+            icon->palette = charIcons[sel];
             icon->w = -0x100;
             icon->x = 0x2800000;
         }
@@ -2231,7 +2321,7 @@ s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
         }
         icon = par->picks[1][obj->memberCount[slot]];
         if (!(par->flags & 0x20)) {
-            icon->image = chars[sel + 0x14];
+            icon->image = charPicks[sel];
         }
         if (gameWork.chrs[slot] != 0) {
             gameWork.chrs[slot]->moveSetFlags |= 2;
@@ -2249,12 +2339,10 @@ s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
     return 0;
 }
 
-extern char *lbl_80180B9C[];
 
 s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
     Obj2d *icon;
     s32 i;
-    u8 *chars = (u8 *)lbl_80178B48;
     s32 sel, n, idx;
 
     if (par->flags & 2) {
@@ -2340,7 +2428,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
                 n--;
             } else {
                 icon = par->icons[0][idx];
-                setIconChara(icon, chars[idx]);
+                setIconChara(icon, charIcons[idx]);
                 icon->pos3d[0] = -9.5f;
                 icon->pos3d[1] = 4.5f;
                 icon->pos3d[2] = -22.0f;
@@ -2360,8 +2448,8 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
         icon->posTime = 0x28;
         icon->animFlags |= 2;
         icon = par->name[0];
-        icon->image = chars[sel + 0x28];
-        icon->palette = chars[sel + 0x28];
+        icon->image = charNames[sel];
+        icon->palette = charNames[sel];
         icon->x = -icon->w << 16;
         icon->destX = 0;
         icon->destY = icon->y;
@@ -2371,7 +2459,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
         icon->y = 0x1A40000;
         icon->scale = 0.75f;
         icon = par->picks[0][obj->memberCount[slot]];
-        icon->image = chars[sel + 0x14];
+        icon->image = charPicks[sel];
         icon->x = 0xE00000;
         icon->y = 0x1380000;
         icon->color = 0;
@@ -2383,7 +2471,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
         icon->x = 0xFF900000;
         icon->destX = 0x200000;
         icon->destY = icon->y;
-        icon->text = lbl_80180B9C[0];
+        icon->text = selectDeciderNames[0];
         icon->posTime = 0x28;
         icon->animFlags |= 2;
         sysWork.msgArgs[0] = 2;
@@ -2470,7 +2558,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
                 n--;
             } else {
                 icon = par->icons[1][idx];
-                setIconChara(icon, chars[idx]);
+                setIconChara(icon, charIcons[idx]);
                 icon->pos3d[0] = 9.5f;
                 icon->pos3d[1] = 4.5f;
                 icon->pos3d[2] = -22.0f;
@@ -2494,8 +2582,8 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
         icon->posTime = 0x28;
         icon->animFlags |= 2;
         icon = par->name[1];
-        icon->image = chars[sel + 0x28];
-        icon->palette = chars[sel + 0x28];
+        icon->image = charNames[sel];
+        icon->palette = charNames[sel];
         icon->x = (0x280 - icon->w) << 16;
         icon->destX = 0x2800000;
         icon->destY = icon->y;
@@ -2512,7 +2600,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
         icon->y = 0x1A40000;
         icon->scale = 0.75f;
         icon = par->picks[1][obj->memberCount[slot]];
-        icon->image = chars[sel + 0x14];
+        icon->image = charPicks[sel];
         icon->x = 0x1A00000;
         icon->y = 0x1380000;
         icon->color = 0;
@@ -2524,7 +2612,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
         icon->x = 0x2800000;
         icon->destX = 0x2000000;
         icon->destY = icon->y;
-        icon->text = lbl_80180B9C[1];
+        icon->text = selectDeciderNames[1];
         icon->posTime = 0x28;
         icon->animFlags |= 2;
         sysWork.msgArgs[0] = 3;
@@ -2542,7 +2630,6 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
     Obj2d *icon;
     s32 i, n;
     Vec5664C *ring;
-    u8 *chars = (u8 *)lbl_80178B48;
     s32 sel, idx, id;
 
     if (slot == par->players[0]) {
@@ -2598,15 +2685,15 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                 }
             }
             icon = par->name[0];
-            icon->image = chars[sel + 0x28];
-            icon->palette = chars[sel + 0x28];
+            icon->image = charNames[sel];
+            icon->palette = charNames[sel];
             sel = obj->members[slot][obj->memberCount[slot] - 1];
             icon = par->picks[0][obj->memberCount[slot] - 1];
             icon->tex = 0x6A;
-            icon->image = chars[sel];
-            icon->palette = chars[sel];
-            icon->destX = (0x140 - ((s32 *)(chars + 0x140))[obj->memberCount[slot]]) << 16;
-            icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+            icon->image = charIcons[sel];
+            icon->palette = charIcons[sel];
+            icon->destX = (0x140 - selectTeamX[obj->memberCount[slot] - 1]) << 16;
+            icon->destY = selectTeamY[obj->memberCount[slot] - 1];
             icon->w = 0x60;
             icon->h = 0x80;
             icon->posTime = 10;
@@ -2617,7 +2704,7 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                 icon->animFlags |= 0x10;
             }
             icon = par->picks[0][obj->memberCount[slot]];
-            icon->image = chars[obj->members[slot][obj->memberCount[slot] - 1] + 0x14];
+            icon->image = charPicks[obj->members[slot][obj->memberCount[slot] - 1]];
             icon->flags &= ~0x10000;
             par->previewWait[0] = par->wait[0] = 10;
             par->flags |= 0x100;
@@ -2667,17 +2754,17 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
             if (par->flags & 0x10) {
                 sel = obj->cursor[slot];
                 icon = par->name[0];
-                icon->image = chars[sel + 0x28];
-                icon->palette = chars[sel + 0x28];
+                icon->image = charNames[sel];
+                icon->palette = charNames[sel];
                 icon->flags &= ~0x10000;
                 if (gameWork.mode == 8 || gameWork.mode == 9) {
                     sel = obj->members[slot][obj->memberCount[slot] - 1];
                     icon = par->picks[0][obj->memberCount[slot] - 1];
                     icon->tex = 0x6A;
-                    icon->image = chars[sel];
-                    icon->palette = chars[sel];
-                    icon->destX = (0x140 - ((s32 *)(chars + 0x140))[obj->memberCount[slot]]) << 16;
-                    icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+                    icon->image = charIcons[sel];
+                    icon->palette = charIcons[sel];
+                    icon->destX = (0x140 - selectTeamX[obj->memberCount[slot] - 1]) << 16;
+                    icon->destY = selectTeamY[obj->memberCount[slot] - 1];
                     icon->w = 0x60;
                     icon->h = 0x80;
                     icon->destScale = 0.75f;
@@ -2685,17 +2772,17 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                     icon->animFlags |= 0x12;
                 } else {
                     icon = par->picks[0][obj->memberCount[slot]];
-                    icon->image = chars[sel + 0x14];
+                    icon->image = charPicks[sel];
                 }
                 par->flags &= ~0x10;
             } else if (gameWork.mode == 8 || gameWork.mode == 9) {
                 sel = obj->members[slot][obj->memberCount[slot] - 1];
                 icon = par->picks[0][obj->memberCount[slot] - 1];
                 icon->tex = 0x6A;
-                icon->image = chars[sel];
-                icon->palette = chars[sel];
-                icon->destX = (0x140 - ((s32 *)(chars + 0x140))[obj->memberCount[slot]]) << 16;
-                icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+                icon->image = charIcons[sel];
+                icon->palette = charIcons[sel];
+                icon->destX = (0x140 - selectTeamX[obj->memberCount[slot] - 1]) << 16;
+                icon->destY = selectTeamY[obj->memberCount[slot] - 1];
                 icon->w = 0x60;
                 icon->h = 0x80;
                 icon->destScale = 0.75f;
@@ -2785,18 +2872,18 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                 icon->w = 0x100;
                 icon->x = 0x1800000;
             } else {
-                icon->image = chars[sel + 0x28];
-                icon->palette = chars[sel + 0x28];
+                icon->image = charNames[sel];
+                icon->palette = charNames[sel];
                 icon->w = -0x100;
                 icon->x = 0x2800000;
             }
             sel = obj->members[slot][obj->memberCount[slot] - 1];
             icon = par->picks[1][obj->memberCount[slot] - 1];
             icon->tex = 0x6A;
-            icon->image = chars[sel];
-            icon->palette = chars[sel];
-            icon->destX = (((s32 *)(chars + 0x140))[obj->memberCount[slot]] + 0x140) << 16;
-            icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+            icon->image = charIcons[sel];
+            icon->palette = charIcons[sel];
+            icon->destX = (selectTeamX[obj->memberCount[slot] - 1] + 0x140) << 16;
+            icon->destY = selectTeamY[obj->memberCount[slot] - 1];
             icon->w = -0x60;
             icon->h = 0x80;
             icon->posTime = 10;
@@ -2807,7 +2894,7 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                 icon->animFlags |= 0x10;
             }
             icon = par->picks[1][obj->memberCount[slot]];
-            icon->image = chars[obj->members[slot][obj->memberCount[slot] - 1] + 0x14];
+            icon->image = charPicks[obj->members[slot][obj->memberCount[slot] - 1]];
             icon->flags &= ~0x10000;
             par->previewWait[1] = par->wait[1] = 10;
             par->flags |= 0x200;
@@ -2857,8 +2944,8 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
             if (par->flags & 0x20) {
                 sel = obj->cursor[slot];
                 icon = par->name[1];
-                icon->image = chars[sel + 0x28];
-                icon->palette = chars[sel + 0x28];
+                icon->image = charNames[sel];
+                icon->palette = charNames[sel];
                 icon->w = -0x100;
                 icon->x = 0x2800000;
                 icon->flags &= ~0x10000;
@@ -2866,10 +2953,10 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                     sel = obj->members[slot][obj->memberCount[slot] - 1];
                     icon = par->picks[1][obj->memberCount[slot] - 1];
                     icon->tex = 0x6A;
-                    icon->image = chars[sel];
-                    icon->palette = chars[sel];
-                    icon->destX = (((s32 *)(chars + 0x140))[obj->memberCount[slot]] + 0x140) << 16;
-                    icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+                    icon->image = charIcons[sel];
+                    icon->palette = charIcons[sel];
+                    icon->destX = (selectTeamX[obj->memberCount[slot] - 1] + 0x140) << 16;
+                    icon->destY = selectTeamY[obj->memberCount[slot] - 1];
                     icon->w = -0x60;
                     icon->h = 0x80;
                     icon->destScale = 0.75f;
@@ -2877,17 +2964,17 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                     icon->animFlags |= 0x12;
                 } else {
                     icon = par->picks[1][obj->memberCount[slot]];
-                    icon->image = chars[sel + 0x14];
+                    icon->image = charPicks[sel];
                 }
                 par->flags &= ~0x20;
             } else if (gameWork.mode == 8 || gameWork.mode == 9) {
                 sel = obj->members[slot][obj->memberCount[slot] - 1];
                 icon = par->picks[1][obj->memberCount[slot] - 1];
                 icon->tex = 0x6A;
-                icon->image = chars[sel];
-                icon->palette = chars[sel];
-                icon->destX = (((s32 *)(chars + 0x140))[obj->memberCount[slot]] + 0x140) << 16;
-                icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+                icon->image = charIcons[sel];
+                icon->palette = charIcons[sel];
+                icon->destX = (selectTeamX[obj->memberCount[slot] - 1] + 0x140) << 16;
+                icon->destY = selectTeamY[obj->memberCount[slot] - 1];
                 icon->w = -0x60;
                 icon->h = 0x80;
                 icon->destScale = 0.75f;
@@ -2923,29 +3010,36 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
     return 0;
 }
 
+static char *selectStageNames[11] = {
+    " ", "ASIAN GATE", "CHINESE TEMPLE", "FREEWAY", "AIRCRAFT CARRIER", "MIDNIGHT ROOFTOP",
+    "BACK ALLEY", "AQUARIUM", "INDIAN PALACE", "EVIL LABORATORY", "CHAOS LABORATORY",
+};
+static char *selectDeciderTexts[5] = {
+    "MENU SELECT PLAYER 1", "MENU SELECT PLAYER 2", "MENU SELECT PLAYER 3",
+    "MENU SELECT PLAYER 4", NULL,
+};
+
 s32 selectOpenOptions(SelectWork *obj, SelectView *par, s32 unused2) {
-    extern char *lbl_80180D34[];
-    u8 *chars = (u8 *)lbl_80178B48;
     s32 pad[3];
     Obj2d *t;
     s32 i;
 
     if (par->flags & 1) {
         t = par->stagePics[1];
-        t->image = chars[obj->stage + 0x16C];
-        t->palette = chars[obj->stage + 0x16C];
+        t->image = selectStagePics[obj->stage];
+        t->palette = selectStagePics[obj->stage];
         t->x = 0x01400000;
         t->y = 0xA00000;
         t = par->stagePics[2];
-        t->image = chars[obj->stage + 0x16C];
-        t->palette = chars[obj->stage + 0x16C];
+        t->image = selectStagePics[obj->stage];
+        t->palette = selectStagePics[obj->stage];
         t->x = 0x03C00000;
         t->y = 0xA00000;
     } else {
         obj->stage = 0;
     }
-    par->stageName->text = lbl_80180CA8[obj->stage];
-    par->deciderName->text = lbl_80180D34[obj->decider];
+    par->stageName->text = selectStageNames[obj->stage];
+    par->deciderName->text = selectDeciderTexts[obj->decider];
     for (i = 0; i < 5; i++) {
         selectSetOptions(obj, par, i + 0xA);
     }
@@ -3017,7 +3111,7 @@ s32 selectSlideStage(SelectWork *arg0, SelectView *arg1, s32 arg2) {
     a = arg1->stageName;
     a->color = 0;
     a->destColor = -1;
-    a->text = lbl_80180CA8[arg0->stage];
+    a->text = selectStageNames[arg0->stage];
     a->colorTime = 0x14;
     a->animFlags |= 4;
     a = arg1->stagePics[sp1C[0]];
@@ -3029,8 +3123,8 @@ s32 selectSlideStage(SelectWork *arg0, SelectView *arg1, s32 arg2) {
     a->animFlags |= 0x2000000;
     b = arg1->stagePics[sp1C[1]];
     b->tex = 4;
-    b->image = lbl_80178CB4[arg0->stage];
-    b->palette = lbl_80178CB4[arg0->stage];
+    b->image = selectStagePics[arg0->stage];
+    b->palette = selectStagePics[arg0->stage];
     b->x = (sp14[1] + 0x140) << 16;
     b->y = 0xA00000;
     b->destX = 0x1400000;
@@ -3043,7 +3137,6 @@ s32 selectSlideStage(SelectWork *arg0, SelectView *arg1, s32 arg2) {
     return 0;
 }
 
-extern u8 lbl_80178B5C[];
 s32 selectAnimRandom(SelectWork *obj, SelectView *par) {
     extern u16 HSD_Rand();
 
@@ -3057,7 +3150,7 @@ s32 selectAnimRandom(SelectWork *obj, SelectView *par) {
             if (getCharaId(obj, i) != 0 && !(obj->chars[i] & 0x1000) && getCharaId(obj, i) != 0x12) {
                 if (!isTeamPick(obj, 0, i)) {
                     if (cnt == target) {
-                        par->picks[0][obj->memberCount[0]]->image = lbl_80178B5C[i];
+                        par->picks[0][obj->memberCount[0]]->image = charPicks[i];
                         break;
                     }
                     cnt++;
@@ -3076,7 +3169,7 @@ s32 selectAnimRandom(SelectWork *obj, SelectView *par) {
             if ((obj->chars[i] & 0xFF) != 0 && !(obj->chars[i] & 0x1000)) {
                 if (!isTeamPick(obj, 1, i)) {
                     if (cnt == target) {
-                        par->picks[1][obj->memberCount[1]]->image = lbl_80178B5C[i];
+                        par->picks[1][obj->memberCount[1]]->image = charPicks[i];
                         break;
                     }
                     cnt++;
@@ -3090,8 +3183,8 @@ s32 selectAnimRandom(SelectWork *obj, SelectView *par) {
     return 0;
 }
 
-extern s32 selectHiddenTimers;
-const u8 lbl_80200B20[5] = { 0x15, 0x16, 0x17, 0x18, 0x19 };
+static s32 selectHiddenTimers[2];
+static const u8 selectHiddenPics[5] = { 0x15, 0x16, 0x17, 0x18, 0x19 };
 s32 selectAnimHidden(SelectWork *unused0, SelectView *view) {
     s32 mask[2] = { 0x4000000, 0x8000000 };
     s32 i;
@@ -3123,7 +3216,7 @@ s32 selectAnimHidden(SelectWork *unused0, SelectView *view) {
                         break;
                     } while (1);
                     {
-                        long c = lbl_80200B20[view->hiddenIcon[i]];
+                        long c = selectHiddenPics[view->hiddenIcon[i]];
                         o->primImage = c | (c << 8);
                     }
                     o->destColor = -1;
@@ -3136,64 +3229,19 @@ s32 selectAnimHidden(SelectWork *unused0, SelectView *view) {
             case 2: {
                 Obj2d *o = view->icons[i][18];
                 if (!(o->animFlags & 4)) {
-                    (&selectHiddenTimers)[i] = 10;
+                    selectHiddenTimers[i] = 10;
                     view->hiddenState[i] = 3;
                 }
                 break;
             }
             case 3:
-                if ((&selectHiddenTimers)[i] == 0) view->hiddenState[i] = 0;
-                else (&selectHiddenTimers)[i] = (&selectHiddenTimers)[i] - 1;
+                if (selectHiddenTimers[i] == 0) view->hiddenState[i] = 0;
+                else selectHiddenTimers[i] = selectHiddenTimers[i] - 1;
                 break;
             }
         }
     }
     sysWork.msgArgs[0] = 0xC;
     taskSendAll(0x40000);
-    return 0;
-}
-
-s32 howToLoad(void) {
-    s32 h;
-    s32 pad[2];
-    if (gameWork.mode != 1) {
-        aramFileSetCacheFlags(0x2000);
-        h = packOpen("fpack/game0003.fpk", 0);
-        howToTexture = txgLoad((s32)"game/0150.txg", 0x800);
-        texIdSet(howToTexture, 0x6e);
-        packClose(h);
-        aramFileSetCacheFlags(0);
-    }
-    return 0;
-}
-
-s32 howToInit(s32 arg0, s32 unused1) {
-    M2C_FIELD(arg0, s32 *, 0) = 0;
-    M2C_FIELD(arg0, s32 *, 4) = 0;
-    M2C_FIELD(arg0, s32 *, 8) = 0;
-    M2C_FIELD(arg0, s32 *, 0xC) = 0;
-    fn_8005A768((void *) arg0);
-    return 0;
-}
-
-s32 fn_8005A718(s32 unused0, s32 unused1) {
-    return 0;
-}
-
-s32 fn_8005A720(s32 unused0, s32 unused1) {
-    return 0;
-}
-
-s32 howToFree(s32 unused0, s32 unused1) {
-    if (gameWork.mode != 1) {
-        assetFreeByData(howToTexture, 8);
-    }
-    return 0;
-}
-
-s32 fn_8005A768(void *arg0) {
-    *(s32 *)((char *)arg0 + 0xC) = 0;
-    sysWork.msgArgs[0] = 0;
-    taskSendAll(0x20000);
     return 0;
 }

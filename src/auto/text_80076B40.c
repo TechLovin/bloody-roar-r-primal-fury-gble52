@@ -2,7 +2,7 @@
 #include "common.h"
 #include "auto/text_80013F24.h"
 #include "auto/text_8001BE98.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800B3848.h"

@@ -2,8 +2,9 @@
 #define AUTO_TEXT_80026218_H
 
 #include "common.h"
-#include "auto/text_8006BEF8.h"
 #include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
+#include "auto/text_8006BEF8.h"
 
 typedef struct FrameCmd {
     u32 cmd;

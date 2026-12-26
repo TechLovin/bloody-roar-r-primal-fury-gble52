@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 
 void inputResetConfig(s32 arg0);
 u16 inputMapButtons(void *p, s32 arg1);

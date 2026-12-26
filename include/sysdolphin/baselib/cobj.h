@@ -102,6 +102,25 @@ typedef struct HSD_CObjPerspectiveDesc {
     /* 0x34 */ f32 aspect;
 } HSD_CObjPerspectiveDesc;
 
+/* The same for PROJ_ORTHO. C can only give a union's first member an initial value. */
+typedef struct HSD_CObjOrthoDesc {
+    /* 0x00 */ char *class_name;
+    /* 0x04 */ u16 flags;
+    /* 0x06 */ u16 projection_type;
+    /* 0x08 */ HSD_RectS16 viewport;
+    /* 0x10 */ HSD_RectU16 scissor;
+    /* 0x18 */ HSD_WObjDesc *eye_desc;
+    /* 0x1C */ HSD_WObjDesc *interest_desc;
+    /* 0x20 */ f32 roll;
+    /* 0x24 */ Vec *vector;
+    /* 0x28 */ f32 near;
+    /* 0x2C */ f32 far;
+    /* 0x30 */ f32 top;
+    /* 0x34 */ f32 bottom;
+    /* 0x38 */ f32 left;
+    /* 0x3C */ f32 right;
+} HSD_CObjOrthoDesc;
+
 typedef struct HSD_CObjInfo {
     /* 0x00 */ HSD_ObjInfo parent;
     /* 0x3C */ s32 (*load)(HSD_CObj *cobj, HSD_CObjDesc *desc);

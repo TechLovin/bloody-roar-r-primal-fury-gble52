@@ -3,7 +3,7 @@
 #include "auto/text_80006680.h"
 #include "auto/text_80006718.h"
 #include "auto/text_80007778.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013358.h"
@@ -32,6 +32,7 @@ typedef struct ModelList { s16 count; ModelLink head; } ModelList;
 
 static ModelList modelList;
 static Mtx jobjShiftMtx;
+ColList btlHitWork[8];
 static s32 jobjFindIndex;
 static s32 jobjFindWanted;
 static HSD_JObj *jobjFindResult;

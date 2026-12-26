@@ -4,6 +4,7 @@
 #include "common.h"
 #include "auto/text_80010120.h"
 #include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 
 ColSet *colSetCreate(s32 count, ColList *list);
 ColSet *colSetCreateIn(s32 count, ColList *list);

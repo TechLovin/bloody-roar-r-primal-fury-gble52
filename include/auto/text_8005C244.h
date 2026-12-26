@@ -2,7 +2,8 @@
 #define AUTO_TEXT_8005C244_H
 
 #include "common.h"
-#include "auto/text_800885B4.h"
+#include "auto/text_80087A28.h"
+#include "auto/text_80089318.h"
 
 typedef struct S69984Obj { Obj2d *a[2][13]; Obj2d *b[14]; Obj2d *c[14]; } S69984Obj;
 typedef struct SelMenu2P {
@@ -17,7 +18,6 @@ typedef struct SelMenu2P {
     s32 lock[2];
 } SelMenu2P;
 
-extern s32 titleMenuCount;
 extern s32 titleSelection;
 
 void *titleCreate(s32 arg0);

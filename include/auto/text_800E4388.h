@@ -3,6 +3,8 @@
 
 #include "common.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
 
 typedef struct E59AC_Node { struct E59AC_Node *unk0; struct E59AC_Node *unk4; void *unk8; void *unkC; } E59AC_Node;
 typedef struct E59AC {
@@ -30,6 +32,29 @@ typedef struct E4388 {
     s16 perShot;
     u8 pad8E[2];
 } E4388;
+
+/* the particles of a character's hits */
+typedef struct ChrTrailParticle {
+    s16 look; /* 0: flags 0x10008, else 0x20008 */
+    s16 bank;
+    s16 id;
+    s16 genBank; /* 0: no generator */
+    s16 genId;
+} ChrTrailParticle;
+
+extern GXColor chrTrailColors[18];
+extern s16 *fxSparkPaths[22];
+extern f32 fxSparkScales[18];
+extern f32 fxSparkBeastScales[18];
+extern f32 fxSparkJointScales[150];
+extern char fxTrailTexNames[18][16];
+extern s16 chrTrailPoints[18][2];
+extern s16 chrTrailImages[18];
+extern ChrTrailParticle chrTrailParticles[18];
+extern ChrTrailParticle chrTrailBeastParticles[18];
+extern Vec chrTrailHandPos[18][3];
+extern Vec chrTrailFootPos[18][3];
+extern Vec chrTrailColoredPos[18][3];
 
 E4388 *fxBoltCreate(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4);
 s32 fxBoltTask(u8 *p, u32 flags);

@@ -2,7 +2,7 @@
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_80007778.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000B850.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_80036D40.h"
@@ -25,6 +25,7 @@ static u8 lbl_801ACD50[256];
 static char sndAramBlocks[1104];
 static Unk911F8 bgmTrackInfo[4];
 static s32 sndRequestCount;
+static s32 sndFlags;
 static s32 lbl_801FF618;
 static s32 lbl_801FF61C;
 static s32 bgmTrack;
@@ -121,7 +122,6 @@ void seSetModelSounds(s32 arg0) {
 }
 
 s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 sndFlags;
     u32 i;
 
     if (arg3 == 0) {
@@ -566,7 +566,6 @@ s32 sePlay(s32 arg0, s32 arg1) {
 }
 
 s32 seCommand(u32 op, s32 arg, s32 a, s32 b) {
-    extern s32 sndFlags;
     extern void audioStopSound(s32);
     s32 hi;
     switch (op) {
@@ -631,21 +630,18 @@ s32 bgmRequestStage(u32 arg0) {
 }
 
 s32 sndFlagsSet(s32 arg0) {
-    extern volatile s32 sndFlags;
     sndFlags = arg0;
-    return sndFlags;
+    return *(volatile s32 *) &sndFlags; /* needs volatile: the original reads it again */
 }
 
 s32 sndFlagsOr(s32 arg0) {
-    extern s32 sndFlags;
     sndFlags |= arg0;
     return sndFlags;
 }
 
 s32 sndFlagsClear(s32 arg0) {
-    extern volatile s32 sndFlags;
     sndFlags &= (u32)~arg0;
-    return sndFlags;
+    return *(volatile s32 *) &sndFlags; /* needs volatile: the original reads it again */
 }
 
 s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -680,7 +676,6 @@ s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 1;
 }
 
-extern s32 sndFlags;
 void sndRequestClear(void) {
     s16 *p = (s16 *)sndRequests;
     sndRequestCount = 0;

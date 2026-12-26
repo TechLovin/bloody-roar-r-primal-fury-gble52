@@ -3,37 +3,71 @@
 #include "auto/text_80006680.h"
 #include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
 #include "auto/text_80016DE4.h"
-#include "auto/text_8001E430.h"
+#include "auto/text_80021D60.h"
 #include "auto/text_80022F58.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/random.h"
 #include "string.h"
 
-extern s32 rankingCount;
-extern s32 rankingFirst;
-extern u16 *replayBuffers[2];
-
 
 #define FN_CP(d, s, n) do { u32 _n = (n); void *_s = (s); memcpy((d), _s, _n); } while (0)
 
-typedef struct FnSub2C { char pad0[0xC]; ScrTask *script; char pad10[0x38 - 0x10]; s32 wallCount; void *walls; s32 chunkCount; void *chunks; void *hitSetA; void *hitSetB; } FnSub2C;
-typedef struct FnA { char pad0[0x668]; Chr *chrA; Chr *chrB; } FnA;
-typedef struct FnEnt { char pad0[4]; s16 frame; s16 fightTime; void *scriptA; u32 scriptASize; void *model0A; void *model1A; void *model3A; u32 model0ASize; u32 model1ASize; u32 model3ASize; void *formData0A; void *formData1A; void *formData3A; u32 formData0ASize; u32 formData1ASize; u32 formData3ASize; void *hitSetA; char pad44[8]; u32 hitSetASize; char pad50[8]; void *scriptB; u32 scriptBSize; void *model0B; void *model1B; void *model3B; u32 model0BSize; u32 model1BSize; u32 model3BSize; void *formData0B; void *formData1B; void *formData3B; u32 formData0BSize; u32 formData1BSize; u32 formData3BSize; void *hitSetB; char pad94[8]; u32 hitSetBSize; char padA0[8]; void *stageScript; u32 stageScriptSize; void *walls; void *chunks; u32 wallsSize; u32 chunksSize; void *stageHitSetA; void *stageHitSetB; u32 stageHitSetASize; u32 stageHitSetBSize; } FnEnt;
-typedef struct FnC { char pad0[0x30]; struct { char pad[0x10]; s32 unk10; } *unk30; } FnC;
-typedef struct FnD { char pad0[0x440]; struct { char pad[0x2C]; FnSub2C *unk2C; } *unk440; } FnD;
-typedef struct S8003F018Dst {
-    u32 f0; s16 frame; s16 fightTime; void *scriptA; u32 scriptASize; void *model0A; void *model1A; void *model3A; u32 model0ASize; u32 model1ASize; u32 model3ASize;
-    void *formData0A; void *formData1A; void *formData3A; u32 formData0ASize; u32 formData1ASize; u32 formData3ASize; void *hitSetA; u8 pad44[8]; u32 hitSetASize;
-    u8 pad50[8]; void *scriptB; u32 scriptBSize; void *model0B; void *model1B; void *model3B; u32 model0BSize; u32 model1BSize; u32 model3BSize;
-    void *formData0B; void *formData1B; void *formData3B; u32 formData0BSize; u32 formData1BSize; u32 formData3BSize; void *hitSetB; u8 pad94[8]; u32 hitSetBSize;
-    u8 padA0[8]; void *stageScript; u32 stageScriptSize; void *walls; void *chunks; u32 wallsSize; u32 chunksSize; void *stageHitSetA; void *stageHitSetB; u32 stageHitSetASize; u32 stageHitSetBSize;
-} S8003F018Dst;
+/* What a saved moment of the fight keeps of a fighter: copies of the memory blocks, and their sizes. */
+typedef struct ReplaySide {
+    void *script;
+    u32 scriptSize;
+    void *models[3]; /* of forms 0, 1 and 3 */
+    u32 modelSizes[3];
+    void *motions[3];
+    u32 motionSizes[3];
+    void *hitSet;
+    void *unk3C;
+    void *unk40;
+    u32 hitSetSize;
+    s32 unk48[2];
+} ReplaySide; /* size 0x50 */
+
+typedef struct ReplayEntry {
+    s32 unk0;
+    s16 frame;
+    s16 fightTime;
+    ReplaySide sides[2];
+    void *stageScript;
+    u32 stageScriptSize;
+    void *walls;
+    void *chunks;
+    u32 wallsSize;
+    u32 chunksSize;
+    void *stageHitSetA;
+    void *stageHitSetB;
+    u32 stageHitSetASize;
+    u32 stageHitSetBSize;
+} ReplayEntry; /* size 0xD0 */
+
+typedef struct ReplayCtrl {
+    s32 state;
+    s32 entry;
+    s32 end;
+    s32 pos;
+    s32 saveTime;
+    s32 unk14[3];
+    s32 unk20;
+    s32 unk24;
+    s32 round;
+    s32 difficulty;
+    FightWork *fight;
+} ReplayCtrl;
+
+/* the last moments of the fight, its start (3) and its end (4) */
+static ReplayEntry replayData[5];
+static ReplayCtrl replayCtrl;
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -46,20 +80,18 @@ static inline void cp8003F018r(void *dst, void *src, u32 n) {
 #define CPR(n, s, d) cp8003F018r(d, s, n)
 
 
-#define RP(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 typedef struct { u8 pad0[0x10]; void *model0; void *model1; void *model2; void *model3; void *model4; void *model5; u8 pad1[0x84]; f32 animFrame; } FnObjB;
-static s16 sTbl_8017F0A0[7] = { 1, 2, 3, 4, 5, 6, 7 };
-static s16 sTbl_8017F0B0[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
-static s16 sTbl_8017F0C0[12] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
-static s16 sTbl_8017F0D8[14] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14, 7, 9 };
-static s16 sTbl_8017F0F4[16] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14, 7, 9, 15, 4 };
-static s16 sTbl_8017F114[11] = { 17, 13, 16, 11, 12, 3, 6, 1, 2, 8, 14 };
-static s16 sTbl_8017F12C[11] = { 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
-static s16 sTbl_8017F144[11] = { 17, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
-static s16 sTbl_8017F15C[11] = { 17, 13, 16, 11, 10, 12, 3, 1, 2, 8, 14 };
-static s16 sTbl_8017F174[12] = { 3, 4, 5, 7, 1, 2, 3, 10, 17, 16, 11, 8 };
-static s16 sTbl_8017F18C[8][16] = {
+static s16 opponentStages7[7] = { 1, 2, 3, 4, 5, 6, 7 };
+static s16 opponentStages8[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+static s16 opponentChrs12[12] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
+static s16 opponentChrs14[14] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14, 7, 9 };
+static s16 opponentChrs16[16] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14, 7, 9, 15, 4 };
+static s16 opponentChrsNo10[11] = { 17, 13, 16, 11, 12, 3, 6, 1, 2, 8, 14 };
+static s16 opponentChrsNo17[11] = { 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
+static s16 opponentChrsNo13[11] = { 17, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
+static s16 opponentChrsNo6[11] = { 17, 13, 16, 11, 10, 12, 3, 1, 2, 8, 14 };
+static s16 opponentUnused[12] = { 3, 4, 5, 7, 1, 2, 3, 10, 17, 16, 11, 8 };
+static s16 opponentLevels[8][16] = {
     { 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8 },
     { 0, 1, 3, 4, 5, 6, 7, 8, 9, 9, 9 },
     { 0, 2, 3, 4, 6, 7, 8, 9, 10, 10, 10 },
@@ -70,8 +102,18 @@ static s16 sTbl_8017F18C[8][16] = {
     { 4, 8, 10, 12, 14, 15, 15, 15, 15, 15, 15 },
 };
 
+/* the records before anybody has played */
+static const s32 rankingDefaultWins[10] = { 5, 4, 3, 2, 1, 1, 1, 1, 1, 1 };
+static const s32 rankingDefaultChrs[10] = { 17, 14, 13, 16, 12, 11, 10, 8, 6, 3 };
+static const s32 rankingDefaultChrsVs[10] = { 1, 2, 3, 6, 8, 10, 11, 12, 16, 13 };
+static const s32 rankingDefaultTimes[10] = { 36000, 72000, 108000, 144000, 180000, 180000, 180000, 180000, 180000, 180000 };
+static const s32 rankingDefaultTimesVs[10] = { 72000, 90000, 108000, 126000, 144000, 144000, 144000, 144000, 144000, 144000 };
+
+static s32 rankingCount;
+static s32 rankingFirst;
+static u16 *replayBuffers[2]; /* pressed buttons of both players */
+
 void rankingInitTable(void *arg0, s32 arg1) {
-    extern s32 rankingDefaults[];
     s32 *p = arg0;
     s32 i;
     for (i = 0; i < rankingCount; p += 7, i++) {
@@ -79,16 +121,16 @@ void rankingInitTable(void *arg0, s32 arg1) {
         p[1] = 0;
         p[2] = 0;
         if (arg1 == 0) {
-            p[3] = rankingDefaults[idx + 0x78 / 4];
+            p[3] = rankingDefaultTimes[idx];
         } else {
-            p[3] = rankingDefaults[idx + 0xA0 / 4];
+            p[3] = rankingDefaultTimesVs[idx];
         }
-        p[4] = rankingDefaults[idx];
-        p[5] = rankingDefaults[idx];
+        p[4] = rankingDefaultWins[idx];
+        p[5] = rankingDefaultWins[idx];
         if (arg1 == 0) {
-            *(s16 *)&p[6] = rankingDefaults[idx + 0x28 / 4];
+            *(s16 *)&p[6] = rankingDefaultChrs[idx];
         } else {
-            *(s16 *)&p[6] = rankingDefaults[idx + 0x50 / 4];
+            *(s16 *)&p[6] = rankingDefaultChrsVs[idx];
         }
         *((s16 *)&p[6] + 1) = 0;
         strcpy((char *) p, "HUD");
@@ -206,69 +248,26 @@ void *rankingGetEntry(s32 arg0, s32 arg1) {
     return p + arg0 * 0x1C;
 }
 
-typedef struct {
-    s32 script;
-    s32 unk4;
-    s32 models[3];
-    s32 unk14[3];
-    s32 formData[3];
-    s32 unk2C[3];
-    s32 hitSet;
-    s32 unk3C;
-    s32 unk40;
-    s32 unk44[3];
-} E3E358Sub; /* size 0x50 */
-
-typedef struct {
-    s32 unk0;
-    s16 frame;
-    s16 fightTime;
-    E3E358Sub scriptA[2];
-    s32 stageScript;
-    s32 stageScriptSize;
-    s32 walls;
-    s32 chunks;
-    s32 wallsSize;
-    s32 chunksSize;
-    s32 stageHitSetA;
-    s32 stageHitSetB;
-    s32 stageHitSetASize;
-    s32 stageHitSetBSize;
-} E3E358Entry; /* size 0xD0 */
-
-typedef struct {
-    s32 unk0[8];
-    s32 unk20;
-    s32 unk24[3];
-    s32 *fight;
-} E3E358Ctrl;
-
-typedef struct {
-    E3E358Entry entries[5];
-    E3E358Ctrl ctrl; /* 0x410 */
-} E3E358Work;
-
-void replayInit(s32 *arg0, s32 arg1) {
-    extern E3E358Work replayData;
+void replayInit(FightWork *arg0, s32 arg1) {
     s32 *task;
-    E3E358Ctrl *ctrl;
+    ReplayCtrl *ctrl;
     s32 i;
     s32 j;
 
     for (i = 0; i < 8; i++) {
-        replayData.ctrl.unk0[i] = 0;
+        ((s32 *) &replayCtrl)[i] = 0;
     }
-    replayData.ctrl.fight = arg0;
-    ctrl = &replayData.ctrl;
+    replayCtrl.fight = arg0;
+    ctrl = &replayCtrl;
     if (arg0 != 0) {
         task = taskCreate(0x13, replayTask, 8);
         task[0] = 0;
         task[1] = arg1;
-        ctrl->unk24[0] = arg0[5];
-        ctrl->unk24[1] = arg0[6];
-        ctrl->unk24[2] = arg0[7];
+        ctrl->unk24 = arg0->unk14;
+        ctrl->round = arg0->round;
+        ctrl->difficulty = arg0->difficulty;
         for (i = 0; i < 5; i++) {
-            E3E358Entry *entry = &replayData.entries[i];
+            ReplayEntry *entry = &replayData[i];
             entry->unk0 = 0;
             entry->frame = -1;
             entry->stageScript = 0;
@@ -277,16 +276,16 @@ void replayInit(s32 *arg0, s32 arg1) {
             entry->stageHitSetA = 0;
             entry->stageHitSetB = 0;
             for (j = 0; j < 2; j++) {
-                entry->scriptA[j].script = 0;
-                entry->scriptA[j].hitSet = 0;
-                entry->scriptA[j].unk3C = 0;
-                entry->scriptA[j].unk40 = 0;
-                entry->scriptA[j].models[0] = 0;
-                entry->scriptA[j].formData[0] = 0;
-                entry->scriptA[j].models[1] = 0;
-                entry->scriptA[j].formData[1] = 0;
-                entry->scriptA[j].models[2] = 0;
-                entry->scriptA[j].formData[2] = 0;
+                entry->sides[j].script = 0;
+                entry->sides[j].hitSet = 0;
+                entry->sides[j].unk3C = 0;
+                entry->sides[j].unk40 = 0;
+                entry->sides[j].models[0] = 0;
+                entry->sides[j].motions[0] = 0;
+                entry->sides[j].models[1] = 0;
+                entry->sides[j].motions[1] = 0;
+                entry->sides[j].models[2] = 0;
+                entry->sides[j].motions[2] = 0;
             }
         }
         replayBuffers[0] = (u16 *) heapAlloc((Blk **) mainHeap, 0xE10);
@@ -295,29 +294,27 @@ void replayInit(s32 *arg0, s32 arg1) {
 }
 
 void replayFree(s32 arg0) {
-    extern E3E358Work replayData;
-    extern s32 replayCtrl[];
-    E3E358Ctrl *ctrl = (E3E358Ctrl *)replayCtrl;
+    ReplayCtrl *ctrl = &replayCtrl;
     s32 i;
     s32 j;
     s32 k;
 
-    ctrl->unk0[0] = 0;
+    ctrl->state = 0;
     for (i = 0; i < 5; i++) {
-        E3E358Entry *entry = &replayData.entries[i];
+        ReplayEntry *entry = &replayData[i];
         if ((u32)entry->stageScript != 0) heapFree((Blk **) mainHeap, (Blk *) entry->stageScript);
         if ((u32)entry->walls != 0) heapFree((Blk **) mainHeap, (Blk *) entry->walls);
         if ((u32)entry->chunks != 0) heapFree((Blk **) mainHeap, (Blk *) entry->chunks);
         if ((u32)entry->stageHitSetA != 0) heapFree((Blk **) mainHeap, (Blk *) entry->stageHitSetA);
         if ((u32)entry->stageHitSetB != 0) heapFree((Blk **) mainHeap, (Blk *) entry->stageHitSetB);
         for (j = 0; j < 2; j++) {
-            if ((u32)entry->scriptA[j].script != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].script);
-            if ((u32)entry->scriptA[j].hitSet != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].hitSet);
-            if ((u32)entry->scriptA[j].unk3C != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].unk3C);
-            if ((u32)entry->scriptA[j].unk40 != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].unk40);
+            if ((u32)entry->sides[j].script != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].script);
+            if ((u32)entry->sides[j].hitSet != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].hitSet);
+            if ((u32)entry->sides[j].unk3C != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].unk3C);
+            if ((u32)entry->sides[j].unk40 != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].unk40);
             for (k = 0; k < 3; k++) {
-                if ((u32)entry->scriptA[j].models[k] != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].models[k]);
-                if ((u32)entry->scriptA[j].formData[k] != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].formData[k]);
+                if ((u32)entry->sides[j].models[k] != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].models[k]);
+                if ((u32)entry->sides[j].motions[k] != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].motions[k]);
             }
         }
     }
@@ -341,7 +338,7 @@ s32 replayTask(s32 *arg0, u32 arg1) {
     case 0:
         arg0[0]++;
     case 1:
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             replayUpdate(arg0[1]);
         }
         break;
@@ -355,52 +352,50 @@ s32 replayTask(s32 *arg0, u32 arg1) {
 }
 
 void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
-    extern u32 replayData[];
-    extern u8 replayCtrl[];
-    u32 *e = (u32 *)((u8 *)replayData + idx * 0xD0);
+    ReplayEntry *e = &replayData[idx];
     Chr *p0 = gameWork.chrs[0];
     Chr *p1 = gameWork.chrs[1];
-    u8 *q = *(u8 **)(*(u8 **)(replayCtrl + 0x30) + 0x2c);
+    GStStage *q = replayCtrl.fight->stage;
     u8 pad[8];
-    e[0] = b;
-    *(s16 *)((u8 *)e + 4) = a;
-    *(s16 *)((u8 *)e + 6) = *(s32 *)(*(u8 **)(replayCtrl + 0x30) + 0x10);
-    CPR(e[3], p0->script->script.threads, (void *)e[2]);
+    e->unk0 = b;
+    e->frame = a;
+    e->fightTime = replayCtrl.fight->timeLeft;
+    CPR(e->sides[0].scriptSize, p0->script->script.threads, e->sides[0].script);
     if ((p0->form & 0xF) == 0) {
-        CPR(e[7], (void *)(u32) p0->forms[0].model, (void *)e[4]);
-        CPR(e[13], (void *)(u32) p0->forms[0].motion, (void *)e[10]);
-    } else if ((u32) p0->model == (u32) p0->forms[0].model) {
-        CPR(e[7], (void *)(u32) p0->forms[0].model, (void *)e[4]);
-        CPR(e[13], (void *)(u32) p0->forms[0].motion, (void *)e[10]);
-    } else if ((u32) p0->model == (u32) p0->forms[1].model) {
-        CPR(e[8], (void *)(u32) p0->forms[1].model, (void *)e[5]);
-        CPR(e[14], (void *)(u32) p0->forms[1].motion, (void *)e[11]);
+        CPR(e->sides[0].modelSizes[0], p0->forms[0].model, e->sides[0].models[0]);
+        CPR(e->sides[0].motionSizes[0], p0->forms[0].motion, e->sides[0].motions[0]);
+    } else if (p0->model == p0->forms[0].model) {
+        CPR(e->sides[0].modelSizes[0], p0->forms[0].model, e->sides[0].models[0]);
+        CPR(e->sides[0].motionSizes[0], p0->forms[0].motion, e->sides[0].motions[0]);
+    } else if (p0->model == p0->forms[1].model) {
+        CPR(e->sides[0].modelSizes[1], p0->forms[1].model, e->sides[0].models[1]);
+        CPR(e->sides[0].motionSizes[1], p0->forms[1].motion, e->sides[0].motions[1]);
     } else {
-        CPR(e[9], (void *)(u32) p0->forms[3].model, (void *)e[6]);
-        CPR(e[15], (void *)(u32) p0->forms[3].motion, (void *)e[12]);
+        CPR(e->sides[0].modelSizes[2], p0->forms[3].model, e->sides[0].models[2]);
+        CPR(e->sides[0].motionSizes[2], p0->forms[3].motion, e->sides[0].motions[2]);
     }
-    CPR(e[19], (void *)(u32) p0->hitSetA, (void *)e[16]);
-    CPR(e[23], p1->script->script.threads, (void *)e[22]);
+    CPR(e->sides[0].hitSetSize, p0->hitSetA, e->sides[0].hitSet);
+    CPR(e->sides[1].scriptSize, p1->script->script.threads, e->sides[1].script);
     if ((p1->form & 0xF) == 0) {
-        CPR(e[27], (void *)(u32) p1->forms[0].model, (void *)e[24]);
-        CPR(e[33], (void *)(u32) p1->forms[0].motion, (void *)e[30]);
-    } else if ((u32) p1->model == (u32) p1->forms[0].model) {
-        CPR(e[27], (void *)(u32) p1->forms[0].model, (void *)e[24]);
-        CPR(e[33], (void *)(u32) p1->forms[0].motion, (void *)e[30]);
-    } else if ((u32) p1->model == (u32) p1->forms[1].model) {
-        CPR(e[28], (void *)(u32) p1->forms[1].model, (void *)e[25]);
-        CPR(e[34], (void *)(u32) p1->forms[1].motion, (void *)e[31]);
+        CPR(e->sides[1].modelSizes[0], p1->forms[0].model, e->sides[1].models[0]);
+        CPR(e->sides[1].motionSizes[0], p1->forms[0].motion, e->sides[1].motions[0]);
+    } else if (p1->model == p1->forms[0].model) {
+        CPR(e->sides[1].modelSizes[0], p1->forms[0].model, e->sides[1].models[0]);
+        CPR(e->sides[1].motionSizes[0], p1->forms[0].motion, e->sides[1].motions[0]);
+    } else if (p1->model == p1->forms[1].model) {
+        CPR(e->sides[1].modelSizes[1], p1->forms[1].model, e->sides[1].models[1]);
+        CPR(e->sides[1].motionSizes[1], p1->forms[1].motion, e->sides[1].motions[1]);
     } else {
-        CPR(e[29], (void *)(u32) p1->forms[3].model, (void *)e[26]);
-        CPR(e[35], (void *)(u32) p1->forms[3].motion, (void *)e[32]);
+        CPR(e->sides[1].modelSizes[2], p1->forms[3].model, e->sides[1].models[2]);
+        CPR(e->sides[1].motionSizes[2], p1->forms[3].motion, e->sides[1].motions[2]);
     }
-    CPR(e[39], (void *)(u32) p1->hitSetA, (void *)e[36]);
+    CPR(e->sides[1].hitSetSize, p1->hitSetA, e->sides[1].hitSet);
     if (q != 0) {
-        CPR(e[43], *(void **)(*(u8 **)(q + 0xc) + 0x18), (void *)e[42]);
-        CPR(e[46], *(void **)(q + 0x3c), (void *)e[44]);
-        CPR(e[47], *(void **)(q + 0x44), (void *)e[45]);
-        CPR(e[50], *(void **)(q + 0x48), (void *)e[48]);
-        CPR(e[51], *(void **)(q + 0x4c), (void *)e[49]);
+        CPR(e->stageScriptSize, q->script->script.threads, e->stageScript);
+        CPR(e->wallsSize, q->walls, e->walls);
+        CPR(e->chunksSize, q->chunks, e->chunks);
+        CPR(e->stageHitSetASize, q->sets[0], e->stageHitSetA);
+        CPR(e->stageHitSetBSize, q->sets[1], e->stageHitSetB);
     }
 }
 
@@ -439,264 +434,257 @@ void replayUpdateModels(Chr *a, Chr *b, FnObjB *c) {
 }
 
 s32 replayLoadState(s32 idx, s32 unused) {
-    extern FnEnt replayData[];
-    FnEnt *e = &replayData[idx];
-    FnEnt *tbl = replayData;
-    Chr *b = ((FnA *)&gameWork)->chrB;
-    Chr *a = ((FnA *)&gameWork)->chrA;
-    FnSub2C *c = ((FnD *)replayData)->unk440->unk2C;
-    FnC *p = (FnC *)((char *)replayData + 0x410);
+    ReplayEntry *e = &replayData[idx];
+    ReplayEntry *tbl = replayData;
+    Chr *b = gameWork.chrs[1];
+    Chr *a = gameWork.chrs[0];
+    GStStage *c = replayCtrl.fight->stage;
+    ReplayCtrl *ctrl = &replayCtrl;
 
     if (a->hitSetB) colSetEnable(a->hitSetB, 0);
     if (a->bodySet) colSetEnable(a->bodySet, 0);
-    CPR(e->scriptASize, e->scriptA, a->script->script.threads);
+    CPR(e->sides[0].scriptSize, e->sides[0].script, a->script->script.threads);
     if ((a->form & 0xF) == 0) {
-        CPR(e->model0ASize, e->model0A, a->forms[0].model);
-        CPR(e->formData0ASize, e->formData0A, a->forms[0].motion);
-        CPR(e->model1ASize, tbl[3].model1A, a->forms[1].model);
-        CPR(e->formData1ASize, tbl[3].formData1A, a->forms[1].motion);
+        CPR(e->sides[0].modelSizes[0], e->sides[0].models[0], a->forms[0].model);
+        CPR(e->sides[0].motionSizes[0], e->sides[0].motions[0], a->forms[0].motion);
+        CPR(e->sides[0].modelSizes[1], tbl[3].sides[0].models[1], a->forms[1].model);
+        CPR(e->sides[0].motionSizes[1], tbl[3].sides[0].motions[1], a->forms[1].motion);
         if (a->forms[3].model && a->forms[0].model != a->forms[3].model) {
-            CPR(e->model3ASize, tbl[3].model3A, a->forms[3].model);
-            CPR(e->formData3ASize, tbl[3].formData3A, a->forms[3].motion);
+            CPR(e->sides[0].modelSizes[2], tbl[3].sides[0].models[2], a->forms[3].model);
+            CPR(e->sides[0].motionSizes[2], tbl[3].sides[0].motions[2], a->forms[3].motion);
         }
     } else if (a->model == a->forms[0].model) {
-        CPR(e->model0ASize, e->model0A, a->forms[0].model);
-        CPR(e->formData0ASize, e->formData0A, a->forms[0].motion);
-        CPR(e->model1ASize, tbl[3].model1A, a->forms[1].model);
-        CPR(e->formData1ASize, tbl[3].formData1A, a->forms[1].motion);
+        CPR(e->sides[0].modelSizes[0], e->sides[0].models[0], a->forms[0].model);
+        CPR(e->sides[0].motionSizes[0], e->sides[0].motions[0], a->forms[0].motion);
+        CPR(e->sides[0].modelSizes[1], tbl[3].sides[0].models[1], a->forms[1].model);
+        CPR(e->sides[0].motionSizes[1], tbl[3].sides[0].motions[1], a->forms[1].motion);
     } else if (a->model == a->forms[1].model) {
-        CPR(e->model0ASize, tbl[3].model0A, a->forms[0].model);
-        CPR(e->formData0ASize, tbl[3].formData0A, a->forms[0].motion);
-        CPR(e->model1ASize, e->model1A, a->forms[1].model);
-        CPR(e->formData1ASize, e->formData1A, a->forms[1].motion);
+        CPR(e->sides[0].modelSizes[0], tbl[3].sides[0].models[0], a->forms[0].model);
+        CPR(e->sides[0].motionSizes[0], tbl[3].sides[0].motions[0], a->forms[0].motion);
+        CPR(e->sides[0].modelSizes[1], e->sides[0].models[1], a->forms[1].model);
+        CPR(e->sides[0].motionSizes[1], e->sides[0].motions[1], a->forms[1].motion);
         if (a->forms[3].model && a->forms[0].model != a->forms[3].model) {
-            CPR(e->model3ASize, tbl[3].model3A, a->forms[3].model);
-            CPR(e->formData3ASize, tbl[3].formData3A, a->forms[3].motion);
+            CPR(e->sides[0].modelSizes[2], tbl[3].sides[0].models[2], a->forms[3].model);
+            CPR(e->sides[0].motionSizes[2], tbl[3].sides[0].motions[2], a->forms[3].motion);
         }
     } else {
-        CPR(e->model0ASize, tbl[3].model0A, a->forms[0].model);
-        CPR(e->formData0ASize, tbl[3].formData0A, a->forms[0].motion);
-        CPR(e->model1ASize, tbl[3].model1A, a->forms[1].model);
-        CPR(e->formData1ASize, tbl[3].formData1A, a->forms[1].motion);
-        CPR(e->model3ASize, e->model3A, a->forms[3].model);
-        CPR(e->formData3ASize, e->formData3A, a->forms[3].motion);
+        CPR(e->sides[0].modelSizes[0], tbl[3].sides[0].models[0], a->forms[0].model);
+        CPR(e->sides[0].motionSizes[0], tbl[3].sides[0].motions[0], a->forms[0].motion);
+        CPR(e->sides[0].modelSizes[1], tbl[3].sides[0].models[1], a->forms[1].model);
+        CPR(e->sides[0].motionSizes[1], tbl[3].sides[0].motions[1], a->forms[1].motion);
+        CPR(e->sides[0].modelSizes[2], e->sides[0].models[2], a->forms[3].model);
+        CPR(e->sides[0].motionSizes[2], e->sides[0].motions[2], a->forms[3].motion);
     }
-    CPR(e->hitSetASize, e->hitSetA, a->hitSetA);
+    CPR(e->sides[0].hitSetSize, e->sides[0].hitSet, a->hitSetA);
     if (a->hitSetB) colSetEnable(a->hitSetB, 1);
     if (a->bodySet) colSetEnable(a->bodySet, 1);
     if (b->hitSetB) colSetEnable(b->hitSetB, 0);
     if (b->bodySet) colSetEnable(b->bodySet, 0);
-    CPR(e->scriptBSize, e->scriptB, b->script->script.threads);
+    CPR(e->sides[1].scriptSize, e->sides[1].script, b->script->script.threads);
     if ((b->form & 0xF) == 0) {
-        CPR(e->model0BSize, e->model0B, b->forms[0].model);
-        CPR(e->formData0BSize, e->formData0B, b->forms[0].motion);
-        CPR(e->model1BSize, tbl[3].model1B, b->forms[1].model);
-        CPR(e->formData1BSize, tbl[3].formData1B, b->forms[1].motion);
+        CPR(e->sides[1].modelSizes[0], e->sides[1].models[0], b->forms[0].model);
+        CPR(e->sides[1].motionSizes[0], e->sides[1].motions[0], b->forms[0].motion);
+        CPR(e->sides[1].modelSizes[1], tbl[3].sides[1].models[1], b->forms[1].model);
+        CPR(e->sides[1].motionSizes[1], tbl[3].sides[1].motions[1], b->forms[1].motion);
         if (b->forms[3].model && b->forms[0].model != b->forms[3].model) {
-            CPR(e->model3BSize, tbl[3].model3B, b->forms[3].model);
-            CPR(e->formData3BSize, tbl[3].formData3B, b->forms[3].motion);
+            CPR(e->sides[1].modelSizes[2], tbl[3].sides[1].models[2], b->forms[3].model);
+            CPR(e->sides[1].motionSizes[2], tbl[3].sides[1].motions[2], b->forms[3].motion);
         }
     } else if (b->model == b->forms[0].model) {
-        CPR(e->model0BSize, e->model0B, b->forms[0].model);
-        CPR(e->formData0BSize, e->formData0B, b->forms[0].motion);
-        CPR(e->model1BSize, tbl[3].model1B, b->forms[1].model);
-        CPR(e->formData1BSize, tbl[3].formData1B, b->forms[1].motion);
+        CPR(e->sides[1].modelSizes[0], e->sides[1].models[0], b->forms[0].model);
+        CPR(e->sides[1].motionSizes[0], e->sides[1].motions[0], b->forms[0].motion);
+        CPR(e->sides[1].modelSizes[1], tbl[3].sides[1].models[1], b->forms[1].model);
+        CPR(e->sides[1].motionSizes[1], tbl[3].sides[1].motions[1], b->forms[1].motion);
     } else if (b->model == b->forms[1].model) {
-        CPR(e->model0BSize, tbl[3].model0B, b->forms[0].model);
-        CPR(e->formData0BSize, tbl[3].formData0B, b->forms[0].motion);
-        CPR(e->model1BSize, e->model1B, b->forms[1].model);
-        CPR(e->formData1BSize, e->formData1B, b->forms[1].motion);
+        CPR(e->sides[1].modelSizes[0], tbl[3].sides[1].models[0], b->forms[0].model);
+        CPR(e->sides[1].motionSizes[0], tbl[3].sides[1].motions[0], b->forms[0].motion);
+        CPR(e->sides[1].modelSizes[1], e->sides[1].models[1], b->forms[1].model);
+        CPR(e->sides[1].motionSizes[1], e->sides[1].motions[1], b->forms[1].motion);
         if (b->forms[3].model && b->forms[0].model != b->forms[3].model) {
-            CPR(e->model3BSize, tbl[3].model3B, b->forms[3].model);
-            CPR(e->formData3BSize, tbl[3].formData3B, b->forms[3].motion);
+            CPR(e->sides[1].modelSizes[2], tbl[3].sides[1].models[2], b->forms[3].model);
+            CPR(e->sides[1].motionSizes[2], tbl[3].sides[1].motions[2], b->forms[3].motion);
         }
     } else {
-        CPR(e->model0BSize, tbl[3].model0B, b->forms[0].model);
-        CPR(e->formData0BSize, tbl[3].formData0B, b->forms[0].motion);
-        CPR(e->model1BSize, tbl[3].model1B, b->forms[1].model);
-        CPR(e->formData1BSize, tbl[3].formData1B, b->forms[1].motion);
-        CPR(e->model3BSize, e->model3B, b->forms[3].model);
-        CPR(e->formData3BSize, e->formData3B, b->forms[3].motion);
+        CPR(e->sides[1].modelSizes[0], tbl[3].sides[1].models[0], b->forms[0].model);
+        CPR(e->sides[1].motionSizes[0], tbl[3].sides[1].motions[0], b->forms[0].motion);
+        CPR(e->sides[1].modelSizes[1], tbl[3].sides[1].models[1], b->forms[1].model);
+        CPR(e->sides[1].motionSizes[1], tbl[3].sides[1].motions[1], b->forms[1].motion);
+        CPR(e->sides[1].modelSizes[2], e->sides[1].models[2], b->forms[3].model);
+        CPR(e->sides[1].motionSizes[2], e->sides[1].motions[2], b->forms[3].motion);
     }
-    CPR(e->hitSetBSize, e->hitSetB, b->hitSetA);
+    CPR(e->sides[1].hitSetSize, e->sides[1].hitSet, b->hitSetA);
     if (b->hitSetB) colSetEnable(b->hitSetB, 1);
     if (b->bodySet) colSetEnable(b->bodySet, 1);
     if (c) {
         CPR(e->stageScriptSize, e->stageScript, c->script->script.threads);
         CPR(e->wallsSize, e->walls, c->walls);
         CPR(e->chunksSize, e->chunks, c->chunks);
-        CPR(e->stageHitSetASize, e->stageHitSetA, c->hitSetA);
-        CPR(e->stageHitSetBSize, e->stageHitSetB, c->hitSetB);
+        CPR(e->stageHitSetASize, e->stageHitSetA, c->sets[0]);
+        CPR(e->stageHitSetBSize, e->stageHitSetB, c->sets[1]);
     }
     replayUpdateModels(a, b, (void *)c);
-    p->unk30->unk10 = e->fightTime;
+    ctrl->fight->timeLeft = e->fightTime;
     return e->frame;
 }
 
 void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
-    extern S8003F018Dst replayData[];
-    extern u8 replayCtrl[];
-    S8003F018Dst *e = &replayData[idx];
+    ReplayEntry *e = &replayData[idx];
     Chr *p0 = gameWork.chrs[0];
     Chr *p1 = gameWork.chrs[1];
-    u8 *q = RP(RP(replayCtrl, 0x30), 0x2c);
+    GStStage *q = replayCtrl.fight->stage;
     u8 pad[8];
-    e->f0 = b;
+    e->unk0 = b;
     e->frame = a;
-    e->fightTime = *(s32 *)(RP(replayCtrl, 0x30) + 0x10);
-    CPR(e->scriptASize, p0->script->script.threads, e->scriptA);
-    CPR(e->model0ASize, p0->forms[0].model, e->model0A);
-    CPR(e->model1ASize, p0->forms[1].model, e->model1A);
+    e->fightTime = replayCtrl.fight->timeLeft;
+    CPR(e->sides[0].scriptSize, p0->script->script.threads, e->sides[0].script);
+    CPR(e->sides[0].modelSizes[0], p0->forms[0].model, e->sides[0].models[0]);
+    CPR(e->sides[0].modelSizes[1], p0->forms[1].model, e->sides[0].models[1]);
     if (p0->forms[3].model != 0 && p0->forms[3].model != p0->forms[0].model) {
-        CPR(e->model3ASize, p0->forms[3].model, e->model3A);
+        CPR(e->sides[0].modelSizes[2], p0->forms[3].model, e->sides[0].models[2]);
     }
-    CPR(e->formData0ASize, p0->forms[0].motion, e->formData0A);
-    CPR(e->formData1ASize, p0->forms[1].motion, e->formData1A);
+    CPR(e->sides[0].motionSizes[0], p0->forms[0].motion, e->sides[0].motions[0]);
+    CPR(e->sides[0].motionSizes[1], p0->forms[1].motion, e->sides[0].motions[1]);
     if (p0->forms[3].motion != 0 && p0->forms[3].motion != p0->forms[0].motion) {
-        CPR(e->formData3ASize, p0->forms[3].motion, e->formData3A);
+        CPR(e->sides[0].motionSizes[2], p0->forms[3].motion, e->sides[0].motions[2]);
     }
-    CPR(e->hitSetASize, p0->hitSetA, e->hitSetA);
-    CPR(e->scriptBSize, p1->script->script.threads, e->scriptB);
-    CPR(e->model0BSize, p1->forms[0].model, e->model0B);
-    CPR(e->model1BSize, p1->forms[1].model, e->model1B);
+    CPR(e->sides[0].hitSetSize, p0->hitSetA, e->sides[0].hitSet);
+    CPR(e->sides[1].scriptSize, p1->script->script.threads, e->sides[1].script);
+    CPR(e->sides[1].modelSizes[0], p1->forms[0].model, e->sides[1].models[0]);
+    CPR(e->sides[1].modelSizes[1], p1->forms[1].model, e->sides[1].models[1]);
     if (p1->forms[3].model != 0 && p1->forms[3].model != p1->forms[0].model) {
-        CPR(e->model3BSize, p1->forms[3].model, e->model3B);
+        CPR(e->sides[1].modelSizes[2], p1->forms[3].model, e->sides[1].models[2]);
     }
-    CPR(e->formData0BSize, p1->forms[0].motion, e->formData0B);
-    CPR(e->formData1BSize, p1->forms[1].motion, e->formData1B);
+    CPR(e->sides[1].motionSizes[0], p1->forms[0].motion, e->sides[1].motions[0]);
+    CPR(e->sides[1].motionSizes[1], p1->forms[1].motion, e->sides[1].motions[1]);
     if (p1->forms[3].motion != 0 && p1->forms[3].motion != p1->forms[0].motion) {
-        CPR(e->formData3BSize, p1->forms[3].motion, e->formData3B);
+        CPR(e->sides[1].motionSizes[2], p1->forms[3].motion, e->sides[1].motions[2]);
     }
-    CPR(e->hitSetBSize, p1->hitSetA, e->hitSetB);
+    CPR(e->sides[1].hitSetSize, p1->hitSetA, e->sides[1].hitSet);
     if (q != 0) {
-        CPR(e->stageScriptSize, RP(RP(q, 0xc), 0x18), e->stageScript);
-        CPR(e->wallsSize, RP(q, 0x3c), e->walls);
-        CPR(e->chunksSize, RP(q, 0x44), e->chunks);
-        CPR(e->stageHitSetASize, RP(q, 0x48), e->stageHitSetA);
-        CPR(e->stageHitSetBSize, RP(q, 0x4c), e->stageHitSetB);
+        CPR(e->stageScriptSize, q->script->script.threads, e->stageScript);
+        CPR(e->wallsSize, q->walls, e->walls);
+        CPR(e->chunksSize, q->chunks, e->chunks);
+        CPR(e->stageHitSetASize, q->sets[0], e->stageHitSetA);
+        CPR(e->stageHitSetBSize, q->sets[1], e->stageHitSetB);
     }
 }
 
 s32 replayLoadAll(s32 arg0, s32 arg1) {
-    extern s32 replayData[];
-    FnEnt *e = (FnEnt *)((char *)replayData + arg0 * 0xD0);
-    Chr *b = ((FnA *)&gameWork)->chrB;
-    Chr *a = ((FnA *)&gameWork)->chrA;
-    FnSub2C *c = ((FnD *)replayData)->unk440->unk2C;
-    FnC *p = (FnC *)((char *)replayData + 0x410);
+    ReplayEntry *e = &replayData[arg0];
+    Chr *b = gameWork.chrs[1];
+    Chr *a = gameWork.chrs[0];
+    GStStage *c = replayCtrl.fight->stage;
+    ReplayCtrl *ctrl = &replayCtrl;
     if (a->hitSetB) colSetEnable(a->hitSetB, 0);
     if (a->bodySet) colSetEnable(a->bodySet, 0);
-    FN_CP(a->script->script.threads, e->scriptA, e->scriptASize);
-    FN_CP(a->forms[0].model, e->model0A, e->model0ASize);
-    FN_CP(a->forms[1].model, e->model1A, e->model1ASize);
-    if (a->forms[3].model && a->forms[3].model != a->forms[0].model) FN_CP(a->forms[3].model, e->model3A, e->model3ASize);
-    FN_CP(a->forms[0].motion, e->formData0A, e->formData0ASize);
-    FN_CP(a->forms[1].motion, e->formData1A, e->formData1ASize);
-    if (a->forms[3].motion && a->forms[3].motion != a->forms[0].motion) FN_CP(a->forms[3].motion, e->formData3A, e->formData3ASize);
-    FN_CP(a->hitSetA, e->hitSetA, e->hitSetASize);
+    FN_CP(a->script->script.threads, e->sides[0].script, e->sides[0].scriptSize);
+    FN_CP(a->forms[0].model, e->sides[0].models[0], e->sides[0].modelSizes[0]);
+    FN_CP(a->forms[1].model, e->sides[0].models[1], e->sides[0].modelSizes[1]);
+    if (a->forms[3].model && a->forms[3].model != a->forms[0].model) FN_CP(a->forms[3].model, e->sides[0].models[2], e->sides[0].modelSizes[2]);
+    FN_CP(a->forms[0].motion, e->sides[0].motions[0], e->sides[0].motionSizes[0]);
+    FN_CP(a->forms[1].motion, e->sides[0].motions[1], e->sides[0].motionSizes[1]);
+    if (a->forms[3].motion && a->forms[3].motion != a->forms[0].motion) FN_CP(a->forms[3].motion, e->sides[0].motions[2], e->sides[0].motionSizes[2]);
+    FN_CP(a->hitSetA, e->sides[0].hitSet, e->sides[0].hitSetSize);
     if (a->hitSetB) colSetEnable(a->hitSetB, 1);
     if (a->bodySet) colSetEnable(a->bodySet, 1);
     if (b->hitSetB) colSetEnable(b->hitSetB, 0);
     if (b->bodySet) colSetEnable(b->bodySet, 0);
-    FN_CP(b->script->script.threads, e->scriptB, e->scriptBSize);
-    FN_CP(b->forms[0].model, e->model0B, e->model0BSize);
-    FN_CP(b->forms[1].model, e->model1B, e->model1BSize);
-    if (b->forms[3].model && b->forms[3].model != b->forms[0].model) FN_CP(b->forms[3].model, e->model3B, e->model3BSize);
-    FN_CP(b->forms[0].motion, e->formData0B, e->formData0BSize);
-    FN_CP(b->forms[1].motion, e->formData1B, e->formData1BSize);
-    if (b->forms[3].motion && b->forms[3].motion != b->forms[0].motion) FN_CP(b->forms[3].motion, e->formData3B, e->formData3BSize);
-    FN_CP(b->hitSetA, e->hitSetB, e->hitSetBSize);
+    FN_CP(b->script->script.threads, e->sides[1].script, e->sides[1].scriptSize);
+    FN_CP(b->forms[0].model, e->sides[1].models[0], e->sides[1].modelSizes[0]);
+    FN_CP(b->forms[1].model, e->sides[1].models[1], e->sides[1].modelSizes[1]);
+    if (b->forms[3].model && b->forms[3].model != b->forms[0].model) FN_CP(b->forms[3].model, e->sides[1].models[2], e->sides[1].modelSizes[2]);
+    FN_CP(b->forms[0].motion, e->sides[1].motions[0], e->sides[1].motionSizes[0]);
+    FN_CP(b->forms[1].motion, e->sides[1].motions[1], e->sides[1].motionSizes[1]);
+    if (b->forms[3].motion && b->forms[3].motion != b->forms[0].motion) FN_CP(b->forms[3].motion, e->sides[1].motions[2], e->sides[1].motionSizes[2]);
+    FN_CP(b->hitSetA, e->sides[1].hitSet, e->sides[1].hitSetSize);
     if (b->hitSetB) colSetEnable(b->hitSetB, 1);
     if (b->bodySet) colSetEnable(b->bodySet, 1);
     if (c) {
         FN_CP(c->script->script.threads, e->stageScript, e->stageScriptSize);
         FN_CP(c->walls, e->walls, e->wallsSize);
         FN_CP(c->chunks, e->chunks, e->chunksSize);
-        FN_CP(c->hitSetA, e->stageHitSetA, e->stageHitSetASize);
-        FN_CP(c->hitSetB, e->stageHitSetB, e->stageHitSetBSize);
+        FN_CP(c->sets[0], e->stageHitSetA, e->stageHitSetASize);
+        FN_CP(c->sets[1], e->stageHitSetB, e->stageHitSetBSize);
     }
     replayUpdateModels(a, b, (void *)c);
-    p->unk30->unk10 = e->fightTime;
+    ctrl->fight->timeLeft = e->fightTime;
     return e->frame;
 }
 
-s32 replayAlloc(void) {
-    extern FnEnt replayData[];
-    extern u8 replayCtrl[];
-    FnEnt *tbl = replayData;
-    FnEnt *e;
+s32 replayAlloc(s32 unused0) {
+    ReplayEntry *tbl = replayData;
+    ReplayEntry *e;
     s32 i;
-    u8 *p = *(u8 **)(replayCtrl + 0x30);
-    Chr *a = ((FnA *)&gameWork)->chrA;
-    Chr *b = ((FnA *)&gameWork)->chrB;
-    FnSub2C *c = *(FnSub2C **)(p + 0x2C);
+    Chr *a = gameWork.chrs[0];
+    Chr *b = gameWork.chrs[1];
+    GStStage *c = replayCtrl.fight->stage;
 
     for (i = 0; i < 5; i++) {
         e = &tbl[i];
         e->frame = -1;
-        if (e->scriptA == NULL) {
-            e->scriptASize = heapGetBlockSize(mainHeap, (s32)a->script->script.threads);
-            e->scriptA = heapAllocEnd((Heap *) mainHeap, e->scriptASize);
+        if (e->sides[0].script == NULL) {
+            e->sides[0].scriptSize = heapGetBlockSize(mainHeap, (s32)a->script->script.threads);
+            e->sides[0].script = heapAllocEnd((Heap *) mainHeap, e->sides[0].scriptSize);
         }
-        if (e->model0A == NULL) {
-            e->model0ASize = heapGetBlockSize(mainHeap, (s32)a->forms[0].model);
-            e->model0A = heapAllocEnd((Heap *) mainHeap, e->model0ASize);
+        if (e->sides[0].models[0] == NULL) {
+            e->sides[0].modelSizes[0] = heapGetBlockSize(mainHeap, (s32)a->forms[0].model);
+            e->sides[0].models[0] = heapAllocEnd((Heap *) mainHeap, e->sides[0].modelSizes[0]);
         }
-        if (e->model1A == NULL) {
-            e->model1ASize = heapGetBlockSize(mainHeap, (s32)a->forms[1].model);
-            e->model1A = heapAllocEnd((Heap *) mainHeap, e->model1ASize);
+        if (e->sides[0].models[1] == NULL) {
+            e->sides[0].modelSizes[1] = heapGetBlockSize(mainHeap, (s32)a->forms[1].model);
+            e->sides[0].models[1] = heapAllocEnd((Heap *) mainHeap, e->sides[0].modelSizes[1]);
         }
-        if (e->model3A == NULL && a->forms[3].model != NULL && a->forms[3].model != a->forms[0].model) {
-            e->model3ASize = heapGetBlockSize(mainHeap, (s32)a->forms[3].model);
-            e->model3A = heapAllocEnd((Heap *) mainHeap, e->model3ASize);
+        if (e->sides[0].models[2] == NULL && a->forms[3].model != NULL && a->forms[3].model != a->forms[0].model) {
+            e->sides[0].modelSizes[2] = heapGetBlockSize(mainHeap, (s32)a->forms[3].model);
+            e->sides[0].models[2] = heapAllocEnd((Heap *) mainHeap, e->sides[0].modelSizes[2]);
         }
-        if (e->formData0A == NULL) {
-            e->formData0ASize = heapGetBlockSize(mainHeap, (s32)a->forms[0].motion);
-            e->formData0A = heapAllocEnd((Heap *) mainHeap, e->formData0ASize);
+        if (e->sides[0].motions[0] == NULL) {
+            e->sides[0].motionSizes[0] = heapGetBlockSize(mainHeap, (s32)a->forms[0].motion);
+            e->sides[0].motions[0] = heapAllocEnd((Heap *) mainHeap, e->sides[0].motionSizes[0]);
         }
-        if (e->formData1A == NULL) {
-            e->formData1ASize = heapGetBlockSize(mainHeap, (s32)a->forms[1].motion);
-            e->formData1A = heapAllocEnd((Heap *) mainHeap, e->formData1ASize);
+        if (e->sides[0].motions[1] == NULL) {
+            e->sides[0].motionSizes[1] = heapGetBlockSize(mainHeap, (s32)a->forms[1].motion);
+            e->sides[0].motions[1] = heapAllocEnd((Heap *) mainHeap, e->sides[0].motionSizes[1]);
         }
-        if (e->formData3A == NULL && a->forms[3].motion != NULL && a->forms[3].motion != a->forms[0].motion) {
-            e->formData3ASize = heapGetBlockSize(mainHeap, (s32)a->forms[3].motion);
-            e->formData3A = heapAllocEnd((Heap *) mainHeap, e->formData3ASize);
+        if (e->sides[0].motions[2] == NULL && a->forms[3].motion != NULL && a->forms[3].motion != a->forms[0].motion) {
+            e->sides[0].motionSizes[2] = heapGetBlockSize(mainHeap, (s32)a->forms[3].motion);
+            e->sides[0].motions[2] = heapAllocEnd((Heap *) mainHeap, e->sides[0].motionSizes[2]);
         }
-        if (e->hitSetA == NULL) {
-            e->hitSetASize = heapGetBlockSize(mainHeap, (s32)a->hitSetA);
-            e->hitSetA = heapAllocEnd((Heap *) mainHeap, e->hitSetASize);
+        if (e->sides[0].hitSet == NULL) {
+            e->sides[0].hitSetSize = heapGetBlockSize(mainHeap, (s32)a->hitSetA);
+            e->sides[0].hitSet = heapAllocEnd((Heap *) mainHeap, e->sides[0].hitSetSize);
         }
-        if (e->scriptB == NULL) {
-            e->scriptBSize = heapGetBlockSize(mainHeap, (s32)b->script->script.threads);
-            e->scriptB = heapAllocEnd((Heap *) mainHeap, e->scriptBSize);
+        if (e->sides[1].script == NULL) {
+            e->sides[1].scriptSize = heapGetBlockSize(mainHeap, (s32)b->script->script.threads);
+            e->sides[1].script = heapAllocEnd((Heap *) mainHeap, e->sides[1].scriptSize);
         }
-        if (e->model0B == NULL) {
-            e->model0BSize = heapGetBlockSize(mainHeap, (s32)b->forms[0].model);
-            e->model0B = heapAllocEnd((Heap *) mainHeap, e->model0BSize);
+        if (e->sides[1].models[0] == NULL) {
+            e->sides[1].modelSizes[0] = heapGetBlockSize(mainHeap, (s32)b->forms[0].model);
+            e->sides[1].models[0] = heapAllocEnd((Heap *) mainHeap, e->sides[1].modelSizes[0]);
         }
-        if (e->model1B == NULL) {
-            e->model1BSize = heapGetBlockSize(mainHeap, (s32)b->forms[1].model);
-            e->model1B = heapAllocEnd((Heap *) mainHeap, e->model1BSize);
+        if (e->sides[1].models[1] == NULL) {
+            e->sides[1].modelSizes[1] = heapGetBlockSize(mainHeap, (s32)b->forms[1].model);
+            e->sides[1].models[1] = heapAllocEnd((Heap *) mainHeap, e->sides[1].modelSizes[1]);
         }
-        if (e->model3B == NULL && b->forms[3].model != NULL && b->forms[3].model != b->forms[0].model) {
-            e->model3BSize = heapGetBlockSize(mainHeap, (s32)b->forms[3].model);
-            e->model3B = heapAllocEnd((Heap *) mainHeap, e->model3BSize);
+        if (e->sides[1].models[2] == NULL && b->forms[3].model != NULL && b->forms[3].model != b->forms[0].model) {
+            e->sides[1].modelSizes[2] = heapGetBlockSize(mainHeap, (s32)b->forms[3].model);
+            e->sides[1].models[2] = heapAllocEnd((Heap *) mainHeap, e->sides[1].modelSizes[2]);
         }
-        if (e->formData0B == NULL) {
-            e->formData0BSize = heapGetBlockSize(mainHeap, (s32)b->forms[0].motion);
-            e->formData0B = heapAllocEnd((Heap *) mainHeap, e->formData0BSize);
+        if (e->sides[1].motions[0] == NULL) {
+            e->sides[1].motionSizes[0] = heapGetBlockSize(mainHeap, (s32)b->forms[0].motion);
+            e->sides[1].motions[0] = heapAllocEnd((Heap *) mainHeap, e->sides[1].motionSizes[0]);
         }
-        if (e->formData1B == NULL) {
-            e->formData1BSize = heapGetBlockSize(mainHeap, (s32)b->forms[1].motion);
-            e->formData1B = heapAllocEnd((Heap *) mainHeap, e->formData1BSize);
+        if (e->sides[1].motions[1] == NULL) {
+            e->sides[1].motionSizes[1] = heapGetBlockSize(mainHeap, (s32)b->forms[1].motion);
+            e->sides[1].motions[1] = heapAllocEnd((Heap *) mainHeap, e->sides[1].motionSizes[1]);
         }
-        if (e->formData3B == NULL && b->forms[3].motion != NULL && b->forms[3].motion != b->forms[0].motion) {
-            e->formData3BSize = heapGetBlockSize(mainHeap, (s32)b->forms[3].motion);
-            e->formData3B = heapAllocEnd((Heap *) mainHeap, e->formData3BSize);
+        if (e->sides[1].motions[2] == NULL && b->forms[3].motion != NULL && b->forms[3].motion != b->forms[0].motion) {
+            e->sides[1].motionSizes[2] = heapGetBlockSize(mainHeap, (s32)b->forms[3].motion);
+            e->sides[1].motions[2] = heapAllocEnd((Heap *) mainHeap, e->sides[1].motionSizes[2]);
         }
-        if (e->hitSetB == NULL) {
-            e->hitSetBSize = heapGetBlockSize(mainHeap, (s32)b->hitSetA);
-            e->hitSetB = heapAllocEnd((Heap *) mainHeap, e->hitSetBSize);
+        if (e->sides[1].hitSet == NULL) {
+            e->sides[1].hitSetSize = heapGetBlockSize(mainHeap, (s32)b->hitSetA);
+            e->sides[1].hitSet = heapAllocEnd((Heap *) mainHeap, e->sides[1].hitSetSize);
         }
         if (c != NULL) {
             if (e->stageScript == NULL) {
@@ -712,11 +700,11 @@ s32 replayAlloc(void) {
                 e->chunks = heapAllocEnd((Heap *) mainHeap, e->chunksSize);
             }
             if (e->stageHitSetA == NULL) {
-                e->stageHitSetASize = heapGetBlockSize(mainHeap, (s32)c->hitSetA);
+                e->stageHitSetASize = heapGetBlockSize(mainHeap, (s32)c->sets[0]);
                 e->stageHitSetA = heapAllocEnd((Heap *) mainHeap, e->stageHitSetASize);
             }
             if (e->stageHitSetB == NULL) {
-                e->stageHitSetBSize = heapGetBlockSize(mainHeap, (s32)c->hitSetB);
+                e->stageHitSetBSize = heapGetBlockSize(mainHeap, (s32)c->sets[1]);
                 e->stageHitSetB = heapAllocEnd((Heap *) mainHeap, e->stageHitSetBSize);
             }
         }
@@ -725,53 +713,51 @@ s32 replayAlloc(void) {
 }
 
 void replayUpdate(s32 arg0) {
-    extern s32 replayCtrl[];
-    s32 *p = replayCtrl;
-    switch (p[0]) {
+    ReplayCtrl *p = &replayCtrl;
+    switch (p->state) {
     case 0:
         break;
     case 1:
-        if (p[4] == 0) {
-            replaySaveState(p[1], p[3], 0, 0);
-            p[4] = 0x14;
-            p[1] = p[1] + 1;
-            if (p[1] >= 3) {
-                p[1] = 0;
+        if (p->saveTime == 0) {
+            replaySaveState(p->entry, p->pos, 0, 0);
+            p->saveTime = 0x14;
+            p->entry = p->entry + 1;
+            if (p->entry >= 3) {
+                p->entry = 0;
             }
         } else {
-            p[4] = p[4] - 1;
+            p->saveTime = p->saveTime - 1;
         }
-        p[3] = p[3] + 1;
+        p->pos = p->pos + 1;
         break;
     case 2:
-        p[3] = p[3] + 1;
+        p->pos = p->pos + 1;
         break;
     case 3:
     case 4:
     case 5:
-        p[3] = p[3] + 1;
+        p->pos = p->pos + 1;
         break;
     case 6:
-        replaySaveState(p[1], p[3], 0, 1);
-        p[4] = 0x168;
-        p[1] = p[1] + 1;
-        if (p[1] >= 3) {
-            p[1] = 0;
+        replaySaveState(p->entry, p->pos, 0, 1);
+        p->saveTime = 0x168;
+        p->entry = p->entry + 1;
+        if (p->entry >= 3) {
+            p->entry = 0;
         }
-        p[0] = 1;
-        p[3] = p[3] + 1;
+        p->state = 1;
+        p->pos = p->pos + 1;
         break;
     }
 }
 
 u16 replayInput(s32 a, u16 v, s32 unused2) {
-    extern s32 replayCtrl[];
-    s32 *p = replayCtrl;
+    ReplayCtrl *p = &replayCtrl;
     u16 r;
     if (a >= 2) {
         return v;
     }
-    switch (p[0]) {
+    switch (p->state) {
     case 0:
     default:
         return v;
@@ -779,126 +765,115 @@ u16 replayInput(s32 a, u16 v, s32 unused2) {
     case 2:
     case 6:
     write:
-        if (p[3] >= 0x708) {
-            p[3] = 0;
+        if (p->pos >= 0x708) {
+            p->pos = 0;
         }
-        p[2] = p[3];
-        replayBuffers[a][p[3]] = v;
+        p->end = p->pos;
+        replayBuffers[a][p->pos] = v;
         return v;
     case 3:
-        if (p[3] >= 0x708) {
-            p[3] = 0;
+        if (p->pos >= 0x708) {
+            p->pos = 0;
         }
-        r = replayBuffers[a][p[3]];
-        if (p[3] != p[2]) {
+        r = replayBuffers[a][p->pos];
+        if (p->pos != p->end) {
             return r;
         }
-        p[0] = 4;
+        p->state = 4;
     case 4:
         return 0;
     case 5:
-        if (p[3] >= 0x708) {
-            p[3] = 0;
+        if (p->pos >= 0x708) {
+            p->pos = 0;
         }
-        r = replayBuffers[a][p[3]];
-        if (p[3] != p[2]) {
+        r = replayBuffers[a][p->pos];
+        if (p->pos != p->end) {
             return r;
         }
-        p[0] = 1;
+        p->state = 1;
         goto write;
     }
 }
 
 void replayPrepare(s32 arg0) {
-    extern s32 replayData[];
-    extern void replayAlloc(s32, void *);
-    s32 *p = replayData + 0x104;
-    s32 a, b;
-    p[0] = 2;
-    p[1] = 0;
-    p[2] = 0;
-    p[4] = 0;
-    p[3] = 0;
-    p[5] = 0;
-    p[6] = 0;
-    p[7] = 0;
-    replayAlloc(0, replayData);
-    a = p[3];
-    replaySaveAll(3, a, 0, 0);
+    ReplayCtrl *p = &replayCtrl;
+    p->state = 2;
+    p->entry = 0;
+    p->end = 0;
+    p->saveTime = 0;
+    p->pos = 0;
+    p->unk14[0] = 0;
+    p->unk14[1] = 0;
+    p->unk14[2] = 0;
+    replayAlloc(0);
+    replaySaveAll(3, p->pos, 0, 0);
 }
 
 void replayRecord(s32 arg0) {
-    extern s32 replayCtrl[];
-    replayCtrl[0] = 1;
+    replayCtrl.state = 1;
 }
 
 void replayPause(s32 arg0) {
-    extern s32 replayCtrl[];
-    replayCtrl[0] = 2;
+    replayCtrl.state = 2;
 }
 
 void replayStop(s32 arg0) {
-    extern s32 replayCtrl[];
-    replayCtrl[0] = 0;
+    replayCtrl.state = 0;
 }
 
 void replayStart(s32 arg0, s32 arg1) {
     extern void padFlush(); /* used differently here than in its header */
-    extern u8 replayData[];
-    u8 *b = replayData;
-    s32 *g = (s32 *)(b + 0x410);
-    g[0] = 3;
-    replaySaveAll(4, *(s32 *)(b + 0x41c), 0, 0);
+    ReplayEntry *b = replayData;
+    ReplayCtrl *g = &replayCtrl;
+    g->state = 3;
+    replaySaveAll(4, g->pos, 0, 0);
     if (arg0 < 0) {
-        g[3] = replayLoadState(3, 0);
-        if (g[3] < 0) {
-            g[3] = 0x707;
+        g->pos = replayLoadState(3, 0);
+        if (g->pos < 0) {
+            g->pos = 0x707;
         }
     } else {
         s32 i;
-        s32 idx = g[1];
-        u8 *p;
+        s32 idx = g->entry;
+        ReplayEntry *p;
         for (i = 0; i < arg0 + 1; i++) {
             idx--;
             if (idx < 0) {
                 idx = 2;
             }
         }
-        p = b + idx * 0xD0;
+        p = &b[idx];
         while (idx > 0) {
-            if (*(s16 *)(p + 4) >= 0) {
+            if (p->frame >= 0) {
                 break;
             }
-            p -= 0xD0;
+            p--;
             idx--;
         }
-        g[3] = replayLoadState(idx, 0) + 1;
-        ((s32 *)g[12])[4]--;
-        if (g[3] < 0) {
-            g[3] = 0x707;
+        g->pos = replayLoadState(idx, 0) + 1;
+        g->fight->timeLeft--;
+        if (g->pos < 0) {
+            g->pos = 0x707;
         }
     }
     padFlush(0);
 }
 
 
-E3E358Entry replayData[5];
-E3E358Ctrl replayCtrl;
-
 void replayRestart(s32 arg0, s32 arg1) {
     extern void padFlush(); /* used differently here than in its header */
-    E3E358Entry *entries = replayData;
-    E3E358Ctrl *ctrl = &replayCtrl;
-    ctrl->unk0[0] = 3;
+    ReplayEntry *entries = replayData;
+    ReplayCtrl *ctrl = &replayCtrl;
+    ctrl->state = 3;
     if (arg0 < 0) {
-        ctrl->unk0[3] = replayLoadState(3, 0);
-        if (ctrl->unk0[3] < 0) {
-            ctrl->unk0[3] = 0x707;
+        ctrl->pos = replayLoadState(3, 0);
+        if (ctrl->pos < 0) {
+            ctrl->pos = 0x707;
         }
     } else {
         s32 i;
-        s32 idx = ctrl->unk0[1];
-        E3E358Entry *entry;
+        s32 idx = ctrl->entry;
+        ReplayEntry *entry;
         for (i = 0; i < arg0 + 1; i++) {
             idx--;
             if (idx < 0) {
@@ -913,42 +888,42 @@ void replayRestart(s32 arg0, s32 arg1) {
             entry--;
             idx--;
         }
-        ctrl->unk0[3] = replayLoadState(idx, 0) + 1;
-        ctrl->fight[4]--;
-        if (ctrl->unk0[3] < 0) {
-            ctrl->unk0[3] = 0x707;
+        ctrl->pos = replayLoadState(idx, 0) + 1;
+        ctrl->fight->timeLeft--;
+        if (ctrl->pos < 0) {
+            ctrl->pos = 0x707;
         }
     }
     padFlush(0);
 }
 
 void fn_8003FF2C(s32 arg0) {
-    replayCtrl.unk0[0] = 0;
+    replayCtrl.state = 0;
 }
 
 void replayEnd(void) {
     extern void padFlush(); /* used differently here than in its header */
     s32 pad[2];
-    replayCtrl.unk0[0] = 0;
-    replayCtrl.unk0[3] = replayLoadAll(4, 0);
+    replayCtrl.state = 0;
+    replayCtrl.pos = replayLoadAll(4, 0);
     padFlush(0);
 }
 
 s32 replayState(s32 arg0) {
-    s32 *p = (s32 *)&replayCtrl;
+    ReplayCtrl *p = &replayCtrl;
     if (arg0 < 0) {
-        return p[0];
+        return p->state;
     }
-    p[0] = arg0;
+    p->state = arg0;
     return arg0;
 }
 
 s32 fn_8003FFA8(s32 arg0) {
-    s32 *p = (s32 *)&replayCtrl;
+    ReplayCtrl *p = &replayCtrl;
     if (arg0 < 0) {
-        return p[5];
+        return p->unk14[0];
     }
-    p[5] = arg0;
+    p->unk14[0] = arg0;
     return arg0;
 }
 
@@ -999,15 +974,15 @@ void opponentsForPlayer(Player *a, s32 arg1) {
         }
     }
     if (g->mode == 2) {
-        randShuffle(sTbl_8017F0A0, 7, 0);
-        randShuffle(sTbl_8017F0B0, 8, 0);
+        randShuffle(opponentStages7, 7, 0);
+        randShuffle(opponentStages8, 8, 0);
         switch (a->chr) {
         case 1: case 2: case 12:
             for (i = 0; i < g->opponentCount; i++) {
                 if (i == g->opponentCount - 1) {
                     a->opponents[i].stage = 8;
                 } else {
-                    a->opponents[i].stage = sTbl_8017F0A0[i];
+                    a->opponents[i].stage = opponentStages7[i];
                 }
             }
             break;
@@ -1016,7 +991,7 @@ void opponentsForPlayer(Player *a, s32 arg1) {
                 if (i == g->opponentCount - 1) {
                     a->opponents[i].stage = 9;
                 } else {
-                    a->opponents[i].stage = sTbl_8017F0B0[i];
+                    a->opponents[i].stage = opponentStages8[i];
                 }
             }
             break;
@@ -1027,7 +1002,7 @@ void opponentsForPlayer(Player *a, s32 arg1) {
                 } else if (i == g->opponentCount - 2) {
                     a->opponents[i].stage = 8;
                 } else {
-                    a->opponents[i].stage = sTbl_8017F0A0[i];
+                    a->opponents[i].stage = opponentStages7[i];
                 }
             }
             break;
@@ -1039,70 +1014,70 @@ void opponentsForPlayer(Player *a, s32 arg1) {
                 } else if (i == g->opponentCount - 2) {
                     a->opponents[i].stage = 8;
                 } else {
-                    a->opponents[i].stage = sTbl_8017F0A0[i];
+                    a->opponents[i].stage = opponentStages7[i];
                 }
             }
             break;
         }
-        randShuffle(sTbl_8017F0C0, 12, 0);
-        a->spareChr = sTbl_8017F0C0[11];
+        randShuffle(opponentChrs12, 12, 0);
+        a->spareChr = opponentChrs12[11];
         a->opponents[0].flags |= 1;
         a->opponents[g->opponentCount - 2].flags |= 2;
         a->opponents[g->opponentCount - 1].flags |= 6;
         switch (a->chr) {
         case 1:
-            randShuffle(sTbl_8017F114, 11, 0);
-            a->spareChr = sTbl_8017F114[10];
+            randShuffle(opponentChrsNo10, 11, 0);
+            a->spareChr = opponentChrsNo10[10];
             for (i = 0; i < g->opponentCount; i++) {
-                a->opponents[i].chr = sTbl_8017F114[i];
+                a->opponents[i].chr = opponentChrsNo10[i];
             }
             a->opponents[g->opponentCount - 2].chr = 7;
             a->opponents[g->opponentCount - 1].chr = 10;
             break;
         case 2:
-            randShuffle(sTbl_8017F12C, 11, 0);
-            a->spareChr = sTbl_8017F12C[10];
+            randShuffle(opponentChrsNo17, 11, 0);
+            a->spareChr = opponentChrsNo17[10];
             for (i = 0; i < g->opponentCount; i++) {
-                a->opponents[i].chr = sTbl_8017F12C[i];
+                a->opponents[i].chr = opponentChrsNo17[i];
             }
             a->opponents[g->opponentCount - 2].chr = 7;
             a->opponents[g->opponentCount - 1].chr = 17;
             break;
         case 3:
-            randShuffle(sTbl_8017F144, 11, 0);
-            a->spareChr = sTbl_8017F144[10];
+            randShuffle(opponentChrsNo13, 11, 0);
+            a->spareChr = opponentChrsNo13[10];
             for (i = 0; i < g->opponentCount; i++) {
-                a->opponents[i].chr = sTbl_8017F144[i];
+                a->opponents[i].chr = opponentChrsNo13[i];
             }
             a->opponents[g->opponentCount - 2].chr = 7;
             a->opponents[g->opponentCount - 1].chr = 13;
             break;
         case 8:
-            randShuffle(sTbl_8017F15C, 11, 0);
-            a->spareChr = sTbl_8017F15C[10];
+            randShuffle(opponentChrsNo6, 11, 0);
+            a->spareChr = opponentChrsNo6[10];
             for (i = 0; i < g->opponentCount; i++) {
-                a->opponents[i].chr = sTbl_8017F15C[i];
+                a->opponents[i].chr = opponentChrsNo6[i];
             }
             a->opponents[g->opponentCount - 2].chr = 7;
             a->opponents[g->opponentCount - 1].chr = 6;
             break;
         case 7:
             for (i = 0; i < g->opponentCount; i++) {
-                a->opponents[i].chr = sTbl_8017F0C0[i];
+                a->opponents[i].chr = opponentChrs12[i];
             }
             a->opponents[g->opponentCount - 1].chr = 4;
             a->opponents[g->opponentCount - 2].flags &= ~2;
             break;
         case 4: case 13: case 15:
             for (i = 0; i < g->opponentCount; i++) {
-                a->opponents[i].chr = sTbl_8017F0C0[i];
+                a->opponents[i].chr = opponentChrs12[i];
             }
             a->opponents[g->opponentCount - 2].chr = 7;
             a->opponents[g->opponentCount - 1].chr = 15;
             break;
         case 9:
             for (i = 0; i < g->opponentCount; i++) {
-                a->opponents[i].chr = sTbl_8017F0C0[i];
+                a->opponents[i].chr = opponentChrs12[i];
             }
             a->opponents[g->opponentCount - 2].chr = 7;
             a->opponents[g->opponentCount - 1].chr = 15;
@@ -1110,7 +1085,7 @@ void opponentsForPlayer(Player *a, s32 arg1) {
         case 0: case 5: case 6: case 10: case 11: case 12: case 14: case 16: case 17:
         default:
             for (i = 0; i < g->opponentCount; i++) {
-                a->opponents[i].chr = sTbl_8017F0C0[i];
+                a->opponents[i].chr = opponentChrs12[i];
             }
             a->opponents[g->opponentCount - 2].chr = 7;
             a->opponents[g->opponentCount - 1].chr = 4;
@@ -1129,9 +1104,9 @@ void opponentsInitArcade(Player *a) {
     } else {
         g->opponentCount = 8;
     }
-    randShuffle(sTbl_8017F0A0, 7, 0);
-    randShuffle(sTbl_8017F0C0, 12, 0);
-    a->spareChr = sTbl_8017F0C0[11];
+    randShuffle(opponentStages7, 7, 0);
+    randShuffle(opponentChrs12, 12, 0);
+    a->spareChr = opponentChrs12[11];
     for (i = 0; i < g->opponentCount; i++) {
         if (i == g->opponentCount - 1) {
             a->opponents[i].stage = 9;
@@ -1140,10 +1115,10 @@ void opponentsInitArcade(Player *a) {
             a->opponents[i].stage = 8;
             a->opponents[i].chr = 7;
         } else {
-            a->opponents[i].stage = sTbl_8017F0A0[i];
-            a->opponents[i].chr = sTbl_8017F0C0[i];
+            a->opponents[i].stage = opponentStages7[i];
+            a->opponents[i].chr = opponentChrs12[i];
         }
-        a->opponents[i].level = sTbl_8017F18C[sel][i] << 4;
+        a->opponents[i].level = opponentLevels[sel][i] << 4;
     }
     a->opponents[0].flags |= 1;
     a->opponents[g->opponentCount - 2].flags |= 2;
@@ -1160,8 +1135,8 @@ void opponentsInitSurvival(Player *a, s32 unused1) {
     } else {
         g->opponentCount = 16;
     }
-    randShuffle(sTbl_8017F0B0, 8, 0);
-    randShuffle(sTbl_8017F0D8, 14, 0);
+    randShuffle(opponentStages8, 8, 0);
+    randShuffle(opponentChrs14, 14, 0);
     for (i = 0; i < g->opponentCount; i++) {
         if (i == g->opponentCount - 1) {
             a->opponents[i].stage = 10;
@@ -1170,8 +1145,8 @@ void opponentsInitSurvival(Player *a, s32 unused1) {
             a->opponents[i].stage = 9;
             a->opponents[i].chr = 4;
         } else {
-            a->opponents[i].stage = sTbl_8017F0B0[i % num];
-            a->opponents[i].chr = sTbl_8017F0D8[i];
+            a->opponents[i].stage = opponentStages8[i % num];
+            a->opponents[i].chr = opponentChrs14[i];
         }
     }
     a->opponents[0].flags |= 1;
@@ -1187,8 +1162,8 @@ void opponentsInitTimeAttack(Player *a, s32 unused1) {
     } else {
         g->opponentCount = 10;
     }
-    randShuffle(sTbl_8017F0B0, 8, 0);
-    randShuffle(sTbl_8017F0D8, 14, 0);
+    randShuffle(opponentStages8, 8, 0);
+    randShuffle(opponentChrs14, 14, 0);
     for (i = 0; i < g->opponentCount; i++) {
         if (i == g->opponentCount - 1) {
             a->opponents[i].stage = 10;
@@ -1197,10 +1172,10 @@ void opponentsInitTimeAttack(Player *a, s32 unused1) {
             a->opponents[i].stage = 9;
             a->opponents[i].chr = 4;
         } else {
-            a->opponents[i].stage = sTbl_8017F0B0[i];
-            a->opponents[i].chr = sTbl_8017F0D8[i];
+            a->opponents[i].stage = opponentStages8[i];
+            a->opponents[i].chr = opponentChrs14[i];
         }
-        a->opponents[i].level = sTbl_8017F18C[sel][i] << 4;
+        a->opponents[i].level = opponentLevels[sel][i] << 4;
     }
     a->opponents[0].flags |= 1;
     a->opponents[g->opponentCount - 2].flags |= 2;
@@ -1226,9 +1201,9 @@ void opponentsInitTeam(Player *p, s32 unused1) {
             break;
         }
     } else {
-        randShuffle(sTbl_8017F0F4, 0x10, 0);
+        randShuffle(opponentChrs16, 0x10, 0);
         for (i = 0; i < g->teamSize; i++) {
-            g->cpuMembers[i] = sTbl_8017F0F4[i];
+            g->cpuMembers[i] = opponentChrs16[i];
         }
     }
 }
@@ -1242,8 +1217,8 @@ void opponentsInitTeamBattle(Player *a, s32 arg1) {
     } else {
         g->opponentCount = 9;
     }
-    randShuffle(sTbl_8017F0A0, 7, 0);
-    randShuffle(sTbl_8017F0D8, 14, 0);
+    randShuffle(opponentStages7, 7, 0);
+    randShuffle(opponentChrs14, 14, 0);
     for (i = 0; i < g->opponentCount; i++) {
         if (i == g->opponentCount - 1) {
             a->opponents[i].stage = 10;
@@ -1252,10 +1227,10 @@ void opponentsInitTeamBattle(Player *a, s32 arg1) {
             a->opponents[i].stage = 8;
             a->opponents[i].chr = 7;
         } else {
-            a->opponents[i].stage = sTbl_8017F0A0[i];
-            a->opponents[i].chr = sTbl_8017F0D8[i];
+            a->opponents[i].stage = opponentStages7[i];
+            a->opponents[i].chr = opponentChrs14[i];
         }
-        a->opponents[i].level = sTbl_8017F18C[sel][i] << 4;
+        a->opponents[i].level = opponentLevels[sel][i] << 4;
     }
     a->opponents[0].flags |= 1;
     a->opponents[g->opponentCount - 1].flags |= 6;
@@ -1271,18 +1246,18 @@ void opponentsInitOther(Player *a) {
     } else {
         g->opponentCount = 6;
     }
-    randShuffle(sTbl_8017F0A0, 7, 0);
-    randShuffle(sTbl_8017F0C0, 12, 0);
-    a->spareChr = sTbl_8017F0C0[11];
+    randShuffle(opponentStages7, 7, 0);
+    randShuffle(opponentChrs12, 12, 0);
+    a->spareChr = opponentChrs12[11];
     for (i = 0; i < g->opponentCount; i++) {
-        a->opponents[i].stage = sTbl_8017F0A0[i];
-        a->opponents[i].chr = sTbl_8017F0C0[i];
-        a->opponents[i].level = sTbl_8017F18C[sel][i] << 4;
+        a->opponents[i].stage = opponentStages7[i];
+        a->opponents[i].chr = opponentChrs12[i];
+        a->opponents[i].level = opponentLevels[sel][i] << 4;
     }
     a->opponents[0].flags |= 1;
     a->opponents[g->opponentCount - 1].flags |= 6;
     for (i = 0; i < g->teamSize; i++) {
-        g->cpuMembers[i] = sTbl_8017F0C0[i];
+        g->cpuMembers[i] = opponentChrs12[i];
     }
 }
 

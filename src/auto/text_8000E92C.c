@@ -1,6 +1,6 @@
 /* 0x8000E92C-0x8000EBC4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000E92C.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"

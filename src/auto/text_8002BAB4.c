@@ -2,14 +2,15 @@
 #include "common.h"
 #include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
-#include "auto/text_8001E430.h"
+#include "auto/text_8000A300.h"
+#include "auto/text_80021D60.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8002BAB4.h"
 #include "auto/text_80036294.h"
 #include "auto/text_8003A81C.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_8003DD68.h"
-#include "auto/text_800885B4.h"
+#include "auto/text_80089318.h"
 #include "game/d_put.h"
 #include "string.h"
 
@@ -125,7 +126,7 @@ s32 hudTask(s32 *arg0, u32 arg1) {
         arg0[0] = 1;
         break;
     case 1:
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             if (v >= 1 && v <= 5) {
                 hudUpdateLife(arg0);
             }
@@ -300,7 +301,7 @@ s32 hudTaskTraining(S8002BD0C *p, u32 arg) {
         p->state = 2;
         break;
     case 2:
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             if (padAll.pressed & 0x100000) {
                 hudReset(p);
             }

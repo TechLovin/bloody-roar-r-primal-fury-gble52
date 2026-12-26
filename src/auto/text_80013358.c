@@ -1,6 +1,6 @@
 /* 0x80013358-0x80013C70. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80096D34.h"
@@ -130,7 +130,7 @@ s32 lightFreeAll(void) {
 
 void lightGXProc(HSD_GObj *gobj, u32 pass) {
     if (pass == 0) {
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             HSD_LObjAnimAll(gobj->hsd_obj);
         }
         lobjAddCurrentAll(gobj->hsd_obj);

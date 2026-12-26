@@ -5,6 +5,7 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
@@ -353,7 +354,7 @@ void modelSetupMtx(Model *p) {
     HSD_JObj *o;
     ModelJoint *s;
     modelAnimJoints(p, 0);
-    if (pauseState[0] == 0 || !(p->flags & 0x08000000)) {
+    if (pauseState.active == 0 || !(p->flags & 0x08000000)) {
         if (p->flags & 0x20) {
             HSD_JObjWalkTree(p->jobj, (HSD_JObjWalkTreeCallback) jobjSetupDirtyMtxWalk, NULL);
         } else if (p->flags & 0x10) {
@@ -384,7 +385,7 @@ void modelAnimJoints(Model *p, s32 arg1) {
     s32 off, i;
     ModelJoint *s;
     HSD_JObj *o;
-    if (pauseState[0] == 0 || !(p->flags & 0x08000000)) {
+    if (pauseState.active == 0 || !(p->flags & 0x08000000)) {
         i = 0;
         off = 0;
         for (; i < p->count; i++) {
@@ -403,7 +404,7 @@ void modelAnimJoints(Model *p, s32 arg1) {
             off += sizeof(ModelJoint);
         }
     }
-    if (pauseState[0] == 0 || !(p->flags & 0x10000000)) {
+    if (pauseState.active == 0 || !(p->flags & 0x10000000)) {
         if (p->flags & 0x40) {
             HSD_JObjAnimAll(p->jobj);
         } else {
@@ -1197,7 +1198,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
     if (*fl & 0x100) {
         modelReqAnim(arg0->model, 0.0f);
     }
-    if (pauseState[0] != 0) {
+    if (pauseState.active != 0) {
         arg0->model->flags &= ~0x40;
     } else {
         arg0->model->flags |= 0x40;

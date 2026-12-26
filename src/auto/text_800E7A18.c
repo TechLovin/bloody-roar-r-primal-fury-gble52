@@ -5,6 +5,7 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000B108.h"
 #include "auto/text_8000D294.h"
 #include "auto/text_8000E92C.h"
@@ -17,18 +18,21 @@
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/video.h"
+#include "dolphin/ai.h"
 #include "dolphin/dtk.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
 #include "string.h"
 
 static u32 movieFrameBuffers[2] = { 0, 0 };
+s32 movieUnused[1] = { 0 }; /* not used by any function left in the game */
 static char movieReadBuffer[16384];
 static s32 moviePlaying;
 static s32 movieStreamLeft;
 static s32 movieStreamRight;
 static s32 movieBufferLeft;
 static s32 movieBufferRight;
+static AIDCallback movieOldDMACallback;
 static u16 movieHeight;
 static u16 movieWidth;
 static s32 movieFlags;
@@ -68,7 +72,6 @@ s32 movieAudioStreamRight(u16 *arg0, u32 arg1) {
 extern s32 sndStreamAllocEx(s32, void *, s32, s32, s32, u8, s32, s32, s32, s32, s32, void *, s32, s32);
 extern void sndStreamMixParameterEx(s32, s32, u8, s32, s32, s32);
 void movieAudioInit(void) {
-    extern void (*AIRegisterDMACallback(void *))(); /* used differently here than in its header */
     extern void (*movieOldDMACallback)();
     s32 ints;
     s32 v2, v1;
@@ -89,7 +92,6 @@ void movieAudioInit(void) {
 }
 
 void movieAudioDMACallback(void) {
-    extern M2C_UNK (*movieOldDMACallback)();
     hvqmAudioFreeBlock();
     movieOldDMACallback();
     hvqmAudioStartBlocks();
@@ -181,8 +183,6 @@ static inline s32 currentBuffer(s32 *fb) {
 
 /* Undoes movieAudioInit: frees the streams and their buffers, restores the DMA callback. */
 static inline void stopMovieAudio(void) {
-    extern void (*AIRegisterDMACallback(void *))(); /* used differently here than in its header */
-    extern s32 movieOldDMACallback;
     extern void sndStreamFree();
     s32 ints;
 
@@ -191,7 +191,7 @@ static inline void stopMovieAudio(void) {
     heapFree((Blk **) mainHeap, (Blk *) movieBufferLeft);
     heapFree((Blk **) mainHeap, (Blk *) movieBufferRight);
     ints = OSDisableInterrupts();
-    AIRegisterDMACallback((void *)movieOldDMACallback);
+    AIRegisterDMACallback(movieOldDMACallback);
     OSRestoreInterrupts(ints);
     bgmSetVolume(-1);
     seSetVolume(-1);
@@ -443,7 +443,7 @@ s32 movieDrawTask(s32 *arg0, u32 arg1) {
     case 1:
         r = hvqmGetState();
         if (r != 2 && r != 5 && (movieFlags & 0x100)) {
-            if (pauseState[0] == 0) {
+            if (pauseState.active == 0) {
                 arg0[7] = arg0[7] + 1;
             }
             spriteBeginCentered(0, 0);
@@ -470,9 +470,7 @@ s32 movieDrawTask(s32 *arg0, u32 arg1) {
 
 s32 moviePlayTask(void *arg0, s32 arg1) {
     typedef struct S { s32 state; u32 flags; s16 h; s16 pad; s32 pad2[3]; s32 idx; s32 pad3; s32 c20; s32 c24; } S;
-    extern s32 movieOldDMACallback;
     extern void sndStreamFree();
-    extern void AIRegisterDMACallback(s32);
     S *p = (S *)arg0;
     MovieInfo *base = movieInfos;
     MovieInfo *e;
@@ -569,7 +567,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         if (p->c24 > 10) {
             switch ((u8)p->flags) {
             default:
-                if (pauseState[0] == 0) {
+                if (pauseState.active == 0) {
                     if (hvqmGetState() == 1) {
                         hvqmResume();
                     }

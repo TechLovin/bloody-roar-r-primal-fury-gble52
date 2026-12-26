@@ -2,10 +2,11 @@
 #define AUTO_TEXT_800DB7BC_H
 
 #include "common.h"
-#include "sysdolphin/baselib/cobj.h"
-#include "sysdolphin/baselib/gobj.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobj.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 

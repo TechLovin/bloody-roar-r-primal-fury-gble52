@@ -1,22 +1,122 @@
-/* 0x800D8D78-0x800DB7BC. Original file name unknown; boundaries from constant pools. */
+/* 0x800D8B2C-0x800DB7BC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
+#include "auto/text_80006718.h"
 #include "auto/text_80007778.h"
+#include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013C70.h"
 #include "auto/text_80017E34.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_800315DC.h"
+#include "auto/text_8003CC08.h"
+#include "auto/text_80042844.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800C5380.h"
+#include "auto/text_800D8B2C.h"
 #include "auto/text_800DB7BC.h"
 #include "auto/text_800E4388.h"
+#include "game/eft_main.h"
+#include "game/saho_par.h"
 #include "sysdolphin/baselib/generator.h"
+#include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/psappsrt.h"
 #include "sysdolphin/baselib/psinterpret.h"
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/dtk.h"
+#include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+#include "string.h"
 
-extern void (*fxStartFuncs[])(s32, s32, s32);
+u32 *(*fxStartFuncs[29])() = {
+    (u32 *(*)()) fxSendNone,
+    (u32 *(*)()) fxSendJoint,
+    (u32 *(*)()) fxSendJointValue,
+    (u32 *(*)()) fxSendTwoJoints,
+    (u32 *(*)()) fxSendPosDir,
+    (u32 *(*)()) fxSendValues,
+    (u32 *(*)()) fxSendJointValues,
+    (u32 *(*)()) fxSendJointVec,
+    (u32 *(*)()) fxSendJointNumber,
+    (u32 *(*)()) fxSendJointAlpha,
+    (u32 *(*)()) fxStartSpark,
+    (u32 *(*)()) fxStartTrail,
+    (u32 *(*)()) fxStartFlare,
+    (u32 *(*)()) fxStartTrailMulti,
+    (u32 *(*)()) fxStartBolt,
+    (u32 *(*)()) fxStartBolts,
+    (u32 *(*)()) fxStartTrailBolt,
+    (u32 *(*)()) fxStartGeneratorAt,
+    (u32 *(*)()) fxSendPosDirAt,
+    (u32 *(*)()) fxStartTrailPart,
+    (u32 *(*)()) fxSendEnemyJoint,
+    (u32 *(*)()) fxStartGenerator,
+    (u32 *(*)()) fxSendJointDir,
+    (u32 *(*)()) fxSendJointFour,
+    (u32 *(*)()) fxStartTrailParticle,
+    (u32 *(*)()) fxSendJointThreeVec,
+    (u32 *(*)()) fxSendJointDirThree,
+    (u32 *(*)()) fxSendChildJoint,
+    (u32 *(*)()) fxSendChildValues,
+};
+
+/* image and texture position of each kind of bolt and spark */
+static f32 boltImages[8] = {0.0f, 1.0f, 2.0f, 3.0f, 0.0f, 1.0f, 2.0f, 3.0f};
+static f32 boltTexStarts[8] = {0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f};
+static f32 boltTexSpeeds[8] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+
+u32 *fxStart(Script *script, s32 msg, s32 index, s32 *target, s32 chr, u32 *args) {
+    if (target == NULL) {
+        sysWork.msgTarget = 0;
+    } else {
+        sysWork.msgTarget = target[5] + 1;
+    }
+    sysWork.msg = msg;
+    sysWork.msgPtrs[0] = (void *) chr;
+    return fxStartFuncs[index](script, chr, args);
+}
+
+s32 fxSendNone(s32 a, s32 b, s32 arg2) {
+    taskSendList(0x10, 0x800, 1);
+    return arg2;
+}
+
+s32 *fxSendJoint(s32 a, u8 *arg1, s32 *arg2) {
+    extern u32 modelGetMappedJointMtx(void *, void *, s32);
+    u32 r;
+    sysWork.msgArgs[0] = *arg2;
+    r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
+    sysWork.msgPtrs[1] = (void *) r;
+    if (r != 0) {
+        taskSendList(0x10, 0x800, 1);
+    }
+    return arg2 + 1;
+}
+
+s32 *fxSendJointValue(s32 a, u8 *arg1, s32 *arg2) {
+    extern u32 modelGetMappedJointMtx(void *, void *, s32);
+    u32 r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
+    sysWork.msgPtrs[1] = (void *) r;
+    if (r != 0) {
+        sysWork.msgArgs[0] = arg2[1];
+        sysWork.msgFloats[0] = *(f32 *)&arg2[1];
+        sysWork.msgArgs[1] = arg2[0];
+        taskSendList(0x10, 0x800, 1);
+    }
+    return arg2 + 2;
+}
+
+s32 *fxSendTwoJoints(s32 a, u8 *arg1, s32 *arg2) {
+    extern s32 modelGetMappedJointMtx(void *, void *, s32);
+    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    sysWork.msgPtrs[2] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
+    if ((u32) sysWork.msgPtrs[1] != 0 && (u32) sysWork.msgPtrs[2] != 0) {
+        taskSendList(0x10, 0x800, 1);
+    }
+    return arg2 + 2;
+}
 
 typedef struct EffVec {
     f32 x, y, z, w;
@@ -170,10 +270,8 @@ u8 *fxSendJointAlpha(void *arg0, u8 *arg1, u8 *arg2) {
     return arg2;
 }
 
-extern s16 *fxSparkPaths[];
 u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
     s32 kind = arg1[0];
-    u8 *tb = (u8 *)fxStartFuncs;
     s32 h;
     s16 *s;
     u8 *p = (u8 *)arg1;
@@ -189,7 +287,7 @@ u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
         return p;
     }
     p += 4;
-    h = txgLoad((s32)(tb + 0xD4), 0);
+    h = txgLoad((s32)("chr/cmn/1100"), 0);
     {
         s32 idx = *(s32 *)p;
         if (idx >= 100) {
@@ -207,10 +305,10 @@ u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
             *(u32 *)r |= 0x40000;
         }
         {
-            u8 *t = tb + *(s32 *)(p + 4) * 4;
-            *(s32 *)(r + 0x28) = (s32)*(f32 *)(t + 0x74);
-            *(f32 *)(r + 0x2C) = *(f32 *)(t + 0x94);
-            *(f32 *)(r + 0x30) = *(f32 *)(t + 0xB4);
+            s32 look = *(s32 *)(p + 4);
+            *(s32 *)(r + 0x28) = (s32)boltImages[look];
+            *(f32 *)(r + 0x2C) = boltTexStarts[look];
+            *(f32 *)(r + 0x30) = boltTexSpeeds[look];
         }
         *(s32 **)(r + 0x18) = arg0;
         *(s16 *)(r + 0x4A) = *(s32 *)(p + 0x10);
@@ -475,7 +573,6 @@ static inline void vecCopy(EffVec *in, EffVec *out) {
 
 s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
     s32 r;
-    u8 *tbl = (u8 *)fxStartFuncs;
     s32 kind = arg1[0];
     s32 a;
     s32 b;
@@ -488,7 +585,7 @@ s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
         }
         return p;
     }
-    a = txgLoad((s32)(tbl + 0xD4), 0);
+    a = txgLoad((s32)("chr/cmn/1100"), 0);
     b = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[0]);
     {
         s32 c = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[1]);
@@ -508,7 +605,7 @@ s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
     }
     if (r != 0) {
         u8 *e = (u8 *)r;
-        u8 *q;
+        s32 look;
         switch (kind) {
         case 1:
             *(s16 *)(e + 0x2A) = p[0x11];
@@ -519,10 +616,10 @@ s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
             p += 6;
             break;
         }
-        q = tbl + p[0] * 4;
-        *(s32 *)(e + 0x14) = *(f32 *)(q + 0x74);
-        *(f32 *)(e + 0x18) = *(f32 *)(q + 0x94);
-        *(f32 *)(e + 0x1C) = *(f32 *)(q + 0xB4);
+        look = p[0];
+        *(s32 *)(e + 0x14) = boltImages[look];
+        *(f32 *)(e + 0x18) = boltTexStarts[look];
+        *(f32 *)(e + 0x1C) = boltTexSpeeds[look];
         *(s16 *)(e + 0x84) = p[1];
         *(s16 *)(e + 0x8C) = p[2];
         *(s16 *)(e + 0x2C) = p[3];
@@ -544,7 +641,6 @@ s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
 s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
     EffObj *e;
     f32 *b;
-    u8 *tbl = (u8 *)fxStartFuncs;
     u32 n;
     s32 *q;
     s32 kind = arg1[0];
@@ -552,6 +648,7 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
     s32 a;
     s32 step;
     u32 i;
+    s32 look;
     s32 *p = arg1 + 1;
     if (!(((EffFlags *)dbgOptions)->flags & 8)) {
         switch (kind) {
@@ -560,7 +657,7 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
         }
         return p;
     }
-    a = txgLoad((s32)(tbl + 0xD4), 0);
+    a = txgLoad((s32)("chr/cmn/1100"), 0);
     b = (f32 *)modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[0]);
     switch (kind) {
     case 0:
@@ -595,12 +692,10 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
             break;
         }
         }
-        {
-            u8 *t = tbl + q[0] * 4;
-            e->unk14 = *(f32 *)(t + 0x74);
-            e->width = *(f32 *)(t + 0x94);
-            e->unk1C = *(f32 *)(t + 0xB4);
-        }
+        look = q[0];
+        e->unk14 = boltImages[look];
+        e->width = boltTexStarts[look];
+        e->unk1C = boltTexSpeeds[look];
         e->shots = q[1];
         e->perShot = q[2];
         e->maxPoints = q[3];
@@ -630,7 +725,7 @@ typedef struct TrailBoltDef {
     s32 count;
     s32 points;
     s32 steps;
-    s32 kind; /* row of the tables at 0x74, 0x94 and 0xB4 */
+    s32 kind; /* index into boltImages, boltTexStarts and boltTexSpeeds */
     s32 delay;
     s32 life;
     s32 fadeTime;
@@ -647,7 +742,6 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
     FxTrailItem *it;
     FxTrailNode *n;
     FxTrailBolt *r;
-    u8 *tbl = (u8 *)fxStartFuncs;
     s32 i;
     s32 id;
     s32 pad[2];
@@ -673,15 +767,15 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
         arg2 += 2;
         break;
     }
-    id = txgLoad((s32)(tbl + 0xD4), 0);
+    id = txgLoad((s32)("chr/cmn/1100"), 0);
     r = fxTrailBoltCreate(e->flags, id, chr, e->count, e->points, e->steps);
     if (r != NULL) {
-        u8 *t = tbl + e->kind * 4;
         TrailBoltDef *base = e;
         TrailBoltItemDef *q = e->items;
-        r->image = (s32)*(f32 *)(t + 0x74);
-        r->texStart = *(f32 *)(t + 0x94);
-        r->unk20 = *(f32 *)(t + 0xB4);
+        s32 look = e->kind;
+        r->image = (s32)boltImages[look];
+        r->texStart = boltTexStarts[look];
+        r->unk20 = boltTexSpeeds[look];
         r->delay = e->delay;
         r->life = e->life;
         r->fadeTime = e->fadeTime;
@@ -1054,7 +1148,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
                     n = 7;
                     break;
                 }
-                psSetUserFunc(gen, parUserFuncs[p[n]]);
+                psSetUserFunc(gen, (s32) parUserFuncs[p[n]]);
             }
         }
         n = 0;

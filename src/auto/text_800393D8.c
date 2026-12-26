@@ -7,7 +7,7 @@
 #include "auto/text_80010120.h"
 #include "auto/text_8001E430.h"
 #include "auto/text_800393D8.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_80046AE8.h"
 #include "dolphin/mtx.h"
 

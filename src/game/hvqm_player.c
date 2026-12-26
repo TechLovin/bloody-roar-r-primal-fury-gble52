@@ -3,6 +3,7 @@
 #include "auto/text_80006680.h"
 #include "auto/text_80007778.h"
 #include "auto/text_801710F0.h"
+#include "auto/text_80178410.h"
 #include "game/exhvqm4read.h"
 #include "game/hvqm_player.h"
 #include "dolphin/dtk.h"
@@ -27,7 +28,10 @@ static MovieAudioNode *hvqmAudioFilledQueue;
 static MovieAudioNode *hvqmAudioPlayingQueue;
 static MovieAudioNode *hvqmAudioReadyQueue;
 static MovieAudioNode *hvqmAudioHalfQueue;
+static u16 hvqmVolumeLeft;
+static u16 hvqmVolumeRight;
 static s32 hvqmStartDelay;
+MoviePlayer *hvqmWork;
 
 static inline MovieAudioNode *q_pop(MovieAudioNode **head) {
     MovieAudioNode *n;
@@ -457,8 +461,6 @@ void hvqmAudioGetTime(MoviePlayer *arg0, MovieAudioNode *arg1) {
 }
 
 void hvqmAudioFill(MoviePlayer *arg0, u32 arg1) {
-    extern u16 hvqmVolumeLeft;
-    extern u16 hvqmVolumeRight;
     MovieAudioNode *node;
     s16 *src;
     s16 *dst;
@@ -761,8 +763,6 @@ s32 hvqmGetHeight(void) {
 #pragma push
 #pragma opt_common_subs off
 void hvqmSetVolume(f32 farg0, f32 farg1) {
-    extern s16 hvqmVolumeLeft;
-    extern s16 hvqmVolumeRight;
 
     if (farg0 < 0.0f) {
         farg0 = 0.0f;

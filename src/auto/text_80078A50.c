@@ -12,14 +12,15 @@
 #include "auto/text_800315DC.h"
 #include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
-#include "auto/text_8003D61C.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_8003DD68.h"
-#include "auto/text_8004A6F8.h"
+#include "auto/text_8004FA64.h"
 #include "auto/text_80051E30.h"
+#include "auto/text_8005A654.h"
 #include "auto/text_8005C244.h"
 #include "auto/text_8006BDA8.h"
 #include "auto/text_8006BEF8.h"
-#include "auto/text_800885B4.h"
+#include "auto/text_80089318.h"
 #include "game/d_put.h"
 #include "string.h"
 
@@ -385,17 +386,18 @@ typedef struct PrimVec {
     f32 x, y, z;
 } PrimVec;
 
-extern u32 scrPrimTex;
-extern u32 scrPrimTexFlags;
-extern PrimVec *scrPrimPos;
-extern u32 *scrPrimColors;
-extern u8 scrPrimCount;
-extern u8 scrPrimWidth;
-extern f32 scrPrimSize[2];
-extern f32 scrPrimAngle;
-extern f32 scrPrimRadius;
-extern u16 scrPrimFlags;
-extern u16 lbl_801FF5E6;
+/* the primitive being built by scrOpPrim */
+static u32 scrPrimTex;
+static u32 scrPrimTexFlags;
+static PrimVec *scrPrimPos;
+static u32 *scrPrimColors;
+static u8 scrPrimCount;
+static u8 scrPrimWidth;
+static f32 scrPrimSize[2];
+static f32 scrPrimAngle;
+static f32 scrPrimRadius;
+static u16 scrPrimFlags;
+static u16 scrPrimType;
 
 /* Sets the RGB part of a primitive colour and keeps its alpha. */
 static inline void SetPrimColor(u32 i, u8 r, u8 g, u8 b) {
@@ -548,7 +550,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 20:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
-        lbl_801FF5E6 = *a;
+        scrPrimType = *a;
         break;
     case 21:
         thread->result = primAddLine(&scrPrimPos[0], &scrPrimPos[1], scrPrimColors[0], scrPrimColors[1], scrPrimWidth, scrPrimFlags);
@@ -559,7 +561,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         p++;
         break;
     case 23:
-        thread->result = primAddSprite(lbl_801FF5E6, scrPrimPos, scrPrimSize, scrPrimColors[0], scrPrimTex, scrPrimTexFlags, scrPrimUV, scrPrimAngle, scrPrimFlags);
+        thread->result = primAddSprite(scrPrimType, scrPrimPos, scrPrimSize, scrPrimColors[0], scrPrimTex, scrPrimTexFlags, scrPrimUV, scrPrimAngle, scrPrimFlags);
         p++;
         break;
     case 24:
@@ -615,9 +617,9 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
             memcpy(scrPrimSize, &d[6], sizeof(scrPrimSize));
             memcpy(scrPrimUV, &d[8], sizeof(scrPrimUV));
             scrPrimAngle = *(f32 *)&d[16];
-            lbl_801FF5E6 = d[17];
+            scrPrimType = d[17];
             scrPrimFlags = d[18];
-            thread->result = primAddSprite(lbl_801FF5E6, scrPrimPos, scrPrimSize, scrPrimColors[0], scrPrimTex, scrPrimTexFlags, scrPrimUV, scrPrimAngle, scrPrimFlags);
+            thread->result = primAddSprite(scrPrimType, scrPrimPos, scrPrimSize, scrPrimColors[0], scrPrimTex, scrPrimTexFlags, scrPrimUV, scrPrimAngle, scrPrimFlags);
             scrPrimPos = NULL;
             scrPrimColors = NULL;
             break;
@@ -785,7 +787,7 @@ u32 *scrOpMenu2D(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 10:
         p = scrGetOperand(script, thread, &a, p);
-        drawInit((u16)*a, 0);
+        drawInit(*a, 0);
         break;
     case 11:
         drawExit();
@@ -1208,24 +1210,24 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
     return p;
 }
 
-s32 fn_8007BD7C(s32 arg0, s32 arg1, s32 arg2) {
-    return arg2;
+u32 *fn_8007BD7C(Script *script, ScrThread *thread, u32 *pc) {
+    return pc;
 }
 
-s32 fn_8007BD84(s32 arg0, s32 arg1, s32 arg2) {
-    return arg2;
+u32 *fn_8007BD84(Script *script, ScrThread *thread, u32 *pc) {
+    return pc;
 }
 
-s32 fn_8007BD8C(s32 arg0, s32 arg1, s32 arg2) {
-    return arg2;
+u32 *fn_8007BD8C(Script *script, ScrThread *thread, u32 *pc) {
+    return pc;
 }
 
-s32 fn_8007BD94(s32 arg0, s32 arg1, s32 arg2) {
-    return arg2;
+u32 *fn_8007BD94(Script *script, ScrThread *thread, u32 *pc) {
+    return pc;
 }
 
-s32 fn_8007BD9C(s32 arg0, s32 arg1, s32 arg2) {
-    return arg2;
+u32 *fn_8007BD9C(Script *script, ScrThread *thread, u32 *pc) {
+    return pc;
 }
 
 u32 *scrOpGame(Script *script, ScrThread *thread, u32 *p) {

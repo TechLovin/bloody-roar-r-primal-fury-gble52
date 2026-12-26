@@ -2,17 +2,18 @@
 #include "common.h"
 #include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
 #include "auto/text_80017E34.h"
-#include "auto/text_8001E430.h"
+#include "auto/text_80021D60.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8003DD68.h"
-#include "auto/text_8004A6F8.h"
+#include "auto/text_8004FA64.h"
 #include "auto/text_8005C244.h"
 #include "auto/text_8006BDA8.h"
 #include "auto/text_8006BEF8.h"
-#include "auto/text_800885B4.h"
+#include "auto/text_80089318.h"
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800E7A18.h"
 #include "game/d_put.h"
@@ -20,20 +21,11 @@
 #include "stdio.h"
 #include "string.h"
 
-extern s16 menuWork[];
 
 /* per-character record: wins[n] counts the wins against character n */
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
 /* one row of a ranking table (rankingGetEntry) */
 typedef struct RankEntry { char name[8]; s32 unk8; s32 time; s32 unk10; s32 wins; s16 chr; s16 unk1A; } RankEntry;
-/* text at lbl_80181170: line buffers, then the character names */
-typedef struct RecordText {
-    u8 pad0[0x3260]; char *lines[1][23]; char *ranks[10]; char *unk32E4[24]; char *names[18]; union { char *cells[18][36]; char cellText[18][18][8]; };
-    char tableTitleFmt[0x10]; char tableRowFmt[0xC];
-    char usageTitleFmt[0x24]; char usageHeadFmt[0x24]; char usageRowFmt[0x10]; char ratioFmt[0xC];
-    char titleFmt[0x28]; char rowFmt[0x24]; char timeFmt[0x20];
-    char winsFmt[0x1C]; char winFmt[0x1C]; /* plural and singular */
-} RecordText;
 typedef struct B65 { u8 pad0[0x28]; Obj2d *a28[23]; u8 pad84[8]; Obj2d *a8C[18]; Obj2d *aD4[18]; u8 pad11C[8]; Obj2d *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; Obj2d *a148[18][18]; } B65;
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
@@ -54,9 +46,181 @@ typedef struct Menu69DF4 {
     s32 sel134;
 } Menu69DF4;
 
-u8 lbl_80181170[14] = { 0x47, 0x41, 0x4D, 0x45, 0x20, 0x53, 0x45, 0x54, 0x54, 0x49, 0x4E, 0x47, 0x53, 0x00 };
 static s16 moviePlayerSel;
+static s32 titleMenuCount;
 static s32 moviePlayerWait;
+
+/* Option menu values: [0] settings, [0x16] four 9-entry button configs; then the saved copy of all that. */
+s16 menuWork[2 * 0x3A];
+#define menuSavedWork (&menuWork[0x3A])
+/* the values of the cheats page */
+s16 cheatsWork[10];
+/* Option menu rows, top to bottom: text alpha, height, text y, bar y, bar alpha. */
+s32 menuTextAlpha[11];
+s32 menuRowHeight[11];
+s32 menuTextY[11];
+s32 menuBarY[11];
+s32 menuBarAlpha[11];
+
+/* the items of the options menu, then of each page: [item][value] */
+static char *menuNames[7] = {
+    "OPTIONS", "GAME SETTINGS", "CONTROLLER CONFIGURATION", "AUDIO SETTINGS", "STATISTICS", "MEMORY CARD",
+    "BACK",
+};
+static char *page1Values[8][8] = {
+    { "GAME SETTINGS" },
+    {
+        "COM STRENGTH          1", "COM STRENGTH          2", "COM STRENGTH          3",
+        "COM STRENGTH          4", "COM STRENGTH          5", "COM STRENGTH          6",
+        "COM STRENGTH          7", "COM STRENGTH          8",
+    },
+    {
+        "PLAYER STRENGTH       1", "PLAYER STRENGTH       2", "PLAYER STRENGTH       3",
+        "PLAYER STRENGTH       4", "PLAYER STRENGTH       5", "PLAYER STRENGTH       6",
+        "PLAYER STRENGTH       7", "PLAYER STRENGTH       8",
+    },
+    {
+        "TIME LIMIT          20 sec", "TIME LIMIT          40 sec", "TIME LIMIT          60 sec",
+        "TIME LIMIT          90 sec", "TIME LIMIT         INFINITE",
+    },
+    {
+        "MATCH TO               ", "MATCH TO              1", "MATCH TO              2",
+        "MATCH TO              3", "MATCH TO              4", "MATCH TO              5",
+    },
+    { "TEAM MEMBERS          3", "TEAM MEMBERS          5" },
+    { "DEFAULT SETTINGS" },
+    { "BACK" },
+};
+static char *page2Values[13][8] = {
+    { "CONTROLLER CONFIGURATION", " " },
+    { "     PLAYER 1", "     PLAYER 2" },
+    {
+        "          PUNCH", "           KICK", "          BEAST", "          BLOCK", "        NEAR SIDE",
+        "         FAR SIDE", "          HYPER", "          ERROR",
+    },
+    {
+        "          PUNCH", "           KICK", "          BEAST", "          BLOCK", "        NEAR SIDE",
+        "         FAR SIDE", "          HYPER", "          ERROR",
+    },
+    {
+        "          PUNCH", "           KICK", "          BEAST", "          BLOCK", "        NEAR SIDE",
+        "         FAR SIDE", "          HYPER", "          ERROR",
+    },
+    {
+        "          PUNCH", "           KICK", "          BEAST", "          BLOCK", "        NEAR SIDE",
+        "         FAR SIDE", "          HYPER", "          ERROR",
+    },
+    {
+        "          PUNCH", "           KICK", "          BEAST", "          BLOCK", "        NEAR SIDE",
+        "         FAR SIDE", "          HYPER", "          ERROR",
+    },
+    {
+        "          PUNCH", "           KICK", "          BEAST", "          BLOCK", "        NEAR SIDE",
+        "         FAR SIDE", "          HYPER", "          ERROR",
+    },
+    {
+        "          PUNCH", "           KICK", "          BEAST", "          BLOCK", "        NEAR SIDE",
+        "         FAR SIDE", "          HYPER", "          ERROR",
+    },
+    { "RUMBLE FEATURE" },
+    { "           OFF", "            ON" },
+    { "DEFAULT SETTINGS" },
+    { "BACK" },
+};
+static char *page3Values[10][30] = {
+    { "AUDIO SETTINGS" },
+    { "AUDIO OUTPUT          MONO", "AUDIO OUTPUT         STEREO" },
+    { "MUSIC VOLUME                 " },
+    { "SFX VOLUME                   " },
+    {
+        "MUSIC PLAYER        OPENING", "MUSIC PLAYER          MODE", "MUSIC PLAYER         SELECT",
+        "MUSIC PLAYER        PROLOGUE", "MUSIC PLAYER           VS", "MUSIC PLAYER        STAGE 1",
+        "MUSIC PLAYER        STAGE 2", "MUSIC PLAYER        STAGE 3", "MUSIC PLAYER        STAGE 4",
+        "MUSIC PLAYER        STAGE 5", "MUSIC PLAYER        STAGE 6", "MUSIC PLAYER        STAGE 7",
+        "MUSIC PLAYER        STAGE 8", "MUSIC PLAYER        STAGE 9", "MUSIC PLAYER        STAGE 10",
+        "MUSIC PLAYER          WIN", "MUSIC PLAYER          LOSE", "MUSIC PLAYER        EPILOGUE",
+        "MUSIC PLAYER        CREDITS", "MUSIC PLAYER       CHALLENGER", "MUSIC PLAYER        CONTINUE",
+        "MUSIC PLAYER       GAME OVER", "MUSIC PLAYER        RANKING",
+    },
+    {
+        " ", " ", " ", " ", " ", "                   ASIAN GATE", "                 CHINESE TEMPLE",
+        "                    FREEWAY", "                AIRCRAFT CARRIER",
+        "                MIDNIGHT ROOFTOP", "                   BACK ALLEY", "                    AQUARIUM",
+        "                 INDIAN PALACE", "                EVIL LABORATORY",
+        "                CHAOS LABORATORY", " ", " ", " ", " ", " ", " ", " ", " ", " ",
+    },
+    {
+        "SFX TYPE             SHELL", "SFX TYPE              GAME", "SFX TYPE             VOICE",
+        "SFX TYPE            STAGE 1", "SFX TYPE            STAGE 2", "SFX TYPE            STAGE 3",
+        "SFX TYPE            STAGE 4", "SFX TYPE            STAGE 5", "SFX TYPE            STAGE 6",
+        "SFX TYPE            STAGE 7", "SFX TYPE            STAGE 8", "SFX TYPE            STAGE 9",
+        "SFX TYPE            STAGE 10", "SFX TYPE             ALICE", "SFX TYPE            BAKURYU",
+        "SFX TYPE            BUSUZIMA", "SFX TYPE             CRONOS", "SFX TYPE              GADO",
+        "SFX TYPE            GANESHA", "SFX TYPE             JENNY", "SFX TYPE             KOHRYU",
+        "SFX TYPE              LONG", "SFX TYPE            SHENLONG", "SFX TYPE             SHINA",
+        "SFX TYPE              STUN", "SFX TYPE             URANUS", "SFX TYPE             URIKO",
+        "SFX TYPE              XION", "SFX TYPE              YUGO",
+    },
+    { "SFX TEST                     " },
+    { "DEFAULT SETTINGS" },
+    { "BACK" },
+};
+static char *page4Values[4][18] = {
+    { "STATISTICS" },
+    {
+        "DISPLAY      ARCADE RANKING", "DISPLAY   TIME ATTACK RANKING", "DISPLAY     SURVIVAL RANKING",
+        "DISPLAY    OVERALL STATISTICS", "DISPLAY    VS MODE STATISTICS", "DISPLAY      VS MODE MATRIX",
+    },
+    {
+        "                 SHELL", "                 ALICE", "                BAKURYU",
+        "                BUSUZIMA", "                 CRONOS", "                  FANG",
+        "                  GADO", "                GANESHA", "                 JENNY",
+        "                 KOHRYU", "                  LONG", "                SHENLONG",
+        "                 SHINA", "                  STUN", "                 URANUS",
+        "                 URIKO", "                  XION", "                  YUGO",
+    },
+    { "BACK" },
+};
+static char *page5Values[5][2] = {
+    { "MEMORY CARD" },
+    { "AUTO SAVE   OFF", "AUTO SAVE    ON" },
+    { "LOAD" },
+    { "SAVE" },
+    { "BACK" },
+};
+static char *page8Values[3][20] = {
+    { "MOVIE PLAYER" },
+    {
+        "MOVIE PLAY   OPENING", "MOVIE PLAY   PROLOGUE", "MOVIE PLAY    ALICE", "MOVIE PLAY   BAKURYU",
+        "MOVIE PLAY   BUSUZIMA", "MOVIE PLAY    CRONOS", "MOVIE PLAY     FANG", "MOVIE PLAY     GADO",
+        "MOVIE PLAY   GANESHA", "MOVIE PLAY    JENNY", "MOVIE PLAY    KOHRYU", "MOVIE PLAY     LONG",
+        "MOVIE PLAY   SHENLONG", "MOVIE PLAY    SHINA", "MOVIE PLAY     STUN", "MOVIE PLAY    URANUS",
+        "MOVIE PLAY    URIKO", "MOVIE PLAY     XION", "MOVIE PLAY     YUGO", "MOVIE PLAY   CREDITS",
+    },
+    { "BACK" },
+};
+static char *page9Values[10][4] = {
+    { "CHEATS" },
+    { "CHEATS                  OFF", "CHEATS                   ON" },
+    {
+        "KIDS MODE               OFF", "KIDS MODE            BIG HEADS", "KIDS MODE               KIDS",
+        "KIDS MODE             BIG ARMS",
+    },
+    {
+        "CHANGE BOUNDARIES       OFF", "CHANGE BOUNDARIES     NO WALLS", "CHANGE BOUNDARIES   FINAL ROUND",
+        "CHANGE BOUNDARIES    WEAK WALLS",
+    },
+    { "CHANGE GAME SPEED       OFF", "CHANGE GAME SPEED    LOW SPEED", "CHANGE GAME SPEED    HIGH SPEED" },
+    { "NO BLOCKING             OFF", "NO BLOCKING              ON" },
+    { "MAX DIFFICULTY          OFF", "MAX DIFFICULTY           ON" },
+    { "KNOCK DOWN BATTLE       OFF", "KNOCK DOWN BATTLE        ON" },
+    {
+        "ONE FORM ONLY           OFF", "ONE FORM ONLY        HUMAN MODE", "ONE FORM ONLY        BEAST MODE",
+        "ONE FORM ONLY        HYPER MODE",
+    },
+    { "BACK" },
+};
+s32 titleSelection = -1;
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -66,20 +230,6 @@ typedef struct Q67554 { u8 pad0[0x2C]; Obj2d *objs[2][4]; Obj2d *unk4C[2]; Obj2d
 typedef struct PageRange {
     s16 start, end;
 } PageRange;
-typedef struct CharIcon {
-    u8 frame;
-} CharIcon;
-typedef struct Lbl80178CE8 {
-    s16 charOrder[24];
-    s16 voices[33][50];
-    u8 padD14[0x20];
-    PageRange ranges[10];
-    u8 unkD5C[20];
-    CharIcon unkD70[20];
-    s32 rowPos[18];
-    s32 unkDCC[18];
-    u8 rowShow[18];
-} Lbl80178CE8;
 typedef struct ColorItem {
     u8 pad[0x5C];
     u32 color;
@@ -145,130 +295,20 @@ static inline s32 prevSlot(s32 sel) {
     return sel;
 }
 
-/* place a row of items, starting at slot *sel; hidden slots don't use up a column */
-static inline void placeRow(Obj2d **items, s32 *sel, Lbl80178CE8 *tbl) {
-    s32 k;
-    u8 *show;
-    s32 *alpha;
-    s32 *pos;
-    Obj2d *o;
-    pos = tbl->rowPos;
-    alpha = tbl->unkDCC;
-    show = tbl->rowShow;
-    for (k = 0; k < 18; k++, (*sel)++) {
-        if (*sel >= 18) {
-            *sel = 0;
-        }
-        if (*sel == 0 || SLOT_HIDDEN(*sel, UNLOCKS)) continue;
-        o = items[*sel];
-        o->destX = *pos;
-        o->destY = o->y;
-        o->destColor = (o->color & ~0xFF) + *alpha;
-        o->posTime = o->colorTime = 4;
-        o->animFlags |= 6;
-        if (*show != 0) {
-            o->flags &= ~0x10000;
-        } else {
-            o->flags |= 0x10000;
-        }
-        pos++;
-        alpha++;
-        show++;
-    }
-}
-
-/* put the character icons above the columns, starting at slot *sel */
-static inline void placeIcons(Obj2d **items, s32 *sel, Lbl80178CE8 *tbl) {
-    Obj2d *o;
-    s32 k;
-    u8 *show;
-    s32 *alpha;
-    s32 *pos;
-    pos = tbl->rowPos;
-    alpha = tbl->unkDCC;
-    show = tbl->rowShow;
-    for (k = 0; k < 18; k++, (*sel)++) {
-        if (*sel >= 18) {
-            *sel = 0;
-        }
-        if (*sel == 0 || SLOT_HIDDEN(*sel, UNLOCKS)) continue;
-        o = items[*sel];
-        o->image = ((CharIcon *)tbl->unkD70)[*sel].frame;
-        o->x = *pos;
-        o->destX = o->x;
-        o->y = 0x700000;
-        o->color = *alpha - 0x100;
-        if (*show != 0) {
-            o->flags &= ~0x10000;
-        } else {
-            o->flags |= 0x10000;
-        }
-        pos++;
-        alpha++;
-        show++;
-    }
-}
-
-/* one line of the win count ranking: rank, name, character, wins */
-static inline void formatRankWins(RecordText *text, char **line, char **rank, RankEntry *e) {
-    if (e->wins > 1) {
-        sprintf(*line, text->winsFmt, *rank, e->name, chrNames[e->chr], e->wins);
-    } else {
-        sprintf(*line, text->winFmt, *rank, e->name, chrNames[e->chr], e->wins);
-    }
-}
-
-/* the line and character name tables, separate arrays reached from one pooled base */
-#define TEXT_LINES(text) ((char **)((u8 *)(text) + 0x3260))
-#define TEXT_RANKS(text) ((char **)((u8 *)(text) + 0x32BC))
-#define TEXT_NAMES(text) ((char **)((u8 *)(text) + 0x3344))
-#define TEXT_CELLS(text) ((char (*)[18][8])((u8 *)(text) + 0x338C))
-
-/* let an item slide in from below the screen to its position */
-#define SLIDE_IN(o) do { (o)->destY = (o)->y; (o)->y = ((o)->h * 4 + 0x1E0) << 16; (o)->posTime = 0x14; (o)->animFlags |= 0x02000000; } while (0)
-
-/* fill in and show row i of a ranking: its text and the character's icon */
-static inline void showRankRow(B65 *b, Lbl80178CE8 *tbl, RecordText *text, int i, int chr, s32 slide) {
-    Obj2d *o;
-    o = b->a28[i + 4];
-    o->w = 0x10;
-    o->h = 0x10;
-    o->x = 0x400000;
-    o->destX = o->x;
-    o->y = (i * 0x20 + 0x77) << 16;
-    o->color = -1;
-    o->text = TEXT_LINES(text)[i];
-    o->flags &= ~0x10000;
-    if (slide == 1) {
-        SLIDE_IN(o);
-    }
-    o = b->aD4[i];
-    o->image = ((CharIcon *)tbl->unkD5C)[chr].frame;
-    o->x = 0x1800000;
-    o->y = (i * 0x20 + 0x6F) << 16;
-    o->color = -1;
-    o->flags &= ~0x10000;
-    if (slide == 1) {
-        o->destX = o->x;
-        SLIDE_IN(o);
-    }
-}
-
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
 
 void *titleCreate(s32 arg0) {
-    u8 *b = lbl_80181170;
     s32 h;
     ScrTask *p;
     aramFileSetCacheFlags(0x2000);
-    h = packOpen(b + 0x1D0C, 0);
-    texIdSet(txgLoad((s32)(b + 0x1D20), 0x800), 0x6F);
-    texIdSet(txgLoad((s32)(b + 0x1D30), 0x800), 0x69);
+    h = packOpen("fpack/game0003.fpk", 0);
+    texIdSet(txgLoad((s32)("game/0030.txg"), 0x800), 0x6F);
+    texIdSet(txgLoad((s32)("game/0160.txg"), 0x800), 0x69);
     packClose(h);
     aramFileSetCacheFlags(0);
-    p = scrCreate((s32)(b + 0x1D40), 5, 0);
+    p = scrCreate((s32)("cmn/m_title"), 5, 0);
     if (p != 0) {
         p->script.threads[1].regs[0] = arg0;
     }
@@ -578,33 +618,7 @@ s32 fn_8005CC38(u32 arg0) {
     return 0;
 }
 
-/* value strings of each page's items: [row][choice] */
-typedef struct MenuValues {
-    u8 pad0[0x54];
-    char *page0[7];
-    u8 pad70[0x350 - 0x70];
-    char *page1[8][8];
-    u8 pad450[0x528 - 0x450];
-    char *page2[13][8];
-    u8 pad6C8[0xE7C - 0x6C8];
-    char *page3[10][30];
-    u8 pad132C[0x159C - 0x132C];
-    char *page4[4][18];
-    u8 pad16BC[0x16DC - 0x16BC];
-    char *page5[5][2];
-    u8 pad1704[0x18CC - 0x1704];
-    char *page8[3][20];
-    u8 pad19BC[0x1C6C - 0x19BC];
-    char *page9[10][4];
-    u8 pad1D0C[0x1E28 - 0x1D0C];
-    char fmt2[0x1C];
-    char fmt3[0x1C];
-    char fmt7[0x1C];
-    u8 pad1E7C[0x2A38 - 0x1E7C];
-    PageRange range3[10];
-} MenuValues;
-
-/* the tables from lbl_80178CE8 on; the functions that use Lbl80178CE8 still go through the extern */
+/* the music player's tracks */
 const s16 menuCharOrder[24] = {
     0, 10, 11, 23, 19, 6, 2, 7, 3, 4, 5, 1, 8, 9, 21, 17, 20, 22, 15, 18, 13, 12, 14, 0,
 };
@@ -693,210 +707,27 @@ const PageRange page9Ranges[10] = {
     { 0, 0 }, { 0, 2 }, { 0, 4 }, { 0, 4 }, { 0, 3 }, { 0, 2 }, { 0, 2 }, { 0, 2 }, { 0, 4 },
 };
 
-static const Lbl80178CE8 lbl_80178CE8 = {
-    { 0, 10, 11, 23, 19, 6, 2, 7, 3, 4, 5, 1, 8, 9, 21, 17, 20, 22, 15, 18, 13, 12, 14, 0 },
-    {
-        {
-            0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
-            273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289,
-            290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 0, 0,
-        },
-        {
-            1281, 1282, 1288, 1293, 1284, 1292, 1290, 1294, 1286, 1287, 1283, 1289, 1296, 1285,
-            1291, 1280, 1297, 1298, 1299, 1300, 1301, 1302, 1303, 1304, 1305, 1307, 1308, 1309,
-            1310, 1311, 1312, 1313, 1314, 1315, 1316, 1317, 1318, 1320, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0,
-        },
-        {
-            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 517, 519, 520, 521, 544, 545, 546, 547, 548, 549, 550, 551,
-            552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 523, 544, 545, 546, 547, 548,
-            549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565,
-            566, 567, 568, 569, 570, 571, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            287, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 523, 524, 544, 545, 546, 547,
-            548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564,
-            565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 518, 517, 519, 520, 521, 522, 523, 524, 525, 544, 545, 546,
-            547, 549, 548, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563,
-            564, 565, 566, 567, 568, 569, 570, 571, 572, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 523, 544, 545, 546, 547, 548,
-            549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 518, 517, 519, 520, 522, 523, 544, 545, 546, 547, 548, 549,
-            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566,
-            567, 568, 569, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            286, 512, 513, 514, 516, 517, 519, 520, 521, 522, 544, 545, 546, 547, 548, 549, 550,
-            551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567,
-            568, 569, 570, 571, 572, 573, 574, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 515, 516, 517, 518, 520, 521, 522, 523, 524, 525, 526, 544, 545,
-            546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562,
-            563, 564, 565, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 544, 545, 546, 547, 548, 549, 550,
-            551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567,
-            568, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 544, 545, 546, 547, 548, 549,
-            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 517, 518, 519, 520, 544, 545, 546, 547, 548, 549, 550, 551,
-            552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568,
-            569, 570, 571, 572, 573, 574, 575, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 544, 545, 546, 547, 548, 549,
-            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 544, 545, 546, 547, 548, 549,
-            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 544, 545, 546, 547, 548, 549,
-            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 552, 563, 564, 566, 567,
-            568, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 523, 524, 544, 545, 546, 547,
-            548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            285, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 544, 545, 546, 547, 548, 549,
-            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        },
-        {
-            18, 20, 1, 2, 3, 4, 0, 6, 7, 8, 0, 10, 12, 11, 13, 0, 14, 16, 17, 21, 0, 0, 0, 8, 0, 8,
-            0, 5, 1, 6, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7,
-        },
-        {
-            0, 7, 0, 7, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 6, 0, 18, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 20, 0, 0, 0, 9, 0, 48, 0, 38, 0, 4, 0, 4, 0, 4, 0, 4,
-        },
-        {
-            0, 4, 0, 4, 0, 4, 0, 4, 0, 4, 0, 4, 0, 32, 0, 40, 0, 44, 0, 43, 0, 32, 0, 38, 0, 41, 0,
-            37, 0, 36, 0, 31, 0, 41, 0, 30, 0, 34, 0, 36, 0, 33, 0, 32, 0, 0, 0, 0, 0, 2,
-        },
-    },
-    {
-        0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0,
-        0, 0,
-    },
-    {
-        { 1, 7 },
-        { 1, 8 },
-        { 2, 13 },
-        { 1, 10 },
-        { 1, 4 },
-        { 1, 5 },
-        { 0, 0 },
-        { 0, 0 },
-        { 1, 3 },
-        { 1, 10 },
-    },
-    {
-        0x00, 0x01, 0x04, 0x05, 0x0D, 0x10, 0x09, 0x0C, 0x06, 0x0F, 0x02, 0x08, 0x0A, 0x07, 0x03,
-        0x0E, 0x0B, 0x00, 0x00, 0x00,
-    },
-    {
-        { 0 },
-        { 1 },
-        { 4 },
-        { 5 },
-        { 13 },
-        { 16 },
-        { 9 },
-        { 12 },
-        { 6 },
-        { 15 },
-        { 2 },
-        { 10 },
-        { 8 },
-        { 7 },
-        { 14 },
-        { 3 },
-        { 11 },
-        { 0 },
-        { 0 },
-        { 0 },
-    },
-    {
-        0x00D00000, 0x01000000, 0x01300000, 0x01600000, 0x01900000, 0x01C00000, 0x01F00000,
-        0x02200000, 0x02500000, 0x02800000, 0x02800000, 0x02800000, 0x02800000, 0x02800000,
-        0x02800000, 0x02800000, 0x02800000, 0x02800000,
-    },
-    { 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0 },
+/* by page: the items the cursor can be on, end not included */
+const PageRange pageRanges[10] = {
+    { 1, 7 }, { 1, 8 }, { 2, 13 }, { 1, 10 }, { 1, 4 }, { 1, 5 }, { 0, 0 }, { 0, 0 }, { 1, 3 }, { 1, 10 },
+};
+/* frame of each character's icon, in the rankings and above the matrix's columns */
+const u8 rankIconFrames[20] = { 0, 1, 4, 5, 13, 16, 9, 12, 6, 15, 2, 8, 10, 7, 3, 14, 11 };
+const u8 matrixIconFrames[20] = { 0, 1, 4, 5, 13, 16, 9, 12, 6, 15, 2, 10, 8, 7, 14, 3, 11 };
+/* the matrix's columns from left to right: x (16.16), alpha and whether it is shown */
+const s32 matrixColX[18] = {
+    0xD00000, 0x1000000, 0x1300000, 0x1600000, 0x1900000, 0x1C00000, 0x1F00000, 0x2200000, 0x2500000,
+    0x2800000, 0x2800000, 0x2800000, 0x2800000, 0x2800000, 0x2800000, 0x2800000, 0x2800000, 0x2800000,
+};
+const s32 matrixColAlpha[18] = { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
+const u8 matrixColShow[18] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+/* colours of the title menu's bars, and of the pad configuration's button names */
+const u32 titleMenuColors[11] = {
+    0xA0100000, 0x78102800, 0x50105000, 0x28107800, 0x0010A000, 0x00445800,
+    0x00A01000, 0x4B8C1000, 0x96781000, 0x99540C00, 0x9C320800,
+};
+const u32 padButtonColors[7] = {
+    0x40FF40FF, 0xFF4040FF, 0x808080FF, 0x808080FF, 0x808080FF, 0x808080FF, 0x4040FFFF,
 };
 
 /* bit 0: stages 3, 17 and 18 are unlocked */
@@ -917,14 +748,14 @@ static inline void stepValue(s16 *value, s32 delta, s16 start, s16 end) {
 /* step the value at v, then show the text of the new choice */
 #define STEP_ROW(v, table) \
     stepValue(&(v), delta, start, end); \
-    o->text = text->table[row][v]
+    o->text = table[row][v]
 
 /* the same, skipping the choices that are still locked */
 #define STEP_ROW_WHILE(v, table, locked) \
     do { \
         stepValue(&(v), delta, start, end); \
     } while (locked); \
-    o->text = text->table[row][v]
+    o->text = table[row][v]
 
 typedef struct PadRow { s16 v[9]; } PadRow;
 typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
@@ -938,7 +769,7 @@ typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
     } else if (PAD_VALUE(n) < start) { \
         PAD_VALUE(n) = end - 1; \
     } \
-    o->text = text->table[row][PAD_VALUE(n)]
+    o->text = table[row][PAD_VALUE(n)]
 
 typedef struct PadMap { s16 v[8]; } PadMap;
 typedef struct PadSave { u8 pad0[0x914]; PadMap maps[4]; } PadSave;
@@ -967,17 +798,6 @@ short optConvertButton(int a, short b) {
     }
     return 0;
 }
-
-/* Option menu values: [0] settings, [0x16] four 9-entry button configs; then the saved copy. */
-s16 menuWork[0x3A];
-s16 menuSavedWork[0x3A];
-s16 lbl_801AC798[10];
-/* Option menu rows, top to bottom: text alpha, height, text y, bar y, bar alpha. */
-s32 menuTextAlpha[11];
-s32 lbl_801AC7D8[11];
-s32 lbl_801AC804[11];
-s32 lbl_801AC830[11];
-s32 menuBarAlpha[11];
 
 s32 menuLoadPage(u32 arg0) {
     typedef struct PadSave2D { u8 pad0[0x914]; s16 maps[4][8]; } PadSave2D;
@@ -1166,8 +986,6 @@ s32 menuStorePage(s32 arg0) {
 }
 
 s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
-    s16 *rt = menuWork;
-    MenuValues *text = (MenuValues *)"GAME SETTINGS";
     Obj2d **items;
     int i;
     s32 sel[13];
@@ -1176,98 +994,98 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
     case 0:
         items = (Obj2d **)((SelMenuA *)a)->items;
         for (i = 0; i < 7; i++) {
-            items[i]->text = text->page0[i];
+            items[i]->text = menuNames[i];
         }
         break;
     case 1:
         items = (Obj2d **)((SelMenuA *)a)->items;
         sel[0] = 0;
-        sel[1] = rt[0];
-        sel[2] = rt[1];
-        sel[3] = rt[4];
-        sel[4] = rt[2];
-        sel[5] = rt[3];
+        sel[1] = menuWork[0];
+        sel[2] = menuWork[1];
+        sel[3] = menuWork[4];
+        sel[4] = menuWork[2];
+        sel[5] = menuWork[3];
         sel[6] = 0;
         sel[7] = 0;
         for (i = 0; i < 8; i++) {
-            items[10 + i]->text = text->page1[i][sel[i]];
+            items[10 + i]->text = page1Values[i][sel[i]];
         }
         break;
     case 2:
         if (player == 0) {
             sel[0] = 0;
             sel[1] = 0;
-            sel[2] = rt[player * 9 + 0x16];
-            sel[3] = rt[player * 9 + 0x17];
-            sel[4] = rt[player * 9 + 0x18];
-            sel[5] = rt[player * 9 + 0x19];
-            sel[6] = rt[player * 9 + 0x1A];
-            sel[7] = rt[player * 9 + 0x1B];
-            sel[8] = rt[player * 9 + 0x1C];
+            sel[2] = menuWork[player * 9 + 0x16];
+            sel[3] = menuWork[player * 9 + 0x17];
+            sel[4] = menuWork[player * 9 + 0x18];
+            sel[5] = menuWork[player * 9 + 0x19];
+            sel[6] = menuWork[player * 9 + 0x1A];
+            sel[7] = menuWork[player * 9 + 0x1B];
+            sel[8] = menuWork[player * 9 + 0x1C];
             sel[9] = 0;
-            sel[10] = rt[player * 9 + 0x1E];
+            sel[10] = menuWork[player * 9 + 0x1E];
             sel[11] = 0;
             sel[12] = 0;
             for (i = 0; i < 13; i++) {
-                ((Obj2d *(*)[13])b)[player][i]->text = ((char *(*)[8])text->page2)[i][sel[i]];
+                ((Obj2d *(*)[13])b)[player][i]->text = page2Values[i][sel[i]];
             }
         } else if (player == 1) {
             sel[0] = 1;
             sel[1] = 1;
-            sel[2] = rt[player * 9 + 0x16];
-            sel[3] = rt[player * 9 + 0x17];
-            sel[4] = rt[player * 9 + 0x18];
-            sel[5] = rt[player * 9 + 0x19];
-            sel[6] = rt[player * 9 + 0x1A];
-            sel[7] = rt[player * 9 + 0x1B];
-            sel[8] = rt[player * 9 + 0x1C];
+            sel[2] = menuWork[player * 9 + 0x16];
+            sel[3] = menuWork[player * 9 + 0x17];
+            sel[4] = menuWork[player * 9 + 0x18];
+            sel[5] = menuWork[player * 9 + 0x19];
+            sel[6] = menuWork[player * 9 + 0x1A];
+            sel[7] = menuWork[player * 9 + 0x1B];
+            sel[8] = menuWork[player * 9 + 0x1C];
             sel[9] = 0;
-            sel[10] = rt[player * 9 + 0x1E];
+            sel[10] = menuWork[player * 9 + 0x1E];
             sel[11] = 0;
             sel[12] = 0;
             for (i = 0; i < 13; i++) {
-                ((Obj2d *(*)[13])b)[player][i]->text = ((char *(*)[8])text->page2)[i][sel[i]];
+                ((Obj2d *(*)[13])b)[player][i]->text = page2Values[i][sel[i]];
             }
         }
         break;
     case 3:
         items = (Obj2d **)((SelMenuA *)a)->items;
-        sprintf(text->page3[2][0], text->fmt2, rt[10]);
-        sprintf(text->page3[3][0], text->fmt3, rt[9]);
-        sprintf(text->page3[7][0], text->fmt7, rt[13] + 1);
+        sprintf(page3Values[2][0], "MUSIC VOLUME          %3d", menuWork[10]);
+        sprintf(page3Values[3][0], "SFX VOLUME            %3d", menuWork[9]);
+        sprintf(page3Values[7][0], "SFX PLAYER            %3d", menuWork[13] + 1);
         sel[0] = 0;
-        sel[1] = rt[8];
+        sel[1] = menuWork[8];
         sel[2] = 0;
         sel[3] = 0;
         sel[4] = 0;
-        sel[6] = sel[5] = rt[11];
-        sel[7] = rt[12];
+        sel[6] = sel[5] = menuWork[11];
+        sel[7] = menuWork[12];
         sel[8] = 0;
         sel[9] = 0;
         sel[10] = 0;
         for (i = 0; i < 10; i++) {
-            items[10 + i]->text = ((char *(*)[30])text->page3)[i][sel[i]];
+            items[10 + i]->text = page3Values[i][sel[i]];
         }
         break;
     case 4:
         items = (Obj2d **)((SelMenuA *)a)->items;
         sel[0] = 0;
-        sel[1] = rt[0x12];
-        sel[2] = rt[0x13];
+        sel[1] = menuWork[0x12];
+        sel[2] = menuWork[0x13];
         sel[3] = 0;
         for (i = 0; i < 4; i++) {
-            items[10 + i]->text = text->page4[i][sel[i]];
+            items[10 + i]->text = page4Values[i][sel[i]];
         }
         break;
     case 5:
         items = (Obj2d **)((SelMenuA *)a)->items;
         sel[0] = 0;
-        sel[1] = rt[0x14];
+        sel[1] = menuWork[0x14];
         sel[2] = 0;
         sel[3] = 0;
         sel[4] = 0;
         for (i = 0; i < 5; i++) {
-            items[10 + i]->text = text->page5[i][sel[i]];
+            items[10 + i]->text = page5Values[i][sel[i]];
         }
         break;
     case 8:
@@ -1276,24 +1094,24 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
         sel[1] = moviePlayerSel;
         sel[2] = 0;
         for (i = 0; i < 3; i++) {
-            items[10 + i]->text = text->page8[i][sel[i]];
+            items[10 + i]->text = page8Values[i][sel[i]];
         }
         break;
     case 9:
         items = (Obj2d **)((SelMenuA *)a)->items;
         sel[0] = 0;
-        sel[1] = rt[0x75];
-        sel[2] = rt[0x76];
-        sel[3] = rt[0x77];
-        sel[4] = rt[0x78];
-        sel[5] = rt[0x79];
-        sel[6] = rt[0x7A];
-        sel[7] = rt[0x7B];
-        sel[8] = rt[0x7C];
+        sel[1] = cheatsWork[1];
+        sel[2] = cheatsWork[2];
+        sel[3] = cheatsWork[3];
+        sel[4] = cheatsWork[4];
+        sel[5] = cheatsWork[5];
+        sel[6] = cheatsWork[6];
+        sel[7] = cheatsWork[7];
+        sel[8] = cheatsWork[8];
         sel[9] = 0;
         sel[10] = 0;
         for (i = 0; i < 10; i++) {
-            items[10 + i]->text = ((char *(*)[4])text->page9)[i][sel[i]];
+            items[10 + i]->text = page9Values[i][sel[i]];
         }
         break;
     }
@@ -1368,14 +1186,14 @@ s32 menuSetDefaults(u32 arg0, s32 arg1) {
         options->opt[20] = 0;
         break;
     case 9:
-        menuWork[0x75] = 0;
-        menuWork[0x76] = 0;
-        menuWork[0x77] = 0;
-        menuWork[0x78] = 0;
-        menuWork[0x79] = 0;
-        menuWork[0x7A] = 0;
-        menuWork[0x7B] = 0;
-        menuWork[0x7C] = 0;
+        cheatsWork[1] = 0;
+        cheatsWork[2] = 0;
+        cheatsWork[3] = 0;
+        cheatsWork[4] = 0;
+        cheatsWork[5] = 0;
+        cheatsWork[6] = 0;
+        cheatsWork[7] = 0;
+        cheatsWork[8] = 0;
         break;
     }
     return 0;
@@ -1411,20 +1229,150 @@ s32 menuIsChanged(void) {
     return 0;
 }
 
-/* label strings of each page's cursor items, two per choice */
-typedef struct MenuLabels {
-    u8 pad0[0x1FB4];
-    char *page0[44][2];
-    u8 pad2114[4];
-    char *page1[37][2];
-    char *page2[13][8][2];
-    u8 pad2580[0x108];
-    char *page3[22][2];
-    char *page5[8][2];
-    char *page8[51][2];
-    u8 pad2910[4];
-    char *page9[1][2];
-} MenuLabels;
+/* two lines of help for the item under the cursor, by page */
+static char *menuLabels[7][2] = {
+    { NULL },
+    { "Change various game settings.", " " },
+    { "Change Player 1 and Player 2 controller configurations.", " " },
+    { "Adjust volume levels and choose stereo or mono output.", " " },
+    { "View statistics for each character.", " " },
+    { "Save and load game data.", " " },
+    { "Return to main menu.", " " },
+};
+static char *page1Labels[8][2] = {
+    { NULL },
+    { "Set the computer opponent strength.", " " },
+    { "Set the player-character strength.", " " },
+    { "Set the time limit for one round.", " " },
+    { "Set the number of rounds required to win one match.", " " },
+    { "Set the number of team members used in", "TEAM BATTLE and VS TEAM BATTLE modes." },
+    { "Go back to default game settings.", " " },
+    { "Return to options menu.", " " },
+};
+/* these also depend on the button */
+static char *page2Labels[13][8][2] = {
+    { { NULL } },
+    { { NULL } },
+    {
+        { "Punch", " " },
+        { "Kick", " " },
+        { "Beastorize", "Beast attacks" },
+        { "Block", "Evade" },
+        { "Side-step out of screen", " " },
+        { "Side-step into screen", " " },
+        { "Hyper-beast transformation", " " },
+        { " ", " " },
+    },
+    {
+        { "Punch", " " },
+        { "Kick", " " },
+        { "Beastorize", "Beast attacks" },
+        { "Block", "Evade" },
+        { "Side-step out of screen", " " },
+        { "Side-step into screen", " " },
+        { "Hyper-beast transformation", " " },
+        { " ", " " },
+    },
+    {
+        { "Punch", " " },
+        { "Kick", " " },
+        { "Beastorize", "Beast attacks" },
+        { "Block", "Evade" },
+        { "Side-step out of screen", " " },
+        { "Side-step into screen", " " },
+        { "Hyper-beast transformation", " " },
+        { " ", " " },
+    },
+    {
+        { "Punch", " " },
+        { "Kick", " " },
+        { "Beastorize", "Beast attacks" },
+        { "Block", "Evade" },
+        { "Side-step out of screen", " " },
+        { "Side-step into screen", " " },
+        { "Hyper-beast transformation", " " },
+        { " ", " " },
+    },
+    {
+        { "Punch", " " },
+        { "Kick", " " },
+        { "Beastorize", "Beast attacks" },
+        { "Block", "Evade" },
+        { "Side-step out of screen", " " },
+        { "Side-step into screen", " " },
+        { "Hyper-beast transformation", " " },
+        { " ", " " },
+    },
+    {
+        { "Punch", " " },
+        { "Kick", " " },
+        { "Beastorize", "Beast attacks" },
+        { "Block", "Evade" },
+        { "Side-step out of screen", " " },
+        { "Side-step into screen", " " },
+        { "Hyper-beast transformation", " " },
+        { " ", " " },
+    },
+    {
+        { "Punch", " " },
+        { "Kick", " " },
+        { "Beastorize", "Beast attacks" },
+        { "Block", "Evade" },
+        { "Side-step out of screen", " " },
+        { "Side-step into screen", " " },
+        { "Hyper-beast transformation", " " },
+        { " ", " " },
+    },
+    { { NULL } },
+    {
+        { "Turn rumble feature on/off", " " },
+    },
+    {
+        { "Go back to default controls", " " },
+    },
+    {
+        { "Return to pause menu", " " },
+        { "Return to options menu", " " },
+        { "Return to training menu", " " },
+    },
+};
+static char *page3Labels[10][2] = {
+    { NULL },
+    { "Choose stereo or mono audio output.", " " },
+    { "Adjust music volume.", " " },
+    { "Adjust sound effects volume.", " " },
+    { "Play various tracks of game music.", "PLAY:X Button   STOP:Y Button" },
+    { NULL },
+    { "Choose type of sound effect to test.", " " },
+    { "Test various sound effects.", "PLAY:X Button   STOP:Y Button" },
+    { "Go back to default audio settings.", " " },
+    { "Return to options menu.", " " },
+};
+static char *page5Labels[5][2] = {
+    { NULL },
+    { "Turn auto save on/off.", " " },
+    { "Load game data from a Memory Card.", " " },
+    { "Save game data to a Memory Card.", " " },
+    { "Return to options menu.", " " },
+};
+static char *page8Labels[3][2] = {
+    { NULL },
+    { "Choose a movie to view.", "PLAY:X Button   STOP:Y Button" },
+    { "Return to main menu.", " " },
+};
+static char *page9Labels[10][2] = {
+    { NULL },
+    { "Turn CHEATS on/off. If you play with CHEATS on,", "your statistics will not be recorded." },
+    { "Adjust your character's appearance.", " " },
+    { "Adjust the walls in the stages.", " " },
+    { "Adjust the speed of the characters.", " " },
+    { "Turn blocking on/off.", " " },
+    { "Play the game at maximum difficulty.", " " },
+    { "Knock your opponent down, or be knocked down", "with a single attack." },
+    { "Play the game in one form only,", "no transformations allowed." },
+    { "Return to main menu.", " " },
+};
+
 /* one-player menu, from 0xAC */
 typedef struct LabelMenuA { Obj2d *items[71]; Obj2d *label[2]; u8 pad124[0x10]; s32 sel; } LabelMenuA;
 /* two-player menu */
@@ -1439,7 +1387,7 @@ typedef struct LabelMenuB { Obj2d *items[58]; Obj2d *label[2][2]; u8 padF8[0x14]
         o->y = (o->h * i + 0x168) << 16; \
         o->color = -0x100; \
         o->destColor = -1; \
-        o->text = ((char *(*)[2])text->table)[p->sel][i]; \
+        o->text = table[p->sel][i]; \
         o->colorTime = 0x14; \
         o->animFlags |= 4; \
         o->flags &= ~0x10000; \
@@ -1452,8 +1400,6 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
     SelMenuA *menu = (SelMenuA *)a;
     LabelMenuB *b = (LabelMenuB *)b0;
     LabelMenuA *p;
-    u8 *rt = (u8 *)RT;
-    MenuLabels *text = (MenuLabels *)"GAME SETTINGS";
     s32 page;
     s32 v;
     u32 sel;
@@ -1465,13 +1411,13 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
         page = b->page;
         sel = b->sel[d];
         switch (sel) {
-        case 2: v = ((s16 *)(rt + 0x2C))[d * 9 + 0]; break;
-        case 3: v = ((s16 *)(rt + 0x2C))[d * 9 + 1]; break;
-        case 4: v = ((s16 *)(rt + 0x2C))[d * 9 + 2]; break;
-        case 5: v = ((s16 *)(rt + 0x2C))[d * 9 + 3]; break;
-        case 6: v = ((s16 *)(rt + 0x2C))[d * 9 + 4]; break;
-        case 7: v = ((s16 *)(rt + 0x2C))[d * 9 + 5]; break;
-        case 8: v = ((s16 *)(rt + 0x2C))[d * 9 + 6]; break;
+        case 2: v = menuWork[d * 9 + 0x16 + 0]; break;
+        case 3: v = menuWork[d * 9 + 0x16 + 1]; break;
+        case 4: v = menuWork[d * 9 + 0x16 + 2]; break;
+        case 5: v = menuWork[d * 9 + 0x16 + 3]; break;
+        case 6: v = menuWork[d * 9 + 0x16 + 4]; break;
+        case 7: v = menuWork[d * 9 + 0x16 + 5]; break;
+        case 8: v = menuWork[d * 9 + 0x16 + 6]; break;
         case 0:
         case 1:
         case 9:
@@ -1483,10 +1429,10 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
     if (c == 1) {
         switch (page) {
         case 0:
-            SET_LABELS(page0);
+            SET_LABELS(menuLabels);
             break;
         case 1:
-            SET_LABELS(page1);
+            SET_LABELS(page1Labels);
             break;
         case 2:
             for (i = 0; i < 2; i++) {
@@ -1501,11 +1447,11 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
                 o->y = (o->h * i + 0x16E) << 16;
                 o->color = -0x100;
                 o->destColor = -1;
-                o->text = ((char *(*)[8][2])text->page2)[b->sel[d]][v][i];
+                o->text = page2Labels[b->sel[d]][v][i];
                 if (gameWork.mode == 0 && (s32)b->sel[d] == 12) {
-                    o->text = ((char *(*)[8][2])text->page2)[b->sel[d]][1][i];
+                    o->text = page2Labels[b->sel[d]][1][i];
                 } else if (gameWork.mode == 4 && (s32)b->sel[d] == 12) {
-                    o->text = ((char *(*)[8][2])text->page2)[b->sel[d]][2][i];
+                    o->text = page2Labels[b->sel[d]][2][i];
                 }
                 o->colorTime = 0x14;
                 o->animFlags |= 4;
@@ -1513,16 +1459,16 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
             }
             break;
         case 3:
-            SET_LABELS(page3);
+            SET_LABELS(page3Labels);
             break;
         case 5:
-            SET_LABELS(page5);
+            SET_LABELS(page5Labels);
             break;
         case 8:
-            SET_LABELS(page8);
+            SET_LABELS(page8Labels);
             break;
         case 9:
-            SET_LABELS(page9);
+            SET_LABELS(page9Labels);
             break;
         }
     } else if (c == 0) {
@@ -1584,7 +1530,7 @@ typedef struct ArrowMenuB { Obj2d *items[54]; Obj2d *arrow[2][2]; u8 padE8[0x24]
         break; \
     }
 
-extern s32 lbl_801FE5AC;
+static char *menuArrow = ">";
 s32 menuSetArrows(u8 *arg0, u8 *arg1, s32 mode, s32 val, s32 idx) {
     Obj2d *left;
     Obj2d *right;
@@ -1613,9 +1559,9 @@ s32 menuSetArrows(u8 *arg0, u8 *arg1, s32 mode, s32 val, s32 idx) {
         switch (page) {
         case 0:
             left->color = 0xff8020ff;
-            left->text = (char *)lbl_801FE5AC;
+            left->text = menuArrow;
             right->color = 0xff8020ff;
-            right->text = (char *)lbl_801FE5AC;
+            right->text = menuArrow;
             break;
         case 1:
             left->x = 0x1710000;
@@ -1631,23 +1577,23 @@ s32 menuSetArrows(u8 *arg0, u8 *arg1, s32 mode, s32 val, s32 idx) {
                 left->w = -0x12;
                 left->h = 0x12;
                 left->color = 0xff8020ff;
-                left->text = (char *)lbl_801FE5AC;
+                left->text = menuArrow;
                 right->x = 0x1200000;
                 right->w = 0x12;
                 right->h = 0x12;
                 right->color = 0xff8020ff;
-                right->text = (char *)lbl_801FE5AC;
+                right->text = menuArrow;
             } else if (idx == 1) {
                 left->x = 0x1cb0000;
                 left->w = -0x12;
                 left->h = 0x12;
                 left->color = 0xff8020ff;
-                left->text = (char *)lbl_801FE5AC;
+                left->text = menuArrow;
                 right->x = 0x2640000;
                 right->w = 0x12;
                 right->h = 0x12;
                 right->color = 0xff8020ff;
-                right->text = (char *)lbl_801FE5AC;
+                right->text = menuArrow;
             }
             break;
         case 3:
@@ -1679,24 +1625,24 @@ s32 menuSetArrows(u8 *arg0, u8 *arg1, s32 mode, s32 val, s32 idx) {
             left->w = -0x12;
             left->h = 0x12;
             left->color = 0xff8020ff;
-            left->text = (char *)lbl_801FE5AC;
+            left->text = menuArrow;
             right->x = 0x19e0000;
             right->w = 0x12;
             right->h = 0x12;
             right->color = 0xff8020ff;
-            right->text = (char *)lbl_801FE5AC;
+            right->text = menuArrow;
             break;
         case 9:
             left->x = 0x1830000;
             left->w = -0x12;
             left->h = 0x12;
             left->color = 0xff8020ff;
-            left->text = (char *)lbl_801FE5AC;
+            left->text = menuArrow;
             right->x = 0x2520000;
             right->w = 0x12;
             right->h = 0x12;
             right->color = 0xff8020ff;
-            right->text = (char *)lbl_801FE5AC;
+            right->text = menuArrow;
             break;
         }
         break;
@@ -1915,7 +1861,7 @@ s32 menuUpdateArrows(u8 *arg0, u8 *arg1, s32 c, s32 i) {
         case 2:
             if (!(optionData.unlockedCheats & 7)) sel--;
         case 1:
-            ARROWS_ON_ROW(arg0, 0, c, (0x138 / lbl_801AC798[0]) * sel + 0x30, 0);
+            ARROWS_ON_ROW(arg0, 0, c, (0x138 / cheatsWork[0]) * sel + 0x30, 0);
             break;
         case 0:
         case 9:
@@ -1931,13 +1877,17 @@ s32 menuUpdateArrows(u8 *arg0, u8 *arg1, s32 c, s32 i) {
     return 0;
 }
 
+/* changes with the bank chosen on page 3 */
+static PageRange page3Ranges[10] = {
+    { 0, 0 }, { 0, 2 }, { 0, 101 }, { 0, 101 }, { 0, 23 }, { 0, 0 }, { 0, 29 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
+};
+
 s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
 #define LOCKED(v, n, flags, bit) ((v) == (n) && !((flags) & (bit)))
 #define VALUE(n) (menuWork[n])
-#define EXTRA(n) (lbl_801AC798[n])
+#define EXTRA(n) (cheatsWork[n])
     extern void padRumbleSet(s32, s32);
     extern s32 statsShowVersus(void *, s32, void *);
-    MenuValues *text = (MenuValues *)"GAME SETTINGS";
     SelMenuA *menu = (SelMenuA *)a;
     SelMenuB *menu2 = (SelMenuB *)b;
     u32 flags2, flags;
@@ -1964,11 +1914,11 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         start = page1Ranges[row].start;
         end = page1Ranges[row].end;
         switch (row) {
-        case 1: STEP_ROW(VALUE(0), page1); break;
-        case 2: STEP_ROW(VALUE(1), page1); break;
-        case 3: STEP_ROW(VALUE(4), page1); break;
-        case 4: STEP_ROW(VALUE(2), page1); break;
-        case 5: STEP_ROW(VALUE(3), page1); break;
+        case 1: STEP_ROW(VALUE(0), page1Values); break;
+        case 2: STEP_ROW(VALUE(1), page1Values); break;
+        case 3: STEP_ROW(VALUE(4), page1Values); break;
+        case 4: STEP_ROW(VALUE(2), page1Values); break;
+        case 5: STEP_ROW(VALUE(3), page1Values); break;
         case 0:
         case 6:
         case 7:
@@ -1980,15 +1930,15 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         start = page2Ranges[row].start;
         end = page2Ranges[row].end;
         switch (row) {
-        case 2: STEP_PAD_ROW(0, page2); break;
-        case 3: STEP_PAD_ROW(1, page2); break;
-        case 4: STEP_PAD_ROW(2, page2); break;
-        case 5: STEP_PAD_ROW(3, page2); break;
-        case 6: STEP_PAD_ROW(4, page2); break;
-        case 7: STEP_PAD_ROW(5, page2); break;
-        case 8: STEP_PAD_ROW(6, page2); break;
+        case 2: STEP_PAD_ROW(0, page2Values); break;
+        case 3: STEP_PAD_ROW(1, page2Values); break;
+        case 4: STEP_PAD_ROW(2, page2Values); break;
+        case 5: STEP_PAD_ROW(3, page2Values); break;
+        case 6: STEP_PAD_ROW(4, page2Values); break;
+        case 7: STEP_PAD_ROW(5, page2Values); break;
+        case 8: STEP_PAD_ROW(6, page2Values); break;
         case 10:
-            STEP_PAD_ROW(8, page2);
+            STEP_PAD_ROW(8, page2Values);
             if ((optionData.rumble[player] = PAD_VALUE(8)) == 1) {
                 padRumblePlay(player, 0, 60);
             }
@@ -2006,42 +1956,42 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         }
         break;
     case 3:
-        start = text->range3[row].start;
-        end = text->range3[row].end;
+        start = page3Ranges[row].start;
+        end = page3Ranges[row].end;
         switch (row) {
         case 1:
-            STEP_ROW(VALUE(8), page3);
+            STEP_ROW(VALUE(8), page3Values);
             sndSetStereo(VALUE(8));
             break;
         case 2:
             stepValue(&VALUE(10), delta, start, end);
-            sprintf(text->page3[2][0], text->fmt2, VALUE(10));
+            sprintf(page3Values[2][0], "MUSIC VOLUME          %3d", VALUE(10));
             bgmSetVolume(VALUE(10));
             break;
         case 3:
             stepValue(&VALUE(9), delta, start, end);
-            sprintf(text->page3[3][0], text->fmt3, VALUE(9));
+            sprintf(page3Values[3][0], "SFX VOLUME            %3d", VALUE(9));
             seSetVolume(VALUE(9));
             break;
         case 4:
             flags = optionData.unlockedChrs;
             flags2 = getStageUnlocks();
-            STEP_ROW_WHILE(VALUE(11), page3,
+            STEP_ROW_WHILE(VALUE(11), page3Values,
                 LOCKED(VALUE(11), 13, flags, 8) || LOCKED(VALUE(11), 12, flags, 4) ||
                 LOCKED(VALUE(11), 14, flags, 2) || LOCKED(VALUE(11), 3, flags2, 1) ||
                 LOCKED(VALUE(11), 17, flags2, 1) || LOCKED(VALUE(11), 18, flags2, 1));
-            items->items[15]->text = text->page3[5][VALUE(11)];
+            items->items[15]->text = page3Values[5][VALUE(11)];
             break;
         case 6:
             flags = optionData.unlockedChrs;
-            STEP_ROW_WHILE(VALUE(12), page3,
+            STEP_ROW_WHILE(VALUE(12), page3Values,
                 LOCKED(VALUE(12), 12, flags, 2) || LOCKED(VALUE(12), 11, flags, 8) ||
                 LOCKED(VALUE(12), 10, flags, 4) || LOCKED(VALUE(12), 16, flags, 8) ||
                 LOCKED(VALUE(12), 18, flags, 4) || LOCKED(VALUE(12), 20, flags, 1) ||
                 LOCKED(VALUE(12), 25, flags, 2));
             VALUE(13) = 0;
-            sprintf(text->page3[7][0], text->fmt7, VALUE(13) + 1);
-            text->range3[7].end = voiceRanges[VALUE(12)].end;
+            sprintf(page3Values[7][0], "SFX PLAYER            %3d", VALUE(13) + 1);
+            page3Ranges[7].end = voiceRanges[VALUE(12)].end;
             break;
         case 7: {
             s16 last = voiceRanges[VALUE(12)].end;
@@ -2053,7 +2003,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
             } while (VALUE(12) == 2 &&
                      (LOCKED(VALUE(13), 3, flags, 8) || LOCKED(VALUE(13), 5, flags, 4) ||
                       LOCKED(VALUE(13), 7, flags, 1) || LOCKED(VALUE(13), 12, flags, 2)));
-            sprintf(text->page3[7][0], text->fmt7, VALUE(13) + 1);
+            sprintf(page3Values[7][0], "SFX PLAYER            %3d", VALUE(13) + 1);
             break;
         }
         case 0:
@@ -2069,7 +2019,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         end = page4Ranges[row].end;
         switch (row) {
         case 1:
-            STEP_ROW_WHILE(VALUE(0x12), page4, VALUE(0x12) == 0);
+            STEP_ROW_WHILE(VALUE(0x12), page4Values, VALUE(0x12) == 0);
             if (VALUE(0x12) >= 4) {
                 items->items[12]->flags &= ~0x10000;
             } else {
@@ -2079,7 +2029,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
             break;
         case 2:
             flags = optionData.unlockedChrs;
-            STEP_ROW_WHILE(VALUE(0x13), page4, VALUE(0x13) == 0 || SLOT_HIDDEN(VALUE(0x13), flags));
+            STEP_ROW_WHILE(VALUE(0x13), page4Values, VALUE(0x13) == 0 || SLOT_HIDDEN(VALUE(0x13), flags));
             if (VALUE(0x12) == 4) {
                 statsShowVersus(a, VALUE(0x13), arg2);
             }
@@ -2097,7 +2047,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         start = page5Ranges[row].start;
         end = page5Ranges[row].end;
         switch (row) {
-        case 1: STEP_ROW(VALUE(0x14), page5); break;
+        case 1: STEP_ROW(VALUE(0x14), page5Values); break;
         case 0:
         case 2:
         default:
@@ -2108,7 +2058,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         start = page8Ranges[row].start;
         end = page8Ranges[row].end;
         switch (row) {
-        case 1: STEP_ROW_WHILE(moviePlayerSel, page8, moviePlayerIsUnlocked(moviePlayerSel) == 0); break;
+        case 1: STEP_ROW_WHILE(moviePlayerSel, page8Values, moviePlayerIsUnlocked(moviePlayerSel) == 0); break;
         case 0:
         case 2:
         default:
@@ -2120,32 +2070,32 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         end = page9Ranges[row].end;
         switch (row) {
         case 1:
-            STEP_ROW(EXTRA(1), page9);
+            STEP_ROW(EXTRA(1), page9Values);
             cheatsSetColors(a, EXTRA(1));
             break;
         case 2:
             flags = optionData.unlockedCheats;
-            STEP_ROW_WHILE(EXTRA(2), page9,
+            STEP_ROW_WHILE(EXTRA(2), page9Values,
                 LOCKED(EXTRA(2), 1, flags, 1) || LOCKED(EXTRA(2), 2, flags, 2) ||
                 LOCKED(EXTRA(2), 3, flags, 4));
             break;
         case 3:
             flags = optionData.unlockedCheats;
-            STEP_ROW_WHILE(EXTRA(3), page9,
+            STEP_ROW_WHILE(EXTRA(3), page9Values,
                 LOCKED(EXTRA(3), 1, flags, 8) || LOCKED(EXTRA(3), 2, flags, 0x10) ||
                 LOCKED(EXTRA(3), 3, flags, 0x20));
             break;
         case 4:
             flags = optionData.unlockedCheats;
-            STEP_ROW_WHILE(EXTRA(4), page9,
+            STEP_ROW_WHILE(EXTRA(4), page9Values,
                 LOCKED(EXTRA(4), 1, flags, 0x40) || LOCKED(EXTRA(4), 2, flags, 0x80));
             break;
-        case 5: STEP_ROW(EXTRA(5), page9); break;
-        case 6: STEP_ROW(EXTRA(6), page9); break;
-        case 7: STEP_ROW(EXTRA(7), page9); break;
+        case 5: STEP_ROW(EXTRA(5), page9Values); break;
+        case 6: STEP_ROW(EXTRA(6), page9Values); break;
+        case 7: STEP_ROW(EXTRA(7), page9Values); break;
         case 8:
             flags = optionData.unlockedCheats;
-            STEP_ROW_WHILE(EXTRA(8), page9,
+            STEP_ROW_WHILE(EXTRA(8), page9Values,
                 LOCKED(EXTRA(8), 1, flags, 0x800) || LOCKED(EXTRA(8), 2, flags, 0x1000) ||
                 LOCKED(EXTRA(8), 3, flags, 0x2000));
             break;
@@ -2166,7 +2116,6 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
 }
 
 s32 menuHighlightItem(SelMenuA *a, SelMenuB *b, void *c) {
-    Lbl80178CE8 *tbl = &lbl_80178CE8;
     s32 start;
     s32 end;
     SelInner *p;
@@ -2180,8 +2129,8 @@ s32 menuHighlightItem(SelMenuA *a, SelMenuB *b, void *c) {
         list = p->items;
         list += 10;
         page = p->page;
-        start = tbl->ranges[page].start;
-        end = tbl->ranges[page].end;
+        start = pageRanges[page].start;
+        end = pageRanges[page].end;
         if (page == 0) {
             list = p->items;
         }
@@ -2195,8 +2144,8 @@ s32 menuHighlightItem(SelMenuA *a, SelMenuB *b, void *c) {
         }
     } else if (b != NULL) {
         page = b->page;
-        start = tbl->ranges[page].start;
-        end = tbl->ranges[page].end;
+        start = pageRanges[page].start;
+        end = pageRanges[page].end;
         for (i = 0; i < 2; i++) {
             list = &b->items[i * 13];
             for (j = start; j < end; j++) {
@@ -2578,12 +2527,6 @@ s32 optionsShowAudio(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-/* GUESS: file names of the sound test's voice banks, at lbl_80181170 */
-typedef struct BankText {
-    u8 pad0[0x2B48];
-    char files[25][0x18];
-} BankText;
-
 /* release the banks loaded so far */
 static inline void freeVoiceBanks(void) {
     while (menuWork[17] != 0) {
@@ -2604,10 +2547,10 @@ static inline s32 loadVoiceBank(char *name, s32 bank, s32 group) {
     return 0;
 }
 
-/* load voice bank file n, then leave the loading state */
-#define LOAD_VOICE_BANK(n, bank, group) \
+/* load a voice bank file, then leave the loading state */
+#define LOAD_VOICE_BANK(name, bank, group) \
     { \
-        s32 loaded = loadVoiceBank(text->files[n], bank, group); \
+        s32 loaded = loadVoiceBank(name, bank, group); \
         if (loaded) { \
             p->f138 = 0xF0; \
         } \
@@ -2615,7 +2558,6 @@ static inline s32 loadVoiceBank(char *name, s32 bank, s32 group) {
 
 /* change the loaded voice bank to the selected one */
 s32 optionsLoadVoices(u8 *arg0, s32 arg1) {
-    BankText *text = (BankText *)"GAME SETTINGS";
     SelA *p = (SelA *)(arg0 + 0xAC);
 
     switch (p->f138) {
@@ -2632,82 +2574,82 @@ s32 optionsLoadVoices(u8 *arg0, s32 arg1) {
             p->f138 = 0xF0;
             break;
         case 3:
-            LOAD_VOICE_BANK(0, 1, 4);
+            LOAD_VOICE_BANK("fpack/stg/0010000.fpk", 1, 4);
             break;
         case 4:
-            LOAD_VOICE_BANK(1, 2, 4);
+            LOAD_VOICE_BANK("fpack/stg/0020000.fpk", 2, 4);
             break;
         case 5:
-            LOAD_VOICE_BANK(2, 3, 4);
+            LOAD_VOICE_BANK("fpack/stg/0030000.fpk", 3, 4);
             break;
         case 6:
-            LOAD_VOICE_BANK(3, 4, 4);
+            LOAD_VOICE_BANK("fpack/stg/0040000.fpk", 4, 4);
             break;
         case 7:
-            LOAD_VOICE_BANK(4, 5, 4);
+            LOAD_VOICE_BANK("fpack/stg/0050000.fpk", 5, 4);
             break;
         case 8:
-            LOAD_VOICE_BANK(5, 6, 4);
+            LOAD_VOICE_BANK("fpack/stg/0060000.fpk", 6, 4);
             break;
         case 9:
-            LOAD_VOICE_BANK(6, 7, 4);
+            LOAD_VOICE_BANK("fpack/stg/0070000.fpk", 7, 4);
             break;
         case 10:
-            LOAD_VOICE_BANK(7, 8, 4);
+            LOAD_VOICE_BANK("fpack/stg/0080000.fpk", 8, 4);
             break;
         case 11:
-            LOAD_VOICE_BANK(8, 9, 4);
+            LOAD_VOICE_BANK("fpack/stg/0090000.fpk", 9, 4);
             break;
         case 12:
-            LOAD_VOICE_BANK(8, 9, 4);
+            LOAD_VOICE_BANK("fpack/stg/0090000.fpk", 9, 4);
             break;
         case 13:
-            LOAD_VOICE_BANK(9, 1, 2);
+            LOAD_VOICE_BANK("fpack/chr/ali3000.fpk", 1, 2);
             break;
         case 14:
-            LOAD_VOICE_BANK(10, 2, 2);
+            LOAD_VOICE_BANK("fpack/chr/bak3000.fpk", 2, 2);
             break;
         case 15:
-            LOAD_VOICE_BANK(11, 3, 2);
+            LOAD_VOICE_BANK("fpack/chr/bus3000.fpk", 3, 2);
             break;
         case 16:
-            LOAD_VOICE_BANK(12, 4, 2);
+            LOAD_VOICE_BANK("fpack/chr/chr3000.fpk", 4, 2);
             break;
         case 17:
-            LOAD_VOICE_BANK(13, 6, 2);
+            LOAD_VOICE_BANK("fpack/chr/gad3000.fpk", 6, 2);
             break;
         case 18:
-            LOAD_VOICE_BANK(14, 7, 2);
+            LOAD_VOICE_BANK("fpack/chr/gan3000.fpk", 7, 2);
             break;
         case 19:
-            LOAD_VOICE_BANK(15, 8, 2);
+            LOAD_VOICE_BANK("fpack/chr/jen3000.fpk", 8, 2);
             break;
         case 20:
-            LOAD_VOICE_BANK(16, 9, 2);
+            LOAD_VOICE_BANK("fpack/chr/koh3000.fpk", 9, 2);
             break;
         case 21:
-            LOAD_VOICE_BANK(17, 10, 2);
+            LOAD_VOICE_BANK("fpack/chr/lon3000.fpk", 10, 2);
             break;
         case 22:
-            LOAD_VOICE_BANK(18, 12, 2);
+            LOAD_VOICE_BANK("fpack/chr/she3000.fpk", 12, 2);
             break;
         case 23:
-            LOAD_VOICE_BANK(19, 11, 2);
+            LOAD_VOICE_BANK("fpack/chr/mar3000.fpk", 11, 2);
             break;
         case 24:
-            LOAD_VOICE_BANK(20, 13, 2);
+            LOAD_VOICE_BANK("fpack/chr/stu3000.fpk", 13, 2);
             break;
         case 25:
-            LOAD_VOICE_BANK(21, 15, 2);
+            LOAD_VOICE_BANK("fpack/chr/ura3000.fpk", 15, 2);
             break;
         case 26:
-            LOAD_VOICE_BANK(22, 14, 2);
+            LOAD_VOICE_BANK("fpack/chr/uli3000.fpk", 14, 2);
             break;
         case 27:
-            LOAD_VOICE_BANK(23, 16, 2);
+            LOAD_VOICE_BANK("fpack/chr/xio3000.fpk", 16, 2);
             break;
         case 28:
-            LOAD_VOICE_BANK(24, 17, 2);
+            LOAD_VOICE_BANK("fpack/chr/yug3000.fpk", 17, 2);
             break;
         case 0:
             menuWork[16] = 0;
@@ -2729,7 +2671,6 @@ s32 optionsLoadVoices(u8 *arg0, s32 arg1) {
 }
 
 s32 optionsUpdateAudio(void *arg0, s32 arg1) {
-    Lbl80178CE8 *tbl = &lbl_80178CE8;
     SelA *p = (SelA *)((u8 *)arg0 + 0xAC);
     u8 *rt = (u8 *)&menuWork;
     s32 sel;
@@ -2847,8 +2788,8 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
         case 4: {
             Obj2d *q;
             bgmStop();
-            sndRequest(0x203, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
-            sndRequest(0x200, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
+            sndRequest(0x203, menuCharOrder[FLD(rt, 0x16, s16)], 0, 0);
+            sndRequest(0x200, menuCharOrder[FLD(rt, 0x16, s16)], 0, 0);
             q = p->f38;
             q->flags &= 0xFFFF7FFF;
             q->cmdStart = q->cmd = p->cmdFlash;
@@ -2859,7 +2800,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
         case 7: {
             Obj2d *q;
             sndRequest(0x303, -1, 0x7F00, 0);
-            sndRequest(0x300, tbl->voices[FLD(rt, 0x18, s16)][FLD(rt, 0x1A, s16)], 0x7F00, 0);
+            sndRequest(0x300, menuVoices[FLD(rt, 0x18, s16)][FLD(rt, 0x1A, s16)], 0x7F00, 0);
             q = p->f44;
             q->flags &= 0xFFFF7FFF;
             q->cmdStart = q->cmd = p->cmdFlash;
@@ -2884,20 +2825,148 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
     return 1;
 }
 
+/* the statistics' lines of text: overwritten with the numbers */
+static char *statsLines[23] = {
+    " \\  ------------------                     ", " ||  ------------------                     ",
+    " 1st ------------------                     ", " 2nd ------------------                     ",
+    " 3rd ------------------                     ", " 4th ------------------                     ",
+    " 5th ------------------                     ", " 6th ------------------                     ",
+    " 7th ------------------                     ", " 8th ------------------                     ",
+    " 9th ------------------                     ", " 10th -----------------                     ",
+    " 11th -----------------                     ", " 12th -----------------                     ",
+    " 13th -----------------                     ", " 14th -----------------                     ",
+    " 15th -----------------                     ", " 16th -----------------                     ",
+    " 17th -----------------                     ", " 18th -----------------                     ",
+    " 19th -----------------                     ", " 20th -----------------                     ",
+    " 21th -----------------                     ",
+};
+static char *statsRanks[10] = { "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th" };
+/* GUESS: the names of an older order of the characters, not used */
+char *statsChrNamesOld[18] = {
+    "COMMON", "ALICE", "BAKURYU", "BUSUZIMA", "CRONOS", "FANG", "GADO", "GANESHA", "JENNY", "KOHRYU", "LONG",
+    "MARVEL", "SHENLONG", "STUN", "URANUS", "URIKO", "XION", "YUGO",
+};
+static char *statsChrNames[18] = {
+    "SHELL", "ALICE", "BAKURYU", "BUSUZIMA", "CRONOS", "FANG", "GADO", "GANESHA", "JENNY", "KOHRYU", "LONG",
+    "SHENLONG", "SHINA", "STUN", "URANUS", "URIKO", "XION", "YUGO",
+};
+static char statsCells[18][18][8] = { 0 };
+
+/* place a row of items, starting at slot *sel; hidden slots don't use up a column */
+static inline void placeRow(Obj2d **items, s32 *sel) {
+    s32 k;
+    const u8 *show;
+    const s32 *alpha;
+    const s32 *pos;
+    Obj2d *o;
+    pos = matrixColX;
+    alpha = matrixColAlpha;
+    show = matrixColShow;
+    for (k = 0; k < 18; k++, (*sel)++) {
+        if (*sel >= 18) {
+            *sel = 0;
+        }
+        if (*sel == 0 || SLOT_HIDDEN(*sel, UNLOCKS)) continue;
+        o = items[*sel];
+        o->destX = *pos;
+        o->destY = o->y;
+        o->destColor = (o->color & ~0xFF) + *alpha;
+        o->posTime = o->colorTime = 4;
+        o->animFlags |= 6;
+        if (*show != 0) {
+            o->flags &= ~0x10000;
+        } else {
+            o->flags |= 0x10000;
+        }
+        pos++;
+        alpha++;
+        show++;
+    }
+}
+
+/* put the character icons above the columns, starting at slot *sel */
+static inline void placeIcons(Obj2d **items, s32 *sel) {
+    Obj2d *o;
+    s32 k;
+    const u8 *show;
+    const s32 *alpha;
+    const s32 *pos;
+    pos = matrixColX;
+    alpha = matrixColAlpha;
+    show = matrixColShow;
+    for (k = 0; k < 18; k++, (*sel)++) {
+        if (*sel >= 18) {
+            *sel = 0;
+        }
+        if (*sel == 0 || SLOT_HIDDEN(*sel, UNLOCKS)) continue;
+        o = items[*sel];
+        o->image = matrixIconFrames[*sel];
+        o->x = *pos;
+        o->destX = o->x;
+        o->y = 0x700000;
+        o->color = *alpha - 0x100;
+        if (*show != 0) {
+            o->flags &= ~0x10000;
+        } else {
+            o->flags |= 0x10000;
+        }
+        pos++;
+        alpha++;
+        show++;
+    }
+}
+
+/* one line of the win count ranking: rank, name, character, wins */
+static inline void formatRankWins(char **line, char **rank, RankEntry *e) {
+    if (e->wins > 1) {
+        sprintf(*line, "%4s  %3s  %8s    %3d WINS", *rank, e->name, chrNames[e->chr], e->wins);
+    } else {
+        sprintf(*line, "%4s  %3s  %8s    %3d WIN", *rank, e->name, chrNames[e->chr], e->wins);
+    }
+}
+
+/* let an item slide in from below the screen to its position */
+#define SLIDE_IN(o) do { (o)->destY = (o)->y; (o)->y = ((o)->h * 4 + 0x1E0) << 16; (o)->posTime = 0x14; (o)->animFlags |= 0x02000000; } while (0)
+
+/* fill in and show row i of a ranking: its text and the character's icon */
+static inline void showRankRow(B65 *b, int i, int chr, s32 slide) {
+    Obj2d *o;
+    o = b->a28[i + 4];
+    o->w = 0x10;
+    o->h = 0x10;
+    o->x = 0x400000;
+    o->destX = o->x;
+    o->y = (i * 0x20 + 0x77) << 16;
+    o->color = -1;
+    o->text = statsLines[i];
+    o->flags &= ~0x10000;
+    if (slide == 1) {
+        SLIDE_IN(o);
+    }
+    o = b->aD4[i];
+    o->image = rankIconFrames[chr];
+    o->x = 0x1800000;
+    o->y = (i * 0x20 + 0x6F) << 16;
+    o->color = -1;
+    o->flags &= ~0x10000;
+    if (slide == 1) {
+        o->destX = o->x;
+        SLIDE_IN(o);
+    }
+}
+
 s32 statsShowMatrix(u8 *arg0, s32 arg1) {
     CharRecord rec[18];
-    Lbl80178CE8 *tbl = &lbl_80178CE8;
-    RecordText *text = (RecordText *)"GAME SETTINGS";
     B65 *b = (B65 *)(arg0 + 0xAC);
     Obj2d *o;
     int i;
     int row;
     s32 first, sel;
     int wins, losses, total, div, w, l;
-    s32 *pos;
-    s32 *alpha;
+    const s32 *pos;
+    const s32 *alpha;
     int games;
-    u8 *show;
+    const u8 *show;
     int k;
     u32 flags;
 
@@ -2906,7 +2975,7 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
     }
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
-    sprintf(text->lines[0][0], text->tableTitleFmt);
+    sprintf(statsLines[0], "  NAME   TOTAL");
     first = arg1;
     o = b->a28[4];
     o->w = 0x10;
@@ -2915,7 +2984,7 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
     o->destX = o->x;
     o->y = ROW_Y(0);
     o->color = 0x40FF40FF;
-    setItemText(o, text->lines[0][0]);
+    setItemText(o, statsLines[0]);
     flags = UNLOCKS;
     do {
         first--;
@@ -2927,9 +2996,9 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         sel = first;
         total = 0;
-        pos = tbl->rowPos;
-        alpha = tbl->unkDCC;
-        show = tbl->rowShow;
+        pos = matrixColX;
+        alpha = matrixColAlpha;
+        show = matrixColShow;
         for (k = 0; k < 18; k++, sel++) {
             if (sel >= 18) {
                 sel = 0;
@@ -2951,9 +3020,9 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
                 total += w;
             }
             if (sel == i) {
-                sprintf(TEXT_CELLS(text)[i][sel], "-- ");
+                sprintf(statsCells[i][sel], "-- ");
             } else {
-                sprintf(TEXT_CELLS(text)[i][sel], "%2d ", w);
+                sprintf(statsCells[i][sel], "%2d ", w);
             }
             o = b->a148[i][sel];
             o->x = *pos;
@@ -2965,7 +3034,7 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
                 o->color = 0x808080FF;
             }
             o->color = (o->color & ~0xFF) + *alpha;
-            o->text = TEXT_CELLS(text)[i][sel];
+            o->text = statsCells[i][sel];
             if (*show != 0) {
                 o->flags &= ~0x10000;
             } else {
@@ -2975,14 +3044,14 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
             alpha++;
             show++;
         }
-        sprintf(TEXT_LINES(text)[i], text->tableRowFmt, TEXT_NAMES(text)[i], total);
+        sprintf(statsLines[i], "%8s  %3d", statsChrNames[i], total);
         o = b->a28[i + 4];
         o->w = 0x10;
         o->h = 0x10;
         o->x = 0x100000;
         o->destX = o->x;
         o->y = ROW_Y(row);
-        o->text = TEXT_LINES(text)[i];
+        o->text = statsLines[i];
         if (i == arg1) {
             o->color = 0xFF8020FF;
         } else {
@@ -2992,12 +3061,11 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
         row++;
     }
     sel = first;
-    placeIcons(b->aD4, &sel, tbl);
+    placeIcons(b->aD4, &sel);
     return 0;
 }
 
 s32 statsMoveMatrix(u8 *arg0, s32 arg1, void *unused2) {
-    Lbl80178CE8 *tbl = &lbl_80178CE8;
     B65 *b = (B65 *)(arg0 + 0xAC);
     Obj2d *o;
     u32 flags;
@@ -3021,17 +3089,16 @@ s32 statsMoveMatrix(u8 *arg0, s32 arg1, void *unused2) {
     for (i = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         sel = first;
-        placeRow(b->a148[i], &sel, tbl);
+        placeRow(b->a148[i], &sel);
     }
     sel = first;
-    placeRow(b->aD4, &sel, tbl);
+    placeRow(b->aD4, &sel);
     return 0;
 }
 
 s32 statsShowOverall(u8 *arg0) {
     CharRecord rec[18];
     int order[18];
-    RecordText *text = (RecordText *)"GAME SETTINGS";
     B65 *b = (B65 *)(arg0 + 0xAC);
     Obj2d *o;
     CharRecord *p;
@@ -3063,9 +3130,9 @@ s32 statsShowOverall(u8 *arg0) {
     }
     if (total == 0) total = 1;
     row = 0;
-    sprintf(text->lines[0][0], text->usageTitleFmt);
-    line = &text->lines[0][1];
-    sprintf(*line, text->usageHeadFmt);
+    sprintf(statsLines[0], "  NAME     PLAY  VS COM   VS HUMAN");
+    line = &statsLines[1];
+    sprintf(*line, "           RATE  WIN RATE WIN RATE");
     o = b->a28[4];
     o->w = 0x10;
     o->h = 0x10;
@@ -3073,7 +3140,7 @@ s32 statsShowOverall(u8 *arg0) {
     o->destX = o->x;
     o->y = ROW_Y(row);
     o->color = 0x40FF40FF;
-    setItemText(o, text->lines[0][0]);
+    setItemText(o, statsLines[0]);
     row++;
     o = b->a28[5];
     o->w = 0x10;
@@ -3095,7 +3162,7 @@ s32 statsShowOverall(u8 *arg0) {
         div = p->unk0[5];
         if (div == 0) div = 1;
         ko = p->unk0[4] * 1000 / div;
-        sprintf(TEXT_LINES(text)[i + 2], text->usageRowFmt, *(char **)((u8 *)text->names + n * 4), use / 10, use % 10);
+        sprintf(statsLines[i + 2], "%8s  %3d.%1d%%", statsChrNames[n], use / 10, use % 10);
         o = b->a28[k + 6];
         o->w = 0x10;
         o->h = 0x10;
@@ -3107,9 +3174,9 @@ s32 statsShowOverall(u8 *arg0) {
         } else {
             o->color = -1;
         }
-        o->text = TEXT_LINES(text)[i + 2];
+        o->text = statsLines[i + 2];
         o->flags &= ~0x10000;
-        sprintf(TEXT_CELLS(text)[k][0], text->ratioFmt, win / 10, win % 10);
+        sprintf(statsCells[k][0], "%3d.%1d%%", win / 10, win % 10);
         o = b->a148[k][0];
         o->x = 0x1400000;
         o->destX = o->x;
@@ -3119,9 +3186,9 @@ s32 statsShowOverall(u8 *arg0) {
         } else {
             o->color = -1;
         }
-        o->text = TEXT_CELLS(text)[k][0];
+        o->text = statsCells[k][0];
         o->flags &= ~0x10000;
-        sprintf(TEXT_CELLS(text)[k][1], text->ratioFmt, ko / 10, ko % 10);
+        sprintf(statsCells[k][1], "%3d.%1d%%", ko / 10, ko % 10);
         o = b->a148[k][1];
         o->x = 0x1D00000;
         o->destX = o->x;
@@ -3131,7 +3198,7 @@ s32 statsShowOverall(u8 *arg0) {
         } else {
             o->color = -1;
         }
-        o->text = TEXT_CELLS(text)[k][1];
+        o->text = statsCells[k][1];
         o->flags &= ~0x10000;
         row++;
     }
@@ -3140,7 +3207,6 @@ s32 statsShowOverall(u8 *arg0) {
 
 s32 statsShowVersus(u8 *arg0, s32 arg1) {
     CharRecord rec[18];
-    RecordText *text = (RecordText *)"GAME SETTINGS";
     B65 *b = (B65 *)(arg0 + 0xAC);
     Obj2d *o;
     int i;
@@ -3153,7 +3219,7 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
     }
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
-    sprintf(text->lines[0][0], text->titleFmt);
+    sprintf(statsLines[0], " NAME                 RATE  WIN:LOSE");
     o = b->a28[4];
     o->w = 0x10;
     o->h = 0x10;
@@ -3161,7 +3227,7 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
     o->destX = o->x;
     o->y = ROW_Y(0);
     o->color = 0x40FF40FF;
-    setItemText(o, text->lines[0][0]);
+    setItemText(o, statsLines[0]);
     for (i = 1, row = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         wins = rec[arg1].wins[i];
@@ -3173,7 +3239,7 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
         total = wins + losses;
         if (wins > 9999) wins = 9999;
         if (losses > 9999) losses = 9999;
-        sprintf(TEXT_LINES(text)[i], text->rowFmt, TEXT_NAMES(text)[i], q, r, wins, losses);
+        sprintf(statsLines[i], "%8s             %3d.%1d%% %4d:%4d", statsChrNames[i], q, r, wins, losses);
         o = b->a28[i + 4];
         o->w = 0x10;
         o->h = 0x10;
@@ -3187,7 +3253,7 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
         } else {
             o->color = -1;
         }
-        o->text = TEXT_LINES(text)[i];
+        o->text = statsLines[i];
         o->flags &= ~0x10000;
         o = b->a8C[i];
         o->x = 0x900000;
@@ -3216,9 +3282,6 @@ s32 statsShowPage(u8 *arg0, s32 arg1) {
     extern s32 statsShowOverall(u8 *, s32);
     extern s32 statsShowVersus(u8 *, s32, s32);
     extern s32 statsShowMatrix(u8 *, s32, s32);
-    Lbl80178CE8 *tbl = &lbl_80178CE8;
-    s16 *rt = menuWork;
-    RecordText *text = (RecordText *)"GAME SETTINGS";
     B65 *b = (B65 *)(arg0 + 0xAC);
     int i, j;
     RankEntry *e;
@@ -3239,7 +3302,7 @@ s32 statsShowPage(u8 *arg0, s32 arg1) {
     for (i = 0; i < 18; i++) {
         b->aD4[i]->flags |= 0x10000;
     }
-    switch (rt[0x12]) {
+    switch (menuWork[0x12]) {
     case 0:
         e = rankingGetEntry(0, 0);
         for (i = 0; i < 10; i++) {
@@ -3254,8 +3317,8 @@ s32 statsShowPage(u8 *arg0, s32 arg1) {
                 min = frac = 99;
                 sec = 59;
             }
-            sprintf(TEXT_LINES(text)[i], text->timeFmt, TEXT_RANKS(text)[i], p->name, chrNames[p->chr], min, sec, frac);
-            showRankRow(b, tbl, text, i, p->chr, 0);
+            sprintf(statsLines[i], "%4s  %3s  %8s    %02d'%02d\"%02d", statsRanks[i], p->name, chrNames[p->chr], min, sec, frac);
+            showRankRow(b, i, p->chr, 0);
         }
         break;
     case 1:
@@ -3272,26 +3335,26 @@ s32 statsShowPage(u8 *arg0, s32 arg1) {
                 min = frac = 99;
                 sec = 59;
             }
-            sprintf(TEXT_LINES(text)[i], text->timeFmt, TEXT_RANKS(text)[i], p->name, chrNames[p->chr], min, sec, frac);
-            showRankRow(b, tbl, text, i, p->chr, arg1);
+            sprintf(statsLines[i], "%4s  %3s  %8s    %02d'%02d\"%02d", statsRanks[i], p->name, chrNames[p->chr], min, sec, frac);
+            showRankRow(b, i, p->chr, arg1);
         }
         break;
     case 2:
         e = rankingGetEntry(0, 2);
         for (i = 0; i < 10; i++) {
             p = &e[i];
-            formatRankWins(text, &TEXT_LINES(text)[i], &TEXT_RANKS(text)[i], p);
-            showRankRow(b, tbl, text, i, p->chr, 0);
+            formatRankWins(&statsLines[i], &statsRanks[i], p);
+            showRankRow(b, i, p->chr, 0);
         }
         break;
     case 3:
         statsShowOverall(arg0, arg1);
         break;
     case 4:
-        statsShowVersus(arg0, rt[0x13], arg1);
+        statsShowVersus(arg0, menuWork[0x13], arg1);
         break;
     case 5:
-        statsShowMatrix(arg0, rt[0x13], arg1);
+        statsShowMatrix(arg0, menuWork[0x13], arg1);
         break;
     }
     return 0;
@@ -3555,7 +3618,7 @@ static inline void closeMenu(SelA *menu) {
 }
 
 static inline void saveButtonConfig(s32 player) {
-    memcpy(&menuSavedWork[0x16 + player * 9], &menuWork[0x16 + player * 9], 0x12);
+    memcpy(&menuWork[0x3A + 0x16 + player * 9], &menuWork[0x16 + player * 9], 0x12);
 }
 
 /* Read the current options into the menu tables and keep a copy to detect changes. */
@@ -3713,9 +3776,9 @@ s32 titleSkipLogo(void *p, s32 arg1) {
 
 /* Option menu rows from top to bottom, 11 entries each. */
 #define TEXT_ALPHA(i) menuTextAlpha[i]
-#define ROW_H(i) lbl_801AC7D8[i]
-#define TEXT_Y(i) lbl_801AC804[i]
-#define BAR_Y(i) lbl_801AC830[i]
+#define ROW_H(i) menuRowHeight[i]
+#define TEXT_Y(i) menuTextY[i]
+#define BAR_Y(i) menuBarY[i]
 #define BAR_ALPHA(i) menuBarAlpha[i]
 
 /* Unlock bits that add option menu rows, from the save data. */
@@ -3829,15 +3892,12 @@ static inline void setSpriteCmd(Obj2d *sprite, s32 *cmd) {
 
 s32 titleInitRing();
 
-static u8 lbl_8018508C[44] = {
-    0x80, 0x1F, 0xE6, 0x78, 0x80, 0x1F, 0xE6, 0x80, 0x80, 0x18, 0x50, 0x40, 0x80, 0x18, 0x50, 0x4C,
-    0x80, 0x18, 0x50, 0x58, 0x80, 0x18, 0x50, 0x64, 0x80, 0x18, 0x50, 0x74, 0x80, 0x18, 0x50, 0x80,
-    0x80, 0x18, 0x28, 0x74, 0x80, 0x1F, 0xE5, 0x7C, 0x80, 0x1F, 0xE5, 0x58,
+static char *titleMenuNames[11] = {
+    "ARCADE", "VERSUS", "TIME ATTACK", "SURVIVAL", "TEAM BATTLE", "VS TEAM BATTLE", "TRAINING", "COM BATTLE",
+    "MOVIE PLAYER", "CHEATS", "OPTIONS",
 };
 
 int titleOpenMenu(u8 *arg0, s32 arg1) {
-    u8 *tbl = (u8 *)&lbl_80178CE8;
-    u8 *s = (u8 *)menuWork;
     u32 c;
     s32 i, n, v;
     Obj2d *a, *b;
@@ -3851,28 +3911,28 @@ int titleOpenMenu(u8 *arg0, s32 arg1) {
         if (v == 9 && optionData.unlockedCheats == 0) continue;
         a = ((MenuSprites *)arg0)->unk0[v];
         a->x = 0;
-        a->y = ((s32 *)(s + 0x154))[n];
-        a->color = ((s32 *)(s + 0xFC))[n] - 0x100;
+        a->y = TEXT_Y(n);
+        a->color = TEXT_ALPHA(n) - 0x100;
         a->destColor = a->color;
         a->w = 0x14;
-        a->h = ((s32 *)(s + 0x128))[n];
-        a->text = ((char **)lbl_8018508C)[v];
+        a->h = ROW_H(n);
+        a->text = titleMenuNames[v];
         a->flags &= 0xFFFEFFFF;
         b = ((MenuSprites *)arg0)->unk5C[v];
-        b->y = ((s32 *)(s + 0x180))[n];
+        b->y = BAR_Y(n);
         if (n == 0) {
-            b->color = ((u32 *)(tbl + 0xE28))[v];
+            b->color = titleMenuColors[v];
             setSpriteCmd(b, *(s32 **)(arg0 + 0x8C));
         } else if (n == 1 || n == titleMenuCount - 1) {
-            c = ((u32 *)(tbl + 0xE28))[v];
-            b->color = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + ((s32 *)(s + 0x1AC))[n];
+            c = titleMenuColors[v];
+            b->color = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + BAR_ALPHA(n);
             setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
         } else {
-            c = ((u32 *)(tbl + 0xE28))[v];
-            b->color = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + ((s32 *)(s + 0x1AC))[n];
+            c = titleMenuColors[v];
+            b->color = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + BAR_ALPHA(n);
             setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
         }
-        b->h = ((s32 *)(s + 0x128))[n];
+        b->h = ROW_H(n);
         n++;
         b->flags &= 0xFFFE7FFF;
     }
@@ -3890,8 +3950,6 @@ s32 titleMenuWait(void *arg0, s32 unused1) {
 }
 
 s32 titleReopenMenu(u8 *arg0, s32 arg1) {
-    u8 *tbl = (u8 *)&lbl_80178CE8;
-    u8 *s = (u8 *)menuWork;
     u32 c;
     s32 i, n, v;
     Obj2d *a, *b;
@@ -3905,28 +3963,28 @@ s32 titleReopenMenu(u8 *arg0, s32 arg1) {
         if (v == 9 && optionData.unlockedCheats == 0) continue;
         a = ((MenuSprites *)arg0)->unk0[v];
         a->x = 0;
-        a->y = ((s32 *)(s + 0x154))[n];
-        a->color = ((s32 *)(s + 0xFC))[n] - 0x100;
+        a->y = TEXT_Y(n);
+        a->color = TEXT_ALPHA(n) - 0x100;
         a->destColor = a->color;
         a->w = 0x14;
-        a->h = ((s32 *)(s + 0x128))[n];
-        a->text = ((char **)lbl_8018508C)[v];
+        a->h = ROW_H(n);
+        a->text = titleMenuNames[v];
         a->flags &= 0xFFFEFFFF;
         b = ((MenuSprites *)arg0)->unk5C[v];
-        b->y = ((s32 *)(s + 0x180))[n];
+        b->y = BAR_Y(n);
         if (n == 0) {
-            b->color = ((u32 *)(tbl + 0xE28))[v];
+            b->color = titleMenuColors[v];
             setSpriteCmd(b, *(s32 **)(arg0 + 0x8C));
         } else if (n == 1 || n == titleMenuCount - 1) {
-            c = ((u32 *)(tbl + 0xE28))[v];
-            b->color = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + ((s32 *)(s + 0x1AC))[n];
+            c = titleMenuColors[v];
+            b->color = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + BAR_ALPHA(n);
             setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
         } else {
-            c = ((u32 *)(tbl + 0xE28))[v];
-            b->color = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + ((s32 *)(s + 0x1AC))[n];
+            c = titleMenuColors[v];
+            b->color = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + BAR_ALPHA(n);
             setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
         }
-        b->h = ((s32 *)(s + 0x128))[n];
+        b->h = ROW_H(n);
         n++;
         b->flags &= 0xFFFE7FFF;
     }
@@ -3941,8 +3999,6 @@ typedef struct Menu8006811C {
     Obj2d *unk5C[12];
 } Menu8006811C;
 s32 titleMoveMenu(u8 *arg0, s32 unused1) {
-    u8 *tbl = (u8 *)&lbl_80178CE8;
-    u8 *s = (u8 *)menuWork;
     u32 c;
     Obj2d *a, *b;
     s32 i, n, v;
@@ -3956,32 +4012,32 @@ s32 titleMoveMenu(u8 *arg0, s32 unused1) {
         if (v == 9 && optionData.unlockedCheats == 0) continue;
         a = ((Menu8006811C *)arg0)->unk0[v];
         a->destX = 0;
-        a->destY = ((s32 *)(s + 0x154))[n];
-        a->destColor = (a->destColor & 0xFFFFFF00) + ((s32 *)(s + 0xFC))[n];
+        a->destY = TEXT_Y(n);
+        a->destColor = (a->destColor & 0xFFFFFF00) + TEXT_ALPHA(n);
         a->destW = 0x14;
-        a->destH = ((s32 *)(s + 0x128))[n];
+        a->destH = ROW_H(n);
         a->posTime = a->colorTime = a->sizeTime = 6;
         a->animFlags |= 0x26;
         b = ((Menu8006811C *)arg0)->unk5C[v];
         b->destX = b->x;
-        b->destY = ((s32 *)(s + 0x180))[n];
+        b->destY = BAR_Y(n);
         if (n == 0) {
-            b->color = ((u32 *)(tbl + 0xE28))[v];
+            b->color = titleMenuColors[v];
             b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
             b->wait = 0;
         } else if (n == 1 || n == titleMenuCount - 1) {
-            c = ((u32 *)(tbl + 0xE28))[v];
-            b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + ((s32 *)(s + 0x1AC))[n];
+            c = titleMenuColors[v];
+            b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + BAR_ALPHA(n);
             b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
         } else {
-            c = ((u32 *)(tbl + 0xE28))[v];
-            b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + ((s32 *)(s + 0x1AC))[n];
+            c = titleMenuColors[v];
+            b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + BAR_ALPHA(n);
             b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
         }
         b->destW = b->w;
-        b->destH = ((s32 *)(s + 0x128))[n];
+        b->destH = ROW_H(n);
         n++;
         b->posTime = b->colorTime = b->sizeTime = 6;
         b->flags &= 0xFFFF7FFF;
@@ -4021,8 +4077,6 @@ typedef struct Menu80068578 {
 } Menu80068578;
 s32 titleCloseOptions(void *a0, s32 arg1) {
     u8 *arg0 = a0;
-    u8 *tbl = (u8 *)&lbl_80178CE8;
-    u8 *s = (u8 *)menuWork;
     Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
@@ -4040,33 +4094,33 @@ s32 titleCloseOptions(void *a0, s32 arg1) {
             if (v == 9 && optionData.unlockedCheats == 0) continue;
             a = ((Menu80068578 *)arg0)->unk0[v];
             a->x = 0;
-            a->y = ((s32 *)(s + 0x154))[n];
+            a->y = TEXT_Y(n);
             a->color = -0x100;
-            a->destColor = (a->color & 0xFFFFFF00) + ((s32 *)(s + 0xFC))[n];
+            a->destColor = (a->color & 0xFFFFFF00) + TEXT_ALPHA(n);
             a->w = 0x14;
-            a->h = ((s32 *)(s + 0x128))[n];
-            a->text = ((char **)lbl_8018508C)[v];
+            a->h = ROW_H(n);
+            a->text = titleMenuNames[v];
             a->colorTime = 0x14;
             a->animFlags |= 4;
             a->flags &= 0xFFFEFFFF;
             b = ((Menu80068578 *)arg0)->unk5C[v];
-            b->y = ((s32 *)(s + 0x180))[n];
+            b->y = BAR_Y(n);
             if (n == 0) {
-                b->color = ((u32 *)(tbl + 0xE28))[v];
+                b->color = titleMenuColors[v];
                 b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
                 b->wait = 0;
             } else if (n == 1 || n == titleMenuCount - 1) {
-                c = ((u32 *)(tbl + 0xE28))[v];
-                b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + ((s32 *)(s + 0x1AC))[n];
+                c = titleMenuColors[v];
+                b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + BAR_ALPHA(n);
                 b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
                 b->wait = 0;
             } else {
-                c = ((u32 *)(tbl + 0xE28))[v];
-                b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + ((s32 *)(s + 0x1AC))[n];
+                c = titleMenuColors[v];
+                b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + BAR_ALPHA(n);
                 b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
                 b->wait = 0;
             }
-            b->h = ((s32 *)(s + 0x128))[n];
+            b->h = ROW_H(n);
             b->colorTime = 0x14;
             n++;
             b->animFlags |= 4;
@@ -4379,19 +4433,14 @@ s32 padConfigEnd(s32 unused0, s32 unused1) {
     return 0;
 }
 
-static const s32 lbl_80179B3C[7] = { 0x40FF40FF, 0xFF4040FF, 0x808080FF, 0x808080FF, 0x808080FF, 0x808080FF, 0x4040FFFF };
-static char *lbl_801850C4[7] = { "A", "B", "X", "Y", "L", "R", "Z" };
+static char *padButtonNames[7] = { "A", "B", "X", "Y", "L", "R", "Z" };
 
 s32 padConfigShow(u8 *arg0, s32 unused1) {
-    extern u32 lbl_80200B64;
-    extern u32 lbl_80200B68;
     Obj2d *it;
     u8 *b = arg0;
     u8 *pl = arg0;
     s32 i, j, x;
-    union { u32 mk[2]; double d; } u;
-    u.mk[0] = lbl_80200B64;
-    u.mk[1] = lbl_80200B68;
+    u32 lockFlags[2] = { 4, 8 };
     it = ((Obj2d **)arg0)[0];
     it->w = 0x16;
     it->h = 0x16;
@@ -4437,8 +4486,8 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
             it->destX = it->x;
             it->y = ((it->h * 4) + 0x1E0) << 16;
             it->destY = (((j + 2) * 0x18) + 0x30) << 16;
-            it->color = lbl_80179B3C[j];
-            it->text = lbl_801850C4[j];
+            it->color = padButtonColors[j];
+            it->text = padButtonNames[j];
             it->posTime = 0x14;
             it->animFlags |= 0x02000000;
         }
@@ -4454,7 +4503,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
             it->destX = it->x;
             it->y = ((it->h * 4) + 0x1E0) << 16;
             it->destY = (((j + 2) * 0x18) + 0x35) << 16;
-            it->color = lbl_80179B3C[j];
+            it->color = padButtonColors[j];
             it->posTime = 0x14;
             it->animFlags |= 0x02000000;
         }
@@ -4471,7 +4520,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
             it = ((Obj2d **)arg0)[0xF8 / 4 + i];
             it->x = (0xA2 + i * 0x140) << 16;
             if (padStates[i].err != -1) {
-                *(u32 *)(arg0 + 0x108) |= u.mk[i];
+                *(u32 *)(arg0 + 0x108) |= lockFlags[i];
                 it->layer = 4;
                 it->color = 0;
             } else {
@@ -4484,7 +4533,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
             it = ((Obj2d **)arg0)[0xF8 / 4 + i];
             it->x = (0xA2 + i * 0x140) << 16;
             if ((gameWork.players[i].flags & 2) || gameWork.chrs[i]->control == 0x1E) {
-                *(u32 *)(arg0 + 0x108) |= u.mk[i];
+                *(u32 *)(arg0 + 0x108) |= lockFlags[i];
                 it->layer = 4;
                 it->color = 0;
             } else {
@@ -4614,7 +4663,6 @@ s32 moviePlayerOpen(void *arg0) {
 }
 
 s32 moviePlayerClose(u8 *arg0, void *arg1) {
-    u8 *tbl = (u8 *)&lbl_80178CE8;
     Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
@@ -4635,16 +4683,16 @@ s32 moviePlayerClose(u8 *arg0, void *arg1) {
         a->flags &= 0xFFFEFFFF;
         b = ((Menu80068578 *)arg0)->unk5C[v];
         if (n == 0) {
-            b->color = ((u32 *)(tbl + 0xE28))[v];
+            b->color = titleMenuColors[v];
             b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
             b->wait = 0;
         } else if (n == 1 || n == titleMenuCount - 1) {
-            c = ((u32 *)(tbl + 0xE28))[v];
+            c = titleMenuColors[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + menuBarAlpha[n];
             b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
         } else {
-            c = ((u32 *)(tbl + 0xE28))[v];
+            c = titleMenuColors[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + menuBarAlpha[n];
             b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
@@ -4850,7 +4898,7 @@ s32 cheatsShow(u8 *arg0, s32 arg1) {
             it->x = 0x200000;
             it->y = -(it->h * 4) << 16;
             it->destX = it->x;
-            it->destY = ((0x138 / lbl_801AC798[0]) * n + 0x30) << 16;
+            it->destY = ((0x138 / cheatsWork[0]) * n + 0x30) << 16;
             it->posTime = 0x14;
             it->animFlags |= 0x02000000;
             it->flags &= 0xFFFEFFFF;
@@ -4863,7 +4911,7 @@ s32 cheatsShow(u8 *arg0, s32 arg1) {
         }
         menuSetValues(arg0, 0, 9, 0);
         menuSetLabels(arg0, 0, 1, 0);
-        cheatsSetColors(arg0, lbl_801AC798[1]);
+        cheatsSetColors(arg0, cheatsWork[1]);
         break;
     case 0:
         menuStorePage(9);
@@ -4910,7 +4958,6 @@ s32 cheatsOpen(void *arg0) {
 }
 
 s32 cheatsClose(u8 *arg0, void *arg1) {
-    u8 *tbl = (u8 *)&lbl_80178CE8;
     Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
@@ -4931,16 +4978,16 @@ s32 cheatsClose(u8 *arg0, void *arg1) {
         a->flags &= 0xFFFEFFFF;
         b = ((Menu80068578 *)arg0)->unk5C[v];
         if (n == 0) {
-            b->color = ((u32 *)(tbl + 0xE28))[v];
+            b->color = titleMenuColors[v];
             b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
             b->wait = 0;
         } else if (n == 1 || n == titleMenuCount - 1) {
-            c = ((u32 *)(tbl + 0xE28))[v];
+            c = titleMenuColors[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + menuBarAlpha[n];
             b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
         } else {
-            c = ((u32 *)(tbl + 0xE28))[v];
+            c = titleMenuColors[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + menuBarAlpha[n];
             b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;

@@ -2,10 +2,11 @@
 #define AUTO_TEXT_800B3848_H
 
 #include "common.h"
-#include "sysdolphin/baselib/jobj.h"
-#include "sysdolphin/baselib/robj.h"
 #include "auto/text_80010120.h"
 #include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/robj.h"
 
 typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
 /* How a bone swings: the block given to boneStartSwing. */

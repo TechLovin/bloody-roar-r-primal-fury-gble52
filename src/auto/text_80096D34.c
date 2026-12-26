@@ -5,6 +5,7 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000B108.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
@@ -13,7 +14,7 @@
 #include "auto/text_80026218.h"
 #include "auto/text_8002E124.h"
 #include "auto/text_80036D40.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_8008DFB4.h"
 #include "auto/text_80096D34.h"
 #include "auto/text_800B083C.h"
@@ -27,6 +28,7 @@
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/displayfunc.h"
+#include "sysdolphin/baselib/fog.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
@@ -49,17 +51,6 @@
 #include "stdio.h"
 #include "string.h"
 
-extern char lbl_80189460[];
-extern char lbl_801FEBF4;
-extern char lbl_801FEBFC;
-extern char lbl_801FEC18[4];
-extern char lbl_801FEC54;
-extern f32 testCamWindowX;
-extern f32 testCamWindowY;
-extern s16 testCamCount;
-extern s16 testCamSel;
-extern s32 testFrameCount;
-extern u8 lbl_801ADDE8[];
 
 typedef struct {
     s32 state, flags, timer, fadeSpeed, alpha, flashTime;
@@ -69,9 +60,6 @@ typedef struct {
     u8 angle[8];
     f32 shrinkSpeed;
 } S9D098;
-typedef struct { s32 w[5]; } Fn97778A;
-typedef struct { s32 w[14]; } Fn97778C;
-typedef struct { Fn97778A a; Fn97778A b; Fn97778C c; } Fn97778Tbl;
 static inline s16 Camera_GetFlagID(u32 flags) {
     return (flags & 0xFFFF00) >> 8;
 }
@@ -93,12 +81,6 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 /* Descriptors for the debug cube (0x80189460) and the ground grid (0x8018968C). */
 typedef struct { s8 x, y, z; } S8Vtx;
 typedef struct { f32 x, y, z; } GridVtx;
-typedef struct { s32 attr; s32 attr_type; s32 comp_cnt; s32 comp_type; u8 frac; u16 stride; void *vertex; } VtxDescList98;
-typedef struct { u32 ambient; u32 diffuse; u32 specular; f32 alpha; f32 shininess; } MaterialDesc98;
-typedef struct { char *class_name; void *next; VtxDescList98 *verts; u16 flags; u16 n_display; void *display; void *u; } PObjDesc98;
-typedef struct { char *class_name; u32 rendermode; void *texdesc; MaterialDesc98 *mat; void *renderdesc; void *pedesc; } MObjDesc98;
-typedef struct { char *class_name; void *next; MObjDesc98 *mobjdesc; PObjDesc98 *pobjdesc; } DObjDesc98;
-typedef struct { char *class_name; u32 flags; void *child; void *next; DObjDesc98 *dobjdesc; f32 rotation[3]; f32 scale[3]; f32 position[3]; void *mtx; void *robjdesc; } JObjDesc98;
 
 static S8Vtx sCubePos[14] __attribute__((aligned(32))) = {
     { -100, 100, 100 }, { 100, 100, 100 }, { -100, -100, 100 }, { 100, -100, 100 }, { 100, -100, -100 },
@@ -122,39 +104,204 @@ static u32 sSmallCubeClr[14] __attribute__((aligned(32))) = {
     0x00FF0080, 0x00FF0080, 0x00FF0080, 0x00FF0080, 0x00800080, 0x00FF0080, 0x00800080,
     0x00FF0080, 0x00800080, 0x00FF0080, 0x00800080, 0x00800080, 0x00800080, 0x00800080
 };
-static VtxDescList98 sCubeVtxDesc[4] = {
+static HSD_VtxDescList sCubeVtxDesc[4] = {
     { 9, 2, 1, 1, 0, 3, sCubePos },
     { 10, 2, 0, 1, 0, 3, sCubeNrm },
     { 11, 2, 1, 5, 0, 4, sCubeClr },
     { 0xFF, 2, 0, 4, 0, 0, NULL }
 };
-static MaterialDesc98 sCubeMaterial = { 0x808080FF, 0x808080FF, 0x808080FF, 1.0f, 100.0f };
-static PObjDesc98 sCubePObjDesc = { NULL, NULL, sCubeVtxDesc, 0x8000, 0, NULL, NULL };
-static MObjDesc98 sCubeMObjDesc = { NULL, 2, NULL, &sCubeMaterial, NULL, NULL };
-static DObjDesc98 sCubeDObjDesc = { NULL, NULL, &sCubeMObjDesc, &sCubePObjDesc };
-static JObjDesc98 sCubeJObjDesc = {
+static HSD_Material sCubeMaterial = { { 0x80, 0x80, 0x80, 0xFF }, { 0x80, 0x80, 0x80, 0xFF }, { 0x80, 0x80, 0x80, 0xFF }, 1.0f, 100.0f };
+static HSD_PObjDesc sCubePObjDesc = { NULL, NULL, sCubeVtxDesc, 0x8000, 0, NULL, { NULL } };
+static HSD_MObjDesc sCubeMObjDesc = { NULL, 2, NULL, &sCubeMaterial, NULL, NULL };
+static HSD_DObjDesc sCubeDObjDesc = { NULL, NULL, &sCubeMObjDesc, &sCubePObjDesc };
+static HSD_Joint sCubeJObjDesc = {
     NULL, 0x40000, NULL, NULL, &sCubeDObjDesc, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, NULL, NULL
 };
-static VtxDescList98 sGridVtxDesc[4] = {
+static HSD_VtxDescList sGridVtxDesc[4] = {
     { 9, 3, 1, 4, 0, 12, NULL },
     { 10, 3, 0, 1, 0, 3, NULL },
     { 11, 3, 1, 5, 0, 4, NULL },
     { 0xFF, 2, 0, 4, 0, 0, NULL }
 };
-static MaterialDesc98 sGridMaterial = { 0x808080FF, 0x808080FF, 0x808080FF, 0.5f, 50.0f };
-static PObjDesc98 sGridPObjDesc = { NULL, NULL, sGridVtxDesc, 0, 0, NULL, NULL };
+static HSD_Material sGridMaterial = { { 0x80, 0x80, 0x80, 0xFF }, { 0x80, 0x80, 0x80, 0xFF }, { 0x80, 0x80, 0x80, 0xFF }, 0.5f, 50.0f };
+static HSD_PObjDesc sGridPObjDesc = { NULL, NULL, sGridVtxDesc, 0, 0, NULL, { NULL } };
+static HSD_MObjDesc sGridMObjDesc = { NULL, 0xC, NULL, &sGridMaterial, NULL, NULL };
+static HSD_DObjDesc sGridDObjDesc = { NULL, NULL, &sGridMObjDesc, &sGridPObjDesc };
+static HSD_Joint sGridJObjDesc = {
+    NULL, 0x50080, NULL, NULL, &sGridDObjDesc, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, NULL, NULL
+};
 
-extern GridVtx *testGridVtx;
+/* Two test models, the second with an animation; nothing uses them. Their geometry is game
+   content, so the build takes it from the DOL (extract in config.yml). */
+extern HSD_DObjDesc testModel1DObj1;
+extern HSD_DObjDesc testModel1DObj2;
+extern HSD_DObjDesc testModel1DObj3;
+extern HSD_DObjDesc testModel1DObj4;
+extern HSD_DObjDesc testModel1DObj5;
+extern HSD_DObjDesc testModel1DObj6;
+extern HSD_DObjDesc testModel2DObj1;
+extern HSD_DObjDesc testModel2DObj5;
+extern HSD_DObjDesc testModel2DObj6;
+extern HSD_DObjDesc testModel2DObj7;
+extern HSD_Joint testModel2JObj1;
+extern HSD_Joint testModel2JObj2;
+extern HSD_Joint testModel2JObj3;
+extern HSD_Joint testModel2JObj4;
+extern HSD_AnimJoint testModel2AnimJoint1;
+extern HSD_AnimJoint testModel2AnimJoint2;
+extern HSD_AnimJoint testModel2AnimJoint3;
+extern HSD_AnimJoint testModel2AnimJoint4;
 
-static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
-    GXWGFifoF.f32 = x;
-    GXWGFifoF.f32 = y;
-    GXWGFifoF.f32 = z;
-}
-
-static inline void GXColor1u32_(u32 c) {
-    GXWGFifoF.u32 = c;
-}
+u8 testModel1Pos[0x1DA0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Pos.inc"
+};
+u8 testModel1Nrm[0xB4C] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Nrm.inc"
+};
+HSD_Material testModel1Mat0 = { { 0x14, 0x12, 0x14, 0xFF }, { 0x3B, 0x38, 0x38, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj0 = { NULL, 0xC, NULL, &testModel1Mat0, NULL, NULL };
+HSD_Material testModel1Mat1 = { { 0x14, 0x12, 0x14, 0xFF }, { 0x3B, 0x38, 0x38, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj1 = { NULL, 0xC, NULL, &testModel1Mat1, NULL, NULL };
+HSD_Material testModel1Mat2 = { { 0x14, 0x12, 0x14, 0xFF }, { 0x3B, 0x38, 0x38, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj2 = { NULL, 0xC, NULL, &testModel1Mat2, NULL, NULL };
+HSD_Material testModel1Mat3 = { { 0x14, 0x12, 0x14, 0xFF }, { 0x3B, 0x38, 0x38, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj3 = { NULL, 0xC, NULL, &testModel1Mat3, NULL, NULL };
+HSD_Material testModel1Mat4 = { { 0x14, 0x12, 0x14, 0xFF }, { 0x3B, 0x38, 0x38, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj4 = { NULL, 0xC, NULL, &testModel1Mat4, NULL, NULL };
+HSD_Material testModel1Mat5 = { { 0x80, 0x08, 0x07, 0xFF }, { 0xB3, 0x0D, 0x0D, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj5 = { NULL, 0xC, NULL, &testModel1Mat5, NULL, NULL };
+HSD_Material testModel1Mat6 = { { 0x80, 0x80, 0x5C, 0xFF }, { 0xB3, 0xB3, 0x96, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj6 = { NULL, 0xC, NULL, &testModel1Mat6, NULL, NULL };
+HSD_VtxDescList testModel1Vtx[3] = {
+    { 9, 3, 1, 3, 12, 6, testModel1Pos },
+    { 10, 3, 0, 3, 14, 6, testModel1Nrm },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
+};
+u8 testModel1Disp0[0x1160] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp0.inc"
+};
+HSD_PObjDesc testModel1PObj0 = { NULL, NULL, testModel1Vtx, 0x8000, 139, testModel1Disp0, { NULL } };
+HSD_DObjDesc testModel1DObj0 = { NULL, &testModel1DObj1, &testModel1MObj6, &testModel1PObj0 };
+u8 testModel1Disp1[0x240] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp1.inc"
+};
+HSD_PObjDesc testModel1PObj1 = { NULL, NULL, testModel1Vtx, 0x8000, 18, testModel1Disp1, { NULL } };
+HSD_DObjDesc testModel1DObj1 = { NULL, &testModel1DObj2, &testModel1MObj5, &testModel1PObj1 };
+u8 testModel1Disp2[0x3E0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp2.inc"
+};
+HSD_PObjDesc testModel1PObj2 = { NULL, NULL, testModel1Vtx, 0x8000, 31, testModel1Disp2, { NULL } };
+HSD_DObjDesc testModel1DObj2 = { NULL, &testModel1DObj3, &testModel1MObj4, &testModel1PObj2 };
+u8 testModel1Disp3[0x780] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp3.inc"
+};
+HSD_PObjDesc testModel1PObj3 = { NULL, NULL, testModel1Vtx, 0x8000, 60, testModel1Disp3, { NULL } };
+HSD_DObjDesc testModel1DObj3 = { NULL, &testModel1DObj4, &testModel1MObj3, &testModel1PObj3 };
+u8 testModel1Disp4[0xB40] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp4.inc"
+};
+HSD_PObjDesc testModel1PObj4 = { NULL, NULL, testModel1Vtx, 0x8000, 90, testModel1Disp4, { NULL } };
+HSD_DObjDesc testModel1DObj4 = { NULL, &testModel1DObj5, &testModel1MObj2, &testModel1PObj4 };
+u8 testModel1Disp5[0x920] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp5.inc"
+};
+HSD_PObjDesc testModel1PObj5 = { NULL, NULL, testModel1Vtx, 0x8000, 73, testModel1Disp5, { NULL } };
+HSD_DObjDesc testModel1DObj5 = { NULL, &testModel1DObj6, &testModel1MObj1, &testModel1PObj5 };
+u8 testModel1Disp6[0x5A0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp6.inc"
+};
+HSD_PObjDesc testModel1PObj6 = { NULL, NULL, testModel1Vtx, 0x8000, 45, testModel1Disp6, { NULL } };
+HSD_DObjDesc testModel1DObj6 = { NULL, NULL, &testModel1MObj0, &testModel1PObj6 };
+HSD_Joint testModel1JObj = {
+    NULL, 0x10050080, NULL, NULL, &testModel1DObj0, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, -0.0f, 0.0f }, NULL, NULL
+};
+u8 testModel2Pos[0x1B20] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Pos.inc"
+};
+u8 testModel2Nrm[0x1548] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Nrm.inc"
+};
+HSD_Material testModel2Mat0 = { { 0x6D, 0xA4, 0xAA, 0xFF }, { 0x2E, 0xFF, 0xFF, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 0.448485f, 50.0f };
+HSD_MObjDesc testModel2MObj0 = { NULL, 0x6000000C, NULL, &testModel2Mat0, NULL, NULL };
+HSD_Material testModel2Mat1 = { { 0x58, 0x5C, 0x00, 0xFF }, { 0xA9, 0xB9, 0x22, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 107.27273f };
+HSD_MObjDesc testModel2MObj1 = { NULL, 0xC, NULL, &testModel2Mat1, NULL, NULL };
+HSD_Material testModel2Mat2 = { { 0x80, 0x80, 0x5C, 0xFF }, { 0xB3, 0xB3, 0x8A, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 85.454544f };
+HSD_MObjDesc testModel2MObj2 = { NULL, 0xC, NULL, &testModel2Mat2, NULL, NULL };
+HSD_Material testModel2Mat3 = { { 0x80, 0x80, 0x80, 0xFF }, { 0xB3, 0xB3, 0xB3, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel2MObj3 = { NULL, 0xC, NULL, &testModel2Mat3, NULL, NULL };
+HSD_Material testModel2Mat4 = { { 0x80, 0x80, 0x80, 0xFF }, { 0xB3, 0xB3, 0xB3, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel2MObj4 = { NULL, 0xC, NULL, &testModel2Mat4, NULL, NULL };
+HSD_VtxDescList testModel2Vtx[3] = {
+    { 9, 3, 1, 3, 12, 6, testModel2Pos },
+    { 10, 3, 0, 3, 14, 6, testModel2Nrm },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
+};
+u8 testModel2Disp0[0x1700] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp0.inc"
+};
+HSD_PObjDesc testModel2PObj0 = { NULL, NULL, testModel2Vtx, 0x8000, 184, testModel2Disp0, { NULL } };
+HSD_DObjDesc testModel2DObj0 = { NULL, &testModel2DObj1, &testModel2MObj1, &testModel2PObj0 };
+u8 testModel2Disp1[0x940] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp1.inc"
+};
+HSD_PObjDesc testModel2PObj1 = { NULL, NULL, testModel2Vtx, 0x8000, 74, testModel2Disp1, { NULL } };
+HSD_DObjDesc testModel2DObj1 = { NULL, NULL, &testModel2MObj0, &testModel2PObj1 };
+u8 testModel2Disp2[0x1C0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp2.inc"
+};
+HSD_PObjDesc testModel2PObj2 = { NULL, NULL, testModel2Vtx, 0x8000, 14, testModel2Disp2, { NULL } };
+HSD_DObjDesc testModel2DObj2 = { NULL, NULL, &testModel2MObj3, &testModel2PObj2 };
+u8 testModel2Disp3[0x1C0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp3.inc"
+};
+HSD_PObjDesc testModel2PObj3 = { NULL, NULL, testModel2Vtx, 0x8000, 14, testModel2Disp3, { NULL } };
+HSD_DObjDesc testModel2DObj3 = { NULL, NULL, &testModel2MObj4, &testModel2PObj3 };
+u8 testModel2Disp4[0xC0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp4.inc"
+};
+HSD_PObjDesc testModel2PObj4 = { NULL, NULL, testModel2Vtx, 0x8000, 6, testModel2Disp4, { NULL } };
+HSD_DObjDesc testModel2DObj4 = { NULL, &testModel2DObj5, &testModel2MObj2, &testModel2PObj4 };
+u8 testModel2Disp5[0x100] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp5.inc"
+};
+HSD_PObjDesc testModel2PObj5 = { NULL, NULL, testModel2Vtx, 0x8000, 8, testModel2Disp5, { NULL } };
+HSD_DObjDesc testModel2DObj5 = { NULL, &testModel2DObj6, &testModel2MObj2, &testModel2PObj5 };
+u8 testModel2Disp6[0x80] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp6.inc"
+};
+HSD_PObjDesc testModel2PObj6 = { NULL, NULL, testModel2Vtx, 0x8000, 4, testModel2Disp6, { NULL } };
+HSD_DObjDesc testModel2DObj6 = { NULL, &testModel2DObj7, &testModel2MObj2, &testModel2PObj6 };
+u8 testModel2Disp7[0x80] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp7.inc"
+};
+HSD_PObjDesc testModel2PObj7 = { NULL, NULL, testModel2Vtx, 0x8000, 4, testModel2Disp7, { NULL } };
+HSD_DObjDesc testModel2DObj7 = { NULL, NULL, &testModel2MObj2, &testModel2PObj7 };
+HSD_Joint testModel2JObj0 = {
+    NULL, 0x30000000, &testModel2JObj1, NULL, NULL, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, NULL, NULL
+};
+HSD_Joint testModel2JObj1 = {
+    NULL, 0x100D0080, &testModel2JObj2, &testModel2JObj4, &testModel2DObj0, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, NULL, NULL
+};
+HSD_Joint testModel2JObj2 = {
+    NULL, 0x50080, NULL, &testModel2JObj3, &testModel2DObj2, { 0.0f, 0.0f, -6.283185f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.418171f }, NULL, NULL
+};
+HSD_Joint testModel2JObj3 = {
+    NULL, 0x50080, NULL, NULL, &testModel2DObj3, { 0.0f, 0.0f, -75.398224f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.749557f }, NULL, NULL
+};
+HSD_Joint testModel2JObj4 = {
+    NULL, 0x50080, NULL, NULL, &testModel2DObj4, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 5.167203f, 0.0f }, NULL, NULL
+};
+u8 testModel2Track0[9] = { 0x02, 0x00, 0x00, 0xD0, 0x05, 0x03, 0x79, 0x9B, 0x00 };
+HSD_FObjDesc testModel2FObj0 = { NULL, 9, 0.0f, 3, 0x2C, 0x88, testModel2Track0 };
+HSD_AObjDesc testModel2AObj0 = { 0x20000000, 720.0f, &testModel2FObj0, NULL };
+u8 testModel2Track1[23] = { 0x24, 0x00, 0x00, 0x50, 0x77, 0xD6, 0xBD, 0xCF, 0x05, 0xB5, 0xB4, 0x50, 0x77, 0xD6, 0xBD, 0x01, 0x9B, 0xB4, 0x50, 0x77, 0xD6, 0xBD, 0x00 };
+HSD_FObjDesc testModel2FObj1 = { NULL, 23, 0.0f, 3, 0x28, 0x00, testModel2Track1 };
+HSD_AObjDesc testModel2AObj1 = { 0x20000000, 720.0f, &testModel2FObj1, NULL };
+HSD_AnimJoint testModel2AnimJoint0 = { &testModel2AnimJoint1, NULL, NULL, NULL, 0 };
+HSD_AnimJoint testModel2AnimJoint1 = { &testModel2AnimJoint2, &testModel2AnimJoint4, NULL, NULL, 0 };
+HSD_AnimJoint testModel2AnimJoint2 = { NULL, &testModel2AnimJoint3, &testModel2AObj0, NULL, 0 };
+HSD_AnimJoint testModel2AnimJoint3 = { NULL, NULL, &testModel2AObj1, NULL, 0 };
+HSD_AnimJoint testModel2AnimJoint4 = { NULL, NULL, NULL, NULL, 0 };
 
 /* CARDStat (dolphin/card/CARDStat.h); card.h conflicts with the prototypes in this file */
 typedef struct CardStat98 {
@@ -174,6 +321,62 @@ typedef struct CardStat98 {
     /* 0x64 */ u32 offsetIconTlut;
     /* 0x68 */ u32 offsetData;
 } CardStat98;
+
+static s32 testFrameCount;
+static s16 testCamCount;
+static s16 testViewXBack;
+static s16 testViewYBack;
+static HSD_CObj *testCamMain; /* the camera the others copy their point of interest from */
+static s32 testGridVtxUncached;
+static s32 testCubeDList;
+static u32 testCubeDListSize;
+static s32 testGridDList;
+static u32 testGridDListSize;
+static GridVtx *testGridVtx;
+static u8 *testGridNormals;
+static s32 *testGridColors;
+static u32 testPrimFrame;
+static f32 testPrimScroll;
+static u8 testPrimImage;
+static u32 testTextFrame;
+static f32 testTextUnused; /* only set to 0 */
+static s32 testBoneFrame;
+static u32 testBoneFlags;
+static s32 testScreenFx;
+static CardStat98 *testCardStats;
+static void *testCardBuffer;
+static u32 testRunMode;
+static f32 testSavedRotY;
+static s32 seqEditIndex;
+
+static char sNewFileName[0x24];
+static HSD_ObjAllocData testCamAllocData;
+static HSD_ObjAllocData testMtxAllocData;
+static HSD_ObjAllocData testJointAllocData;
+static HSD_ObjAllocData testModelAllocData;
+static u8 seqEditBuffer[0x1004];
+
+static s16 testCamSel = 1;
+static s16 testViewX = 0xA0;
+static s16 testViewY = 0x78;
+static f32 testCamWindowX = 160.0f;
+static f32 testCamWindowY = 120.0f;
+static f32 testPrimX = 320.0f;
+static f32 testPrimY = 240.0f;
+static u16 testPrimSize = 0x80;
+
+
+
+static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
+    GXWGFifoF.f32 = x;
+    GXWGFifoF.f32 = y;
+    GXWGFifoF.f32 = z;
+}
+
+static inline void GXColor1u32_(u32 c) {
+    GXWGFifoF.u32 = c;
+}
+
 typedef struct CardFileEntry { char name[0x20]; u32 size; u8 unk24[0x48]; } CardFileEntry;
 /* Memory card debug menu: testCardTask runs it, testCardMenuDraw draws it. */
 typedef struct CardMenu {
@@ -213,6 +416,13 @@ void testCamSelect(HSD_GObj *unused0) {
             testCamSel = 1;
         }
     }
+}
+
+/* not in the game, but its constant 50 is; GUESS: name and code */
+void testCamReset(HSD_GObj *gobj) {
+    Fn96F38A *cam = gobj->user_data;
+    cam->pitch = cam->yaw = 0.0f;
+    cam->dist = 50.0f;
 }
 
 void testCamApply(HSD_GObj *gobj) {
@@ -350,10 +560,6 @@ void testCamProcOther(HSD_GObj *gobj) {
 }
 
 void testCamProcBounce(HSD_GObj *gobj) {
-    extern s16 testViewX;
-    extern s16 testViewY;
-    extern s16 testViewXBack;
-    extern s16 testViewYBack;
     HSD_CObj *h = gobj->hsd_obj;
     s16 viewport[4] = { 0, 320, 0, 240 };
     u16 scissor[4] = { 0, 320, 0, 240 };
@@ -458,7 +664,7 @@ void testCamProcWindow(HSD_GObj *gobj) {
 
 void testCamProcPause(HSD_GObj *gobj) {
     testCamInput(gobj, 0);
-    if (pauseState[0] != 0) {
+    if (pauseState.active != 0) {
         testCamApply(gobj);
     }
 }
@@ -471,19 +677,19 @@ u16 testCamAddCount(s16 arg0) {
 }
 
 void *testCamCreate(u64 arg0, u32 arg2) {
-    extern Fn97778Tbl lbl_80179DA8;
-    extern u32 lbl_801FF6A4;
-    Fn97778A a = lbl_80179DA8.a;
-    Fn97778A b = lbl_80179DA8.b;
-    Fn97778C c = lbl_80179DA8.c;
+    HSD_WObjDesc a = { NULL, { 0.0f, 0.0f, 1.0f }, NULL };
+    HSD_WObjDesc b = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
+    HSD_CObjPerspectiveDesc c = {
+        NULL, 0, PROJ_PERSPECTIVE, { 0, 640, 0, 480 }, { 0, 640, 0, 480 }, NULL, NULL, 0.0f, NULL, 0.1f, 32768.0f, 40.0f, 1.27f
+    };
     HSD_GObj *h;
     u8 *e;
     HSD_CObj *r30;
     h = GObj_Create(0, 0, 0x80);
-    r30 = objListLoadCObj((HSD_CObjDesc *) &c, (HSD_WObjDesc *) &a, (HSD_WObjDesc *) &b);
+    r30 = objListLoadCObj((HSD_CObjDesc *) &c, &a, &b);
     gobjSetObj(h, gobjKindCObj, r30);
-    if (lbl_801FF6A4 != 0) {
-        e = testCamCallback(5, h, lbl_801FF6A4);
+    if (testCamMain != NULL) {
+        e = testCamCallback(5, h, (s32) testCamMain);
     } else {
         e = testCamCallback(5, h, (s32) r30);
     }
@@ -538,7 +744,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
         break;
     }
     case 0x80:
-        lbl_801FF6A4 = (u32) r30;
+        testCamMain = r30;
     case 0x81:
         HSD_GObj_SetupProc(h, testCamProcPause, 0);
         break;
@@ -549,7 +755,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
         HSD_GObj_SetupProc(h, testCamProcWindow, 0);
         break;
     case 0:
-        lbl_801FF6A4 = (u32) r30;
+        testCamMain = r30;
     default:
         HSD_GObj_SetupProc(h, testCamProcLeft, 0);
         break;
@@ -563,11 +769,10 @@ void testLightFreeData(void *data) {
 }
 
 HSD_GObj *testLightCreate(u8 arg0, u32 arg1) {
-    extern u8 lbl_80179DA8[];
-    HSD_WObjDesc sp64 = *(HSD_WObjDesc *)(lbl_80179DA8 + 0x60);
+    HSD_WObjDesc sp64 = { NULL, { 100.0f, 100.0f, 100.0f }, NULL };
     f32 sp60 = 100.0f;
-    HSD_LObjDesc sp44 = *(HSD_LObjDesc *)(lbl_80179DA8 + 0x74);
-    HSD_LObjDesc sp28 = *(HSD_LObjDesc *)(lbl_80179DA8 + 0x90);
+    HSD_LObjDesc sp44 = { NULL, NULL, 0xD, 0, { 0x80, 0x80, 0x80, 0xFF }, NULL, NULL, { NULL } };
+    HSD_LObjDesc sp28 = { NULL, NULL, 0, 0, { 0x60, 0x60, 0x60, 0xFF }, NULL, NULL, { NULL } };
     HSD_GObj *h;
     HSD_LObj *lobj;
     P97E40 *pk;
@@ -694,8 +899,6 @@ static inline void cubeSendIndices(s32 i) {
 }
 
 void testCubeCallback(s32 arg0) {
-    extern s32 testCubeDList;
-    extern u32 testCubeDListSize;
 
     switch (arg0) {
     case 0: case 1: case 2: case 4: case 5:
@@ -744,11 +947,6 @@ static inline s32 gridGetUncached(GridVtx *vtx) {
 }
 
 void testGridCallback(s32 arg0, s32 arg1) {
-    extern s32 testGridVtxUncached;
-    extern s32 testGridDList;
-    extern u32 testGridDListSize;
-    extern u8 *testGridNormals;
-    extern s32 *testGridColors;
     s32 j, i, k, n;
 
     switch (arg0) {
@@ -897,37 +1095,41 @@ void testModelInitData(u8 *arg0, Out98 *arg1) {
     }
 }
 
-/* initial values of the locals in testPrimTask, one group per debug primitive (part of lbl_80179DA8) */
-typedef struct { GridVtx v[5]; } Fan98E58;
-typedef struct { u32 c[5]; } FanColors98E58;
-typedef struct { f32 st[4][2]; } SpriteUV98E58;
-typedef struct { GridVtx v[10]; } Strip98E58;
-typedef struct { u32 c[10]; } StripColors98E58;
-typedef struct {
-    u8 pad0[0x1AC];
-    GridVtx lineStart;
-    GridVtx lineEnd;
-    Fan98E58 fan;
-    FanColors98E58 fanColors;
-    GridVtx spritePos;
-    SpriteUV98E58 spriteUV;
-    Strip98E58 strip;
-    StripColors98E58 stripColors;
-    GridVtx boxMin;
-    GridVtx boxMax;
-    GridVtx centre;
-} PrimTable98E58;
+/* not in the game, but its strings and initial values are; GUESS: name and code */
+void testTextPattern(HSD_GObj *gobj) {
+    u32 buf[64] = { 0 };
+    dbgPrintf("0123456789012345678901234567890123456789\n");
+    dbgPrintf(" 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9\n");
+    dbgPrintf("0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 \n");
+    dbgPrintf("                   9                    \n");
+    dbgPrintf("     2             9               7    \n");
+    dbgPrintf("0                                      0\n");
+    gobj->user_data = buf;
+    dbgSetCharSize(5.0f, 0.5f);
+    dbgSetCharSize(0.01f, 1.0f);
+}
+
+u32 testColorsUnused1[16] = {
+    0xFFFFFFFF, 0xFFFFFFE0, 0xFFFFFFC0, 0xFFFFFFA0, 0xFFFFFF80, 0xFFFFFF60, 0xFFFFFF40, 0xFFFFFF20,
+    0xFFFFFF00, 0xFFFFFF20, 0xFFFFFF40, 0xFFFFFF60, 0xFFFFFF80, 0xFFFFFFA0, 0xFFFFFFC0, 0xFFFFFFE0
+};
+f32 testPrimUV[4][2] = { { 0.0f, 0.0f }, { 0.1f, 0.0f }, { 0.1f, 0.13f }, { 0.0f, 0.13f } };
+u32 testColorsUnused2[16] = {
+    0xFFFFFFFF, 0xFFFFFFE0, 0xFFFFFFC0, 0xFFFFFFA0, 0xFFFFFF80, 0xFFFFFF60, 0xFFFFFF40, 0xFFFFFF20,
+    0xFFFFFF00, 0xFFFFFF20, 0xFFFFFF40, 0xFFFFFF60, 0xFFFFFF80, 0xFFFFFFA0, 0xFFFFFFC0, 0xFFFFFFE0
+};
+
+/* not in the game, but its strings are; GUESS: name and code */
+void testTextCharset(void) {
+    dbgPrintf("0123456789\n");
+    dbgPrintf("!\"#$%&'()*+,-./:;<=>?@[\\]^_{|}~\n");
+    dbgPrintf("ABCDEFGHIJKLMNOPQRSTUVWXYZ\n");
+    dbgPrintf("abcdefghijklmnopqrstuvwxyz\n");
+}
+
+Vec testTextDiscPos = { 0.0f, 64.0f, 0.0f };
 
 s32 testPrimTask(s32 *arg0, u32 arg1) {
-    extern u8 lbl_80179DA8[];
-    extern u32 testPrimFrame;
-    extern f32 testPrimScroll;
-    extern u8 lbl_801FF6D0;
-    extern f32 testPrimX;
-    extern f32 testPrimY;
-    extern u16 testPrimSize;
-    char *b = lbl_80189460;
-    PrimTable98E58 *t = (PrimTable98E58 *)lbl_80179DA8;
     f32 w, h, x, y;
 
     if (arg1 != 0) {
@@ -942,35 +1144,39 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
         *arg0 += 1;
         break;
     case 1:
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             testPrimFrame += 1;
         }
         {
-            GridVtx start = t->lineStart;
-            GridVtx end = t->lineEnd;
+            GridVtx start = { 0.0f, 0.0f, 0.0f };
+            GridVtx end = { 0.0f, 64.0f, 0.0f };
             primAddLine((f32 *) &start, (f32 *) &end, 0xFF000040, 0xFFFF, 6, 0);
         }
         {
-            Fan98E58 fan = t->fan;
-            FanColors98E58 colors = t->fanColors;
-            primAddLineStrip((f32 *) fan.v, colors.c, 5, 6, 0x200);
+            GridVtx fan[5] = {
+                { 0.0f, 16.0f, 32.0f }, { 32.0f, 16.0f, 0.0f },
+                { 0.0f, 16.0f, -32.0f }, { -32.0f, 16.0f, 0.0f },
+                { 0.0f, 16.0f, 32.0f }
+            };
+            u32 colors[5] = { 0xFF000040, 0x0000FFFF, 0xFF000040, 0x0000FFFF, 0xFF000040 };
+            primAddLineStrip((f32 *) fan, colors, 5, 6, 0x200);
         }
         {
-            GridVtx pos = t->spritePos;
+            GridVtx pos = { 0.0f, 16.0f, 0.0f };
             f32 size[2] = { 32.0f, 32.0f };
-            SpriteUV98E58 uv = t->spriteUV;
-            primAddSprite(1, (f32 *) &pos, size, -0x40, 0x10000000, lbl_801FF6D0 << 8, NULL, 0x636, 0.0f);
-            uv.st[0][1] += testPrimScroll;
-            uv.st[1][1] += testPrimScroll;
-            uv.st[2][1] += testPrimScroll;
-            uv.st[3][1] += testPrimScroll;
-            primAddSprite(0x71, (f32 *) &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x10000, (f32 *) &uv, 0x236, 0.0f);
-            uv.st[0][0] += testPrimScroll;
-            uv.st[1][0] += testPrimScroll;
-            uv.st[2][0] += testPrimScroll;
-            uv.st[3][0] += testPrimScroll;
+            f32 uv[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
+            primAddSprite(1, (f32 *) &pos, size, -0x40, 0x10000000, testPrimImage << 8, NULL, 0x636, 0.0f);
+            uv[0][1] += testPrimScroll;
+            uv[1][1] += testPrimScroll;
+            uv[2][1] += testPrimScroll;
+            uv[3][1] += testPrimScroll;
+            primAddSprite(0x71, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x10000, uv[0], 0x236, 0.0f);
+            uv[0][0] += testPrimScroll;
+            uv[1][0] += testPrimScroll;
+            uv[2][0] += testPrimScroll;
+            uv[3][0] += testPrimScroll;
             pos.x = 64.0f;
-            primAddSprite(0x31, (f32 *) &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x20000, (f32 *) &uv, 0x236, 0.0f);
+            primAddSprite(0x31, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x20000, uv[0], 0x236, 0.0f);
             pos.x = -64.0f;
             primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
             pos.z += 64.0f;
@@ -981,20 +1187,26 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
             primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
             pos.z = 0.0f;
             pos.x = 128.0f;
-            primAddSprite(0x29, (f32 *) &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x50000, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(0x29, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x50000, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
         }
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             testPrimScroll += 0.01f;
             if (testPrimScroll > 1.0f) {
                 testPrimScroll = 0.0f;
             }
             if (testFrameCount % 60 == 0) {
-                lbl_801FF6D0++;
+                testPrimImage++;
             }
         }
         {
-            Strip98E58 strip = t->strip;
-            StripColors98E58 colors = t->stripColors;
+            GridVtx strip[10] = {
+                { 0.0f, 0.0f, 0.0f }, { 0.0f, 16.0f, 0.0f },
+                { 0.0f, 16.0f, 16.0f }, { 0.0f, 0.0f, 16.0f },
+                { 0.0f, -16.0f, 16.0f }, { 0.0f, -16.0f, 0.0f },
+                { 0.0f, -16.0f, -16.0f }, { 0.0f, 0.0f, -16.0f },
+                { 0.0f, 16.0f, -16.0f }, { 0.0f, 16.0f, 0.0f }
+            };
+            u32 colors[10] = { 0xFFFFFFFF }; /* not used */
             f32 rot[4];
             f32 pos[3];
             f32 scale[2];
@@ -1004,11 +1216,11 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
             rot[3] = (f32)(testPrimFrame % 360);
             scale[0] = 0.9f;
             scale[1] = 0.9f;
-            primAddTriFan(&strip, (void *) -0x80, scale, rot, pos, 10, 0x10000000, 0, 0x716);
+            primAddTriFan(strip, (void *) -0x80, scale, rot, pos, 10, 0x10000000, 0, 0x716);
         }
         {
-            GridVtx boxMin = t->boxMin;
-            GridVtx boxMax = t->boxMax;
+            GridVtx boxMin = { -16.0f, -16.0f, -16.0f };
+            GridVtx boxMax = { 16.0f, 16.0f, 16.0f };
             f32 mtx[3][4];
             PSMTXRotRad(mtx, 'y', 0.017453292f * (f32)(testPrimFrame * 8 % 360));
             mtx[0][3] = 0.0f;
@@ -1018,7 +1230,7 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
             dbgDrawBox(0, mtx, (f32 *) &boxMin, (f32 *) &boxMax, -1, 0x1C0000);
         }
         {
-            GridVtx centre = t->centre;
+            GridVtx centre = { 0.0f, 32.0f, 32.0f };
             dbgDrawCross(NULL, (f32 *) &centre, -0x80, 1.0f);
             dbgDrawCircle(0, (f32 *) &centre, -1, 16.0f);
         }
@@ -1026,22 +1238,22 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
         h = testPrimSize / 480.0f;
         x = testPrimX / 640.0f - w / 2.0f;
         y = testPrimY / 480.0f - h / 2.0f;
-        ((f32 (*)[2])(b + 0xC600))[0][0] = x;
-        ((f32 (*)[2])(b + 0xC600))[0][1] = y;
-        ((f32 (*)[2])(b + 0xC600))[1][0] = x + w;
-        ((f32 (*)[2])(b + 0xC600))[1][1] = y;
-        ((f32 (*)[2])(b + 0xC600))[2][0] = x + w;
-        ((f32 (*)[2])(b + 0xC600))[2][1] = y + h;
-        ((f32 (*)[2])(b + 0xC600))[3][0] = x;
-        ((f32 (*)[2])(b + 0xC600))[3][1] = y + h;
+        testPrimUV[0][0] = x;
+        testPrimUV[0][1] = y;
+        testPrimUV[1][0] = x + w;
+        testPrimUV[1][1] = y;
+        testPrimUV[2][0] = x + w;
+        testPrimUV[2][1] = y + h;
+        testPrimUV[3][0] = x;
+        testPrimUV[3][1] = y + h;
         spriteBeginCentered(0, 4);
         spriteCurFlagsOr(0x1000);
         spriteCurSetPos(testPrimX, testPrimY);
         spriteCurSetSize(testPrimSize, testPrimSize);
         spriteCurSetTexFlags(0x10);
-        spriteCurSetUV((f32 *) ((f32 (*)[2])(b + 0xC600)));
+        spriteCurSetUV(testPrimUV[0]);
         spriteCurClear();
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             testPrimX += 4.0f * padStates[0].stickX;
             testPrimY -= 4.0f * padStates[0].stickY;
         }
@@ -1057,16 +1269,7 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
 
 s32 testTextTask(s32 *arg0, u32 arg1) {
     extern void primAddDisc(void *, s32, f32 *, s32, s32, s32, s32, f32, f32);
-    extern char lbl_801FEBAC;
-    extern char lbl_801FEBB4;
-    extern char lbl_801FEBBC;
-    extern char lbl_801FEBC4;
-    extern char lbl_801FEBCC;
-    extern char lbl_801FEBD4;
-    extern u32 testTextFrame;
-    extern f32 lbl_801FF6D8;
     f32 sp10[2];
-    char *b = lbl_80189460;
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -1078,42 +1281,42 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
     switch (*arg0) {
     case 0:
         testTextFrame = 0;
-        lbl_801FF6D8 = 0.0f;
+        testTextUnused = 0.0f;
         *arg0 += 1;
         break;
     case 1:
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             testTextFrame += 1;
         }
         textPutPos(0x10, 0x40);
         textPutSize(0x10, 0x10);
         textPutColor(-0x80);
-        textPutStringPtr(&lbl_801FEBAC);
-        textPutStringPtr(&lbl_801FEBB4);
+        textPutStringPtr("START\n");
+        textPutStringPtr("TEST\n");
         textPutScissor((testTextFrame % 640) - 0x80, testTextFrame % 640, 0xF0, 0x140);
         textPutSprite(0x4000, (testTextFrame % 640) - 0x88, 0xE8, -0x80, 0x90, 0x60, 0);
         textPutPushPos((testTextFrame % 640) - 0x80, 0x170 - (u8)testTextFrame);
-        textPutStringPtr(&lbl_801FEBBC);
-        textPutStringPtr(b + 0xC6D4);
-        textPutStringPtr(&lbl_801FEBC4);
+        textPutStringPtr("PUSH\n");
+        textPutStringPtr("012345689\n");
+        textPutStringPtr("----\n");
         textPutScissor(0x140, 0x1C0, 0x12C, 0x17C);
         textPutSprite(0, 0x138, 0x124, 0x80, 0x90, 0x60, 0);
         textPutPushPos(0x140, 0x1AC - (u8)testTextFrame);
-        textPutStringPtr(&lbl_801FEBBC);
-        textPutStringPtr(b + 0xC6E0);
-        textPutStringPtr(b + 0xC6EC);
-        textPutStringPtr(b + 0xC6F8);
-        textPutStringPtr(&lbl_801FEBCC);
+        textPutStringPtr("PUSH\n");
+        textPutStringPtr("abcdefghi\n");
+        textPutStringPtr("jklmnopqr\n");
+        textPutStringPtr("stuvwxyz\n");
+        textPutStringPtr("POP\n");
         textPutPopPos();
         textPutScissor(0, 0, 0, 0);
-        textPutStringPtr(b + 0xC6D4);
-        textPutStringPtr(&lbl_801FEBC4);
-        textPutStringPtr(b + 0xC6D4);
-        textPutStringPtr(&lbl_801FEBCC);
+        textPutStringPtr("012345689\n");
+        textPutStringPtr("----\n");
+        textPutStringPtr("012345689\n");
+        textPutStringPtr("POP\n");
         textPutPopPos();
         textPutScissor(0, 0x280, 0, 0x1E0);
-        textPutStringPtr(&lbl_801FEBB4);
-        textPutStringPtr(&lbl_801FEBD4);
+        textPutStringPtr("TEST\n");
+        textPutStringPtr("END\n");
         spriteBeginCentered(0x4000, 0);
         spriteCurSetPos(0x140, 0xF0);
         spriteCurFlagsOr(0x4000);
@@ -1128,14 +1331,14 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
         }
         spriteCurSetRot(0x800, (f32)(testTextFrame * 2));
         spriteCurClear();
-        if (pauseState[0] == 0) {
-            *(f32 *)(b + 0xC6C8) = 0.4f * padStates[0].stickX + *(f32 *)(b + 0xC6C8);
-            *(f32 *)(b + 0xC6D0) = -(0.4f * padStates[0].stickY - *(f32 *)(b + 0xC6D0));
+        if (pauseState.active == 0) {
+            testTextDiscPos.x += 0.4f * padStates[0].stickX;
+            testTextDiscPos.z -= 0.4f * padStates[0].stickY;
         }
         sp10[0] = 0.9f;
         sp10[1] = 0.9f;
         primFlagsOr(1);
-        primAddDisc(b + 0xC6C8, -1, sp10, 0x20, 0x10000000, 0, 0x700, 16.0f, 0.0f);
+        primAddDisc(&testTextDiscPos, -1, sp10, 0x20, 0x10000000, 0, 0x700, 16.0f, 0.0f);
         primFlagsAnd(-2);
         if (padAll.held & 0x10) {
             if (padAll.pressed & 4) {
@@ -1188,13 +1391,12 @@ static inline f32 getMarkerAngle(s32 time) {
     return -20.0f + (f32)(time % 80);
 }
 
+static f32 testBoneUnused[2][4] = { { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f } };
+static u8 testBoneAlpha1 = 0xFF;
+static u8 testBoneAlpha2 = 0xFF;
+
 s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
     extern void primAddDisc(f32 *, u32 *, f32 *, u8, u32, s32, u16, f32, f32);
-    extern u8 lbl_801FEBD9;
-    extern u8 lbl_801FEBDA;
-    extern s32 testBoneFrame;
-    extern u32 testBoneFlags;
-    extern s32 testScreenFx;
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -1252,7 +1454,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
         if ((padAll.held & 0x800) && (padAll.pressed & 0x200)) {
             arg0->unk4 ^= 1;
         }
-        if (pauseState[0] != 0 && arg0->unk4 != 0) {
+        if (pauseState.active != 0 && arg0->unk4 != 0) {
             boneUpdate(model, arg0->chrA);
         }
         if (model->count == 0) {
@@ -1333,10 +1535,10 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                         if (arg0->chrB->model != NULL && arg0->chrB->model->count != 0) {
                             ModelJoint *other = arg0->chrB->model->joints;
                             if (other != NULL && other[arg0->joint].jobj != NULL && jobjGetMtx(other[arg0->joint].jobj) != NULL) {
-                                colors[0] = lbl_801FEBD9 | 0xFFFF0000;
+                                colors[0] = testBoneAlpha1 | 0xFFFF0000;
                                 angle = 0.0f;
                                 for (i = 0; i < 17; i++) {
-                                    colors[i + 1] = lbl_801FEBDA;
+                                    colors[i + 1] = testBoneAlpha2;
                                     if (angle >= 360.0f) {
                                         angle -= 360.0f;
                                     }
@@ -1371,8 +1573,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
             } else {
                 if (testScreenFx & 0x40000) {
                     s32 degrees;
-                    Strip98E58 strip = {
-                        {
+                    GridVtx strip[10] = {
                             { 3.2f, 0.0f, 0.0f },
                             { 0.0f, 1.6f, 0.0f },
                             { 0.0f, 1.2f, 1.2f },
@@ -1383,7 +1584,6 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                             { 0.0f, 0.0f, -1.6f },
                             { 0.0f, 1.2f, -1.2f },
                             { 0.0f, 1.6f, 0.0f },
-                        },
                     };
                     f32 rot[4];
                     f32 centre[3];
@@ -1401,7 +1601,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                         degrees = testBoneFrame * 8 % 360;
                         rot[3] = (f32)degrees;
                         mtxGetTrans(handMtx, centre);
-                        primAddTriFan(&strip, (void *) -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
+                        primAddTriFan(strip, (void *) -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
                     }
                     if ((rightHand = getJointObj(joints, 14)) != NULL) {
                         handMtx = jobjGetMtx(rightHand);
@@ -1411,7 +1611,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                         degrees = testBoneFrame * 8 % 360;
                         rot[3] = (f32)degrees;
                         mtxGetTrans(handMtx, centre);
-                        primAddTriFan(&strip, (void *) -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
+                        primAddTriFan(strip, (void *) -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
                     }
                     primFlagsAnd(-2);
                 }
@@ -1509,7 +1709,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                 }
             }
         }
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             testBoneFrame++;
         }
         break;
@@ -1521,6 +1721,12 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
         break;
     }
     return 0;
+}
+
+/* not in the game, but its initial values are; GUESS: name and code */
+HSD_Fog *testFogLoad(void) {
+    HSD_FogDesc desc = { 2, NULL, 10.0f, 5000.0f, { 0x80, 0x80, 0x80, 0xFF } };
+    return HSD_FogLoadDesc(&desc);
 }
 
 s32 testFadeTask(s32 *p, u32 arg1) {
@@ -1600,9 +1806,6 @@ s32 testFadeTask(s32 *p, u32 arg1) {
     return 0;
 }
 
-extern char lbl_801FEBDC;
-extern char lbl_801FEBE4;
-extern char lbl_801FEBEC;
 void testBoneMenuDraw(F9AA78 *p) {
     s32 i;
     s32 *pa = &p->player;
@@ -1610,50 +1813,49 @@ void testBoneMenuDraw(F9AA78 *p) {
     s32 *pc = &p->kind;
     s32 *pf = &p->flags;
     f32 *pq = p->vec;
-    char *s = lbl_80189460;
     dbgSetPos(p->x, p->y, 0);
     dbgSetCharSize(9.0f, 12.0f);
     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-    dbgPrintf(s + 0xC76C);
-    dbgPrintf(s + 0xC77C, *pf & 1);
+    dbgPrintf("BONE CONTROL\n");
+    dbgPrintf("TSR FLAG %x\n", *pf & 1);
     for (i = 0; i < 7; i++) {
         if (i == p->cursor) {
-            dbgPrintf(&lbl_801FEBDC);
+            dbgPrintf("   >");
         } else {
-            dbgPrintf(&lbl_801FEBE4);
+            dbgPrintf("    ");
         }
         switch (i) {
         case 0:
-            dbgPrintf(s + 0xC78C, *pa);
+            dbgPrintf("PLR     : %d\n", *pa);
             break;
         case 1:
-            dbgPrintf(s + 0xC79C, *pb);
+            dbgPrintf("BONE_NO : %d\n", *pb);
             break;
         case 2:
-            dbgPrintf(s + 0xC7AC);
+            dbgPrintf("MODE    : ");
             switch (*pc) {
             case 0:
-                dbgPrintf(&lbl_801FEBEC);
+                dbgPrintf("ROTATE\n");
                 break;
             case 1:
-                dbgPrintf(&lbl_801FEBF4);
+                dbgPrintf("TRANS\n");
                 break;
             case 2:
-                dbgPrintf(&lbl_801FEBFC);
+                dbgPrintf("SCALE\n");
                 break;
             }
             break;
         case 3:
-            dbgPrintf(s + 0xC7B8, pq[0]);
+            dbgPrintf("TSR   X : %4.4f\n", pq[0]);
             break;
         case 4:
-            dbgPrintf(s + 0xC7CC, pq[1]);
+            dbgPrintf("      Y : %4.4f\n", pq[1]);
             break;
         case 5:
-            dbgPrintf(s + 0xC7E0, pq[2]);
+            dbgPrintf("      Z : %4.4f\n", pq[2]);
             break;
         case 6:
-            dbgPrintf(s + 0xC7F4, pq[3]);
+            dbgPrintf("      W : %4.4f\n", pq[3]);
             break;
         }
     }
@@ -1685,7 +1887,7 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model **model, s32 *player, s32 *jo
         }
         e = &(*model)->joints[*joint];
         *flags = e->flags;
-        if (gameWork.fight != NULL && pauseState[0] == 0) {
+        if (gameWork.fight != NULL && pauseState.active == 0) {
             if (padStates[0].pressed & 0x400) {
                 *(s32 *)m->pad70 ^= 1;
             }
@@ -1825,11 +2027,23 @@ s32 testBoneMenuTask(F9AA78 *m, u32 arg1) {
     return 0;
 }
 
+static s32 testCardBannerVtx[4][6] = {
+    { 9, 1, 0, 1, 0, 0 },
+    { 0xB, 1, 1, 5, 0, 0 },
+    { 0xD, 1, 1, 0, 0x07000000, 0 },
+    { 0xFF, 2, 0, 4, 0, 0 },
+};
+static s32 testCardIconVtx[4][6] = {
+    { 9, 1, 0, 1, 0, 0 },
+    { 0xB, 1, 1, 5, 0, 0 },
+    { 0xD, 1, 1, 0, 0x07000000, 0 },
+    { 0xFF, 2, 0, 4, 0, 0 },
+};
+
 s32 testCardDrawBanner(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
     void GXInitTexObjCI(void *, s32, s32, s32, s32, s32, s32, s32, s32);
     void GXInitTexObjLOD(void *, s32, s32, s32, s32, s32, f32, f32, f32);
     void GXLoadPosMtxImm(void *, s32, f32, f32);
-    extern u8 testCardBannerVtx[];
     f32 sp4C[12];
     u8 sp40[0xc];
     u8 sp20[0x20];
@@ -1840,7 +2054,7 @@ s32 testCardDrawBanner(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
     if (!(arg3[0x2E] & 3)) {
         return 1;
     }
-    drawSetVtxDesc((s32 *) testCardBannerVtx);
+    drawSetVtxDesc(testCardBannerVtx[0]);
     PSMTXIdentity((f32 (*)[4]) sp4C);
     GXSetNumTexGens(1);
     GXLoadTexMtxImm((f32 (*)[4]) sp4C, 0x1E, 1);
@@ -1895,7 +2109,6 @@ s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
     void GXInitTexObjCI(void *, s32, s32, s32, s32, s32, s32, s32, s32);
     void GXInitTexObjLOD(void *, s32, s32, s32, s32, s32, f32, f32, f32);
     void GXLoadPosMtxImm(void *, s32, f32, f32);
-    extern u8 testCardIconVtx[];
     f32 sp50[12];
     u8 sp44[0xc];
     u8 sp24[0x20];
@@ -1915,7 +2128,7 @@ s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
     if (arg2 >= n) {
         return 1;
     }
-    drawSetVtxDesc((s32 *) testCardIconVtx);
+    drawSetVtxDesc(testCardIconVtx[0]);
     PSMTXIdentity((f32 (*)[4]) sp50);
     GXSetNumTexGens(1);
     GXLoadTexMtxImm((f32 (*)[4]) sp50, 0x1E, 1);
@@ -1968,17 +2181,6 @@ s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
 
 void testCardMenuDraw(void *arg0) {
     extern s32 mcIsAbsent(s32);
-    extern char lbl_801FEC04[4];
-    extern char lbl_801FEC0C[4];
-    extern char lbl_801FEC14[4];
-    extern char lbl_801FEC1C[4];
-    extern char lbl_801FEC24[4];
-    extern char lbl_801FEC2C[4];
-    extern char lbl_801FEC34[4];
-    extern char lbl_801FEC3C[4];
-    extern char lbl_801FEC44[4];
-    extern char lbl_801FEC4C[4];
-    char *b = lbl_80189460;
     u8 *p = arg0;
     s32 t, n;
     CardFileEntry *e;
@@ -1986,58 +2188,58 @@ void testCardMenuDraw(void *arg0) {
 
     dbgSetPos(*(s16 *)(p + 8), *(s16 *)(p + 0xA), 0);
     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-    dbgPrintf(b + 0xC8E4);
+    dbgPrintf("MEMRY CARD : ");
     if (OSGetFontEncode() == 1) {
-        dbgPrintf(lbl_801FEC04);
+        dbgPrintf("JAPAN\n");
     } else {
-        dbgPrintf(b + 0xC8F4);
+        dbgPrintf("OVERSEAS\n");
     }
-    dbgPrintf(b + 0xC900, *(s32 *)(p + 0x24));
+    dbgPrintf("SLOT CHECK %d : ", *(s32 *)(p + 0x24));
     if (mcIsAbsent(*(s32 *)(p + 0x24)) != 0) {
-        dbgPrintf(lbl_801FEC0C);
+        dbgPrintf("ERROR\n");
     } else {
-        dbgPrintf(lbl_801FEC14);
+        dbgPrintf("OK\n");
     }
-    dbgPrintf(b + 0xC914);
+    dbgPrintf("MOUNT CHECK : ");
     if (mcIsUnmounted(*(s32 *)(p + 0x24)) != 0) {
-        dbgPrintf(lbl_801FEC0C);
+        dbgPrintf("ERROR\n");
         return;
     }
-    dbgPrintf(lbl_801FEC14);
+    dbgPrintf("OK\n");
     if (*(s32 *)(p + 0x10) == -1) {
         t = *(s32 *)(p + 0x14);
         if (t & 1) {
             if (t & 2) {
-                dbgPrintfColor(0xFF0000FF, b + 0xC924);
+                dbgPrintfColor(0xFF0000FF, "FORMAT...");
                 if (*(u32 *)(p + 0xC) == 1) {
-                    dbgPrintf(lbl_801FEC14);
+                    dbgPrintf("OK\n");
                     return;
                 }
                 if (*(u32 *)(p + 0xC) == 2) {
-                    dbgPrintf(lbl_801FEC0C);
+                    dbgPrintf("ERROR\n");
                     return;
                 }
-                dbgPrintf(lbl_801FEC18);
+                dbgPrintf("\n");
                 return;
             }
-            dbgPrintf(lbl_801FEC1C);
+            dbgPrintf("FORMAT\n");
             if (*(s32 *)(p + 0x18) != 0) {
-                dbgPrintf(b + 0xC930);
+                dbgPrintf("\n[YES]  NO \n");
                 return;
             }
-            dbgPrintf(b + 0xC940);
+            dbgPrintf("\n YES  [NO]\n");
             return;
         }
-        dbgPrintfColor(0xFFFF00FF, lbl_801FEC1C);
+        dbgPrintfColor(0xFFFF00FF, "FORMAT\n");
         return;
     }
-    dbgPrintf(b + 0xC950, mcGetMemSize(*(s32 *)(p + 0x24)), mcGetSectorSize(*(s32 *)(p + 0x24)));
+    dbgPrintf("MEMORYSIZE %d MBIT : SECTOR %d BYTE\n", mcGetMemSize(*(s32 *)(p + 0x24)), mcGetSectorSize(*(s32 *)(p + 0x24)));
     t = *(s32 *)(p + 0x14);
     if (t & 1) {
         switch (*(s32 *)(p + 0x10)) {
         case 0:
-            dbgPrintf(b + 0xC978, *(s32 *)(p + 0x6C));
-            dbgPrintf(b + 0xC984, *(s32 *)(p + 0x64) / 8192, *(s32 *)(p + 0x64), *(s32 *)(p + 0x68));
+            dbgPrintf("FILE %d\n", *(s32 *)(p + 0x6C));
+            dbgPrintf("FREE MEMORY %d BLOCKS(%d BYTE) : FILE %d\n", *(s32 *)(p + 0x64) / 8192, *(s32 *)(p + 0x64), *(s32 *)(p + 0x68));
             n = *(s32 *)(p + 0x28);
             e = *(CardFileEntry **)(p + 0x88);
             switch (n) {
@@ -2045,36 +2247,36 @@ void testCardMenuDraw(void *arg0) {
                 dbgMoveTo(0x20, *(s32 *)(p + 0x44));
                 for (i = 0; i < *(s32 *)(p + 0x6C); i++) {
                     if (*(s32 *)(p + 0x18) == i) {
-                        dbgPrintfColor(0xFFFF00FF, b + 0xC9B0, e[i].name, e[i].size >> 13);
+                        dbgPrintfColor(0xFFFF00FF, "%s : %d BLOCKS\n", e[i].name, e[i].size >> 13);
                     } else {
-                        dbgPrintf(b + 0xC9B0, e[i].name, e[i].size >> 13);
+                        dbgPrintf("%s : %d BLOCKS\n", e[i].name, e[i].size >> 13);
                     }
                 }
                 return;
             case 3: {
                 CardFileEntry *q = &e[*(s32 *)(p + 0x18)];
-                dbgPrintfColor(0xFFFF00FF, b + 0xC9B0, q->name, q->size >> 13);
+                dbgPrintfColor(0xFFFF00FF, "%s : %d BLOCKS\n", q->name, q->size >> 13);
                 for (i = 0; i < 5; i++) {
                     switch (i) {
                     case 0:
-                        if (*(s32 *)(p + 0x34) == i) dbgPrintfColor(0xFFFF00FF, b + 0xC9C0);
-                        else dbgPrintf(b + 0xC9C0);
+                        if (*(s32 *)(p + 0x34) == i) dbgPrintfColor(0xFFFF00FF, "USB LOAD\n");
+                        else dbgPrintf("USB LOAD\n");
                         break;
                     case 1:
-                        if (*(s32 *)(p + 0x34) == i) dbgPrintfColor(0xFFFF00FF, b + 0xC9CC);
-                        else dbgPrintf(b + 0xC9CC);
+                        if (*(s32 *)(p + 0x34) == i) dbgPrintfColor(0xFFFF00FF, "USB SAVE\n");
+                        else dbgPrintf("USB SAVE\n");
                         break;
                     case 2:
-                        if (*(s32 *)(p + 0x34) == i) dbgPrintfColor(0xFFFF00FF, lbl_801FEC24);
-                        else dbgPrintf(lbl_801FEC24);
+                        if (*(s32 *)(p + 0x34) == i) dbgPrintfColor(0xFFFF00FF, "DELETE\n");
+                        else dbgPrintf("DELETE\n");
                         break;
                     case 3:
-                        if (*(s32 *)(p + 0x34) == i) dbgPrintfColor(0xFFFF00FF, lbl_801FEC2C);
-                        else dbgPrintf(lbl_801FEC2C);
+                        if (*(s32 *)(p + 0x34) == i) dbgPrintfColor(0xFFFF00FF, "BANNER\n");
+                        else dbgPrintf("BANNER\n");
                         break;
                     case 4:
-                        if (*(s32 *)(p + 0x34) == i) dbgPrintfColor(0xFFFF00FF, lbl_801FEC34);
-                        else dbgPrintf(lbl_801FEC34);
+                        if (*(s32 *)(p + 0x34) == i) dbgPrintfColor(0xFFFF00FF, "ICON\n");
+                        else dbgPrintf("ICON\n");
                         break;
                     }
                 }
@@ -2082,117 +2284,116 @@ void testCardMenuDraw(void *arg0) {
             }
             case 4: {
                 CardFileEntry *q = &e[*(s32 *)(p + 0x18)];
-                dbgPrintfColor(0xFFFF00FF, b + 0xC9B0, q->name, q->size >> 13);
+                dbgPrintfColor(0xFFFF00FF, "%s : %d BLOCKS\n", q->name, q->size >> 13);
                 if (*(u32 *)(p + 0x14) & 2) {
                     switch (*(s32 *)(p + 0x34)) {
-                    case 0: dbgPrintf(b + 0xC9D8); break;
-                    case 1: dbgPrintf(b + 0xC9E4); break;
-                    case 2: dbgPrintf(b + 0xC9F0); break;
-                    case 3: dbgPrintf(b + 0xC9FC); break;
-                    case 4: dbgPrintf(b + 0xCA08); break;
+                    case 0: dbgPrintf("USB LOAD..."); break;
+                    case 1: dbgPrintf("USB SAVE..."); break;
+                    case 2: dbgPrintf("  DELETE..."); break;
+                    case 3: dbgPrintf(" BANNER "); break;
+                    case 4: dbgPrintf("  ICON  "); break;
                     }
                     if (*(u32 *)(p + 0xC) == 1) {
-                        dbgPrintf(lbl_801FEC14);
+                        dbgPrintf("OK\n");
                         return;
                     }
                     if (*(u32 *)(p + 0xC) == 2) {
-                        dbgPrintf(lbl_801FEC0C);
+                        dbgPrintf("ERROR\n");
                         return;
                     }
-                    dbgPrintf(lbl_801FEC18);
+                    dbgPrintf("\n");
                     return;
                 }
                 switch (*(s32 *)(p + 0x34)) {
-                case 0: dbgPrintf(b + 0xC9C0); break;
-                case 1: dbgPrintf(b + 0xC9CC); break;
-                case 2: dbgPrintf(b + 0xCA14); break;
-                case 3: dbgPrintf(b + 0xCA20); break;
-                case 4: dbgPrintf(b + 0xCA2C); break;
+                case 0: dbgPrintf("USB LOAD\n"); break;
+                case 1: dbgPrintf("USB SAVE\n"); break;
+                case 2: dbgPrintf("  DELETE\n"); break;
+                case 3: dbgPrintf(" BANNER \n"); break;
+                case 4: dbgPrintf("  ICON  \n"); break;
                 }
                 if (*(s32 *)(p + 0x2C) != 0) {
-                    dbgPrintf(b + 0xC930);
+                    dbgPrintf("\n[YES]  NO \n");
                     return;
                 }
-                dbgPrintf(b + 0xC940);
+                dbgPrintf("\n YES  [NO]\n");
                 return;
             }
             }
             break;
         case 1:
-            dbgPrintf(lbl_801FEC3C);
-            dbgPrintf(b + 0xCA38, *(s32 *)(p + 0x84));
-            dbgPrintf(b + 0xC984, *(s32 *)(p + 0x64) / 8192, *(s32 *)(p + 0x64), *(s32 *)(p + 0x68));
+            dbgPrintf("CREATE\n");
+            dbgPrintf("FILENAME : %s\n", *(s32 *)(p + 0x84));
+            dbgPrintf("FREE MEMORY %d BLOCKS(%d BYTE) : FILE %d\n", *(s32 *)(p + 0x64) / 8192, *(s32 *)(p + 0x64), *(s32 *)(p + 0x68));
             n = *(s32 *)(p + 0x6C);
-            dbgPrintf(b + 0xCA48, *(s32 *)(p + 0x70) + 1, n & 3, (n >> 4) & 0xF, mcGetHeaderBlocks(n));
+            dbgPrintf("USE BLOCKS %d  BNR %x ICON %x BLOCK %d\n", *(s32 *)(p + 0x70) + 1, n & 3, (n >> 4) & 0xF, mcGetHeaderBlocks(n));
             if (*(u32 *)(p + 0x14) & 2) {
-                dbgPrintfColor(0xFF0000FF, lbl_801FEC44);
+                dbgPrintfColor(0xFF0000FF, "SAVE...");
                 if (*(u32 *)(p + 0xC) == 1) {
-                    dbgPrintf(lbl_801FEC14);
+                    dbgPrintf("OK\n");
                     return;
                 }
                 if (*(u32 *)(p + 0xC) == 2) {
-                    dbgPrintf(lbl_801FEC0C);
+                    dbgPrintf("ERROR\n");
                     return;
                 }
                 if (*(u32 *)(p + 0xC) == 3) {
-                    dbgPrintf(b + 0xCA70, *(s32 *)(p + 0x60));
+                    dbgPrintf("ERROR OVER BLOCK %d\n", *(s32 *)(p + 0x60));
                     return;
                 }
-                dbgPrintf(lbl_801FEC18);
+                dbgPrintf("\n");
                 return;
             } else {
                 if (*(s32 *)(p + 0x18) != 0) {
-                    dbgPrintf(b + 0xC930);
+                    dbgPrintf("\n[YES]  NO \n");
                     return;
                 }
-                dbgPrintf(b + 0xC940);
+                dbgPrintf("\n YES  [NO]\n");
                 return;
             }
             break;
         case 2:
             if (t & 2) {
-                dbgPrintfColor(0xFF0000FF, b + 0xC924);
+                dbgPrintfColor(0xFF0000FF, "FORMAT...");
                 if (*(u32 *)(p + 0xC) == 1) {
-                    dbgPrintf(lbl_801FEC14);
+                    dbgPrintf("OK\n");
                     return;
                 }
                 if (*(u32 *)(p + 0xC) == 2) {
-                    dbgPrintf(lbl_801FEC0C);
+                    dbgPrintf("ERROR\n");
                     return;
                 }
-                dbgPrintf(lbl_801FEC18);
+                dbgPrintf("\n");
                 return;
             }
-            dbgPrintf(lbl_801FEC1C);
+            dbgPrintf("FORMAT\n");
             if (*(s32 *)(p + 0x18) != 0) {
-                dbgPrintf(b + 0xC930);
+                dbgPrintf("\n[YES]  NO \n");
                 return;
             }
-            dbgPrintf(b + 0xC940);
+            dbgPrintf("\n YES  [NO]\n");
             return;
         }
     } else {
         for (i = 0; i < 3; i++) {
             switch (i) {
             case 0:
-                if (*(s32 *)(p + 0x10) == i) dbgPrintfColor(0xFFFF00FF, lbl_801FEC4C);
-                else dbgPrintf(lbl_801FEC4C);
+                if (*(s32 *)(p + 0x10) == i) dbgPrintfColor(0xFFFF00FF, "FILE\n");
+                else dbgPrintf("FILE\n");
                 break;
             case 1:
-                if (*(s32 *)(p + 0x10) == i) dbgPrintfColor(0xFFFF00FF, lbl_801FEC3C);
-                else dbgPrintf(lbl_801FEC3C);
+                if (*(s32 *)(p + 0x10) == i) dbgPrintfColor(0xFFFF00FF, "CREATE\n");
+                else dbgPrintf("CREATE\n");
                 break;
             case 2:
-                if (*(s32 *)(p + 0x10) == i) dbgPrintfColor(0xFFFF00FF, lbl_801FEC1C);
-                else dbgPrintf(lbl_801FEC1C);
+                if (*(s32 *)(p + 0x10) == i) dbgPrintfColor(0xFFFF00FF, "FORMAT\n");
+                else dbgPrintf("FORMAT\n");
                 break;
             }
         }
     }
 }
 
-/* Start of this file's own .bss (lbl_801ADDE8). */
-static char sNewFileName[0x24];
+static CardHeader testCardHeader = { "MEMORY CARD TEST", "FILE CREATE TEST", "Memory Card Create Test Sample Data" };
 
 static inline void CardMenu_CloseChan(s32 chan) {
 
@@ -2213,13 +2414,10 @@ static inline void CardMenu_SelectMode(CardMenu *m) {
 }
 
 s32 testCardTask(CardMenu *m, u32 arg1) {
-    extern CardStat98 *testCardStats;
-    extern void *testCardBuffer;
     extern s32 mcDelete(s32, char *);
     extern s32 mcWriteStat(s32);
     s32 size;
     CalendarTime98 td;
-    char *b = lbl_80189460;
     s32 i;
     s32 n;
     s32 chan;
@@ -2514,8 +2712,8 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     break;
                                 }
                                 memset(testCardBuffer, 0, (m->blocks + 1) * mcGetSectorSize(m->chan));
-                                n = mcLoadIconsType((u8 *) (b + 0xCA88), m->count);
-                                m->shortage = mcBuildHeader(m->chan, b + 0xCA88, n, testCardBuffer, (m->blocks + 1) * mcGetSectorSize(m->chan));
+                                n = mcLoadIconsType((u8 *) &testCardHeader, m->count);
+                                m->shortage = mcBuildHeader(m->chan, &testCardHeader, n, testCardBuffer, (m->blocks + 1) * mcGetSectorSize(m->chan));
                                 mcFreeTextures();
                                 if (m->shortage != 0) {
                                     heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
@@ -2617,7 +2815,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                 CardMenu_SelectMode(m);
                 if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
                     OSTicksToCalendarTime(OSGetTime(), (OSCalendarTime *) &td);
-                    sprintf(sNewFileName, b + 0xCBF8, td.year, td.mon + 1, td.mday, td.hour, td.min, td.sec);
+                    sprintf(sNewFileName, "%04d_%02d_%02d_%02d_%02d_%02d", td.year, td.mon + 1, td.mday, td.hour, td.min, td.sec);
                     m->result = 0;
                     m->sel = 0;
                     m->step = 0;
@@ -2721,7 +2919,7 @@ s32 hitMarkTask(S9D098 *arg0, u32 arg1) {
             spriteCurSetColor(0xFF);
             spriteCurClear();
         }
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             if (arg0->flashTime != 0) {
                 arg0->flashTime--;
             }
@@ -2794,7 +2992,7 @@ s32 testMovieTask(s32 *arg0, u32 arg1) {
         arg0[6] = 0xC;
         arg0[0] = arg0[0] + 1;
     case 1:
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             if (hvqmGetState() == 5) {
                 if (padAll.repeat & 0x40001) {
                     arg0[6] = arg0[6] - 1;
@@ -2833,7 +3031,6 @@ s32 testMovieTask(s32 *arg0, u32 arg1) {
 }
 
 s32 testMenu(u32 *arg0) {
-    char *s = lbl_80189460;
     s32 *st = &sysWork.result;
     u32 *cnt;
     s32 i;
@@ -2860,16 +3057,16 @@ s32 testMenu(u32 *arg0) {
         padAdjustWrapH((s32 *) &tmp, 1, 8);
         *arg0 = (*arg0 & ~0xFF) | tmp;
         dbgMoveTo(0x10, 0x10);
-        dbgPrintf(s + 0x10000 - 0x33CC);
+        dbgPrintf("SHIBA SELECT\n");
         dbgPrintf("    ");
         switch (*arg0 & 0xFF) {
-        case 0: dbgPrintf(s + 0x10000 - 0x33BC); break;
-        case 1: dbgPrintf(s + 0x10000 - 0x33AC); break;
-        case 2: dbgPrintf(s + 0x10000 - 0x33A0); break;
-        case 3: dbgPrintf(s + 0x10000 - 0x3394); break;
-        case 4: dbgPrintf(s + 0x10000 - 0x3388); break;
-        case 5: dbgPrintf(s + 0x10000 - 0x337C); break;
-        case 6: dbgPrintf(s + 0x10000 - 0x336C); break;
+        case 0: dbgPrintf("NORMAL TEST\n"); break;
+        case 1: dbgPrintf("GAME TEST\n"); break;
+        case 2: dbgPrintf("FACE EDIT\n"); break;
+        case 3: dbgPrintf("SEQ EDIT\n"); break;
+        case 4: dbgPrintf("TXG VIEWER\n"); break;
+        case 5: dbgPrintf("MEMORY CARD\n"); break;
+        case 6: dbgPrintf("MOVIE TEST\n"); break;
         case 7: dbgPrintf("EXIT\n"); break;
         }
         if (padClearFlagOnPress(arg0, 0x1000, 0) != 0) {
@@ -2925,8 +3122,6 @@ static inline u32 SwapWordBytes(u8 *src) {
     (dst)[n] = ((v) << 24) | (((v) >> 16) & 0xFF00) | ((v) & 0xFF00) | (((v) >> 16) & 0xFF)
 
 s32 testRun(s32 arg0) {
-    extern char lbl_80196120[];
-    extern u32 testRunMode;
     u8 order[4] = { 0x10, 0x20, 0x30, 0x40 };
     char name[0x4C];
     s32 *st;
@@ -2988,7 +3183,7 @@ s32 testRun(s32 arg0) {
     if (b != 0) {
         heapFree((Blk **) mainHeap, (Blk *) ((s32)b));
     }
-    sprintf(name, lbl_80196120);
+    sprintf(name, "\a\b\x1b\f\n\r\t\v");
     for (i = 0; i < 64; i++) {
         if (name[i] == 0) {
             break;
@@ -3024,14 +3219,15 @@ s32 testRun(s32 arg0) {
     return *done;
 }
 
+static s32 testFirstInit = 1;
+
 void testInitData(void) {
-    extern s32 lbl_801FEC5C;
-    if ((s32) lbl_801FEC5C != 0) {
+    if (testFirstInit != 0) {
         testCamCallback(0, 0, 0);
         testMtxCallback(0, 0);
         testJointCallback(0, 0);
         testModelCallback(0, 0);
-        lbl_801FEC5C = 0;
+        testFirstInit = 0;
     }
     objListClear();
 }
@@ -3084,22 +3280,18 @@ void testDrawInterest(HSD_GObj *gobj, u32 pass) {
 }
 
 void testCamFreeData(void *data) {
-    extern HSD_ObjAllocData testCamAllocData;
     HSD_ObjFree(&testCamAllocData, data);
 }
 
 void testMtxFreeData(void *data) {
-    extern HSD_ObjAllocData testMtxAllocData;
     HSD_ObjFree(&testMtxAllocData, data);
 }
 
 void testJointFreeData(void *data) {
-    extern HSD_ObjAllocData testJointAllocData;
     HSD_ObjFree(&testJointAllocData, data);
 }
 
 void testModelFreeData(void *data) {
-    extern HSD_ObjAllocData testModelAllocData;
     u32 *p = data;
     u32 v = *(u32 *)((u8 *)p + 0x18);
     if (v != 0U) {
@@ -3109,16 +3301,15 @@ void testModelFreeData(void *data) {
 }
 
 void *testCamCallback(u8 arg0, HSD_GObj *arg1, s32 arg2) {
-    u8 *q = lbl_801ADDE8;
     u16 *var_r31;
     f32 z;
     switch (arg0) {
     case 0:
-        HSD_ObjAllocInit((HSD_ObjAllocData *) (q + 0x24), 0x24, 4);
+        HSD_ObjAllocInit(&testCamAllocData, 0x24, 4);
         var_r31 = 0;
         break;
     case 4:
-        var_r31 = HSD_ObjAlloc((HSD_ObjAllocData *) (q + 0x24));
+        var_r31 = HSD_ObjAlloc(&testCamAllocData);
         if (var_r31 != 0) {
             var_r31[3] = 0;
             var_r31[1] = 0;
@@ -3131,7 +3322,7 @@ void *testCamCallback(u8 arg0, HSD_GObj *arg1, s32 arg2) {
         }
         break;
     case 5:
-        var_r31 = HSD_ObjAlloc((HSD_ObjAllocData *) (q + 0x24));
+        var_r31 = HSD_ObjAlloc(&testCamAllocData);
         if (var_r31 != 0) {
             var_r31[3] = 0;
             var_r31[1] = 0;
@@ -3151,15 +3342,14 @@ void *testCamCallback(u8 arg0, HSD_GObj *arg1, s32 arg2) {
 }
 
 void *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
-    u8 *q = lbl_801ADDE8;
     f32 *var_r31;
     switch (arg0) {
     case 0:
-        HSD_ObjAllocInit((HSD_ObjAllocData *) (q + 0x50), 0x78, 4);
+        HSD_ObjAllocInit(&testMtxAllocData, 0x78, 4);
         var_r31 = 0;
         break;
     case 4:
-        var_r31 = HSD_ObjAlloc((HSD_ObjAllocData *) (q + 0x50));
+        var_r31 = HSD_ObjAlloc(&testMtxAllocData);
         if (var_r31 != 0) {
             var_r31[0] = var_r31[1] = var_r31[2] = 0.0f;
             var_r31[3] = var_r31[4] = var_r31[5] = 0.0f;
@@ -3168,7 +3358,7 @@ void *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
         }
         break;
     case 5:
-        var_r31 = HSD_ObjAlloc((HSD_ObjAllocData *) (q + 0x50));
+        var_r31 = HSD_ObjAlloc(&testMtxAllocData);
         if (var_r31 != 0) {
             var_r31[0] = var_r31[1] = var_r31[2] = 0.0f;
             var_r31[3] = var_r31[4] = var_r31[5] = 0.0f;
@@ -3184,17 +3374,16 @@ void *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
 }
 
 void *testJointCallback(u8 arg0, HSD_GObj *arg1) {
-    u8 *q = lbl_801ADDE8;
     u8 *var_r31;
     u16 *var_r30;
     s32 pad[2];
     switch (arg0) {
     case 0:
-        HSD_ObjAllocInit((HSD_ObjAllocData *) (q + 0x7C), 0x10, 4);
+        HSD_ObjAllocInit(&testJointAllocData, 0x10, 4);
         var_r30 = 0;
         break;
     case 4:
-        var_r30 = HSD_ObjAlloc((HSD_ObjAllocData *) (q + 0x7C));
+        var_r30 = HSD_ObjAlloc(&testJointAllocData);
         if (var_r30 != 0) {
             var_r30[1] = 0;
             var_r30[0] = 0;
@@ -3214,7 +3403,7 @@ void *testJointCallback(u8 arg0, HSD_GObj *arg1) {
         }
         break;
     case 5:
-        var_r30 = HSD_ObjAlloc((HSD_ObjAllocData *) (q + 0x7C));
+        var_r30 = HSD_ObjAlloc(&testJointAllocData);
         if (var_r30 != 0) {
             var_r30[1] = 0;
             var_r30[0] = 0;
@@ -3242,21 +3431,20 @@ void *testJointCallback(u8 arg0, HSD_GObj *arg1) {
 
 s32 testModelCallback(u8 arg0, HSD_GObj *arg1) {
     extern void testModelInitData(HSD_GObj *, s32);
-    u8 *q = lbl_801ADDE8;
     s32 var_r31;
     switch (arg0) {
     case 0:
-        HSD_ObjAllocInit((HSD_ObjAllocData *) (q + 0xA8), 0x1C, 4);
+        HSD_ObjAllocInit(&testModelAllocData, 0x1C, 4);
         var_r31 = 0;
         break;
     case 4:
-        var_r31 = (s32) (HSD_ObjAlloc((HSD_ObjAllocData *) (q + 0xA8)));
+        var_r31 = (s32) (HSD_ObjAlloc(&testModelAllocData));
         if (var_r31 != 0) {
             testModelInitData(arg1, var_r31);
         }
         break;
     case 5:
-        var_r31 = (s32) (HSD_ObjAlloc((HSD_ObjAllocData *) (q + 0xA8)));
+        var_r31 = (s32) (HSD_ObjAlloc(&testModelAllocData));
         if (var_r31 != 0) {
             testModelInitData(arg1, var_r31);
             if (arg1 != 0U) {
@@ -3351,8 +3539,16 @@ static inline s32 loadTexFile(char *name, s32 id) {
     return tex;
 }
 
+static void testLoadTextures(void) {
+    loadTexFile("cmn/0010.txg", 0x4000);
+    loadTexFile("particle/rd61.txg", 0x9010);
+    loadTexFile("particle/hal_sml.txg", 0x9011);
+    loadTexFile("2d/default.txg", 0x9000);
+    loadTexFile("2d/tes10.txg", 0x9001);
+    loadTexFile("game/0100.txg", 0x9002);
+}
+
 void testNormalInit(void) {
-    char *b = lbl_80189460;
     HSD_GObj *h;
     s32 flags;
 
@@ -3383,21 +3579,16 @@ void testNormalInit(void) {
     testLightCreate(1, 0x80);
     testLightCreate(2, 0x80);
     testLightCreate(3, 0x80);
-    testLightLoad(0, (s32) (b + 0xCD58), 0x80);
-    testModelLoad(0x14, (s32) (b + 0xCD58), 0);
-    loadTexFile(b + 0xCCEC, 0x4000);
-    loadTexFile(b + 0xCCFC, 0x9010);
-    loadTexFile(b + 0xCD10, 0x9011);
-    loadTexFile(b + 0xCD28, 0x9000);
-    loadTexFile(b + 0xCD38, 0x9001);
-    loadTexFile(b + 0xCD48, 0x9002);
+    testLightLoad(0, (s32) "stg/001/0000.dat", 0x80);
+    testModelLoad(0x14, (s32) "stg/001/0000.dat", 0);
+    testLoadTextures();
     *taskCreate(0xF, testPrimTask, 8) = 0;
     *taskCreate(0xF, testTextTask, 8) = 0;
     *taskCreate(0xF, testFadeTask, 0x38) = 0;
 }
 
 s32 testGame(void) {
-    extern GXColor lbl_80201108;
+    static const GXColor clear = { 0, 0, 0, 0xFF };
     s32 pad[4];
     s32 *state = &sysWork.result;
     switch (*state) {
@@ -3460,7 +3651,7 @@ s32 testGame(void) {
     }
     case -1: {
         s32 i;
-        HSD_VIData.current.vi.clear_clr = lbl_80201108;
+        HSD_VIData.current.vi.clear_clr = clear;
         taskSendAll(1);
         taskRunAll();
         frameLoopEnd();
@@ -3711,20 +3902,6 @@ void faceEditDraw(u8 *arg0) {
         u8 pad68[0xC];
         f32 motTime, motFrame, speed, boneValue;
     } Menu_800A0128;
-    extern char lbl_801FEC60;
-    extern char lbl_801FEC68;
-    extern char lbl_801FEC70;
-    extern char lbl_801FEC78;
-    extern char lbl_801FEC80;
-    extern char lbl_801FEC88;
-    extern char lbl_801FEC90;
-    extern char lbl_801FEC98;
-    extern char lbl_801FECA0;
-    extern char lbl_801FECA4;
-    extern char lbl_801FECAC;
-    extern char lbl_801FECB4;
-    extern char lbl_801FECBC;
-    char *s = lbl_80189460;
     Menu_800A0128 *m = (Menu_800A0128 *)arg0;
     u8 *o = (u8 *) gameWork.chrs[0]->model;
     u8 *e;
@@ -3733,36 +3910,36 @@ void faceEditDraw(u8 *arg0) {
 
     dbgSetPos(m->x, m->y, 0);
     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-    dbgPrintf(s + 0xCD6C);
+    dbgPrintf("FACE EDIT\n\n");
     if (m->flags & 1) {
         switch (m->mode) {
         case 0:
             if (m->flags & 0x200) {
-                dbgPrintf(s + 0xCD78, m->frame, m->moveTo);
+                dbgPrintf("EDIT : %d  MOVE %d\n", m->frame, m->moveTo);
                 if (m->flags & 0x8000) {
-                    dbgPrintf(s + 0xCD8C, m->moveTo, m->frame);
+                    dbgPrintf("MOVE %d <-> %d\n", m->moveTo, m->frame);
                 } else if (m->flags & 0x4000) {
-                    dbgPrintf(s + 0xCD9C);
+                    dbgPrintf("TMP SAVE\n");
                 } else if (m->flags & 0x400) {
-                    dbgPrintf(s + 0xCDA8);
+                    dbgPrintf("BUFF SAVE\n");
                 } else if (m->flags & 0x1800) {
-                    dbgPrintf(s + 0xCDB4, m->motTime, m->motFrame);
+                    dbgPrintf("MOT PLAY : %f(%f)\n", m->motTime, m->motFrame);
                 } else {
-                    dbgPrintf(s + 0xCDC8, m->motFrame);
-                    dbgPrintf(s + 0xCDD8, m->speed);
+                    dbgPrintf("MOT FRAME : %f ", m->motFrame);
+                    dbgPrintf("SPEED : %f\n", m->speed);
                 }
-                dbgPrintf((const char *) &lbl_801FEC18);
-                dbgPrintf(s + 0xCDE4);
-                dbgPrintf(s + 0xCDF8);
-                dbgPrintf(s + 0xCE0C);
-                dbgPrintf(s + 0xCE20);
-                dbgPrintf(s + 0xCE34);
-                dbgPrintf(s + 0xCE44);
+                dbgPrintf("\n");
+                dbgPrintf("R1 + Y : MOVE EXEC\n");
+                dbgPrintf("   + A : MOVE NUM\n");
+                dbgPrintf(" Z + Y : TMP SAVE\n");
+                dbgPrintf("     Y : BUFF SAVE\n");
+                dbgPrintf("     A : PLAY\n");
+                dbgPrintf("     X : CONTINU PLAY\n");
             } else {
                 if (m->kind == 0) {
-                    dbgPrintf(s + 0xCE5C, m->joint + 0x5A, 10.0f * m->boneValue);
+                    dbgPrintf("BONE : %d(%f)\n", m->joint + 0x5A, 10.0f * m->boneValue);
                 } else {
-                    dbgPrintf(s + 0xCE5C, m->joint + 0x5A, m->boneValue);
+                    dbgPrintf("BONE : %d(%f)\n", m->joint + 0x5A, m->boneValue);
                 }
                 e = (u8 *) &((Model *) o)->joints[m->joint + 0x5A];
                 if ((m->flags & 0x400) || m->msgTime != 0) {
@@ -3774,28 +3951,28 @@ void faceEditDraw(u8 *arg0) {
                 if (m->flags & 2) {
                     switch (m->kind) {
                     case 0:
-                        dbgPrintf(&lbl_801FEC60);
+                        dbgPrintf("ROTAT\n");
                         quatCopy((QuatA0128 *)&v, (QuatA0128 *)(e + 0x24));
                         axisToRot(&sysWork.workVec[0].x, (f32 *) (e + 0x24));
-                        dbgPrintf(s + 0xCE6C, sysWork.workVec[0].x);
-                        dbgPrintf(s + 0xCE78, sysWork.workVec[0].y);
-                        dbgPrintf(s + 0xCE84, sysWork.workVec[0].w);
+                        dbgPrintf("ROT X : %f\n", sysWork.workVec[0].x);
+                        dbgPrintf("ROT Y : %f\n", sysWork.workVec[0].y);
+                        dbgPrintf("ROT Z : %f\n", sysWork.workVec[0].w);
                         break;
                     case 1:
-                        dbgPrintf(&lbl_801FEBF4);
+                        dbgPrintf("TRANS\n");
                         quatCopy((QuatA0128 *)&v, (QuatA0128 *)(e + 4));
                         break;
                     case 2:
-                        dbgPrintf(&lbl_801FEBFC);
+                        dbgPrintf("SCALE\n");
                         quatCopy((QuatA0128 *)&v, (QuatA0128 *)(e + 0x14));
                         break;
                     }
                     if (m->kind == 0) {
                         dbgDrawAxes(0, jobjGetMtx(((ModelJoint *) e)->jobj), 1.5f);
                     } else {
-                        dbgPrintf(&lbl_801FEC68, v[0]);
-                        dbgPrintf(&lbl_801FEC70, v[1]);
-                        dbgPrintf(&lbl_801FEC78, v[2]);
+                        dbgPrintf("X : %f\n", v[0]);
+                        dbgPrintf("Y : %f\n", v[1]);
+                        dbgPrintf("Z : %f\n", v[2]);
                     }
                 } else {
                     for (i = 0; i < 3; i++) {
@@ -3805,39 +3982,39 @@ void faceEditDraw(u8 *arg0) {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
                         switch (i) {
-                        case 0: dbgPrintf(&lbl_801FEC60); break;
-                        case 1: dbgPrintf(&lbl_801FEBF4); break;
-                        case 2: dbgPrintf(&lbl_801FEBFC); break;
+                        case 0: dbgPrintf("ROTAT\n"); break;
+                        case 1: dbgPrintf("TRANS\n"); break;
+                        case 2: dbgPrintf("SCALE\n"); break;
                         }
                     }
                 }
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                dbgPrintf((const char *) &lbl_801FEC18);
+                dbgPrintf("\n");
                 if (m->flags & 2) {
-                    dbgPrintf(s + 0xCE90);
+                    dbgPrintf("    DSP ");
                 } else {
-                    dbgPrintf(s + 0xCE9C);
+                    dbgPrintf("X : DSP ");
                 }
                 if (m->flags & 0x400) {
-                    dbgPrintf(&lbl_801FEC80);
+                    dbgPrintf("LOCK\n");
                 } else {
-                    dbgPrintf((const char *) &lbl_801FEC18);
+                    dbgPrintf("\n");
                 }
                 if (m->flags & 2) {
-                    dbgPrintf(s + 0xCEA8);
+                    dbgPrintf("    XYZ ");
                 } else {
-                    dbgPrintf(s + 0xCEB4);
+                    dbgPrintf("Y : XYZ ");
                 }
                 if (m->flags & 0x800) {
-                    dbgPrintf(&lbl_801FEC80);
+                    dbgPrintf("LOCK\n");
                 } else {
-                    dbgPrintf((const char *) &lbl_801FEC18);
+                    dbgPrintf("\n");
                 }
             }
             break;
         case 1:
-            dbgPrintf(s + 0xCEC0, m->loadNo);
-            dbgPrintf(&lbl_801FEC88);
+            dbgPrintf("LOAD : %d\n", m->loadNo);
+            dbgPrintf("       ");
             if (m->flags & 2) {
                 if (m->unk34 != 0) {
                     if (sysWork.frame & 8) {
@@ -3845,15 +4022,15 @@ void faceEditDraw(u8 *arg0) {
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    dbgPrintf(&lbl_801FEC90);
-                    dbgPrintf(s + 0xCECC);
+                    dbgPrintf("YES\n");
+                    dbgPrintf("FILE LOAD\n");
                 } else {
                     if (sysWork.frame & 8) {
                         dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    dbgPrintf(&lbl_801FEC98);
+                    dbgPrintf("NO \n");
                 }
             } else if (m->unk34 != 0) {
                 if (sysWork.frame & 8) {
@@ -3861,18 +4038,18 @@ void faceEditDraw(u8 *arg0) {
                 } else {
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
-                dbgPrintf(&lbl_801FEC90);
+                dbgPrintf("YES\n");
             } else {
                 if (sysWork.frame & 8) {
                     dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                 } else {
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
-                dbgPrintf(&lbl_801FECA0);
+                dbgPrintf("NO\n");
             }
             break;
         case 2:
-            dbgPrintf(&lbl_801FECA4);
+            dbgPrintf("SAVE : ");
             if (m->flags & 2) {
                 if (m->unk34 != 0) {
                     if (sysWork.frame & 8) {
@@ -3880,15 +4057,15 @@ void faceEditDraw(u8 *arg0) {
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    dbgPrintf(&lbl_801FEC90);
-                    dbgPrintf(s + 0xCED8);
+                    dbgPrintf("YES\n");
+                    dbgPrintf("FILE SAVE\n");
                 } else {
                     if (sysWork.frame & 8) {
                         dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    dbgPrintf(&lbl_801FECA0);
+                    dbgPrintf("NO\n");
                 }
             } else if (m->unk34 != 0) {
                 if (sysWork.frame & 8) {
@@ -3896,14 +4073,14 @@ void faceEditDraw(u8 *arg0) {
                 } else {
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
-                dbgPrintf(&lbl_801FEC90);
+                dbgPrintf("YES\n");
             } else {
                 if (sysWork.frame & 8) {
                     dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                 } else {
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
-                dbgPrintf(&lbl_801FECA0);
+                dbgPrintf("NO\n");
             }
             break;
         }
@@ -3915,10 +4092,10 @@ void faceEditDraw(u8 *arg0) {
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             switch (i) {
-            case 0: dbgPrintf(&lbl_801FECAC); break;
-            case 1: dbgPrintf(&lbl_801FECB4); break;
-            case 2: dbgPrintf(&lbl_801FECBC); break;
-            case 3: dbgPrintf(&lbl_801FEC54); break;
+            case 0: dbgPrintf("EDIT\n"); break;
+            case 1: dbgPrintf("LOAD\n"); break;
+            case 2: dbgPrintf("SAVE\n"); break;
+            case 3: dbgPrintf("EXIT\n"); break;
             }
         }
     }
@@ -3952,9 +4129,7 @@ void faceEditUpdate(void *arg0) {
         JointPose *poses;
         JointPose *cur;
     } PoseEditor;
-    extern f32 testSavedRotY;
     PoseEditor *m = arg0;
-    char *s = lbl_80189460;
     Chr *chr = gameWork.chrs[0];
     JointPose *poses = m->poses;
     u8 *obj = (u8 *) chr->model;
@@ -4247,23 +4422,23 @@ void faceEditUpdate(void *arg0) {
                 switch (chr->type) {
                 case 0:
                 case 5:
-                default: sprintf(path, s + 0xCEE4, chr->body, costume); break;
-                case 1: sprintf(path, s + 0xCF04, chr->body, costume); break;
-                case 2: sprintf(path, s + 0xCF24, chr->body, costume); break;
-                case 3: sprintf(path, s + 0xCF44, chr->body, costume); break;
-                case 4: sprintf(path, s + 0xCF64, chr->body, costume); break;
-                case 6: sprintf(path, s + 0xCF84, chr->body, costume); break;
-                case 7: sprintf(path, s + 0xCFA4, chr->body, costume); break;
-                case 8: sprintf(path, s + 0xCFC4, chr->body, costume); break;
-                case 9: sprintf(path, s + 0xCFE4, chr->body, costume); break;
-                case 10: sprintf(path, s + 0xD004, chr->body, costume); break;
-                case 11: sprintf(path, s + 0xD024, chr->body, costume); break;
-                case 12: sprintf(path, s + 0xD044, chr->body, costume); break;
-                case 13: sprintf(path, s + 0xD064, chr->body, costume); break;
-                case 14: sprintf(path, s + 0xD084, chr->body, costume); break;
-                case 15: sprintf(path, s + 0xD0A4, chr->body, costume); break;
-                case 16: sprintf(path, s + 0xD0C4, chr->body, costume); break;
-                case 17: sprintf(path, s + 0xD0E4, chr->body, costume); break;
+                default: sprintf(path, "edit/chr/cmn/face%01d%02d.bin", chr->body, costume); break;
+                case 1: sprintf(path, "edit/chr/ali/face%01d%02d.bin", chr->body, costume); break;
+                case 2: sprintf(path, "edit/chr/bak/face%01d%02d.bin", chr->body, costume); break;
+                case 3: sprintf(path, "edit/chr/bus/face%01d%02d.bin", chr->body, costume); break;
+                case 4: sprintf(path, "edit/chr/chr/face%01d%02d.bin", chr->body, costume); break;
+                case 6: sprintf(path, "edit/chr/gad/face%01d%02d.bin", chr->body, costume); break;
+                case 7: sprintf(path, "edit/chr/gan/face%01d%02d.bin", chr->body, costume); break;
+                case 8: sprintf(path, "edit/chr/jen/face%01d%02d.bin", chr->body, costume); break;
+                case 9: sprintf(path, "edit/chr/koh/face%01d%02d.bin", chr->body, costume); break;
+                case 10: sprintf(path, "edit/chr/lon/face%01d%02d.bin", chr->body, costume); break;
+                case 11: sprintf(path, "edit/chr/mar/face%01d%02d.bin", chr->body, costume); break;
+                case 12: sprintf(path, "edit/chr/she/face%01d%02d.bin", chr->body, costume); break;
+                case 13: sprintf(path, "edit/chr/stu/face%01d%02d.bin", chr->body, costume); break;
+                case 14: sprintf(path, "edit/chr/uli/face%01d%02d.bin", chr->body, costume); break;
+                case 15: sprintf(path, "edit/chr/ura/face%01d%02d.bin", chr->body, costume); break;
+                case 16: sprintf(path, "edit/chr/xio/face%01d%02d.bin", chr->body, costume); break;
+                case 17: sprintf(path, "edit/chr/yug/face%01d%02d.bin", chr->body, costume); break;
                 }
                 if (hostLoadFile(path, (void **)&file, NULL) == 0) {
                     for (j = 0; j < 16; j++) {
@@ -4305,23 +4480,23 @@ void faceEditUpdate(void *arg0) {
                     switch (chr->type) {
                     case 0:
                     case 5:
-                    default: sprintf(buf, s + 0xCEE4, chr->body, costume); break;
-                    case 1: sprintf(buf, s + 0xCF04, chr->body, costume); break;
-                    case 2: sprintf(buf, s + 0xCF24, chr->body, costume); break;
-                    case 3: sprintf(buf, s + 0xCF44, chr->body, costume); break;
-                    case 4: sprintf(buf, s + 0xCF64, chr->body, costume); break;
-                    case 6: sprintf(buf, s + 0xCF84, chr->body, costume); break;
-                    case 7: sprintf(buf, s + 0xCFA4, chr->body, costume); break;
-                    case 8: sprintf(buf, s + 0xCFC4, chr->body, costume); break;
-                    case 9: sprintf(buf, s + 0xCFE4, chr->body, costume); break;
-                    case 10: sprintf(buf, s + 0xD004, chr->body, costume); break;
-                    case 11: sprintf(buf, s + 0xD024, chr->body, costume); break;
-                    case 12: sprintf(buf, s + 0xD044, chr->body, costume); break;
-                    case 13: sprintf(buf, s + 0xD064, chr->body, costume); break;
-                    case 14: sprintf(buf, s + 0xD084, chr->body, costume); break;
-                    case 15: sprintf(buf, s + 0xD0A4, chr->body, costume); break;
-                    case 16: sprintf(buf, s + 0xD0C4, chr->body, costume); break;
-                    case 17: sprintf(buf, s + 0xD0E4, chr->body, costume); break;
+                    default: sprintf(buf, "edit/chr/cmn/face%01d%02d.bin", chr->body, costume); break;
+                    case 1: sprintf(buf, "edit/chr/ali/face%01d%02d.bin", chr->body, costume); break;
+                    case 2: sprintf(buf, "edit/chr/bak/face%01d%02d.bin", chr->body, costume); break;
+                    case 3: sprintf(buf, "edit/chr/bus/face%01d%02d.bin", chr->body, costume); break;
+                    case 4: sprintf(buf, "edit/chr/chr/face%01d%02d.bin", chr->body, costume); break;
+                    case 6: sprintf(buf, "edit/chr/gad/face%01d%02d.bin", chr->body, costume); break;
+                    case 7: sprintf(buf, "edit/chr/gan/face%01d%02d.bin", chr->body, costume); break;
+                    case 8: sprintf(buf, "edit/chr/jen/face%01d%02d.bin", chr->body, costume); break;
+                    case 9: sprintf(buf, "edit/chr/koh/face%01d%02d.bin", chr->body, costume); break;
+                    case 10: sprintf(buf, "edit/chr/lon/face%01d%02d.bin", chr->body, costume); break;
+                    case 11: sprintf(buf, "edit/chr/mar/face%01d%02d.bin", chr->body, costume); break;
+                    case 12: sprintf(buf, "edit/chr/she/face%01d%02d.bin", chr->body, costume); break;
+                    case 13: sprintf(buf, "edit/chr/stu/face%01d%02d.bin", chr->body, costume); break;
+                    case 14: sprintf(buf, "edit/chr/uli/face%01d%02d.bin", chr->body, costume); break;
+                    case 15: sprintf(buf, "edit/chr/ura/face%01d%02d.bin", chr->body, costume); break;
+                    case 16: sprintf(buf, "edit/chr/xio/face%01d%02d.bin", chr->body, costume); break;
+                    case 17: sprintf(buf, "edit/chr/yug/face%01d%02d.bin", chr->body, costume); break;
                     }
                     if (hostSaveFile((u8 *) buf, NULL, 0, 0) == 0) {
                         out = (JointPose *)heapAlloc((Blk **) mainHeap, 0x2700);
@@ -4336,35 +4511,35 @@ void faceEditUpdate(void *arg0) {
                     switch (chr->type) {
                     case 0:
                     case 5:
-                    default: sprintf(buf, s + 0xD104, chr->body, costume); break;
-                    case 1: sprintf(buf, s + 0xD120, chr->body, costume); break;
-                    case 2: sprintf(buf, s + 0xD13C, chr->body, costume); break;
-                    case 3: sprintf(buf, s + 0xD158, chr->body, costume); break;
-                    case 4: sprintf(buf, s + 0xD174, chr->body, costume); break;
-                    case 6: sprintf(buf, s + 0xD190, chr->body, costume); break;
-                    case 7: sprintf(buf, s + 0xD1AC, chr->body, costume); break;
-                    case 8: sprintf(buf, s + 0xD1C8, chr->body, costume); break;
-                    case 9: sprintf(buf, s + 0xD1E4, chr->body, costume); break;
-                    case 10: sprintf(buf, s + 0xD200, chr->body, costume); break;
-                    case 11: sprintf(buf, s + 0xD21C, chr->body, costume); break;
-                    case 12: sprintf(buf, s + 0xD238, chr->body, costume); break;
-                    case 13: sprintf(buf, s + 0xD254, chr->body, costume); break;
-                    case 14: sprintf(buf, s + 0xD270, chr->body, costume); break;
-                    case 15: sprintf(buf, s + 0xD28C, chr->body, costume); break;
-                    case 16: sprintf(buf, s + 0xD2A8, chr->body, costume); break;
-                    case 17: sprintf(buf, s + 0xD2C4, chr->body, costume); break;
+                    default: sprintf(buf, "edit/chr/cmn/face%01d%02d.s", chr->body, costume); break;
+                    case 1: sprintf(buf, "edit/chr/ali/face%01d%02d.s", chr->body, costume); break;
+                    case 2: sprintf(buf, "edit/chr/bak/face%01d%02d.s", chr->body, costume); break;
+                    case 3: sprintf(buf, "edit/chr/bus/face%01d%02d.s", chr->body, costume); break;
+                    case 4: sprintf(buf, "edit/chr/chr/face%01d%02d.s", chr->body, costume); break;
+                    case 6: sprintf(buf, "edit/chr/gad/face%01d%02d.s", chr->body, costume); break;
+                    case 7: sprintf(buf, "edit/chr/gan/face%01d%02d.s", chr->body, costume); break;
+                    case 8: sprintf(buf, "edit/chr/jen/face%01d%02d.s", chr->body, costume); break;
+                    case 9: sprintf(buf, "edit/chr/koh/face%01d%02d.s", chr->body, costume); break;
+                    case 10: sprintf(buf, "edit/chr/lon/face%01d%02d.s", chr->body, costume); break;
+                    case 11: sprintf(buf, "edit/chr/mar/face%01d%02d.s", chr->body, costume); break;
+                    case 12: sprintf(buf, "edit/chr/she/face%01d%02d.s", chr->body, costume); break;
+                    case 13: sprintf(buf, "edit/chr/stu/face%01d%02d.s", chr->body, costume); break;
+                    case 14: sprintf(buf, "edit/chr/uli/face%01d%02d.s", chr->body, costume); break;
+                    case 15: sprintf(buf, "edit/chr/ura/face%01d%02d.s", chr->body, costume); break;
+                    case 16: sprintf(buf, "edit/chr/xio/face%01d%02d.s", chr->body, costume); break;
+                    case 17: sprintf(buf, "edit/chr/yug/face%01d%02d.s", chr->body, costume); break;
                     }
                     if (hostSaveFile((u8 *) buf, NULL, 0, 0) == 0) {
-                        sprintf(buf, s + 0xD2E0, chr->body, costume);
+                        sprintf(buf, "FACE_%01d%02d:\015\n", chr->body, costume);
                         for (j = 0; j < 16; j++) {
-                            sprintf(line, s + 0xD2F4, j);
+                            sprintf(line, "\011/* buff no : %d */\015\n", j);
                             strcat(buf, line);
                             for (i = 0; i < 13; i++) {
-                                sprintf(line, s + 0xD30C, i + 0x5A, poses[i + j * 13].rot[0], poses[i + j * 13].rot[1], poses[i + j * 13].rot[2], poses[i + j * 13].rot[3]);
+                                sprintf(line, "\011face_rvec( %f,%f,%f,%f ); /* bone : %d */\015\n", i + 0x5A, poses[i + j * 13].rot[0], poses[i + j * 13].rot[1], poses[i + j * 13].rot[2], poses[i + j * 13].rot[3]);
                                 strcat(buf, line);
-                                sprintf(line, s + 0xD33C, poses[i + j * 13].pos[0], poses[i + j * 13].pos[1], poses[i + j * 13].pos[2], poses[i + j * 13].pos[3]);
+                                sprintf(line, "\011face_tvec( %f,%f,%f,%f );\015\n", poses[i + j * 13].pos[0], poses[i + j * 13].pos[1], poses[i + j * 13].pos[2], poses[i + j * 13].pos[3]);
                                 strcat(buf, line);
-                                sprintf(line, s + 0xD35C, poses[i + j * 13].scale[0], poses[i + j * 13].scale[1], poses[i + j * 13].scale[2], poses[i + j * 13].scale[3]);
+                                sprintf(line, "\011face_svec( %f,%f,%f,%f );\015\n", poses[i + j * 13].scale[0], poses[i + j * 13].scale[1], poses[i + j * 13].scale[2], poses[i + j * 13].scale[3]);
                                 strcat(buf, line);
                             }
                         }
@@ -4456,7 +4631,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
         if ((obj = (u8 *) gameWork.chrs[0]->model) != NULL) {
             boneOptionsOr(1);
             if (m->flags & 0x100) {
-                if (gameWork.fight != NULL && pauseState[0] == 0) {
+                if (gameWork.fight != NULL && pauseState.active == 0) {
                     if (!(m->flags & 1) && (padStates[0].pressed & 0x400)) {
                         m->unk70 ^= 1;
                     }
@@ -4551,7 +4726,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
 #pragma pop
 
 s32 testFaceEdit(void) {
-    extern GXColor lbl_8020111C;
+    static const GXColor clear = { 0, 0, 0, 0xFF };
     s32 pad[4];
     SysWork *g = &sysWork;
     s32 *st = &g->result;
@@ -4614,7 +4789,7 @@ s32 testFaceEdit(void) {
         }
         break;
     case -1:
-        HSD_VIData.current.vi.clear_clr = lbl_8020111C;
+        HSD_VIData.current.vi.clear_clr = clear;
         taskSendAll(1);
         taskRunAll();
         frameLoopEnd();
@@ -4654,13 +4829,8 @@ void testFaceEditInit(void) {
     *p = 0;
 }
 
-extern u8 seqEditBuffer[];
-extern s32 seqEditIndex;
-extern char lbl_801FECC4[4];
-extern char lbl_801FECCC[4];
 s32 seqEditTask(s32 *arg0, u32 arg1) {
     Chr *g = gameWork.chrs[0];
-    char *b = lbl_80189460;
     St80026 *s = &editWork;
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -4678,7 +4848,7 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
             if (g != 0) {
                 editCheckAction();
                 editLeave(1);
-                if (pauseState[0] != 0) {
+                if (pauseState.active != 0) {
                     if (!(s->flags & 2)) {
                         if ((padAll.held & 0x900) == 0x900) {
                             if (padAll.pressed & 0x600) {
@@ -4712,27 +4882,27 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
                     }
                 }
                 dbgMoveTo(0x10, 0x40);
-                dbgPrintf(b + 0xD460, seqEditIndex, s->attack, s->action);
+                dbgPrintf("ATK NO:%x(%x) ANM_NO:%x ", seqEditIndex, s->attack, s->action);
                 if (s->flags & 0x10) {
-                    dbgPrintf(b + 0xD47C);
+                    dbgPrintf("EDIT OFF ");
                 } else if (s->flags & 0x20) {
-                    dbgPrintf(b + 0xD488);
+                    dbgPrintf("EDIT DSP ");
                 } else if (s->flags & 1) {
-                    dbgPrintf(b + 0xD494);
+                    dbgPrintf("EDIT ON ");
                 }
                 if (s->flags & 0x80) {
-                    dbgPrintf(lbl_801FECC4);
+                    dbgPrintf("CAM ");
                 }
                 if (s->flags & 2) {
-                    dbgPrintf(lbl_801FECCC);
+                    dbgPrintf("SAVE ");
                 }
                 if (s->flags & 8) {
                     dbgSetColor(0xFF, 0, 0, 0xFF);
-                    dbgPrintf(b + 0xD4A0);
+                    dbgPrintf("NO FILE SAVE ");
                 }
-                dbgPrintf(lbl_801FEC18);
+                dbgPrintf("\n");
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                dbgPrintf(b + 0xD4B0, g->attack, g->action);
+                dbgPrintf("PLR_P ATK NO:%x ANM_NO:%x \n", g->attack, g->action);
                 editPrintText(0);
                 dbgMoveTo(0x10, 0x18);
             }
@@ -4748,7 +4918,7 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
 }
 
 s32 testSeqEdit(void) {
-    extern GXColor lbl_80201120;
+    static const GXColor clear = { 0, 0, 0, 0xFF };
     s32 pad[4];
     SysWork *g = &sysWork;
     s32 *st = &g->result;
@@ -4811,7 +4981,7 @@ s32 testSeqEdit(void) {
         }
         break;
     case -1:
-        HSD_VIData.current.vi.clear_clr = lbl_80201120;
+        HSD_VIData.current.vi.clear_clr = clear;
         editClear(&HSD_VIData);
         taskSendAll(1);
         taskRunAll();

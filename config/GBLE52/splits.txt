@@ -42,8 +42,17 @@ auto/text_800086DC.c:
 	.sdata2     start:0x80200188 end:0x802001D0
 
 auto/text_8000984C.c:
-	.text       start:0x8000984C end:0x8000B108
+	.text       start:0x8000984C end:0x8000A300
+	.data       start:0x8017B818 end:0x8017B8B8
+	.bss        start:0x801A8990 end:0x801A8D78
+	.sdata      start:0x801FD868 end:0x801FD888
+	.sbss       start:0x801FF490 end:0x801FF498
 	.sdata2     start:0x802001D0 end:0x80200230
+
+auto/text_8000A300.c:
+	.text       start:0x8000A300 end:0x8000B108
+	.bss        start:0x801A8D78 end:0x801AA210
+	.sdata      start:0x801FD888 end:0x801FD8A8
 
 auto/text_8000B108.c:
 	.text       start:0x8000B108 end:0x8000B850
@@ -90,6 +99,10 @@ auto/text_8000EBC4.c:
 
 auto/text_80010120.c:
 	.text       start:0x80010120 end:0x80013358
+	.data       start:0x8017C0A0 end:0x8017C1A8
+	.bss        start:0x801AA440 end:0x801AA540
+	.sdata      start:0x801FD918 end:0x801FD928
+	.sbss       start:0x801FF4D0 end:0x801FF4F0
 	.sdata2     start:0x80200250 end:0x80200278
 
 auto/text_80013358.c:
@@ -104,6 +117,8 @@ auto/text_80013C70.c:
 
 auto/text_80013F24.c:
 	.text       start:0x80013F24 end:0x80016DE4
+	.data       start:0x8017C1A8 end:0x8017C480
+	.sdata      start:0x801FD928 end:0x801FD9E0
 	.sdata2     start:0x802002A0 end:0x802002D0
 
 auto/text_80016DE4.c:
@@ -129,14 +144,42 @@ game/gl_shad.c:
 
 auto/text_8001BE98.c:
 	.text       start:0x8001BE98 end:0x8001E430
+	.data       start:0x8017C798 end:0x8017D140
+	.bss        start:0x801AA540 end:0x801AA6A0
+	.sdata      start:0x801FDA00 end:0x801FDE60
+	.sbss       start:0x801FF4F8 end:0x801FF510
 	.sdata2     start:0x80200380 end:0x802003B0
 
 auto/text_8001E430.c:
-	.text       start:0x8001E430 end:0x80022F58
-	.sdata2     start:0x802003B0 end:0x80200420
+	.text       start:0x8001E430 end:0x8001EADC
+	.sbss       start:0x801FF510 end:0x801FF518
+	.sdata2     start:0x802003B0 end:0x802003D0
+
+auto/text_8001EADC.c:
+	.text       start:0x8001EADC end:0x80021D60
+	.sbss       start:0x801FF518 end:0x801FF530
+	.sdata2     start:0x802003D0 end:0x80200420
+
+auto/text_80021D60.c:
+	.text       start:0x80021D60 end:0x800225B0
+	.data       start:0x8017D140 end:0x8017D3F0
+	.bss        start:0x801AA6A0 end:0x801AAFF8
+	.sdata      start:0x801FDE60 end:0x801FDE70
+
+auto/text_800225B0.c:
+	.text       start:0x800225B0 end:0x80022DCC
+	.data       start:0x8017D3F0 end:0x8017D440
+	.sdata      start:0x801FDE70 end:0x801FDE88
+
+auto/text_80022DCC.c:
+	.text       start:0x80022DCC end:0x80022F58
+	.sdata      start:0x801FDE88 end:0x801FDE90
 
 auto/text_80022F58.c:
 	.text       start:0x80022F58 end:0x80026218
+	.data       start:0x8017D440 end:0x8017D658
+	.bss        start:0x801AAFF8 end:0x801AB6B0
+	.sdata      start:0x801FDE90 end:0x801FDE98
 
 auto/text_80026218.c:
 	.text       start:0x80026218 end:0x8002A980
@@ -157,6 +200,11 @@ auto/text_8002BAB4.c:
 
 auto/text_8002E124.c:
 	.text       start:0x8002E124 end:0x8002FD08
+	.rodata     start:0x801788C8 end:0x80178A70
+	.data       start:0x8017E350 end:0x8017E4D8
+	.bss        start:0x801ABBD8 end:0x801ABBE8
+	.sdata      start:0x801FDF08 end:0x801FDF90
+	.sbss       start:0x801FF530 end:0x801FF538
 	.sdata2     start:0x802004F0 end:0x80200500
 
 auto/text_8002FD08.c:
@@ -175,6 +223,8 @@ auto/text_80036294.c:
 
 auto/text_80036D40.c:
 	.text       start:0x80036D40 end:0x800393D8
+	.data       start:0x8017E538 end:0x8017EBA8
+	.sdata      start:0x801FDF90 end:0x801FE0D8
 	.sdata2     start:0x80200648 end:0x80200660
 
 auto/text_800393D8.c:
@@ -189,16 +239,23 @@ auto/text_8003A81C.c:
 	.sdata      start:0x801FE100 end:0x801FE108
 
 auto/text_8003B800.c:
-	.text       start:0x8003B800 end:0x8003D61C
-	.sdata2     start:0x802006C0 end:0x802006C8
+	.text       start:0x8003B800 end:0x8003CC08
+	.data       start:0x8017ED68 end:0x8017EFE0
+	.sdata      start:0x801FE108 end:0x801FE110
 
-auto/text_8003D61C.c:
-	.text       start:0x8003D61C end:0x8003DD68
+auto/text_8003CC08.c:
+	.text       start:0x8003CC08 end:0x8003DD68
 	.data       start:0x8017EFE0 end:0x8017F0A0
-	.sdata      start:0x801FE114 end:0x801FE120
+	.sdata      start:0x801FE110 end:0x801FE120
+	.sdata2     start:0x802006C0 end:0x802006C8
 
 auto/text_8003DD68.c:
 	.text       start:0x8003DD68 end:0x800415EC
+	.rodata     start:0x80178A70 end:0x80178B38
+	.data       start:0x8017F0A0 end:0x8017F358
+	.bss        start:0x801ABBE8 end:0x801AC030
+	.sdata      start:0x801FE120 end:0x801FE128
+	.sbss       start:0x801FF538 end:0x801FF548
 	.sdata2     start:0x802006C8 end:0x802006D0
 
 auto/text_800415EC.c:
@@ -232,12 +289,31 @@ auto/text_8004A0F4.c:
 	.sdata2     start:0x80200998 end:0x802009B0
 
 auto/text_8004A6F8.c:
-	.text       start:0x8004A6F8 end:0x80051E30
+	.text       start:0x8004A6F8 end:0x8004FA64
+	.data       start:0x8017F578 end:0x801801E8
+	.sdata      start:0x801FE138 end:0x801FE308
+	.sbss       start:0x801FF558 end:0x801FF568
 	.sdata2     start:0x802009B0 end:0x802009D8
 
+auto/text_8004FA64.c:
+	.text       start:0x8004FA64 end:0x80051E30
+	.data       start:0x801801E8 end:0x80180428
+	.bss        start:0x801AC030 end:0x801AC170
+	.sdata      start:0x801FE308 end:0x801FE418
+
 auto/text_80051E30.c:
-	.text       start:0x80051E30 end:0x8005A7A4
+	.text       start:0x80051E30 end:0x8005A654
+	.rodata     start:0x80178B48 end:0x80178CC0
+	.data       start:0x80180428 end:0x80180D48
+	.bss        start:0x801AC170 end:0x801AC6B0
+	.sdata      start:0x801FE418 end:0x801FE488
+	.sbss       start:0x801FF568 end:0x801FF578
 	.sdata2     start:0x802009D8 end:0x80200B30
+
+auto/text_8005A654.c:
+	.text       start:0x8005A654 end:0x8005A7A4
+	.data       start:0x80180D48 end:0x80180D70
+	.sbss       start:0x801FF578 end:0x801FF580
 
 auto/text_8005A7A4.c:
 	.text       start:0x8005A7A4 end:0x8005AD58
@@ -253,6 +329,11 @@ auto/text_8005AD58.c:
 
 auto/text_8005C244.c:
 	.text       start:0x8005C244 end:0x8006BDA8
+	.rodata     start:0x80178CE8 end:0x80179B58
+	.data       start:0x80181170 end:0x80185130
+	.bss        start:0x801AC6B0 end:0x801AC888
+	.sdata      start:0x801FE558 end:0x801FE6A8
+	.sbss       start:0x801FF588 end:0x801FF598
 	.sdata2     start:0x80200B40 end:0x80200B70
 
 auto/text_8006BDA8.c:
@@ -267,6 +348,8 @@ auto/text_8006BEF8.c:
 
 auto/text_8006D608.c:
 	.text       start:0x8006D608 end:0x80072544
+	.data       start:0x801857C8 end:0x80185D08
+	.sdata      start:0x801FE6A8 end:0x801FE6B8
 	.sdata2     start:0x80200B80 end:0x80200BB8
 
 auto/text_80072544.c:
@@ -289,6 +372,9 @@ auto/text_80077A1C.c:
 
 auto/text_80078A50.c:
 	.text       start:0x80078A50 end:0x8007C6D4
+	.data       start:0x80186160 end:0x80186818
+	.bss        start:0x801AC888 end:0x801AC8A8
+	.sbss       start:0x801FF5C0 end:0x801FF5E8
 	.sdata2     start:0x80200C20 end:0x80200C38
 
 auto/text_8007C6D4.c:
@@ -306,12 +392,20 @@ auto/text_800813F0.c:
 	.sdata2     start:0x80200CF8 end:0x80200D58
 
 auto/text_800876F8.c:
-	.text       start:0x800876F8 end:0x800885B4
+	.text       start:0x800876F8 end:0x80087A28
+	.data       start:0x801874A8 end:0x80187508
+	.bss        start:0x801AC8F0 end:0x801AC908
+
+auto/text_80087A28.c:
+	.text       start:0x80087A28 end:0x80089318
+	.rodata     start:0x80179B58 end:0x80179D20
+	.data       start:0x80187508 end:0x80188450
+	.sdata      start:0x801FE970 end:0x801FE9A0
+	.sbss       start:0x801FF600 end:0x801FF608
 	.sdata2     start:0x80200D58 end:0x80200DA0
 
-auto/text_800885B4.c:
-	.text       start:0x800885B4 end:0x8008B190
-	.data       start:0x801876AC end:0x80188450
+auto/text_80089318.c:
+	.text       start:0x80089318 end:0x8008B190
 	.sdata2     start:0x80200DA0 end:0x80200DB0
 
 auto/text_8008B190.c:
@@ -324,6 +418,10 @@ auto/text_8008B190.c:
 
 auto/text_8008DFB4.c:
 	.text       start:0x8008DFB4 end:0x8008FAB4
+	.data       start:0x80188678 end:0x801887B8
+	.bss        start:0x801AC908 end:0x801AD2F0
+	.sdata      start:0x801FEA40 end:0x801FEAC8
+	.sbss       start:0x801FF610 end:0x801FF650
 	.sdata2     start:0x80200E70 end:0x80200EB0
 
 auto/text_8008FAB4.c:
@@ -339,6 +437,11 @@ dolphin/dtk/dtk.c:
 
 game/ochi_put.c:
 	.text       start:0x800915B8 end:0x80096184
+	.rodata     start:0x80179D70 end:0x80179DA8
+	.data       start:0x80188DE0 end:0x80189460
+	.bss        start:0x801AD410 end:0x801AD420
+	.sdata      start:0x801FEAF0 end:0x801FEB88
+	.sbss       start:0x801FF680 end:0x801FF690
 	.sdata2     start:0x80200EB0 end:0x80200F88
 
 auto/text_80096184.c:
@@ -350,14 +453,29 @@ auto/text_80096184.c:
 
 auto/text_80096D34.c:
 	.text       start:0x80096D34 end:0x800A3C58
+	.rodata     start:0x80179DA8 end:0x8017A138
+	.data       start:0x80189460 end:0x80196930
+	.bss        start:0x801ADDE8 end:0x801AEEC0
+	.sdata      start:0x801FEB90 end:0x801FECD8
+	.sbss       start:0x801FF698 end:0x801FF700
 	.sdata2     start:0x80200FA8 end:0x80201128
 
 game/d_put.c:
 	.text       start:0x800A3C58 end:0x800B083C
+	.rodata     start:0x8017A138 end:0x8017A208
+	.data       start:0x80196940 end:0x80196DD0
+	.bss        start:0x801AEEC0 end:0x801B0D60
+	.sdata      start:0x801FECD8 end:0x801FECF8
+	.sbss       start:0x801FF700 end:0x801FF758
 	.sdata2     start:0x80201128 end:0x802011B8
 
 auto/text_800B083C.c:
 	.text       start:0x800B083C end:0x800B3848
+	.rodata     start:0x8017A208 end:0x8017A308
+	.data       start:0x80196DD0 end:0x80197548
+	.bss        start:0x801B0D60 end:0x801B1D60
+	.sdata      start:0x801FECF8 end:0x801FED58
+	.sbss       start:0x801FF758 end:0x801FF778
 	.sdata2     start:0x802011B8 end:0x802011F8
 
 auto/text_800B3848.c:
@@ -374,6 +492,10 @@ auto/text_800BBB4C.c:
 
 game/mc_main.c:
 	.text       start:0x800BD7EC end:0x800C5380
+	.data       start:0x80197A98 end:0x80198EA8
+	.bss        start:0x801B21E0 end:0x801C62E0
+	.sdata      start:0x801FED88 end:0x801FEE00
+	.sbss       start:0x801FF7C8 end:0x801FF818
 	.sdata2     start:0x802012F0 end:0x80201300
 
 auto/text_800C5380.c:
@@ -391,19 +513,27 @@ auto/text_800C8E70.c:
 	.sbss       start:0x801FF820 end:0x801FF828
 
 game/saho_par.c:
-	.text       start:0x800C9390 end:0x800C9C24
+	.text       start:0x800C9390 end:0x800C9A70
+	.data       start:0x8019A840 end:0x8019A8C8
+	.sbss       start:0x801FF828 end:0x801FF830
 	.sdata2     start:0x802013A8 end:0x802013C8
 
 game/eft_main.c:
-	.text       start:0x800C9C24 end:0x800CA500
+	.text       start:0x800C9A70 end:0x800CA500
+	.data       start:0x8019A8C8 end:0x8019A940
+	.sdata      start:0x801FEE90 end:0x801FEE98
+	.sbss       start:0x801FF830 end:0x801FF878
 	.sdata2     start:0x802013C8 end:0x802013D8
 
 auto/text_800CA500.c:
-	.text       start:0x800CA500 end:0x800D8D78
+	.text       start:0x800CA500 end:0x800D8B2C
+	.data       start:0x8019A940 end:0x8019AF10
+	.sdata      start:0x801FEE98 end:0x801FEEA0
 	.sdata2     start:0x802013D8 end:0x80201438
 
-auto/text_800D8D78.c:
-	.text       start:0x800D8D78 end:0x800DB7BC
+auto/text_800D8B2C.c:
+	.text       start:0x800D8B2C end:0x800DB7BC
+	.data       start:0x8019AF10 end:0x8019B120
 	.sdata2     start:0x80201438 end:0x80201478
 
 auto/text_800DB7BC.c:
@@ -413,18 +543,29 @@ auto/text_800DB7BC.c:
 
 auto/text_800E4388.c:
 	.text       start:0x800E4388 end:0x800E7A18
+	.data       start:0x8019B120 end:0x8019C438
+	.sdata      start:0x801FEED0 end:0x801FEEE0
 	.sdata2     start:0x80201500 end:0x80201568
 
 auto/text_800E7A18.c:
 	.text       start:0x800E7A18 end:0x800E9068
+	.data       start:0x8019C438 end:0x8019E298
+	.bss        start:0x801C6390 end:0x801CA390
+	.sdata      start:0x801FEEE4 end:0x801FEEF8
+	.sbss       start:0x801FF878 end:0x801FF898
 	.sdata2     start:0x80201568 end:0x80201578
 
 game/hvqm_player.c:
 	.text       start:0x800E9068 end:0x800EB0AC
+	.bss        start:0x801CA390 end:0x801CC760
+	.sbss       start:0x801FF898 end:0x801FF8C0
 	.sdata2     start:0x80201578 end:0x80201590
 
 game/exhvqm4read.c:
 	.text       start:0x800EB0AC end:0x800EBEF4
+	.data       start:0x8019E298 end:0x8019E2C0
+	.bss        start:0x801CC760 end:0x801CDBE8
+	.sbss       start:0x801FF8C0 end:0x801FF8E8
 
 Runtime.PPCEABI.H/__va_arg.c:
 	.text       start:0x800EBEF4 end:0x800EBFE8
@@ -1507,7 +1648,15 @@ sysdolphin/baselib/pslist.c:
 	.sbss       start:0x802000E0 end:0x802000E8
 
 auto/text_801710F0.c:
-	.text       start:0x801710F0 end:0x8017882C
+	.text       start:0x801710F0 end:0x80178410
+	.rodata     start:0x8017B3E8 end:0x8017B400
+	.data       start:0x801A8558 end:0x801A85B8
+	.bss        start:0x801FCE08 end:0x801FD848
+	.sbss       start:0x802000E8 end:0x802000F0
+
+auto/text_80178410.c:
+	.text       start:0x80178410 end:0x8017882C
+	.data       start:0x801A85B8 end:0x801A875C
 
 dolphin/os/__start.c:
 	.init       start:0x800051EC end:0x80005470

@@ -5,11 +5,12 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
-#include "auto/text_8001E430.h"
+#include "auto/text_8000A300.h"
+#include "auto/text_80022DCC.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_80041CD8.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800813F0.h"
@@ -1249,7 +1250,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
     int r;
     int i;
 
-    if (pauseState[0] != 0) {
+    if (pauseState.active != 0) {
         return;
     }
     if (me->moveSetFlags & 0x80018000) {
@@ -2067,7 +2068,7 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
         dbgSetCharSize(12.0f, 12.0f);
         dbgSetPos(0, 0, 1);
     }
-    if (pauseState[0] != 0) {
+    if (pauseState.active != 0) {
         if (o->index != 0 && !(cpuDebugFlags & 0x10) && (padAll.held & 0x100) && (padAll.pressed & 0x400)) {
             cpuDebugFlags ^= 0x1000;
         }
@@ -2622,7 +2623,7 @@ void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2) {
     s32 var;
     s32 cnt;
     s32 cond;
-    if (pauseState[0] == 0) {
+    if (pauseState.active == 0) {
         if (arg2 != 0) {
             var = e->keys;
         } else {

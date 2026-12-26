@@ -1,5 +1,5 @@
-#ifndef AUTO_TEXT_800885B4_H
-#define AUTO_TEXT_800885B4_H
+#ifndef AUTO_TEXT_80089318_H
+#define AUTO_TEXT_80089318_H
 
 #include "common.h"
 #include "auto/text_8006BEF8.h"
@@ -68,14 +68,7 @@ typedef struct Obj2d {
     s32 primImage;
     f32 values[4];
     f32 destValues[4];
-} Obj2d; /* 0x14C */
-
-s32 sndTestCreate(); /* no parameter list: callers pass different arguments */
-s32 sndTestTask(s32 *arg0, u32 arg1);
-s32 messageTestCreate(s32 arg0);
-s32 messageTestUnlockTask(s32 *arg0, u32 arg1);
-s32 messageTestCardTask(s32 *arg0, u32 arg1);
-Obj2d *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
+} Obj2d;Obj2d *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 obj2dTask(s32 *arg0, u32 arg1);
 void obj2dUpdate(Obj2d *arg0);
 void obj2dDraw(void *p);

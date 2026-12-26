@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 
 typedef struct CmdEntry {
     /* 0x00 */ u32 flags;

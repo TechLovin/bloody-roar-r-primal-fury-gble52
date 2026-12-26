@@ -1,10 +1,10 @@
-/* 0x800C9390-0x800C9C24. Original file name, from an assert; boundaries from constant pools. */
+/* 0x800C9390-0x800C9A70. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_80007778.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80022F58.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "game/eft_main.h"
 #include "game/saho_par.h"
 #include "sysdolphin/baselib/cobj.h"
@@ -20,8 +20,11 @@
 #include "sysdolphin/baselib/psappsrt.h"
 #include "sysdolphin/baselib/psdisp.h"
 #include "sysdolphin/baselib/psinterpret.h"
+#include "sysdolphin/baselib/pslist.h"
 #include "sysdolphin/baselib/state.h"
+#include "dolphin/os.h"
 #include "string.h"
+
 
 typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
 typedef struct ParVec { f32 x, y, z; } ParVec;
@@ -32,10 +35,37 @@ typedef struct BndA { u8 p0[0x30]; f32 f30; u8 p34[0x10]; f32 f44; } BndA;
 typedef struct BndD { u8 p0[0x28]; f32 *f28; } BndD;
 typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; u8 p8c[4]; f32 *f90; } BndC;
 typedef struct { int pad; int state; } St588;
+static s32 parActive;
+static s32 *parTaskWork;
+
+s32 parFollowInit(Obj90 *arg0);
+s32 parFollowFree(Obj90 *arg0);
+s32 parFollowSet(BndC *a, u8 idx, f32 val);
+s32 parUseJoint(BndC *a);
+s32 parBounceGround1(BndA *a);
+s32 parBounceGround2(BndA *a);
+s32 parFollow(Obj90 *arg0);
+s32 parSplash(f32 *arg0);
+
+static ParUserFuncs parFollowFuncs = {parFollowInit, parFollowFree, (s32 (*)()) parFollowSet};
+static ParUserFuncs parUseJointFuncs = {parUseJoint, NULL, NULL};
+ParUserFuncs *parUserFuncs[] = {&parFollowFuncs, &parUseJointFuncs};
+static s32 (*parCallbackTable[4])() = {parBounceGround1, parBounceGround2, parFollow, parSplash};
+
+/* not in the game, but its strings are; GUESS: name and code */
+void parLoad(void *ptl, void *txg, void *ref) {
+    if (ptl == NULL) {
+        OSPanic("saho_par.c", 0, ".ptl\203t\203@\203C\203\213\202\252\212J\202\257\202\310\202\242\n");
+    }
+    if (txg == NULL) {
+        OSPanic("saho_par.c", 0, ".txg\203t\203@\203C\203\213\202\252\212J\202\257\202\310\202\242\n");
+    }
+    if (ref == NULL) {
+        OSPanic("saho_par.c", 0, ".ref\203t\203@\203C\203\213\202\252\212J\202\257\202\310\202\242\n");
+    }
+}
+
 void parInit(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 parActive;
-    extern s32 *parTaskWork;
-    extern char parCallbackTable[];
     M2C_UNK parTask();
     parActive = 1;
     psInit(arg0);
@@ -52,7 +82,6 @@ void parInit(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void parDraw(HSD_GObj *gobj) {
-    extern s32 parActive;
     if (parActive != 0 && (gobj->gxlink_prios & 0x40000000ULL) != 0) {
         psDispParticles(0xFFFF, 0);
         psDispParticles(0xFFFF, 1);
@@ -61,8 +90,7 @@ void parDraw(HSD_GObj *gobj) {
 }
 
 void parExit(void) {
-    extern s32 parTaskWork;
-    parTaskFree(parTaskWork);
+    parTaskFree((s32) parTaskWork);
     psKillAllParticles();
     psKillAllGenerators();
     psExit();
@@ -70,14 +98,13 @@ void parExit(void) {
     psFreeAppSRT();
 }
 
-extern void *psParticleLists[16];
 void parKillRange(u32 lo, u32 hi) {
     extern void psKillParticle(); /* used differently here than in its header */
     void *next;
     void *n;
     s32 i;
     for (i = 0; i < 16; i++) {
-        n = psParticleLists[i];
+        n = (void *) psParticleLists[i];
         while (n != NULL) {
             u8 k = *(u8 *)((u8 *)n + 8);
             next = *(void **)n;
@@ -105,7 +132,7 @@ s32 parTask(St588 *arg0, u32 arg1) {
     case 0:
         arg0->state = 1;
     case 1:
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return 0;
         }
         psRunParticles(0);
@@ -119,7 +146,6 @@ s32 parTask(St588 *arg0, u32 arg1) {
     return 0;
 }
 
-extern void *psParticleLists[];
 void parKillGame(void) {
     extern void psKillParticle(); /* used differently here than in its header */
     void *next;
@@ -128,7 +154,7 @@ void parKillGame(void) {
     void *n;
     void *gen;
     for (i = 0; i < 16; i++) {
-        for (n = psParticleLists[i]; n != NULL; n = next) {
+        for (n = (void *) psParticleLists[i]; n != NULL; n = next) {
             next = *(void **)n;
             if (*((u8 *)n + 8) < 0x1C) {
                 psKillParticle(n);
@@ -144,7 +170,6 @@ void parKillGame(void) {
 }
 
 void parTaskFree(s32 unused0) {
-    extern s32 parActive;
     if ((s32) parActive != 0) {
         taskDelete();
         parActive = 0;
@@ -299,53 +324,4 @@ void fn_800C9A68(void) {
 
 void fn_800C9A6C(void) {
 
-}
-
-void fxInit(void) {
-    M2C_UNK parInit(M2C_UNK, M2C_UNK, M2C_UNK);
-    fxPoolInit();
-    parInit(0x4B0, 0x78, 0x78);
-    fxCamCreate();
-}
-
-void fxExit(void) {
-    M2C_UNK parExit();
-    extern void *fxCam;
-    HSD_GObjFree((HSD_GObj *) (M2C_FIELD(fxCam, s32 *, 4)));
-    parExit();
-    fxPoolFree();
-}
-
-void fxCamCreate(void) {
-    extern HSD_CObjDesc fxCamDesc;
-    extern s32 *fxCam;
-    HSD_GObj *a;
-    s32 *b;
-    HSD_CObj *n;
-    a = GObj_Create(0xA06E, 0xA, 0);
-    n = HSD_CObjLoadDesc(&fxCamDesc);
-    gobjSetObj(a, gobjKindCObj, n);
-    GObj_SetupGXLinkMax(a, fxCamGXProc, 0xE);
-    a->gxlink_prios = 0x100000000000;
-    b = (s32 *) heapAlloc((Blk **) mainHeap, 8);
-    memset(b, 0, 8);
-    b[1] = (s32)a;
-    GObj_InitUserData(a, 0x14, fxCamFree, b);
-    fxCam = b;
-}
-
-void fxCamGXProc(HSD_GObj *gobj, u32 unused1) {
-    HSD_CObj *temp_r31;
-    s32 pad[2];
-
-    temp_r31 = gobj->hsd_obj;
-    HSD_StateInvalidate(-1);
-    if (HSD_CObjSetCurrent(temp_r31) != 0) {
-        gobjRunGXLinks(gobj, 7);
-        HSD_CObjEndCurrent();
-    }
-}
-
-void fxCamFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) data);
 }

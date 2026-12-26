@@ -2,12 +2,12 @@
 #include "common.h"
 #include "auto/text_80006718.h"
 #include "auto/text_80007778.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
 #include "auto/text_80016DE4.h"
 #include "auto/text_80022F58.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_80042844.h"
 #include "auto/text_80046AE8.h"
 #include "auto/text_80048C78.h"
@@ -585,7 +585,7 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
     }
     stageCamCObj = camGetCObj(0);
     stageCamAngle = camGetAngleY(0);
-    if (pauseState[0] == 0) {
+    if (pauseState.active == 0) {
         if (*(s32 *)(o + 0x58) == 0) {
             *(s32 *)(o + 0x58) = *(s32 *)(o + 0x54);
             for (i = 0; i < ar->count; i++) {
@@ -623,7 +623,7 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
             }
         }
     }
-    if (pauseState[0] == 0 && !(ar->flags & 0x10) && *(s32 *)(o + 0x5C) >= 0x7D0) {
+    if (pauseState.active == 0 && !(ar->flags & 0x10) && *(s32 *)(o + 0x5C) >= 0x7D0) {
         Chr *p1 = gameWork.chrs[0];
         Chr *p2 = gameWork.chrs[1];
         s32 r1 = 0;

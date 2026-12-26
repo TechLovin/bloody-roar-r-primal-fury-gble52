@@ -3,16 +3,19 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
 #include "auto/text_8001BE98.h"
 #include "auto/text_8001E430.h"
+#include "auto/text_8001EADC.h"
+#include "auto/text_800225B0.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8002A980.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
 #include "auto/text_8003A81C.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
@@ -891,10 +894,10 @@ void chrPrintCombo(Chr *chr, s32 unused) {
     s32 w, h;
 
     if (chr->model != NULL && chr->motion != NULL && chr->motion->data != NULL) {
-        if (pauseState[0] != 0 && (padStates[id].pressed & 0x800)) {
+        if (pauseState.active != 0 && (padStates[id].pressed & 0x800)) {
             comboPage[id]++;
         }
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             comboCount[id].wait++;
         }
         mode = &comboMode[id];

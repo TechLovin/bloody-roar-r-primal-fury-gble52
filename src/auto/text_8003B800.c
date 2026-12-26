@@ -1,10 +1,14 @@
-/* 0x8003B800-0x8003D61C. Original file name unknown; boundaries from constant pools. */
+/* 0x8003B800-0x8003CC08. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
 #include "auto/text_8001BE98.h"
 #include "auto/text_8001E430.h"
+#include "auto/text_80021D60.h"
+#include "auto/text_800225B0.h"
+#include "auto/text_80022DCC.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
@@ -21,22 +25,6 @@
 #include "game/gl_shad.h"
 #include "stdio.h"
 #include "string.h"
-
-static char lbl_8017ED68[252] = {
-    102, 108, 97, 103, 37, 120, 32, 105, 100, 37, 100, 32, 115, 116, 101, 112, 37, 100, 32, 109,
-    111, 100, 101, 37, 100, 10, 0, 0, 119, 105, 110, 37, 100, 32, 99, 112, 117, 95, 119, 105, 110,
-    37, 100, 32, 116, 111, 116, 97, 108, 95, 119, 105, 110, 37, 100, 32, 109, 97, 120, 95, 119,
-    105, 110, 37, 100, 10, 0, 0, 112, 101, 114, 102, 101, 99, 116, 37, 100, 32, 116, 111, 116, 97,
-    108, 95, 109, 97, 116, 99, 104, 37, 100, 10, 32, 99, 111, 110, 116, 95, 99, 110, 116, 37, 100,
-    10, 0, 0, 0, 0, 114, 111, 117, 110, 100, 95, 116, 105, 109, 101, 37, 100, 32, 99, 112, 117, 95,
-    116, 105, 109, 101, 37, 100, 10, 0, 0, 0, 0, 32, 32, 32, 32, 80, 82, 69, 83, 83, 32, 83, 84,
-    65, 82, 84, 0, 67, 72, 65, 76, 76, 69, 78, 71, 69, 82, 0, 0, 67, 72, 65, 77, 80, 73, 79, 78,
-    32, 49, 32, 87, 73, 78, 0, 0, 67, 72, 65, 77, 80, 73, 79, 78, 32, 37, 100, 32, 87, 73, 78, 83,
-    0, 0, 0, 0, 83, 80, 69, 67, 73, 65, 76, 32, 83, 84, 65, 71, 69, 0, 0, 0, 70, 73, 78, 65, 76,
-    32, 83, 84, 65, 71, 69, 0, 83, 84, 65, 71, 69, 32, 37, 100, 0, 0, 0, 0, 70, 73, 71, 72, 84, 32,
-    37, 100, 0, 0, 0, 0,
-};
-static char lbl_801FE108 = 63;
 
 void playerStartGame(Player *p, int arg1) {
     p->playTime = 0;
@@ -63,9 +51,25 @@ void playerStartGame(Player *p, int arg1) {
     opponentsInit(p, arg1);
 }
 
+/* not in the game, but its strings are; GUESS: name and code */
+void playerDebugPrint(Player *p) {
+    dbgPrintf("flag%x id%d step%d mode%d\n", p->flags, p->index, p->state, p->stateTime);
+    dbgPrintf("win%d cpu_win%d total_win%d max_win%d\n", p->winStreak, p->cpuWins, p->wins, p->bestStreak);
+    dbgPrintf("perfect%d total_match%d\n cont_cnt%d\n", p->straightWins, p->fightCount, p->continueCount);
+    dbgPrintf("round_time%d cpu_time%d\n", p->fightTime, p->totalTime);
+}
+
+static void playerDrawPressStart(Player *p, s32 x, s32 y, s32 unused3) {
+    textPutFlagsOr(1);
+    textPutColor(0xC0C040FF);
+    textPutSize(0xE, 0xE);
+    textPutPos(x, y);
+    textPutString("    PRESS START");
+    textPutFlagsAnd(-2);
+}
+
 void playerDrawWins(Player *p, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
-    char *str = lbl_8017ED68;
     s32 n;
     s32 t;
     u16 flags = p->flags;
@@ -76,7 +80,7 @@ void playerDrawWins(Player *p, s32 arg1, s32 arg2, s32 arg3) {
                 textPutColor(0xFF8020FF);
                 textPutSize(0xE, 0xE);
                 textPutPos(arg1, arg2);
-                textPutString(str + 0x98);
+                textPutString("CHALLENGER");
                 textPutFlagsAnd(-2);
             }
         } else {
@@ -87,9 +91,9 @@ void playerDrawWins(Player *p, s32 arg1, s32 arg2, s32 arg3) {
                     n = 999;
                 }
                 if (n == 1) {
-                    sprintf(buf, str + 0xA4);
+                    sprintf(buf, "CHAMPION 1 WIN");
                 } else {
-                    sprintf(buf, str + 0xB4, n);
+                    sprintf(buf, "CHAMPION %d WINS", n);
                 }
                 textPutFlagsOr(1);
                 textPutColor(0xFF8020FF);
@@ -104,7 +108,6 @@ void playerDrawWins(Player *p, s32 arg1, s32 arg2, s32 arg3) {
 
 void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
-    char *str = lbl_8017ED68;
     s32 n = gameWork.fightNo + 1;
     FightWork *p = gameWork.fight;
     s32 st;
@@ -137,7 +140,7 @@ void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
     case 6:
     case 9:
         if (opponentIsSpecial()) {
-            sprintf(buf, str + 0xC8);
+            sprintf(buf, "SPECIAL STAGE");
             textPutFlagsOr(1);
             textPutColor(0x40FF40FF);
             textPutSize(0xE, 0xE);
@@ -147,7 +150,7 @@ void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
             return;
         }
         if (opponentIsFinal()) {
-            sprintf(buf, str + 0xD8);
+            sprintf(buf, "FINAL STAGE");
             textPutFlagsOr(1);
             textPutColor(0x40FF40FF);
             textPutSize(0xC, 0xE);
@@ -156,15 +159,15 @@ void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
             textPutFlagsAnd(-2);
             return;
         }
-        sprintf(buf, str + 0xE4, n);
+        sprintf(buf, "STAGE %d", n);
         break;
     case 3:
     case 7:
     case 8:
-        sprintf(buf, str + 0xF0, n);
+        sprintf(buf, "FIGHT %d", n);
         break;
     case 5:
-        sprintf(buf, str + 0xE4, n);
+        sprintf(buf, "STAGE %d", n);
         break;
     case 0:
     case 1:
@@ -183,13 +186,54 @@ void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
     textPutFlagsAnd(-2);
 }
 
-static char lbl_8017EF04[22] = "             %2d\"%02d";
-static char lbl_8017EF1C[84] = {
-    32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 37, 50, 100, 39, 37, 48, 50, 100, 34, 37, 48, 50, 100,
-    0, 67, 79, 78, 84, 73, 78, 85, 69, 63, 32, 37, 100, 0, 0, 0, 0, 80, 76, 69, 65, 83, 69, 32, 87,
-    65, 73, 84, 0, 71, 65, 77, 69, 32, 79, 86, 69, 82, 0, 0, 0, 65, 87, 65, 73, 84, 73, 78, 71, 32,
-    67, 72, 65, 76, 76, 69, 78, 71, 69, 82, 0,
-};
+static inline void playerDrawTotal(Player *p, s32 x, s32 y, s32 unused3) {
+    char buf[256];
+    s32 n = p->wins - p->cpuWins;
+
+    if (n < 0) {
+        n = 0;
+    }
+    if (n > 9999) {
+        n = 9999;
+    }
+    if (n > 0) {
+        if (n == 1) {
+            sprintf(buf, "TOTAL 1 WIN");
+        } else {
+            sprintf(buf, "TOTAL %u WINS", n);
+        }
+        textPutFlagsOr(1);
+        textPutColor(0xC0C040FF);
+        textPutSize(0xE, 0xE);
+        textPutPos(x, y);
+        textPutString(buf);
+        textPutFlagsAnd(-2);
+    }
+}
+
+/* not in the game, but its strings are; GUESS: name and code */
+void playerDrawScore(Player *p, s32 x, s32 y, s32 unused3) {
+    char buf[256];
+    s32 wins = p->wins;
+    s32 loses = p->cpuWins;
+
+    if (wins == 1) {
+        sprintf(buf, "TOTAL 1 WIN");
+    } else {
+        sprintf(buf, "TOTAL %u WINS", wins);
+    }
+    if (wins < 2 && loses < 2) {
+        sprintf(buf, "%u WIN  %u LOSE", wins, loses);
+    } else if (wins < 2) {
+        sprintf(buf, "%u WIN  %u LOSES", wins, loses);
+    } else if (loses < 2) {
+        sprintf(buf, "%u WINS  %u LOSE", wins, loses);
+    } else {
+        sprintf(buf, "%u WINS  %u LOSES", wins, loses);
+    }
+    textPutPos(x, y);
+    textPutString(buf);
+}
 
 void playerDrawTime(Player *p, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
@@ -250,14 +294,14 @@ void playerDrawTime(Player *p, s32 arg1, s32 arg2, s32 arg3) {
         total = total / 60;
         mins = total;
         if (total == 0) {
-            sprintf(buf, lbl_8017EF04, secs, hund);
+            sprintf(buf, "             %2d\"%02d", secs, hund);
         } else {
             if (total > 99) {
                 hund = 99;
                 mins = 99;
                 secs = 59;
             }
-            sprintf(buf, lbl_8017EF1C, mins, secs, hund);
+            sprintf(buf, "          %2d'%02d\"%02d", mins, secs, hund);
         }
         textPutColor(-1);
         textPutSize(0xE, 0xE);
@@ -266,19 +310,55 @@ void playerDrawTime(Player *p, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-#pragma push
-#pragma opt_common_subs off
+static void playerDrawContinue(Player *p, s32 x, s32 y, s32 unused3) {
+    char buf[256];
+    s32 n = p->stateTime;
+
+    if (n >= 0) {
+        sprintf(buf, "CONTINUE? %d", n / 114);
+        textPutFlagsOr(1);
+        textPutColor(0xFF8020FF);
+        textPutSize(0xE, 0xE);
+        textPutPos(x, y);
+        textPutString(buf);
+        textPutFlagsAnd(-2);
+    }
+}
+
+static void playerDrawPleaseWait(Player *p, s32 x, s32 y, s32 unused3) {
+    textPutFlagsOr(1);
+    textPutColor(0xFF8020FF);
+    textPutSize(0xE, 0xE);
+    textPutPos(x, y);
+    textPutString("PLEASE WAIT");
+    textPutFlagsAnd(-2);
+}
+
+static void playerDrawGameOver(Player *p, s32 x, s32 y, s32 unused3) {
+    textPutFlagsOr(1);
+    textPutColor(0xFF4040FF);
+    textPutSize(0xE, 0xE);
+    textPutPos(x, y);
+    textPutString("GAME OVER");
+    textPutFlagsAnd(-2);
+}
+
+static void playerDrawAwaiting(Player *p, s32 x, s32 y, s32 unused3) {
+    textPutFlagsOr(1);
+    textPutColor(0xFF8020FF);
+    textPutSize(0xE, 0xE);
+    textPutPos(x, y);
+    textPutString("AWAITING CHALLENGER");
+    textPutFlagsAnd(-2);
+}
+
 void playerDrawStatus(Player *p, int arg1, int arg2) {
-    char *f = lbl_8017ED68;
     GSt *g = &gameWork;
-    char buf2[0x100];
-    char buf[0x100];
     s32 x, y;
     s32 t;
-    s32 n;
     s32 late;
     s32 mode;
-    if (g->f14 != 0 && pauseState[0] != 0xF) {
+    if (g->f14 != 0 && pauseState.active != 0xF) {
     if (p->index == 0) { x = 0x18; y = 0x1c; } else { x = 0x178; y = 0x1c; }
     mode = p->state;
     if (arg1 != 0) {
@@ -293,10 +373,9 @@ void playerDrawStatus(Player *p, int arg1, int arg2) {
             break;
         }
     }
-    n = p->stateTime;
-    t = n % 60;
-    late = t > 30;
-    if (t <= 30) {
+    t = p->stateTime;
+    late = t % 60 > 30;
+    if (t % 60 <= 30) {
         switch (g->f14) {
         case 0: case 1: case 2: case 3: case 5: case 6:
             break;
@@ -304,35 +383,24 @@ void playerDrawStatus(Player *p, int arg1, int arg2) {
             switch (mode) {
             case 1:
                 if (g->mode == 2) {
-                    textPutFlagsOr(1); textPutColor(0xFF8020FF); textPutSize(14, 14); textPutPos(x, y);
-                    textPutString(f + 0x1DC); textPutFlagsAnd(-2);
+                    playerDrawPleaseWait(p, x, y, 0);
                 }
                 break;
             case 2:
                 if (gameCountPlayers(0) == 1) {
                     playerDrawTime(p, x, y, 0);
                 } else {
-                    n = p->wins - p->cpuWins;
-                    if (n < 0) n = 0;
-                    if (n > 9999) n = 9999;
-                    if (n > 0) {
-                        if (n == 1) sprintf(buf2, f + 0x134);
-                        else sprintf(buf2, f + 0x140, n);
-                        textPutFlagsOr(1); textPutColor(0xC0C040FF); textPutSize(14, 14); textPutPos(x, y);
-                        textPutString(buf2); textPutFlagsAnd(-2);
-                    }
+                    playerDrawTotal(p, x, y, 0);
                 }
                 break;
             case 0:
                 if (g->mode == 2) {
-                    textPutFlagsOr(1); textPutColor(0xC0C040FF); textPutSize(14, 14); textPutPos(x, y);
-                    textPutString(f + 0x88); textPutFlagsAnd(-2);
+                    playerDrawPressStart(p, x, y, 0);
                 }
                 break;
             case 3:
-                if (n >= 0) {
-                    textPutFlagsOr(1); textPutColor(0xC0C040FF); textPutSize(14, 14); textPutPos(x, y);
-                    textPutString(f + 0x88); textPutFlagsAnd(-2);
+                if (t >= 0) {
+                    playerDrawPressStart(p, x, y, 0);
                 }
                 break;
             }
@@ -348,18 +416,15 @@ void playerDrawStatus(Player *p, int arg1, int arg2) {
             case 0:
                 if (g->mode == 2) {
                     if (p->flags & 0x10) {
-                        textPutFlagsOr(1); textPutColor(0xFF4040FF); textPutSize(14, 14); textPutPos(x, y);
-                        textPutString(f + 0x1E8); textPutFlagsAnd(-2);
+                        playerDrawGameOver(p, x, y, 0);
                     } else {
-                        textPutFlagsOr(1); textPutColor(0xFF8020FF); textPutSize(14, 14); textPutPos(x, y);
-                        textPutString(f + 0x1F4); textPutFlagsAnd(-2);
+                        playerDrawAwaiting(p, x, y, 0);
                     }
                 }
                 break;
             case 1:
                 if (g->mode == 2) {
-                    textPutFlagsOr(1); textPutColor(0xFF8020FF); textPutSize(14, 14); textPutPos(x, y);
-                    textPutString(f + 0x1DC); textPutFlagsAnd(-2);
+                    playerDrawPleaseWait(p, x, y, 0);
                 }
                 break;
             case 2:
@@ -367,12 +432,7 @@ void playerDrawStatus(Player *p, int arg1, int arg2) {
                 else playerDrawWins(p, x, y, 0);
                 break;
             case 3:
-                n = p->stateTime;
-                if (n >= 0) {
-                    sprintf(buf, f + 0x1CC, n / 114);
-                    textPutFlagsOr(1); textPutColor(0xFF8020FF); textPutSize(14, 14); textPutPos(x, y);
-                    textPutString(buf); textPutFlagsAnd(-2);
-                }
+                playerDrawContinue(p, x, y, 0);
                 break;
             }
             break;
@@ -380,7 +440,6 @@ void playerDrawStatus(Player *p, int arg1, int arg2) {
     }
     }
 }
-#pragma pop
 
 void playerJoin(Player *p, int arg1) {
     GSt *g = &gameWork;
@@ -448,7 +507,7 @@ void playerLose(Player *p, s32 arg1) {
             r = rankingFind(p, 1);
             if (optionData.initials[0] == 0) {
                 if (r >= 0) {
-                    rankingInsert(r, p, (u8 *) &lbl_801FE108, 1);
+                    rankingInsert(r, p, (u8 *) "???", 1);
                 }
             } else if (r >= 0) {
                 rankingInsert(r, p, (u8 *)optionData.initials, 1);
@@ -530,7 +589,7 @@ void playerUpdate(Player *p, s32 unused1) {
         if (gameCountContinue(0) == 1) {
             return;
         }
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return;
         }
         if (g->flags & 1) {
@@ -621,7 +680,7 @@ void playerUpdate(Player *p, s32 unused1) {
         if (p->stateTime < 0) {
             break;
         }
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             break;
         }
         if (g->flags & 1) {
@@ -652,291 +711,4 @@ void playerUpdate(Player *p, s32 unused1) {
         }
         break;
     }
-}
-
-void chrInitWork(Chr *p, Player *player, ScrTask *script, s32 unused3) {
-    p->chrState = 1;
-    p->step = 0;
-    p->mode = 0;
-    p->form = 0;
-    p->unk28 = 0x64;
-    p->player = NULL;
-    p->script = script;
-    p->enemyScript = NULL;
-    p->enemy = NULL;
-    p->cpu = NULL;
-    if (player != NULL) {
-        p->index = player->index;
-        p->mode = player->mode;
-        p->control = player->control;
-        p->playerId = player->index;
-        p->type = player->chr;
-        p->body = player->color;
-        p->chrFlags = player->chrFlags;
-        p->unk28 = player->life;
-        p->player = player;
-    }
-    p->forms[0].model = NULL;
-    p->forms[0].hitSetA = NULL;
-    p->forms[0].hitSetB = NULL;
-    p->forms[0].bodySet = NULL;
-    p->forms[0].unk8 = 0;
-    p->forms[0].motion = NULL;
-    p->forms[1].model = NULL;
-    p->forms[1].hitSetA = NULL;
-    p->forms[1].hitSetB = NULL;
-    p->forms[1].bodySet = NULL;
-    p->forms[1].unk8 = 0;
-    p->forms[1].motion = NULL;
-    p->forms[2].model = NULL;
-    p->forms[2].hitSetA = NULL;
-    p->forms[2].hitSetB = NULL;
-    p->forms[2].bodySet = NULL;
-    p->forms[2].unk8 = 0;
-    p->forms[2].motion = NULL;
-    p->forms[3].model = NULL;
-    p->forms[3].hitSetA = NULL;
-    p->forms[3].hitSetB = NULL;
-    p->forms[3].bodySet = NULL;
-    p->forms[3].unk8 = 0;
-    p->forms[3].motion = NULL;
-    p->formFlags = 0;
-    p->curForm = NULL;
-    p->model = NULL;
-    p->motion = NULL;
-}
-
-void *chrCreateForPlayer(Player *player, s32 arg1) {
-    u8 sp10[0x100];
-    Chr *r31;
-    ScrTask *r30;
-    assetMakePath((char *) sp10, 1, player->chr, 0, 0, "");
-    if (player->chr == 0) {
-        return NULL;
-    }
-    switch (player->index) {
-    case 0:
-        assetSetDefaultFlags(0x04002000);
-        break;
-    case 1:
-        assetSetDefaultFlags(0x08002000);
-        break;
-    case 2:
-        assetSetDefaultFlags(0x10002000);
-        break;
-    case 3:
-        assetSetDefaultFlags(0x20002000);
-        break;
-    }
-    r30 = scrCreate((s32) sp10, 0xD, 0);
-    assetSetDefaultFlags(0);
-    if (r30 == NULL) {
-        return r30;
-    }
-    r31 = (Chr *)SCR_MAIN(&r30->script)->script.globals;
-    memset(r31, 0, sizeof(Chr));
-    gameWork.chrs[player->index] = r31;
-    player->fighter = r31;
-    chrInitWork(r31, player, r30, arg1);
-    return r30;
-}
-
-void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    u8 sp24[0x100];
-    Chr *r24;
-    ScrTask *r23;
-    assetMakePath((char *) sp24, 1, arg2, 0, 0, "");
-    if (arg2 == 0) {
-        return NULL;
-    }
-    switch (arg0) {
-    case 0:
-        assetSetDefaultFlags(0x04002000);
-        break;
-    case 1:
-        assetSetDefaultFlags(0x08002000);
-        break;
-    case 2:
-        assetSetDefaultFlags(0x10002000);
-        break;
-    case 3:
-        assetSetDefaultFlags(0x20002000);
-        break;
-    }
-    r23 = scrCreate((s32) sp24, 0xD, 0);
-    assetSetDefaultFlags(0);
-    if (r23 == NULL) {
-        return r23;
-    }
-    r24 = (Chr *)SCR_MAIN(&r23->script)->script.globals;
-    memset(r24, 0, sizeof(Chr));
-    gameWork.chrs[arg0] = r24;
-    chrInitWork(r24, 0, r23, 0);
-    r24->index = arg0;
-    r24->mode = arg6;
-    r24->control = arg1;
-    r24->playerId = arg0;
-    r24->type = arg2;
-    r24->body = arg3;
-    r24->chrFlags = arg4;
-    r24->unk28 = arg5;
-    return r23;
-}
-
-void chrInitRound(Chr *p, s32 arg1) {
-    if (arg1 == 0) {
-        p->form = 0;
-    } else if (p->effectFlags & 0x8000) {
-        if (p->form / 16 == 3) {
-            chrEndBeast(p, 0x33, 0);
-        } else {
-            p->pendingBeast = 0;
-            p->beast = 0;
-            p->form = 0;
-        }
-    }
-    p->chrState &= 0x206007;
-    inputInit(p, arg1);
-    chrClearState(p, arg1);
-    lifeInit(p, arg1);
-    chrInitHit(p, arg1);
-    cpuCreate(p, arg1);
-    if (!(p->chrState & 4)) {
-        cmdSetScript(p, 0);
-        cmdSetList(p, 0);
-        p->loseCount = 0;
-        if (gameWork.mode == 8 || gameWork.mode == 9) {
-            p->loseCount = gameWork.players[p->index].loseCount;
-        }
-    }
-    moveInit(p, arg1);
-    if (p->form / 16 == 3) {
-        chrEndBeast(p, 0x33, 0);
-    } else {
-        chrSetForm(p, -1);
-    }
-    if (p->loseCount + 1 >= gameWork.winsNeeded) {
-        p->chrState |= 0x4000;
-    }
-    p->rateFrom = 0.0f;
-    p->rateTo = 0.0f;
-    p->rateScale = 0.0f;
-    p->trailKind = -1;
-    p->trailStart = -1;
-    p->trailEnd = -1;
-    p->trailLength = -1;
-    p->voice = -1;
-    p->voiceTime = -1;
-    p->damageVoice = -1;
-    p->attackVoice = -1;
-    p->attackVoiceTime = 0;
-    p->chrState |= 4;
-}
-
-void chrUpdateInput(Chr *arg0) {
-    Model *p;
-    int i;
-    for (i = 0; i < 4; i++) {
-        p = arg0->forms[i].model;
-        if (p != NULL) {
-            p->flags |= 1;
-        }
-    }
-    moveUpdateTarget(arg0, 0);
-    inputUpdate(arg0, chrGetPadHeld(arg0, 0));
-    inputUpdateTimers(arg0, 0);
-    inputUpdateHistory(arg0, 0);
-    chrUpdateInputTimers(arg0, 0);
-    cmdUpdate(arg0, 0);
-    spAtkUpdate(arg0, 0);
-    chrCheckGround(arg0, 0);
-    arg0->chrState &= ~0x200;
-}
-
-void chrUpdateAction(Chr *arg0) {
-    s32 temp_r31;
-    s32 temp_r30;
-
-    temp_r30 = arg0->stateFlags;
-    chrCheckRingOut(arg0, 0);
-    throwUpdate(arg0, 0);
-    temp_r31 = lifeUpdate(arg0, 0);
-    moveUpdateTurn(arg0, 0);
-    chrUpdateEnemyFlags(arg0, 0);
-    chrDecideAction(arg0, 0);
-    chrPlayDamageVoice(arg0, temp_r30, temp_r31);
-}
-
-void chrUpdateMotion(Chr *arg0) {
-    chrUpdateTimers(arg0, 0);
-    gaugeAddMiss(arg0, 0);
-    moveUpdateSpeed(arg0, 0);
-    moveUpdateJump(arg0, 0);
-    moveApply(arg0, 0);
-    arg0->chrState &= ~0x400;
-}
-
-void chrUpdateModel(Chr *p, s32 arg1) {
-    s16 var_r4;
-    if (arg1 == 0) {
-        modelUpdate(p->model);
-        moveStoreDelta(p, 0);
-        chrEnableCollision(p, 0);
-    } else {
-        *(u32 *) p->model &= ~1;
-        var_r4 = 0;
-        switch (p->index) {
-        case 0: var_r4 = dbgOptions[0x14 / 2]; break;
-        case 1: var_r4 = dbgOptions[0x16 / 2]; break;
-        case 2: var_r4 = dbgOptions[0x18 / 2]; break;
-        case 3: var_r4 = dbgOptions[0x1A / 2]; break;
-        }
-        if (!(var_r4 & 1)) {
-            *(u32 *) p->model |= 1;
-        }
-        if (p->moveSetFlags & 2) {
-            *(u32 *) p->model |= 1;
-        }
-        if (p->effectFlags & 0x400) {
-            *(u32 *) p->model |= 1;
-        }
-    }
-}
-
-void chrUpdateContact(Chr *a) {
-    extern void moveSnapToEnemy();
-    Chr *b = a->enemy;
-    if (b != 0 && b->model != NULL) {
-        if (!(a->chrState & 0x400) && !(b->chrState & 0x400)) {
-            a->chrState |= 0x400;
-            a->enemy->chrState |= 0x400;
-            moveCheckLanding(a, 0);
-            moveCheckLanding(a->enemy, 0);
-            moveSnapToEnemy(a, 0);
-            moveSnapToEnemy(a->enemy, 0);
-            hitUpdate(a, 0);
-            bodyPushApart(a, 0);
-            wallUpdate(a, 0);
-            if (a->actionFlags & 0x100) {
-                if (!(a->damageFlags & 0x80000000)) {
-                    a->damageFlags |= 0x80000000;
-                }
-            } else if (a->damageFlags & 0x80000000) {
-                a->damageFlags &= 0x7FFFFFFF;
-            }
-            if (a->enemy->actionFlags & 0x100) {
-                if (!(a->enemy->damageFlags & 0x80000000)) {
-                    a->enemy->damageFlags |= 0x80000000;
-                }
-            } else if (a->enemy->damageFlags & 0x80000000) {
-                a->enemy->damageFlags &= 0x7FFFFFFF;
-            }
-        }
-    }
-    moveUpdatePos(a, 0);
-    chrUpdateLookTarget(a);
-}
-
-void fn_8003D618(void) {
-
 }

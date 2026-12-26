@@ -4,6 +4,7 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_80036D40.h"
 #include "auto/text_8008DFB4.h"
@@ -12,7 +13,6 @@
 #include "stdio.h"
 #include "string.h"
 
-extern char lbl_801FE06C;
 
 typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 
@@ -20,7 +20,6 @@ typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 
 #define A_(o) (dbgOptions[(o) / 2])
 
-typedef struct { u8 pad[0x18]; s32 tbl[18]; } Fn36D40Str;
 typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[3]; } S384B0;
 typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[11]; } S38A74;
 typedef struct Obj38B48 {
@@ -30,94 +29,102 @@ typedef struct Obj38B48 {
     s32 f24;
     s16 repeatStart, repeatInterval, adcType, adcTh, adcAngle, stickType, stickShift, stickMax, stickMin, stickScale, h3C, h3E, h40, h42, lrShift, lrMax, lrMin, lrScale, crossDir;
 } Obj38B48;
-extern char lbl_8017E538[];
-extern char lbl_801FE054;
-extern char lbl_801FE05C;
+/* Names of the asset directories and, for characters, of the directories in them. */
+static char *assetDirNames[6] = {
+    "cmn", "chr", "stg", "mot", "game", "etc",
+};
+static char *assetChrNames[18] = {
+    "cmn", "ali", "bak", "bus", "chr", "fan", "gad", "gan", "jen", "koh", "lon", "mar",
+    "she", "stu", "uli", "ura", "xio", "yug",
+};
 
-#define lbl_801FE054 (&lbl_801FE054)
-
-#define lbl_801FE05C (&lbl_801FE05C)
+/* texts of the game menu */
+static char *dbgBodyNames[11] = {
+    " 1P", " 2P", " 3P", " 4P", " 5P", " 6P", " 7P", " 8P", " 9P", "10P", "ETC",
+};
+static char *dbgModeNames[8] = {
+    "---", "--G", "-M-", "-MG", "B--", "B-G", "BM-", "BMG",
+};
+static char *dbgKidsNames[8] = {
+    "---", "--D", "-T-", "-TD", "U--", "U-D", "UT-", "UTD",
+};
 
 void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5) {
-    char *str = lbl_8017E538;
     switch (arg1) {
     case 0:
-        sprintf(arg0, str + 0xCC, (arg3 + (arg4 / 100)) % 100, arg4 % 100);
+        sprintf(arg0, "cmn/%02d%02d", (arg3 + (arg4 / 100)) % 100, arg4 % 100);
         break;
     case 4:
-        sprintf(arg0, str + 0xDC, (arg3 + (arg4 / 100)) % 100, arg4 % 100);
+        sprintf(arg0, "game/%02d%02d", (arg3 + (arg4 / 100)) % 100, arg4 % 100);
         break;
     case 1:
         if (arg2 < 0x12) {
-            sprintf(arg0, lbl_801FE054, ((Fn36D40Str *)lbl_8017E538)->tbl[arg2]);
+            sprintf(arg0, "chr/%s", assetChrNames[arg2]);
         } else {
-            sprintf(arg0, str + 0xEC);
+            sprintf(arg0, "chr/%03d");
         }
         break;
     case 2:
         if (arg2 == 0) {
-            sprintf(arg0, lbl_801FE05C);
+            sprintf(arg0, "stg/cmn");
         } else {
-            sprintf(arg0, str + 0xF8);
+            sprintf(arg0, "stg/%03d");
         }
         break;
     case 3:
         if (arg2 < 0x12) {
-            sprintf(arg0, lbl_801FE054, ((Fn36D40Str *)lbl_8017E538)->tbl[arg2]);
+            sprintf(arg0, "chr/%s", assetChrNames[arg2]);
         } else {
-            sprintf(arg0, str + 0xEC);
+            sprintf(arg0, "chr/%03d");
         }
         break;
     }
     if (arg1 != 0 && arg1 != 4) {
-        sprintf(arg0 + 7, str + 0x104, (arg3 + (arg4 / 100)) % 100, arg4 % 100);
+        sprintf(arg0 + 7, "/%02d%02d", (arg3 + (arg4 / 100)) % 100, arg4 % 100);
     }
     if (arg5 != 0) {
         strcat(arg0, arg5);
     }
 }
 
-extern char lbl_801FE064[4];
-typedef struct { char pad[0x18]; int tbl[18]; } StrTbl_80036F84;
 void packMakePath(char *buf, int mode, int idx, int a, int b, char *name) {
-    char *s = lbl_8017E538;
     switch (mode) {
     case 0:
-        sprintf(buf, s + 0x110, (a + b / 100) % 100, b % 100);
+        sprintf(buf, "fpack/cmn%02d%02d", (a + b / 100) % 100, b % 100);
         break;
     case 4:
-        sprintf(buf, s + 0x124, (a + b / 100) % 100, b % 100);
+        sprintf(buf, "fpack/game%02d%02d", (a + b / 100) % 100, b % 100);
         break;
     case 1:
         if (idx < 0x12) {
-            sprintf(buf, s + 0x138, ((StrTbl_80036F84 *)lbl_8017E538)->tbl[idx]);
+            sprintf(buf, "fpack/chr/%s", assetChrNames[idx]);
         } else {
-            sprintf(buf, s + 0x148);
+            sprintf(buf, "fpack/chr/%03d");
         }
         break;
     case 2:
         if (idx == 0) {
-            sprintf(buf, s + 0x158);
+            sprintf(buf, "fpack/stg/cmn");
         } else {
-            sprintf(buf, s + 0x168);
+            sprintf(buf, "fpack/stg/%03d");
         }
         break;
     case 3:
         if (idx < 0x12) {
-            sprintf(buf, s + 0x138, ((StrTbl_80036F84 *)lbl_8017E538)->tbl[idx]);
+            sprintf(buf, "fpack/chr/%s", assetChrNames[idx]);
         } else {
-            sprintf(buf, s + 0x148);
+            sprintf(buf, "fpack/chr/%03d");
         }
         break;
     }
     if (mode != 0 && mode != 4) {
-        sprintf(buf + 0xD, s + 0x178, (a + b / 100) % 100, b % 100);
+        sprintf(buf + 0xD, "%02d%02d", (a + b / 100) % 100, b % 100);
     }
     if (name != 0) {
         strcat(buf, name);
         return;
     }
-    strcat(buf, lbl_801FE064);
+    strcat(buf, ".fpk");
 }
 
 void dbgInitGameMenu(s32 arg0, s32 arg1, s32 arg2) {
@@ -298,185 +305,174 @@ s32 dbgGameMenu(Fn37358Obj *arg0, u32 arg1) {
 }
 
 s32 dbgGameMenu0(void *arg0, u16 arg1) {
-    char *s = lbl_8017E538;
-    s32 *w = (s32 *)lbl_8017E538;
     char *p = (char *)arg0;
     switch (arg1) {
-    case 0x100: dbgPrintf(s + 0x184); break;
+    case 0x100: dbgPrintf("    GAME MENU 0\n\n"); break;
     case 0x1FF: break;
     case 0x01: menuAdjustValue((s16 *)(p + 0x28), 0, 0x11, 1); break;
-    case 0x101: dbgPrintf(s + 0x198, w[*(s16 *)(p + 0x28) + 6]); break;
+    case 0x101: dbgPrintf("1PTYPE %s\n", assetChrNames[*(s16 *)(p + 0x28)]); break;
     case 0x02: menuAdjustValue((s16 *)(p + 0x2A), 0, 0xA, 1); break;
-    case 0x102: dbgPrintf(s + 0x1A4, w[*(s16 *)(p + 0x2A) + 24]); break;
+    case 0x102: dbgPrintf("1PBODY %s\n", dbgBodyNames[*(s16 *)(p + 0x2A)]); break;
     case 0x03: menuAdjustValue((s16 *)(p + 0x2C), 0, 0xC8, 1); break;
-    case 0x103: dbgPrintf(s + 0x1B0, *(s16 *)(p + 0x2C)); break;
+    case 0x103: dbgPrintf("1PLIFE %3d\n", *(s16 *)(p + 0x2C)); break;
     case 0x04: menuAdjustValue((s16 *)(p + 0x2E), 0, 0x63, 1); break;
-    case 0x104: dbgPrintf(s + 0x1BC, *(s16 *)(p + 0x2E)); break;
+    case 0x104: dbgPrintf("1P CPU %3x\n", *(s16 *)(p + 0x2E)); break;
     case 0x05: menuAdjustValue((s16 *)(p + 0x30), 0, 7, 1); break;
-    case 0x105: dbgPrintf(s + 0x1C8, w[*(s16 *)(p + 0x30) + 35]); break;
+    case 0x105: dbgPrintf("1PMODE %s\n", dbgModeNames[*(s16 *)(p + 0x30)]); break;
     case 0x06: menuAdjustValue((s16 *)(p + 0x32), 0, 7, 1); break;
-    case 0x106: dbgPrintf(s + 0x1D4, w[*(s16 *)(p + 0x32) + 43]); dbgPrintf(&lbl_801FE06C); break;
+    case 0x106: dbgPrintf("1PKIDS %s\n", dbgKidsNames[*(s16 *)(p + 0x32)]); dbgPrintf("\n"); break;
     case 0x07: menuAdjustValue((s16 *)(p + 0x34), 0, 0x11, 1); break;
-    case 0x107: dbgPrintf(s + 0x1E0, w[*(s16 *)(p + 0x34) + 6]); break;
+    case 0x107: dbgPrintf("2PTYPE %s\n", assetChrNames[*(s16 *)(p + 0x34)]); break;
     case 0x08: menuAdjustValue((s16 *)(p + 0x36), 0, 0xA, 1); break;
-    case 0x108: dbgPrintf(s + 0x1EC, w[*(s16 *)(p + 0x36) + 24]); break;
+    case 0x108: dbgPrintf("2PBODY %s\n", dbgBodyNames[*(s16 *)(p + 0x36)]); break;
     case 0x09: menuAdjustValue((s16 *)(p + 0x38), 0, 0xC8, 1); break;
-    case 0x109: dbgPrintf(s + 0x1F8, *(s16 *)(p + 0x38)); break;
+    case 0x109: dbgPrintf("2PLIFE %3d\n", *(s16 *)(p + 0x38)); break;
     case 0x0A: menuAdjustValue((s16 *)(p + 0x3A), 0, 0x63, 1); break;
-    case 0x10A: dbgPrintf(s + 0x204, *(s16 *)(p + 0x3A)); break;
+    case 0x10A: dbgPrintf("2P CPU %3x\n", *(s16 *)(p + 0x3A)); break;
     case 0x0B: menuAdjustValue((s16 *)(p + 0x3C), 0, 7, 1); break;
-    case 0x10B: dbgPrintf(s + 0x210, w[*(s16 *)(p + 0x3C) + 35]); break;
+    case 0x10B: dbgPrintf("2PMODE %s\n", dbgModeNames[*(s16 *)(p + 0x3C)]); break;
     case 0x0C: menuAdjustValue((s16 *)(p + 0x3E), 0, 7, 1); break;
-    case 0x10C: dbgPrintf(s + 0x21C, w[*(s16 *)(p + 0x3E) + 43]); dbgPrintf(&lbl_801FE06C); break;
+    case 0x10C: dbgPrintf("2PKIDS %s\n", dbgKidsNames[*(s16 *)(p + 0x3E)]); dbgPrintf("\n"); break;
     case 0x0D: menuAdjustValue((s16 *)(p + 0x40), 0, 0x11, 1); break;
-    case 0x10D: dbgPrintf(s + 0x228, w[*(s16 *)(p + 0x40) + 6]); break;
+    case 0x10D: dbgPrintf("3PTYPE %s\n", assetChrNames[*(s16 *)(p + 0x40)]); break;
     case 0x0E: menuAdjustValue((s16 *)(p + 0x42), 0, 0xA, 1); break;
-    case 0x10E: dbgPrintf(s + 0x234, w[*(s16 *)(p + 0x42) + 24]); break;
+    case 0x10E: dbgPrintf("3PBODY %s\n", dbgBodyNames[*(s16 *)(p + 0x42)]); break;
     case 0x0F: menuAdjustValue((s16 *)(p + 0x44), 0, 0xC8, 1); break;
-    case 0x10F: dbgPrintf(s + 0x240, *(s16 *)(p + 0x44)); break;
+    case 0x10F: dbgPrintf("3PLIFE %3d\n", *(s16 *)(p + 0x44)); break;
     case 0x10: menuAdjustValue((s16 *)(p + 0x46), 0, 0x63, 1); break;
-    case 0x110: dbgPrintf(s + 0x24C, *(s16 *)(p + 0x46)); break;
+    case 0x110: dbgPrintf("3P CPU %3x\n", *(s16 *)(p + 0x46)); break;
     case 0x11: menuAdjustValue((s16 *)(p + 0x48), 0, 7, 1); break;
-    case 0x111: dbgPrintf(s + 0x258, w[*(s16 *)(p + 0x48) + 35]); break;
+    case 0x111: dbgPrintf("3PMODE %s\n", dbgModeNames[*(s16 *)(p + 0x48)]); break;
     case 0x12: menuAdjustValue((s16 *)(p + 0x4A), 0, 7, 1); break;
-    case 0x112: dbgPrintf(s + 0x264, w[*(s16 *)(p + 0x4A) + 43]); dbgPrintf(&lbl_801FE06C); break;
+    case 0x112: dbgPrintf("3PKIDS %s\n", dbgKidsNames[*(s16 *)(p + 0x4A)]); dbgPrintf("\n"); break;
     case 0x13: menuAdjustValue((s16 *)(p + 0x4C), 0, 0x11, 1); break;
-    case 0x113: dbgPrintf(s + 0x270, w[*(s16 *)(p + 0x4C) + 6]); break;
+    case 0x113: dbgPrintf("4PTYPE %s\n", assetChrNames[*(s16 *)(p + 0x4C)]); break;
     case 0x14: menuAdjustValue((s16 *)(p + 0x4E), 0, 0xA, 1); break;
-    case 0x114: dbgPrintf(s + 0x27C, w[*(s16 *)(p + 0x4E) + 24]); break;
+    case 0x114: dbgPrintf("4PBODY %s\n", dbgBodyNames[*(s16 *)(p + 0x4E)]); break;
     case 0x15: menuAdjustValue((s16 *)(p + 0x50), 0, 0xC8, 1); break;
-    case 0x115: dbgPrintf(s + 0x288, *(s16 *)(p + 0x50)); break;
+    case 0x115: dbgPrintf("4PLIFE %3d\n", *(s16 *)(p + 0x50)); break;
     case 0x16: menuAdjustValue((s16 *)(p + 0x52), 0, 0x63, 1); break;
-    case 0x116: dbgPrintf(s + 0x294, *(s16 *)(p + 0x52)); break;
+    case 0x116: dbgPrintf("4P CPU %3x\n", *(s16 *)(p + 0x52)); break;
     case 0x17: menuAdjustValue((s16 *)(p + 0x54), 0, 7, 1); break;
-    case 0x117: dbgPrintf(s + 0x2A0, w[*(s16 *)(p + 0x54) + 35]); break;
+    case 0x117: dbgPrintf("4PMODE %s\n", dbgModeNames[*(s16 *)(p + 0x54)]); break;
     case 0x18: menuAdjustValue((s16 *)(p + 0x56), 0, 7, 1); break;
-    case 0x118: dbgPrintf(s + 0x2AC, w[*(s16 *)(p + 0x56) + 43]); dbgPrintf(&lbl_801FE06C); break;
+    case 0x118: dbgPrintf("4PKIDS %s\n", dbgKidsNames[*(s16 *)(p + 0x56)]); dbgPrintf("\n"); break;
     default: return 1;
     }
     return 0;
 }
 
-extern char lbl_801FE070;
-extern char lbl_801FE078;
-extern char lbl_801FE080;
-extern char lbl_801FE088;
-extern char lbl_801FE090;
-extern char lbl_801FE098;
-extern char lbl_801FE0A0;
-extern char lbl_801FE0A8;
 s32 dbgGameMenu1(u8 *arg0, u16 arg1) {
-    char *s = lbl_8017E538;
     s16 *p = (s16 *)arg0;
     s32 pad[2];
     switch (arg1) {
     case 0x100:
-        dbgPrintf(s + 0x2b8);
+        dbgPrintf("    GAME MENU 1\n\n");
         break;
     case 1:
         menuAdjustValue(&p[0x58 / 2], 0, 99, 1);
         break;
     case 0x101:
-        dbgPrintf(s + 0x2cc, p[0x58 / 2]);
+        dbgPrintf("STAGE  %3d\n", p[0x58 / 2]);
         break;
     case 2:
         menuAdjustValue(&p[0x5a / 2], 0, 255, 1);
         break;
     case 0x102:
-        dbgPrintf(s + 0x2d8, p[0x5a / 2]);
+        dbgPrintf("DIFFIC  %2x\n", p[0x5a / 2]);
         break;
     case 3:
         menuAdjustValue(&p[0x5c / 2], 0, 6, 1);
         break;
     case 0x103:
-        dbgPrintf(s + 0x2e8);
+        dbgPrintf("TIME    ");
         switch (p[0x5c / 2]) {
-        case 0: dbgPrintf(&lbl_801FE070); break;
-        case 1: dbgPrintf(&lbl_801FE078); break;
-        case 2: dbgPrintf(&lbl_801FE080); break;
-        case 3: dbgPrintf(&lbl_801FE088); break;
-        case 4: dbgPrintf(&lbl_801FE090); break;
-        case 5: dbgPrintf(&lbl_801FE098); break;
-        case 6: dbgPrintf(&lbl_801FE090); break;
+        case 0: dbgPrintf("20sec\n"); break;
+        case 1: dbgPrintf("40sec\n"); break;
+        case 2: dbgPrintf("60sec\n"); break;
+        case 3: dbgPrintf("90sec\n"); break;
+        case 4: dbgPrintf("-----\n"); break;
+        case 5: dbgPrintf(" 1sec\n"); break;
+        case 6: dbgPrintf("-----\n"); break;
         }
         break;
     case 4:
         menuAdjustValue(&p[0x5e / 2], 0, 99, 1);
         break;
     case 0x104:
-        dbgPrintf(s + 0x2f4, p[0x5e / 2]);
+        dbgPrintf("ROUND  %3d\n", p[0x5e / 2]);
         break;
     case 5:
         menuAdjustValue(&p[0x60 / 2], 0, 3, 1);
         break;
     case 0x105:
-        dbgPrintf(s + 0x300);
+        dbgPrintf("SOUND   ");
         switch (p[0x60 / 2]) {
-        case 0: dbgPrintf(s + 0x30c); break;
-        case 1: dbgPrintf(s + 0x31c); break;
-        case 2: dbgPrintf(s + 0x32c); break;
-        case 3: dbgPrintf(s + 0x33c); break;
+        case 0: dbgPrintf("SE:OFF BGM:OFF\n"); break;
+        case 1: dbgPrintf("SE: ON BGM:OFF\n"); break;
+        case 2: dbgPrintf("SE:OFF BGM: ON\n"); break;
+        case 3: dbgPrintf("SE: ON BGM: ON\n"); break;
         }
         break;
     case 6:
         menuAdjustValue(&p[0x62 / 2], 0, 7, 1);
         break;
     case 0x106:
-        dbgPrintf(s + 0x34c);
+        dbgPrintf("WALL    ");
         switch (p[0x62 / 2]) {
-        case 0: dbgPrintf(s + 0x358); break;
-        case 1: dbgPrintf(s + 0x364); break;
-        case 2: dbgPrintf(s + 0x370); break;
-        case 3: dbgPrintf(&lbl_801FE0A0); break;
-        case 4: dbgPrintf(s + 0x37c); break;
-        case 5: dbgPrintf(s + 0x38c); break;
-        case 6: dbgPrintf(&lbl_801FE0A8); break;
-        case 7: dbgPrintf(s + 0x3a0); break;
+        case 0: dbgPrintf("ON FINAL\n"); break;
+        case 1: dbgPrintf("ON HP MAX\n"); break;
+        case 2: dbgPrintf("ON HP MIN\n"); break;
+        case 3: dbgPrintf("OFF \n"); break;
+        case 4: dbgPrintf("ON FINAL TEMAE\n"); break;
+        case 5: dbgPrintf("ON FINAL TEMAE2\n"); break;
+        case 6: dbgPrintf("ALLOFF\n"); break;
+        case 7: dbgPrintf("NOBREAK\n"); break;
         }
         break;
     case 7:
         menuAdjustValue(&p[0x64 / 2], 0, 255, 1);
         break;
     case 0x107:
-        dbgPrintf(s + 0x3ac, p[0x64 / 2]);
-        dbgPrintf(&lbl_801FE06C, p[0x64 / 2]);
+        dbgPrintf("BLOOD   %02x\n", p[0x64 / 2]);
+        dbgPrintf("\n", p[0x64 / 2]);
         break;
     case 8:
         menuAdjustValue(&p[0x66 / 2], 0, 255, 1);
         break;
     case 0x108:
-        dbgPrintf(s + 0x3bc, p[0x66 / 2]);
+        dbgPrintf("ESCAPE KEY    %d\n", p[0x66 / 2]);
         break;
     case 9:
         menuAdjustValue(&p[0x68 / 2], 0, 255, 1);
         break;
     case 0x109:
-        dbgPrintf(s + 0x3d0, p[0x68 / 2]);
+        dbgPrintf("ESCAPE TIME   %d\n", p[0x68 / 2]);
         break;
     case 10:
         menuAdjustValue(&p[0x6a / 2], 0, 255, 1);
         break;
     case 0x10a:
-        dbgPrintf(s + 0x3e4, p[0x6a / 2]);
+        dbgPrintf("ESCAPE AUTO   %d\n", p[0x6a / 2]);
         break;
     case 11:
         menuAdjustValue(&p[0x6c / 2], 0, 255, 1);
         break;
     case 0x10b:
-        dbgPrintf(s + 0x3f8, p[0x6c / 2]);
+        dbgPrintf("ESCAPE CANCEL %d\n", p[0x6c / 2]);
         break;
     case 12:
         menuAdjustValue(&p[0x6e / 2], 0, 255, 1);
         break;
     case 0x10c:
-        dbgPrintf(s + 0x40c, p[0x6e / 2]);
-        dbgPrintf(&lbl_801FE06C);
+        dbgPrintf("HYPER CANCEL  %d\n", p[0x6e / 2]);
+        dbgPrintf("\n");
         break;
     case 13:
         menuAdjustValue(&p[0x70 / 2], 0, 99, 1);
         break;
     case 0x10d:
-        dbgPrintf(s + 0x420, p[0x70 / 2]);
+        dbgPrintf("TEAM ROUND    %d\n", p[0x70 / 2]);
         break;
     case 14:
         if (menuAdjustValue(&p[0x72 / 2], 0, 1, 1) != 0) {
@@ -488,14 +484,14 @@ s32 dbgGameMenu1(u8 *arg0, u16 arg1) {
         }
         break;
     case 0x10e:
-        dbgPrintf(s + 0x434, p[0x72 / 2]);
-        dbgPrintf(&lbl_801FE06C);
+        dbgPrintf("VIBRATION     %d\n", p[0x72 / 2]);
+        dbgPrintf("\n");
         break;
     case 15:
         menuAdjustValue(&p[0x74 / 2], 0, 99, 1);
         break;
     case 0x10f:
-        dbgPrintf(s + 0x448, p[0x74 / 2]);
+        dbgPrintf("STG MAX       %d\n", p[0x74 / 2]);
         break;
     case 16:
         if (menuAdjustValue(&p[0x76 / 2], 0, 99, 1) != 0) {
@@ -503,7 +499,7 @@ s32 dbgGameMenu1(u8 *arg0, u16 arg1) {
         }
         break;
     case 0x110:
-        dbgPrintf(s + 0x45c, p[0x76 / 2]);
+        dbgPrintf("DEBUG         %d\n", p[0x76 / 2]);
         break;
     case 0x1ff:
         break;
@@ -599,26 +595,18 @@ s32 dbgViewerMenu(u8 *arg0, u32 arg1) {
     return 0;
 }
 
-extern char lbl_801FE0B0;
-extern char lbl_801FE0B8;
-extern char lbl_801FE0C0;
-extern char lbl_801FE0C4;
-extern char lbl_801FE0CC;
-extern char lbl_801FE0D4;
 s32 dbgViewerMenuItem(char *p, u16 cmd) {
     char buf[264];
-    char *s = lbl_8017E538;
-    s32 *w = (s32 *)lbl_8017E538;
     s32 v;
     switch (cmd) {
     case 0x100:
-        dbgPrintf(s + 0x4ac);
+        dbgPrintf("    VIEWER MENU\n\n");
         break;
     case 1:
         menuAdjustValue((s16 *)(p + 0x28), 0, 4, 1);
         break;
     case 0x101:
-        dbgPrintf(s + 0x4c0, w[*(s16 *)(p + 0x28)]);
+        dbgPrintf("CLASS %s\n", assetDirNames[*(s16 *)(p + 0x28)]);
         break;
     case 2:
         if (menuAdjustValue((s16 *)(p + 0x2a), 0, 0x63, 1)) {
@@ -626,35 +614,35 @@ s32 dbgViewerMenuItem(char *p, u16 cmd) {
         }
         break;
     case 0x102:
-        dbgPrintf(&lbl_801FE0B0);
+        dbgPrintf("TYPE  ");
         switch (*(s16 *)(p + 0x28)) {
         case 0:
         case 4:
             v = *(s16 *)(p + 0x2a);
-            dbgPrintf(&lbl_801FE0B8, v);
+            dbgPrintf("%03d\n", v);
             break;
         case 1:
             v = *(s16 *)(p + 0x2a);
             if (v < 0x12) {
-                dbgPrintf(&lbl_801FE0C0, w[v + 6]);
+                dbgPrintf("%s\n", assetChrNames[v]);
             } else {
-                dbgPrintf(&lbl_801FE0B8, v);
+                dbgPrintf("%03d\n", v);
             }
             break;
         case 2:
             v = *(s16 *)(p + 0x2a);
             if ((s16)v == 0) {
-                dbgPrintf(&lbl_801FE0C4);
+                dbgPrintf("CMN\n");
             } else {
-                dbgPrintf(&lbl_801FE0B8, v);
+                dbgPrintf("%03d\n", v);
             }
             break;
         case 3:
             v = *(s16 *)(p + 0x2a);
             if (v < 0x12) {
-                dbgPrintf(&lbl_801FE0C0, w[v + 6]);
+                dbgPrintf("%s\n", assetChrNames[v]);
             } else {
-                dbgPrintf(&lbl_801FE0B8, v);
+                dbgPrintf("%03d\n", v);
             }
             break;
         }
@@ -665,14 +653,14 @@ s32 dbgViewerMenuItem(char *p, u16 cmd) {
     case 0x103:
         switch (*(s16 *)(p + 0x28)) {
         case 1:
-            dbgPrintf(s + 0x4cc, w[*(s16 *)(p + 0x2e) + 0x18]);
+            dbgPrintf("BODY  %s\n", dbgBodyNames[*(s16 *)(p + 0x2e)]);
             break;
         case 0:
         case 2:
         case 3:
         case 4:
         default:
-            dbgPrintf(s + 0x4d8, *(s16 *)(p + 0x2e));
+            dbgPrintf("BODY   %02d\n", *(s16 *)(p + 0x2e));
             break;
         }
         break;
@@ -680,24 +668,24 @@ s32 dbgViewerMenuItem(char *p, u16 cmd) {
         menuAdjustNumber((s16 *)(p + 0x2c), 0, 0x3e7, 1);
         break;
     case 0x104:
-        dbgPrintf(s + 0x4e8, *(s16 *)(p + 0x2c));
-        dbgPrintf(&lbl_801FE06C);
+        dbgPrintf("NO    %03d\n", *(s16 *)(p + 0x2c));
+        dbgPrintf("\n");
         break;
     case 5:
         menuAdjustValue((s16 *)(p + 0x30), 0, 0x63, 1);
         break;
     case 0x105:
-        dbgPrintf(&lbl_801FE0CC);
+        dbgPrintf("MTYPE ");
         v = *(s16 *)(p + 0x30);
         if (v < 0x12) {
-            dbgPrintf(&lbl_801FE0C0, w[v + 6]);
+            dbgPrintf("%s\n", assetChrNames[v]);
         } else {
-            dbgPrintf(&lbl_801FE0B8, v);
+            dbgPrintf("%03d\n", v);
         }
         break;
     case 0x1ff:
-        assetMakePath(buf, *(s16 *)(p + 0x28), *(s16 *)(p + 0x2a), *(s16 *)(p + 0x2e), *(s16 *)(p + 0x2c), &lbl_801FE0D4);
-        dbgPrintf(s + 0x4f4, buf);
+        assetMakePath(buf, *(s16 *)(p + 0x28), *(s16 *)(p + 0x2a), *(s16 *)(p + 0x2e), *(s16 *)(p + 0x2c), "");
+        dbgPrintf("\n    FILE NAME : %s\n\n", buf);
         break;
     default:
         return 1;
@@ -742,26 +730,26 @@ s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
     case 0:
         arg0->f24 = 0;
         dbgMenuInit(p, (void *) ((s32)dbgPadMenuItem), 0xF);
-        arg0->repeatStart = *(s32 *)(padConfig + 0);
-        arg0->repeatInterval = *(s32 *)(padConfig + 4);
-        arg0->adcType = padConfig[8];
-        arg0->adcTh = padConfig[9];
-        f = 57.295776f * *(f32 *)(padConfig + 0xC);
+        arg0->repeatStart = padConfig.repeatStart;
+        arg0->repeatInterval = padConfig.repeatInterval;
+        arg0->adcType = padConfig.adcType;
+        arg0->adcTh = padConfig.adcTh;
+        f = 57.295776f * padConfig.adcAngle;
         arg0->adcAngle = (f > 0.0f) ? (s32)(f + 0.5f) : (s32)(f - 0.5f);
-        arg0->stickType = padConfig[0x10];
-        arg0->stickShift = padConfig[0x11];
-        arg0->stickMax = (s8)padConfig[0x12];
-        arg0->stickMin = (s8)padConfig[0x13];
-        arg0->stickScale = (s8)padConfig[0x14];
-        arg0->h3C = padConfig[0x15];
-        arg0->h3E = padConfig[0x16];
-        arg0->h40 = padConfig[0x17];
-        arg0->h42 = padConfig[0x18];
-        arg0->lrShift = padConfig[0x19];
-        arg0->lrMax = padConfig[0x1A];
-        arg0->lrMin = padConfig[0x1B];
-        arg0->lrScale = padConfig[0x1C];
-        arg0->crossDir = padConfig[0x1D];
+        arg0->stickType = padConfig.stickType;
+        arg0->stickShift = padConfig.stickShift;
+        arg0->stickMax = (s8)padConfig.stickMax;
+        arg0->stickMin = (s8)padConfig.stickMin;
+        arg0->stickScale = (s8)padConfig.scaleStick;
+        arg0->h3C = padConfig.unk15;
+        arg0->h3E = padConfig.unk16;
+        arg0->h40 = padConfig.unk17;
+        arg0->h42 = padConfig.unk18;
+        arg0->lrShift = padConfig.triggerShift;
+        arg0->lrMax = padConfig.triggerMax;
+        arg0->lrMin = padConfig.triggerMin;
+        arg0->lrScale = padConfig.scaleTrigger;
+        arg0->crossDir = padConfig.crossDir;
         arg0->state += 1;
         break;
     case 1:
@@ -773,7 +761,7 @@ s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
         }
         break;
     case 0xF0:
-        padSetDefaultConfig(padConfig);
+        padSetDefaultConfig(&padConfig);
         arg0->state += 1;
     case 0xF1:
         arg0->state = -1;
@@ -786,155 +774,154 @@ s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
 
 s32 dbgPadMenuItem(u8 *arg0, u16 arg1) {
     u8 *p;
-    char *s = lbl_8017E538;
     s32 i;
     u8 e, a, b, c, d;
     switch (arg1) {
     case 0x100:
-        dbgPrintf(s + 0x50C);
+        dbgPrintf("    PADCONFIG MENU\n\n");
         break;
     case 1:
         if (menuAdjustValue((s16 *)(arg0 + 0x28), 0, 0xFF, 1)) {
-            *(s32 *)padConfig = *(s16 *)(arg0 + 0x28);
-            padSetConfig(padConfig);
+            padConfig.repeatStart = *(s16 *)(arg0 + 0x28);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x101:
-        dbgPrintf(s + 0x524, *(s16 *)(arg0 + 0x28));
+        dbgPrintf("REPEAT_START    %d\n", *(s16 *)(arg0 + 0x28));
         break;
     case 2:
         if (menuAdjustValue((s16 *)(arg0 + 0x2A), 0, 0xFF, 1)) {
-            *(s32 *)(padConfig + 4) = *(s16 *)(arg0 + 0x2A);
-            padSetConfig(padConfig);
+            padConfig.repeatInterval = *(s16 *)(arg0 + 0x2A);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x102:
-        dbgPrintf(s + 0x538, *(s16 *)(arg0 + 0x2A));
-        dbgPrintf(&lbl_801FE06C);
+        dbgPrintf("REPEAT_INTERVAL %d\n", *(s16 *)(arg0 + 0x2A));
+        dbgPrintf("\n");
         break;
     case 3:
         if (menuAdjustValue((s16 *)(arg0 + 0x2C), 0, 0xFF, 1)) {
-            padConfig[8] = *(s16 *)(arg0 + 0x2C);
-            padSetConfig(padConfig);
+            padConfig.adcType = *(s16 *)(arg0 + 0x2C);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x103:
-        dbgPrintf(s + 0x54C, *(s16 *)(arg0 + 0x2C));
+        dbgPrintf("ADC_TYPE        %d\n", *(s16 *)(arg0 + 0x2C));
         break;
     case 4:
         if (menuAdjustValue((s16 *)(arg0 + 0x2E), 0, 0xFF, 1)) {
-            padConfig[9] = *(s16 *)(arg0 + 0x2E);
-            padSetConfig(padConfig);
+            padConfig.adcTh = *(s16 *)(arg0 + 0x2E);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x104:
-        dbgPrintf(s + 0x560, *(s16 *)(arg0 + 0x2E));
+        dbgPrintf("ADC_TH          %d\n", *(s16 *)(arg0 + 0x2E));
         break;
     case 5:
         if (menuAdjustValue((s16 *)(arg0 + 0x30), 0, 0xFF, 1)) {
             f32 t = *(s16 *)(arg0 + 0x30);
-            *(f32 *)(padConfig + 0xC) = 0.017453292f * t;
-            padSetConfig(padConfig);
+            padConfig.adcAngle = 0.017453292f * t;
+            padSetConfig(&padConfig);
         }
         break;
     case 0x105:
-        dbgPrintf(s + 0x574, *(s16 *)(arg0 + 0x30));
-        dbgPrintf(&lbl_801FE06C);
+        dbgPrintf("ADC_ANGLE       %d\n", *(s16 *)(arg0 + 0x30));
+        dbgPrintf("\n");
         break;
     case 6:
         if (menuAdjustValue((s16 *)(arg0 + 0x32), 0, 0xFF, 1)) {
-            padConfig[0x10] = *(s16 *)(arg0 + 0x32);
-            padSetConfig(padConfig);
+            padConfig.stickType = *(s16 *)(arg0 + 0x32);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x106:
-        dbgPrintf(s + 0x588, *(s16 *)(arg0 + 0x32));
+        dbgPrintf("STICK_TYPE      %d\n", *(s16 *)(arg0 + 0x32));
         break;
     case 7:
         if (menuAdjustValue((s16 *)(arg0 + 0x34), 0, 0xFF, 1)) {
-            padConfig[0x11] = *(s16 *)(arg0 + 0x34);
-            padSetConfig(padConfig);
+            padConfig.stickShift = *(s16 *)(arg0 + 0x34);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x107:
-        dbgPrintf(s + 0x59C, *(s16 *)(arg0 + 0x34));
+        dbgPrintf("STICK_SHIFT     %d\n", *(s16 *)(arg0 + 0x34));
         break;
     case 8:
         if (menuAdjustValue((s16 *)(arg0 + 0x36), 0, 0xFF, 1)) {
-            *(s8 *)(padConfig + 0x12) = *(s16 *)(arg0 + 0x36);
-            padSetConfig(padConfig);
+            padConfig.stickMax = *(s16 *)(arg0 + 0x36);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x108:
-        dbgPrintf(s + 0x5B0, *(s16 *)(arg0 + 0x36));
+        dbgPrintf("STICK_MAX       %d\n", *(s16 *)(arg0 + 0x36));
         break;
     case 9:
         if (menuAdjustValue((s16 *)(arg0 + 0x38), 0, 0xFF, 1)) {
-            *(s8 *)(padConfig + 0x13) = *(s16 *)(arg0 + 0x38);
-            padSetConfig(padConfig);
+            padConfig.stickMin = *(s16 *)(arg0 + 0x38);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x109:
-        dbgPrintf(s + 0x5C4, *(s16 *)(arg0 + 0x38));
+        dbgPrintf("STICK_MIN       %d\n", *(s16 *)(arg0 + 0x38));
         break;
     case 10:
         if (menuAdjustValue((s16 *)(arg0 + 0x3A), 0, 0xFF, 1)) {
-            *(s8 *)(padConfig + 0x14) = *(s16 *)(arg0 + 0x3A);
-            padSetConfig(padConfig);
+            padConfig.scaleStick = *(s16 *)(arg0 + 0x3A);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x10A:
-        dbgPrintf(s + 0x5D8, *(s16 *)(arg0 + 0x3A));
-        dbgPrintf(&lbl_801FE06C);
+        dbgPrintf("STICK_SCALE     %d\n", *(s16 *)(arg0 + 0x3A));
+        dbgPrintf("\n");
         break;
     case 11:
         if (menuAdjustValue((s16 *)(arg0 + 0x44), 0, 0xFF, 1)) {
-            padConfig[0x19] = *(s16 *)(arg0 + 0x44);
-            padSetConfig(padConfig);
+            padConfig.triggerShift = *(s16 *)(arg0 + 0x44);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x10B:
-        dbgPrintf(s + 0x5EC, *(s16 *)(arg0 + 0x44));
+        dbgPrintf("LR_SHIFT        %d\n", *(s16 *)(arg0 + 0x44));
         break;
     case 12:
         if (menuAdjustValue((s16 *)(arg0 + 0x46), 0, 0xFF, 1)) {
-            padConfig[0x1A] = *(s16 *)(arg0 + 0x46);
-            padSetConfig(padConfig);
+            padConfig.triggerMax = *(s16 *)(arg0 + 0x46);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x10C:
-        dbgPrintf(s + 0x600, *(s16 *)(arg0 + 0x46));
+        dbgPrintf("LR_MAX          %d\n", *(s16 *)(arg0 + 0x46));
         break;
     case 13:
         if (menuAdjustValue((s16 *)(arg0 + 0x48), 0, 0xFF, 1)) {
-            padConfig[0x1B] = *(s16 *)(arg0 + 0x48);
-            padSetConfig(padConfig);
+            padConfig.triggerMin = *(s16 *)(arg0 + 0x48);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x10D:
-        dbgPrintf(s + 0x614, *(s16 *)(arg0 + 0x48));
+        dbgPrintf("LR_MIN          %d\n", *(s16 *)(arg0 + 0x48));
         break;
     case 14:
         if (menuAdjustValue((s16 *)(arg0 + 0x4A), 0, 0xFF, 1)) {
-            padConfig[0x1C] = *(s16 *)(arg0 + 0x4A);
-            padSetConfig(padConfig);
+            padConfig.scaleTrigger = *(s16 *)(arg0 + 0x4A);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x10E:
-        dbgPrintf(s + 0x628, *(s16 *)(arg0 + 0x4A));
-        dbgPrintf(&lbl_801FE06C);
+        dbgPrintf("LR_SCALE        %d\n", *(s16 *)(arg0 + 0x4A));
+        dbgPrintf("\n");
         break;
     case 15:
         if (menuAdjustValue((s16 *)(arg0 + 0x4C), 0, 0xFF, 1)) {
-            padConfig[0x1D] = *(s16 *)(arg0 + 0x4C);
-            padSetConfig(padConfig);
+            padConfig.crossDir = *(s16 *)(arg0 + 0x4C);
+            padSetConfig(&padConfig);
         }
         break;
     case 0x10F:
-        dbgPrintf(s + 0x63C, *(s16 *)(arg0 + 0x4C));
+        dbgPrintf("CROSS_DIR       %d\n", *(s16 *)(arg0 + 0x4C));
         break;
     case 0x1FF:
-        dbgPrintf(&lbl_801FE06C);
+        dbgPrintf("\n");
         for (i = 0; i < 4; i++) {
             dbgPrintPad(&padStates[i]);
             p = (u8 *) &HSD_PadCopyStatus[(u8)i];
@@ -943,9 +930,9 @@ s32 dbgPadMenuItem(u8 *arg0, u16 arg1) {
             b = p[0x1B];
             c = p[0x1C];
             d = p[0x1D];
-            dbgPrintf(s + 0x650, (s8)e, (s8)p[0x19]);
-            dbgPrintf(s + 0x650, (s8)a, (s8)b);
-            dbgPrintf(s + 0x660, c, d);
+            dbgPrintf("(%+3d %+3d) ", (s8)e, (s8)p[0x19]);
+            dbgPrintf("(%+3d %+3d) ", (s8)a, (s8)b);
+            dbgPrintf("%3d %3d\n", c, d);
         }
         break;
     default:

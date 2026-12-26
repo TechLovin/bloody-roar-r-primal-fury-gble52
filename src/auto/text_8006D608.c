@@ -10,7 +10,6 @@
 #include "stdio.h"
 #include "string.h"
 
-static char lbl_801857C8[38] = "sys_bp(): seq_p%08x reg_p%08x pc%08x\n";
 
 u32 *scrOpSys(Script *ctx, ScrThread *thread, u32 *p) {
     char buf[0x100];
@@ -1534,8 +1533,9 @@ static inline f32 SeqPopF(ScrThread *task) {
     return value;
 }
 
+static f32 scrAxisX[3] = {1.0f, 0.0f, 0.0f};
+
 u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
-    char *data = lbl_801857C8;
     SeqVec *a;
     SeqVec *b;
     char buf[0x100];
@@ -1544,7 +1544,7 @@ u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
     switch (op) {
     case 0:
         p = scrGetOperand(ctx, task, (s32 **) &a, p);
-        sprintf(buf, data + 0x470, a->x, a->y, a->z);
+        sprintf(buf, "(%4.2f,%4.2f,%4.2f)", a->x, a->y, a->z);
         scrDebugPrint(ctx, (s32) buf);
         break;
     case 1:
@@ -1726,7 +1726,7 @@ u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
     case 27: {
         f32 *args = (f32 *)task->sp;
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
-        SeqVecLerp(b, (SeqVec *)(data + 0x464), a, *args);
+        SeqVecLerp(b, (SeqVec *) scrAxisX, a, *args);
         task->sp += 1;
         break;
     }
@@ -1735,7 +1735,6 @@ u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
 }
 
 u32 *scrOpMtx(Script *ctx, ScrThread *task, u32 *p) {
-    char *data = lbl_801857C8;
     f32 (*a)[4];
     f32 (*b)[4];
     char buf[0x100];
@@ -1744,11 +1743,11 @@ u32 *scrOpMtx(Script *ctx, ScrThread *task, u32 *p) {
     switch (op) {
     case 0:
         p = scrGetOperand(ctx, task, (s32 **) &a, p);
-        sprintf(buf, data + 0x4F4, a[0][0], a[0][1], a[0][2], a[0][3]);
+        sprintf(buf, "[%4.2f,%4.2f,%4.2f,%4.2f]", a[0][0], a[0][1], a[0][2], a[0][3]);
         scrDebugPrint(ctx, (s32) buf);
-        sprintf(buf, data + 0x4F4, a[1][0], a[1][1], a[1][2], a[1][3]);
+        sprintf(buf, "[%4.2f,%4.2f,%4.2f,%4.2f]", a[1][0], a[1][1], a[1][2], a[1][3]);
         scrDebugPrint(ctx, (s32) buf);
-        sprintf(buf, data + 0x4F4, a[2][0], a[2][1], a[2][2], a[2][3]);
+        sprintf(buf, "[%4.2f,%4.2f,%4.2f,%4.2f]", a[2][0], a[2][1], a[2][2], a[2][3]);
         scrDebugPrint(ctx, (s32) buf);
         break;
     case 1:
@@ -1826,6 +1825,6 @@ u32 *scrOpMtx(Script *ctx, ScrThread *task, u32 *p) {
     return p;
 }
 
-s32 fn_8007253C(s32 arg0, s32 arg1, s32 arg2) {
-    return arg2;
+u32 *fn_8007253C(Script *script, ScrThread *thread, u32 *pc) {
+    return pc;
 }

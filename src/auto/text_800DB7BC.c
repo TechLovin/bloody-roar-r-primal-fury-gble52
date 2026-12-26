@@ -3,9 +3,9 @@
 #include "auto/text_80006680.h"
 #include "auto/text_80006718.h"
 #include "auto/text_80007778.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80013358.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800DB7BC.h"
@@ -232,7 +232,7 @@ s32 fxTrailTask(FxTrail *arg0, u32 arg1) {
     switch (arg0->state) {
     case 0:
     case 1:
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return 0;
         }
         if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
@@ -245,7 +245,7 @@ s32 fxTrailTask(FxTrail *arg0, u32 arg1) {
         }
         break;
     case 0xF0:
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return 0;
         }
         break;
@@ -708,7 +708,7 @@ s32 fxTrailMultiTask(FxTrailMulti *arg0, u32 arg1) {
     switch (arg0->state) {
     case 0:
     case 1:
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return 0;
         }
         if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
@@ -719,7 +719,7 @@ s32 fxTrailMultiTask(FxTrailMulti *arg0, u32 arg1) {
         }
         break;
     case 0xF0:
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return 0;
         }
         break;
@@ -1113,14 +1113,14 @@ s32 fxTrailClawTask(FxTrailClaw *o, u32 flags) {
     switch (o->state) {
     case 0:
     case 1:
-        if (pauseState[0] != 0) return 0;
+        if (pauseState.active != 0) return 0;
         if (!(o->flags & 4) && o->ownerModel != o->owner->model) {
             o->state = 0xF0;
             o->life = o->fadeTime;
         }
         break;
     case 0xF0:
-        if (pauseState[0] != 0) return 0;
+        if (pauseState.active != 0) return 0;
         break;
     }
     switch (o->state) {
@@ -1465,7 +1465,7 @@ s32 fxTrailGlowTask(FxTrailGlow *arg0, u32 arg1) {
     case 0:
     case 1:
     case 2:
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return 0;
         }
         if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
@@ -1799,7 +1799,7 @@ s32 fxTrailBoltTask(FxTrailBolt *arg0, u32 arg1) {
     case 0:
     case 1:
     case 2:
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return 0;
         }
         if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
@@ -1810,7 +1810,7 @@ s32 fxTrailBoltTask(FxTrailBolt *arg0, u32 arg1) {
         }
         break;
     case 0xF0:
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return 0;
         }
         break;
@@ -2159,7 +2159,7 @@ s32 fxTrailParticleTask(FxTrailParticle *o, u32 arg1) {
         return 0;
     }
     if (o->state != 0xF1) {
-        if (pauseState[0] != 0) {
+        if (pauseState.active != 0) {
             return 0;
         }
         if (!(o->flags & 4) && o->ownerModel != o->owner->model) {

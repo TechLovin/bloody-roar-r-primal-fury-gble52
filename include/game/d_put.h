@@ -48,7 +48,10 @@ typedef struct DrawCam {
     s16 y;
 } DrawCam;
 
-void drawInit(s32 arg0, s32 arg1);
+struct SpriteWork;
+struct FontTable;
+
+void drawInit(u16 arg0, s32 arg1);
 void drawFrameReset(void);
 void drawExit(void);
 void drawSetVtxDesc(s32 *p);
@@ -59,8 +62,9 @@ s32 texIdGetTexture(u16 arg0, u32 arg1);
 s32 drawScreenCopy(s32 arg0);
 void texSetTevMode(s32 arg0);
 void drawSetRenderMode(u32 arg, s32 arg1);
-void texIdTableFree(u8 *p);
-void texInitColors(u8 *p);
+void texIdTableInit(struct SpriteWork *p, u16 n);
+void texIdTableFree(struct SpriteWork *p);
+void texInitColors(struct FontTable *p);
 s32 texIdAdd(u32 arg0, u16 arg1);
 s32 texIdSet(s32 arg0, s32 arg1);
 s32 texIdFind(u16 arg0);

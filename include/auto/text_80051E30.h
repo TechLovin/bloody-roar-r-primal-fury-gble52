@@ -2,7 +2,8 @@
 #define AUTO_TEXT_80051E30_H
 
 #include "common.h"
-#include "auto/text_800885B4.h"
+#include "auto/text_80087A28.h"
+#include "auto/text_80089318.h"
 
 /* The state of a character select screen, also of the debug one (dbgSelectInit). */
 typedef struct SelectWork {
@@ -92,16 +93,5 @@ s32 selectOpenOptions(SelectWork *obj, SelectView *par, s32 unused2);
 s32 selectMoveOption(SelectWork *unused0, SelectView *view, s32 unused2);
 s32 selectSlideStage(SelectWork *arg0, SelectView *arg1, s32 arg2);
 s32 selectAnimHidden(); /* no parameter list: its caller passes a third argument */
-s32 howToLoad(); /* no parameter list: callers pass different arguments */
-s32 howToInit(s32 arg0, s32 unused1);
-s32 fn_8005A718(s32 unused0, s32 unused1);
-s32 fn_8005A720(s32 unused0, s32 unused1);
-s32 howToFree(s32 unused0, s32 unused1);
-s32 fn_8005A768(void *arg0);
-
-extern s32 lbl_80180530[3];
-extern char *lbl_80180B9C[3];
-extern char *lbl_80180CA8[11];
-extern char *lbl_80180D34[5];
 
 #endif

@@ -66,6 +66,8 @@ typedef struct ScrTask {
 
 #define SCR_MAIN(script) ((ScrMain *)(script)->threads)
 
+typedef u32 *(*ScrOp)(Script *script, ScrThread *thread, u32 *pc);
+
 s32 unlockRun(s32 unused0);
 ScrTask *scrCreateFrom(s32 code, s32 offset, s32 list, s32 arg);
 ScrTask *scrCreateFromFirst(s32 code, s32 offset, s32 list, s32 arg);
@@ -77,5 +79,61 @@ void fn_8006CB50(); /* no parameter list: callers pass different arguments */
 u32 *scrGetOperand(Script *script, ScrThread *thread, s32 **out, u32 *pc);
 u32 *scrGetTwoOperands(Script *script, ScrThread *thread, s32 **out1, s32 **out2, u32 *pc);
 s32 scrSendMessage(Script *script, s32 unused1, u32 *message);
+
+/* the opcode groups, in text_8006D608.c to text_800813F0.c */
+u32 *scrOpSys(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpFlow(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpTask(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpStack(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpInt(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpChar(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpShort(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpInt64(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpFloat(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpPointer(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpIntVec(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpVec(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpMtx(Script *script, ScrThread *thread, u32 *pc);
+u32 *fn_8007253C(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpFile(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpGObj(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpAsset(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpModel(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpMot(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpCol(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpPause(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpSnd(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpDebugFile(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpDbg(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpLight(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpAnim(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpBone(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpFade(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpMtxJoint(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpText(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpSprite(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpMenu2D(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *pc);
+u32 *fn_8007BD7C(Script *script, ScrThread *thread, u32 *pc);
+u32 *fn_8007BD84(Script *script, ScrThread *thread, u32 *pc);
+u32 *fn_8007BD8C(Script *script, ScrThread *thread, u32 *pc);
+u32 *fn_8007BD94(Script *script, ScrThread *thread, u32 *pc);
+u32 *fn_8007BD9C(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpGame(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpPlayer(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpFight(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpChr(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpAttack(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpStage(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpAction(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpReplay(Script *script, ScrThread *thread, u32 *pc);
+u32 *cpuRunOp(Script *script, ScrThread *thread, u32 *pc);
 
 #endif

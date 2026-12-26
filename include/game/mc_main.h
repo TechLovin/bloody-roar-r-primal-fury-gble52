@@ -3,6 +3,18 @@
 
 #include "common.h"
 
+/* What a file on the memory card shows in the console's menu. */
+typedef struct CardHeader {
+    char title[0x20];
+    char subtitle[0x20];
+    char comment[0x100];
+    s32 iconCount;
+    s32 banner;
+    s32 bannerTlut;
+    s32 icons[8];
+    s32 iconTlut;
+} CardHeader;
+
 void mcInit(s32 arg0);
 s32 mcCheckRemoved(s32 arg0);
 s32 mcIsUnmounted(s32 arg0);

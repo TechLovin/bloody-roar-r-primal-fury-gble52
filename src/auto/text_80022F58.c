@@ -3,14 +3,16 @@
 #include "auto/text_80006680.h"
 #include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000D294.h"
-#include "auto/text_8001E430.h"
+#include "auto/text_80021D60.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8002E124.h"
 #include "auto/text_80036D40.h"
 #include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80051E30.h"
 #include "auto/text_8008DFB4.h"
@@ -18,8 +20,6 @@
 #include "auto/text_800E7A18.h"
 
 GSt gameWork;
-
-static char lbl_801FDE90 = 63;
 
 void gameInit(s32 arg0) {
     s32 *h;
@@ -501,7 +501,7 @@ s32 gameStartNameEntry(s32 arg0) {
         r2 = rankingFind(sel, 1);
         if (optionData.initials[0] == 0) {
             if (r2 >= 0) {
-                rankingInsert(r2, sel, (u8 *) &lbl_801FDE90, 1);
+                rankingInsert(r2, sel, (u8 *) "???", 1);
             }
         } else if (r2 >= 0) {
             rankingInsert(r2, sel, (u8 *)optionData.initials, 1);

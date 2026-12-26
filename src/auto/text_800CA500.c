@@ -1,16 +1,17 @@
-/* 0x800CA500-0x800D8D78. Original file name unknown; boundaries from constant pools. */
+/* 0x800CA500-0x800D8B2C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_80006718.h"
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_800315DC.h"
-#include "auto/text_8003B800.h"
+#include "auto/text_8003CC08.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800CA500.h"
@@ -118,8 +119,29 @@ static inline void fx_mtx_rot(f32 deg, f32 (*m)[4], char axis) {
     PSMTXRotTrig(m, axis, FX_SIN(angle), FX_COS(angle));
 }
 
-/* default part matrix, followed by the opcode handlers (indexed by the top byte of an op) */
-typedef struct FxTables { f32 mtx[4][4]; FxOp ops[18]; } FxTables;
+struct D4Obj;
+u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p);
+u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p);
+u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p);
+u32 *fxOpPart(struct D4Obj *obj, s32 *ctx, u32 *p);
+u32 *fxOpAnim(struct D4Obj *obj, u8 *arg1, u32 *arg2);
+u32 *fxOpCamera(struct D4Obj *obj, u8 *arg1, u32 *arg2);
+
+/* position, scale and rotation of a part before a script moves it */
+static f32 fxPartDefault[4][4] = {
+    {0.0f, 0.0f, 0.0f, 0.0f},
+    {1.0f, 1.0f, 1.0f, 0.0f},
+    {1.0f, 0.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 0.0f, 0.0f},
+};
+/* the opcodes, by the top byte of an instruction */
+static FxOp fxScriptOps[18] = {
+    (FxOp)fxOpFlow, (FxOp)fxOpDebug, (FxOp)fxOpCreate, (FxOp)fxOpInt,
+    (FxOp)fxOpShort, (FxOp)fxOpChar, (FxOp)fxOpFloat, (FxOp)fxOpPointer,
+    (FxOp)fxOpVec, (FxOp)fxOpMtx, (FxOp)fxOpModel, (FxOp)fxOpPart,
+    (FxOp)fxOpPartAxis, (FxOp)fxOpAnim, (FxOp)fxOpParticle, (FxOp)fxOpHit,
+    (FxOp)fxOpCamera,
+};
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -127,7 +149,6 @@ typedef struct FxTables { f32 mtx[4][4]; FxOp ops[18]; } FxTables;
 
 u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *taskCreateFromPool(s32, void *, s32);
-    extern char lbl_8019A940[];
     Model *trees[8];
     FxOwner *obj;
     s32 i;
@@ -170,7 +191,7 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         obj->models[i]->source = (Model *) arg0;
         obj->models[i]->unkC = 0;
         for (j = 0; j < trees[0]->count; j++) {
-            memcpy(&trees[i]->joints[j].translate, lbl_8019A940, 0x40);
+            memcpy(&trees[i]->joints[j].translate, fxPartDefault, sizeof(fxPartDefault));
             PSMTXIdentity(trees[i]->joints[j].mtx);
         }
     }
@@ -239,7 +260,6 @@ fail:
 }
 
 s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
-    extern char lbl_8019A940[];
     Model *tree;
     s32 i;
 
@@ -252,7 +272,7 @@ s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
         obj->models[arg2]->model = tree;
         obj->models[arg2]->source = (Model *) arg1;
         for (i = 0; i < tree->count; i++) {
-            memcpy(&tree->joints[i].translate, lbl_8019A940, 0x40);
+            memcpy(&tree->joints[i].translate, fxPartDefault, sizeof(fxPartDefault));
             PSMTXIdentity(tree->joints[i].mtx);
         }
         tree->flags &= 0x10001;
@@ -384,30 +404,6 @@ static inline void release_entry(s32 *e) {
     push_free(head, e);
 }
 
-struct D4Obj;
-u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p);
-u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p);
-u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p);
-u32 *fxOpPart(struct D4Obj *obj, s32 *ctx, u32 *p);
-u32 *fxOpAnim(struct D4Obj *obj, u8 *arg1, u32 *arg2);
-u32 *fxOpCamera(struct D4Obj *obj, u8 *arg1, u32 *arg2);
-
-FxTables lbl_8019A940 = {
-    {
-        { 0.0f, 0.0f, 0.0f, 0.0f },
-        { 1.0f, 1.0f, 1.0f, 0.0f },
-        { 1.0f, 0.0f, 0.0f, 0.0f },
-        { 0.0f, 0.0f, 0.0f, 0.0f },
-    },
-    {
-        (FxOp)fxOpFlow, (FxOp)fxOpDebug, (FxOp)fxOpCreate, (FxOp)fxOpInt,
-        (FxOp)fxOpShort, (FxOp)fxOpChar, (FxOp)fxOpFloat, (FxOp)fxOpPointer,
-        (FxOp)fxOpVec, (FxOp)fxOpMtx, (FxOp)fxOpModel, (FxOp)fxOpPart,
-        (FxOp)fxOpPartAxis, (FxOp)fxOpAnim, (FxOp)fxOpParticle, (FxOp)fxOpHit,
-        (FxOp)fxOpCamera,
-    },
-};
-extern char fxScriptOps[];
 void fxRunAnims(void *arg0)
 {
     s32 *e;
@@ -495,7 +491,7 @@ void fxRunAnims(void *arg0)
                     a->vel.y *= -a->bounce;
                 }
                 if ((pc = a->pc) != NULL) {
-                    while ((pc = (*(FxOp *)(fxScriptOps + (*pc >> 22 & 0x3FC)))(*(FxOwner **)a->script->pad54, a->script, pc)) != NULL) {
+                    while ((pc = fxScriptOps[*pc >> 24](*(FxOwner **)a->script->pad54, a->script, pc)) != NULL) {
                     }
                 }
             }
@@ -506,10 +502,7 @@ void fxRunAnims(void *arg0)
     }
 }
 
-typedef u32 *(*Op17)(void *, void *, void *);
 s32 fxTask(u8 *arg0, u32 arg1) {
-    extern FxTables lbl_8019A940;
-    FxTables *tbl = &lbl_8019A940;
     FxOwner *obj = (FxOwner *)arg0;
     FxScript *script;
     u32 *pc;
@@ -544,16 +537,16 @@ s32 fxTask(u8 *arg0, u32 arg1) {
     case 0:
         obj->state = 1;
     case 1:
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             fxRunAnims(&obj->list58);
         }
         for (i = 0; i < obj->scriptCount; i++) {
             script = obj->scripts[i];
-            if (pauseState[0] == 0) {
+            if (pauseState.active == 0) {
                 if (script->wait == 0 || (script->wait >= 0 && (script->wait--, script->wait == 0))) {
                     if ((pc = script->pc) != NULL) {
                         while (1) {
-                            pc = (*(FxOp *)((u8 *)tbl->ops + (*pc >> 22 & 0x3FC)))(obj, script, pc);
+                            pc = fxScriptOps[*pc >> 24](obj, script, pc);
                             if (pc == NULL) break;
                             script->pc = pc;
                         }
@@ -561,7 +554,7 @@ s32 fxTask(u8 *arg0, u32 arg1) {
                 }
             }
             if ((pc = script->handler) != NULL) {
-                while ((pc = (*(FxOp *)((u8 *)tbl->ops + (*pc >> 22 & 0x3FC)))(obj, script, pc)) != NULL) {
+                while ((pc = fxScriptOps[*pc >> 24](obj, script, pc)) != NULL) {
                 }
             }
         }
@@ -574,7 +567,7 @@ s32 fxTask(u8 *arg0, u32 arg1) {
         for (i = 0; i < obj->scriptCount; i++) {
             script = obj->scripts[i];
             if ((pc = *(u32 **)((u8 *)script + 0x6C)) != NULL) {
-                while ((pc = (*(FxOp *)((u8 *)tbl->ops + (*pc >> 22 & 0x3FC)))(obj, script, pc)) != NULL) {
+                while ((pc = fxScriptOps[*pc >> 24](obj, script, pc)) != NULL) {
                 }
             }
         }
@@ -592,7 +585,7 @@ void fxGetGlobal(s32 c, s32 *out) {
     case 0x20: *out = (s32)videoConfig; break;
     case 0x21: *out = (s32)&optionData; break;
     case 0x22: *out = (s32)dbgOptions; break;
-    case 0x23: *out = (s32)pauseState; break;
+    case 0x23: *out = (s32) &pauseState; break;
     case 0x24: *out = (s32)&gameWork; break;
     }
 }
@@ -757,7 +750,7 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
         cnt = *y;
         if (cnt != 0) {
             for (i = n; i > 0; i--) {
-                p = (*(FxOp *)(fxScriptOps + (*p >> 22 & 0x3FC)))(a, b, p);
+                p = fxScriptOps[*p >> 24](a, b, p);
                 if (b->loopStart == NULL) {
                     b->loopCount = 0;
                     return p;
@@ -775,7 +768,7 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
             while (b->loopCount > 0) {
                 p = r;
                 for (i = n; i > 0; i--) {
-                    p = (*(FxOp *)(fxScriptOps + (*p >> 22 & 0x3FC)))(a, b, p);
+                    p = fxScriptOps[*p >> 24](a, b, p);
                 }
                 b->loopCount = b->loopCount - 1;
             }
@@ -801,7 +794,7 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
         p += 1;
         break;
     case 11:
-        v = pauseState[0];
+        v = pauseState.active;
         p += 1;
         b->value = v;
         b->cmp = v;
@@ -4518,7 +4511,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     case 5:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         o = (D7DE4Obj *)*a;
-        psSetUserFunc(o, parUserFuncs[*b]);
+        psSetUserFunc(o, (s32) parUserFuncs[*b]);
         break;
     case 6:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
@@ -4691,9 +4684,10 @@ static inline void d8_vec_normalize(D4Vec *in, D4Vec *out) {
     }
 }
 
-static f32 boltKinds[8] = { 0.0f, 1.0f, 2.0f, 3.0f, 0.0f, 1.0f, 2.0f, 3.0f };
-static f32 boltUnk18[8] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f };
-static f32 boltUnk1C[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+/* the same tables as in the next file */
+static f32 boltImages[8] = { 0.0f, 1.0f, 2.0f, 3.0f, 0.0f, 1.0f, 2.0f, 3.0f };
+static f32 boltTexStarts[8] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f };
+static f32 boltTexSpeeds[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
     extern D8Bolt *fxBoltCreate(s32, s32 *, s32, u8 *, u32);
@@ -4789,9 +4783,9 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
         jobj = obj->slots[*a]->model->joints[arg2[0]].jobj;
         e = fxBoltCreate(0x420001, NULL, tex, jobj + 0x44, 0);
         if (e != NULL) {
-            e->unk14 = boltKinds[arg2[1]];
-            e->width = boltUnk18[arg2[1]];
-            e->unk1C = boltUnk1C[arg2[1]];
+            e->unk14 = boltImages[arg2[1]];
+            e->width = boltTexStarts[arg2[1]];
+            e->unk1C = boltTexSpeeds[arg2[1]];
             e->shots = (s16)arg2[2];
             e->perShot = (s16)arg2[3];
             e->maxPoints = (s16)arg2[4];
@@ -4829,56 +4823,4 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
         break;
     }
     return arg2;
-}
-
-void fxStart(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5) {
-    extern void (*fxStartFuncs[])(s32, s32, s32);
-    if (arg3 == NULL) {
-        sysWork.msgTarget = 0;
-    } else {
-        sysWork.msgTarget = arg3[5] + 1;
-    }
-    sysWork.msg = arg1;
-    sysWork.msgPtrs[0] = (void *) arg4;
-    fxStartFuncs[arg2](arg0, arg4, arg5);
-}
-
-s32 fxSendNone(s32 a, s32 b, s32 arg2) {
-    taskSendList(0x10, 0x800, 1);
-    return arg2;
-}
-
-s32 *fxSendJoint(s32 a, u8 *arg1, s32 *arg2) {
-    extern u32 modelGetMappedJointMtx(void *, void *, s32);
-    u32 r;
-    sysWork.msgArgs[0] = *arg2;
-    r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
-    sysWork.msgPtrs[1] = (void *) r;
-    if (r != 0) {
-        taskSendList(0x10, 0x800, 1);
-    }
-    return arg2 + 1;
-}
-
-s32 *fxSendJointValue(s32 a, u8 *arg1, s32 *arg2) {
-    extern u32 modelGetMappedJointMtx(void *, void *, s32);
-    u32 r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
-    sysWork.msgPtrs[1] = (void *) r;
-    if (r != 0) {
-        sysWork.msgArgs[0] = arg2[1];
-        sysWork.msgFloats[0] = *(f32 *)&arg2[1];
-        sysWork.msgArgs[1] = arg2[0];
-        taskSendList(0x10, 0x800, 1);
-    }
-    return arg2 + 2;
-}
-
-s32 *fxSendTwoJoints(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
-    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    sysWork.msgPtrs[2] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
-    if ((u32) sysWork.msgPtrs[1] != 0 && (u32) sysWork.msgPtrs[2] != 0) {
-        taskSendList(0x10, 0x800, 1);
-    }
-    return arg2 + 2;
 }

@@ -4,6 +4,7 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000D294.h"
 #include "auto/text_8000DDBC.h"
 #include "auto/text_8000E92C.h"

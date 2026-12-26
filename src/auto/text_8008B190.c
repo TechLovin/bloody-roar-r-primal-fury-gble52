@@ -294,9 +294,9 @@ void versusTestCamUpdate(HSD_GObj *gobj) {
     versusTestCamApply(a, (f32 *) cam);
     dbgMoveTo(0x30, 0x20);
     switch (cam->mode) {
-    case 0: dbgPrintf((char *)"orbit     :  \n"); return;
-    case 1: dbgPrintf((char *)"tracking  :  \n"); return;
-    case 2: dbgPrintf((char *)"dolly     :  \n"); return;
+    case 0: dbgPrintf("orbit     :  \n"); return;
+    case 1: dbgPrintf("tracking  :  \n"); return;
+    case 2: dbgPrintf("dolly     :  \n"); return;
     case 3: dbgPrintf("reset\n"); return;
     }
 }

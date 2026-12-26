@@ -5,6 +5,7 @@
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_8000B108.h"
 #include "auto/text_8000B850.h"
 #include "auto/text_8000C1BC.h"

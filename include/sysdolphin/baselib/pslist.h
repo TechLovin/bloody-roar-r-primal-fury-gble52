@@ -11,6 +11,8 @@ typedef struct HSD_ParticlePslist {
 } HSD_ParticlePslist;
 typedef struct SortNode { struct SortNode *next; u32 flags; } SortNode;
 
+extern s32 psParticleLists[16];
+
 s32 psInitParticleList(s32 n);
 void psFreeParticleList(void);
 void **psAllocParticle(void **arg0, s32 arg1);

@@ -1,7 +1,7 @@
 /* 0x8004A0F4-0x8004A6F8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80007778.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_8000A300.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80042844.h"
 #include "auto/text_8004A0F4.h"
@@ -42,7 +42,7 @@ s32 fightLightTask(s32 *arg0, u32 arg1) {
     case 0:
         arg0[0]++;
     case 1:
-        if (pauseState[0] == 0) {
+        if (pauseState.active == 0) {
             fightLightUpdate(arg0[2], arg0[1]);
         }
         break;

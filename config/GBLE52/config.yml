@@ -21,6 +21,12 @@ block_relocations:
 - source: .text:0x8016FE34
 - source: .text:0x8016FE3C
 - source: .text:0x8016FEBC
+# coordinates in the geometry of the test models
+- source: .data:0x8018C558
+- source: .data:0x8018C5E8
+- source: .data:0x8018D1E0
+- source: .data:0x8018EFE4
+- source: .data:0x801951DC
 # titleInitRing spills the upper half of the address, so dtk does not see the pair
 add_relocations:
 - source: .text:0x80067880
@@ -35,3 +41,63 @@ add_relocations:
 - source: .text:0x80067B40
   type: l
   target: optionData
+# The geometry of two unused test models in text_80096D34.c. It is game content, so it is
+# not in the source: it is taken from the DOL into build/GBLE52/include/assets.
+extract:
+- symbol: testModel1Pos
+  header: assets/testModel1Pos.inc
+  header_type: raw
+- symbol: testModel1Nrm
+  header: assets/testModel1Nrm.inc
+  header_type: raw
+- symbol: testModel1Disp0
+  header: assets/testModel1Disp0.inc
+  header_type: raw
+- symbol: testModel1Disp1
+  header: assets/testModel1Disp1.inc
+  header_type: raw
+- symbol: testModel1Disp2
+  header: assets/testModel1Disp2.inc
+  header_type: raw
+- symbol: testModel1Disp3
+  header: assets/testModel1Disp3.inc
+  header_type: raw
+- symbol: testModel1Disp4
+  header: assets/testModel1Disp4.inc
+  header_type: raw
+- symbol: testModel1Disp5
+  header: assets/testModel1Disp5.inc
+  header_type: raw
+- symbol: testModel1Disp6
+  header: assets/testModel1Disp6.inc
+  header_type: raw
+- symbol: testModel2Pos
+  header: assets/testModel2Pos.inc
+  header_type: raw
+- symbol: testModel2Nrm
+  header: assets/testModel2Nrm.inc
+  header_type: raw
+- symbol: testModel2Disp0
+  header: assets/testModel2Disp0.inc
+  header_type: raw
+- symbol: testModel2Disp1
+  header: assets/testModel2Disp1.inc
+  header_type: raw
+- symbol: testModel2Disp2
+  header: assets/testModel2Disp2.inc
+  header_type: raw
+- symbol: testModel2Disp3
+  header: assets/testModel2Disp3.inc
+  header_type: raw
+- symbol: testModel2Disp4
+  header: assets/testModel2Disp4.inc
+  header_type: raw
+- symbol: testModel2Disp5
+  header: assets/testModel2Disp5.inc
+  header_type: raw
+- symbol: testModel2Disp6
+  header: assets/testModel2Disp6.inc
+  header_type: raw
+- symbol: testModel2Disp7
+  header: assets/testModel2Disp7.inc
+  header_type: raw

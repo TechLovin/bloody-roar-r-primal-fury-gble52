@@ -14,8 +14,6 @@ typedef struct MovieReadBlock {
     /* 0x12 */ u16 loopNo;
 } MovieReadBlock;
 
-extern u32 hvqmReadBlockCount;
-extern MovieReadBlock *hvqmReadBlocks;
 
 void hvqmReadDone(s32 arg0);
 void hvqmReadThread(void);

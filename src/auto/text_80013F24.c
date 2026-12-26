@@ -7,6 +7,41 @@
 #include "auto/text_80013F24.h"
 #include "dolphin/mtx.h"
 
+static f32 motAxisX[3] = { 1.0f, 0.0f, 0.0f };
+
+/* values of a joint that no motion moves */
+static f32 motRestValues[16] = {
+    0.0f, 0.0f, 0.0f, 0.0f, /* translation */
+    1.0f, 1.0f, 1.0f, 0.0f, /* scale */
+    1.0f, 0.0f, 0.0f, 0.0f, /* rotation */
+    0.0f, 0.0f, 0.0f, 0.0f,
+};
+static f32 motDefaultOut[4][4] = {
+    { 0.0f, 0.0f, 0.0f, 0.0f }, /* translation */
+    { 1.0f, 1.0f, 1.0f, 0.0f }, /* scale */
+    { 1.0f, 0.0f, 0.0f, 0.0f }, /* rotation */
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+};
+
+/* For each joint of a model the joint of the motion that moves it, and the same for a mirrored motion. */
+static s16 motJointMap[92] = {
+    90, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+    15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+    31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46,
+    47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62,
+    63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78,
+    79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 0,
+};
+static s16 motJointMirrorMap[92] = {
+    90, 0, 1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 7, 8, 9, 10,
+    18, 19, 20, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28, 29, 35,
+    36, 37, 38, 39, 30, 31, 32, 33, 34, 46, 47, 48, 49, 50, 51, 40,
+    41, 42, 43, 44, 45, 52, 53, 54, 55, 56, 57, 58, 59, 75, 76, 77,
+    78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 60, 61, 62, 63,
+    64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 0,
+};
+
+
 
 #define AN_COPY(d, s) do { (d)->flags = (s)->flags; (d)->value[0] = (s)->value[0]; (d)->value[1] = (s)->value[1]; (d)->value[2] = (s)->value[2]; (d)->value[3] = (s)->value[3]; } while (0)
 
@@ -26,8 +61,6 @@ static inline s32 secToIndex(f32 time) {
     return frame;
 }
 
-extern s16 lbl_8017C234[];
-extern s16 lbl_8017C2EC[];
 typedef union { u32 i; f32 f; } U32F_80015F44;
 
 static inline void ldp_80015F44(Quaternion *r, u16 *p) {
@@ -79,20 +112,11 @@ static inline void V3Normalize_80015538(Vec *v) {
     }
 }
 
-extern f32 lbl_8017C1B4[];
-extern u32 lbl_8017C3EC[];
 s32 motBankCheck(Motion *motion, MotBank *bank, s32 actNo);
 s32 motBankStart(Motion *motion, MotBank *bank, s32 actNo, f32 blendEnd);
 void motClear(Motion *a, s32 unused1);
 void motInitJointGroups(Motion *motion, s32 unused1);
 void motBlendToRest(MotValue *o, s32 idx, f32 a, f32 b, f32 c);
-f32 lbl_8017C1A8[3] = { 1.0f, 0.0f, 0.0f };
-f32 lbl_8017C1B4[16] = {
-    0.0f, 0.0f, 0.0f, 0.0f,
-    1.0f, 1.0f, 1.0f, 0.0f,
-    1.0f, 0.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 0.0f, 0.0f,
-};
 void jointInit(ModelJoint *joint) {
     joint->flags = 0;
     joint->jobj = NULL;
@@ -102,10 +126,10 @@ void jointInit(ModelJoint *joint) {
     joint->flags |= 0x1C0;
     PSMTXIdentity(joint->unk44);
     PSMTXIdentity(joint->mtx);
-    V4Copy_800160D4((Quaternion *)&joint->translate, (Quaternion *)&lbl_8017C1B4[0]);
-    V4Copy_800160D4((Quaternion *)&joint->scale, (Quaternion *)&lbl_8017C1B4[4]);
-    V4Copy_800160D4((Quaternion *)&joint->quat, (Quaternion *)&lbl_8017C1B4[8]);
-    V4Copy_800160D4((Quaternion *)&joint->rotate, (Quaternion *)&lbl_8017C1B4[12]);
+    V4Copy_800160D4((Quaternion *)&joint->translate, (Quaternion *)&motRestValues[0]);
+    V4Copy_800160D4((Quaternion *)&joint->scale, (Quaternion *)&motRestValues[4]);
+    V4Copy_800160D4((Quaternion *)&joint->quat, (Quaternion *)&motRestValues[8]);
+    V4Copy_800160D4((Quaternion *)&joint->rotate, (Quaternion *)&motRestValues[12]);
 }
 
 Motion *motCreate(Model *model, s32 count, s32 bankCount) {
@@ -339,8 +363,8 @@ s32 motExists(Motion *motion, s32 actNo) {
 void motInitJointGroups(Motion *motion, s32 unused1) {
     if (motion->jointCount >= 0x5A) {
         f32 z;
-        motion->map = lbl_8017C234;
-        motion->mirrorMap = lbl_8017C2EC;
+        motion->map = motJointMap;
+        motion->mirrorMap = motJointMirrorMap;
         motion->tracks[0].flags = 0x010044C1;
         z = 1.0f;
         motion->tracks[0].adjust = z;
@@ -433,7 +457,7 @@ static inline void scaleAbout(MotValue *s, f32 *y, f32 *z, f32 *center, f32 scal
 }
 
 s32 motBindTracks(Motion *a) {
-    f32 *c = lbl_8017C1A8;
+    f32 *c = motAxisX;
     MotTrack *e;
     MotKeys *node;
     s32 i, j, k;
@@ -601,9 +625,9 @@ void mtxOrthonormalize(f32 *m) {
 }
 
 static inline void resetXf(ModelJoint *c) {
-    V4Copy_800160D4((Quaternion *)&c->translate, (Quaternion *)&lbl_8017C1B4[0]);
-    V4Copy_800160D4((Quaternion *)&c->scale, (Quaternion *)&lbl_8017C1B4[4]);
-    V4Copy_800160D4(&c->quat, (Quaternion *)&lbl_8017C1B4[8]);
+    V4Copy_800160D4((Quaternion *)&c->translate, (Quaternion *)&motRestValues[0]);
+    V4Copy_800160D4((Quaternion *)&c->scale, (Quaternion *)&motRestValues[4]);
+    V4Copy_800160D4(&c->quat, (Quaternion *)&motRestValues[8]);
 }
 
 static inline void concatMtx(MtxPtr out, MtxPtr a, MtxPtr b) {
@@ -652,9 +676,9 @@ void motBeginBlend(Motion *o, s32 unused) {
             e->values[0].flags &= ~2;
             e->values[1].flags &= ~2;
             e->values[2].flags &= ~2;
-            V4Copy_800160D4((Quaternion *)e->values[0].value, (Quaternion *)&lbl_8017C1B4[0]);
-            V4Copy_800160D4((Quaternion *)e->values[1].value, (Quaternion *)&lbl_8017C1B4[4]);
-            V4Copy_800160D4((Quaternion *)e->values[2].value, (Quaternion *)&lbl_8017C1B4[8]);
+            V4Copy_800160D4((Quaternion *)e->values[0].value, (Quaternion *)&motRestValues[0]);
+            V4Copy_800160D4((Quaternion *)e->values[1].value, (Quaternion *)&motRestValues[4]);
+            V4Copy_800160D4((Quaternion *)e->values[2].value, (Quaternion *)&motRestValues[8]);
             resetXf(c);
             concatMtx(o->mtx, o->mtx, o->model->poseMtx);
             mtxOrthonormalize(o->mtx[0]);
@@ -663,7 +687,6 @@ void motBeginBlend(Motion *o, s32 unused) {
     }
 }
 
-extern u8 lbl_8017C1F4[];
 void motClear(Motion *a, s32 unused1) {
     MotTrack *e;
     s32 i, j;
@@ -683,11 +706,11 @@ void motClear(Motion *a, s32 unused1) {
             e->values[j].time = 0.0f;
             e->values[j].keys = 0;
             e->values[j].interpolate = 0;
-            e->values[j].value[0] = lbl_8017C1B4[j * 4];
-            e->values[j].value[1] = lbl_8017C1B4[j * 4 + 1];
-            e->values[j].value[2] = lbl_8017C1B4[j * 4 + 2];
-            e->values[j].value[3] = lbl_8017C1B4[j * 4 + 3];
-            e->values[j].out = (f32 *) &lbl_8017C1F4[j * 0x10];
+            e->values[j].value[0] = motRestValues[j * 4];
+            e->values[j].value[1] = motRestValues[j * 4 + 1];
+            e->values[j].value[2] = motRestValues[j * 4 + 2];
+            e->values[j].value[3] = motRestValues[j * 4 + 3];
+            e->values[j].out = motDefaultOut[j];
         }
     }
 }
@@ -699,7 +722,7 @@ static inline void scaleAboutV(f32 *v, f32 *y, f32 *z, f32 *center, f32 scale) {
 }
 
 s32 motUpdate(Motion *o) {
-    f32 *s = lbl_8017C1A8;
+    f32 *s = motAxisX;
     f32 limit = 0.0f;
     s32 fl;
     f32 *q1;
@@ -928,7 +951,7 @@ void motBlendToRest(MotValue *o, s32 idx, f32 a, f32 b, f32 c) {
     f32 t;
     if (0.0f == b || a >= b) {
         out = o->out;
-        src = lbl_8017C1B4 + idx * 4;
+        src = motRestValues + idx * 4;
         out[0] = src[0];
         out[1] = src[1];
         out[2] = src[2];
@@ -941,7 +964,7 @@ void motBlendToRest(MotValue *o, s32 idx, f32 a, f32 b, f32 c) {
         return;
     }
     t = (a - c) / (b - c);
-    src = lbl_8017C1B4 + idx * 4;
+    src = motRestValues + idx * 4;
     out = o->out;
     out[0] = t * (src[0] - o->value[0]) + o->value[0];
     out[1] = t * (src[1] - o->value[1]) + o->value[1];
@@ -1004,6 +1027,12 @@ void motDebugPrint(Motion *motion) {
 }
 #pragma pop
 
+static char *motFlagNames[37] = {
+    "STOP", "END", "REV", "LOOP", "DEBUG", "MOVE", "INTER", "UPDATE", "GROUP", "RESREV",
+    "HANDREV", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23",
+    "24", "25", "26", "27", "28", "29", "30", "31", NULL, NULL, NULL, NULL, NULL,
+};
+
 void motPrintFlags(Motion *motion) {
     u32 flags;
     u32 i;
@@ -1011,7 +1040,7 @@ void motPrintFlags(Motion *motion) {
     flags = motion->flags;
     for (i = 0; i < 32; i++) {
         if (flags & 1) {
-            dbgPrintf(" %s", lbl_8017C3EC[i]);
+            dbgPrintf(" %s", motFlagNames[i]);
         }
         flags >>= 1;
     }
