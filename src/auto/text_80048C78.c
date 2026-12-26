@@ -183,8 +183,8 @@ s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type) {
             len = limitShardDist(len);
             initShardVel(work, n, type, len);
             work->gravity[n] = -(0.05 + (0.5 / 30.0) * (30.0 - len));
-            work->rotX[n] = 2.0f + (3.0f * (s32)HSD_Rand()) / 65536.0f;
-            work->rotZ[n] = 2.0f + (3.0f * (s32)HSD_Rand()) / 65536.0f;
+            work->rotX[n] = 2.0f + (3.0f * HSD_Rand()) / 65536.0f;
+            work->rotZ[n] = 2.0f + (3.0f * HSD_Rand()) / 65536.0f;
             if (HSD_Rand() & 1) {
                 work->rotX[n] = -work->rotX[n];
             }
@@ -281,7 +281,7 @@ s32 shardTask(ShardWork *work, u32 msg) {
                             normalizeVec(&dir, (Vec *) &sysWork.workVec[0]);
                             PSMTXMultVecSR(mtx, (Vec *) &sysWork.workVec[0], (Vec *) &push);
                             PSMTXMultVecSR(mtx, (Vec *) &dir, (Vec *) &dir);
-                            vecBounce(&work->vel[n].x, &dir.x, 0.2f);
+                            vecBounce(&work->vel[n], &dir.x, 0.2f);
                             part->translate.x += push.x;
                             part->translate.y += push.y;
                             part->translate.z += push.z;
@@ -385,7 +385,7 @@ static inline f32 absf(f32 x) {
 }
 
 s32 stageBreakTask(ShardWork *work, u32 msg);
-s32 stageBreakCreate(Stage *stage, Model *model, f32 *pos) {
+s32 stageBreakCreate(Stage *stage, Model *model, Vec *pos) {
     ShardWork *work;
     s32 i;
     s32 n;
@@ -440,9 +440,9 @@ s32 stageBreakCreate(Stage *stage, Model *model, f32 *pos) {
             v.x = bone->mtx[0][3];
             v.y = bone->mtx[1][3];
             v.z = bone->mtx[2][3];
-            v.x -= pos[0];
-            v.y -= pos[1];
-            v.z -= pos[2];
+            v.x -= pos->x;
+            v.y -= pos->y;
+            v.z -= pos->z;
             v.y = 0.0f;
             len = PSVECMag((Vec *) &v);
             v.x *= 0.01f;
@@ -462,8 +462,8 @@ s32 stageBreakCreate(Stage *stage, Model *model, f32 *pos) {
             part->rotate.x = 0.0f;
             part->rotate.y = 0.0f;
             part->rotate.z = 0.0f;
-            work->rotX[n] = 0.1f + (1.9f * (s32)HSD_Rand()) / 65536.0f;
-            work->rotZ[n] = 0.1f + (1.9f * (s32)HSD_Rand()) / 65536.0f;
+            work->rotX[n] = 0.1f + (1.9f * HSD_Rand()) / 65536.0f;
+            work->rotZ[n] = 0.1f + (1.9f * HSD_Rand()) / 65536.0f;
             if (HSD_Rand() & 1) {
                 work->rotX[n] = -work->rotX[n];
             }

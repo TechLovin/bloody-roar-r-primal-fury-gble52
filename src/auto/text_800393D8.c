@@ -42,16 +42,16 @@ void moveInit(Chr *chr, s32 unused1) {
 }
 
 void moveApply(Chr *chr, s32 unused1) {
-    modelMove(chr->model, (f32 *)((s32) chr + 0x1EC));
+    modelMove(chr->model, &chr->move);
     modelRotate(chr->model, chr->turnDelta);
 }
 
 void moveStoreDelta(Chr *chr, s32 unused1) {
-    f32 v[3];
-    modelGetPos(chr->model, v);
-    chr->lastMove.x = v[0] - chr->pos[0];
-    chr->lastMove.y = v[1] - chr->pos[1];
-    chr->lastMove.z = v[2] - chr->pos[2];
+    Vec v;
+    modelGetPos(chr->model, &v);
+    chr->lastMove.x = v.x - chr->pos[0];
+    chr->lastMove.y = v.y - chr->pos[1];
+    chr->lastMove.z = v.z - chr->pos[2];
 }
 
 static inline void V3_394_sub(Vec *r, Vec *a, Vec *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
@@ -107,7 +107,7 @@ void moveUpdatePos(Chr *chr, s32 unused1) {
     v[0] = stageGetCenterMtx(0)[0][3];
     v[1] = stageGetGroundY(0);
     v[2] = stageGetCenterMtx(0)[2][3];
-    modelGetPos(chr->model, chr->pos);
+    modelGetPos(chr->model, (Vec *) chr->pos);
     chr->modelAngle = modelGetAngle(chr->model);
     chr->angle = moveAngleToDir(chr, chr->modelAngle);
     V3_394_sub(&d, (Vec *)chr->pos, (Vec *)v);
@@ -136,9 +136,9 @@ s32 moveDirToAngle(Chr *chr, s32 dir) {
 static inline s32 V3_394_yaw(Vec *v) { return mathAtan2(v->x, -v->z); }
 
 /* Drops two points onto the ground plane. */
-static inline void flattenPoints(f32 *a, f32 *b) {
+static inline void flattenPoints(Vec *a, f32 *b) {
     f32 ground = 0.0f;
-    a[1] = ground;
+    a->y = ground;
     b[1] = ground;
 }
 
@@ -146,7 +146,7 @@ void moveUpdateTarget(Chr *self, int unused) {
     f32 a[3];
     f32 b[3];
     f32 mid1[3];
-    f32 mid0[3];
+    Vec mid0;
     f32 tgt[3];
     f32 pos[3];
     f32 d[3];
@@ -168,10 +168,10 @@ void moveUpdateTarget(Chr *self, int unused) {
     if (p != NULL) {
         modelGetJointPos(p->model, 6, (Vec *)a);
         modelGetJointPos(p->model, 3, (Vec *)b);
-        V3_394_lerp((Vec *)mid0, (Vec *)b, (Vec *)a, 0.5f);
+        V3_394_lerp(&mid0, (Vec *)b, (Vec *)a, 0.5f);
         V3_394_copy((Vec *)tgt, (Vec *)p->pos);
     } else {
-        V3_394_copy((Vec *)mid0, (Vec *)pos);
+        V3_394_copy(&mid0, (Vec *)pos);
         V3_394_copy((Vec *)tgt, (Vec *)pos);
     }
     modelGetJointPos(chr->model, 6, (Vec *)a);
@@ -181,8 +181,8 @@ void moveUpdateTarget(Chr *self, int unused) {
     chr->angleDiff = ((V3_394_yaw((Vec *)d) - chr->modelAngle) << 16) >> 16;
     chr->enemyPitch = mathAtan2(d[1], sqrtf_80039694(d[0] * d[0] + d[2] * d[2]));
     chr->heightDiff = chr->pos[1] - tgt[1];
-    flattenPoints(mid0, mid1);
-    chr->enemyDist = PSVECDistance((Vec *) mid1, (Vec *) mid0);
+    flattenPoints(&mid0, mid1);
+    chr->enemyDist = PSVECDistance((Vec *) mid1, &mid0);
 }
 
 /* Limits an angle to -lim..lim. */
@@ -331,9 +331,9 @@ void moveCheckLanding(Chr *chr, s32 unused1) {
             chr->stateFlags &= 0xFFFFFF7F;
             chr->effectFlags |= 0x80000;
             chr->speedY = chr->accelY = 0.0f;
-            modelGetPos(chr->model, sp.f);
+            modelGetPos(chr->model, (Vec *) sp.f);
             sp.f[1] = f31;
-            modelSetPos(chr->model, sp.f);
+            modelSetPos(chr->model, (Vec *) sp.f);
             modelShiftJoints(chr->model);
             return;
         }
@@ -381,17 +381,17 @@ void moveUpdateSpeed(Chr *chr, s32 unused1) {
 }
 
 void moveSnapToEnemy(Chr *chr, s32 unused1) {
-    f32 v[3];
+    Vec v;
     f32 w[4];
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     MtxPtr mtx;
     s32 f;
     if (chr->effectFlags & 0x60000) {
         chr->effectFlags &= 0xFFFDFFFF;
-        v[0] = chr->enemy->model->mtx[2][3] - chr->model->mtx[2][3];
-        v[1] = chr->enemy->model->mtx[0][3] - chr->model->mtx[0][3];
-        v[2] = chr->enemy->model->mtx[1][3] - chr->model->mtx[1][3];
-        modelMove(chr->model, v);
+        v.x = chr->enemy->model->mtx[2][3] - chr->model->mtx[2][3];
+        v.y = chr->enemy->model->mtx[0][3] - chr->model->mtx[0][3];
+        v.z = chr->enemy->model->mtx[1][3] - chr->model->mtx[1][3];
+        modelMove(chr->model, &v);
         modelShiftJoints(chr->model);
     }
     f = chr->effectFlags;
@@ -401,7 +401,7 @@ void moveSnapToEnemy(Chr *chr, s32 unused1) {
         w[0] = mtx[0][3] - chr->model->mtx[2][3];
         w[2] = mtx[2][3] - chr->model->mtx[1][3];
         w[1] = 0.0f;
-        modelMove(chr->model, w);
+        modelMove(chr->model, (Vec *) w);
         modelShiftJoints(chr->model);
     }
 }

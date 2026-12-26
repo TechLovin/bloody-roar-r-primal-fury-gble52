@@ -29,10 +29,10 @@ static s32 versusTestGridFrame;
     GXWGFifo.f32 = x; GXWGFifo.f32 = y; GXWGFifo.f32 = z; \
     GXWGFifo.u8 = r; GXWGFifo.u8 = g; GXWGFifo.u8 = b; GXWGFifo.u8 = a;
 
-static inline void vecScale_8008C154(f32 *v, f32 s) {
-    v[0] *= s;
-    v[1] *= s;
-    v[2] *= s;
+static inline void vecScale_8008C154(Vec *v, f32 s) {
+    v->x *= s;
+    v->y *= s;
+    v->z *= s;
 }
 
 /* Sine table lookups, angle in degrees. */
@@ -399,7 +399,7 @@ void versusTestCamApply(HSD_CObj *o, f32 *p) {
     dp[0] = p[2] - a.x;
     dp[1] = p[3] - a.y;
     dp[2] = p[4] - a.z;
-    vecScale_8008C154(dp, p[8]);
+    vecScale_8008C154((Vec *) dp, p[8]);
     a.x += dp[0];
     a.y += dp[1];
     a.z += dp[2];
@@ -408,7 +408,7 @@ void versusTestCamApply(HSD_CObj *o, f32 *p) {
     dp[0] = p[5] - b.x;
     dp[1] = p[6] - b.y;
     dp[2] = p[7] - b.z;
-    vecScale_8008C154(dp, p[8]);
+    vecScale_8008C154((Vec *) dp, p[8]);
     b.x += dp[0];
     b.y += dp[1];
     b.z += dp[2];
@@ -856,13 +856,13 @@ void versusTestDrawChr(s32 side) {
     a[0] = e0;
     a[1] = e1;
     for (i = 0; i < 18; i++) {
-        f32 b[3];
+        Vec b;
         s32 color;
-        b[0] = x + pos[i][0];
-        b[1] = (y + pos[i][1]) - dy[i];
-        b[2] = z + pos[i][2];
+        b.x = x + pos[i][0];
+        b.y = (y + pos[i][1]) - dy[i];
+        b.z = z + pos[i][2];
         color = (i == 0) ? -1 : 0x808080FF;
-        primAddSprite(0x61, b, a, color, 0x6A, 0, 0, 0.0f, 0x214);
+        primAddSprite(0x61, &b, a, color, 0x6A, 0, 0, 0.0f, 0x214);
     }
 }
 
@@ -895,90 +895,90 @@ void versusTestDrawChrMirror(s32 side) {
     a[0] = e0;
     a[1] = e1;
     for (i = 0; i < 18; i++) {
-        f32 b[3];
+        Vec b;
         s32 color;
-        b[0] = -(x + pos[i][0]);
-        b[1] = (y + pos[i][1]) - dy[i];
-        b[2] = z + pos[i][2];
+        b.x = -(x + pos[i][0]);
+        b.y = (y + pos[i][1]) - dy[i];
+        b.z = z + pos[i][2];
         color = (i == 0) ? -1 : 0x808080FF;
-        primAddSprite(0x61, b, a, color, 0x6A, 0, 0, 0.0f, 0x214);
+        primAddSprite(0x61, &b, a, color, 0x6A, 0, 0, 0.0f, 0x214);
     }
 }
 
 void versusTestDrawName(s32 side) {
     f32 b[2];
-    f32 a[3];
+    Vec a;
     if (side != 0) {
-        a[0] = versusTestName2X;
-        a[1] = versusTestName2Y;
-        a[2] = versusTestName2Z;
+        a.x = versusTestName2X;
+        a.y = versusTestName2Y;
+        a.z = versusTestName2Z;
         b[0] = versusTestName2W;
         b[1] = versusTestName2H;
     } else {
-        a[0] = versusTestName1X;
-        a[1] = versusTestName1Y;
-        a[2] = versusTestName1Z;
+        a.x = versusTestName1X;
+        a.y = versusTestName1Y;
+        a.z = versusTestName1Z;
         b[0] = versusTestName1W;
         b[1] = versusTestName1H;
     }
-    primAddSprite(0x61, a, b, -1, 0x6A, 0x10000, 0, 0.0f, 0x214);
+    primAddSprite(0x61, &a, b, -1, 0x6A, 0x10000, 0, 0.0f, 0x214);
 }
 
 void versusTestDrawNameMirror(s32 side) {
     f32 b[2];
-    f32 a[3];
+    Vec a;
     if (side != 0) {
-        a[0] = -versusTestName2X;
-        a[1] = versusTestName2Y;
-        a[2] = versusTestName2Z;
+        a.x = -versusTestName2X;
+        a.y = versusTestName2Y;
+        a.z = versusTestName2Z;
         b[0] = versusTestName2W;
         b[1] = versusTestName2H;
     } else {
-        a[0] = -versusTestName1X;
-        a[1] = versusTestName1Y;
-        a[2] = versusTestName1Z;
+        a.x = -versusTestName1X;
+        a.y = versusTestName1Y;
+        a.z = versusTestName1Z;
         b[0] = versusTestName1W;
         b[1] = versusTestName1H;
     }
-    primAddSprite(0x61, a, b, -1, 0x6A, 0x11010, 0, 0.0f, 0x214);
+    primAddSprite(0x61, &a, b, -1, 0x6A, 0x11010, 0, 0.0f, 0x214);
 }
 
 void versusTestDrawPlate(s32 side) {
     f32 b[2];
-    f32 a[3];
+    Vec a;
     if (side != 0) {
-        a[0] = versusTestPlate2X;
-        a[1] = versusTestPlate2Y;
-        a[2] = versusTestPlate2Z;
+        a.x = versusTestPlate2X;
+        a.y = versusTestPlate2Y;
+        a.z = versusTestPlate2Z;
         b[0] = versusTestPlate2W;
         b[1] = versusTestPlate2H;
     } else {
-        a[0] = versusTestPlate1X;
-        a[1] = versusTestPlate1Y;
-        a[2] = versusTestPlate1Z;
+        a.x = versusTestPlate1X;
+        a.y = versusTestPlate1Y;
+        a.z = versusTestPlate1Z;
         b[0] = versusTestPlate1W;
         b[1] = versusTestPlate1H;
     }
-    primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0.0f, 0x214);
+    primAddSprite(0x61, &a, b, -1, 0x6A, 0x30000, 0, 0.0f, 0x214);
 }
 
 void versusTestDrawPlateMirror(s32 side) {
     f32 b[2];
-    f32 a[3];
+    Vec a;
     if (side != 0) {
-        a[0] = -versusTestPlate2X;
-        a[1] = versusTestPlate2Y;
-        a[2] = versusTestPlate2Z;
+        a.x = -versusTestPlate2X;
+        a.y = versusTestPlate2Y;
+        a.z = versusTestPlate2Z;
         b[0] = -versusTestPlate2W;
         b[1] = versusTestPlate2H;
     } else {
-        a[0] = -versusTestPlate1X;
-        a[1] = versusTestPlate1Y;
-        a[2] = versusTestPlate1Z;
+        a.x = -versusTestPlate1X;
+        a.y = versusTestPlate1Y;
+        a.z = versusTestPlate1Z;
         b[0] = -versusTestPlate1W;
         b[1] = versusTestPlate1H;
     }
-    primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0.0f, 0x214);
+    primAddSprite(0x61, &a, b, -1, 0x6A, 0x30000, 0, 0.0f, 0x214);
 }
 
 void versusTestDrawStage(void) {

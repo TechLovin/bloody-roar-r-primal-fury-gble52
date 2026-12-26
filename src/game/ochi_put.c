@@ -51,10 +51,10 @@ static s32 viewTObjCount;
 static s32 viewTObjWanted;
 static HSD_TObj *viewTObjFound;
 
-static inline void vecScale_80092294(f32 *v, f32 s) {
-    v[0] *= s;
-    v[1] *= s;
-    v[2] *= s;
+static inline void vecScale_80092294(Vec *v, f32 s) {
+    v->x *= s;
+    v->y *= s;
+    v->z *= s;
 }
 
 static f32 put_vtx[4][2] = { { -5.0f, 10.0f }, { 5.0f, 10.0f }, { 5.0f, 0.0f }, { -5.0f, 0.0f } };
@@ -162,7 +162,7 @@ void viewDrawJoint(HSD_JObj *p) {
     PV_80091CEC(0.0f, 0.0f, 5.0f, 0, 0, 0xFF, 0xFF)
 }
 
-void viewDrawCross(f32 *p, u8 r, u8 g, u8 b, u8 a) {
+void viewDrawCross(Vec *p, u8 r, u8 g, u8 b, u8 a) {
     f32 d = 1.0f;
     u8 mtx[0x30];
     HSD_StateInitDirect(0, 2);
@@ -170,22 +170,22 @@ void viewDrawCross(f32 *p, u8 r, u8 g, u8 b, u8 a) {
     GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
-    GXPosition3f32(p[0] + d, p[1], p[2]);
+    GXPosition3f32(p->x + d, p->y, p->z);
     GXColor4u8(r, g, b, a);
-    GXPosition3f32(p[0] - d, p[1], p[2]);
+    GXPosition3f32(p->x - d, p->y, p->z);
     GXColor4u8(r, g, b, a);
-    GXPosition3f32(p[0], p[1] + d, p[2]);
+    GXPosition3f32(p->x, p->y + d, p->z);
     GXColor4u8(r, g, b, a);
-    GXPosition3f32(p[0], p[1] - d, p[2]);
+    GXPosition3f32(p->x, p->y - d, p->z);
     GXColor4u8(r, g, b, a);
-    GXPosition3f32(p[0], p[1], p[2] + d);
+    GXPosition3f32(p->x, p->y, p->z + d);
     GXColor4u8(r, g, b, a);
-    GXPosition3f32(p[0], p[1], p[2] - d);
+    GXPosition3f32(p->x, p->y, p->z - d);
     GXColor4u8(r, g, b, a);
     GXBegin(0xA8, 0, 2);
-    GXPosition3f32(p[0], p[1], p[2]);
+    GXPosition3f32(p->x, p->y, p->z);
     GXColor4u8(0x40, 0x40, 0x40, 0xFF);
-    GXPosition3f32(p[0], 0.0f, p[2]);
+    GXPosition3f32(p->x, 0.0f, p->z);
     GXColor4u8(0x40, 0x40, 0x40, 0xFF);
 }
 
@@ -297,7 +297,7 @@ void viewCamApply(HSD_CObj *cobj, DebugCam *cam) {
     dp[0] = cam->eye.x - a.x;
     dp[1] = cam->eye.y - a.y;
     dp[2] = cam->eye.z - a.z;
-    vecScale_80092294(dp, cam->speed);
+    vecScale_80092294((Vec *) dp, cam->speed);
     a.x += dp[0];
     a.y += dp[1];
     a.z += dp[2];
@@ -306,7 +306,7 @@ void viewCamApply(HSD_CObj *cobj, DebugCam *cam) {
     dp[0] = cam->interest.x - b.x;
     dp[1] = cam->interest.y - b.y;
     dp[2] = cam->interest.z - b.z;
-    vecScale_80092294(dp, cam->speed);
+    vecScale_80092294((Vec *) dp, cam->speed);
     b.x += dp[0];
     b.y += dp[1];
     b.z += dp[2];
@@ -776,8 +776,8 @@ static inline void setCameraTarget(DebugCam *cam, f32 (*mtx)[4]) {
     cam->interest.z = mtx[2][3];
 }
 
-static inline void printVec(f32 *v) {
-    dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v[0], v[1], v[2]);
+static inline void printVec(Vec *v) {
+    dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v->x, v->y, v->z);
 }
 
 static inline void printQuat(f32 *q) {
@@ -791,8 +791,8 @@ static inline void printMtx(f32 (*mtx)[4]) {
 }
 
 /* Prints an angle vector in degrees */
-static inline void printRotation(f32 *v) {
-    dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", 57.295776f * v[0], 57.295776f * v[1], 57.295776f * v[2]);
+static inline void printRotation(Vec *v) {
+    dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", 57.295776f * v->x, 57.295776f * v->y, 57.295776f * v->z);
 }
 
 /* Reads the translation, scale or rotation (in degrees) of a slot; viewPartSet writes it back */
@@ -1019,17 +1019,17 @@ s32 viewMenuModel(ViewMenu *menu, u16 itemNo) {
                 Vec rot;
                 Quaternion quat;
                 Vec v;
-                f32 pos[3];
+                Vec pos;
                 s32 angle;
                 HSD_Joint *joint = slot->joint;
                 dbgPrintf("JOBJ%x DOBJ%x ROBJ%x\n", obj, HSD_JObjGetDObj(obj), HSD_JObjGetRObj(obj));
                 dbgPrintf("ID%x FLAG%x\n", obj->id, HSD_JObjGetFlags(obj));
                 HSD_JObjGetTranslation(obj, &v);
                 dbgPrintf("T");
-                printVec(&v.x);
+                printVec(&v);
                 HSD_JObjGetScale(obj, &v);
                 dbgPrintf("S");
-                printVec(&v.x);
+                printVec(&v);
                 HSD_JObjGetRotation(obj, &quat);
                 dbgPrintf("R");
                 rot.x = 57.295776f * quat.x;
@@ -1040,26 +1040,26 @@ s32 viewMenuModel(ViewMenu *menu, u16 itemNo) {
                 printMtx(HSD_JObjGetMtxPtr(obj));
                 dbgPrintf("JOINT%x\n", joint);
                 dbgPrintf("T");
-                printVec(&joint->position.x);
+                printVec(&joint->position);
                 dbgPrintf("S");
-                printVec(&joint->scale.x);
+                printVec(&joint->scale);
                 dbgPrintf("R");
-                printRotation(&joint->rotation.x);
+                printRotation(&joint->rotation);
                 dbgPrintf("TSR%x FLAG%x DOBJ%x\n", &model->joints[menu->bone], model->joints[menu->bone].flags, model->joints[menu->bone].dobj);
                 dbgPrintf("T");
-                printVec(&model->joints[menu->bone].translate.x);
+                printVec(&model->joints[menu->bone].translate);
                 dbgPrintf("S");
-                printVec(&model->joints[menu->bone].scale.x);
+                printVec(&model->joints[menu->bone].scale);
                 dbgPrintf("R");
-                printRotation(&model->joints[menu->bone].rotate.x);
+                printRotation(&model->joints[menu->bone].rotate);
                 dbgPrintf("Q");
                 printQuat(&model->joints[menu->bone].quat.x);
                 dbgPrintf("BASEM\n");
                 printMtx(model->joints[menu->bone].mtx);
-                modelGetPos(model, pos);
+                modelGetPos(model, &pos);
                 angle = modelGetAngle(model);
                 dbgPrintf("POS");
-                printVec(pos);
+                printVec(&pos);
                 dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * angle);
                 menu->jobj = obj;
                 menu->target = obj;
@@ -1139,8 +1139,8 @@ void viewMenuFree(void *data) {
 }
 
 void viewMenuUpdate(HSD_GObj *gobj) {
-    f32 move[3];
-    f32 pos[3];
+    Vec move;
+    Vec pos;
 
     ViewMenu *menu;
     Model *model;
@@ -1194,25 +1194,25 @@ void viewMenuUpdate(HSD_GObj *gobj) {
             }
             model = modelGetNth(menu->modelNo);
             if (model->count != 0) {
-                move[2] = 0.0f;
-                move[1] = 0.0f;
-                move[0] = 0.0f;
+                move.z = 0.0f;
+                move.y = 0.0f;
+                move.x = 0.0f;
                 in = &padAll.held;
                 if (*in & 0x10000) {
-                    move[2] = -0.5f;
-                    modelMove(model, move);
+                    move.z = -0.5f;
+                    modelMove(model, &move);
                 }
                 if (*in & 0x20000) {
-                    move[2] = 0.5f;
-                    modelMove(model, move);
+                    move.z = 0.5f;
+                    modelMove(model, &move);
                 }
                 if (*in & 0x40000) {
-                    move[0] = -0.5f;
-                    modelMove(model, move);
+                    move.x = -0.5f;
+                    modelMove(model, &move);
                 }
                 if (*in & 0x80000) {
-                    move[0] = 0.5f;
-                    modelMove(model, move);
+                    move.x = 0.5f;
+                    modelMove(model, &move);
                 }
                 if (*in & 0x40) {
                     modelRotate(model, 0x38E);
@@ -1220,11 +1220,11 @@ void viewMenuUpdate(HSD_GObj *gobj) {
                 if (*in & 0x20) {
                     modelRotate(model, -0x38E);
                 }
-                modelGetPos(model, pos);
+                modelGetPos(model, &pos);
                 n = modelGetAngle(model);
                 dbgPrintf("<FREE MOVE>\n");
                 dbgPrintf("POS");
-                dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", pos[0], pos[1], pos[2]);
+                dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", pos.x, pos.y, pos.z);
                 dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * n);
             }
         }
@@ -1295,7 +1295,7 @@ void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
         menu = HSD_GObjGetUserData(gobj);
         if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
             HSD_CObjGetInterest(HSD_GObjGetHSDObj(gobjFind(0)), &sp);
-            viewDrawCross((f32 *) &sp, 0x80, 0x80, 0x80, 0x80);
+            viewDrawCross(&sp, 0x80, 0x80, 0x80, 0x80);
             if (menu->target != NULL) {
                 viewDrawJoint(menu->target);
             }

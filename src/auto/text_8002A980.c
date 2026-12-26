@@ -16,20 +16,20 @@
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/psappsrt.h"
 
-static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
-    dst[0] = *x;
-    dst[1] = *y;
-    dst[2] = *z;
+static inline void setVector(Vec *dst, f32 *x, f32 *y, f32 *z) {
+    dst->x = *x;
+    dst->y = *y;
+    dst->z = *z;
 }
 
-void hitEffectGuard(Chr *chr, f32 *pos, s32 damageDir, s32 attackAngle, s32 unused4) {
+void hitEffectGuard(Chr *chr, Vec *pos, s32 damageDir, s32 attackAngle, s32 unused4) {
     FightWork *fight;
     LightSlot *slot;
     HSD_LObj *lobj;
     if (!(chr->enemy->moveSetFlags & 0x40)) {
-        sysWork.workVec[0].x = pos[0];
-        sysWork.workVec[0].y = pos[1];
-        sysWork.workVec[0].z = pos[2];
+        sysWork.workVec[0].x = pos->x;
+        sysWork.workVec[0].y = pos->y;
+        sysWork.workVec[0].z = pos->z;
         vecFromLatLong(&sysWork.workVec[1].x, attackAngle - 0x4000, damageDir + 0x4000);
         sysWork.msgFloats[0] = -60.0f;
         sysWork.msgPtrs[0] = NULL;
@@ -38,7 +38,7 @@ void hitEffectGuard(Chr *chr, f32 *pos, s32 damageDir, s32 attackAngle, s32 unus
         taskSendList(0x10, 0x800, 1);
         fight = gameWork.fight;
         lobj = lightCreatePoint(0, 0);
-        HSD_LObjSetPosition(lobj, (Vec *) pos);
+        HSD_LObjSetPosition(lobj, pos);
         HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
         slot = fightLightSet(fight, lobj, 0, 0);
         slot->flags = 1;
@@ -54,7 +54,7 @@ void hitEffectGuard(Chr *chr, f32 *pos, s32 damageDir, s32 attackAngle, s32 unus
     }
 }
 
-void hitEffectCreate(Chr *chr, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 power) {
+void hitEffectCreate(Chr *chr, Vec *hitPos, s32 damageDir, s32 attackAngle, s32 power) {
     f32 *y;
     f32 *z;
     f32 *dir;
@@ -68,7 +68,7 @@ void hitEffectCreate(Chr *chr, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 
     LightSlot *slot;
     HSD_LObj *lobj;
     if (!(chr->enemy->moveSetFlags & 0x40)) {
-        setVector((f32 *) &sysWork.workVec[0], hitPos, y = &hitPos[1], z = &hitPos[2]);
+        setVector((Vec *) &sysWork.workVec[0], &hitPos->x, y = &hitPos->y, z = &hitPos->z);
         dir = &sysWork.workVec[1].x;
         vecFromLatLong(dir, attackAngle - 0x4000, damageDir + 0x4000);
         if (chr->enemy->attackFlags & 0x20000) {
@@ -98,7 +98,7 @@ void hitEffectCreate(Chr *chr, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 
                     dirZ = &dir[2];
                     t->random = *scale / 2.0f;
                     t->random *= 1.8f;
-                    t->pos.x = hitPos[0];
+                    t->pos.x = hitPos->x;
                     t->pos.y = *y;
                     t->pos.z = *z;
                     t->vel.x = *dir;
@@ -107,7 +107,7 @@ void hitEffectCreate(Chr *chr, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 
                     t = psStartGenerator(0, 0, 3);
                     t->random = *scale;
                     t->random *= 1.2f;
-                    t->pos.x = hitPos[0];
+                    t->pos.x = hitPos->x;
                     t->pos.y = *y;
                     t->pos.z = *z;
                     t->vel.x = *dir;
@@ -118,7 +118,7 @@ void hitEffectCreate(Chr *chr, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 
                 t = psStartGenerator(0, 5, 0);
                 if (t != 0) {
                     t->random = sysWork.msgFloats[0];
-                    t->pos.x = hitPos[0];
+                    t->pos.x = hitPos->x;
                     t->pos.y = *y;
                     t->pos.z = *z;
                     t->vel.x = dir[0];
@@ -129,7 +129,7 @@ void hitEffectCreate(Chr *chr, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 
         }
         fight = gameWork.fight;
         lobj = lightCreatePoint(0, 0);
-        HSD_LObjSetPosition(lobj, (Vec *) hitPos);
+        HSD_LObjSetPosition(lobj, hitPos);
         HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
         slot = fightLightSet(fight, lobj, 0, 0);
         slot->flags = 1;
@@ -156,7 +156,7 @@ void hitEffectSpark(Chr *self, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 
     LightSlot *slot;
     HSD_LObj *lobj;
     if (!(self->enemy->moveSetFlags & 0x40)) {
-        setVector((f32 *) &sysWork.workVec[0], pos, y = &pos[1], z = &pos[2]);
+        setVector((Vec *) &sysWork.workVec[0], pos, y = &pos[1], z = &pos[2]);
         dir = &sysWork.workVec[1].x;
         vecFromLatLong(dir, attackAngle + 0x4000, damageDir + 0x4000);
         sysWork.msgPtrs[0] = NULL;

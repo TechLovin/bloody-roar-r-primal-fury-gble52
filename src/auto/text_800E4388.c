@@ -457,14 +457,14 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
         start = bolt->points->self;
         vecCopy_E4768((Vec *)&owner->pos, &start->pos);
         bolt->param.count = 1;
-        mtxFromYDir(bolt->mtx[0], &owner->dir.x);
+        mtxFromYDir(bolt->mtx[0], &owner->dir);
         {
             s32 ang = randRangeInt(0, 65536);
             s32 min = owner->spreadMin;
             vecFromPolar(&dir, randRangeInt(min, owner->spreadMax), ang);
         }
         PSMTXMultVecSR(bolt->mtx, (Vec *) &dir, (Vec *) &dir);
-        mtxFromYDir(bolt->mtx[0], &dir.x);
+        mtxFromYDir(bolt->mtx[0], &dir);
     } else {
         s32 max = param->maxPoints;
         s32 lo = max / 4;
@@ -506,7 +506,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
             dir.x = ((f32 *)&dst->pos)[0] - prev->pos.x;
             dir.y = ((f32 *)&dst->pos)[1] - prev->pos.y;
             dir.z = ((f32 *)&dst->pos)[2] - prev->pos.z;
-            mtxFromYDir(bolt->mtx[0], &dir.x);
+            mtxFromYDir(bolt->mtx[0], &dir);
         }
     }
     return bolt;

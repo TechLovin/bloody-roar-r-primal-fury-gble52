@@ -29,8 +29,8 @@ s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out);
 s32 colCapsuleSphere(ColShape *a, ColShape *b, f32 *out);
 s32 colCapsuleBox(ColShape *a, ColShape *b, f32 *out);
 s32 colCapsuleBox2(ColShape *a, ColShape *b, f32 *out);
-void colProjectPointSide(ColShape *obj, f32 *point, f32 *dst);
-void fn_8001A3A4(ColShape *shape, f32 *point, f32 *dst);
+void colProjectPointSide(ColShape *obj, Vec *point, f32 *dst);
+void fn_8001A3A4(ColShape *shape, Vec *point, Vec *dst);
 Txg *txgLoad(char *path, s32 flags);
 void txgRelocate(Txg *tbl, s32 unused1);
 

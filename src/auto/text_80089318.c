@@ -733,7 +733,7 @@ void obj2dDraw(void *p) {
         spriteCurClear();
         break;
     case 0x40:
-        primAddSprite(obj->primFlags, obj->pos3d, obj->size3d, obj->color, obj->primTex, obj->primImage, obj->uv, obj->rotZ, obj->drawFlags);
+        primAddSprite(obj->primFlags, (Vec *) obj->pos3d, obj->size3d, obj->color, obj->primTex, obj->primImage, obj->uv, obj->rotZ, obj->drawFlags);
         break;
     }
 }

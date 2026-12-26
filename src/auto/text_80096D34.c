@@ -1165,7 +1165,7 @@ s32 testPrimTask(s32 *state, u32 msg) {
         {
             Vec start = { 0.0f, 0.0f, 0.0f };
             Vec end = { 0.0f, 64.0f, 0.0f };
-            primAddLine((f32 *) &start, (f32 *) &end, 0xFF000040, 0xFFFF, 6, 0);
+            primAddLine(&start, &end, 0xFF000040, 0xFFFF, 6, 0);
         }
         {
             Vec fan[5] = {
@@ -1180,29 +1180,29 @@ s32 testPrimTask(s32 *state, u32 msg) {
             Vec pos = { 0.0f, 16.0f, 0.0f };
             f32 size[2] = { 32.0f, 32.0f };
             f32 uv[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
-            primAddSprite(1, (f32 *) &pos, size, -0x40, 0x10000000, testPrimImage << 8, NULL, 0.0f, 0x636);
+            primAddSprite(1, &pos, size, -0x40, 0x10000000, testPrimImage << 8, NULL, 0.0f, 0x636);
             uv[0][1] += testPrimScroll;
             uv[1][1] += testPrimScroll;
             uv[2][1] += testPrimScroll;
             uv[3][1] += testPrimScroll;
-            primAddSprite(0x71, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x10000, uv[0], 0.0f, 0x236);
+            primAddSprite(0x71, &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x10000, uv[0], 0.0f, 0x236);
             uv[0][0] += testPrimScroll;
             uv[1][0] += testPrimScroll;
             uv[2][0] += testPrimScroll;
             uv[3][0] += testPrimScroll;
             pos.x = 64.0f;
-            primAddSprite(0x31, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x20000, uv[0], 0.0f, 0x236);
+            primAddSprite(0x31, &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x20000, uv[0], 0.0f, 0x236);
             pos.x = -64.0f;
-            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
             pos.z += 64.0f;
-            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
             pos.z += 64.0f;
-            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
             pos.z += 64.0f;
-            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
             pos.z = 0.0f;
             pos.x = 128.0f;
-            primAddSprite(0x29, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x50000, NULL, testPrimFrame * 8 % 360, 0x236);
+            primAddSprite(0x29, &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x50000, NULL, testPrimFrame * 8 % 360, 0x236);
         }
         if (pauseState.active == 0) {
             testPrimScroll += 0.01f;
@@ -1242,12 +1242,12 @@ s32 testPrimTask(s32 *state, u32 msg) {
             mtx[1][3] = -32.0f;
             mtx[2][3] = 32.0f;
             dbgDrawAxes(NULL, mtx, 1.0f);
-            dbgDrawBox(0, mtx, (f32 *) &boxMin, (f32 *) &boxMax, -1, 0x1C0000);
+            dbgDrawBox(0, mtx, &boxMin, &boxMax, -1, 0x1C0000);
         }
         {
             Vec centre = { 0.0f, 32.0f, 32.0f };
-            dbgDrawCross(NULL, (f32 *) &centre, -0x80, 1.0f);
-            dbgDrawCircle(0, (f32 *) &centre, -1, 16.0f);
+            dbgDrawCross(NULL, &centre, -0x80, 1.0f);
+            dbgDrawCircle(0, &centre, -1, 16.0f);
         }
         w = testPrimSize / 640.0f;
         h = testPrimSize / 480.0f;
@@ -1352,7 +1352,7 @@ s32 testTextTask(s32 *state, u32 msg) {
         uv[0] = 0.9f;
         uv[1] = 0.9f;
         primFlagsOr(1);
-        primAddDisc((f32 *) &testTextDiscPos, (u32 *) (-1), uv, 16.0f, 0.0f, 0x20, 0x10000000, 0, 0x700);
+        primAddDisc(&testTextDiscPos, (u32 *) (-1), uv, 16.0f, 0.0f, 0x20, 0x10000000, 0, 0x700);
         primFlagsAnd(-2);
         if (padAll.held & 0x10) {
             if (padAll.pressed & 4) {
@@ -1396,10 +1396,10 @@ static inline u8 getEffectMode(s32 settings) {
     return settings & 0xF0;
 }
 
-static inline void setVec3(f32 *v, f32 x, f32 y, f32 z) {
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
+static inline void setVec3(Vec *v, f32 x, f32 y, f32 z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
 }
 
 /* angle of the joint markers: swings between -20 and 20 degrees */
@@ -1524,7 +1524,7 @@ s32 testBoneTask(TestBoneWork *work, u32 msg) {
                             for (i = 3; i < 21; i++) {
                                 if (getJointObj(joints, i) != NULL) {
                                     mtxGetTrans(jobjGetMtx(getJointObj(joints, i)), &pos);
-                                    primAddDisc(&pos.x, colors, NULL, 3.2f, angle, 0x10, 0, 0, 0x226);
+                                    primAddDisc(&pos, colors, NULL, 3.2f, angle, 0x10, 0, 0, 0x226);
                                 }
                             }
                         }
@@ -1547,7 +1547,7 @@ s32 testBoneTask(TestBoneWork *work, u32 msg) {
                         for (i = 3; i < 21; i++) {
                             if (getJointObj(joints, i) != NULL) {
                                 mtxGetTrans(jobjGetMtx(getJointObj(joints, i)), &pos);
-                                primAddDisc(&pos.x, colors, size, 3.2f, angle, 0x10, 0x10000000, 0, 0x616);
+                                primAddDisc(&pos, colors, size, 3.2f, angle, 0x10, 0x10000000, 0, 0x616);
                             }
                         }
                         if (work->chrB->model != NULL && work->chrB->model->count != 0) {
@@ -1570,7 +1570,7 @@ s32 testBoneTask(TestBoneWork *work, u32 msg) {
                                 for (i = 3; i < 21; i++) {
                                     if (getJointObj(other, i) != NULL) {
                                         mtxGetTrans(jobjGetMtx(getJointObj(other, i)), &pos);
-                                        primAddDisc(&pos.x, colors, size, 3.2f, angle, 0x10, 0x20000000, 0, 0x626);
+                                        primAddDisc(&pos, colors, size, 3.2f, angle, 0x10, 0x20000000, 0, 0x626);
                                     }
                                 }
                             }
@@ -1613,8 +1613,8 @@ s32 testBoneTask(TestBoneWork *work, u32 msg) {
                     primFlagsOr(1);
                     if ((leftHand = getJointObj(joints, 10)) != NULL) {
                         handMtx = jobjGetMtx(leftHand);
-                        setVec3(rot, 1.0f, 0.0f, 0.0f);
-                        mtxMultVecSR(rot, handMtx, rot);
+                        setVec3((Vec *) rot, 1.0f, 0.0f, 0.0f);
+                        mtxMultVecSR((Vec *) rot, handMtx, (Vec *) rot);
                         axisToRot(rot, rot);
                         degrees = testBoneFrame * 8 % 360;
                         rot[3] = degrees;
@@ -1623,8 +1623,8 @@ s32 testBoneTask(TestBoneWork *work, u32 msg) {
                     }
                     if ((rightHand = getJointObj(joints, 14)) != NULL) {
                         handMtx = jobjGetMtx(rightHand);
-                        setVec3(rot, 1.0f, 0.0f, 0.0f);
-                        mtxMultVecSR(rot, handMtx, rot);
+                        setVec3((Vec *) rot, 1.0f, 0.0f, 0.0f);
+                        mtxMultVecSR((Vec *) rot, handMtx, (Vec *) rot);
                         axisToRot(rot, rot);
                         degrees = testBoneFrame * 8 % 360;
                         rot[3] = degrees;
@@ -1890,7 +1890,7 @@ static inline s32 JointEdit_Frame(JointEdit *m, Model **model, s32 *player, s32 
     ModelJoint *e;
     u32 open;
     s32 k;
-    f32 pos[3];
+    Vec pos;
 
     if (padAll.held & 0x10) {
         padToggleFlagOnPress(&m->open, 0x200, 1);
@@ -1917,8 +1917,8 @@ static inline s32 JointEdit_Frame(JointEdit *m, Model **model, s32 *player, s32 
                 }
                 testCamControl(gameWork.fight->camera, 1);
                 if (!(m->freeCam & 1) && e->jobj != NULL) {
-                    mtxGetTrans(jobjGetMtx(e->jobj), (Vec *) pos);
-                    testCamSetTarget(gameWork.fight->camera, pos);
+                    mtxGetTrans(jobjGetMtx(e->jobj), &pos);
+                    testCamSetTarget(gameWork.fight->camera, &pos);
                 }
             }
         }
@@ -2890,11 +2890,11 @@ s32 hitMarkTask(HitMark *mark, u32 msg) {
             break;
         }
         if (mark->flags & 0x100) {
-            primAddDisc(mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0x20000000, 0, flags);
+            primAddDisc((Vec *) mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0x20000000, 0, flags);
         } else if (mark->flags & 0x200) {
-            primAddDisc(mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0, 0, flags);
+            primAddDisc((Vec *) mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0, 0, flags);
         } else {
-            primAddDisc(mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0x10000000, 0, flags);
+            primAddDisc((Vec *) mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0x10000000, 0, flags);
         }
         if ((mark->flags & 0x1000) && mark->flashTime != 0) {
             spriteBeginCentered(0, 0);
@@ -2933,20 +2933,20 @@ s32 hitMarkTask(HitMark *mark, u32 msg) {
     return 0;
 }
 
-HitMark *hitMarkCreate(s32 flags, f32 *pos1, f32 *pos2, f32 radius, f32 scaleU, f32 scaleV) {
+HitMark *hitMarkCreate(s32 flags, Vec *pos1, Vec *pos2, f32 radius, f32 scaleU, f32 scaleV) {
     HitMark *p = (HitMark *) taskCreate(0xF, hitMarkTask, sizeof(HitMark));
     if (pos1 != NULL && pos2 != NULL) {
-        p->pos[0] = 0.5f * (pos1[0] + pos2[0]);
-        p->pos[1] = 0.5f * (pos1[1] + pos2[1]);
-        p->pos[2] = 0.5f * (pos1[2] + pos2[2]);
+        p->pos[0] = 0.5f * (pos1->x + pos2->x);
+        p->pos[1] = 0.5f * (pos1->y + pos2->y);
+        p->pos[2] = 0.5f * (pos1->z + pos2->z);
     } else if (pos1 != NULL) {
-        p->pos[0] = pos1[0];
-        p->pos[1] = pos1[1];
-        p->pos[2] = pos1[2];
+        p->pos[0] = pos1->x;
+        p->pos[1] = pos1->y;
+        p->pos[2] = pos1->z;
     } else {
-        p->pos[0] = pos2[0];
-        p->pos[1] = pos2[1];
-        p->pos[2] = pos2[2];
+        p->pos[0] = pos2->x;
+        p->pos[1] = pos2->y;
+        p->pos[2] = pos2->z;
     }
     p->radius = radius;
     p->uvScale[0] = scaleU;
@@ -3227,7 +3227,7 @@ void testZListProc(HSD_GObj *unused0) {
     }
 }
 
-void testDrawCross(f32 *p, u32 c0, u32 c1, f32 d) {
+void testDrawCross(Vec *p, u32 c0, u32 c1, f32 d) {
     Mtx viewMtx;
 
     HSD_ClearVtxDesc();
@@ -3242,12 +3242,12 @@ void testDrawCross(f32 *p, u32 c0, u32 c1, f32 d) {
     GXLoadPosMtxImm(viewMtx, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
-    GXPosition3f32(p[0] + d, p[1], p[2]); GXColor1u32(c0);
-    GXPosition3f32(p[0] - d, p[1], p[2]); GXColor1u32(c0);
-    GXPosition3f32(p[0], p[1] + d, p[2]); GXColor1u32(c0);
-    GXPosition3f32(p[0], p[1] - d, p[2]); GXColor1u32(c0);
-    GXPosition3f32(p[0], p[1], p[2] + d); GXColor1u32(c1);
-    GXPosition3f32(p[0], p[1], p[2] - d); GXColor1u32(c1);
+    GXPosition3f32(p->x + d, p->y, p->z); GXColor1u32(c0);
+    GXPosition3f32(p->x - d, p->y, p->z); GXColor1u32(c0);
+    GXPosition3f32(p->x, p->y + d, p->z); GXColor1u32(c0);
+    GXPosition3f32(p->x, p->y - d, p->z); GXColor1u32(c0);
+    GXPosition3f32(p->x, p->y, p->z + d); GXColor1u32(c1);
+    GXPosition3f32(p->x, p->y, p->z - d); GXColor1u32(c1);
 }
 
 void testDrawInterest(HSD_GObj *gobj, u32 pass) {
@@ -3258,7 +3258,7 @@ void testDrawInterest(HSD_GObj *gobj, u32 pass) {
     cobj = HSD_CObjGetCurrent();
     if ((pass == 0U) && (cobj != NULL) && ((p = HSD_CObjGetInterestWObj(cobj)) != NULL)) {
         HSD_WObjGetPosition(p, &pos);
-        testDrawCross(&pos.x, -0x80, 0xFF000080, 1.0f);
+        testDrawCross(&pos, -0x80, 0xFF000080, 1.0f);
     }
 }
 
@@ -4542,7 +4542,7 @@ s32 faceEditTask(void *menu, u32 msg) {
     Model *initObj;
     int i;
     int frame;
-    f32 pos[3];
+    Vec pos;
 
     if (msg != 0) {
         if (msg & 1) {
@@ -4586,8 +4586,8 @@ s32 faceEditTask(void *menu, u32 msg) {
                             testCamControl(gameWork.fight->camera, 0x11);
                         }
                         if (!(m->unk70 & 1)) {
-                            mtxGetTrans(jobjGetMtx(obj->joints[6].jobj), (Vec *) pos);
-                            testCamSetTarget(gameWork.fight->camera, pos);
+                            mtxGetTrans(jobjGetMtx(obj->joints[6].jobj), &pos);
+                            testCamSetTarget(gameWork.fight->camera, &pos);
                         }
                     }
                 }

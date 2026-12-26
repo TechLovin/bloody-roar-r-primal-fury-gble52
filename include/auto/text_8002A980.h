@@ -6,8 +6,8 @@
 #include "auto/text_8003CC08.h"
 
 
-void hitEffectGuard(Chr *chr, f32 *pos, s32 damageDir, s32 attackAngle, s32 unused4);
-void hitEffectCreate(Chr *chr, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 power);
+void hitEffectGuard(Chr *chr, Vec *pos, s32 damageDir, s32 attackAngle, s32 unused4);
+void hitEffectCreate(Chr *chr, Vec *hitPos, s32 damageDir, s32 attackAngle, s32 power);
 void hitEffectSpark(Chr *self, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 unused4);
 void fn_8002AFE0(Chr *unused0, f32 *unused1, s32 unused2, s32 unused3, s32 unused4);
 void chrJointEffect(Chr *chr, s32 joint, s32 unused2, s32 unused3, s32 unused4);

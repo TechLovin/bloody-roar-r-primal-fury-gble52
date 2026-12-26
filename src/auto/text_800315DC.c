@@ -37,16 +37,16 @@ static inline void vec_scaleXYZ(f32 *x, f32 *y, f32 *z, f32 scale) {
     *z *= scale;
 }
 
-static inline void vec_copy(f32 *dst, f32 *src) {
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
+static inline void vec_copy(Vec *dst, Vec *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-static inline void vec_lerpXYZ(f32 *x, f32 *y, f32 *z, f32 *from, f32 *to, f32 t) {
-    *x = t * (to[0] - from[0]) + from[0];
-    *y = t * (to[1] - from[1]) + from[1];
-    *z = t * (to[2] - from[2]) + from[2];
+static inline void vec_lerpXYZ(f32 *x, f32 *y, f32 *z, Vec *from, Vec *to, f32 t) {
+    *x = t * (to->x - from->x) + from->x;
+    *y = t * (to->y - from->y) + from->y;
+    *z = t * (to->z - from->z) + from->z;
 }
 
 
@@ -456,8 +456,8 @@ void hitUpdatePositions(Chr *chr, s32 unused1) {
     Model *model;
     s16 *map;
     s32 idx;
-    f32 v[3];
-    f32 w[3];
+    Vec v;
+    Vec w;
     s32 joint;
 
     model = chr->model;
@@ -479,38 +479,38 @@ void hitUpdatePositions(Chr *chr, s32 unused1) {
             if (idx >= 0) {
                 py = &e->end[1];
                 pz = &e->end[2];
-                vec_copy(e->start, e->end);
-                vec_copy(v, e->pos);
+                vec_copy((Vec *) e->start, (Vec *) e->end);
+                vec_copy(&v, (Vec *) e->pos);
                 if (e->flags & 0x20000000) {
-                    PSMTXMultVec(getJointMtx(model, (s32) e->mtx2), (Vec *) v, (Vec *) w);
-                    PSMTXMultVec(getJointMtx(model, idx), (Vec *) v, (Vec *) v);
-                    vec_lerpXYZ(&e->end[0], py, pz, w, v, getHitBlend(e));
+                    PSMTXMultVec(getJointMtx(model, (s32) e->mtx2), &v, &w);
+                    PSMTXMultVec(getJointMtx(model, idx), &v, &v);
+                    vec_lerpXYZ(&e->end[0], py, pz, &w, &v, getHitBlend(e));
                 } else {
-                    PSMTXMultVec(getJointMtx(model, idx), (Vec *) v, (Vec *) e->end);
+                    PSMTXMultVec(getJointMtx(model, idx), &v, (Vec *) e->end);
                 }
             }
         }
     }
 }
 
-void hitGetCenter(ColSet *set, f32 *center) {
-    f32 *y = &center[1];
-    f32 *z = &center[2];
+void hitGetCenter(ColSet *set, Vec *center) {
+    f32 *y = &center->y;
+    f32 *z = &center->z;
     f32 cnt = 0.0f;
     s32 i;
-    center[0] = 0.0f;
-    center[1] = 0.0f;
-    center[2] = 0.0f;
+    center->x = 0.0f;
+    center->y = 0.0f;
+    center->z = 0.0f;
     for (i = 0; i < set->count; i++) {
         ColShape *e = &set->shapes[i];
         if ((e->flags & 3) == 0 && e->depth > 0.0f) {
-            center[0] += e->mtx[0][3];
-            center[1] += e->mtx[1][3];
-            center[2] += e->mtx[2][3];
+            center->x += e->mtx[0][3];
+            center->y += e->mtx[1][3];
+            center->z += e->mtx[2][3];
             cnt += 1.0f;
         }
     }
-    vec_scaleXYZ(center, y, z, 1.0f / cnt);
+    vec_scaleXYZ(&center->x, y, z, 1.0f / cnt);
 }
 
 s32 hitTest(Chr *chr, Chr *target, f32 *hitPos) {
@@ -518,7 +518,7 @@ s32 hitTest(Chr *chr, Chr *target, f32 *hitPos) {
     u32 m = chr->attackFlags & 0x1000;
     ColSet *set;
     s32 i;
-    f32 center[3];
+    Vec center;
 
     hitPos[3] = 0.0f;
     if (ret != 0 && m == 0) {
@@ -551,10 +551,10 @@ s32 hitTest(Chr *chr, Chr *target, f32 *hitPos) {
             hitPos[0] = 0.5f * (e->start[0] - e->end[0]) + e->end[0];
             hitPos[1] = 0.5f * (e->start[1] - e->end[1]) + e->end[1];
             hitPos[2] = 0.5f * (e->start[2] - e->end[2]) + e->end[2];
-            hitGetCenter(target->hitSetB, center);
-            hitPos[0] = 0.5f * (hitPos[0] - center[0]) + center[0];
-            *y = 0.5f * (*y - center[1]) + center[1];
-            *z = 0.5f * (*z - center[2]) + center[2];
+            hitGetCenter(target->hitSetB, &center);
+            hitPos[0] = 0.5f * (hitPos[0] - center.x) + center.x;
+            *y = 0.5f * (*y - center.y) + center.y;
+            *z = 0.5f * (*z - center.z) + center.z;
             hitPos[3] = 1.0f;
             return 1;
         }
@@ -563,7 +563,7 @@ s32 hitTest(Chr *chr, Chr *target, f32 *hitPos) {
 }
 
 
-s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, f32 *hitPos) {
+s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, Vec *hitPos) {
     s32 damage;
     s32 power;
     u32 guard;
@@ -978,9 +978,9 @@ s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, f32 *hitPos) {
             react |= 0x10;
         }
         if (react & 0x80000) {
-            fn_8002AFE0(b, hitPos, b->damageDir, a->attackAngle, power);
+            fn_8002AFE0(b, &hitPos->x, b->damageDir, a->attackAngle, power);
         } else {
-            hitEffectSpark(b, hitPos, b->damageDir, a->attackAngle, power);
+            hitEffectSpark(b, &hitPos->x, b->damageDir, a->attackAngle, power);
         }
         result |= 0x20;
     }
@@ -1243,18 +1243,18 @@ s32 hitUpdate(Chr *chr, s32 unused1) {
                 power = 0x19;
             }
             fightCamShake(power, 4);
-            hitMarkCreate(0x1000, hitPos, otherHitPos, 0.1 * (f32)(power * 2), 1.05f, 1.05f);
-            hitMarkCreate(0x413, hitPos, otherHitPos, 0.1 * (f32)(power >> 1), 0.9f, 0.9f);
-            hitMarkCreate(0x181, hitPos, otherHitPos, 0.1 * (f32)power, 0.9f, 0.9f);
+            hitMarkCreate(0x1000, (Vec *) hitPos, (Vec *) otherHitPos, 0.1 * (f32)(power * 2), 1.05f, 1.05f);
+            hitMarkCreate(0x413, (Vec *) hitPos, (Vec *) otherHitPos, 0.1 * (f32)(power >> 1), 0.9f, 0.9f);
+            hitMarkCreate(0x181, (Vec *) hitPos, (Vec *) otherHitPos, 0.1 * (f32)power, 0.9f, 0.9f);
             hitApplyOffset(chr, other, scale, hit, hitPos);
             hitApplyOffset(other, chr, otherScale, otherHit, otherHitPos);
         }
     }
     if (hit != 0) {
-        hitApply(chr, other, scale, hit, hitPos);
+        hitApply(chr, other, scale, hit, (Vec *) hitPos);
     }
     if (otherHit != 0) {
-        hitApply(other, chr, otherScale, otherHit, otherHitPos);
+        hitApply(other, chr, otherScale, otherHit, (Vec *) otherHitPos);
     }
     if (!(chr->actionFlags & 0x48000)) {
         if (!(chr->stateFlags & 0x04000000)) {
@@ -1328,7 +1328,7 @@ void bodyPushApart(Chr *a, s32 unused1) {
     f32 wo;
     f32 wa;
     Vec v;
-    f32 u[3];
+    Vec u;
     f32 w[3];
     s32 i;
 
@@ -1378,7 +1378,7 @@ void bodyPushApart(Chr *a, s32 unused1) {
             && (0.0f != v.x || 0.0f != v.z)) {
             v.y = 0.0f;
             BtlVec_Normalize(&v);
-            pushVec((Vec *)u, &v, dist, wo, total);
+            pushVec(&u, &v, dist, wo, total);
             pushVec((Vec *)w, &v, -dist, wa, total);
         } else {
             v.x = a->model->joints[0].jobj->mtx[2][2];
@@ -1387,7 +1387,7 @@ void bodyPushApart(Chr *a, s32 unused1) {
             if (a->stateFlags & 0x400000) {
                 wo *= -1.0f;
             }
-            pushVec((Vec *)u, &v, dist, wo, total);
+            pushVec(&u, &v, dist, wo, total);
             v.x = o->model->joints[0].jobj->mtx[2][2];
             v.y = 0.0f;
             v.z = -o->model->joints[0].jobj->mtx[0][2];
@@ -1396,17 +1396,17 @@ void bodyPushApart(Chr *a, s32 unused1) {
             }
             pushVec((Vec *)w, &v, dist, wa, total);
         }
-        modelMove(a->model, u);
-        modelMove(o->model, w);
+        modelMove(a->model, &u);
+        modelMove(o->model, (Vec *) w);
         modelShiftJoints(a->model);
         modelShiftJoints(o->model);
     }
 }
 
-s32 wallPush(Chr *p, f32 *v) {
+s32 wallPush(Chr *p, Vec *v) {
     s32 blocked = 0;
     s32 grounded = 0;
-    f32 *dir = v;
+    Vec *dir = v;
     Vec face;
     f32 rootX;
     f32 rootY;
@@ -1659,7 +1659,7 @@ s32 wallPushRingOut(Chr *p) {
             }
             p->wallAngle = ((vecGetYaw((Vec *) p->wallDir) + 0x8000 - vecGetYaw(&face)) << 16) >> 16;
         }
-        modelMove(p->model, (f32 *) &dir);
+        modelMove(p->model, (Vec *) &dir);
         modelShiftJoints(p->model);
         return 1;
     }
@@ -1692,21 +1692,21 @@ void wallUpdate(Chr *a, s32 unused1) {
         if (a->stateFlags & 0x80000) {
             wallPushRingOut(a);
         } else {
-            r31 = wallPush(a, v1);
+            r31 = wallPush(a, (Vec *) v1);
         }
         if (b->stateFlags & 0x80000) {
             wallPushRingOut(b);
         } else {
-            r30 = wallPush(b, v2);
+            r30 = wallPush(b, (Vec *) v2);
         }
         if (r31 != 0 || r30 != 0) {
             if (fn_isPaired(a, b)) {
                 v1[0] += v2[0];
                 v1[1] += v2[1];
                 v1[2] += v2[2];
-                modelMove(a->model, v1);
+                modelMove(a->model, (Vec *) v1);
                 modelShiftJoints(a->model);
-                modelMove(b->model, v1);
+                modelMove(b->model, (Vec *) v1);
                 modelShiftJoints(b->model);
                 return;
             }
@@ -1743,34 +1743,34 @@ void wallUpdate(Chr *a, s32 unused1) {
                     v2[2] = 0.0f;
                 }
                 if (a->actionFlags & 0x8000) {
-                    modelMove(a->model, v1);
+                    modelMove(a->model, (Vec *) v1);
                     modelShiftJoints(a->model);
                 } else {
                     vec_scale(tmp, v2, 0.75f);
                     tmp[0] += v1[0];
                     tmp[1] += v1[1];
                     tmp[2] += v1[2];
-                    modelMove(a->model, tmp);
+                    modelMove(a->model, (Vec *) tmp);
                     modelShiftJoints(a->model);
                 }
                 if (b->actionFlags & 0x8000) {
-                    modelMove(b->model, v2);
+                    modelMove(b->model, (Vec *) v2);
                     modelShiftJoints(b->model);
                 } else {
                     vec_scale(tmp, v1, 0.75f);
                     tmp[0] += v2[0];
                     tmp[1] += v2[1];
                     tmp[2] += v2[2];
-                    modelMove(b->model, tmp);
+                    modelMove(b->model, (Vec *) tmp);
                     modelShiftJoints(b->model);
                 }
             } else {
                 if (r31 != 0) {
-                    modelMove(a->model, v1);
+                    modelMove(a->model, (Vec *) v1);
                     modelShiftJoints(a->model);
                 }
                 if (r30 != 0) {
-                    modelMove(b->model, v2);
+                    modelMove(b->model, (Vec *) v2);
                     modelShiftJoints(b->model);
                 }
             }

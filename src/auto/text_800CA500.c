@@ -88,16 +88,16 @@ typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
 /* what an operand of the matrix ops (fxOpMtx) points at: a matrix register, or floats in place */
 typedef union FxMtxArg { f32 (*mtx)[4]; f32 f[4]; } FxMtxArg;
 
-static inline void fx_mtx_put_col(f32 (*dst)[4], s32 col, f32 *src) {
-    dst[0][col] = src[0];
-    dst[1][col] = src[1];
-    dst[2][col] = src[2];
+static inline void fx_mtx_put_col(f32 (*dst)[4], s32 col, Vec *src) {
+    dst[0][col] = src->x;
+    dst[1][col] = src->y;
+    dst[2][col] = src->z;
 }
 
-static inline void fx_mtx_get_col(f32 (*src)[4], s32 col, f32 *dst) {
-    dst[0] = src[0][col];
-    dst[1] = src[1][col];
-    dst[2] = src[2][col];
+static inline void fx_mtx_get_col(f32 (*src)[4], s32 col, Vec *dst) {
+    dst->x = src[0][col];
+    dst->y = src[1][col];
+    dst->z = src[2][col];
 }
 
 static inline void fx_mtx_move_col(f32 (*dst)[4], s32 dstCol, f32 (*src)[4], s32 srcCol) {
@@ -1640,7 +1640,7 @@ u32 *fxOpVec(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 13:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        axisToEuler((f32 *) a, (f32 *) b);
+        axisToEuler(a, (f32 *) b);
         break;
     case 14:
         p = fxGetOperand(script->regs, &a, p);
@@ -1650,7 +1650,7 @@ u32 *fxOpVec(FxOwner *obj, FxScript *script, u32 *p) {
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
         p = fxGetOperand(script->regs, &c15, p);
         fx_vec_copy(a, b);
-        vecBounce((f32 *) a, (f32 *) c15, *(f32 *)p);
+        vecBounce(a, (f32 *) c15, *(f32 *)p);
         p++;
         break;
     case 16:
@@ -1707,7 +1707,7 @@ u32 *fxOpMtx(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 2:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        fx_mtx_put_col(a->mtx, p[0], b->f);
+        fx_mtx_put_col(a->mtx, p[0], (Vec *) b->f);
         p++;
         break;
     case 3:
@@ -1717,7 +1717,7 @@ u32 *fxOpMtx(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 4:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        fx_mtx_get_col(b->mtx, p[1], a->f);
+        fx_mtx_get_col(b->mtx, p[1], (Vec *) a->f);
         if (p[0] != 0) {
             a->f[3] = 0.0f;
         }
@@ -1749,7 +1749,7 @@ u32 *fxOpMtx(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 10:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        mtxFromYDir((f32 *) a->mtx, (f32 *) b);
+        mtxFromYDir((f32 *) a->mtx, (Vec *) b);
         break;
     case 11:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
@@ -1773,7 +1773,7 @@ u32 *fxOpMtx(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 13:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        mtxFromAxisDir((f32 *) a->mtx, p[0], (f32 *) b);
+        mtxFromAxisDir((f32 *) a->mtx, p[0], (Vec *) b);
         p++;
         break;
     case 14:
@@ -2043,11 +2043,11 @@ u32 *fxOpModel(FxOwner *obj, FxScript *script, u32 *p) {
     }
     case 7:
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        modelSetPos((Model *) *a, (f32 *)b);
+        modelSetPos((Model *) *a, (Vec *) b);
         break;
     case 8:
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        modelGetPos((Model *) *a, (f32 *)b);
+        modelGetPos((Model *) *a, (Vec *) b);
         break;
     case 9:
         q = fxGetOperand(script->regs, &a, p);
@@ -2598,7 +2598,7 @@ u32 *fxOpPart(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            mtxFromYDir((f32 *)obj->models[i]->model->joints[q[0]].mtx, b);
+            mtxFromYDir((f32 *)obj->models[i]->model->joints[q[0]].mtx, (Vec *) b);
         }
         p = q + 1;
         break;
@@ -3434,7 +3434,7 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            mtxFromAxisDir((f32 *)obj->models[i]->model->joints[q[0]].mtx, q[1], (f32 *)sp18);
+            mtxFromAxisDir((f32 *)obj->models[i]->model->joints[q[0]].mtx, q[1], (Vec *) sp18);
         }
         p = q + 2;
         break;
@@ -4289,7 +4289,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         p = fxGetOperand(script->regs, &max, p);
         p = fxGetOperand(script->regs, &accel, p);
         range = (f32 *)fxGetOperand(script->regs, &axis, p);
-        mtxFromYDir(mtx[0], (f32 *)axis);
+        mtxFromYDir(mtx[0], (Vec *) axis);
         if (i < 0) {
             end = obj->modelCount;
             i = 0;
@@ -4639,10 +4639,10 @@ u32 *fxOpHit(FxOwner *obj, FxScript *script, u32 *p) {
                 Vec pos;
                 v = &mid;
                 d4_vec_middle((Vec *) face->end, (Vec *) face->start, v);
-                hitGetCenter(atk->hitSetB, (f32 *)&pos);
+                hitGetCenter(atk->hitSetB, &pos);
                 w = &pos;
                 d4_vec_middle(w, v, (Vec *)a);
-                vecFromAngles((f32 *)b, -(def->enemy->damageDir + 0x4000), -(def->attackAngle + 0x4000));
+                vecFromAngles((Vec *) b, -(def->enemy->damageDir + 0x4000), -(def->attackAngle + 0x4000));
                 script->cmp = 1;
                 break;
             }

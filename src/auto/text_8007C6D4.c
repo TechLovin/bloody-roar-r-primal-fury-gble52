@@ -309,10 +309,10 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
         }
         switch (flags & 0xF00) {
         case 0:
-            primAddDisc(pos, colors, NULL, 0.1 * *(f32 *)&q[1], 0.0f, 16, 0, 0, op);
+            primAddDisc((Vec *) pos, colors, NULL, 0.1 * *(f32 *)&q[1], 0.0f, 16, 0, 0, op);
             break;
         case 0x100:
-            primAddDisc(pos, colors, scrDiscSize, 0.1 * *(f32 *)&q[1], 0.0f, 16, 0x10000000, 0, op | 0x400);
+            primAddDisc((Vec *) pos, colors, scrDiscSize, 0.1 * *(f32 *)&q[1], 0.0f, 16, 0x10000000, 0, op | 0x400);
             break;
         }
         p = q + 2;
@@ -425,7 +425,7 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         FightCam *cam;
         p = scrGetOperand(script, thread, &a, p);
         cam = (FightCam *)*a;
-        vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->eyeToAngle.y, 182.04445f * cam->eyeToAngle.x, cam->eyeToAngle.z);
+        vecFromAnglesScaled(&cam->work, 182.04445f * cam->eyeToAngle.y, 182.04445f * cam->eyeToAngle.x, cam->eyeToAngle.z);
         if (cam->moveFlags & 8) {
             PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->work);
         } else {
@@ -438,7 +438,7 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
     case 8:
         p = scrGetOperand(script, thread, &a, p);
         cam = (FightCam *)*a;
-        vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->atToAngle.y, 182.04445f * cam->atToAngle.x, cam->atToAngle.z);
+        vecFromAnglesScaled(&cam->work, 182.04445f * cam->atToAngle.y, 182.04445f * cam->atToAngle.x, cam->atToAngle.z);
         if (cam->moveFlags & 0x80) {
             PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->work);
         } else {
@@ -760,16 +760,16 @@ static inline f32 tbl_cos(int angle) {
     return sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
-static inline void scrVecCopy(f32 *dst, f32 *src) {
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
+static inline void scrVecCopy(f32 *dst, Vec *src) {
+    dst[0] = src->x;
+    dst[1] = src->y;
+    dst[2] = src->z;
 }
 
-static inline void scrVecAdd(f32 *dst, f32 *a, f32 *b) {
-    dst[0] = a[0] + b[0];
-    dst[1] = a[1] + b[1];
-    dst[2] = a[2] + b[2];
+static inline void scrVecAdd(Vec *dst, Vec *a, Vec *b) {
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
 }
 
 /* 8-bit argument of a script command word. */
@@ -1045,19 +1045,19 @@ u32 *scrOpAction(Script *owner, ScrThread *thread, u32 *p) {
             pos[0] = x + stageGetCenterMtx(0)[0][3];
             pos[1] = stageGetGroundY(0);
             pos[2] = y + stageGetCenterMtx(0)[2][3];
-            modelSetPos(chr->model, pos);
+            modelSetPos(chr->model, (Vec *) pos);
             break;
         case 1:
             pos[0] = x;
             pos[2] = y;
-            scrVecAdd(pos, chr->pos, pos);
-            modelSetPos(chr->model, pos);
+            scrVecAdd((Vec *) pos, (Vec *) chr->pos, (Vec *) pos);
+            modelSetPos(chr->model, (Vec *) pos);
             break;
         case 2:
             pos[0] = x;
             pos[2] = y;
-            scrVecAdd(pos, chr->enemy->pos, pos);
-            modelSetPos(enemy->model, pos);
+            scrVecAdd((Vec *) pos, (Vec *) chr->enemy->pos, (Vec *) pos);
+            modelSetPos(enemy->model, (Vec *) pos);
             break;
         case 3:
             y *= chr->motion->tracks[1].scale;
@@ -1076,51 +1076,51 @@ u32 *scrOpAction(Script *owner, ScrThread *thread, u32 *p) {
             chr->motion->tracks[3].values[0].value[0] = 0.0f;
             chr->motion->tracks[3].values[0].value[1] = 0.0f;
             chr->motion->tracks[3].values[0].value[2] = 0.0f;
-            modelSetPos(chr->model, pos);
+            modelSetPos(chr->model, (Vec *) pos);
             break;
         case 4:
-            scrVecCopy(pos, chr->pos);
+            scrVecCopy(pos, (Vec *) chr->pos);
             if (0.0001f + (chr->pos[1] - chr->groundY) < -x) {
                 pos[1] = chr->groundY - x;
-                modelSetPos(chr->model, pos);
+                modelSetPos(chr->model, (Vec *) pos);
             }
             break;
         case 5:
             if (chr->pos[1] - chr->groundY > 2.5) break;
-            scrVecCopy(pos, chr->pos);
+            scrVecCopy(pos, (Vec *) chr->pos);
             pos[1] = chr->groundY - x;
-            modelSetPos(chr->model, pos);
+            modelSetPos(chr->model, (Vec *) pos);
             break;
         case 6:
-            scrVecCopy(pos, chr->wallPos);
+            scrVecCopy(pos, (Vec *) chr->wallPos);
             pos[1] -= x;
-            modelSetPos(chr->model, pos);
+            modelSetPos(chr->model, (Vec *) pos);
             break;
         case 7:
-            scrVecCopy(pos, chr->pos);
+            scrVecCopy(pos, (Vec *) chr->pos);
             pos[0] = chr->model->joints[3].jobj->mtx[0][3];
             pos[2] = chr->model->joints[3].jobj->mtx[2][3];
-            modelSetPos(chr->model, pos);
+            modelSetPos(chr->model, (Vec *) pos);
             break;
         case 8:
             pos[0] = y * tbl_cos(-(chr->modelAngle + SCR_HI(p[1]) * 16));
             pos[2] = y * -tbl_sin(-(chr->modelAngle + SCR_HI(p[1]) * 16));
-            scrVecAdd(pos, chr->pos, pos);
-            modelSetPos(chr->model, pos);
+            scrVecAdd((Vec *) pos, (Vec *) chr->pos, (Vec *) pos);
+            modelSetPos(chr->model, (Vec *) pos);
             break;
         case 9:
-            scrVecCopy(pos, chr->pos);
+            scrVecCopy(pos, (Vec *) chr->pos);
             pos[1] = chr->groundY - x;
-            modelSetPos(chr->model, pos);
+            modelSetPos(chr->model, (Vec *) pos);
             break;
         case 10:
             pos[0] = y * -tbl_sin(scrEnemyAngle(chr, SCR_HI(p[1]) * 16));
             pos[2] = y * tbl_cos(scrEnemyAngle(chr, SCR_HI(p[1]) * 16));
-            scrVecAdd(pos, chr->pos, pos);
-            modelSetPos(chr->model, pos);
+            scrVecAdd((Vec *) pos, (Vec *) chr->pos, (Vec *) pos);
+            modelSetPos(chr->model, (Vec *) pos);
             break;
         }
-        modelGetPos(chr->model, chr->pos);
+        modelGetPos(chr->model, (Vec *) chr->pos);
         p += 2;
         break;
     }
@@ -1171,8 +1171,8 @@ u32 *scrOpAction(Script *owner, ScrThread *thread, u32 *p) {
             pos[0] = chr->model->joints[3].jobj->mtx[0][3];
             pos[1] = chr->pos[1];
             pos[2] = chr->model->joints[3].jobj->mtx[2][3];
-            modelSetPos(chr->model, pos);
-            modelGetPos(chr->model, chr->pos);
+            modelSetPos(chr->model, (Vec *) pos);
+            modelGetPos(chr->model, (Vec *) chr->pos);
             scrSetModelAngle(chr, chr->damageDir + 0x8000 - angle);
             break;
         case 10:

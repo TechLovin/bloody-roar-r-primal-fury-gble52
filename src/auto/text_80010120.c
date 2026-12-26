@@ -350,7 +350,7 @@ Model *modelGetChild(Model *model, s32 index) {
 }
 #pragma function_align 4
 
-void axisToMtxSRT(f32 *m, f32 *v, f32 *scale, f32 *pos, u32 unused) {
+void axisToMtxSRT(f32 *m, f32 *v, Vec *scale, Vec *pos, u32 unused) {
     f32 rot[3][4];
     f32 inv, a, b, e, t, s, c;
     s32 i;
@@ -397,19 +397,19 @@ void axisToMtxSRT(f32 *m, f32 *v, f32 *scale, f32 *pos, u32 unused) {
         m[10] = c;
     }
     if (scale != NULL) {
-        m[0] *= scale[0];
-        m[4] *= scale[0];
-        m[8] *= scale[0];
-        m[1] *= scale[1];
-        m[5] *= scale[1];
-        m[9] *= scale[1];
-        m[2] *= scale[2];
-        m[6] *= scale[2];
-        m[10] *= scale[2];
+        m[0] *= scale->x;
+        m[4] *= scale->x;
+        m[8] *= scale->x;
+        m[1] *= scale->y;
+        m[5] *= scale->y;
+        m[9] *= scale->y;
+        m[2] *= scale->z;
+        m[6] *= scale->z;
+        m[10] *= scale->z;
     }
-    m[3] = pos[0];
-    m[7] = pos[1];
-    m[11] = pos[2];
+    m[3] = pos->x;
+    m[7] = pos->y;
+    m[11] = pos->z;
 }
 
 /* Copies a joint's pose to its JObj, unless the JObj keeps its own, and makes the matrix. */
@@ -417,7 +417,7 @@ void jointMakeMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx) {
     HSD_JObj *parent;
     if (!(joint->flags & 2)) {
         if (!(joint->flags & 4)) {
-            axisToEuler(&joint->rotate.x, &joint->quat.x);
+            axisToEuler(&joint->rotate, &joint->quat.x);
         }
         jobj->rotate.x = joint->rotate.x;
         jobj->rotate.y = joint->rotate.y;
@@ -431,7 +431,7 @@ void jointMakeMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx) {
     }
     if (!(joint->flags & 6)) {
         parent = jobj->parent;
-        axisToMtxSRT((f32 *) mtx, &joint->quat.x, &jobj->scale.x, &jobj->translate.x, (u32) ((parent != NULL && parent->scl != NULL) ? parent->scl : NULL));
+        axisToMtxSRT((f32 *) mtx, &joint->quat.x, &jobj->scale, &jobj->translate, (u32) ((parent != NULL && parent->scl != NULL) ? parent->scl : NULL));
         return;
     }
     parent = jobj->parent;
@@ -443,7 +443,7 @@ static inline void makeJointMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx) {
     Vec *scale;
     if (!(joint->flags & 2)) {
         if (!(joint->flags & 4)) {
-            axisToEuler(&joint->rotate.x, &joint->quat.x);
+            axisToEuler(&joint->rotate, &joint->quat.x);
         }
         jobj->rotate.x = joint->rotate.x;
         jobj->rotate.y = joint->rotate.y;
@@ -461,7 +461,7 @@ static inline void makeJointMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx) {
         } else {
             scale = NULL;
         }
-        axisToMtxSRT((f32 *) mtx, &joint->quat.x, &jobj->scale.x, &jobj->translate.x, (u32) scale);
+        axisToMtxSRT((f32 *) mtx, &joint->quat.x, &jobj->scale, &jobj->translate, (u32) scale);
     } else {
         if (jobjHasScale(jobj->parent)) {
             scale = jobj->parent->scl;
@@ -916,33 +916,33 @@ void modelRotate(Model *model, int angle) {
     }
 }
 
-void modelSetPos(Model *model, f32 *pos) {
-    f32 v[3];
+void modelSetPos(Model *model, Vec *pos) {
+    Vec v;
     if (model->flags & 0x400) {
-        modelGetPos(model, v);
-        model->mtx[0][3] += pos[0] - v[0];
-        model->mtx[1][3] += pos[1] - v[1];
-        model->mtx[2][3] += pos[2] - v[2];
+        modelGetPos(model, &v);
+        model->mtx[0][3] += pos->x - v.x;
+        model->mtx[1][3] += pos->y - v.y;
+        model->mtx[2][3] += pos->z - v.z;
         REMAKE_ROOT_MTX(model);
     } else {
-        modelGetPos(model, v);
-        model->mtx[2][3] += pos[0] - v[0];
-        model->mtx[0][3] += pos[1] - v[1];
-        model->mtx[1][3] += pos[2] - v[2];
+        modelGetPos(model, &v);
+        model->mtx[2][3] += pos->x - v.x;
+        model->mtx[0][3] += pos->y - v.y;
+        model->mtx[1][3] += pos->z - v.z;
         remakeRootMtx(model);
     }
 }
 
-void modelMove(Model *model, f32 *offset) {
+void modelMove(Model *model, Vec *offset) {
     if (model->flags & 0x400) {
-        model->mtx[0][3] += offset[0];
-        model->mtx[1][3] += offset[1];
-        model->mtx[2][3] += offset[2];
+        model->mtx[0][3] += offset->x;
+        model->mtx[1][3] += offset->y;
+        model->mtx[2][3] += offset->z;
         REMAKE_ROOT_MTX(model);
     } else {
-        model->mtx[2][3] += offset[0];
-        model->mtx[0][3] += offset[1];
-        model->mtx[1][3] += offset[2];
+        model->mtx[2][3] += offset->x;
+        model->mtx[0][3] += offset->y;
+        model->mtx[1][3] += offset->z;
         remakeRootMtx(model);
     }
 }
@@ -954,13 +954,13 @@ s32 modelGetAngle(Model *model) {
     return mathAtan2(root->mtx[2][2], root->mtx[0][2]);
 }
 
-void modelGetPos(Model *model, f32 *pos) {
+void modelGetPos(Model *model, Vec *pos) {
     ModelJoint *joint = model->joints;
     HSD_JObj *root = joint->jobj;
     setupJointMtx(model, joint, root);
-    pos[0] = root->mtx[0][3];
-    pos[1] = root->mtx[1][3];
-    pos[2] = root->mtx[2][3];
+    pos->x = root->mtx[0][3];
+    pos->y = root->mtx[1][3];
+    pos->z = root->mtx[2][3];
 }
 
 static inline void vecCopy3(Vec *dst, Vec *src) {

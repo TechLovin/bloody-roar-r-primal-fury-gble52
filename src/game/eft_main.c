@@ -249,7 +249,7 @@ void fxPackViewport(f32 *vp, HSD_CObj *cobj) {
     vp[5] = 1.0f;
 }
 
-s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 tolerance) {
+s32 fxTestDepth(HSD_CObj *cobj, Vec *c, u32 tolerance) {
     char projection[0x20];
     f32 viewport[8];
     char viewMtx[0x30];
@@ -281,7 +281,7 @@ s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 tolerance) {
     viewport[3] = cobj->viewport.bottom;
     viewport[4] = 0.0f;
     viewport[5] = 1.0f;
-    GXProject(c[0], c[1], c[2], (MtxPtr) viewMtx, (f32 *) projection, viewport, &o.x, &o.y, &o.z);
+    GXProject(c->x, c->y, c->z, (MtxPtr) viewMtx, (f32 *) projection, viewport, &o.x, &o.y, &o.z);
     if (o.x < cobj->viewport.left || o.x > cobj->viewport.right) {
         return 1;
     }

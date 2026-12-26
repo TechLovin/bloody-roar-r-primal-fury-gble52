@@ -99,7 +99,7 @@ u32 *scrOpMtxJoint(Script *script, ScrThread *thread, u32 *c) {
         break;
     case 2:
         c = scrGetTwoOperands(script, thread, &p54, &p50, c);
-        mtxFromYDir((f32 *)p54, (f32 *)p50);
+        mtxFromYDir((f32 *)p54, (Vec *) p50);
         break;
     case 3: {
         HSD_DObj *dobj;
@@ -175,7 +175,7 @@ u32 *scrOpMtxJoint(Script *script, ScrThread *thread, u32 *c) {
         w->y = mtx[1][3];
         w->z = mtx[2][3];
         vecAdd(&dir, &base);
-        modelSetPos(model, &dir.x);
+        modelSetPos(model, &dir);
         modelUpdate(model);
         break;
     }

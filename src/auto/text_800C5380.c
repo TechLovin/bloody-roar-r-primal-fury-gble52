@@ -97,9 +97,9 @@ void vecFromPolarX(Vec *out, s32 x, s32 y) {
 }
 
 /* not in the game, but its constants are; GUESS: name and code */
-void vecFromAngleDeg(f32 *out, s32 angle) {
-    out[1] = 0.0f;
-    out[0] = cos(0.017453292f * angle);
+void vecFromAngleDeg(Vec *out, s32 angle) {
+    out->y = 0.0f;
+    out->x = cos(0.017453292f * angle);
 }
 
 void vec2Lerp(Vec *out, Vec *a, Vec *b, f32 t) {
@@ -110,13 +110,13 @@ void vec2Lerp(Vec *out, Vec *a, Vec *b, f32 t) {
     out->y = t * a->y + u * b->y;
 }
 
-void mtxFromYAxis(f32 *out, f32 *in) {
+void mtxFromYAxis(f32 *out, Vec *in) {
     f32 y[3], x[3], z[3];
     f32 len;
 
-    y[0] = in[0];
-    y[1] = in[1];
-    y[2] = in[2];
+    y[0] = in->x;
+    y[1] = in->y;
+    y[2] = in->z;
     if (fabs_bits(y[1]) > 0.9f) {
         x[0] = 1.0f;
         x[2] = x[1] = 0.0f;
@@ -152,17 +152,17 @@ void mtxFromYAxis(f32 *out, f32 *in) {
     out[10] = z[2];
 }
 
-void mtxFromYDir(f32 *mtx, f32 *dir) {
+void mtxFromYDir(f32 *mtx, Vec *dir) {
     Vec c, a, b;
     Vec *pc = &c;
     f32 len;
 
-    len = PSVECMag((Vec *) dir);
+    len = PSVECMag(dir);
     if (0.0f != len) {
         len = 1.0f / len;
-        pc->x = dir[0] * len;
-        pc->y = dir[1] * len;
-        pc->z = dir[2] * len;
+        pc->x = dir->x * len;
+        pc->y = dir->y * len;
+        pc->z = dir->z * len;
     }
     if (fabs_bits(pc->y) > 0.9f) {
         a.x = 1.0f;
@@ -199,14 +199,14 @@ void mtxFromYDir(f32 *mtx, f32 *dir) {
     mtx[10] = b.z;
 }
 
-void mtxFromAxisDir(f32 *mtx, s32 axis, f32 *dir) {
+void mtxFromAxisDir(f32 *mtx, s32 axis, Vec *dir) {
     Vec a, b, c;
     f32 *pa = (f32 *)&a;
     Vec *pb = &b;
     f32 len;
-    pa[0] = dir[0];
-    pa[1] = dir[1];
-    pa[2] = dir[2];
+    pa[0] = dir->x;
+    pa[1] = dir->y;
+    pa[2] = dir->z;
     if (fabs_bits(a.y) > 0.9f) {
         b.x = 1.0f;
         b.z = b.y = 0.0f;

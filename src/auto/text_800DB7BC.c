@@ -278,7 +278,7 @@ void fxTrailAddPoint(FxTrail *a) {
     void *mtx;
     f32 one = 1.0f;
     f32 step, t, u;
-    f32 pos[3];
+    Vec pos;
     Vec v;
     Vec d;
     Vec w;
@@ -287,9 +287,9 @@ void fxTrailAddPoint(FxTrail *a) {
     step = one / a->steps;
     t = step;
     idx = a->head;
-    PSMTXMultVec(mtx, &a->pos, (Vec *) pos);
+    PSMTXMultVec(mtx, &a->pos, &pos);
     if (a->flags & 0x40000) {
-        id = fxTestDepth(camGetCObj(0), pos, 0x3E8);
+        id = fxTestDepth(camGetCObj(0), &pos, 0x3E8);
     }
     for (i = 0; i < a->steps; i++) {
         u = one - t;
@@ -1873,7 +1873,7 @@ void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b) {
     void *mtx;
     Vec pos;
     Vec last;
-    f32 dir[3];
+    Vec dir;
     Vec v;
     Vec d;
     Vec w;
@@ -1909,7 +1909,7 @@ void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b) {
         for (j = 0; len > seg; j++) {
             if (j == 0) {
                 Trail_VecNormalize((Vec *)&d, (Vec *)&dir);
-                mtxFromYAxis(m, dir);
+                mtxFromYAxis(m, &dir);
             }
             vecFromPolarDeg(&d, 90.0f, -180.0f + 360.0f * HSD_Rand() / 65536.0f);
             PSMTXMultVecSR((f32 (*)[4]) m, &d, &d);

@@ -41,8 +41,8 @@ static inline void vec_reflect(Vec *vel, Vec *n, f32 dot) {
 
 void mathInitTables(void) {
     int i;
-    sinTable = (f32 *) heapAlloc(&mainHeap, 0x10000);
-    atanTable = (s16 *) heapAlloc(&mainHeap, 0x1002);
+    sinTable = heapAlloc(&mainHeap, 0x10000);
+    atanTable = heapAlloc(&mainHeap, 0x1002);
     for (i = 0; i < 0x4000; i++) {
         sinTable[i] = sin(0.017453292f * (360.0f * i / 16384.0f));
     }
@@ -99,35 +99,35 @@ s32 vecGetPitch(Vec *v) {
     return mathAtan2(v->y, len);
 }
 
-void vecFromAngles(f32 *out, s32 x, s32 y) {
+void vecFromAngles(Vec *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
-    out[0] = sinTable[(a + 0x1000) & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
-    out[1] = sinTable[b & 0x3FFF];
-    out[2] = sinTable[a & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
+    out->x = sinTable[(a + 0x1000) & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
+    out->y = sinTable[b & 0x3FFF];
+    out->z = sinTable[a & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
 }
 
-void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale) {
+void vecFromAnglesScaled(Vec *out, s32 x, s32 y, f32 scale) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
-    out[0] = sinTable[(a + 0x1000) & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
-    out[1] = sinTable[b & 0x3FFF];
-    out[2] = sinTable[a & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
-    out[0] *= scale;
-    out[1] *= scale;
-    out[2] *= scale;
+    out->x = sinTable[(a + 0x1000) & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
+    out->y = sinTable[b & 0x3FFF];
+    out->z = sinTable[a & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
+    out->x *= scale;
+    out->y *= scale;
+    out->z *= scale;
 }
 
-void vecBounce(f32 *v, f32 *w, f32 k) {
+void vecBounce(Vec *v, f32 *w, f32 k) {
     f32 *y;
     f32 *z;
-    f32 dot = w[0] * v[0] + w[1] * *(y = &v[1]) + w[2] * *(z = &v[2]);
+    f32 dot = w[0] * v->x + w[1] * *(y = &v->y) + w[2] * *(z = &v->z);
 
     if (dot >= 0.0f) {
         return;
     }
-    vec_reflect((Vec *)v, (Vec *)w, dot);
-    vec_scaleXYZ(v, y, z, 1.0f - k);
+    vec_reflect(v, (Vec *)w, dot);
+    vec_scaleXYZ(&v->x, y, z, 1.0f - k);
 }
 
 /* 0x10000 steps to a full turn. Unused, name and body are a guess: the original's constants
@@ -136,10 +136,10 @@ static f32 angle_toDegrees(f32 angle) {
     return 0.0054931640625f * angle;
 }
 
-void axisToEuler(f32 *euler, f32 *axis) {
-    euler[2] = 0.017453292f * 0.0054931640625f * mathAtan2(axis[1], axis[0]);
-    euler[1] = 0.017453292f * 0.0054931640625f * mathAtan2(-axis[2], sqrtf(axis[1] * axis[1] + axis[0] * axis[0]));
-    euler[0] = 0.017453292f * axis[3];
+void axisToEuler(Vec *euler, f32 *axis) {
+    euler->z = 0.017453292f * 0.0054931640625f * mathAtan2(axis[1], axis[0]);
+    euler->y = 0.017453292f * 0.0054931640625f * mathAtan2(-axis[2], sqrtf(axis[1] * axis[1] + axis[0] * axis[0]));
+    euler->x = 0.017453292f * axis[3];
 }
 
 void mathAxisToRot(f32 *rot, f32 *axis) {

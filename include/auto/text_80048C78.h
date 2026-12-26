@@ -7,6 +7,6 @@
 #include "auto/text_80046AE8.h"
 
 s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type);
-s32 stageBreakCreate(Stage *stage, Model *model, f32 *pos);
+s32 stageBreakCreate(Stage *stage, Model *model, Vec *pos);
 
 #endif

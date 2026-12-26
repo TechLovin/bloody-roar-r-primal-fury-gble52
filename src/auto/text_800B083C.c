@@ -75,8 +75,8 @@ static inline f32 fabs_bits(f32 v) {
     return v;
 }
 
-void vecZero(f32 *v) {
-    v[0] = v[1] = v[2] = 0.0f;
+void vecZero(Vec *v) {
+    v->x = v->y = v->z = 0.0f;
 }
 
 void vec4Zero(f32 *v) {
@@ -121,39 +121,39 @@ void mtxGetAxis(MtxPtr m, u8 axis, Vec *out) {
     }
 }
 
-void vecClamp(f32 *src, f32 *dst, f32 lo, f32 hi) {
-    if (src[0] < lo) {
-        dst[0] = lo;
+void vecClamp(Vec *src, Vec *dst, f32 lo, f32 hi) {
+    if (src->x < lo) {
+        dst->x = lo;
     }
-    if (src[1] < lo) {
-        dst[1] = lo;
+    if (src->y < lo) {
+        dst->y = lo;
     }
-    if (src[2] < lo) {
-        dst[2] = lo;
+    if (src->z < lo) {
+        dst->z = lo;
     }
-    if (src[0] > hi) {
-        dst[0] = hi;
+    if (src->x > hi) {
+        dst->x = hi;
     }
-    if (src[1] > hi) {
-        dst[1] = hi;
+    if (src->y > hi) {
+        dst->y = hi;
     }
-    if (src[2] > hi) {
-        dst[2] = hi;
+    if (src->z > hi) {
+        dst->z = hi;
     }
 }
 
-void vecClampYZ(f32 *src, f32 *dst, f32 lo, f32 hi) {
-    if (src[1] < lo) {
-        dst[1] = lo;
+void vecClampYZ(Vec *src, Vec *dst, f32 lo, f32 hi) {
+    if (src->y < lo) {
+        dst->y = lo;
     }
-    if (src[2] < lo) {
-        dst[2] = lo;
+    if (src->z < lo) {
+        dst->z = lo;
     }
-    if (src[1] > hi) {
-        dst[1] = hi;
+    if (src->y > hi) {
+        dst->y = hi;
     }
-    if (src[2] > hi) {
-        dst[2] = hi;
+    if (src->z > hi) {
+        dst->z = hi;
     }
 }
 
@@ -198,8 +198,8 @@ void mtxPrint(f32 (*m)[4]) {
     OSReport("    %+2.4f,%+2.4f,%+2.4f:%+2.4f\n", m[2][0], m[2][1], m[2][2], m[2][3]);
 }
 
-void vecPrint(f32 *v) {
-    OSReport("Vec %+2.4f,%+2.4f,%+2.4f\n", v[0], v[1], v[2]);
+void vecPrint(Vec *v) {
+    OSReport("Vec %+2.4f,%+2.4f,%+2.4f\n", v->x, v->y, v->z);
 }
 
 /* swaps the x and y axes */
@@ -241,63 +241,63 @@ f32 truncDecimals(u32 decimals, f32 value) {
     return res;
 }
 
-void mtxMultVec(f32 *out, MtxPtr m, f32 *v) {
-    if (0.0f == absBits(v[2]) + (absBits(v[0]) + absBits(v[1]))) {
-        out[0] = 0.0f;
-        out[1] = 0.0f;
-        out[2] = 0.0f;
+void mtxMultVec(Vec *out, MtxPtr m, Vec *v) {
+    if (0.0f == absBits(v->z) + (absBits(v->x) + absBits(v->y))) {
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
         return;
     }
-    PSMTXMultVec(m, (Vec *) v, (Vec *) out);
+    PSMTXMultVec(m, v, out);
 }
 
-void mtxMultVecSR(f32 *out, MtxPtr m, f32 *v) {
+void mtxMultVecSR(Vec *out, MtxPtr m, Vec *v) {
     Mtx t;
-    if (0.0f == absBits(v[2]) + (absBits(v[0]) + absBits(v[1]))) {
-        out[0] = 0.0f;
-        out[1] = 0.0f;
-        out[2] = 0.0f;
+    if (0.0f == absBits(v->z) + (absBits(v->x) + absBits(v->y))) {
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
         return;
     }
     t[0][0] = m[0][0]; t[1][0] = m[1][0]; t[2][0] = m[2][0];
     t[0][1] = m[0][1]; t[1][1] = m[1][1]; t[2][1] = m[2][1];
     t[0][2] = m[0][2]; t[1][2] = m[1][2]; t[2][2] = m[2][2];
     t[2][3] = 0.0f; t[1][3] = 0.0f; t[0][3] = 0.0f;
-    PSMTXMultVec(t, (Vec *) v, (Vec *) out);
+    PSMTXMultVec(t, v, out);
 }
 
-s32 vecNormalize(f32 *dst, f32 *src, u8 axis) {
+s32 vecNormalize(Vec *dst, f32 *src, u8 axis) {
     f32 *x = &src[0];
     f32 *y;
     f32 *z;
-    f32 *out = dst;
+    Vec *out = dst;
     f32 len;
 
     if (fabs_bits(src[0]) + fabs_bits(*(y = &src[1])) + fabs_bits(*(z = &src[2]))) {
         len = PSVECMag((Vec *) src);
         if (0.0f != len) {
             len = 1.0f / len;
-            out[0] = *x * len;
-            out[1] = *y * len;
-            out[2] = *z * len;
+            out->x = *x * len;
+            out->y = *y * len;
+            out->z = *z * len;
         }
         return 1;
     }
     switch (axis) {
     case 0x78:
     case 0x58:
-        out[0] = 1.0f;
-        out[1] = out[2] = 0.0f;
+        out->x = 1.0f;
+        out->y = out->z = 0.0f;
         break;
     case 0x79:
     case 0x59:
-        out[1] = 1.0f;
-        out[0] = out[2] = 0.0f;
+        out->y = 1.0f;
+        out->x = out->z = 0.0f;
         break;
     case 0x7A:
     case 0x5A:
-        out[2] = 1.0f;
-        out[0] = out[1] = 0.0f;
+        out->z = 1.0f;
+        out->x = out->y = 0.0f;
         break;
     }
     return 0;
@@ -853,10 +853,10 @@ s32 fadeTask(Fade *obj, u32 msg) {
     return 0;
 }
 
-void testCamSetTarget(FightCam *cam, f32 *pos) {
-    cam->at.x = pos[0];
-    cam->at.y = pos[1];
-    cam->at.z = pos[2];
+void testCamSetTarget(FightCam *cam, Vec *pos) {
+    cam->at.x = pos->x;
+    cam->at.y = pos->y;
+    cam->at.z = pos->z;
 }
 
 void testCamControl(FightCam *camera, s32 flags) {

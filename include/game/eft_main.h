@@ -39,6 +39,6 @@ void fxProject(Vec *out, HSD_CObj *cobj, Vec *pos);
 s32 fxMakeProjection(HSD_CObj *cobj, Mtx44Ptr mtx);
 void fxPackProjection(f32 *d, f32 *s, s32 n);
 void fxPackViewport(f32 *vp, HSD_CObj *cobj);
-s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 tolerance);
+s32 fxTestDepth(HSD_CObj *cobj, Vec *c, u32 tolerance);
 
 #endif

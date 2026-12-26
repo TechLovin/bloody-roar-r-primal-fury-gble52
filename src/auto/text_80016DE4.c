@@ -39,22 +39,22 @@ static inline void unlink_node(ColSet *p, s32 *cnt) {
     }
 }
 
-static inline void set_v3(f32 *v, f32 x, f32 y, f32 z) {
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
+static inline void set_v3(Vec *v, f32 x, f32 y, f32 z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
 }
 
-static inline void copy_v3(f32 *dst, f32 *src) {
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
+static inline void copy_v3(Vec *dst, Vec *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-static inline void clear_v3(f32 *v) {
-    v[0] = 0.0f;
-    v[1] = 0.0f;
-    v[2] = 0.0f;
+static inline void clear_v3(Vec *v) {
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
 }
 
 /* vector along x, used to measure a matrix's scale */
@@ -105,7 +105,7 @@ static inline void init_node(ColSet *p, ColSet *h, s32 *cnt) {
 ColSet *colSetCreate(s32 count, ColList *cols) {
     ColSet *p;
     s32 i;
-    p = (ColSet *) (heapAlloc(&mainHeap, count * sizeof(ColShape) + sizeof(ColSet)));
+    p = heapAlloc(&mainHeap, count * sizeof(ColShape) + sizeof(ColSet));
     if (p == NULL) return NULL;
     init_node(p, (ColSet *)cols, &cols->count);
     p->count = count;
@@ -123,7 +123,7 @@ ColSet *colSetCreate(s32 count, ColList *cols) {
 ColSet *colSetCreateIn(s32 count, ColList *cols) {
     ColSet *p;
     s32 i;
-    p = (ColSet *) (heapAlloc(&mainHeap, count * sizeof(ColShape) + sizeof(ColSet)));
+    p = heapAlloc(&mainHeap, count * sizeof(ColShape) + sizeof(ColSet));
     if (p == NULL) return NULL;
     p->unk20 = 0;
     p->unk28 = 0;
@@ -239,7 +239,7 @@ void colSetUnlink(ColSet *a, ColList *b) {
 
 
 /* draw a box, in world space when it has no matrix */
-static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags) {
+static inline void draw_box(void *mtx, Vec *min, Vec *max, u32 color, u32 flags) {
     if (mtx == NULL) {
         dbgDrawBox(0, sysWork.identityMtx, min, max, color, flags);
     } else {
@@ -255,56 +255,56 @@ void colSetDraw(ColSet *set, s32 rgba) {
     for (i = 0; i < set->count; i++, e++) {
         if (e->flags & 3) continue;
         if (e->flags & 4) {
-            f32 pos[3];
+            Vec pos;
             if (e->mtx == NULL) {
-                clear_v3(pos);
+                clear_v3(&pos);
             } else {
-                copy_v3(pos, e->start);
-                PSMTXMultVec(e->mtx, (Vec *) pos, (Vec *) pos);
+                copy_v3(&pos, (Vec *) e->start);
+                PSMTXMultVec(e->mtx, &pos, &pos);
             }
             if (!(e->flags & 0x10000)) {
-                dbgDrawCircle(0, pos, color, e->radius);
+                dbgDrawCircle(0, &pos, color, e->radius);
             } else {
                 f32 r[4];
                 set_x4(r, e->radius);
-                mtxMultVecSR(r, e->mtx, r);
-                dbgDrawCircle(0, pos, color, PSVECMag((Vec *) r));
+                mtxMultVecSR((Vec *) r, e->mtx, (Vec *) r);
+                dbgDrawCircle(0, &pos, color, PSVECMag((Vec *) r));
             }
         } else if (e->flags & 8) {
-            f32 start[3];
-            f32 end[3];
-            copy_v3(start, e->start);
-            copy_v3(end, e->end);
+            Vec start;
+            Vec end;
+            copy_v3(&start, (Vec *) e->start);
+            copy_v3(&end, (Vec *) e->end);
             if (e->mtx != NULL) {
-                PSMTXMultVec(e->mtx, (Vec *) start, (Vec *) start);
+                PSMTXMultVec(e->mtx, &start, &start);
                 if (!(e->flags & 0x10000000)) {
                     if (e->mtx2 != NULL && !(e->flags & 0x20000000)) {
-                        PSMTXMultVec(e->mtx2, (Vec *) end, (Vec *) end);
+                        PSMTXMultVec(e->mtx2, &end, &end);
                     } else {
                         void *mtx = e->mtx;
-                        PSMTXMultVec(mtx, (Vec *) end, (Vec *) end);
+                        PSMTXMultVec(mtx, &end, &end);
                     }
                 }
             }
-            dbgDrawLine(0, start, end, color);
+            dbgDrawLine(0, &start, &end, color);
             if (e->radius > 0.0f) {
                 if (!(e->flags & 0x10000)) {
-                    dbgDrawCircle(0, start, color, e->radius);
-                    dbgDrawCircle(0, end, color, e->radius);
+                    dbgDrawCircle(0, &start, color, e->radius);
+                    dbgDrawCircle(0, &end, color, e->radius);
                 } else {
                     f32 r[4];
                     f32 len;
                     set_x4(r, e->radius);
-                    mtxMultVecSR(r, e->mtx, r);
+                    mtxMultVecSR((Vec *) r, e->mtx, (Vec *) r);
                     len = PSVECMag((Vec *) r);
-                    dbgDrawCircle(0, start, color, len);
-                    dbgDrawCircle(0, end, color, len);
+                    dbgDrawCircle(0, &start, color, len);
+                    dbgDrawCircle(0, &end, color, len);
                 }
             }
         } else if (e->flags & 0x10) {
-            draw_box(e->mtx, e->start, e->end, color, e->flags);
+            draw_box(e->mtx, (Vec *) e->start, (Vec *) e->end, color, e->flags);
         } else if (e->flags & 0x20) {
-            draw_box(e->mtx, e->start, e->end, color, e->flags);
+            draw_box(e->mtx, (Vec *) e->start, (Vec *) e->end, color, e->flags);
         } else if (e->flags & 0x40) {
         } else if (e->flags & 0x80) {
         } else if (e->flags & 0x100) {
@@ -390,7 +390,7 @@ f32 colSumPush(ColList *list) {
     return v;
 }
 
-f32 colProjectPoint(f32 *point, ColList *list) {
+f32 colProjectPoint(Vec *point, ColList *list) {
     Vec4 *dst = &sysWork.workVec[0];
     Vec4 *src = (Vec4 *)&point;
     f32 ret;
@@ -404,7 +404,7 @@ f32 colProjectPoint(f32 *point, ColList *list) {
                 ret = s->depth;
                 if (0.0f != ret) {
                     if (s->flags & 0x10) colProjectPointSide(s, point, (f32 *) dst);
-                    else if (s->flags & 0x20) fn_8001A3A4(s, point, (f32 *) dst);
+                    else if (s->flags & 0x20) fn_8001A3A4(s, point, (Vec *) dst);
                     else { dst->x = src->x; dst->y = src->y; dst->z = src->z; dst->w = src->w; }
                 }
             }
@@ -413,12 +413,12 @@ f32 colProjectPoint(f32 *point, ColList *list) {
     return ret;
 }
 
-f32 colFindNearest(f32 *point, ColList *list) {
+f32 colFindNearest(Vec *point, ColList *list) {
     SysWork *g = &sysWork;
     ColShape **ps = &g->msgPtrs[1];
     s32 *pi = &g->msgArgs[0];
     f32 best = 100000.0f;
-    f32 v[3];
+    Vec v;
     f32 d;
     s32 i;
     ColSet *n = list->hits;
@@ -433,8 +433,8 @@ f32 colFindNearest(f32 *point, ColList *list) {
                     d = PSVECDistance((Vec *) &point, (Vec *) s->pos);
                 } else {
                     f32 *q = s->mtx[0];
-                    set_v3(v, q[3], q[7], q[11]);
-                    d = PSVECDistance((Vec *) &point, (Vec *) v);
+                    set_v3(&v, q[3], q[7], q[11]);
+                    d = PSVECDistance((Vec *) &point, &v);
                 }
                 if (!(d > 10000.0) && best > d) {
                     *ps = s;
@@ -451,12 +451,12 @@ f32 colFindNearest(f32 *point, ColList *list) {
 
 
 /* a matrix's translation */
-static inline void get_trans(f32 *v, f32 *m) {
+static inline void get_trans(Vec *v, f32 *m) {
     set_v3(v, m[3], m[7], m[11]);
 }
 
 
-f32 colFindGround(f32 *point, ColList *list, f32 maxY) {
+f32 colFindGround(Vec *point, ColList *list, f32 maxY) {
     SysWork *g = &sysWork;
     ColShape **ps = &g->msgPtrs[1];
     s32 *pi = &g->msgArgs[0];
@@ -477,15 +477,15 @@ f32 colFindGround(f32 *point, ColList *list, f32 maxY) {
                 ok = 0;
                 if ((s->flags & 0x10) && (s->flags & 0x8000000)) {
                     ok = 1;
-                    get_trans(v1, s->mtx[0]);
+                    get_trans((Vec *) v1, s->mtx[0]);
                     sum_v3((Vec *)s->pos, (Vec *)v1, (Vec *)s->end);
                 } else if ((s->flags & 0x20) && (s->flags & 0x4000000)) {
                     ok = 1;
-                    get_trans(v2, s->mtx[0]);
+                    get_trans((Vec *) v2, s->mtx[0]);
                     sum_v3((Vec *)s->pos, (Vec *)v2, (Vec *)s->start);
                 }
                 if (ok && s->pos[1] < maxY) {
-                    d = point[1] - s->pos[1];
+                    d = point->y - s->pos[1];
                     if (!(d <= -0.0001f) && best > d) {
                         *ps = s;
                         best = d;

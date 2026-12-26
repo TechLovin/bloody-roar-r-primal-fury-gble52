@@ -719,7 +719,7 @@ u32 *scrOpModel(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 9:
         p = scrGetTwoOperands(script, task, &a, &b, p);
-        modelSetPos((Model *) *a, (f32 *) b);
+        modelSetPos((Model *) *a, (Vec *) b);
         break;
     case 10:
         p = scrGetTwoOperands(script, task, &a, &b, p);
@@ -727,7 +727,7 @@ u32 *scrOpModel(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 11:
         p = scrGetTwoOperands(script, task, &a, &b, p);
-        modelGetPos((Model *) *a, (f32 *) b);
+        modelGetPos((Model *) *a, (Vec *) b);
         break;
     case 12:
         p = scrGetTwoOperands(script, task, &a, &b, p);
@@ -735,7 +735,7 @@ u32 *scrOpModel(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 13:
         p = scrGetTwoOperands(script, task, &a, &b, p);
-        modelMove((Model *) *a, (f32 *) b);
+        modelMove((Model *) *a, (Vec *) b);
         break;
     case 14:
         p = scrGetTwoOperands(script, task, &a, &b, p);
@@ -1288,12 +1288,12 @@ u32 *scrOpCol(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 16:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        *(f32 *)&thread->result = colProjectPoint((f32 *) a, &btlHitWork[*b]);
+        *(f32 *)&thread->result = colProjectPoint((Vec *) a, &btlHitWork[*b]);
         thread->cond = *(f32 *)&thread->result;
         break;
     case 17:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        *(f32 *)&thread->result = colFindNearest((f32 *) a, &btlHitWork[*b]);
+        *(f32 *)&thread->result = colFindNearest((Vec *) a, &btlHitWork[*b]);
         thread->cond = *(f32 *)&thread->result;
         break;
     case 18:

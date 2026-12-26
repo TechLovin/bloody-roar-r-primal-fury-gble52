@@ -421,7 +421,7 @@ void fightCamUpdateScript(FightCam *cam, s32 unused1) {
     if (cam->moveFlags & 1) {
         if (cam->moveFlags & 0x800) {
             cam->moveFlags &= ~0x800;
-            vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->eyeFromAngle.y, 182.04445f * cam->eyeFromAngle.x, cam->eyeFromAngle.z);
+            vecFromAnglesScaled(&cam->work, 182.04445f * cam->eyeFromAngle.y, 182.04445f * cam->eyeFromAngle.x, cam->eyeFromAngle.z);
             if (cam->moveFlags & 8) {
                 PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->eyeFrom);
             } else {
@@ -431,7 +431,7 @@ void fightCamUpdateScript(FightCam *cam, s32 unused1) {
             }
         }
         if (cam->moveFlags & 4) {
-            vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->eyeToAngle.y, 182.04445f * cam->eyeToAngle.x, cam->eyeToAngle.z);
+            vecFromAnglesScaled(&cam->work, 182.04445f * cam->eyeToAngle.y, 182.04445f * cam->eyeToAngle.x, cam->eyeToAngle.z);
             if (cam->moveFlags & 8) {
                 PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->eyeTo);
             } else {
@@ -456,7 +456,7 @@ void fightCamUpdateScript(FightCam *cam, s32 unused1) {
     if (cam->moveFlags & 0x10) {
         if (cam->moveFlags & 0x1000) {
             cam->moveFlags &= ~0x1000;
-            vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->atFromAngle.y, 182.04445f * cam->atFromAngle.x, cam->atFromAngle.z);
+            vecFromAnglesScaled(&cam->work, 182.04445f * cam->atFromAngle.y, 182.04445f * cam->atFromAngle.x, cam->atFromAngle.z);
             if (cam->moveFlags & 0x80) {
                 PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->atFrom);
             } else {
@@ -466,7 +466,7 @@ void fightCamUpdateScript(FightCam *cam, s32 unused1) {
             }
         }
         if (cam->moveFlags & 0x40) {
-            vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->atToAngle.y, 182.04445f * cam->atToAngle.x, cam->atToAngle.z);
+            vecFromAnglesScaled(&cam->work, 182.04445f * cam->atToAngle.y, 182.04445f * cam->atToAngle.x, cam->atToAngle.z);
             if (cam->moveFlags & 0x80) {
                 PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->atTo);
             } else {
@@ -511,30 +511,30 @@ static inline void camPrintDir(FightCam *cam, Vec *v, char *fmt) {
 }
 
 void fightCamDebugDraw(FightCam *cam, s32 unused1) {
-    f32 a[3];
-    f32 b[3];
+    Vec a;
+    Vec b;
     dbgPrintf("BONE %d,%d\n", cam->joint, cam->enemyJoint);
     dbgDrawAxes(0, cam->mtx, 5.0f);
     if (cam->moveFlags & 1) {
-        a[0] = ((f32 *)&cam->eyeFrom)[0]; a[1] = ((f32 *)&cam->eyeFrom)[1]; a[2] = ((f32 *)&cam->eyeFrom)[2];
-        b[0] = ((f32 *)&cam->eyeTo)[0]; b[1] = ((f32 *)&cam->eyeTo)[1]; b[2] = ((f32 *)&cam->eyeTo)[2];
-        primAddLine(a, b, -1, -1, 6, 0x17);
-        a[0] = ((f32 *)&cam->eyeFrom)[0]; a[1] = ((f32 *)&cam->eyeFrom)[1]; a[2] = ((f32 *)&cam->eyeFrom)[2];
-        b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
-        primAddLine(a, b, 0x808080FF, 0x808080FF, 6, 0x17);
-        a[0] = ((f32 *)&cam->eyeTo)[0]; a[1] = ((f32 *)&cam->eyeTo)[1]; a[2] = ((f32 *)&cam->eyeTo)[2];
-        b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
-        primAddLine(a, b, 0x808080FF, 0x808080FF, 6, 0x17);
+        a.x = ((f32 *)&cam->eyeFrom)[0]; a.y = ((f32 *)&cam->eyeFrom)[1]; a.z = ((f32 *)&cam->eyeFrom)[2];
+        b.x = ((f32 *)&cam->eyeTo)[0]; b.y = ((f32 *)&cam->eyeTo)[1]; b.z = ((f32 *)&cam->eyeTo)[2];
+        primAddLine(&a, &b, -1, -1, 6, 0x17);
+        a.x = ((f32 *)&cam->eyeFrom)[0]; a.y = ((f32 *)&cam->eyeFrom)[1]; a.z = ((f32 *)&cam->eyeFrom)[2];
+        b.x = cam->mtx[0][3]; b.y = cam->mtx[1][3]; b.z = cam->mtx[2][3];
+        primAddLine(&a, &b, 0x808080FF, 0x808080FF, 6, 0x17);
+        a.x = ((f32 *)&cam->eyeTo)[0]; a.y = ((f32 *)&cam->eyeTo)[1]; a.z = ((f32 *)&cam->eyeTo)[2];
+        b.x = cam->mtx[0][3]; b.y = cam->mtx[1][3]; b.z = cam->mtx[2][3];
+        primAddLine(&a, &b, 0x808080FF, 0x808080FF, 6, 0x17);
         dbgPrintf("CAM ANG%4.2f DIR%4.2f DIST%4.2f\n", -cam->eyeToAngle.x, -cam->eyeToAngle.y, 10.0f * cam->eyeToAngle.z);
         camPrintDir(cam, &cam->eye, "    ANG%4.2f DIR%4.2f DIST%4.2f\n");
     }
     if (cam->moveFlags & 0x10) {
-        a[0] = ((f32 *)&cam->atTo)[0]; a[1] = ((f32 *)&cam->atTo)[1]; a[2] = ((f32 *)&cam->atTo)[2];
-        b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
-        primAddLine(a, b, 0x808000FF, 0x808000FF, 6, 0x17);
-        a[0] = ((f32 *)&cam->at)[0]; a[1] = ((f32 *)&cam->at)[1]; a[2] = ((f32 *)&cam->at)[2];
-        b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
-        primAddLine(a, b, 0x808000FF, 0x808000FF, 6, 0x17);
+        a.x = ((f32 *)&cam->atTo)[0]; a.y = ((f32 *)&cam->atTo)[1]; a.z = ((f32 *)&cam->atTo)[2];
+        b.x = cam->mtx[0][3]; b.y = cam->mtx[1][3]; b.z = cam->mtx[2][3];
+        primAddLine(&a, &b, 0x808000FF, 0x808000FF, 6, 0x17);
+        a.x = ((f32 *)&cam->at)[0]; a.y = ((f32 *)&cam->at)[1]; a.z = ((f32 *)&cam->at)[2];
+        b.x = cam->mtx[0][3]; b.y = cam->mtx[1][3]; b.z = cam->mtx[2][3];
+        primAddLine(&a, &b, 0x808000FF, 0x808000FF, 6, 0x17);
         dbgPrintf("TAR ANG%4.2f DIR%4.2f DIST%4.2f\n", -cam->atToAngle.x, -cam->atToAngle.y, 10.0f * cam->atToAngle.z);
         camPrintDir(cam, &cam->at, "    ANG%4.2f DIR%4.2f DIST%4.2f\n");
     }

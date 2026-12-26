@@ -94,10 +94,10 @@ void stageFree(Stage *stage) {
     stage->sets[2] = 0;
 }
 
-static inline void set80046D0C(f32 *v, f32 x, f32 y, f32 z) {
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
+static inline void set80046D0C(Vec *v, f32 x, f32 y, f32 z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
 }
 
 static inline void release80046D0C(Model *p, StageChunk *e) {
@@ -112,7 +112,7 @@ void stageSetWalls(Stage *stage, s32 mode) {
     s32 i;
     if (stage->chunks != 0) {
         f32 v[3];
-        set80046D0C(v, stage->centerMtx[0][3], 1000.0f, stage->centerMtx[2][3]);
+        set80046D0C((Vec *) v, stage->centerMtx[0][3], 1000.0f, stage->centerMtx[2][3]);
         stageFindGround(v, &stage->groundY, 0);
         stage->flags &= ~3;
         if (gameWork.cheatsOn != 0 && (optionData.cheats & 8)) {
@@ -239,7 +239,7 @@ void stageShowWall(Stage *stage, StageChunk *in, ColShape *shape, s32 unused_arg
         idx = in->jointCracked;
     }
     if (in->jointWhole >= 0) {
-        set80046D0C(&m->joints[in->jointWhole].translate.x, 0.0f, 0.0f, 0.0f);
+        set80046D0C(&m->joints[in->jointWhole].translate, 0.0f, 0.0f, 0.0f);
         m->joints[in->jointWhole].flags |= 0x40;
         m->joints[in->jointWhole].flags &= ~6;
         obj = m->joints[in->jointWhole].jobj;
@@ -250,7 +250,7 @@ void stageShowWall(Stage *stage, StageChunk *in, ColShape *shape, s32 unused_arg
         }
     }
     if (in->jointCracked >= 0) {
-        set80046D0C(&m->joints[in->jointCracked].translate.x, 0.0f, 0.0f, 0.0f);
+        set80046D0C(&m->joints[in->jointCracked].translate, 0.0f, 0.0f, 0.0f);
         m->joints[in->jointCracked].flags |= 0x40;
         m->joints[in->jointCracked].flags &= ~6;
         obj = m->joints[in->jointCracked].jobj;
@@ -283,7 +283,7 @@ void stageShowWall(Stage *stage, StageChunk *in, ColShape *shape, s32 unused_arg
         obj = m->joints[idx].jobj;
         m->joints[idx].flags &= ~0x30000;
         HSD_JObjClearFlagsAll(obj, 0x10);
-        set80046D0C(&m->joints[idx].translate.x, 0.0f, 0.0f, 0.0f);
+        set80046D0C(&m->joints[idx].translate, 0.0f, 0.0f, 0.0f);
         if (st != 2) {
             if (in->shakeZ < 0.0f) {
                 m->joints[idx].translate.z = 1.5 * in->shakeZ;
@@ -347,12 +347,12 @@ s32 stageFindGround(f32 *pos, f32 *groundY, s32 getFlags) {
     hit.blend = 0.0f;
     *groundY = 0.0f;
     if (colTestShapeList(&hit, 2, 0, &btlHitWork[1]) != NULL) {
-        if (colFindGround(pos, &btlHitWork[1], 1000.0f) > 0.0f) {
+        if (colFindGround((Vec *) pos, &btlHitWork[1], 1000.0f) > 0.0f) {
             r = 0;
             *groundY = (((ColShape *) sysWork.msgPtrs[1]))->pos[1];
         }
     } else if (colTestShapeList(&hit, 4, 0, &btlHitWork[1]) != NULL) {
-        if (colFindGround(pos, &btlHitWork[1], pos[1]) > 0.0f) {
+        if (colFindGround((Vec *) pos, &btlHitWork[1], pos[1]) > 0.0f) {
             r = 1;
             *groundY = (((ColShape *) sysWork.msgPtrs[1]))->pos[1];
         }
@@ -586,7 +586,7 @@ void stageUpdateWalls(Stage *stage, s32 unused1) {
         Chr *p2 = gameWork.chrs[1];
         s32 r1 = 0;
         s32 r2 = 0;
-        f32 mid[3];
+        Vec mid;
         if (p1 == NULL) {
             return;
         }
@@ -611,10 +611,10 @@ void stageUpdateWalls(Stage *stage, s32 unused1) {
         if (p2->stateFlags & 0x80000) {
             r2 = 0;
         }
-        mid[0] = 0.5f * (p1->pos[0] - p2->pos[0]) + p2->pos[0];
-        mid[1] = 0.5f * (p1->pos[1] - p2->pos[1]) + p2->pos[1];
-        mid[2] = 0.5f * (p1->pos[2] - p2->pos[2]) + p2->pos[2];
-        stageBreakCreate(stage, stage->models[1], mid);
+        mid.x = 0.5f * (p1->pos[0] - p2->pos[0]) + p2->pos[0];
+        mid.y = 0.5f * (p1->pos[1] - p2->pos[1]) + p2->pos[1];
+        mid.z = 0.5f * (p1->pos[2] - p2->pos[2]) + p2->pos[2];
+        stageBreakCreate(stage, stage->models[1], &mid);
         if (r1 != 0 && r2 != 0) {
             stage->flags |= 0x10;
             stage->flags |= 0x60000;
@@ -623,7 +623,7 @@ void stageUpdateWalls(Stage *stage, s32 unused1) {
             sndRequest(0x300, 0x406, 0x7F00, 0);
         }
     }
-    set80046D0C(pos, stage->centerMtx[0][3], 1000.0f, stage->centerMtx[2][3]);
+    set80046D0C((Vec *) pos, stage->centerMtx[0][3], 1000.0f, stage->centerMtx[2][3]);
     stageFindGround(pos, &stage->groundY, 0);
 }
 
@@ -752,8 +752,8 @@ static inline void getCamPosArray(f32 *v) {
     v[2] = stageCenter(stage)[2][3];
 }
 
-static inline s32 getDirAngle(f32 *dir) {
-    return ((-vecGetYaw((Vec *) dir) + 0x4000) << 16) >> 16;
+static inline s32 getDirAngle(Vec *dir) {
+    return ((-vecGetYaw(dir) + 0x4000) << 16) >> 16;
 }
 
 static inline s32 angle_diff(s32 a, s32 b) {
@@ -763,7 +763,7 @@ static inline s32 angle_diff(s32 a, s32 b) {
 
 s32 stageCheckAngleFlag(Model *model, s32 joint, s32 maxAngle) {
     f32 m[3][4];
-    f32 pos[3];
+    Vec pos;
     f32 cam[3];
     s32 hide;
     s32 angle;
@@ -780,14 +780,14 @@ s32 stageCheckAngleFlag(Model *model, s32 joint, s32 maxAngle) {
         hide = 1;
     }
     if (hide == 0) {
-        getObjPos(model->joints[joint].jobj, (Vec *)pos);
-        if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
+        getObjPos(model->joints[joint].jobj, &pos);
+        if (0.0f == pos.x && 0.0f == pos.y && 0.0f == pos.z) {
             return hide;
         }
         getCamPosArray(cam);
-        subVec80048284((Vec *)pos, (Vec *)pos, (Vec *)cam);
-        normalizeVec((Vec *)pos);
-        angle = getDirAngle(pos);
+        subVec80048284(&pos, &pos, (Vec *)cam);
+        normalizeVec(&pos);
+        angle = getDirAngle(&pos);
         if (angle_diff(angle, stageCamAngle) < maxAngle) {
             hide = 1;
         }
@@ -802,7 +802,7 @@ s32 stageCheckAngleFlag(Model *model, s32 joint, s32 maxAngle) {
 
 s32 stageCheckAngle(Model *model, s32 joint, s32 maxAngle) {
     f32 m[3][4];
-    f32 pos[3];
+    Vec pos;
     f32 cam[3];
     s32 hide;
     s32 angle;
@@ -819,14 +819,14 @@ s32 stageCheckAngle(Model *model, s32 joint, s32 maxAngle) {
         hide = 1;
     }
     if (hide == 0) {
-        getObjPos(model->joints[joint].jobj, (Vec *)pos);
-        if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
+        getObjPos(model->joints[joint].jobj, &pos);
+        if (0.0f == pos.x && 0.0f == pos.y && 0.0f == pos.z) {
             return hide;
         }
         getCamPosArray(cam);
-        subVec80048284((Vec *)pos, (Vec *)pos, (Vec *)cam);
-        normalizeVec((Vec *)pos);
-        angle = getDirAngle(pos);
+        subVec80048284(&pos, &pos, (Vec *)cam);
+        normalizeVec(&pos);
+        angle = getDirAngle(&pos);
         if (angle_diff(angle, stageCamAngle) < maxAngle) {
             hide = 1;
         }

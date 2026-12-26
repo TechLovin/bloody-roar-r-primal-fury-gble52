@@ -88,12 +88,12 @@ s32 colTestSet(ColSet *set, ColSet *unused, ColShape *shape) {
 
 /* The radius of a sphere whose matrix scales it. GUESS: an inline; every use has 4 bytes of frame for its result. */
 static inline f32 colScaledRadius(ColShape *shape) {
-    f32 v[3];
-    v[0] = shape->radius;
-    v[1] = 0.0f;
-    v[2] = 0.0f;
-    mtxMultVecSR(v, shape->mtx, v);
-    return PSVECMag((Vec *) v);
+    Vec v;
+    v.x = shape->radius;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    mtxMultVecSR(&v, shape->mtx, &v);
+    return PSVECMag(&v);
 }
 
 s32 colSphereSphere(ColShape *a, ColShape *b, f32 *out) {
@@ -148,7 +148,7 @@ static inline f32 colScaledRadius4(ColShape *shape) {
     v[1] = 0.0f;
     v[2] = 0.0f;
     v[3] = 0.0f;
-    mtxMultVecSR(v, shape->mtx, v);
+    mtxMultVecSR((Vec *) v, shape->mtx, (Vec *) v);
     return PSVECMag((Vec *) v);
 }
 
@@ -490,14 +490,14 @@ s32 colCapsuleSphere(ColShape *a, ColShape *b, f32 *out) {
         r = a->radius;
     } else {
         Vec4_set(t, a->radius, 0.0f, 0.0f, 0.0f);
-        mtxMultVecSR(t, a->mtx, t);
+        mtxMultVecSR((Vec *) t, a->mtx, (Vec *) t);
         r = PSVECMag((Vec *) t);
     }
     if (!(b->flags & 0x10000)) {
         r += b->radius;
     } else {
         Vec4_set(u, b->radius, 0.0f, 0.0f, 0.0f);
-        mtxMultVecSR(u, b->mtx, u);
+        mtxMultVecSR((Vec *) u, b->mtx, (Vec *) u);
         r += PSVECMag((Vec *) u);
     }
     V3_98_copy((Vec *)pa, (Vec *)&a->start);
@@ -879,25 +879,25 @@ done:
     return 1;
 }
 
-void colProjectPointSide(ColShape *obj, f32 *point, f32 *dst) {
+void colProjectPointSide(ColShape *obj, Vec *point, f32 *dst) {
     switch (obj->flags) {
     case 0x800000:
-        Vec3_set(dst, obj->start[0], point[1], point[2]);
+        Vec3_set(dst, obj->start[0], point->y, point->z);
         break;
     case 0x2000000:
-        Vec3_set(dst, obj->end[0], point[1], point[2]);
+        Vec3_set(dst, obj->end[0], point->y, point->z);
         break;
     case 0x4000000:
-        Vec3_set(dst, point[0], obj->start[1], point[2]);
+        Vec3_set(dst, point->x, obj->start[1], point->z);
         break;
     case 0x8000000:
-        Vec3_set(dst, point[0], obj->end[1], point[2]);
+        Vec3_set(dst, point->x, obj->end[1], point->z);
         break;
     case 0x400000:
-        Vec3_set(dst, point[0], point[1], obj->start[2]);
+        Vec3_set(dst, point->x, point->y, obj->start[2]);
         break;
     case 0x1000000:
-        Vec3_set(dst, point[0], point[1], obj->end[2]);
+        Vec3_set(dst, point->x, point->y, obj->end[2]);
         break;
     }
     if (obj->mtx != 0) {
@@ -905,8 +905,8 @@ void colProjectPointSide(ColShape *obj, f32 *point, f32 *dst) {
     }
 }
 
-void fn_8001A3A4(ColShape *shape, f32 *point, f32 *dst) {
-    colProjectPointSide(shape, point, dst);
+void fn_8001A3A4(ColShape *shape, Vec *point, Vec *dst) {
+    colProjectPointSide(shape, point, &dst->x);
 }
 
 Txg *txgLoad(char *path, s32 flags) {

@@ -148,7 +148,7 @@ Motion *motCreate(Model *model, s32 count, s32 bankCount) {
     off1 = count * sizeof(Motion);
     off2 = bankCount * sizeof(MotBank *) + 0xF;
     off2 = (off1 + off2) & ~0xF;
-    r = (Motion *) (heapAlloc(&mainHeap, size + off2));
+    r = heapAlloc(&mainHeap, size + off2);
     p = r;
     tracks = (MotTrack *)((char *)r + off2);
     banks = (MotBank **)((char *)r + off1);
@@ -450,10 +450,10 @@ static inline void setSubValue(MotValue *s, f32 *v) {
     s->value[3] = v[3];
 }
 
-static inline void scaleAbout(MotValue *s, f32 *y, f32 *z, f32 *center, f32 scale) {
-    s->value[0] = scale * (s->value[0] - center[0]) + center[0];
-    *y = scale * (*y - center[1]) + center[1];
-    *z = scale * (*z - center[2]) + center[2];
+static inline void scaleAbout(MotValue *s, f32 *y, f32 *z, Vec *center, f32 scale) {
+    s->value[0] = scale * (s->value[0] - center->x) + center->x;
+    *y = scale * (*y - center->y) + center->y;
+    *z = scale * (*z - center->z) + center->z;
 }
 
 s32 motBindTracks(Motion *a) {
@@ -557,7 +557,7 @@ s32 motBindTracks(Motion *a) {
                     }
                 }
                 if (e->flags & 0x1000) {
-                    scaleAbout(ds, y, z, c, 1.0f / e->scale);
+                    scaleAbout(ds, y, z, (Vec *) c, 1.0f / e->scale);
                     ds->value[3] *= 1.0f / e->scale;
                 }
                 v = 182.04445f * ds->value[3];
@@ -715,10 +715,10 @@ void motClear(Motion *a, s32 unused1) {
     }
 }
 
-static inline void scaleAboutV(f32 *v, f32 *y, f32 *z, f32 *center, f32 scale) {
-    v[0] = scale * (v[0] - center[0]) + center[0];
-    *y = scale * (*y - center[1]) + center[1];
-    *z = scale * (*z - center[2]) + center[2];
+static inline void scaleAboutV(Vec *v, f32 *y, f32 *z, Vec *center, f32 scale) {
+    v->x = scale * (v->x - center->x) + center->x;
+    *y = scale * (*y - center->y) + center->y;
+    *z = scale * (*z - center->z) + center->z;
 }
 
 s32 motUpdate(Motion *o) {
@@ -799,7 +799,7 @@ s32 motUpdate(Motion *o) {
                 if ((e->flags & 0x1000) && (tf & 0x1C)) {
                     q1 = &c->quat.y;
                     q2 = &c->quat.z;
-                    scaleAboutV(&c->quat.x, q1, q2, s, e->scale);
+                    scaleAboutV((Vec *) &c->quat, q1, q2, (Vec *) s, e->scale);
                     c->quat.w *= e->scale;
                 }
                 if ((e->flags & 0x22000) && (tf & 1)) {

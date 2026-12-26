@@ -539,7 +539,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         scrPrimType = *a;
         break;
     case 21:
-        thread->result = primAddLine((f32 *) &scrPrimPos[0], (f32 *) &scrPrimPos[1], scrPrimColors[0], scrPrimColors[1], scrPrimWidth, scrPrimFlags);
+        thread->result = primAddLine((Vec *) &scrPrimPos[0], (Vec *) &scrPrimPos[1], scrPrimColors[0], scrPrimColors[1], scrPrimWidth, scrPrimFlags);
         p++;
         break;
     case 22:
@@ -547,7 +547,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         p++;
         break;
     case 23:
-        thread->result = (s32) primAddSprite(scrPrimType, (f32 *) scrPrimPos, scrPrimSize, scrPrimColors[0], scrPrimTex, scrPrimTexFlags, (f32 *) scrPrimUV, scrPrimAngle, scrPrimFlags);
+        thread->result = (s32) primAddSprite(scrPrimType, scrPrimPos, scrPrimSize, scrPrimColors[0], scrPrimTex, scrPrimTexFlags, (f32 *) scrPrimUV, scrPrimAngle, scrPrimFlags);
         p++;
         break;
     case 24:
@@ -559,11 +559,11 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         p++;
         break;
     case 26:
-        thread->result = primAddCircle((f32 *) scrPrimPos, scrPrimColors[0], scrPrimRadius, scrPrimCount, scrPrimWidth, scrPrimFlags);
+        thread->result = primAddCircle((Vec *) scrPrimPos, scrPrimColors[0], scrPrimRadius, scrPrimCount, scrPrimWidth, scrPrimFlags);
         p++;
         break;
     case 27:
-        thread->result = primAddDisc((f32 *) scrPrimPos, scrPrimColors, (f32 *) scrPrimUV, scrPrimRadius, scrPrimAngle, scrPrimCount, scrPrimTex, scrPrimTexFlags, scrPrimFlags);
+        thread->result = primAddDisc(scrPrimPos, scrPrimColors, (f32 *) scrPrimUV, scrPrimRadius, scrPrimAngle, scrPrimCount, scrPrimTex, scrPrimTexFlags, scrPrimFlags);
         p++;
         break;
     case 28:
@@ -582,7 +582,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         case 0:
             break;
         case 1:
-            thread->result = primAddLine((f32 *) &d[0], (f32 *) &d[3], d[6], d[7], d[8], d[9]);
+            thread->result = primAddLine((Vec *) &d[0], (Vec *) &d[3], d[6], d[7], d[8], d[9]);
             break;
         case 2:
             scrPrimCount = d[0];
@@ -605,7 +605,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
             scrPrimAngle = *(f32 *)&d[16];
             scrPrimType = d[17];
             scrPrimFlags = d[18];
-            thread->result = (s32) primAddSprite(scrPrimType, (f32 *) scrPrimPos, scrPrimSize, scrPrimColors[0], scrPrimTex, scrPrimTexFlags, (f32 *) scrPrimUV, scrPrimAngle, scrPrimFlags);
+            thread->result = (s32) primAddSprite(scrPrimType, scrPrimPos, scrPrimSize, scrPrimColors[0], scrPrimTex, scrPrimTexFlags, (f32 *) scrPrimUV, scrPrimAngle, scrPrimFlags);
             scrPrimPos = NULL;
             scrPrimColors = NULL;
             break;
@@ -638,7 +638,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
             scrPrimColors = NULL;
             break;
         case 6:
-            thread->result = primAddCircle((f32 *) &d[0], d[3], *(f32 *)&d[4], d[5], d[6], d[7]);
+            thread->result = primAddCircle((Vec *) &d[0], d[3], *(f32 *)&d[4], d[5], d[6], d[7]);
             break;
         case 7:
             scrPrimTex = d[0];
@@ -651,7 +651,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
             memcpy(scrPrimUV, &d[7], sizeof(scrPrimUV[0]));
             scrPrimRadius = *(f32 *)&d[9];
             scrPrimAngle = *(f32 *)&d[10];
-            thread->result = primAddDisc((f32 *) scrPrimPos, scrPrimColors, (f32 *) scrPrimUV, scrPrimRadius, scrPrimAngle, scrPrimCount, scrPrimTex, scrPrimTexFlags, scrPrimFlags);
+            thread->result = primAddDisc(scrPrimPos, scrPrimColors, (f32 *) scrPrimUV, scrPrimRadius, scrPrimAngle, scrPrimCount, scrPrimTex, scrPrimTexFlags, scrPrimFlags);
             break;
         }
         p++;

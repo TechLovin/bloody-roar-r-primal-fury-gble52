@@ -214,10 +214,10 @@ static inline void EffQuatCopy(f32 *dst, f32 *src) {
     dst[3] = src[3];
 }
 
-static inline void EffVecCopy(f32 *dst, f32 *src) {
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
+static inline void EffVecCopy(f32 *dst, Vec *src) {
+    dst[0] = src->x;
+    dst[1] = src->y;
+    dst[2] = src->z;
 }
 
 
@@ -411,7 +411,7 @@ static inline u8 *textBuf_putString(TextObj **pb, const char *str) {
 void drawInit(u16 numTextures, s32 flags) {
     s32 i;
     objListClear();
-    frameHeap.base = frameHeap.cur = (u8 *) heapAlloc(&mainHeap, 0x40000);
+    frameHeap.base = frameHeap.cur = heapAlloc(&mainHeap, 0x40000);
     frameHeap.used = 0;
     frameHeap.count = 0;
     texIdTableInit(&spriteWork, numTextures);
@@ -818,7 +818,7 @@ TxgEntry *texIdGetTexture(u16 id, u32 idx) {
 /* Allocates a 640x480 texture buffer of the given format. */
 static inline void allocTexTo(void **tex, s32 format) {
     s32 size = GXGetTexBufferSize(0x280, 0x1E0, format, 0, 0);
-    *tex = (void *)heapAlloc(&mainHeap, size);
+    *tex = heapAlloc(&mainHeap, size);
 }
 
 /* Copies the EFB to a 640x480 texture. */
@@ -995,7 +995,7 @@ void texIdTableInit(SpriteWork *p, u16 n) {
     p->cap = n;
     p->count = 0;
     p->vals = heapAlloc(&mainHeap, n * sizeof(Txg *));
-    p->ids = (u16 *) heapAlloc(&mainHeap, n * sizeof(u16));
+    p->ids = heapAlloc(&mainHeap, n * sizeof(u16));
     for (i = 0; i < 8; i++) {
         p->tail[i] = NULL;
         p->head[i] = NULL;
@@ -1469,7 +1469,7 @@ void textSetFont(u8 font) {
 void textObjInit(TextObj *text, s32 bufSize) {
     textCur = text;
     if (bufSize != 0) {
-        text->buf = (u8 *) heapAlloc(&mainHeap, bufSize);
+        text->buf = heapAlloc(&mainHeap, bufSize);
         text->bufSize = bufSize;
         text->start = text->buf;
         text->cur = text->start;
@@ -2740,7 +2740,7 @@ void textCreate(s32 bufSize) {
     HSD_GObj *a;
     if (textCur == 0) {
         a = GObj_Create(0xB000, 0x28, 0xFF);
-        b = (TextObj *) heapAlloc(&mainHeap, sizeof(TextObj));
+        b = heapAlloc(&mainHeap, sizeof(TextObj));
         textObjInit(b, bufSize);
         GObj_InitUserData(a, 0xE3, textObjFree, b);
         GObj_SetupGXLink(a, drawSpritesAndText, 0x3C, 0xF7);
@@ -2865,7 +2865,7 @@ HSD_GObj *drawCamCreate(s32 camNo) {
     HSD_GObj *h = GObj_Create(0x4000, 0, 0);
     HSD_CObj *r = objListLoadCObj((HSD_CObjDesc *) c, (HSD_WObjDesc *) a, (HSD_WObjDesc *) b);
     gobjSetObj(h, gobjKindCObj, r);
-    p = (DrawCam *)heapAlloc(&mainHeap, sizeof(DrawCam));
+    p = heapAlloc(&mainHeap, sizeof(DrawCam));
     p->flags = 0;
     p->no = camNo;
     p->y = 0;
@@ -3079,7 +3079,7 @@ void spriteListCreate(s32 gx_link, s32 priority, u32 pass, s32 camNo) {
     HSD_GObj *h;
     SpriteList *p;
     if (spriteListCur == NULL && (h = GObj_Create(0xB000, 0x28, 0xFF)) != 0) {
-        p = (SpriteList *)heapAlloc(&mainHeap, sizeof(SpriteList));
+        p = heapAlloc(&mainHeap, sizeof(SpriteList));
         if (p != NULL) {
             p->camNo = camNo;
             p->flags = 0;
@@ -3195,15 +3195,15 @@ void primAppend(void *prim) {
     }
 }
 
-u32 primAddLine(f32 *start, f32 *end, s32 color0, s32 color1, u8 lineWidth, u16 flags) {
+u32 primAddLine(Vec *start, Vec *end, s32 color0, s32 color1, u8 lineWidth, u16 flags) {
     PrimLine *r = primAlloc(1);
     if (r != 0) {
-        r->start[0] = start[0];
-        r->start[1] = start[1];
-        r->start[2] = start[2];
-        r->end[0] = end[0];
-        r->end[1] = end[1];
-        r->end[2] = end[2];
+        r->start[0] = start->x;
+        r->start[1] = start->y;
+        r->start[2] = start->z;
+        r->end[0] = end->x;
+        r->end[1] = end->y;
+        r->end[2] = end->z;
         r->color0 = color0;
         r->color1 = color1;
         r->lineWidth = lineWidth;
@@ -3269,15 +3269,15 @@ u32 primAddLineStrip(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     }
 }
 
-PrimSprite *primAddSprite(u16 kind, f32 *pos, f32 *size, s32 color, u32 tex, s32 image, f32 *uv, f32 angle, u16 flags) {
+PrimSprite *primAddSprite(u16 kind, Vec *pos, f32 *size, s32 color, u32 tex, s32 image, f32 *uv, f32 angle, u16 flags) {
     PrimSprite *node;
     u32 i;
     u32 n;
     node = primAlloc(3);
     if (node != NULL) {
-        node->pos.x = pos[0];
-        node->pos.y = pos[1];
-        node->pos.z = pos[2];
+        node->pos.x = pos->x;
+        node->pos.y = pos->y;
+        node->pos.z = pos->z;
         node->size[0] = size[0];
         node->size[1] = size[1];
         node->color = color;
@@ -3464,12 +3464,12 @@ u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u
     }
 }
 
-u32 primAddCircle(f32 *pos, s32 color, f32 radius, u8 count, u8 lineWidth, u16 flags) {
+u32 primAddCircle(Vec *pos, s32 color, f32 radius, u8 count, u8 lineWidth, u16 flags) {
     PrimCircle *r = primAlloc(6);
     if (r != 0) {
-        r->pos.x = pos[0];
-        r->pos.y = pos[1];
-        r->pos.z = pos[2];
+        r->pos.x = pos->x;
+        r->pos.y = pos->y;
+        r->pos.z = pos->z;
         r->color = color;
         r->radius = radius;
         r->count = count;
@@ -3499,7 +3499,7 @@ u32 primAddCircle(f32 *pos, s32 color, f32 radius, u8 count, u8 lineWidth, u16 f
     }
 }
 
-u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count, u32 tex, s32 image, u16 flags) {
+u32 primAddDisc(Vec *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count, u32 tex, s32 image, u16 flags) {
     PrimDisc *node;
     u32 i;
     u32 n;
@@ -3507,9 +3507,9 @@ u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count,
     if (node == NULL) {
         return;
     }
-    node->pos.x = pos[0];
-    node->pos.y = pos[1];
-    node->pos.z = pos[2];
+    node->pos.x = pos->x;
+    node->pos.y = pos->y;
+    node->pos.z = pos->z;
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
             node->colors = frameHeapAlloc((count + 2) * 4, 0);
@@ -4008,7 +4008,7 @@ void primInit(u32 usePass) {
     PrimList *n;
     if (primCur == NULL) {
         h = GObj_Create(0xB000, 0x28, 0xFF);
-        n = (PrimList *) heapAlloc(&mainHeap, sizeof(PrimList));
+        n = heapAlloc(&mainHeap, sizeof(PrimList));
         n->flags = 0;
         n->tail0 = NULL;
         n->head0 = NULL;
@@ -4052,15 +4052,15 @@ void primRender(HSD_GObj *gobj) {
     }
 }
 
-void dbgDrawLine(s32 unused, f32 *start, f32 *end, s32 color) {
+void dbgDrawLine(s32 unused, Vec *start, Vec *end, s32 color) {
     PrimLine *p = primAlloc(1);
     if (p != NULL) {
-        p->start[0] = start[0];
-        p->start[1] = start[1];
-        p->start[2] = start[2];
-        p->end[0] = end[0];
-        p->end[1] = end[1];
-        p->end[2] = end[2];
+        p->start[0] = start->x;
+        p->start[1] = start->y;
+        p->start[2] = start->z;
+        p->end[0] = end->x;
+        p->end[1] = end->y;
+        p->end[2] = end->z;
         p->color0 = color;
         p->color1 = color;
         p->lineWidth = 6;
@@ -4120,45 +4120,45 @@ void dbgDrawAxes(void *unused, MtxPtr mtx, f32 length) {
     }
 }
 
-void dbgDrawCross(void *unused, f32 *pos, s32 arg, f32 r) {
-    f32 a[3];
-    f32 b[3];
-    a[0] = pos[0] - r;
-    a[1] = pos[1];
-    a[2] = pos[2];
-    b[0] = pos[0] + r;
-    b[1] = pos[1];
-    b[2] = pos[2];
-    primAddLine(a, b, arg, arg, 6, 0x17);
-    a[0] = pos[0];
-    a[1] = pos[1] - r;
-    b[0] = pos[0];
-    b[1] = pos[1] + r;
-    primAddLine(a, b, arg, arg, 6, 0x17);
-    a[1] = pos[1];
-    a[2] = pos[2] - r;
-    b[1] = pos[1];
-    b[2] = pos[2] + r;
-    primAddLine(a, b, arg, arg, 6, 0x17);
+void dbgDrawCross(void *unused, Vec *pos, s32 arg, f32 r) {
+    Vec a;
+    Vec b;
+    a.x = pos->x - r;
+    a.y = pos->y;
+    a.z = pos->z;
+    b.x = pos->x + r;
+    b.y = pos->y;
+    b.z = pos->z;
+    primAddLine(&a, &b, arg, arg, 6, 0x17);
+    a.x = pos->x;
+    a.y = pos->y - r;
+    b.x = pos->x;
+    b.y = pos->y + r;
+    primAddLine(&a, &b, arg, arg, 6, 0x17);
+    a.y = pos->y;
+    a.z = pos->z - r;
+    b.y = pos->y;
+    b.z = pos->z + r;
+    primAddLine(&a, &b, arg, arg, 6, 0x17);
 }
 
-void dbgDrawBox(s32 unused, void *m, f32 *a, f32 *b, u32 color, u32 flags) {
+void dbgDrawBox(s32 unused, void *m, Vec *a, Vec *b, u32 color, u32 flags) {
     f32 p[10][3];
     f32 q[12];
     u32 i;
     u16 v = 0x317;
     PrimLine *e;
 
-    p[0][0] = a[0]; p[0][1] = a[1]; p[0][2] = a[2];
-    p[1][0] = b[0]; p[1][1] = a[1]; p[1][2] = a[2];
-    p[2][0] = b[0]; p[2][1] = b[1]; p[2][2] = a[2];
-    p[3][0] = a[0]; p[3][1] = b[1]; p[3][2] = a[2];
-    p[4][0] = a[0]; p[4][1] = a[1]; p[4][2] = a[2];
-    p[5][0] = a[0]; p[5][1] = a[1]; p[5][2] = b[2];
-    p[6][0] = b[0]; p[6][1] = a[1]; p[6][2] = b[2];
-    p[7][0] = b[0]; p[7][1] = b[1]; p[7][2] = b[2];
-    p[8][0] = a[0]; p[8][1] = b[1]; p[8][2] = b[2];
-    p[9][0] = a[0]; p[9][1] = a[1]; p[9][2] = b[2];
+    p[0][0] = a->x; p[0][1] = a->y; p[0][2] = a->z;
+    p[1][0] = b->x; p[1][1] = a->y; p[1][2] = a->z;
+    p[2][0] = b->x; p[2][1] = b->y; p[2][2] = a->z;
+    p[3][0] = a->x; p[3][1] = b->y; p[3][2] = a->z;
+    p[4][0] = a->x; p[4][1] = a->y; p[4][2] = a->z;
+    p[5][0] = a->x; p[5][1] = a->y; p[5][2] = b->z;
+    p[6][0] = b->x; p[6][1] = a->y; p[6][2] = b->z;
+    p[7][0] = b->x; p[7][1] = b->y; p[7][2] = b->z;
+    p[8][0] = a->x; p[8][1] = b->y; p[8][2] = b->z;
+    p[9][0] = a->x; p[9][1] = a->y; p[9][2] = b->z;
     for (i = 0; i < 10; i++) {
         PSMTXMultVec(m, (Vec *) p[i], (Vec *) p[i]);
     }
@@ -4203,12 +4203,12 @@ void dbgDrawBox(s32 unused, void *m, f32 *a, f32 *b, u32 color, u32 flags) {
     }
 }
 
-void dbgDrawCircle(s32 unused, f32 *pos, s32 color, f32 radius) {
+void dbgDrawCircle(s32 unused, Vec *pos, s32 color, f32 radius) {
     PrimCircle *r = primAlloc(6);
     if (r != 0) {
-        r->pos.x = pos[0];
-        r->pos.y = pos[1];
-        r->pos.z = pos[2];
+        r->pos.x = pos->x;
+        r->pos.y = pos->y;
+        r->pos.z = pos->z;
         r->color = color;
         r->radius = radius;
         r->count = 0x20;
@@ -4224,7 +4224,7 @@ void dbgDrawQuad(s32 unused, void *m, void *colors, f32 a, f32 b) {
     Vec v[4];
     u32 i;
     for (i = 0; i < 4; i++) {
-        vecZero((f32 *)&v[i]);
+        vecZero(&v[i]);
     }
     v[1].z = a;
     v[2].y = b;
@@ -4239,7 +4239,7 @@ void dbgDrawTriangle(s32 unused, void *m, void *colors, f32 a, f32 b) {
     u32 i;
     u16 k = 0x300;
     for (i = 0; i < 3; i++) {
-        vecZero((f32 *)&v[i]);
+        vecZero(&v[i]);
     }
     v[1].z = a;
     v[2].y = b;
@@ -4258,7 +4258,7 @@ void dbgDrawDisc(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
 
     list[0] = a2;
     for (i = 1; i < 18; i++) list[i] = a3;
-    vecZero((f32 *)v);
+    vecZero(v);
     ang = 0.0f;
     for (i = 0; i < 17; i++) {
         v[i + 1].x = 5.0 * SIN_DEG((s32)ang);
@@ -4271,7 +4271,7 @@ void dbgDrawDisc(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
     mtx[7] += off;
     for (i = 0; i < 18; i++) PSMTXMultVec((f32 (*)[4]) mtx, (Vec *) &v[i], (Vec *) &v[i]);
     primAddTriFan(v, list, 0, 0, 0, 18, 0, 0, 0x216);
-    for (i = 0; i < 16; i++) primAddLine((f32 *)v, (f32 *)&v[i + 1], a3, a3, 6, 0x17);
+    for (i = 0; i < 16; i++) primAddLine((Vec *) v, (Vec *) &v[i + 1], a3, a3, 6, 0x17);
 }
 
 void textRomSetFlags(s32 flags) {
@@ -4287,17 +4287,17 @@ void romFontLoad(s32 expand) {
         textRomFlags |= expand;
         if (expand != 0) {
             if (OSGetFontEncode() == 1) {
-                romFontData = (OSFontHeader *) heapAlloc(&mainHeap, 0x90EE4);
-                temp = (void *)heapAlloc(&mainHeap, 0x4D000);
+                romFontData = heapAlloc(&mainHeap, 0x90EE4);
+                temp = heapAlloc(&mainHeap, 0x4D000);
             } else {
-                romFontData = (OSFontHeader *) heapAlloc(&mainHeap, 0x10120);
-                temp = (void *)heapAlloc(&mainHeap, 0x3000);
+                romFontData = heapAlloc(&mainHeap, 0x10120);
+                temp = heapAlloc(&mainHeap, 0x3000);
             }
             if ((romFontData != NULL) && (temp != NULL)) {
                 OSLoadFont(romFontData, temp);
                 romFontGlyphSize = (romFontData->cellWidth / 2) * romFontData->cellHeight;
                 romFontTexelsSize = romFontGlyphSize << 8;
-                romFontTexels = (void *)heapAlloc(&mainHeap, romFontTexelsSize);
+                romFontTexels = heapAlloc(&mainHeap, romFontTexelsSize);
                 if (romFontTexels == NULL) {
                     heapFree(&mainHeap, romFontData);
                     romFontData = NULL;
@@ -4316,9 +4316,9 @@ void romFontLoad(s32 expand) {
         } else {
             romFontTexels = NULL;
             if (OSGetFontEncode() == 1) {
-                romFontData = (OSFontHeader *) heapAlloc(&mainHeap, 0x120F00);
+                romFontData = heapAlloc(&mainHeap, 0x120F00);
             } else {
-                romFontData = (OSFontHeader *) heapAlloc(&mainHeap, 0x20120);
+                romFontData = heapAlloc(&mainHeap, 0x20120);
             }
             if (romFontData != NULL) {
                 if (OSInitFont(romFontData) == 0) {
