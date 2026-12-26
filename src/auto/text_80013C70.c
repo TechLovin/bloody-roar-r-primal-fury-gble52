@@ -5,33 +5,33 @@
 #include "auto/text_80013C70.h"
 #include "sysdolphin/baselib/aobj.h"
 
-s32 modelAddAnim(Model *model, s32 arg1, s32 unused2) {
+s32 modelAddAnim(Model *model, s32 index, s32 unused2) {
     s32 ret = 0;
     ModelDesc *d = model->desc;
     s32 n;
     if (d->anims != NULL) {
         n = 0;
         while (d->anims[n] != NULL) n++;
-        if (n > arg1) {
+        if (n > index) {
             ret = 1;
-            HSD_JObjAddAnimAll(model->jobj, d->anims[arg1],
-                        d->matAnims != NULL ? d->matAnims[arg1] : NULL,
-                        d->shapeAnims != NULL ? d->shapeAnims[arg1] : NULL);
+            HSD_JObjAddAnimAll(model->jobj, d->anims[index],
+                        d->matAnims != NULL ? d->matAnims[index] : NULL,
+                        d->shapeAnims != NULL ? d->shapeAnims[index] : NULL);
         }
     } else if (d->matAnims != NULL) {
         n = 0;
         while (d->matAnims[n] != NULL) n++;
-        if (n > arg1) {
+        if (n > index) {
             ret = 1;
-            HSD_JObjAddAnimAll(model->jobj, NULL, d->matAnims[arg1],
-                        d->shapeAnims != NULL ? d->shapeAnims[arg1] : NULL);
+            HSD_JObjAddAnimAll(model->jobj, NULL, d->matAnims[index],
+                        d->shapeAnims != NULL ? d->shapeAnims[index] : NULL);
         }
     } else if (d->shapeAnims != NULL) {
         n = 0;
         while (d->shapeAnims[n] != NULL) n++;
-        if (n > arg1) {
+        if (n > index) {
             ret = 1;
-            HSD_JObjAddAnimAll(model->jobj, NULL, NULL, d->shapeAnims[arg1]);
+            HSD_JObjAddAnimAll(model->jobj, NULL, NULL, d->shapeAnims[index]);
         }
     }
     if (ret != 0) {

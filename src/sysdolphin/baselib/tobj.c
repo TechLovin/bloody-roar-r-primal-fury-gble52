@@ -817,8 +817,8 @@ void HSD_TObjSetup(HSD_TObj *tobj) {
     }
 }
 
-s32 HSD_TGTex2Index(u32 arg0) {
-    switch (arg0) {
+s32 HSD_TGTex2Index(u32 tgTex) {
+    switch (tgTex) {
     case 4: return 0;
     case 5: return 1;
     case 6: return 2;
@@ -832,8 +832,8 @@ s32 HSD_TGTex2Index(u32 arg0) {
     return 4;
 }
 
-s32 HSD_TexCoordID2TexGenSrc(u32 arg0) {
-    switch (arg0) {
+s32 HSD_TexCoordID2TexGenSrc(u32 coord) {
+    switch (coord) {
     case 0: return 12;
     case 1: return 13;
     case 2: return 14;
@@ -847,8 +847,8 @@ s32 HSD_TexCoordID2TexGenSrc(u32 arg0) {
     return 12;
 }
 
-s32 HSD_TexCoord2Index(u32 arg0) {
-    switch (arg0) {
+s32 HSD_TexCoord2Index(u32 texCoord) {
+    switch (texCoord) {
     case 0: return 0;
     case 1: return 1;
     case 2: return 2;
@@ -862,8 +862,8 @@ s32 HSD_TexCoord2Index(u32 arg0) {
     return 0;
 }
 
-s32 HSD_Index2TexCoord(u32 arg0) {
-    switch (arg0) {
+s32 HSD_Index2TexCoord(u32 index) {
+    switch (index) {
     case 0: return 0;
     case 1: return 1;
     case 2: return 2;
@@ -877,8 +877,8 @@ s32 HSD_Index2TexCoord(u32 arg0) {
     return 0;
 }
 
-s32 HSD_TexMtx2Index(s32 arg0) {
-    switch (arg0) {
+s32 HSD_TexMtx2Index(s32 texMtx) {
+    switch (texMtx) {
     case 30: return 0;
     case 33: return 1;
     case 36: return 2;
@@ -896,8 +896,8 @@ s32 HSD_TexMtx2Index(s32 arg0) {
     return -1;
 }
 
-s32 HSD_Index2TexMtx(u32 arg0) {
-    switch (arg0) {
+s32 HSD_Index2TexMtx(u32 index) {
+    switch (index) {
     case 0: return 30;
     case 1: return 33;
     case 2: return 36;
@@ -910,13 +910,13 @@ s32 HSD_Index2TexMtx(u32 arg0) {
     case 9: return 57;
     case 10: return 60;
     }
-    OSReport("texmtx index exceed hardware limit (%d).\n", arg0);
+    OSReport("texmtx index exceed hardware limit (%d).\n", index);
     HSD_Panic("tobj.c", 0x760, "");
     return 60;
 }
 
-s32 HSD_Index2TexMap(u32 arg0) {
-    switch (arg0) {
+s32 HSD_Index2TexMap(u32 index) {
+    switch (index) {
     case 0: return 0;
     case 1: return 1;
     case 2: return 2;
@@ -930,8 +930,8 @@ s32 HSD_Index2TexMap(u32 arg0) {
     return 0;
 }
 
-s32 HSD_TexMap2Index(u32 arg0) {
-    switch (arg0) {
+s32 HSD_TexMap2Index(u32 texMap) {
+    switch (texMap) {
     case 0: return 0;
     case 1: return 1;
     case 2: return 2;

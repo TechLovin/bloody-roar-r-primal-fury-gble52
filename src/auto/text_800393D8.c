@@ -98,7 +98,7 @@ static inline void modelGetJointPos(Model *model, int joint, Vec *pos) {
 /* World height of a joint: the Y translation of its matrix at 0x44. */
 static inline f32 jointGetPosY(HSD_JObj *jobj) { return jobj->mtx[1][3]; }
 
-void moveUpdatePos(Chr *chr, s32 arg1) {
+void moveUpdatePos(Chr *chr, s32 unused1) {
     f32 d[3];
     f32 v[3];
     ModelJoint *joints;
@@ -125,12 +125,12 @@ void moveUpdatePos(Chr *chr, s32 arg1) {
     }
 }
 
-s32 moveAngleToDir(Chr *chr, s32 arg1) {
-    return ((arg1 + (s32) (182.04445f * chr->model->joints[0].quat.w)) << 16) >> 16;
+s32 moveAngleToDir(Chr *chr, s32 angle) {
+    return ((angle + (s32) (182.04445f * chr->model->joints[0].quat.w)) << 16) >> 16;
 }
 
-s32 moveDirToAngle(Chr *chr, s32 arg1) {
-    return ((arg1 - (s32) (182.04445f * chr->model->joints[0].quat.w)) << 16) >> 16;
+s32 moveDirToAngle(Chr *chr, s32 dir) {
+    return ((dir - (s32) (182.04445f * chr->model->joints[0].quat.w)) << 16) >> 16;
 }
 
 /* Heading of a vector in the ground plane. */
@@ -151,18 +151,18 @@ void moveUpdateTarget(Chr *self, int unused) {
     f32 tgt[3];
     f32 pos[3];
     f32 d[3];
-    Chr *arg0 = self;
+    Chr *chr = self;
     Chr *p;
 
-    p = arg0->enemy;
+    p = chr->enemy;
     if (p != NULL && p->model == NULL) {
         p = NULL;
     }
-    arg0->moveFlags &= ~3;
-    arg0->turnDelta = 0;
-    arg0->move[0] = 0.0f;
-    arg0->move[1] = 0.0f;
-    arg0->move[2] = 0.0f;
+    chr->moveFlags &= ~3;
+    chr->turnDelta = 0;
+    chr->move[0] = 0.0f;
+    chr->move[1] = 0.0f;
+    chr->move[2] = 0.0f;
     pos[0] = stageGetCenterMtx(0)[0][3];
     pos[1] = stageGetGroundY(0);
     pos[2] = stageGetCenterMtx(0)[2][3];
@@ -175,15 +175,15 @@ void moveUpdateTarget(Chr *self, int unused) {
         V3_394_copy((Vec *)mid0, (Vec *)pos);
         V3_394_copy((Vec *)tgt, (Vec *)pos);
     }
-    modelGetJointPos(arg0->model, 6, (Vec *)a);
-    modelGetJointPos(arg0->model, 3, (Vec *)b);
+    modelGetJointPos(chr->model, 6, (Vec *)a);
+    modelGetJointPos(chr->model, 3, (Vec *)b);
     V3_394_lerp((Vec *)mid1, (Vec *)b, (Vec *)a, 0.5f);
-    V3_394_sub((Vec *)d, (Vec *)arg0->pos, (Vec *)tgt);
-    arg0->angleDiff = ((V3_394_yaw((Vec *)d) - arg0->modelAngle) << 16) >> 16;
-    arg0->enemyPitch = mathAtan2(d[1], sqrtf_80039694(d[0] * d[0] + d[2] * d[2]));
-    arg0->heightDiff = arg0->pos[1] - tgt[1];
+    V3_394_sub((Vec *)d, (Vec *)chr->pos, (Vec *)tgt);
+    chr->angleDiff = ((V3_394_yaw((Vec *)d) - chr->modelAngle) << 16) >> 16;
+    chr->enemyPitch = mathAtan2(d[1], sqrtf_80039694(d[0] * d[0] + d[2] * d[2]));
+    chr->heightDiff = chr->pos[1] - tgt[1];
     flattenPoints(mid0, mid1);
-    arg0->enemyDist = PSVECDistance((Vec *) mid1, (Vec *) mid0);
+    chr->enemyDist = PSVECDistance((Vec *) mid1, (Vec *) mid0);
 }
 
 /* Limits an angle to -lim..lim. */
@@ -191,7 +191,7 @@ static inline s32 clampAngle(s32 ang, s32 lim) {
     return (ang < -lim) ? -lim : ((ang > lim) ? lim : ang);
 }
 
-void moveUpdateTurn(Chr *p, s32 arg1) {
+void moveUpdateTurn(Chr *p, s32 unused1) {
     s32 ang;
     s32 out;
     s32 lim;
@@ -317,7 +317,7 @@ void moveUpdateJump(Chr *chr) {
     }
 }
 
-void moveCheckLanding(Chr *chr, s32 arg1) {
+void moveCheckLanding(Chr *chr, s32 unused1) {
     union { f64 d[2]; f32 f[4]; } sp;
     f32 f2, f3, f4, f31;
 

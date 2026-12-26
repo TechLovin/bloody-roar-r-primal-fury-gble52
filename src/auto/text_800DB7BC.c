@@ -118,7 +118,7 @@ static inline FxTrail *FxTrail_setBuffers(FxTrail *p, s32 items) {
     return p;
 }
 
-s32 fxTrailTask(FxTrail *trail, u32 arg1);
+s32 fxTrailTask(FxTrail *trail, u32 msg);
 FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps) {
     HSD_GObj *h;
     f32 z;
@@ -179,21 +179,21 @@ static void Trail_SplinePoint(Vec *prev, Vec *cur, Vec *pos, Vec *o, f32 t, f32 
 }
 
 void fxTrailAddPoint(FxTrail *a);
-s32 fxTrailTask(FxTrail *trail, u32 arg1) {
-    if (arg1 != 0) {
+s32 fxTrailTask(FxTrail *trail, u32 msg) {
+    if (msg != 0) {
         u32 f;
-        if (arg1 & 1) {
+        if (msg & 1) {
             trail->state = 0xF1;
             return 1;
         }
-        if (arg1 & 0x800) {
+        if (msg & 0x800) {
             f = trail->flags;
             if (!(f & 0x100) && sysWork.msg == 0x3E9) {
                 trail->state = 0xF1;
                 taskReply();
                 return 1;
             }
-            if ((f & 0x80) && (arg1 & 0x800) && sysWork.msgTarget == 0) {
+            if ((f & 0x80) && (msg & 0x800) && sysWork.msgTarget == 0) {
                 if (sysWork.msg == 0x3F3) {
                     trail->flags |= 0x10000;
                 }
@@ -308,22 +308,22 @@ void fxTrailAddPoint(FxTrail *a) {
 
 static GXColor fxTrailAmbient = { 0, 0, 0, 0xFF };
 
-void fxTrailSetupGX(HSD_CObj *cobj, s32 *arg1) {
-    s32 sp14[12];
-    s32 temp_r3;
-    u32 temp_r4;
+void fxTrailSetupGX(HSD_CObj *cobj, s32 *flagsPtr) {
+    s32 viewMtx[12];
+    s32 flags;
+    u32 zTest;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 1, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 0, 2);
     GXSetChanAmbColor(4, fxTrailAmbient);
-    temp_r3 = *arg1;
-    temp_r4 = temp_r3 & 1;
-    if ((temp_r4 != 0) && (temp_r3 & 2)) {
+    flags = *flagsPtr;
+    zTest = flags & 1;
+    if ((zTest != 0) && (flags & 2)) {
         GXSetZMode(1, 1, 1);
-    } else if (temp_r4 != 0) {
+    } else if (zTest != 0) {
         GXSetZMode(1, 1, 0);
-    } else if (temp_r3 & 2) {
+    } else if (flags & 2) {
         GXSetZMode(0, 7, 1);
     } else {
         GXSetZMode(0, 7, 0);
@@ -340,8 +340,8 @@ void fxTrailSetupGX(HSD_CObj *cobj, s32 *arg1) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    HSD_CObjGetViewingMtx(cobj, (MtxPtr) sp14);
-    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
+    HSD_CObjGetViewingMtx(cobj, (MtxPtr) viewMtx);
+    GXLoadPosMtxImm((f32 (*)[4]) viewMtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();
@@ -600,7 +600,7 @@ void fxTrailFree(void *data) {
     taskDelete(data);
 }
 
-s32 fxTrailMultiTask(FxTrailMulti *trail, u32 arg1);
+s32 fxTrailMultiTask(FxTrailMulti *trail, u32 msg);
 FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s32 points, s32 steps) {
     s32 off;
     HSD_GObj *temp;
@@ -656,17 +656,17 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
     return obj;
 }
 
-s32 fxTrailMultiTask(FxTrailMulti *trail, u32 arg1) {
+s32 fxTrailMultiTask(FxTrailMulti *trail, u32 msg) {
     FxTrailMultiItem *e;
     s32 i;
     s16 c;
     s16 m;
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+    if (msg != 0) {
+        if (msg & 1) {
             trail->state = 0xF1;
             return 1;
         }
-        if (arg1 & 0x800) {
+        if (msg & 0x800) {
             if (sysWork.msg == 0x3E9) {
                 trail->state = 0xF1;
                 taskReply();
@@ -799,27 +799,27 @@ void fxTrailMultiAddPoint(FxTrailMultiItem *item) {
 
 static GXColor fxTrailMultiAmbient = { 0, 0, 0, 0x80 };
 
-void fxTrailMultiSetupGX(s32 *arg0) {
-    s32 sp10[12];
-    s32 temp_r3;
-    s32 temp_r3_2;
-    u32 temp_r4;
+void fxTrailMultiSetupGX(s32 *flagsPtr) {
+    s32 mtx[12];
+    s32 flags;
+    s32 blendFlags;
+    u32 zTest;
 
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 1, 0, 2, 2);
     GXSetChanAmbColor(4, fxTrailMultiAmbient);
-    temp_r3 = *arg0;
-    temp_r4 = temp_r3 & 1;
-    if ((temp_r4 != 0) && (temp_r3 & 2)) {
+    flags = *flagsPtr;
+    zTest = flags & 1;
+    if ((zTest != 0) && (flags & 2)) {
         GXSetZMode(1, 1, 1);
-    } else if (temp_r4 != 0) {
+    } else if (zTest != 0) {
         GXSetZMode(1, 1, 0);
-    } else if (temp_r3 & 2) {
+    } else if (flags & 2) {
         GXSetZMode(0, 7, 1);
     } else {
         GXSetZMode(0, 7, 0);
     }
-    if (*arg0 & 0x10000) {
+    if (*flagsPtr & 0x10000) {
         GXSetNumTexGens(1);
         GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
         GXSetNumTevStages(1);
@@ -828,8 +828,8 @@ void fxTrailMultiSetupGX(s32 *arg0) {
         GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
         GXSetTevColorIn(0, 0xF, 0xC, 0xA, 8);
         GXSetTevAlphaIn(0, 7, 4, 5, 7);
-        PSMTXIdentity((f32 (*)[4]) sp10);
-        GXLoadTexMtxImm((f32 (*)[4]) sp10, 0x1E, 1);
+        PSMTXIdentity((f32 (*)[4]) mtx);
+        GXLoadTexMtxImm((f32 (*)[4]) mtx, 0x1E, 1);
         GXSetBlendMode(1, 4, 5, 0);
     } else {
         GXSetNumTexGens(0);
@@ -839,12 +839,12 @@ void fxTrailMultiSetupGX(s32 *arg0) {
         GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
         GXSetTevColorIn(0, 0xF, 0xF, 0xF, 0xA);
         GXSetTevAlphaIn(0, 7, 7, 7, 5);
-        temp_r3_2 = *arg0;
-        if (temp_r3_2 & 0x40000) {
+        blendFlags = *flagsPtr;
+        if (blendFlags & 0x40000) {
             GXSetBlendMode(2, 1, 1, 6);
-        } else if (temp_r3_2 & 0x40) {
+        } else if (blendFlags & 0x40) {
             GXSetBlendMode(1, 4, 5, 0);
-        } else if (temp_r3_2 & 0x20) {
+        } else if (blendFlags & 0x20) {
             GXSetBlendMode(3, 4, 3, 0);
         } else {
             GXSetBlendMode(1, 4, 1, 0);
@@ -854,8 +854,8 @@ void fxTrailMultiSetupGX(s32 *arg0) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp10);
-    GXLoadPosMtxImm((f32 (*)[4]) sp10, 0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();
@@ -864,15 +864,15 @@ void fxTrailMultiSetupGX(s32 *arg0) {
 void fxTrailMultiGXProc(HSD_GObj *gobj, u32 pass) {
     void fxTrailMultiDraw(FxTrailMulti *);
     void fxTrailMultiDrawScreen(FxTrailMulti *);
-    u8 sp10[0x20];
-    FxTrailMulti *temp_r31;
+    u8 texObj[0x20];
+    FxTrailMulti *trail;
 
-    temp_r31 = gobj->user_data;
-    if ((pass == 2U) && (u32)temp_r31->state != 0 && temp_r31->pointCount >= 1) {
-        fxTrailMultiSetupGX((s32 *)temp_r31);
-        if (temp_r31->flags & 0x10000) {
-            GXInitTexObj((GXTexObj *) &sp10, (void *) drawScreenCopy(0xA), 0x280, 0x1E0, 4, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) &sp10, 0);
+    trail = gobj->user_data;
+    if ((pass == 2U) && (u32)trail->state != 0 && trail->pointCount >= 1) {
+        fxTrailMultiSetupGX((s32 *)trail);
+        if (trail->flags & 0x10000) {
+            GXInitTexObj((GXTexObj *) &texObj, (void *) drawScreenCopy(0xA), 0x280, 0x1E0, 4, 0, 0, 0);
+            GXLoadTexObj((GXTexObj *) &texObj, 0);
             GXClearVtxDesc();
             GXSetVtxDesc(9, 1);
             GXSetVtxDesc(0xB, 1);
@@ -880,14 +880,14 @@ void fxTrailMultiGXProc(HSD_GObj *gobj, u32 pass) {
             GXSetVtxAttrFmt(0, 9, 1, 4, 0);
             GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
             GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-            fxTrailMultiDrawScreen(temp_r31);
+            fxTrailMultiDrawScreen(trail);
         } else {
             GXClearVtxDesc();
             GXSetVtxDesc(9, 1);
             GXSetVtxDesc(0xB, 1);
             GXSetVtxAttrFmt(0, 9, 1, 4, 0);
             GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
-            fxTrailMultiDraw(temp_r31);
+            fxTrailMultiDraw(trail);
         }
         GXSetCullMode(2);
         HSD_StateInvalidate(-1);
@@ -1222,23 +1222,23 @@ static GXColor fxTrailClawAmbient = { 0, 0, 0, 0xFF };
 static GXColor fxTrailClawColor = { 0x80, 0x80, 0x80, 0xFF };
 
 void fxTrailClawSetupGX(s32 map, FxTrailClaw *ctx) {
-    s32 *arg1 = (s32 *)ctx;
-    s32 sp18[12];
-    u32 temp_r3;
-    u32 temp_r4;
+    s32 *flagsPtr = (s32 *)ctx;
+    s32 mtx[12];
+    u32 flags;
+    u32 zTest;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
     GXSetChanAmbColor(4, fxTrailClawAmbient);
     GXSetChanMatColor(0, fxTrailClawColor);
-    temp_r3 = *arg1;
-    temp_r4 = temp_r3 & 1;
-    if ((temp_r4 != 0) && (temp_r3 & 2)) {
+    flags = *flagsPtr;
+    zTest = flags & 1;
+    if ((zTest != 0) && (flags & 2)) {
         GXSetZMode(1, 1, 1);
-    } else if (temp_r4 != 0) {
+    } else if (zTest != 0) {
         GXSetZMode(1, 1, 0);
-    } else if (temp_r3 & 2) {
+    } else if (flags & 2) {
         GXSetZMode(0, 7, 1);
     } else {
         GXSetZMode(0, 7, 0);
@@ -1247,7 +1247,7 @@ void fxTrailClawSetupGX(s32 map, FxTrailClaw *ctx) {
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0, map, 4);
-    if (*arg1 & 0x20) {
+    if (*flagsPtr & 0x20) {
         GXSetTevColorOp(0, 1, 0, 0, 1, 0);
         GXSetTevAlphaOp(0, 1, 0, 0, 1, 0);
         GXSetTevColorIn(0, 0xF, 0xF, 0xF, 8);
@@ -1264,10 +1264,10 @@ void fxTrailClawSetupGX(s32 map, FxTrailClaw *ctx) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    PSMTXIdentity((f32 (*)[4]) sp18);
-    GXLoadTexMtxImm((f32 (*)[4]) sp18, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp18);
-    GXLoadPosMtxImm((f32 (*)[4]) sp18, 0);
+    PSMTXIdentity((f32 (*)[4]) mtx);
+    GXLoadTexMtxImm((f32 (*)[4]) mtx, 0x1E, 1);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();
@@ -1347,13 +1347,13 @@ void fxTrailClawDraw(FxTrailClaw *ctx) {
     }
 }
 
-s32 fxTrailParticleTask(FxTrailParticle *o, u32 arg1);
+s32 fxTrailParticleTask(FxTrailParticle *o, u32 msg);
 void fxTrailClawFree(void *data) {
     heapFree(&mainHeap, ((FxTrailClaw *)data)->items[0].points);
     taskDelete(data);
 }
 
-s32 fxTrailGlowTask(FxTrailGlow *trail, u32 arg1);
+s32 fxTrailGlowTask(FxTrailGlow *trail, u32 msg);
 FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 steps) {
     FxTrailItem *n;
     HSD_GObj *h;
@@ -1410,15 +1410,15 @@ FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 s
 }
 
 void fxTrailGlowAddPoint(FxTrailGlow *a, FxTrailItem *b);
-s32 fxTrailGlowTask(FxTrailGlow *trail, u32 arg1) {
+s32 fxTrailGlowTask(FxTrailGlow *trail, u32 msg) {
     FxTrailNode *n;
 
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+    if (msg != 0) {
+        if (msg & 1) {
             trail->state = 0xF1;
             return 1;
         }
-        if (arg1 & 0x800) {
+        if (msg & 0x800) {
             SysWork *g = &sysWork;
             if (g->msg == 0x3E9) {
                 trail->state = 0xF1;
@@ -1530,21 +1530,21 @@ void fxTrailGlowAddPoint(FxTrailGlow *a, FxTrailItem *b) {
 static GXColor fxTrailGlowAmbient = { 0, 0, 0, 0 };
 static GXColor fxTrailGlowColor = { 0xFF, 0xFF, 0xFF, 0 };
 
-void fxTrailGlowSetupGX(s32 arg0) {
-    s32 sp14[12];
-    u32 temp_r3;
+void fxTrailGlowSetupGX(s32 flags) {
+    s32 mtx[12];
+    u32 zTest;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
     GXSetChanAmbColor(4, fxTrailGlowAmbient);
     GXSetChanMatColor(0, fxTrailGlowColor);
-    temp_r3 = arg0 & 1;
-    if ((temp_r3 != 0) && (arg0 & 2)) {
+    zTest = flags & 1;
+    if ((zTest != 0) && (flags & 2)) {
         GXSetZMode(1, 1, 1);
-    } else if (temp_r3 != 0) {
+    } else if (zTest != 0) {
         GXSetZMode(1, 1, 0);
-    } else if (arg0 & 2) {
+    } else if (flags & 2) {
         GXSetZMode(0, 7, 1);
     } else {
         GXSetZMode(0, 7, 0);
@@ -1561,10 +1561,10 @@ void fxTrailGlowSetupGX(s32 arg0) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    PSMTXIdentity((f32 (*)[4]) sp14);
-    GXLoadTexMtxImm((f32 (*)[4]) sp14, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
-    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
+    PSMTXIdentity((f32 (*)[4]) mtx);
+    GXLoadTexMtxImm((f32 (*)[4]) mtx, 0x1E, 1);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();
@@ -1684,7 +1684,7 @@ void fxTrailGlowFree(void *data) {
     taskDelete(data);
 }
 
-s32 fxTrailBoltTask(FxTrailBolt *trail, u32 arg1);
+s32 fxTrailBoltTask(FxTrailBolt *trail, u32 msg);
 FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 points, s32 steps) {
     FxTrailItem *n;
     HSD_GObj *h;
@@ -1741,19 +1741,19 @@ FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 po
 }
 
 void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b);
-s32 fxTrailBoltTask(FxTrailBolt *trail, u32 arg1) {
+s32 fxTrailBoltTask(FxTrailBolt *trail, u32 msg) {
     FxTrailItem *it;
     f32 *py;
     f32 *pz;
     FxTrailNode *n1;
     FxTrailNode *n0;
 
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+    if (msg != 0) {
+        if (msg & 1) {
             trail->state = 0xF1;
             return 1;
         }
-        if (arg1 & 0x800) {
+        if (msg & 0x800) {
             SysWork *g = &sysWork;
             if (g->msg == 0x3E9) {
                 trail->state = 0xF1;
@@ -1921,23 +1921,23 @@ void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b) {
 static GXColor fxTrailBoltAmbient = { 0, 0, 0, 0x80 };
 static GXColor fxTrailBoltColor = { 0xFF, 0xFF, 0xFF, 0 };
 
-void fxTrailBoltSetupGX(s32 *arg0) {
-    s32 sp14[12];
-    u32 temp_r3;
-    u32 temp_r4;
+void fxTrailBoltSetupGX(s32 *flagsPtr) {
+    s32 mtx[12];
+    u32 flags;
+    u32 zTest;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
     GXSetChanAmbColor(4, fxTrailBoltAmbient);
     GXSetChanMatColor(0, fxTrailBoltColor);
-    temp_r3 = *arg0;
-    temp_r4 = temp_r3 & 1;
-    if ((temp_r4 != 0) && (temp_r3 & 2)) {
+    flags = *flagsPtr;
+    zTest = flags & 1;
+    if ((zTest != 0) && (flags & 2)) {
         GXSetZMode(1, 1, 1);
-    } else if (temp_r4 != 0) {
+    } else if (zTest != 0) {
         GXSetZMode(1, 1, 0);
-    } else if (temp_r3 & 2) {
+    } else if (flags & 2) {
         GXSetZMode(0, 7, 1);
     } else {
         GXSetZMode(0, 7, 0);
@@ -1955,10 +1955,10 @@ void fxTrailBoltSetupGX(s32 *arg0) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    PSMTXIdentity((f32 (*)[4]) sp14);
-    GXLoadTexMtxImm((f32 (*)[4]) sp14, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
-    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
+    PSMTXIdentity((f32 (*)[4]) mtx);
+    GXLoadTexMtxImm((f32 (*)[4]) mtx, 0x1E, 1);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();
@@ -2110,13 +2110,13 @@ FxTrailParticle *fxTrailParticleCreate(Chr *owner, s32 linkNo, s32 bank, s32 id)
 }
 
 void fxTrailParticleAdd(FxTrailParticle *s);
-s32 fxTrailParticleTask(FxTrailParticle *o, u32 arg1) {
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+s32 fxTrailParticleTask(FxTrailParticle *o, u32 msg) {
+    if (msg != 0) {
+        if (msg & 1) {
             o->state = 0xF1;
             return 1;
         }
-        if (arg1 & 0x800) {
+        if (msg & 0x800) {
             SysWork *g = &sysWork;
             if (g->msg == 0x3E9) {
                 o->state = 0xF1;
@@ -2311,15 +2311,15 @@ FxFlare *fxFlareCreate(Txg *tex, int flags, int count) {
     }
     return flare;
 }
-s32 fxFlareTask(FxFlare *flare, u32 arg1) {
+s32 fxFlareTask(FxFlare *flare, u32 msg) {
     ListNode *n;
     FxFlarePart *part;
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+    if (msg != 0) {
+        if (msg & 1) {
             flare->state = 0xF1;
             return 1;
         }
-        if ((flare->flags & 0x80) && (arg1 & 0x800) && sysWork.msgTarget == 0) {
+        if ((flare->flags & 0x80) && (msg & 0x800) && sysWork.msgTarget == 0) {
             if (sysWork.msg == 0x3F3) {
                 flare->flags |= 0x10000;
             }
@@ -2521,7 +2521,7 @@ static GXColor fxFlareAmbient = { 0, 0, 0, 0x80 };
 static GXColor fxFlareColor = { 0xFF, 0xFF, 0xFF, 0 };
 
 void fxFlareSetupGX(void) {
-    s32 sp10[12];
+    s32 mtx[12];
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
@@ -2541,10 +2541,10 @@ void fxFlareSetupGX(void) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    PSMTXIdentity((f32 (*)[4]) sp10);
-    GXLoadTexMtxImm((f32 (*)[4]) sp10, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp10);
-    GXLoadPosMtxImm((f32 (*)[4]) sp10, 0);
+    PSMTXIdentity((f32 (*)[4]) mtx);
+    GXLoadTexMtxImm((f32 (*)[4]) mtx, 0x1E, 1);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();
@@ -2617,20 +2617,20 @@ FxSprite *fxSpriteCreate(s32 flags, Txg *tex, MtxPtr mtx) {
 static GXColor fxSpriteAmbient = { 0, 0, 0, 0 };
 static GXColor fxSpriteColor = { 0xFF, 0xFF, 0xFF, 0 };
 
-void fxSpriteSetupGX(s32 arg0) {
-    u32 temp_r3;
+void fxSpriteSetupGX(s32 flags) {
+    u32 zTest;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 0, 0, 2, 2);
     GXSetChanAmbColor(4, fxSpriteAmbient);
     GXSetChanMatColor(4, fxSpriteColor);
-    temp_r3 = arg0 & 1;
-    if ((temp_r3 != 0) && (arg0 & 2)) {
+    zTest = flags & 1;
+    if ((zTest != 0) && (flags & 2)) {
         GXSetZMode(1, 1, 1);
-    } else if (temp_r3 != 0) {
+    } else if (zTest != 0) {
         GXSetZMode(1, 1, 0);
-    } else if (arg0 & 2) {
+    } else if (flags & 2) {
         GXSetZMode(0, 7, 1);
     } else {
         GXSetZMode(0, 7, 0);

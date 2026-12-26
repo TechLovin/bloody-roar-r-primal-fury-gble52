@@ -61,11 +61,11 @@ void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     AISetDSPSampleRate(0);
 }
 
-void audioStopSound(u16 arg0) {
+void audioStopSound(u16 key) {
     AudioSound *n = audioSounds->next;
     while (n != NULL) {
         AudioSound *next = n->next;
-        if (n->key == arg0) {
+        if (n->key == key) {
             if ((u32)(sndFXCheck(n->id) + 0x10000) == 0xffff) {
                 AudioSound **pp = &audioSounds->next;
                 while (*pp != NULL) {
@@ -107,15 +107,15 @@ void audioStopAllSounds(void) {
     }
 }
 
-void audioSetVolume(s8 arg0, s32 volume) {
-    audioVolume = arg0;
-    audioApplyVolume(volume);
+void audioSetVolume(s8 level, s32 time) {
+    audioVolume = level;
+    audioApplyVolume(time);
 }
 
 
 static f32 audioVolumeScale = 1.0f;
 u8 audioVolume = 127;
 
-void audioApplyVolume(int arg) {
-    sndMasterVolume((int)(audioVolume * audioVolumeScale), arg, 0, 1);
+void audioApplyVolume(int time) {
+    sndMasterVolume((int)(audioVolume * audioVolumeScale), time, 0, 1);
 }

@@ -16,7 +16,7 @@ static inline s32 TRKAppendBuffer1_ui8(TRKBuffer *buf, const u8 data) {
     return 0;
 }
 s32 TRKReadBuffer1_ui16(void *buffer, u16 *data);
-s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 arg2, s32 arg3, s32 arg4);
+s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 minReplySize, s32 retries, s32 useTimeout);
 s32 TRKAppendBuffer1_ui32(void *buffer, u32 data);
 s32 TRKReadBuffer1_ui8(void *buffer, u8 *data);
 void *TRKGetBuffer(s32 bufID);
@@ -137,7 +137,7 @@ s32 TRKSuppAccessFile(u32 file_handle, u8 *data, u32 *count, u8 *io_result, BOOL
     *count = i;
     return error;
 }
-s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 arg2, s32 arg3, s32 arg4) {
+s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 minReplySize, s32 retries, s32 useTimeout) {
     s32 error = 0;
     TRKBuffer *buffer;
     u32 timer;
@@ -149,10 +149,10 @@ s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 arg2, s32 arg3, s32 arg4
 
     *replyBufID = -1;
 
-    for (tries = arg3 + 1; tries != 0 && *replyBufID == -1 && error == 0; tries--) {
+    for (tries = retries + 1; tries != 0 && *replyBufID == -1 && error == 0; tries--) {
         error = TRKMessageSend(buf);
         if (error == 0) {
-            if (arg4) {
+            if (useTimeout) {
                 timer = 0;
             }
 
@@ -163,7 +163,7 @@ s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 arg2, s32 arg3, s32 arg4
                     if (id != -1) {
                         break;
                     }
-                } while (!arg4 || ++timer < 79999980);
+                } while (!useTimeout || ++timer < 79999980);
 
                 if (id == -1) {
                     break;
@@ -186,7 +186,7 @@ s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 arg2, s32 arg3, s32 arg4
             }
 
             if (*replyBufID != -1) {
-                if (buffer->length < arg2) {
+                if (buffer->length < minReplySize) {
                     badReply = TRUE;
                 }
                 if (error == 0 && !badReply) {

@@ -75,20 +75,20 @@ s32 modelGetCount(void) {
 }
 
 #pragma function_align 32
-Model *modelGetNth(s32 arg0) {
+Model *modelGetNth(s32 index) {
     Model *model;
     s32 i;
     ModelLink *link;
-    if (arg0 < 0) {
+    if (index < 0) {
         return NULL;
     }
-    if (arg0 >= modelList.count) {
+    if (index >= modelList.count) {
         return NULL;
     }
     link = modelList.head.next;
     i = 0;
     while ((u32) (model = link->data) != 1) {
-        if (i == arg0) {
+        if (i == index) {
             return model;
         }
         link = link->next;
@@ -109,8 +109,8 @@ void modelReport(s32 arg0) {
     }
 }
 
-s32 ptrListCount(u32 **arg0) {
-    u32 *p = *arg0;
+s32 ptrListCount(u32 **list) {
+    u32 *p = *list;
     s32 i = 0;
     while (*p != 0) {
         p++;
@@ -309,12 +309,12 @@ void modelFreeAll(void) {
     }
 }
 
-s32 modelAddChildren(Model *model, s32 arg1, s32 unused2) {
+s32 modelAddChildren(Model *model, s32 childCount, s32 unused2) {
     s32 count = 0;
     s32 i = 0;
     Asset *asset = model->asset;
     model->flags |= 0x10000;
-    while (i < arg1) {
+    while (i < childCount) {
         Model *child = modelCreate(asset->name, 0, asset->flags);
         count++;
         i++;
@@ -646,7 +646,7 @@ void modelHookJoints(Model *model, s32 mode) {
 }
 
 /* jobj.h inline */
-void modelAnimate(Model *model, s32 arg1) {
+void modelAnimate(Model *model, s32 unused1) {
     s32 i;
     for (i = 0; i < model->count; i++) {
         ModelJoint *joint = &model->joints[i];
@@ -1217,11 +1217,11 @@ static inline HSD_CObj *camLoadDesc(void *desc) {
     return cobj;
 }
 
-s32 camCreate(s32 arg0, s32 unused1) {
+s32 camCreate(s32 model, s32 unused1) {
     void **cameras;
     Asset *asset;
 
-    asset = ((Model *) arg0)->asset;
+    asset = ((Model *) model)->asset;
     if (asset == NULL) {
         return 0;
     }
@@ -1232,11 +1232,11 @@ s32 camCreate(s32 arg0, s32 unused1) {
     return (s32) camLoadDesc(cameras[0]);
 }
 
-s32 camLoad(s32 arg0, s32 arg1) {
+s32 camLoad(s32 name, s32 flags) {
     void **cameras;
     Asset *asset;
 
-    asset = assetLoad(arg0, arg1 | 1);
+    asset = assetLoad(name, flags | 1);
     if (asset == NULL) {
         return 0;
     }

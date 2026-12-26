@@ -55,13 +55,13 @@ typedef struct SaveData {
 } SaveData; /* size 0x954 */
 void saveDataClearDirty(s32 unused0);
 void fn_80021D74(void *unused, s32 unused2);
-void recordEndGame(struct Player *p, s32 arg1);
+void recordEndGame(struct Player *p, s32 result);
 void recordAddWin(struct Player *player, s32 b);
 void recordAddLoss(struct Player *player, s32 b);
 void recordAddUse(struct Player *p, s32 b);
-void recordAddTime(s32 arg0);
+void recordAddTime(s32 phase);
 void *saveDataCollect(void);
-void saveDataApply(void *arg0);
+void saveDataApply(void *src);
 
 extern SaveData saveData;
 

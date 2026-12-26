@@ -612,48 +612,48 @@ s32 SimplifyThis(HSD_TExp *texp) {
     return ret;
 }
 
-s32 texpMergeBias(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
-    s32 var_r5;
+s32 texpMergeBias(s32 op, s32 bias, s32 srcBias, s32 *outBias) {
+    s32 sum;
 
-    switch (arg2) {                                 /* switch 1; irregular */
+    switch (srcBias) {                                 /* switch 1; irregular */
     case 1:                                         /* switch 1 */
-        var_r5 = 1;
+        sum = 1;
         break;
     case 2:                                         /* switch 1 */
-        var_r5 = -1;
+        sum = -1;
         break;
     default:                                        /* switch 1 */
-        var_r5 = 0;
+        sum = 0;
         break;
     }
-    if (arg0 == 1) {
-        var_r5 = -var_r5;
+    if (op == 1) {
+        sum = -sum;
     }
-    switch (arg1) {                                 /* switch 2; irregular */
+    switch (bias) {                                 /* switch 2; irregular */
     case 1:                                         /* switch 2 */
-        var_r5 += 1;
+        sum += 1;
         break;
     case 2:                                         /* switch 2 */
-        var_r5 -= 1;
+        sum -= 1;
         break;
     }
-    switch (var_r5) {                               /* switch 3; irregular */
+    switch (sum) {                               /* switch 3; irregular */
     case 0:                                         /* switch 3 */
-        *arg3 = 0;
+        *outBias = 0;
         return 1;
     case 1:                                         /* switch 3 */
-        *arg3 = 1;
+        *outBias = 1;
         return 1;
     case -1:                                        /* switch 3 */
-        *arg3 = 2;
+        *outBias = 2;
         return 1;
     default:                                        /* switch 3 */
         return 0;
     }
 }
 
-s32 texpGetScale(s32 arg0) {
-    switch (arg0) {                                 /* irregular */
+s32 texpGetScale(s32 scale) {
+    switch (scale) {                                 /* irregular */
     case 0:
         return 2;
     case 1:

@@ -29,14 +29,14 @@ void HSD_SetMaterialShininess(f32 shininess);
 void HSD_StateSetLineWidth(u8 width, s32 texOffsets);
 void HSD_StateSetCullMode(s32 mode);
 void HSD_StateSetBlendMode(s32 type, s32 src_factor, s32 dst_factor, s32 op);
-void HSD_StateSetZMode(s32 arg0, s32 func, s32 arg2);
+void HSD_StateSetZMode(s32 on, s32 func, s32 write);
 void HSD_StateSetPointSize(u8 pointSize, s32 texOffsets);
 void HSD_StateSetAlphaCompare(s32 comp0, u8 ref0, s32 op, s32 comp1, u8 ref1);
-void HSD_StateSetColorUpdate(s32 arg0);
-void HSD_StateSetAlphaUpdate(s32 arg0);
-void HSD_StateSetDstAlpha(s32 arg0, u8 alpha);
-void HSD_StateSetZCompLoc(s32 arg0);
-void HSD_StateSetDither(s32 arg0);
-void HSD_StateInvalidate(s32 arg0);
+void HSD_StateSetColorUpdate(s32 on);
+void HSD_StateSetAlphaUpdate(s32 on);
+void HSD_StateSetDstAlpha(s32 on, u8 alpha);
+void HSD_StateSetZCompLoc(s32 on);
+void HSD_StateSetDither(s32 on);
+void HSD_StateInvalidate(s32 mask);
 
 #endif

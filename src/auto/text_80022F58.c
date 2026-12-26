@@ -21,9 +21,9 @@
 
 GSt gameWork;
 
-void gameInit(s32 arg0) {
+void gameInit(s32 op) {
     s32 *h;
-    switch (arg0) {
+    switch (op) {
     case 0:
         h = taskCreate(2, gameTask, 8);
         *h = 0;
@@ -100,7 +100,7 @@ void gameApplyDebugMenu(DbgOptions *options) {
     g->players[3].life = options->life[3];
 }
 
-void gameClear(s32 arg0) {
+void gameClear(s32 unused0) {
     GSt *g = &gameWork;
     s32 i;
     g->flags = 0;
@@ -128,7 +128,7 @@ void gameClear(s32 arg0) {
     g->opponent = 0;
     g->round = 0;
     for (i = 0; i < 4; i++) {
-        playerInit(&g->players[i], i, arg0);
+        playerInit(&g->players[i], i, unused0);
     }
     g->fight = 0;
     for (i = 0; i < 4; i++) {
@@ -148,7 +148,7 @@ void gameClear(s32 arg0) {
     g->cheatsOn = 0;
 }
 
-void gameStart(s32 arg0) {
+void gameStart(s32 unused0) {
     GSt *g = &gameWork;
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 *q;
@@ -195,7 +195,7 @@ void gameStart(s32 arg0) {
     g->players[3].keptDamage = 0;
     g->players[3].keptForm = 0;
     g->players[3].keptBeast = 0x1E00;
-    opponentsSetCurrent(arg0);
+    opponentsSetCurrent(unused0);
     cpuInitLevel(0);
     g->f678 = 0;
     q = &g->cheatsOn;
@@ -366,7 +366,7 @@ void gameFixOpponent(s32 unused0) {
     g->cpuColor = flag;
 }
 
-void gamePreloadFight(s32 arg0) {
+void gamePreloadFight(s32 unused0) {
     GSt *g = &gameWork;
     s32 a = -1;
     s32 b = -1;
@@ -397,12 +397,12 @@ void gamePreloadFight(s32 arg0) {
         d = g->players[1].color;
     }
     if (g->players[0].state != 2) {
-        gameFixOpponent(arg0);
+        gameFixOpponent(unused0);
         a = g->cpuChr;
         b = g->cpuColor;
     }
     if (g->players[1].state != 2) {
-        gameFixOpponent(arg0);
+        gameFixOpponent(unused0);
         c = g->cpuChr;
         d = g->cpuColor;
     }
@@ -415,7 +415,7 @@ void gamePreloadFight(s32 arg0) {
     gamePreload(g->stage, a, b, c, d, 2);
 }
 
-void gameCreateFighters(s32 arg0) {
+void gameCreateFighters(s32 unused0) {
     GSt *g = &gameWork;
     s32 v = g->cpuControl;
     s32 t;
@@ -433,7 +433,7 @@ void gameCreateFighters(s32 arg0) {
         if (t == 0) {
             g->players[0].chr = t + 1;
         }
-        chrCreateForPlayer(&g->players[0], arg0);
+        chrCreateForPlayer(&g->players[0], unused0);
         playerStartFight(&g->players[0], 0);
     }
     if (g->players[1].state == 2) {
@@ -441,7 +441,7 @@ void gameCreateFighters(s32 arg0) {
         if (t == 0) {
             g->players[1].chr = t + 1;
         }
-        chrCreateForPlayer(&g->players[1], arg0);
+        chrCreateForPlayer(&g->players[1], unused0);
         playerStartFight(&g->players[1], 0);
     }
     if (g->players[0].state != 2) {
@@ -464,11 +464,11 @@ void gameCreateFighters(s32 arg0) {
     }
 }
 
-Chr *gameGetChr(s32 arg0) {
-    return gameWork.chrs[arg0];
+Chr *gameGetChr(s32 index) {
+    return gameWork.chrs[index];
 }
 
-s32 gameStartNameEntry(s32 arg0) {
+s32 gameStartNameEntry(s32 kind) {
     GSt *g = &gameWork;
     Player *sel;
     s32 r;
@@ -478,10 +478,10 @@ s32 gameStartNameEntry(s32 arg0) {
     } else if (g->players[1].state != 0) {
         sel = &g->players[1];
     }
-    r = rankingFind(sel, arg0);
+    r = rankingFind(sel, kind);
     if (r >= 0) {
-        nameEntryCreate(sel, arg0);
-    } else if (arg0 == 0) {
+        nameEntryCreate(sel, kind);
+    } else if (kind == 0) {
         r2 = rankingFind(sel, 1);
         if (optionData.initials[0] == 0) {
             if (r2 >= 0) {
@@ -609,7 +609,7 @@ s32 gameStartOpeningMovie(s32 unused) {
     return 1;
 }
 
-s32 gameStartEndingMovie(s32 arg0) {
+s32 gameStartEndingMovie(s32 unused0) {
     GSt *g = &gameWork;
     Player *sel;
     s32 v;
@@ -744,7 +744,7 @@ void gameStartFight(s32 a) {
     }
 }
 
-void gameGotoGameOver(s32 arg0) {
+void gameGotoGameOver(s32 flags) {
     GSt *g = &gameWork;
     switch (g->phase) {
     case 2:
@@ -764,7 +764,7 @@ void gameGotoGameOver(s32 arg0) {
         case 6:
         case 9:
             fightSend(0);
-            g->flags = arg0;
+            g->flags = flags;
             g->phase = 2;
             g->f20 = 0;
             break;
@@ -796,11 +796,11 @@ void gameEnd(s32 unused) {
     g->mode = 0;
 }
 
-void gameRemovePlayers(s32 arg0) {
+void gameRemovePlayers(s32 result) {
     s32 i;
     for (i = 0; i < gameWork.playerMax; i++) {
         if (gameWork.players[i].flags & 1) {
-            playerLeave(&gameWork.players[i], arg0);
+            playerLeave(&gameWork.players[i], result);
         }
     }
 }
@@ -849,7 +849,7 @@ s32 fn_80024928(void) {
     return 0;
 }
 
-s32 gameCountPlayers(s32 arg0) {
+s32 gameCountPlayers(s32 withContinue) {
     GSt *g = &gameWork;
     Player *p = &g->players[0];
     s32 n = 0;
@@ -859,7 +859,7 @@ s32 gameCountPlayers(s32 arg0) {
         if (v == 2) {
             n++;
         }
-        if (arg0 != 0 && v == 3) {
+        if (withContinue != 0 && v == 3) {
             n++;
         }
         p++;
@@ -961,7 +961,7 @@ void gameCheckContinue(void) {
     }
 }
 
-s32 gameCountJoined(s32 arg0) {
+s32 gameCountJoined(s32 unused0) {
     GSt *g = &gameWork;
     Player *p = &g->players[0];
     s32 n = 0;
@@ -979,10 +979,10 @@ s32 gameCountJoined(s32 arg0) {
     return n;
 }
 
-void gameSetWinner(Player *player, s32 arg1) {
+void gameSetWinner(Player *player, s32 force) {
     s32 n = 0;
     s32 i;
-    switch (arg1) {
+    switch (force) {
     case 0:
         for (i = 0; i < gameWork.playerMax; i++) {
             if (gameWork.players[i].flags & 4) {
@@ -1002,7 +1002,7 @@ void gameSetWinner(Player *player, s32 arg1) {
     }
 }
 
-s32 gameSkipPressed(s32 arg0) {
+s32 gameSkipPressed(s32 allowA) {
     GSt *g = &gameWork;
     PadInput *q = padStates;
     Player *e = &g->players[0];
@@ -1017,7 +1017,7 @@ s32 gameSkipPressed(s32 arg0) {
             f = 1;
         }
         if (f) {
-            if (arg0 == 0) {
+            if (allowA == 0) {
                 if (q[i].pressed & 0x1000) {
                     return 1;
                 }
@@ -1037,23 +1037,23 @@ s32 gameSkipPressed(s32 arg0) {
     return 0;
 }
 
-void gameSend(s32 arg0) {
-    gameWork.f4 = arg0;
+void gameSend(s32 msg) {
+    gameWork.f4 = msg;
     taskSendAll(2);
 }
 
-s32 gameTask(s32 *arg0, u32 arg1) {
+s32 gameTask(s32 *state, u32 msg) {
     GSt *g = &gameWork;
     s32 *mode;
     s32 i;
     s32 n;
     Player *p;
 
-    if (arg1 != 0) {
-        if (arg1 & 2) {
+    if (msg != 0) {
+        if (msg & 2) {
             u32 st = g->f4;
             if (st == 0) {
-                *arg0 = 0;
+                *state = 0;
                 return 1;
             } else if (st == 1) {
                 return 1;
@@ -1069,10 +1069,10 @@ s32 gameTask(s32 *arg0, u32 arg1) {
         }
         return 0;
     }
-    switch (*arg0) {
+    switch (*state) {
     case 0:
         gameClear(0);
-        *arg0 += 1;
+        *state += 1;
     case 1:
         mode = &sysWork.sysMode;
         if (*mode == 7) {
@@ -1103,10 +1103,10 @@ s32 gameTask(s32 *arg0, u32 arg1) {
         }
         break;
     case 0xF0:
-        *arg0 = 0xF1;
+        *state = 0xF1;
         break;
     case 0xF1:
-        taskDelete(arg0);
+        taskDelete(state);
         break;
     }
     return 0;
@@ -1410,12 +1410,12 @@ void editClear(void *unused0) {
     s->text = NULL;
 }
 
-void editOpen(u8 *arg0, s32 arg1) {
+void editOpen(u8 *text, s32 chrIndex) {
     EditWork *s = &editWork;
     int i;
     s->unk0 = 0;
     s->unk4 = 0;
-    s->chrIndex = arg1;
+    s->chrIndex = chrIndex;
     s->flags = 0;
     s->attack = -1;
     s->action = -1;
@@ -1426,13 +1426,13 @@ void editOpen(u8 *arg0, s32 arg1) {
         s->edited[i] = 0;
     }
     s->wait = 0;
-    s->text = arg0;
+    s->text = text;
     if (s->text != NULL) {
         *s->text = 0;
     }
 }
 
-void editSelect(s32 arg0) {
+void editSelect(s32 attack) {
     EditWork *s = &editWork;
     int i;
     if (!(s->flags & 8) && (s->flags & 1) && s->attack >= 0) {
@@ -1440,7 +1440,7 @@ void editSelect(s32 arg0) {
         return;
     }
     s->flags = 1;
-    s->attack = arg0;
+    s->attack = attack;
     s->action = -1;
     s->keyCount = 0;
     s->unk1C = 0;
@@ -1454,10 +1454,10 @@ void editSelect(s32 arg0) {
     }
 }
 
-void editClearFlags(s32 arg0) {
-    editWork.flags &= ~arg0;
+void editClearFlags(s32 mask) {
+    editWork.flags &= ~mask;
 }
 
-void editToggleFlags(s32 arg0) {
-    editWork.flags ^= arg0;
+void editToggleFlags(s32 mask) {
+    editWork.flags ^= mask;
 }

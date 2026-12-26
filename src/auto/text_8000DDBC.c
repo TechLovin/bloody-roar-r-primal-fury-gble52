@@ -152,14 +152,14 @@ static inline void copyArchiveName(char *dst, s32 name) {
     strcpy(dst, (const char *) name);
 }
 
-s32 packOpen(void *arg0, s32 flags) {
+s32 packOpen(void *name, s32 flags) {
     char buf[0x100];
     PackHeader *blk;
     PackHeader *mem;
     s32 size;
     char *dot;
 
-    strcpy(buf, (const char *) arg0);
+    strcpy(buf, (const char *) name);
     dot = strchr(buf, 0x2E);
     if (dot != 0 && *dot == 0x2E) {
         *dot = 0;
@@ -168,7 +168,7 @@ s32 packOpen(void *arg0, s32 flags) {
     if (packCount + 1 > packMax) {
         *(s32 *)1 = 0;
     }
-    if ((s32)F_GetLength((int)arg0) == 0) {
+    if ((s32)F_GetLength((int)name) == 0) {
         return 0;
     }
     blk = (PackHeader *) heapAlloc(&mainHeap, 0x20);
@@ -196,43 +196,43 @@ s32 packOpen(void *arg0, s32 flags) {
     mem->entries = (PackEntry *) ((s32) mem->entries + (s32) mem);
     packTable[packCount].flags = flags | 0x100;
     packTable[packCount].archive = mem;
-    copyArchiveName(packTable[packCount].name, (s32)arg0);
+    copyArchiveName(packTable[packCount].name, (s32)name);
     packCount += 1;
     return packCount;
 }
 
-s32 packFree(s32 arg0) {
-    if (packTable[arg0].archive != NULL) {
-        switch (packTable[arg0].flags & 0xF) {
+s32 packFree(s32 index) {
+    if (packTable[index].archive != NULL) {
+        switch (packTable[index].flags & 0xF) {
         case 0:
-            osHeapRelease(packTable[arg0].archive);
+            osHeapRelease(packTable[index].archive);
             break;
         case 1:
-            heapFree(&mainHeap, packTable[arg0].archive);
+            heapFree(&mainHeap, packTable[index].archive);
             break;
         case 2:
-            osHeapRelease(packTable[arg0].archive);
+            osHeapRelease(packTable[index].archive);
             break;
         case 3:
-            heapFree(&mainHeap, packTable[arg0].archive);
+            heapFree(&mainHeap, packTable[index].archive);
             break;
         case 4:
-            heapFree(&mainHeap, packTable[arg0].archive);
+            heapFree(&mainHeap, packTable[index].archive);
             break;
         }
     }
-    packTable[arg0].archive = NULL;
-    packTable[arg0].flags = 0;
-    packTable[arg0].name[0] = '\0';
+    packTable[index].archive = NULL;
+    packTable[index].flags = 0;
+    packTable[index].name[0] = '\0';
     return 0;
 }
 
-s32 packClose(s32 arg0) {
+s32 packClose(s32 handle) {
     s32 i;
-    if (arg0 == 0) {
+    if (handle == 0) {
         return 0;
     }
-    if (arg0 < 0) {
+    if (handle < 0) {
         for (i = 0; i < packMax; i++) {
             packFree(i);
         }
@@ -243,7 +243,7 @@ s32 packClose(s32 arg0) {
         *(s32 *)1 = 0;
     }
     packCount = packCount - 1;
-    packFree(arg0 - 1);
+    packFree(handle - 1);
     return 0;
 }
 
@@ -253,12 +253,12 @@ s32 packClose(s32 arg0) {
    Inferred from the register allocation of packReport; the original argument is unknown. */
 #define ARCHIVE_REPORT
 
-void packReport(s32 arg0) {
+void packReport(s32 verbose) {
     s32 i;
     s32 j;
     PackHeader *q;
 
-    if (arg0 == 0) {
+    if (verbose == 0) {
         return;
     }
     for (i = 0; i < packMax; i++) {
@@ -356,18 +356,18 @@ u32 packLoadFile(const char *name, void *dst) {
 #pragma push
 /* needs ref in one register all the time: without this the distance and the address get two (19 instructions) */
 #pragma opt_lifetimes off
-u32 lzDecode(u8 *arg0, u8 *arg1, u32 arg2, u32 arg3) {
-    u8 *dst = arg0;
-    u8 *src = arg1;
+u32 lzDecode(u8 *out, u8 *packed, u32 packedSize, u32 size) {
+    u8 *dst = out;
+    u8 *src = packed;
     s32 bit;
     s32 lo;
     s32 len;
     u16 mask;
     u8 *ref;
 
-    if (arg2 == arg3) {
-        memcpy(arg0, arg1, arg3);
-        return arg3;
+    if (packedSize == size) {
+        memcpy(out, packed, size);
+        return size;
     }
     mask = 0x8000;
     while (1) {
@@ -406,7 +406,7 @@ u32 lzDecode(u8 *arg0, u8 *arg1, u32 arg2, u32 arg3) {
             len--;
         }
     }
-    if (dst != arg0 + arg3) return 0;
-    return arg3;
+    if (dst != out + size) return 0;
+    return size;
 }
 #pragma pop

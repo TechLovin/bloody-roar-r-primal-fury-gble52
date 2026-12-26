@@ -45,18 +45,18 @@ const double digit_values[] = {
 
 void __num2dec(const decform* f, double x, decimal* d)
 {
-    int sp30;
+    int binExp;
     int exp;
     unsigned char* p;
     int digits;
-    int var_r4;
-    double var_f1;
-    int var_r11;
-    int var_r12;
-    int temp_r5;
-    int var_r6;
-    int var_r6_2;
-    const double* var_r5;
+    int expBits;
+    double power;
+    int digitsLeft;
+    int chunk;
+    int zeros;
+    int chunkValue;
+    int zerosLeft;
+    const double* bitValue;
 
     // fixes float ordering issue
     (void) 0.0;
@@ -88,29 +88,29 @@ void __num2dec(const decform* f, double x, decimal* d)
         d->sign = 1;
     }
 
-    frexp(x, &sp30);
-    var_r4 = (sp30 * 301029) / 1000000; // log_10(2)
-    exp = var_r4;
-    var_r5 = bit_values;
-    if (var_r4 < 0) {
-        var_r4 = -var_r4;
-        while (var_r4 != 0) {
-            if (var_r4 & 1) {
-                x *= *var_r5;
+    frexp(x, &binExp);
+    expBits = (binExp * 301029) / 1000000; // log_10(2)
+    exp = expBits;
+    bitValue = bit_values;
+    if (expBits < 0) {
+        expBits = -expBits;
+        while (expBits != 0) {
+            if (expBits & 1) {
+                x *= *bitValue;
             }
-            var_r4 >>= 1;
-            var_r5++;
+            expBits >>= 1;
+            bitValue++;
         }
-    } else if (var_r4 > 0) {
-        var_f1 = 1.0f;
-        while (var_r4 != 0) {
-            if (var_r4 & 1) {
-                var_f1 *= *var_r5;
+    } else if (expBits > 0) {
+        power = 1.0f;
+        while (expBits != 0) {
+            if (expBits & 1) {
+                power *= *bitValue;
             }
-            var_r4 >>= 1;
-            var_r5++;
+            expBits >>= 1;
+            bitValue++;
         }
-        x /= var_f1;
+        x /= power;
     }
 
     while (x >= 1.0) {
@@ -125,24 +125,24 @@ void __num2dec(const decform* f, double x, decimal* d)
 
     p = d->sig.text;
     while (digits != 0) {
-        var_r12 = digits;
+        chunk = digits;
         if (digits > 8) {
-            var_r12 = 8;
+            chunk = 8;
         }
-        d->sig.length += var_r12;
-        digits -= var_r12;
-        exp -= var_r12;
-        p += var_r12;
-        x *= digit_values[var_r12 - 1];
-        var_r6 = (int) x;
-        x = x - var_r6;
+        d->sig.length += chunk;
+        digits -= chunk;
+        exp -= chunk;
+        p += chunk;
+        x *= digit_values[chunk - 1];
+        chunkValue = (int) x;
+        x = x - chunkValue;
 
-        var_r11 = var_r12 + 1;
-        while (--var_r11 != 0) {
-            *--p = '0' + (var_r6 % 10);
-            var_r6 /= 10;
+        digitsLeft = chunk + 1;
+        while (--digitsLeft != 0) {
+            *--p = '0' + (chunkValue % 10);
+            chunkValue /= 10;
         }
-        p += var_r12;
+        p += chunk;
     }
 
     digits = f->digits;
@@ -150,14 +150,14 @@ void __num2dec(const decform* f, double x, decimal* d)
         digits = 36;
     }
 
-    temp_r5 = digits - d->sig.length;
-    if (temp_r5 > 0) {
-        var_r6_2 = temp_r5 + 1;
-        while (--var_r6_2 != 0) {
+    zeros = digits - d->sig.length;
+    if (zeros > 0) {
+        zerosLeft = zeros + 1;
+        while (--zerosLeft != 0) {
             *p++ = '0';
         }
-        exp -= temp_r5;
-        d->sig.length += temp_r5;
+        exp -= zeros;
+        d->sig.length += zeros;
     }
 
     d->exp = exp;

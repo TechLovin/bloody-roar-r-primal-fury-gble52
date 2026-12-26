@@ -16,7 +16,7 @@ f32 HSD_Randf(void) {
     return (f32)((u32)*hsdRandSeedPtr >> 16) / 65536.0f;
 }
 
-s32 HSD_Randi(s32 arg0) {
+s32 HSD_Randi(s32 range) {
     *hsdRandSeedPtr = (*hsdRandSeedPtr * 0x343FD) + 0x269EC3;
-    return (arg0 * (s32)((u32)*hsdRandSeedPtr >> 16)) / 65536;
+    return (range * (s32)((u32)*hsdRandSeedPtr >> 16)) / 65536;
 }

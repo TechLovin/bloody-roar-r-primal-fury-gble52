@@ -163,128 +163,128 @@ void dbgMenuPrintBlank(DbgMenu *o) {
     }
 }
 
-s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
-    s16 temp_r31;
-    s32 var_r26;
+s32 menuAdjustValue(s16 *value, s16 min, s16 max, s32 flags) {
+    s16 old;
+    s32 buttons;
 
-    temp_r31 = *arg0;
-    if (temp_r31 < arg1) {
-        *arg0 = arg1;
+    old = *value;
+    if (old < min) {
+        *value = min;
     }
-    if (*arg0 > arg2) {
-        *arg0 = arg2;
+    if (*value > max) {
+        *value = max;
     }
     if (padAll.held & 0xFFF0FFF0) {
         return 0;
     }
-    if (arg3 & 0xF0) {
-        var_r26 = padAll.held;
+    if (flags & 0xF0) {
+        buttons = padAll.held;
     } else {
-        var_r26 = padAll.repeat;
+        buttons = padAll.repeat;
     }
-    if (var_r26 & 0x80002) {
-        if (arg3 & 0xF) {
+    if (buttons & 0x80002) {
+        if (flags & 0xF) {
             sndRequest(0x300, 8, 0x7F00, 0);
         }
-        *arg0 += 1;
-        if (*arg0 > arg2) {
-            *arg0 = arg1;
+        *value += 1;
+        if (*value > max) {
+            *value = min;
         }
     }
-    if (var_r26 & 0x40001) {
-        if (arg3 & 0xF) {
+    if (buttons & 0x40001) {
+        if (flags & 0xF) {
             sndRequest(0x300, 8, 0x7F00, 0);
         }
-        *arg0 -= 1;
-        if (*arg0 < arg1) {
-            *arg0 = arg2;
+        *value -= 1;
+        if (*value < min) {
+            *value = max;
         }
     }
-    if (temp_r31 == *arg0) {
+    if (old == *value) {
         return 0;
     }
     return 1;
 }
 
-s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
-    s16 temp_r31;
-    s32 var_r30;
+s32 menuAdjustNumber(s16 *value, s16 min, s16 max, s32 flags) {
+    s16 old;
+    s32 step;
 
-    var_r30 = 1;
-    temp_r31 = *arg0;
-    if (temp_r31 < arg1) {
-        *arg0 = arg1;
+    step = 1;
+    old = *value;
+    if (old < min) {
+        *value = min;
     }
-    if (*arg0 > arg2) {
-        *arg0 = arg2;
+    if (*value > max) {
+        *value = max;
     }
     if (padAll.held & 0xFF90FFF0) {
         return 0;
     }
     if (padAll.held & 0x40) {
-        var_r30 = 0xA;
+        step = 0xA;
     }
     if (padAll.held & 0x20) {
-        var_r30 = 0x64;
+        step = 0x64;
     }
     if (padAll.repeat & 0x80002) {
-        if (arg3 & 0xF) {
+        if (flags & 0xF) {
             sndRequest(0x300, 8, 0x7F00, 0);
         }
-        *arg0 += var_r30;
-        if (*arg0 > arg2) {
-            *arg0 = arg1;
+        *value += step;
+        if (*value > max) {
+            *value = min;
         }
     }
     if (padAll.repeat & 0x40001) {
-        if (arg3 & 0xF) {
+        if (flags & 0xF) {
             sndRequest(0x300, 8, 0x7F00, 0);
         }
-        *arg0 -= var_r30;
-        if (*arg0 < arg1) {
-            *arg0 = arg2;
+        *value -= step;
+        if (*value < min) {
+            *value = max;
         }
     }
-    if (temp_r31 == *arg0) {
+    if (old == *value) {
         return 0;
     }
     return 1;
 }
 
-s32 menuAdjustValueDir(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
-    s32 var_r4;
+s32 menuAdjustValueDir(s16 *value, s16 min, s16 max, s32 flags) {
+    s32 buttons;
 
-    if (*arg0 < arg1) {
-        *arg0 = arg1;
+    if (*value < min) {
+        *value = min;
     }
-    if (*arg0 > arg2) {
-        *arg0 = arg2;
+    if (*value > max) {
+        *value = max;
     }
     if (padAll.held & 0xFFF3FFFC) {
         return 0;
     }
-    if (arg3 & 0xF0) {
-        var_r4 = padAll.held;
+    if (flags & 0xF0) {
+        buttons = padAll.held;
     } else {
-        var_r4 = padAll.repeat;
+        buttons = padAll.repeat;
     }
-    if (var_r4 & 0x80002) {
-        if (arg3 & 0xF) {
+    if (buttons & 0x80002) {
+        if (flags & 0xF) {
             sndRequest(0x300, 8, 0x7F00, 0);
         }
-        *arg0 += 1;
-        if (*arg0 > arg2) {
-            *arg0 = arg1;
+        *value += 1;
+        if (*value > max) {
+            *value = min;
         }
         return 1;
     }
-    if (var_r4 & 0x40001) {
-        if (arg3 & 0xF) {
+    if (buttons & 0x40001) {
+        if (flags & 0xF) {
             sndRequest(0x300, 8, 0x7F00, 0);
         }
-        *arg0 -= 1;
-        if (*arg0 < arg1) {
-            *arg0 = arg2;
+        *value -= 1;
+        if (*value < min) {
+            *value = max;
         }
         return -1;
     }
@@ -338,9 +338,9 @@ s16 fn_8000ABE8(s32 a) {
     return *p;
 }
 
-void pauseHold(s32 arg0) {
+void pauseHold(s32 frames) {
     s16 *p = &pauseState.state;
-    s16 v = arg0;
+    s16 v = frames;
     *p = 8;
     pauseState.hold = v;
     if (pauseState.hold == 0) {
@@ -349,17 +349,17 @@ void pauseHold(s32 arg0) {
     }
 }
 
-void pauseInit(s32 arg0) {
+void pauseInit(s32 mode) {
     pauseState.active = 0;
     pauseState.state = 0;
     pauseState.step = 0;
     pauseState.update = NULL;
     pauseState.data = NULL;
     pauseState.hold = 0;
-    if (arg0 < 0) {
+    if (mode < 0) {
         pauseState.step = -1;
     }
-    switch (arg0) {
+    switch (mode) {
     case 0:
         break;
     case 1:

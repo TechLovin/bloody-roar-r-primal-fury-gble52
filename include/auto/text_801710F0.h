@@ -117,14 +117,14 @@ typedef struct SeqObj {
 } SeqObj;
 
 void setHVQPlaneDesc(SeqObj *obj, s32 plane, u8 hSamp, u8 vSamp);
-s32 getBit(void *arg0);
+s32 getBit(void *reader);
 void BpicPlaneDec(SeqObj *obj, s32 dst, s32 past, s32 future);
 void HVQM4InitDecoder(void);
 void HVQM4InitSeqObj(SeqObj *obj, SeqInfo *info);
 s32 HVQM4BuffSize(SeqObj *obj);
 void HVQM4SetBuffer(SeqObj *obj, SeqWork *work);
-void HVQM4DecodeIpic(SeqObj *obj, FrameHead *head, u8 *arg2);
-void HVQM4DecodePpic(SeqObj *obj, FrameHead *head, s32 arg2, s32 arg3);
-void HVQM4DecodeBpic(SeqObj *obj, FrameHead *head, s32 arg2, s32 arg3, s32 arg4);
+void HVQM4DecodeIpic(SeqObj *obj, FrameHead *head, u8 *dst);
+void HVQM4DecodePpic(SeqObj *obj, FrameHead *head, s32 dst, s32 past);
+void HVQM4DecodeBpic(SeqObj *obj, FrameHead *head, s32 dst, s32 past, s32 future);
 
 #endif

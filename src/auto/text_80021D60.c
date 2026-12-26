@@ -40,11 +40,11 @@ void fn_80021D74(void *unused, s32 unused2) {
     }
 }
 
-void recordEndGame(Player *p, s32 arg1) {
+void recordEndGame(Player *p, s32 result) {
     SaveData *s = &saveData;
     switch (gameWork.mode) {
     case 2:
-        switch (arg1) {
+        switch (result) {
         case 0:
             if (!(gameWork.f688 & 0x40)) {
                 gameWork.f688 = 0;
@@ -77,7 +77,7 @@ void recordEndGame(Player *p, s32 arg1) {
         s->dirty = 1;
         break;
     case 5:
-        switch (arg1) {
+        switch (result) {
         case 0:
             if (!(gameWork.f688 & 0x40)) {
                 gameWork.f688 = 0;
@@ -89,7 +89,7 @@ void recordEndGame(Player *p, s32 arg1) {
         }
         break;
     case 6:
-        switch (arg1) {
+        switch (result) {
         case 0:
             if (!(gameWork.f688 & 0x40)) {
                 gameWork.f688 = 0;
@@ -241,9 +241,9 @@ void recordAddUse(Player *p, s32 b) {
     }
 }
 
-void recordAddTime(s32 arg0) {
+void recordAddTime(s32 phase) {
     saveData.fights++;
-    switch (arg0) {
+    switch (phase) {
     case 0:
         break;
     case 1:
@@ -298,10 +298,10 @@ static inline int countKeyBytes(int i) {
     return i;
 }
 
-void saveDataApply(void *arg0) {
+void saveDataApply(void *src) {
     int i;
 
-    memcpy(&saveData, arg0, sizeof(saveData));
+    memcpy(&saveData, src, sizeof(saveData));
     memcpy(&optionData, &saveData.options, sizeof(saveData.options));
     memcpy(&dbgOptions, saveData.dbgOptions, sizeof(saveData.dbgOptions));
     i = 0;

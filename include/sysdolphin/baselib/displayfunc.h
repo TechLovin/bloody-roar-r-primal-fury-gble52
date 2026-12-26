@@ -18,7 +18,7 @@ void HSD_JObjDispSub(HSD_JObj *jobj, Mtx vmtx, Mtx pmtx, s32 trsp_mask, u32 rend
 void _HSD_ZListSort(void);
 void _HSD_ZListDisp(void);
 void _HSD_ZListClear(void);
-void zlistSetMode(s32 arg0, s32 arg1);
+void zlistSetMode(s32 enabled, s32 sorted);
 void HSD_JObjDisp(HSD_JObj *jobj, Mtx vmtx, u32 flags, u32 rendermode);
 void HSD_JObjSetSPtclCallback(HSD_JObjSPtclCallback cb);
 

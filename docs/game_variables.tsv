@@ -1,7 +1,7 @@
 address	symbol	old_symbol	evidence
 0x801788C8	nameChars	lbl_801788C8	name entry wheel: characters, their texture cells, and the depth and scale of the 0x17 visible slots; used by nameEntryShowLetter
 0x801788F8	nameGlyphs	-	used by nameEntryScroll, nameEntryInitSprites, nameEntryMoveLetters
-0x801789AC	nameSlotZ	-	used by nameEntryScroll, nameEntryInitSprites, nameEntryMoveLetters
+0x801789AC	nameSlotColor	-	used by nameEntryScroll, nameEntryInitSprites, nameEntryMoveLetters
 0x80178A08	nameSlotScale	-	used by nameEntryScroll, nameEntryInitSprites, nameEntryMoveLetters
 0x80178A64	nameSpecial	-	letters of the special name; used by nameEntryFinish
 0x80178A70	rankingDefaultWins	lbl_80178A70	the records before anybody has played; used by rankingInitTable

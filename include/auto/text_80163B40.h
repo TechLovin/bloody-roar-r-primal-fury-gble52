@@ -24,7 +24,7 @@ typedef struct StatNode {
 } StatNode;
 
 void DrawRectangle(GXColor color, f32 x, f32 y, f32 w, f32 h);
-void perfGraphSetup(u8 arg0, f32 farg0, f32 farg1);
+void perfGraphSetup(u8 lineWidth, f32 glyphW, f32 glyphH);
 s32 perfGraphDrawString(s8 *str, GXColor col, f32 x, f32 y);
 void perfGraphDrawBar(StatKey *p, f32 x0, f32 y0, f32 x1, f32 y1);
 void perfGraphDrawScale(GXColor col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n);

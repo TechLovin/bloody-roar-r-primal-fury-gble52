@@ -121,39 +121,39 @@ void mtxGetAxis(MtxPtr m, u8 axis, Vec *out) {
     }
 }
 
-void vecClamp(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
-    if (arg0[0] < lo) {
-        arg1[0] = lo;
+void vecClamp(f32 *src, f32 *dst, f32 lo, f32 hi) {
+    if (src[0] < lo) {
+        dst[0] = lo;
     }
-    if (arg0[1] < lo) {
-        arg1[1] = lo;
+    if (src[1] < lo) {
+        dst[1] = lo;
     }
-    if (arg0[2] < lo) {
-        arg1[2] = lo;
+    if (src[2] < lo) {
+        dst[2] = lo;
     }
-    if (arg0[0] > hi) {
-        arg1[0] = hi;
+    if (src[0] > hi) {
+        dst[0] = hi;
     }
-    if (arg0[1] > hi) {
-        arg1[1] = hi;
+    if (src[1] > hi) {
+        dst[1] = hi;
     }
-    if (arg0[2] > hi) {
-        arg1[2] = hi;
+    if (src[2] > hi) {
+        dst[2] = hi;
     }
 }
 
-void vecClampYZ(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
-    if (arg0[1] < lo) {
-        arg1[1] = lo;
+void vecClampYZ(f32 *src, f32 *dst, f32 lo, f32 hi) {
+    if (src[1] < lo) {
+        dst[1] = lo;
     }
-    if (arg0[2] < lo) {
-        arg1[2] = lo;
+    if (src[2] < lo) {
+        dst[2] = lo;
     }
-    if (arg0[1] > hi) {
-        arg1[1] = hi;
+    if (src[1] > hi) {
+        dst[1] = hi;
     }
-    if (arg0[2] > hi) {
-        arg1[2] = hi;
+    if (src[2] > hi) {
+        dst[2] = hi;
     }
 }
 
@@ -225,18 +225,18 @@ static f32 truncScales[8][2] = {
     {1e+08f, 1e-08f},
 };
 
-f32 truncDecimals(u32 arg0, f32 farg0) {
+f32 truncDecimals(u32 decimals, f32 value) {
     u32 i;
     f32 res;
     f64 tmp;
-    if (arg0 != 0U) {
-        i = arg0 - 1;
+    if (decimals != 0U) {
+        i = decimals - 1;
         if (i > 7U) {
             i = 7;
         }
-        res = (f32) (s32) (farg0 * truncScales[i][0]) * truncScales[i][1];
+        res = (f32) (s32) (value * truncScales[i][0]) * truncScales[i][1];
     } else {
-        res = (f32) (s32) farg0;
+        res = (f32) (s32) value;
     }
     return res;
 }
@@ -266,15 +266,15 @@ void mtxMultVecSR(f32 *out, f32 *m, f32 *v) {
     PSMTXMultVec((f32 (*)[4]) t, (Vec *) v, (Vec *) out);
 }
 
-s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2) {
-    f32 *x = &arg1[0];
+s32 vecNormalize(f32 *dst, f32 *src, u8 axis) {
+    f32 *x = &src[0];
     f32 *y;
     f32 *z;
-    f32 *out = arg0;
+    f32 *out = dst;
     f32 len;
 
-    if (fabs_bits(arg1[0]) + fabs_bits(*(y = &arg1[1])) + fabs_bits(*(z = &arg1[2]))) {
-        len = PSVECMag((Vec *) arg1);
+    if (fabs_bits(src[0]) + fabs_bits(*(y = &src[1])) + fabs_bits(*(z = &src[2]))) {
+        len = PSVECMag((Vec *) src);
         if (0.0f != len) {
             len = 1.0f / len;
             out[0] = *x * len;
@@ -283,7 +283,7 @@ s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2) {
         }
         return 1;
     }
-    switch (arg2) {
+    switch (axis) {
     case 0x78:
     case 0x58:
         out[0] = 1.0f;
@@ -307,12 +307,12 @@ f32 vecGetYawDeg(Vec *v) {
     return 0.0054931640625f * (f32) mathAtan2(v->x, -v->z);
 }
 
-void vecDirToAngleDeg(f32 *arg0, f32 *arg1) {
-    f32 y = arg1[1];
-    arg0[1] = 0.0054931640625f * (f32) mathAtan2(arg1[2], y);
-    arg0[0] = 0.0054931640625f * (f32) mathAtan2(arg1[0], sqrtf(y * y + arg1[2] * arg1[2]));
-    arg0[2] = 0.0f;
-    arg0[3] = arg1[3];
+void vecDirToAngleDeg(f32 *angle, f32 *dir) {
+    f32 y = dir[1];
+    angle[1] = 0.0054931640625f * (f32) mathAtan2(dir[2], y);
+    angle[0] = 0.0054931640625f * (f32) mathAtan2(dir[0], sqrtf(y * y + dir[2] * dir[2]));
+    angle[2] = 0.0f;
+    angle[3] = dir[3];
 }
 
 void vecAngleToDirDeg(f32 *out, f32 *in) {
@@ -364,8 +364,8 @@ void jobjCountReset(void) {
     jobjFindNthResult = 0;
 }
 
-s32 jobjCountGet(s32 arg0) {
-    switch (arg0) {
+s32 jobjCountGet(s32 kind) {
+    switch (kind) {
     default:
         return jobjCountJoints;
     case 1:
@@ -377,11 +377,11 @@ s32 jobjCountGet(s32 arg0) {
     }
 }
 
-HSD_JObj *jobjFindNth(HSD_JObj *jobj, u32 arg1, s32 arg2) {
+HSD_JObj *jobjFindNth(HSD_JObj *jobj, u32 index, s32 unused2) {
     if (jobj == NULL || jobjFindNthResult != NULL) {
         return jobjFindNthResult;
     }
-    if (jobjFindNthResult == NULL && (u32)jobjCountJoints == arg1) {
+    if (jobjFindNthResult == NULL && (u32)jobjCountJoints == index) {
         jobjFindNthResult = jobj;
         return jobj;
     }
@@ -389,7 +389,7 @@ HSD_JObj *jobjFindNth(HSD_JObj *jobj, u32 arg1, s32 arg2) {
     if ((jobj = (jobj == NULL) ? NULL : jobj->child) != NULL) {
         jobjFindDepth += 1;
         while (jobj != NULL) {
-            jobjFindNth(jobj, arg1, arg2);
+            jobjFindNth(jobj, index, unused2);
             jobj = (jobj == NULL) ? NULL : jobj->next;
         }
         jobjFindDepth -= 1;
@@ -438,11 +438,11 @@ static inline void countDObjs(HSD_JObj *jobj) {
     }
 }
 
-void jobjCountTree(HSD_JObj *jobj, s32 arg1) {
+void jobjCountTree(HSD_JObj *jobj, s32 mode) {
 
     if (jobj == NULL) return;
     jobjCountJoints += 1;
-    switch (arg1) {
+    switch (mode) {
     default:
         reportRefCount(jobj);
         break;
@@ -472,16 +472,16 @@ void jobjCountTree(HSD_JObj *jobj, s32 arg1) {
     if ((jobj = HSD_JObjGetChild(jobj)) != NULL) {
         jobjFindDepth += 1;
         for (; jobj != NULL; jobj = HSD_JObjGetNext(jobj)) {
-            jobjCountTree(jobj, arg1);
+            jobjCountTree(jobj, mode);
         }
         jobjFindDepth -= 1;
     }
 }
 
-s32 gobjFreeList(u8 arg0) {
+s32 gobjFreeList(u8 pLink) {
     s32 n = 0;
     HSD_GObj *v;
-    while ((s32) (v = gobjPLinkHeads[arg0]) != 0) {
+    while ((s32) (v = gobjPLinkHeads[pLink]) != 0) {
         HSD_GObjFree(v);
         n++;
     }
@@ -498,26 +498,26 @@ s32 gobjFreeByClass(u16 classifier) {
     return n;
 }
 
-void strcatFlagNames(s32 dst, s32 *arg1, u32 arg2) {
+void strcatFlagNames(s32 dst, s32 *names, u32 flags) {
     u8 i;
     u8 first = 0;
     u8 bit = 1;
     for (i = 0; i < 0x20; i++) {
-        if (arg2 & bit) {
+        if (flags & bit) {
             if (first) {
                 strcat((char *) dst, "|");
             }
-            strcat((char *) dst, (void *)arg1[i]);
+            strcat((char *) dst, (void *)names[i]);
             first = 1;
         }
         bit <<= 1;
     }
 }
 
-void testMenuInit(TestMenu *p, void (*draw)(), s16 arg2, s16 arg3) {
+void testMenuInit(TestMenu *p, void (*draw)(), s16 x, s16 y) {
     f32 f;
-    p->x = arg2;
-    p->y = arg3;
+    p->x = x;
+    p->y = y;
     p->work[0] = 0; p->work[1] = 0; p->work[2] = 0; p->work[3] = 0; p->work[5] = 0; p->work[4] = 0;
     p->work[6] = 0; p->work[7] = 0; p->work[8] = 0; p->work[9] = 0; p->work[10] = 0; p->work[11] = 0;
     p->work[12] = 0; p->work[13] = 0; p->work[14] = 0; p->work[15] = 0; p->work[16] = 0; p->work[17] = 0;
@@ -533,57 +533,57 @@ void testMenuInit(TestMenu *p, void (*draw)(), s16 arg2, s16 arg3) {
     p->draw = draw;
 }
 
-s32 padAdjustWrapV(s32 *arg0, s32 arg1, s32 arg2) {
+s32 padAdjustWrapV(s32 *value, s32 step, s32 count) {
     u32 flags = padAll.repeat;
     if (flags & 8) {
-        *arg0 -= arg1;
-        if (arg2 != 0 && *arg0 < 0) {
-            *arg0 = arg2 - 1;
+        *value -= step;
+        if (count != 0 && *value < 0) {
+            *value = count - 1;
         }
         return 1;
     }
     if (flags & 4) {
-        *arg0 += arg1;
-        if (arg2 != 0 && *arg0 >= arg2) {
-            *arg0 = 0;
+        *value += step;
+        if (count != 0 && *value >= count) {
+            *value = 0;
         }
         return 1;
     }
     return 0;
 }
 
-s32 padAdjustClampH(s32 *arg0, s32 arg1, s32 arg2) {
+s32 padAdjustClampH(s32 *value, s32 step, s32 count) {
     u32 flags = padAll.repeat;
     if (flags & 1) {
-        *arg0 -= arg1;
-        if (arg2 != 0 && *arg0 < 0) {
-            *arg0 = 0;
+        *value -= step;
+        if (count != 0 && *value < 0) {
+            *value = 0;
         }
         return 1;
     }
     if (flags & 2) {
-        *arg0 += arg1;
-        if (arg2 != 0 && *arg0 >= arg2) {
-            *arg0 = arg2 - 1;
+        *value += step;
+        if (count != 0 && *value >= count) {
+            *value = count - 1;
         }
         return 1;
     }
     return 0;
 }
 
-s32 padAdjustWrapH(s32 *arg0, s32 arg1, s32 arg2) {
+s32 padAdjustWrapH(s32 *value, s32 step, s32 count) {
     u32 flags = padAll.repeat;
     if (flags & 1) {
-        *arg0 -= arg1;
-        if (arg2 != 0 && *arg0 < 0) {
-            *arg0 = arg2 - 1;
+        *value -= step;
+        if (count != 0 && *value < 0) {
+            *value = count - 1;
         }
         return 1;
     }
     if (flags & 2) {
-        *arg0 += arg1;
-        if (arg2 != 0 && *arg0 >= arg2) {
-            *arg0 = 0;
+        *value += step;
+        if (count != 0 && *value >= count) {
+            *value = 0;
         }
         return 1;
     }
@@ -641,22 +641,22 @@ s32 testMenuDraw(TestMenu *menu) {
     return 0;
 }
 
-void fadeStart(s16 arg0, u16 arg1) {
+void fadeStart(s16 delay, u16 flags) {
     if (fadeCur != NULL) {
-        if (arg1 & 0x400) {
-            fadeCur->flags = arg1 & ~0x400;
+        if (flags & 0x400) {
+            fadeCur->flags = flags & ~0x400;
         } else {
-            fadeCur->flags = arg1 | 0x400;
+            fadeCur->flags = flags | 0x400;
         }
         fadeCur->done = 0;
-        fadeCur->delay = arg0;
+        fadeCur->delay = delay;
         textFlagsAnd(-5);
     }
 }
 
-void fadeSetHold(s16 arg0) {
+void fadeSetHold(s16 hold) {
     if (fadeCur != NULL) {
-        fadeCur->hold = arg0;
+        fadeCur->hold = hold;
     }
 }
 
@@ -665,59 +665,59 @@ static inline void setEntryStep(FadeValue *e) {
     e->step = (e->target - e->value) / e->time;
 }
 
-void fadeTo(u32 arg0, f32 farg0, f32 farg1) {
-    if (fadeCur != NULL && arg0 < 4U && !(fadeCur->flags & 0x800)) {
-        fadeCur->active &= ~(1 << arg0);
-        fadeCur->e[arg0].target = farg0;
-        fadeCur->e[arg0].time = farg1;
-        setEntryStep(&fadeCur->e[arg0]);
-        fadeCur->done &= ~(1 << arg0);
+void fadeTo(u32 channel, f32 target, f32 time) {
+    if (fadeCur != NULL && channel < 4U && !(fadeCur->flags & 0x800)) {
+        fadeCur->active &= ~(1 << channel);
+        fadeCur->e[channel].target = target;
+        fadeCur->e[channel].time = time;
+        setEntryStep(&fadeCur->e[channel]);
+        fadeCur->done &= ~(1 << channel);
     }
 }
 
-void fadeFromTo(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
-    if (fadeCur != NULL && arg0 < 4U && !(fadeCur->flags & 0x800)) {
-        fadeCur->active &= ~(1 << arg0);
-        fadeCur->e[arg0].value = farg0;
-        fadeCur->e[arg0].target = farg1;
-        fadeCur->e[arg0].time = farg2;
-        setEntryStep(&fadeCur->e[arg0]);
-        fadeCur->done &= ~(1 << arg0);
+void fadeFromTo(u32 channel, f32 from, f32 target, f32 time) {
+    if (fadeCur != NULL && channel < 4U && !(fadeCur->flags & 0x800)) {
+        fadeCur->active &= ~(1 << channel);
+        fadeCur->e[channel].value = from;
+        fadeCur->e[channel].target = target;
+        fadeCur->e[channel].time = time;
+        setEntryStep(&fadeCur->e[channel]);
+        fadeCur->done &= ~(1 << channel);
     }
 }
 
-void fadeSetLayer(u8 arg0) {
+void fadeSetLayer(u8 layer) {
     Fade *p = fadeCur;
     if (p != NULL) {
-        p->layer = arg0;
+        p->layer = layer;
     }
 }
 
-void fadeSetFlags(s16 arg0) {
+void fadeSetFlags(s16 flags) {
     Fade *p = fadeCur;
     if (p != NULL) {
-        p->flags = arg0;
+        p->flags = flags;
     }
 }
 
-void fadeFlagsOr(s16 arg0) {
+void fadeFlagsOr(s16 flags) {
     Fade *p = fadeCur;
     if (p != NULL) {
-        p->flags |= arg0;
+        p->flags |= flags;
     }
 }
 
-void fadeFlagsAnd(s16 arg0) {
+void fadeFlagsAnd(s16 mask) {
     Fade *p = fadeCur;
     if (p != NULL) {
-        p->flags &= arg0;
+        p->flags &= mask;
     }
 }
 
-s32 fadeFlagsTest(u16 arg0) {
+s32 fadeFlagsTest(u16 mask) {
     Fade *p = fadeCur;
     if (p != NULL) {
-        return p->flags & arg0;
+        return p->flags & mask;
     }
     return 0;
 }
@@ -744,9 +744,9 @@ void fadeRun(void) {
     }
 }
 
-s32 fadeTask(Fade *obj, u32 arg1) {
+s32 fadeTask(Fade *obj, u32 msg) {
     int i, done;
-    if (arg1 != 0) {
+    if (msg != 0) {
         return 0;
     }
     switch (obj->state) {
@@ -859,15 +859,15 @@ void testCamSetTarget(FightCam *cam, f32 *pos) {
     cam->at.z = pos[2];
 }
 
-void testCamControl(FightCam *arg0, s32 arg1) {
-    FightCam *cam = arg0;
-    if (arg1 & 1) {
+void testCamControl(FightCam *camera, s32 flags) {
+    FightCam *cam = camera;
+    if (flags & 1) {
         if (!(padStates[0].held & 0x10)) {
             fightCamOrbit(cam, padStates[0].stickX, padStates[0].stickY);
         } else {
             fightCamPan(cam, 0.5 * padStates[0].stickX, 0.5 * padStates[0].stickY);
         }
-        if (!(arg1 & 0x10)) {
+        if (!(flags & 0x10)) {
             fightCamDolly(cam, 0.0f, padStates[0].analogR + padStates[1].analogR - padStates[0].analogL - padStates[1].analogL);
         }
     } else {
@@ -876,7 +876,7 @@ void testCamControl(FightCam *arg0, s32 arg1) {
         } else {
             fightCamPan(cam, 0.5 * padStates[0].subStickX, 0.5 * padStates[0].subStickY);
         }
-        if (!(arg1 & 0x10)) {
+        if (!(flags & 0x10)) {
             fightCamDolly(cam, 0.0f, padStates[0].analogR + padStates[1].analogR - padStates[0].analogL - padStates[1].analogL);
         }
     }
@@ -885,7 +885,7 @@ void testCamControl(FightCam *arg0, s32 arg1) {
 /* Texture viewer (debug menu) */
 
 
-s32 testTxgTask(TexTest *obj, u32 arg1) {
+s32 testTxgTask(TexTest *obj, u32 taskMsg) {
     u16 *no = &obj->no;
     s16 *idx = &obj->idx;
     s16 *pal = &obj->pal;
@@ -904,8 +904,8 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
     s32 file;
     f32 s0, t0, s1, t1;
 
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+    if (taskMsg != 0) {
+        if (taskMsg & 1) {
             obj->state = 0xF0;
             return 1;
         }
@@ -1398,7 +1398,7 @@ u32 keyRecRead(KeyRec *rec) {
     return ret;
 }
 
-u32 inputMapMirror(Chr *s, Chr *chr, s32 arg2) {
+u32 inputMapMirror(Chr *s, Chr *chr, s32 buttons) {
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 neg = 0;
     u32 ret = 0;
@@ -1409,12 +1409,12 @@ u32 inputMapMirror(Chr *s, Chr *chr, s32 arg2) {
         } else {
             neg = 1;
         }
-        ret = inputMapButtons(saveData.padMaps[s->index], arg2);
+        ret = inputMapButtons(saveData.padMaps[s->index], buttons);
         if (neg != 0) {
-            arg2 = ret & ~3;
-            if (ret & 2) arg2 |= 1;
-            if (ret & 1) arg2 |= 2;
-            ret = arg2;
+            buttons = ret & ~3;
+            if (ret & 2) buttons |= 1;
+            if (ret & 1) buttons |= 2;
+            ret = buttons;
         }
     }
     return ret;

@@ -8,6 +8,6 @@
 #include "auto/text_8003CC08.h"
 
 void chrUpdateGuardFlags(Chr *chr);
-s32 chrChooseAction(Chr *arg0, s32 arg1);
+s32 chrChooseAction(Chr *arg0, s32 unused1);
 
 #endif

@@ -239,31 +239,31 @@ typedef struct FxSprite {
 } FxSprite; /* size: 0x1C */
 
 FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps);
-void fxTrailSetupGX(HSD_CObj *cobj, s32 *arg1);
+void fxTrailSetupGX(HSD_CObj *cobj, s32 *flagsPtr);
 void fxTrailGXProc(HSD_GObj *gobj, u32 pass);
 void fxTrailDrawTip(HSD_CObj *cobj, FxTrail *trail, f32 alpha, f32 edgeAlpha);
 void fxTrailFree(void *data);
 FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s32 points, s32 steps);
 void fxTrailMultiAddPoint(FxTrailMultiItem *item);
-void fxTrailMultiSetupGX(s32 *arg0);
+void fxTrailMultiSetupGX(s32 *flagsPtr);
 void fxTrailMultiGXProc(HSD_GObj *gobj, u32 pass);
 void fxTrailMultiFree(void *data);
 FxTrailClaw *fxTrailClawCreate(s32 tex, Chr *owner, MtxPtr mtx, s32 count, s32 points, s32 steps);
 s32 fxTrailClawTask(FxTrailClaw *o, u32 flags);
 void fxTrailClawFree(void *data);
 FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 steps);
-void fxTrailGlowSetupGX(s32 arg0);
+void fxTrailGlowSetupGX(s32 flags);
 void fxTrailGlowGXProc(HSD_GObj *gobj, u32 pass);
 void fxTrailGlowFree(void *data);
 FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 points, s32 steps);
-void fxTrailBoltSetupGX(s32 *arg0);
+void fxTrailBoltSetupGX(s32 *flagsPtr);
 void fxTrailBoltGXProc(HSD_GObj *gobj, u32 pass);
 void fxTrailBoltFree(void *data);
 FxTrailParticle *fxTrailParticleCreate(Chr *owner, s32 linkNo, s32 bank, s32 id);
 void fxTrailParticleAddGenerator(FxTrailParticle *s);
 void fxTrailParticleAddParticle(FxTrailParticle *s);
 FxFlare *fxFlareCreate(Txg *tex, int flags, int count);
-s32 fxFlareTask(FxFlare *flare, u32 arg1);
+s32 fxFlareTask(FxFlare *flare, u32 msg);
 void fxFlareGXProc(HSD_GObj *gobj, u32 pass);
 f32 fxFlareGetVisible(FxFlare *flare, Vec *pos, HSD_CObj *cobj);
 void fxFlareSetupGX(void);
@@ -271,7 +271,7 @@ void fxFlareDrawPart(FxFlarePart *part, Vec *pos);
 void fxFlareDrawPartRot(FxFlarePart *part, Vec *pos, s32 angle);
 void fxFlareFree(void *data);
 FxSprite *fxSpriteCreate(s32 flags, Txg *tex, MtxPtr mtx);
-void fxSpriteSetupGX(s32 arg0);
+void fxSpriteSetupGX(s32 flags);
 void fxSpriteGXProc(HSD_GObj *gobj, u32 pass);
 void fxSpriteFree(void *data);
 

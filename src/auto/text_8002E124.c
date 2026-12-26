@@ -20,7 +20,7 @@
 
 static Player *nameEntryCur;
 
-void *nameEntryCreate(Player *player, s32 arg1) {
+void *nameEntryCreate(Player *player, s32 kind) {
     s32 t;
     ScrTask *p;
 
@@ -31,7 +31,7 @@ void *nameEntryCreate(Player *player, s32 arg1) {
     aramFileSetCacheFlags(0);
     p = scrCreate((s32)"game/entry00", 5, 0);
     if (p != NULL) {
-        p->script.threads[1].regs[0] = arg1;
+        p->script.threads[1].regs[0] = kind;
     }
     nameEntryCur = player;
     return p;
@@ -81,7 +81,7 @@ const NameGlyph nameGlyphs[0x2D] = {
     { 'g', 0, 0x09, 0 }, { 'g', 3, 0x00, 0 }, { 'g', 3, 0x01, 0 }, { 'g', 3, 0x02, 0 }, { 'g', 0, 0x24, 0 },
     { 'g', 0, 0x25, 0 }, { 'g', 0, 0x26, 0 }, { 'g', 3, 0x04, 0 }, { 'g', 0, 0xFF, 0 }, { 'm', 1, 0x00, 0 },
 };
-const s32 nameSlotZ[0x17] = {
+const s32 nameSlotColor[0x17] = {
     0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0,
 };
 const f32 nameSlotScale[0x17] = {
@@ -120,7 +120,7 @@ s32 nameEntryScroll(NameEntry *entry, s32 unused1) {
             o = entry->wheel[idx];
             o->destX = (o->w * i - o->w) << 16;
             o->destY = 0x018C0000;
-            o->destColor = nameSlotZ[i];
+            o->destColor = nameSlotColor[i];
             o->destScale = nameSlotScale[i];
             o->scaleTime = 3;
             o->colorTime = 3;
@@ -163,7 +163,7 @@ s32 nameEntryScroll(NameEntry *entry, s32 unused1) {
             o = entry->wheel[idx];
             o->destX = (o->w * i - o->w) << 16;
             o->destY = 0x018C0000;
-            o->destColor = nameSlotZ[i];
+            o->destColor = nameSlotColor[i];
             o->destScale = nameSlotScale[i];
             o->scaleTime = 3;
             o->colorTime = 3;
@@ -190,7 +190,7 @@ s32 nameEntryScroll(NameEntry *entry, s32 unused1) {
 }
 
 s32 nameEntryMoveLetters(NameEntry *entry, s32 back);
-s32 nameEntryPutLetter(NameEntry *entry, s32 arg1) {
+s32 nameEntryPutLetter(NameEntry *entry, s32 unused1) {
     s32 t = entry->start;
     s32 w = t + 0x10;
     s32 v;
@@ -216,7 +216,7 @@ s32 nameEntryPutLetter(NameEntry *entry, s32 arg1) {
 }
 
 
-s32 nameEntryInput(NameEntry *entry, s32 arg1) {
+s32 nameEntryInput(NameEntry *entry, s32 unused1) {
     PadInput *pad;
     s32 idx;
     s32 res = 0;
@@ -225,7 +225,7 @@ s32 nameEntryInput(NameEntry *entry, s32 arg1) {
 
     idx = nameEntryCur->index;
     if (flags & 3) {
-        nameEntryScroll(entry, arg1);
+        nameEntryScroll(entry, unused1);
         return 0;
     }
     if (!(flags & 4)) {
@@ -267,7 +267,7 @@ s32 nameEntryInput(NameEntry *entry, s32 arg1) {
         if (entry->position < 4) {
             sndRequest(0x300, 1, 0x7F00, 0);
             entry->position = entry->position + 1;
-            if (nameEntryPutLetter(entry, arg1) != 0) {
+            if (nameEntryPutLetter(entry, unused1) != 0) {
                 res = 1;
             } else {
                 nameEntryShowLetter(entry, 1);
@@ -287,7 +287,7 @@ s32 nameEntryInput(NameEntry *entry, s32 arg1) {
     return res;
 }
 
-s32 nameEntryUpdate(NameEntry *entry, s32 arg1) {
+s32 nameEntryUpdate(NameEntry *entry, s32 unused1) {
     s32 r = 1;
     if (entry->wait != 0) {
         entry->wait = entry->wait - 1;
@@ -295,7 +295,7 @@ s32 nameEntryUpdate(NameEntry *entry, s32 arg1) {
     }
     switch (entry->state) {
     case 0:
-        if (nameEntryInput(entry, arg1) != 0) {
+        if (nameEntryInput(entry, unused1) != 0) {
             entry->state = entry->state + 1;
         }
         break;
@@ -360,10 +360,10 @@ static inline void frames_to_time(s32 frames, s32 *min, s32 *sec, s32 *centi) {
     *min = frames;
 }
 
-char *nameEntryFormatResult(NameEntry *entry, s32 arg1) {
+char *nameEntryFormatResult(NameEntry *entry, s32 kind) {
     static char buf[16];
     s32 min, sec, centi;
-    switch (arg1) {
+    switch (kind) {
     case 3:
     case 0:
         frames_to_time(entry->totalTime, &min, &sec, &centi);
@@ -475,20 +475,20 @@ static inline void setTextPosX(Obj2d *e, s32 x) {
     e->x = (x + 0x20) << 16;
 }
 
-s32 nameEntryInitSprites(NameEntry *entry, s32 arg1) {
+s32 nameEntryInitSprites(NameEntry *entry, s32 kind) {
     Obj2d *e;
     s32 w;
     s32 idx;
     int k;
 
     e = entry->mode;
-    e->text = resultModeNames[arg1];
+    e->text = resultModeNames[kind];
     e = entry->rankText;
     e->text = resultRankNames[entry->rank];
     e = entry->headline;
-    e->text = resultHeadlines[arg1];
+    e->text = resultHeadlines[kind];
     e = entry->result;
-    e->text = nameEntryFormatResult(entry, arg1);
+    e->text = nameEntryFormatResult(entry, kind);
     {
         Obj2d *o;
         int i;
@@ -497,7 +497,7 @@ s32 nameEntryInitSprites(NameEntry *entry, s32 arg1) {
             o = entry->wheel[i];
             o->x = (o->w * i - o->w) << 16;
             o->color = 0;
-            o->destColor = nameSlotZ[i];
+            o->destColor = nameSlotColor[i];
             o->scale = 1.0f;
             o->destScale = nameSlotScale[i];
             o->texId = nameGlyphs[idx].texId;
@@ -534,15 +534,15 @@ s32 nameEntryInitSprites(NameEntry *entry, s32 arg1) {
         e->animFlags |= 4;
         e->animDelay = 0x32;
     }
-    nameEntrySetSizes(entry, arg1);
+    nameEntrySetSizes(entry, kind);
     entry->wait = 0x64;
     sysWork.msgArgs[0] = 0;
     taskSendAll(0x10000);
     return 0;
 }
-s32 nameEntryMoveLetters(NameEntry *entry, s32 arg1) {
-    const s32 *var_r6 = nameSlotZ;
-    const f32 *var_r7 = nameSlotScale;
+s32 nameEntryMoveLetters(NameEntry *entry, s32 left) {
+    const s32 *slotColor = nameSlotColor;
+    const f32 *slotScale = nameSlotScale;
     Obj2d *e;
     s32 i;
     s32 idx;
@@ -559,13 +559,13 @@ s32 nameEntryMoveLetters(NameEntry *entry, s32 arg1) {
         v = e->w;
         e->destX = (v * i - v) << 16;
         e->destY = 0x018C0000;
-        e->destColor = *var_r6;
-        e->destScale = *var_r7;
+        e->destColor = *slotColor;
+        e->destScale = *slotScale;
         e->scaleTime = 6;
         e->colorTime = 6;
         e->posTime = 6;
         e->animFlags |= 0x16;
-        if (i == 0x16 && arg1 == 0) {
+        if (i == 0x16 && left == 0) {
             d8 = entry->start;
             idx = d8 + 0x16;
             if (idx > 0x2C) {
@@ -580,7 +580,7 @@ s32 nameEntryMoveLetters(NameEntry *entry, s32 arg1) {
             } else {
                 e->flags &= 0xFFFEFFFF;
             }
-        } else if (i == 0 && arg1 == 1) {
+        } else if (i == 0 && left == 1) {
             idx = entry->start;
             e->texId = nameGlyphs[idx].texId;
             e->tex = nameGlyphs[idx].tex;
@@ -592,10 +592,10 @@ s32 nameEntryMoveLetters(NameEntry *entry, s32 arg1) {
                 e->flags &= 0xFFFEFFFF;
             }
         }
-        var_r6++;
-        var_r7++;
+        slotColor++;
+        slotScale++;
     }
-    if (arg1 != 0) {
+    if (left != 0) {
         a = entry->arrows[0];
         a->destW = a->w;
         a->w = 0x40;
@@ -614,14 +614,14 @@ s32 nameEntryMoveLetters(NameEntry *entry, s32 arg1) {
     return 0;
 }
 
-s32 nameEntryShowLetter(NameEntry *entry, s32 arg1) {
+s32 nameEntryShowLetter(NameEntry *entry, s32 added) {
     Obj2d *e;
     s32 w;
     s32 idx;
     s32 v;
     int i;
 
-    if (arg1 != 0) {
+    if (added != 0) {
         for (i = 0; i < 3; i++) {
             if (i == entry->position) {
                 w = -1;
@@ -827,8 +827,8 @@ void fightCreate(s32 unused0) {
     taskRun(scrCreate((s32) "game/game00", 3, 0));
 }
 
-void fightSend(s32 arg0) {
-    sysWork.msgArgs[0] = arg0;
+void fightSend(s32 msg) {
+    sysWork.msgArgs[0] = msg;
     taskSendAll(0x4000);
 }
 

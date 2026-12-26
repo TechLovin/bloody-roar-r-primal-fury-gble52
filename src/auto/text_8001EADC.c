@@ -93,7 +93,7 @@ s32 chrChooseGuard(Chr *chr) {
     return v;
 }
 
-s32 chrChooseThrow(Chr *p, s32 arg1) {
+s32 chrChooseThrow(Chr *p, s32 unused1) {
     if (p->effectFlags & 0x400000) {
         p->effectFlags &= ~0x400000;
         p->effectFlags &= ~0x81000;
@@ -181,7 +181,7 @@ s32 chrChooseThrow(Chr *p, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseDamage(Chr *chr, s32 arg1) {
+s32 chrChooseDamage(Chr *chr, s32 unused1) {
     if (!(chr->stateFlags & 0x4000000)) {
         return -2;
     }
@@ -347,7 +347,7 @@ s32 chrChooseDamage(Chr *chr, s32 arg1) {
     return chrNextAction;
 }
 
-s32 chrChooseGuardReaction(Chr *a, s32 arg1) {
+s32 chrChooseGuardReaction(Chr *a, s32 unused1) {
     Chr *t;
     s32 r;
     if (!(a->actionFlags & 0x80000000)) {
@@ -470,7 +470,7 @@ done:
     return -2;
 }
 
-s32 chrChooseUki(Chr *p, s32 arg1) {
+s32 chrChooseUki(Chr *p, s32 unused1) {
     ModelJoint *joints;
     f64 d;
     s32 v;
@@ -565,8 +565,8 @@ s32 chrChooseUki(Chr *p, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseGetUp(Chr *chr, s32 arg1) {
-    s32 var_r5;
+s32 chrChooseGetUp(Chr *chr, s32 unused1) {
+    s32 dir;
     if (chr->actionFlags & 0x08000000) {
         return chrNextAction;
     }
@@ -588,21 +588,21 @@ s32 chrChooseGetUp(Chr *chr, s32 arg1) {
             chr->effectFlags |= 0x10000;
         }
     } else if (chr->downTime == 0) {
-        var_r5 = cmdDirHeld;
+        dir = cmdDirHeld;
         if (chr->padHeld & 0x100) {
-            var_r5 = cmdDirHeld & ~0xC;
+            dir = cmdDirHeld & ~0xC;
             if (cmdDirHeld & 4) {
-                var_r5 |= 8;
+                dir |= 8;
             }
             if (cmdDirHeld & 8) {
-                var_r5 |= 4;
+                dir |= 4;
             }
         }
         if (chr->actionFlags & 0x20000) {
             if (chr->effectFlags & 0x10000) {
                 chrNextCommand = 0x1E;
             } else {
-                switch (var_r5) {
+                switch (dir) {
                 case 4: chrNextAction = 0x76; break;
                 case 8: chrNextAction = 0x75; break;
                 case 1: chrNextAction = 0x73; break;
@@ -613,7 +613,7 @@ s32 chrChooseGetUp(Chr *chr, s32 arg1) {
         } else if (chr->effectFlags & 0x10000) {
             chrNextCommand = 0x1F;
         } else {
-            switch (var_r5) {
+            switch (dir) {
             case 4: chrNextAction = 0x7C; break;
             case 8: chrNextAction = 0x7B; break;
             case 1: chrNextAction = 0x79; break;
@@ -625,7 +625,7 @@ s32 chrChooseGetUp(Chr *chr, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseJump(Chr *chr, s32 arg1) {
+s32 chrChooseJump(Chr *chr, s32 unused1) {
     u32 f = chr->actionFlags;
     if (!(f & 0x40)) {
         switch (f & 0x2800) {
@@ -681,13 +681,13 @@ s32 chrChooseSlant(Chr *chr, s32 unused1) {
     return -2;
 }
 
-s32 chrChooseQuick(Chr *chr, s32 arg1) {
-    s32 temp_r3;
-    s32 temp_r4;
+s32 chrChooseQuick(Chr *chr, s32 unused1) {
+    s32 guardAction;
+    s32 flags;
 
-    temp_r4 = chr->actionFlags;
-    if (temp_r4 & 8) {
-        if (temp_r4 & 2) {
+    flags = chr->actionFlags;
+    if (flags & 8) {
+        if (flags & 2) {
             switch ((s32) cmdDirHeld) {           /* irregular */
             case 1:
                 break;
@@ -716,15 +716,15 @@ s32 chrChooseQuick(Chr *chr, s32 arg1) {
         chrNextAction = 0x3C;
     }
     if ((s32) chr->action == 6) {
-        temp_r3 = chrChooseGuard(chr);
-        if (temp_r3 >= 0) {
-            return temp_r3;
+        guardAction = chrChooseGuard(chr);
+        if (guardAction >= 0) {
+            return guardAction;
         }
     }
     return -2;
 }
 
-s32 chrChooseNeutral(Chr *p, s32 arg1) {
+s32 chrChooseNeutral(Chr *p, s32 unused1) {
     s32 r;
     p->stateFlags |= 0x10000000;
     if (p->moveSetFlags & 1) {
@@ -884,7 +884,7 @@ static inline s32 startQueuedAttack(Chr *p) {
     return chrNextCommand;
 }
 
-int chrChooseAttack(Chr *p, int arg1) {
+int chrChooseAttack(Chr *p, int unused1) {
     s32 canAct = 0;
     s32 canChain = 0;
     s32 action;
@@ -1196,7 +1196,7 @@ static inline s32 getNextAction(void) {
     return chrNextAction;
 }
 
-s32 chrChooseAction(Chr *p, s32 arg1) {
+s32 chrChooseAction(Chr *p, s32 unused1) {
     s32 r;
     u32 f;
 

@@ -109,30 +109,30 @@ f32 parseFloat(u8 **p, u8 mode) {
     }
     return n / (f32)d;
 }
-s32 parsePackInfo(u8 **arg0) {
-    s32 var_r5;
-    s32 var_r6;
-    u8 *temp_r4;
-    u8 *temp_r4_4;
-    u8 temp_r4_2;
-    u8 temp_r4_3;
+s32 parsePackInfo(u8 **cursor) {
+    s32 count;
+    s32 shift;
+    u8 *firstPtr;
+    u8 *nextPtr;
+    u8 firstByte;
+    u8 nextByte;
 
-    temp_r4 = *arg0;
-    var_r6 = 3;
-    *arg0 = temp_r4 + 1;
-    temp_r4_2 = *temp_r4;
-    var_r5 = ((temp_r4_2 >> 4U) & 7) + 1;
-    if (!(temp_r4_2 & 0x80)) {
-        return var_r5;
+    firstPtr = *cursor;
+    shift = 3;
+    *cursor = firstPtr + 1;
+    firstByte = *firstPtr;
+    count = ((firstByte >> 4U) & 7) + 1;
+    if (!(firstByte & 0x80)) {
+        return count;
     }
     do {
-        temp_r4_4 = *arg0;
-        *arg0 = temp_r4_4 + 1;
-        temp_r4_3 = *temp_r4_4;
-        var_r5 += (temp_r4_3 & 0x7F) << var_r6;
-        var_r6 += 7;
-    } while (temp_r4_3 & 0x80);
-    return var_r5;
+        nextPtr = *cursor;
+        *cursor = nextPtr + 1;
+        nextByte = *nextPtr;
+        count += (nextByte & 0x7F) << shift;
+        shift += 7;
+    } while (nextByte & 0x80);
+    return count;
 }
 void FObjLaunchKeyData(HSD_FObj *fobj) {
     if (!(fobj->flags & 0x40)) {

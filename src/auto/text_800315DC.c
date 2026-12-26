@@ -160,16 +160,16 @@ void hitSpeedTata(Chr *a, Chr *b) {
     b->jumpSpeed = (4800.0f * b->jumpSpeed) / (f32)(b->weight + 0xFA0);
 }
 
-s32 hitGetDirection(Chr *chr, Chr *arg1) {
+s32 hitGetDirection(Chr *chr, Chr *target) {
     s32 sum;
-    s32 flags = arg1->damageFlags & 0xB0000000;
-    s32 angle = arg1->modelAngle;
+    s32 flags = target->damageFlags & 0xB0000000;
+    s32 angle = target->modelAngle;
 
     if (chr->attackAngle == 0) {
         sum = chr->modelAngle + chr->angleDiff;
     } else {
         sum = chr->modelAngle + chr->attackDir;
-        if (arg1->stateFlags & 0x400000) {
+        if (target->stateFlags & 0x400000) {
             if (__abs(((angle - sum - 0x8000) << 16) >> 16) < 0x4000 && __abs(chr->angleDiff) > 0x4000) {
                 sum = chr->modelAngle + chr->angleDiff;
                 flags |= 0x800000;
@@ -194,43 +194,43 @@ s32 hitGetDirection(Chr *chr, Chr *arg1) {
     return flags;
 }
 
-s32 hitGetDamageScale(Chr *chr, Chr *arg1) {
-    u32 temp_r5 = arg1->damageFlags;
-    s32 var_r6 = 0x80;
-    u32 temp_r3;
-    u32 temp_r7 = chr->attackFlags;
-    if ((temp_r5 & 0x20000000) || (!(arg1->stateFlags & 0x20000000) && (temp_r5 & 0x10000000))) {
-        var_r6 = 0x99;
-        arg1->damageFlags |= 0x08000000;
+s32 hitGetDamageScale(Chr *chr, Chr *target) {
+    u32 damageFlags = target->damageFlags;
+    s32 scale = 0x80;
+    u32 actionFlags;
+    u32 attackFlags = chr->attackFlags;
+    if ((damageFlags & 0x20000000) || (!(target->stateFlags & 0x20000000) && (damageFlags & 0x10000000))) {
+        scale = 0x99;
+        target->damageFlags |= 0x08000000;
     }
-    if (arg1->actionFlags & 0x80000000) {
-        if (arg1->attackDelay != 0) {
-            var_r6 = (var_r6 * 0x99) / 128;
-            arg1->damageFlags |= 0x08000000;
-        } else if (arg1->attackEnd != 0) {
-            var_r6 = (var_r6 * 0x99) / 128;
-            arg1->damageFlags |= 0x08000000;
+    if (target->actionFlags & 0x80000000) {
+        if (target->attackDelay != 0) {
+            scale = (scale * 0x99) / 128;
+            target->damageFlags |= 0x08000000;
+        } else if (target->attackEnd != 0) {
+            scale = (scale * 0x99) / 128;
+            target->damageFlags |= 0x08000000;
         } else {
-            var_r6 = (var_r6 << 7) / 128;
+            scale = (scale << 7) / 128;
         }
     }
-    temp_r3 = arg1->actionFlags;
-    if ((temp_r3 & 0x20) && (temp_r7 & 0x40) && !(temp_r3 & 0x10)) {
-        return (var_r6 << 8) / 128;
+    actionFlags = target->actionFlags;
+    if ((actionFlags & 0x20) && (attackFlags & 0x40) && !(actionFlags & 0x10)) {
+        return (scale << 8) / 128;
     }
-    if (arg1->damageFlags & 2) {
-        return (var_r6 * 0x99) / 128;
+    if (target->damageFlags & 2) {
+        return (scale * 0x99) / 128;
     }
-    if (temp_r3 & 8) {
-        return (var_r6 * 0x99) / 128;
+    if (actionFlags & 8) {
+        return (scale * 0x99) / 128;
     }
-    if (temp_r3 == 0x402) {
-        return (var_r6 * 0x99) / 128;
+    if (actionFlags == 0x402) {
+        return (scale * 0x99) / 128;
     }
-    return var_r6;
+    return scale;
 }
 
-s32 hitIsPossible(Chr *chr, Chr *arg1) {
+s32 hitIsPossible(Chr *chr, Chr *target) {
     u32 a;
     u32 b;
     if (chr->attackStun == 0) {
@@ -243,19 +243,19 @@ s32 hitIsPossible(Chr *chr, Chr *arg1) {
         if (chr->throwFlags & 0x8000) {
             return 0;
         }
-        if ((arg1->actionFlags & 0x10008000) && arg1->actionTime <= arg1->rate) {
+        if ((target->actionFlags & 0x10008000) && target->actionTime <= target->rate) {
             return 0;
         }
     }
-    if (arg1->damageActive == -1) {
+    if (target->damageActive == -1) {
         return 0;
     }
-    if (arg1->moveSetFlags & 4) {
+    if (target->moveSetFlags & 4) {
         return 0;
     }
     a = chr->attackFlags;
-    b = arg1->actionFlags;
-    if ((a & 0x2000000) && (arg1->stateFlags & 0x80000000)) {
+    b = target->actionFlags;
+    if ((a & 0x2000000) && (target->stateFlags & 0x80000000)) {
         return 0;
     }
     if (a & 0x80) {
@@ -277,7 +277,7 @@ s32 hitIsPossible(Chr *chr, Chr *arg1) {
     return 1;
 }
 
-s32 hitAddShape(Chr *chr, s32 arg1, s32 arg2, f32 *arg3) {
+s32 hitAddShape(Chr *chr, s32 hitsStage, s32 jointId, f32 *sphere) {
     s32 i;
     s32 ret = -1;
     f32 *offset;
@@ -294,15 +294,15 @@ s32 hitAddShape(Chr *chr, s32 arg1, s32 arg2, f32 *arg3) {
             f32 v[3];
 
             if (chr->motion->flags & 4) {
-                arg3[2] *= -1.0f;
+                sphere[2] *= -1.0f;
                 map = chr->motion->mirrorMap;
             } else {
                 map = chr->motion->map;
             }
-            if (arg2 < map[0]) {
-                joint = map[arg2 + 1];
+            if (jointId < map[0]) {
+                joint = map[jointId + 1];
             } else {
-                joint = arg2;
+                joint = jointId;
             }
             table = model->jointTable;
             if (table == NULL) {
@@ -315,7 +315,7 @@ s32 hitAddShape(Chr *chr, s32 arg1, s32 arg2, f32 *arg3) {
                 idx = joint;
             }
             if (idx >= 0) {
-                if (arg1 != 0) {
+                if (hitsStage != 0) {
                     e->flags = 0x1004;
                 } else {
                     e->flags = 8;
@@ -323,20 +323,20 @@ s32 hitAddShape(Chr *chr, s32 arg1, s32 arg2, f32 *arg3) {
                 e->mtx = sysWork.identityMtx;
                 e->mtx2 = 0;
                 offset = e->pos;
-                offset[0] = arg3[0];
-                offset[1] = arg3[1];
-                offset[2] = arg3[2];
-                v[0] = arg3[0];
-                v[1] = arg3[1];
-                v[2] = arg3[2];
+                offset[0] = sphere[0];
+                offset[1] = sphere[1];
+                offset[2] = sphere[2];
+                v[0] = sphere[0];
+                v[1] = sphere[1];
+                v[2] = sphere[2];
                 pos = e->end;
                 PSMTXMultVec(getJoint(model, idx)->jobj->mtx, (Vec *) v, (Vec *) pos);
                 e->start[0] = pos[0];
                 e->start[1] = pos[1];
                 e->start[2] = pos[2];
-                e->radius = arg3[3];
-                e->id = arg2;
-                ret = arg2;
+                e->radius = sphere[3];
+                e->id = jointId;
+                ret = jointId;
                 break;
             }
         }
@@ -344,7 +344,7 @@ s32 hitAddShape(Chr *chr, s32 arg1, s32 arg2, f32 *arg3) {
     return ret;
 }
 
-s32 hitAddShape2(Chr *chr, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
+s32 hitAddShape2(Chr *chr, s32 hitsStage, s32 jointId, f32 *sphere, s32 jointId2, f32 blend) {
     ColShape *e;
     s32 i;
     Model *model;
@@ -365,69 +365,69 @@ s32 hitAddShape2(Chr *chr, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
         if (e->flags & 3) {
             model = chr->model;
             if (chr->motion->flags & 4) {
-                arg3[2] *= -1.0f;
+                sphere[2] *= -1.0f;
                 map = chr->motion->mirrorMap;
             } else {
                 map = chr->motion->map;
             }
-            if (arg2 < map[0]) {
-                joint = map[arg2 + 1];
+            if (jointId < map[0]) {
+                joint = map[jointId + 1];
             } else {
-                joint = arg2;
+                joint = jointId;
             }
-            if (arg4 < map[0]) {
-                joint2 = map[arg4 + 1];
+            if (jointId2 < map[0]) {
+                joint2 = map[jointId2 + 1];
             } else {
-                joint2 = arg4;
+                joint2 = jointId2;
             }
             table = model->jointTable;
             idx = hitAddShape2_idx(table, joint);
             if (idx >= 0) {
                 idx2 = hitAddShape2_idx(table, joint2);
                 if (idx2 >= 0) {
-                    if (arg1 != 0) {
+                    if (hitsStage != 0) {
                         e->flags = 0x1004;
                         e->mtx = sysWork.identityMtx;
                         e->mtx2 = 0;
                         offset = e->pos;
-                        offset[0] = arg3[0];
-                        offset[1] = arg3[1];
-                        offset[2] = arg3[2];
-                        v[0] = arg3[0];
-                        v[1] = arg3[1];
-                        v[2] = arg3[2];
+                        offset[0] = sphere[0];
+                        offset[1] = sphere[1];
+                        offset[2] = sphere[2];
+                        v[0] = sphere[0];
+                        v[1] = sphere[1];
+                        v[2] = sphere[2];
                         pos = e->end;
                         PSMTXMultVec(getJoint(model, idx)->jobj->mtx, (Vec *) v, (Vec *) pos);
                         e->start[0] = pos[0];
                         e->start[1] = pos[1];
                         e->start[2] = pos[2];
-                        e->radius = arg3[3];
-                        e->id = arg2;
-                        ret = arg2;
+                        e->radius = sphere[3];
+                        e->id = jointId;
+                        ret = jointId;
                         break;
                     } else {
                         e->flags = 0x20000008;
                         e->mtx = sysWork.identityMtx;
                         e->mtx2 = (MtxPtr) idx2;
                         offset = e->pos;
-                        offset[0] = arg3[0];
-                        offset[1] = arg3[1];
-                        offset[2] = arg3[2];
-                        v[0] = arg3[0];
-                        v[1] = arg3[1];
-                        v[2] = arg3[2];
+                        offset[0] = sphere[0];
+                        offset[1] = sphere[1];
+                        offset[2] = sphere[2];
+                        v[0] = sphere[0];
+                        v[1] = sphere[1];
+                        v[2] = sphere[2];
                         PSMTXMultVec(getJoint(model, idx2)->jobj->mtx, (Vec *) v, (Vec *) w);
                         PSMTXMultVec(getJoint(model, idx)->jobj->mtx, (Vec *) v, (Vec *) v);
-                        e->end[0] = farg0 * (v[0] - w[0]) + w[0];
-                        e->end[1] = farg0 * (v[1] - w[1]) + w[1];
-                        e->end[2] = farg0 * (v[2] - w[2]) + w[2];
+                        e->end[0] = blend * (v[0] - w[0]) + w[0];
+                        e->end[1] = blend * (v[1] - w[1]) + w[1];
+                        e->end[2] = blend * (v[2] - w[2]) + w[2];
                         e->start[0] = e->end[0];
                         e->start[1] = e->end[1];
                         e->start[2] = e->end[2];
-                        e->blend = farg0;
-                        e->radius = arg3[3];
-                        e->id = arg2;
-                        ret = arg2;
+                        e->blend = blend;
+                        e->radius = sphere[3];
+                        e->id = jointId;
+                        ret = jointId;
                         break;
                     }
                 }
@@ -448,7 +448,7 @@ s32 hitHasJoint(Chr *obj, s32 id) {
     return 0;
 }
 
-void hitUpdatePositions(Chr *chr, s32 arg1) {
+void hitUpdatePositions(Chr *chr, s32 unused1) {
     ColShape *e;
     f32 *py;
     f32 *pz;
@@ -513,14 +513,14 @@ void hitGetCenter(ColSet *set, f32 *center) {
     vec_scaleXYZ(center, y, z, 1.0f / cnt);
 }
 
-s32 hitTest(Chr *chr, Chr *arg1, f32 *arg2) {
-    u32 ret = PLAYER_IS_INVINCIBLE(arg1);
+s32 hitTest(Chr *chr, Chr *target, f32 *hitPos) {
+    u32 ret = PLAYER_IS_INVINCIBLE(target);
     u32 m = chr->attackFlags & 0x1000;
     ColSet *set;
     s32 i;
     f32 center[3];
 
-    arg2[3] = 0.0f;
+    hitPos[3] = 0.0f;
     if (ret != 0 && m == 0) {
         return 0;
     }
@@ -539,23 +539,23 @@ s32 hitTest(Chr *chr, Chr *arg1, f32 *arg2) {
                 }
             }
         } else if (e->radius < 0.0f) {
-            if (!(arg1->stateFlags & 0x40080) && chr->enemyDist < -e->radius) {
-                arg2[0] = arg1->pos[0];
-                arg2[1] = arg1->pos[1];
-                arg2[2] = arg1->pos[2];
+            if (!(target->stateFlags & 0x40080) && chr->enemyDist < -e->radius) {
+                hitPos[0] = target->pos[0];
+                hitPos[1] = target->pos[1];
+                hitPos[2] = target->pos[2];
                 return 4;
             }
-        } else if (colTestSet(arg1->hitSetB, set, e)) {
-            f32 *y = &arg2[1];
-            f32 *z = &arg2[2];
-            arg2[0] = 0.5f * (e->start[0] - e->end[0]) + e->end[0];
-            arg2[1] = 0.5f * (e->start[1] - e->end[1]) + e->end[1];
-            arg2[2] = 0.5f * (e->start[2] - e->end[2]) + e->end[2];
-            hitGetCenter(arg1->hitSetB, center);
-            arg2[0] = 0.5f * (arg2[0] - center[0]) + center[0];
+        } else if (colTestSet(target->hitSetB, set, e)) {
+            f32 *y = &hitPos[1];
+            f32 *z = &hitPos[2];
+            hitPos[0] = 0.5f * (e->start[0] - e->end[0]) + e->end[0];
+            hitPos[1] = 0.5f * (e->start[1] - e->end[1]) + e->end[1];
+            hitPos[2] = 0.5f * (e->start[2] - e->end[2]) + e->end[2];
+            hitGetCenter(target->hitSetB, center);
+            hitPos[0] = 0.5f * (hitPos[0] - center[0]) + center[0];
             *y = 0.5f * (*y - center[1]) + center[1];
             *z = 0.5f * (*z - center[2]) + center[2];
-            arg2[3] = 1.0f;
+            hitPos[3] = 1.0f;
             return 1;
         }
     }
@@ -1022,12 +1022,12 @@ s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, f32 *hitPos) {
     return ret;
 }
 
-s32 hitApplyOffset(Chr *chr, Chr *arg1, s32 arg2, s32 arg3, f32 *arg4) {
+s32 hitApplyOffset(Chr *chr, Chr *target, s32 scale, s32 hit, f32 *unused4) {
     s32 temp;
     f32 f;
 
-    temp = chr->attackStun * arg2 / 128;
-    arg1->damageDir = ((chr->modelAngle + chr->angleDiff) << 16) >> 16;
+    temp = chr->attackStun * scale / 128;
+    target->damageDir = ((chr->modelAngle + chr->angleDiff) << 16) >> 16;
     if (chr->attackAngle == 0) {
         chr->attackAngle = 0x4000;
     }
@@ -1035,20 +1035,20 @@ s32 hitApplyOffset(Chr *chr, Chr *arg1, s32 arg2, s32 arg3, f32 *arg4) {
     chr->attackActive = -1;
     chrRumble(chr, 0, 0x1E);
     f = (f32)((temp << 7) + 0x500);
-    arg1->damageSpeed = 0.1 * (100.0f * (f / 32768.0f));
-    if (0.0f != arg1->damageSpeed) {
-        arg1->damageBrake = 0.8125f;
+    target->damageSpeed = 0.1 * (100.0f * (f / 32768.0f));
+    if (0.0f != target->damageSpeed) {
+        target->damageBrake = 0.8125f;
     }
-    if (0.0f != arg1->damageSpeed) {
-        if (arg1->damageSpeed < 0.0f) {
-            arg1->damageSpeed = 0.0f;
+    if (0.0f != target->damageSpeed) {
+        if (target->damageSpeed < 0.0f) {
+            target->damageSpeed = 0.0f;
         }
-        arg1->damageSpeed = (500.0f * arg1->damageSpeed) / (f32)arg1->weight;
-        if (arg1->damageSpeed > 7.5) {
-            arg1->damageSpeed = 7.5f;
+        target->damageSpeed = (500.0f * target->damageSpeed) / (f32)target->weight;
+        if (target->damageSpeed > 7.5) {
+            target->damageSpeed = 7.5f;
         }
     }
-    return arg3;
+    return hit;
 }
 
 void chrDisableAttack(Chr *chr) {
@@ -1183,15 +1183,15 @@ void fn_80034204(Chr *chr) {
 
 }
 
-s32 hitUpdate(Chr *chr, s32 arg1) {
-    f32 sp20[4];
-    f32 sp10[4];
-    s32 var_r31;
-    s32 var_r30;
-    s32 var_r29;
-    s32 var_r28;
-    u32 var_r27;
-    u32 var_r26;
+s32 hitUpdate(Chr *chr, s32 unused1) {
+    f32 hitPos[4];
+    f32 otherHitPos[4];
+    s32 power;
+    s32 otherPower;
+    s32 scale;
+    s32 otherScale;
+    u32 hit;
+    u32 otherHit;
     Chr *other;
 
     other = chr->enemy;
@@ -1209,52 +1209,52 @@ s32 hitUpdate(Chr *chr, s32 arg1) {
     }
     hitUpdatePositions(chr, 0);
     hitUpdatePositions(other, 0);
-    var_r27 = hitIsPossible(chr, other);
-    var_r26 = hitIsPossible(other, chr);
-    if (var_r27 != 0) {
+    hit = hitIsPossible(chr, other);
+    otherHit = hitIsPossible(other, chr);
+    if (hit != 0) {
         other->damageFlags = hitGetDirection(chr, other);
-        var_r29 = hitGetDamageScale(chr, other);
-        var_r31 = (chr->attackPower * var_r29) / 128;
-        var_r27 = hitTest(chr, other, sp20);
+        scale = hitGetDamageScale(chr, other);
+        power = (chr->attackPower * scale) / 128;
+        hit = hitTest(chr, other, hitPos);
     }
-    if (var_r26 != 0) {
+    if (otherHit != 0) {
         chr->damageFlags = hitGetDirection(other, chr);
-        var_r28 = hitGetDamageScale(other, chr);
-        var_r30 = (other->attackPower * var_r28) / 128;
-        var_r26 = hitTest(other, chr, sp10);
+        otherScale = hitGetDamageScale(other, chr);
+        otherPower = (other->attackPower * otherScale) / 128;
+        otherHit = hitTest(other, chr, otherHitPos);
     }
-    if (var_r27 != 0 && var_r26 != 0) {
+    if (hit != 0 && otherHit != 0) {
         if (chr->attackFlags & 0x20000) {
             if (other->attackFlags & 0x20000) {
-                var_r26 = 0;
-                var_r27 = 0;
+                otherHit = 0;
+                hit = 0;
             } else {
-                var_r26 = 0;
+                otherHit = 0;
             }
         } else if (other->attackFlags & 0x20000) {
-            var_r27 = 0;
+            hit = 0;
         } else {
-            var_r26 = 0;
-            var_r27 = 0;
+            otherHit = 0;
+            hit = 0;
         }
-        if (var_r27 == 0 && var_r26 == 0) {
-            var_r31 = ((var_r31 + var_r30) * 3) / 4;
-            if (var_r31 < 0x19) {
-                var_r31 = 0x19;
+        if (hit == 0 && otherHit == 0) {
+            power = ((power + otherPower) * 3) / 4;
+            if (power < 0x19) {
+                power = 0x19;
             }
-            fightCamShake(var_r31, 4);
-            hitMarkCreate(0x1000, sp20, sp10, 0.1 * (f32)(var_r31 * 2), 1.05f, 1.05f);
-            hitMarkCreate(0x413, sp20, sp10, 0.1 * (f32)(var_r31 >> 1), 0.9f, 0.9f);
-            hitMarkCreate(0x181, sp20, sp10, 0.1 * (f32)var_r31, 0.9f, 0.9f);
-            hitApplyOffset(chr, other, var_r29, var_r27, sp20);
-            hitApplyOffset(other, chr, var_r28, var_r26, sp10);
+            fightCamShake(power, 4);
+            hitMarkCreate(0x1000, hitPos, otherHitPos, 0.1 * (f32)(power * 2), 1.05f, 1.05f);
+            hitMarkCreate(0x413, hitPos, otherHitPos, 0.1 * (f32)(power >> 1), 0.9f, 0.9f);
+            hitMarkCreate(0x181, hitPos, otherHitPos, 0.1 * (f32)power, 0.9f, 0.9f);
+            hitApplyOffset(chr, other, scale, hit, hitPos);
+            hitApplyOffset(other, chr, otherScale, otherHit, otherHitPos);
         }
     }
-    if (var_r27 != 0) {
-        hitApply(chr, other, var_r29, var_r27, sp20);
+    if (hit != 0) {
+        hitApply(chr, other, scale, hit, hitPos);
     }
-    if (var_r26 != 0) {
-        hitApply(other, chr, var_r28, var_r26, sp10);
+    if (otherHit != 0) {
+        hitApply(other, chr, otherScale, otherHit, otherHitPos);
     }
     if (!(chr->actionFlags & 0x48000)) {
         if (!(chr->stateFlags & 0x04000000)) {
@@ -1287,7 +1287,7 @@ s32 hitUpdate(Chr *chr, s32 arg1) {
     return 1;
 }
 
-void chrEnableCollision(Chr *chr, s32 arg1) {
+void chrEnableCollision(Chr *chr, s32 unused1) {
     colSetEnable(chr->bodySet, 1);
     chr->bodySet->shapes[0].flags |= 1;
     chr->bodySet->shapes[1].flags |= 1;
@@ -1323,7 +1323,7 @@ f32 bodyFindOverlap(Chr *chr, s32 unused1) {
     return max;
 }
 
-void bodyPushApart(Chr *a, s32 arg1) {
+void bodyPushApart(Chr *a, s32 unused1) {
     Chr *o;
     f32 dist;
     f32 total;
@@ -1668,7 +1668,7 @@ s32 wallPushRingOut(Chr *p) {
     return 0;
 }
 
-void wallUpdate(Chr *a, s32 arg1) {
+void wallUpdate(Chr *a, s32 unused1) {
     f32 tmp[3];
     f32 v1[3];
     f32 v2[3];
@@ -1785,16 +1785,16 @@ void chrPrintHit(Chr *chr, s32 unused) {
 }
 
 void chrDrawCollision(Chr *chr, s32 unused1) {
-    Mtx sp70;
-    Mtx sp40;
-    Mtx sp10;
-    s32 var_r31 = 0;
+    Mtx rootMtx;
+    Mtx yawMtx;
+    Mtx attackMtx;
+    s32 touchFlags = 0;
     s32 mode = chr->index;
 
-    if (mode == 0) var_r31 = dbgOptions.touch[0];
-    if (mode == 1) var_r31 = dbgOptions.touch[1];
-    if (mode == 2) var_r31 = dbgOptions.touch[2];
-    if (mode == 3) var_r31 = dbgOptions.touch[3];
+    if (mode == 0) touchFlags = dbgOptions.touch[0];
+    if (mode == 1) touchFlags = dbgOptions.touch[1];
+    if (mode == 2) touchFlags = dbgOptions.touch[2];
+    if (mode == 3) touchFlags = dbgOptions.touch[3];
     if (mode == 0) {
         if (dbgOptions.stageTouch & 1) {
             colListDraw(2, 0, 0x408080C8, &btlHitWork[1]);
@@ -1806,34 +1806,34 @@ void chrDrawCollision(Chr *chr, s32 unused1) {
             colListDraw(4, 0, 0x808080C8, &btlHitWork[1]);
         }
     }
-    if (var_r31 != 0) {
-        if (var_r31 & 1) {
+    if (touchFlags != 0) {
+        if (touchFlags & 1) {
             f32 a;
             if (hitIsPossible(chr, chr->enemy) != 0) {
                 colSetDraw(chr->hitSetA, 0xFF4040C8);
             }
-            mtxSwapAxes((chr->model)->joints[0].jobj->mtx, sp70);
-            dbgDrawTriangle(0, sp70, (void *)0xFF0000C8, 5.0f, 1.0f);
+            mtxSwapAxes((chr->model)->joints[0].jobj->mtx, rootMtx);
+            dbgDrawTriangle(0, rootMtx, (void *)0xFF0000C8, 5.0f, 1.0f);
             a = (f32)(chr->modelAngle + chr->attackDir);
             a /= 182.04f;
-            PSMTXRotRad(sp40, 0x79, 0.017453292f * truncDecimals(2, -a));
-            PSMTXRotRad(sp10, 0x78, 0.017453292f * truncDecimals(2, (f32)(0x4000 - chr->attackAngle) / 182.04f));
-            PSMTXConcat(sp40, sp10, sp10);
-            mtxCopyTrans(sp70, sp40);
-            mtxCopyTrans(sp70, sp10);
-            dbgDrawQuad(0, sp40, (void *)0xFF00C8, 6.0f, 0.01f);
+            PSMTXRotRad(yawMtx, 0x79, 0.017453292f * truncDecimals(2, -a));
+            PSMTXRotRad(attackMtx, 0x78, 0.017453292f * truncDecimals(2, (f32)(0x4000 - chr->attackAngle) / 182.04f));
+            PSMTXConcat(yawMtx, attackMtx, attackMtx);
+            mtxCopyTrans(rootMtx, yawMtx);
+            mtxCopyTrans(rootMtx, attackMtx);
+            dbgDrawQuad(0, yawMtx, (void *)0xFF00C8, 6.0f, 0.01f);
             {
                 f32 x = (f32)(0.1 * (f32)chr->attackPower + 5.0);
                 f32 y = (f32)(0.1 * (f32)chr->attackStun + 5.0);
-                dbgDrawTriangle(0, sp10, (void *)0xFF00C8, x, 1.0f);
-                dbgDrawTriangle(0, sp10, (void *)0xFFC8, y, 0.5f);
+                dbgDrawTriangle(0, attackMtx, (void *)0xFF00C8, x, 1.0f);
+                dbgDrawTriangle(0, attackMtx, (void *)0xFFC8, y, 0.5f);
             }
-            dbgDrawDisc(0, sp70, 0x404040C8, 0x808080C8, 0.2f);
+            dbgDrawDisc(0, rootMtx, 0x404040C8, 0x808080C8, 0.2f);
         }
-        if (var_r31 & 2) {
+        if (touchFlags & 2) {
             colSetDraw(chr->hitSetB, 0x4040FFC8);
         }
-        if (var_r31 & 4) {
+        if (touchFlags & 4) {
             colSetDraw(chr->bodySet, 0x40FF40C8);
         }
     }

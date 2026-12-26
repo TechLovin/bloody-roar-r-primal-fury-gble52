@@ -69,7 +69,7 @@ void ipicAot1Block(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st);
 void ipicAotSumBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st);
 void ipicOrgBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st);
 void ipicDcBlock(SeqWork *unused0, u8 *dst, s32 stride, BlockCursor *st);
-void _MotionComp_00(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3);
+void _MotionComp_00(u8 *dst, s32 dstStride, u8 *src, s32 srcStride);
 void _MotionComp_01(u8 *dst, s32 dstStride, u8 *src, s32 srcStride);
 void _MotionComp_10(u8 *dst, s32 dstStride, u8 *src, s32 srcStride);
 void _MotionComp_11(u8 *dst, s32 dstStride, u8 *src, s32 srcStride);
@@ -221,9 +221,9 @@ s32 getByte(BitReader *r) {
     return v;
 }
 
-inline s32 _readTree(void *arg0, void *arg1) {
-    HuffTree *tree = (HuffTree *) arg0;
-    BitReader *r = arg1;
+inline s32 _readTree(void *outTree, void *reader) {
+    HuffTree *tree = (HuffTree *) outTree;
+    BitReader *r = reader;
     s32 pos;
     int leaf;
     int value;
@@ -240,11 +240,11 @@ inline s32 _readTree(void *arg0, void *arg1) {
     r->bits = n - 1;
     if (bit) {
         pos = tree->count++;
-        tree->child[0][pos] = _readTree(tree, arg1);
-        tree->child[1][pos] = _readTree(tree, arg1);
+        tree->child[0][pos] = _readTree(tree, reader);
+        tree->child[1][pos] = _readTree(tree, reader);
         return pos;
     }
-    leaf = getByte(arg1);
+    leaf = getByte(reader);
     value = leaf;
     if (readTreeSigned != 0 && leaf > 0x7F) {
         value -= 0x100;
@@ -418,8 +418,8 @@ void IpicDcvDec(SeqWork *ctx) {
     }
 }
 
-inline s32 getBit(void *arg0) {
-    BitReader *r = arg0;
+inline s32 getBit(void *reader) {
+    BitReader *r = reader;
     u32 v;
     s32 n = r->bits;
     if (n < 0) {
@@ -942,12 +942,12 @@ void initMCHandler(SeqWork *ctx, MCPlane *mcplane, s32 dst, s32 past, s32 future
     }
 }
 
-void _MotionComp_00(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
+void _MotionComp_00(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        *(s32 *)arg0 = *(s32 *)arg2;
-        arg0 += arg1;
-        arg2 += arg3;
+        *(s32 *)dst = *(s32 *)src;
+        dst += dstStride;
+        src += srcStride;
     }
 }
 
@@ -1866,28 +1866,28 @@ void HVQM4InitSeqObj(SeqObj *obj, SeqInfo *info) {
 }
 
 s32 HVQM4BuffSize(SeqObj *obj) {
-    s32 var_r4;
-    s32 var_r5;
-    s32 temp_r6;
-    u16 temp_r3;
-    s32 temp_r7;
-    u16 temp_r4;
+    s32 chromaBlocksX;
+    s32 chromaBlocksY;
+    s32 blocksX;
+    u16 height;
+    s32 blocksY;
+    u16 width;
 
-    temp_r4 = obj->width;
-    temp_r6 = temp_r4 / 4;
+    width = obj->width;
+    blocksX = width / 4;
     if (obj->hSamp == 2) {
-        var_r4 = temp_r6 >> 1;
+        chromaBlocksX = blocksX >> 1;
     } else {
-        var_r4 = temp_r6;
+        chromaBlocksX = blocksX;
     }
-    temp_r3 = obj->height;
-    temp_r7 = temp_r3 / 4;
+    height = obj->height;
+    blocksY = height / 4;
     if (obj->vSamp == 2) {
-        var_r5 = temp_r7 >> 1;
+        chromaBlocksY = blocksY >> 1;
     } else {
-        var_r5 = temp_r7;
+        chromaBlocksY = blocksY;
     }
-    return ((((temp_r6 + 2) * (temp_r7 + 2)) + ((var_r4 + 2) * (var_r5 + 2) * 2)) * 2) + sizeof(SeqWork);
+    return ((((blocksX + 2) * (blocksY + 2)) + ((chromaBlocksX + 2) * (chromaBlocksY + 2) * 2)) * 2) + sizeof(SeqWork);
 }
 
 static inline void setupStreams(SeqWork *work) {
@@ -1957,7 +1957,7 @@ void HVQM4SetBuffer(SeqObj *obj, SeqWork *work) {
     }
 }
 
-void HVQM4DecodeIpic(SeqObj *obj, FrameHead *head, u8 *arg2) {
+void HVQM4DecodeIpic(SeqObj *obj, FrameHead *head, u8 *dst) {
     SeqWork *ctx = obj->work;
     u32 hdr = (u32) head + 0x48; /* an I picture has one stream less */
     PlaneDesc *planes;
@@ -1991,16 +1991,16 @@ void HVQM4DecodeIpic(SeqObj *obj, FrameHead *head, u8 *arg2) {
     MakeNest(ctx, head->u.intra.nestX, head->u.intra.nestY);
     planes = ctx->planes;
     for (i = 0; i < 3; i++) {
-        IpicPlaneDec(ctx, i, arg2);
-        arg2 += planes[i].size;
+        IpicPlaneDec(ctx, i, dst);
+        dst += planes[i].size;
     }
 }
 
-void HVQM4DecodePpic(SeqObj *obj, FrameHead *head, s32 arg2, s32 arg3) {
-    HVQM4DecodeBpic(obj, head, arg2, arg3, arg2);
+void HVQM4DecodePpic(SeqObj *obj, FrameHead *head, s32 dst, s32 past) {
+    HVQM4DecodeBpic(obj, head, dst, past, dst);
 }
 
-void HVQM4DecodeBpic(SeqObj *obj, FrameHead *head, s32 arg2, s32 arg3, s32 arg4) {
+void HVQM4DecodeBpic(SeqObj *obj, FrameHead *head, s32 dst, s32 past, s32 future) {
     SeqWork *ctx = obj->work;
     u32 hdr = (u32) head + sizeof(FrameHead);
     ctx->dcShift = head->dcShift;
@@ -2034,5 +2034,5 @@ void HVQM4DecodeBpic(SeqObj *obj, FrameHead *head, s32 arg2, s32 arg3, s32 arg4)
     BitReader_ReadTree(&ctx->refReader, 0, 0);
     ctx->dcMax = 0x7f << head->dcScale;
     ctx->dcMin = -0x80 << head->dcScale;
-    BpicPlaneDec(obj, arg2, arg3, arg4);
+    BpicPlaneDec(obj, dst, past, future);
 }

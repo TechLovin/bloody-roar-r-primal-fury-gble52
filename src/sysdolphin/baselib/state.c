@@ -236,9 +236,9 @@ void HSD_StateSetBlendMode(s32 type, s32 src_factor, s32 dst_factor, s32 op) {
     }
 }
 
-void HSD_StateSetZMode(s32 arg0, s32 func, s32 arg2) {
-    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
-    GXBool update = arg2 ? GX_TRUE : GX_FALSE;
+void HSD_StateSetZMode(s32 on, s32 func, s32 write) {
+    GXBool enable = on ? GX_TRUE : GX_FALSE;
+    GXBool update = write ? GX_TRUE : GX_FALSE;
 
     if (((u8) stateZEnable != enable) || ((s32) stateZFunc != func) || ((u8) stateZUpdate != update)) {
         GXSetZMode(enable, func, update);
@@ -267,8 +267,8 @@ void HSD_StateSetAlphaCompare(s32 comp0, u8 ref0, s32 op, s32 comp1, u8 ref1) {
     }
 }
 
-void HSD_StateSetColorUpdate(s32 arg0) {
-    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
+void HSD_StateSetColorUpdate(s32 on) {
+    GXBool enable = on ? GX_TRUE : GX_FALSE;
 
     if (stateColorUpdate != enable) {
         GXSetColorUpdate(enable);
@@ -276,8 +276,8 @@ void HSD_StateSetColorUpdate(s32 arg0) {
     }
 }
 
-void HSD_StateSetAlphaUpdate(s32 arg0) {
-    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
+void HSD_StateSetAlphaUpdate(s32 on) {
+    GXBool enable = on ? GX_TRUE : GX_FALSE;
 
     if (stateAlphaUpdate != enable) {
         GXSetAlphaUpdate(enable);
@@ -285,8 +285,8 @@ void HSD_StateSetAlphaUpdate(s32 arg0) {
     }
 }
 
-void HSD_StateSetDstAlpha(s32 arg0, u8 alpha) {
-    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
+void HSD_StateSetDstAlpha(s32 on, u8 alpha) {
+    GXBool enable = on ? GX_TRUE : GX_FALSE;
 
     if (((u8) stateDstAlphaEnable != enable) || ((u8) stateDstAlpha != alpha)) {
         GXSetDstAlpha(enable, alpha);
@@ -295,8 +295,8 @@ void HSD_StateSetDstAlpha(s32 arg0, u8 alpha) {
     }
 }
 
-void HSD_StateSetZCompLoc(s32 arg0) {
-    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
+void HSD_StateSetZCompLoc(s32 on) {
+    GXBool enable = on ? GX_TRUE : GX_FALSE;
 
     if (stateZCompLoc != enable) {
         GXSetZCompLoc(enable);
@@ -304,8 +304,8 @@ void HSD_StateSetZCompLoc(s32 arg0) {
     }
 }
 
-void HSD_StateSetDither(s32 arg0) {
-    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
+void HSD_StateSetDither(s32 on) {
+    GXBool enable = on ? GX_TRUE : GX_FALSE;
 
     if (stateDither != enable) {
         GXSetDither(enable);
@@ -355,11 +355,11 @@ struct { s32 mask; void (*fn)(void); } stateInvalidateTable[] = {
     { 0, NULL },
 };
 
-void HSD_StateInvalidate(s32 arg0) {
+void HSD_StateInvalidate(s32 mask) {
     int i = 0;
     s32 m;
     while ((m = stateInvalidateTable[i].mask) != 0) {
-        if (arg0 & m) {
+        if (mask & m) {
             stateInvalidateTable[i].fn();
         }
         i++;

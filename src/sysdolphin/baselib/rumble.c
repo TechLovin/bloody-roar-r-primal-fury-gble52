@@ -19,8 +19,8 @@ void HSD_PadRumbleFree(HSD_RumbleData *q, HSD_PadRumbleListData *n) {
     n->next = pool->listdatap;
     pool->listdatap = n;
 }
-void HSD_PadRumbleRemove(u8 arg0) {
-    HSD_RumbleData *q = &padRumbleLists[arg0];
+void HSD_PadRumbleRemove(u8 pad) {
+    HSD_RumbleData *q = &padRumbleLists[pad];
     HSD_PadRumbleInfo *pool;
     HSD_PadRumbleListData *next;
     HSD_PadRumbleListData *n;
@@ -69,9 +69,9 @@ static inline void insertNode(HSD_RumbleData *q, HSD_PadRumbleListData *n) {
     *pp = n;
     q->nb_list++;
 }
-s32 HSD_PadRumbleAdd(u8 arg0, s32 id, s32 frame, u8 pri, void *list) {
+s32 HSD_PadRumbleAdd(u8 pad, s32 id, s32 frame, u8 pri, void *list) {
     HSD_PadRumbleInfo *pool = &HSD_PadLibData.rumble_info;
-    HSD_RumbleData *q = &padRumbleLists[arg0];
+    HSD_RumbleData *q = &padRumbleLists[pad];
     s32 ret = 0;
     HSD_PadRumbleListData *n;
     BOOL en = OSDisableInterrupts();
@@ -94,9 +94,9 @@ s32 HSD_PadRumbleAdd(u8 arg0, s32 id, s32 frame, u8 pri, void *list) {
     OSRestoreInterrupts(en);
     return ret;
 }
-void rumbleSetMax(u16 arg0) {
+void rumbleSetMax(u16 max) {
     s32 en = OSDisableInterrupts();
-    HSD_PadLibData.rumble_info.max_list = arg0;
+    HSD_PadLibData.rumble_info.max_list = max;
     OSRestoreInterrupts(en);
 }
 s32 HSD_PadRumbleInterpret1(HSD_PadRumbleListData *s, u8 *out) {
@@ -190,13 +190,13 @@ void HSD_PadRumbleInterpret(void) {
         }
     }
 }
-void HSD_PadRumbleInit(u16 arg0, HSD_PadRumbleListData *list) {
+void HSD_PadRumbleInit(u16 maxList, HSD_PadRumbleListData *list) {
     HSD_PadRumbleInfo *pool = &HSD_PadLibData.rumble_info;
     int i;
-    pool->max_list = arg0;
+    pool->max_list = maxList;
     pool->listdatap = list;
-    if (arg0 != 0) {
-        for (i = 0; i < arg0 - 1; i++) {
+    if (maxList != 0) {
+        for (i = 0; i < maxList - 1; i++) {
             pool->listdatap[i].next = &pool->listdatap[i + 1];
         }
         pool->listdatap[i].next = NULL;

@@ -43,7 +43,7 @@ typedef struct DebugMenu {
     /* 0x2C */ s16 fileMode;
     /* 0x2E */ s16 debug;
 } DebugMenu;
-void F_SetMode(s32 arg0);
+void F_SetMode(s32 mode);
 
 static inline void setCountry(s32 country) {
     sysWork.country = country;
@@ -62,11 +62,11 @@ static inline void dispCalendarTime(void) {
     dbgPrintf("%4d/%2d/%2d(%d) %2d:%2d:%2d %3d%3d\n", td.year, td.mon + 1, td.mday, td.wday, td.hour, td.min, td.sec, td.msec, td.usec);
 }
 
-s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
-    DebugMenu *menu = (DebugMenu *)arg0;
+s32 dbgStartMenuItem(u8 *menuWork, u16 item) {
+    DebugMenu *menu = (DebugMenu *)menuWork;
     s32 i;
 
-    switch (arg1) {
+    switch (item) {
     case 0x100:
         dbgPrintf("    START MENU\n\n");
         break;
@@ -185,9 +185,9 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
     return 0;
 }
 
-s32 bootLoadTask(s32 *w, u32 arg1) {
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+s32 bootLoadTask(s32 *w, u32 msg) {
+    if (msg != 0) {
+        if (msg & 1) {
             w[0] = 0xF0;
             return 1;
         }
@@ -326,9 +326,9 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
     return 0;
 }
 
-s32 bootRun(s32 arg0) {
+s32 bootRun(s32 mode) {
 
-    switch (arg0) {
+    switch (mode) {
     case 1:
         break;
     case 0:
@@ -378,11 +378,11 @@ typedef struct DemoTask {
     /* 0xC */ s32 playTime; /* without pauses */
 } DemoTask; /* size 0x10 */
 
-s32 demoTask(DemoTask *p, u32 arg1) {
+s32 demoTask(DemoTask *p, u32 msg) {
     s32 s0, s1, s2;
     s32 t;
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+    if (msg != 0) {
+        if (msg & 1) {
             p->state = 0xD;
             return 1;
         }
@@ -482,7 +482,7 @@ s32 demoTask(DemoTask *p, u32 arg1) {
     return 0;
 }
 
-s32 titleRun(s32 arg0) {
+s32 titleRun(s32 mode) {
     s32 *p;
 
     dbgReportStats(0);
@@ -491,7 +491,7 @@ s32 titleRun(s32 arg0) {
     pauseInit(1);
     frameInit(0);
     frameLoopBegin();
-    switch (arg0) {
+    switch (mode) {
     case 0:
         titleCreate(0);
         break;
@@ -536,13 +536,13 @@ s32 titleRun(s32 arg0) {
     return sysWork.result;
 }
 
-s32 gameRun(s32 arg0) {
+s32 gameRun(s32 mode) {
     GSt *g;
 
     dbgReportStats(0);
     gameWork.flags = 1;
-    if (arg0 >= 0) {
-        gameWork.mode = arg0;
+    if (mode >= 0) {
+        gameWork.mode = mode;
     }
     g = &gameWork;
     g->f14 = 4;

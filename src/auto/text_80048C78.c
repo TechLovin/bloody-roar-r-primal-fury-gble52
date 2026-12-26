@@ -20,7 +20,7 @@
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
 
-s32 shardTask(struct ShardWork *work, u32 arg1);
+s32 shardTask(struct ShardWork *work, u32 msg);
 typedef struct ShardWork {
     /* 0x000 */ s32 state;
     /* 0x004 */ s32 kind; /* 0: a wall, 1: the floor */
@@ -214,7 +214,7 @@ static inline void normalizeVec(Vec *dst, Vec *src) {
     }
 }
 
-s32 shardTask(ShardWork *work, u32 arg1) {
+s32 shardTask(ShardWork *work, u32 msg) {
     s32 state;
     f32 mtx[3][4];
     Vec push;
@@ -226,12 +226,12 @@ s32 shardTask(ShardWork *work, u32 arg1) {
     HSD_JObj *bone;
     u32 flags;
 
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+    if (msg != 0) {
+        if (msg & 1) {
             work->state = 0xF0;
             return 1;
         }
-        if ((arg1 & 0x800) && sysWork.msg == 0x3E9) {
+        if ((msg & 0x800) && sysWork.msg == 0x3E9) {
             work->state = 0xF0;
             return 1;
         }
@@ -384,7 +384,7 @@ static inline f32 absf(f32 x) {
     return result;
 }
 
-s32 stageBreakTask(ShardWork *work, u32 arg1);
+s32 stageBreakTask(ShardWork *work, u32 msg);
 s32 stageBreakCreate(Stage *stage, Model *model, f32 *pos) {
     ShardWork *work;
     s32 i;
@@ -478,19 +478,19 @@ s32 stageBreakCreate(Stage *stage, Model *model, f32 *pos) {
     return 0;
 }
 
-s32 stageBreakTask(ShardWork *work, u32 arg1) {
+s32 stageBreakTask(ShardWork *work, u32 msg) {
     ModelJoint *part;
     s32 active;
     s32 i;
     s32 n;
     HSD_JObj *bone;
 
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+    if (msg != 0) {
+        if (msg & 1) {
             work->state = 0xF0;
             return 1;
         }
-        if ((arg1 & 0x800) && sysWork.msg == 0x3E9) {
+        if ((msg & 0x800) && sysWork.msg == 0x3E9) {
             shardReset(work, 0);
             modelUpdate(work->model);
             work->state = 0xF0;

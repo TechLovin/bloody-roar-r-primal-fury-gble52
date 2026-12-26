@@ -76,7 +76,7 @@ typedef struct Hud {
     /* 0x140 */ HudLog log;
 } Hud; /* size 0x220 */
 
-void *hudCreate(s32 arg0, s32 arg1);
+void *hudCreate(s32 kind, s32 first);
 s32 hudTask(Hud *hud, u32 msg);
 void hudUpdateLife(Hud *hud);
 void hudUpdateBeast(Hud *hud);

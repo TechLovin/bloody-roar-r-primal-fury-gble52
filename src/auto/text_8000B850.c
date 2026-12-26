@@ -37,8 +37,8 @@ void fileInit(s32 unused0) {
     aramFileInit(0);
 }
 
-void F_SetMode(s32 arg0) {
-    fileAccessMode = (s16)arg0;
+void F_SetMode(s32 mode) {
+    fileAccessMode = (s16)mode;
     switch (fileAccessMode) {
     case 0:
         break;
@@ -80,31 +80,31 @@ s32 F_Load(s32 name, s32 dst) {
     }
 }
 
-s32 dvdFileLoad(s32 arg0, s32 arg1) {
+s32 dvdFileLoad(s32 path, s32 addr) {
     DVDFileInfo file;
-    s32 temp_r31;
-    s32 temp_r30;
-    s32 name = arg0;
+    s32 size;
+    s32 readSize;
+    s32 name = path;
     if (DVDOpen((char *) name, &file) == 0) {
         dbgPanic("\"%s\" file not found\n", name);
     }
-    temp_r31 = (file.length + 0x1F) & ~0x1F;
-    temp_r30 = DVDReadPrio(&file, (void *) arg1, temp_r31, 0, 2);
+    size = (file.length + 0x1F) & ~0x1F;
+    readSize = DVDReadPrio(&file, (void *) addr, size, 0, 2);
     DVDClose(&file);
-    aramFileCache(arg0, arg1, temp_r30);
-    return temp_r31;
+    aramFileCache(path, addr, readSize);
+    return size;
 }
 
-s32 F_LoadSize(s32 name, s32 arg1, s32 arg2, s32 arg3) {
-    u32 temp_r3;
+s32 F_LoadSize(s32 name, s32 addr, s32 offset, s32 size) {
+    u32 result;
 
-    temp_r3 = aramFileReadSize(name, arg1, arg2, arg3);
-    if (temp_r3 != 0U) {
-        return temp_r3;
+    result = aramFileReadSize(name, addr, offset, size);
+    if (result != 0U) {
+        return result;
     }
     switch (fileAccessMode) {
     case 0:
-        return dvdFileLoadSize(name, arg1, arg2, arg3);
+        return dvdFileLoadSize(name, addr, offset, size);
     case 1:
     case 2:
     default:
@@ -113,29 +113,29 @@ s32 F_LoadSize(s32 name, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-s32 dvdFileLoadSize(s32 arg0, s32 addr, s32 offset, s32 arg3) {
-    u8 sp18[0x40];
-    s32 temp_r31;
-    s32 name = arg0;
+s32 dvdFileLoadSize(s32 path, s32 addr, s32 offset, s32 size) {
+    u8 file[0x40];
+    s32 alignedSize;
+    s32 name = path;
 
-    if (DVDOpen((char *) name, (DVDFileInfo *) sp18) == 0) {
+    if (DVDOpen((char *) name, (DVDFileInfo *) file) == 0) {
         dbgPanic("\"%s\" file not found\n", name);
     }
-    temp_r31 = (arg3 + 0x1F) & 0xFFFFFFE0;
-    DVDReadPrio((DVDFileInfo *) sp18, (void *) addr, temp_r31, offset, 2);
-    DVDClose((DVDFileInfo *) sp18);
-    return temp_r31;
+    alignedSize = (size + 0x1F) & 0xFFFFFFE0;
+    DVDReadPrio((DVDFileInfo *) file, (void *) addr, alignedSize, offset, 2);
+    DVDClose((DVDFileInfo *) file);
+    return alignedSize;
 }
 
 s32 fn_8000BB90(s32 unused0, s32 unused1, s32 unused2) {
     return 0;
 }
 
-s32 fileLoadAlloc(s32 arg0) {
+s32 fileLoadAlloc(s32 name) {
     s32 size;
     s32 buf;
 
-    size = F_GetLength(arg0);
+    size = F_GetLength(name);
     if (size == 0) {
         return 0;
     }
@@ -143,16 +143,16 @@ s32 fileLoadAlloc(s32 arg0) {
     if (buf == 0) {
         return 0;
     }
-    F_Load(arg0, buf);
+    F_Load(name, buf);
     return buf;
 }
 
-s32 fileLoadAllocEnd(s32 arg0) {
-    s32 name = arg0;
+s32 fileLoadAllocEnd(s32 path) {
+    s32 name = path;
     s32 size;
     s32 buf;
 
-    size = F_GetLength(arg0);
+    size = F_GetLength(path);
     if (size == 0) {
         return 0;
     }
@@ -164,9 +164,9 @@ s32 fileLoadAllocEnd(s32 arg0) {
     return buf;
 }
 
-s32 fileLoadOSAlloc(s32 arg0) {
+s32 fileLoadOSAlloc(s32 name) {
     s32 buf;
-    s32 size = F_GetLength(arg0);
+    s32 size = F_GetLength(name);
 
     if (size == 0) {
         return 0;
@@ -175,15 +175,15 @@ s32 fileLoadOSAlloc(s32 arg0) {
     if (buf == 0) {
         return 0;
     }
-    F_Load(arg0, buf);
+    F_Load(name, buf);
     return buf;
 }
 
-s32 fileLoadAudioAlloc(s32 arg0) {
+s32 fileLoadAudioAlloc(s32 name) {
     s32 size;
     s32 buf;
 
-    size = F_GetLength(arg0);
+    size = F_GetLength(name);
     if (size == 0) {
         return 0;
     }
@@ -191,21 +191,21 @@ s32 fileLoadAudioAlloc(s32 arg0) {
     if (buf == 0) {
         return 0;
     }
-    F_Load(arg0, buf);
+    F_Load(name, buf);
     return buf;
 }
 
 s32 F_IsFile(s32 name) {
-    s32 temp_r3;
+    s32 cacheIndex;
 
     if (name == 0) {
         return 0;
     }
-    temp_r3 = fcacheFind(name);
-    if (temp_r3 >= 0) {
+    cacheIndex = fcacheFind(name);
+    if (cacheIndex >= 0) {
         return 0;
     }
-    if (temp_r3 == -1) {
+    if (cacheIndex == -1) {
         return -1;
     }
     if (packIsFile((const char *) name) == 0) {

@@ -30,11 +30,11 @@ FileCache fileCache;
 
 static s32 lbl_801FF4A8;
 
-void fcacheInit(s32 arg0, s32 arg1) {
+void fcacheInit(s32 maxFiles, s32 nameBufSize) {
     FileCache *g = &fileCache;
     s32 i;
     s32 **tbl;
-    if (arg0 == 0) {
+    if (maxFiles == 0) {
         lbl_801FF4A8 = 0;
         g->enabled = 0;
         g->count = 0;
@@ -46,17 +46,17 @@ void fcacheInit(s32 arg0, s32 arg1) {
     }
     g->enabled = 1;
     g->count = 0;
-    g->max = arg0 - 1;
-    *(tbl = &g->entries) = (s32 *)heapAlloc(&mainHeap, arg0 * 0xC);
-    for (i = 0; i < arg0; i++) {
+    g->max = maxFiles - 1;
+    *(tbl = &g->entries) = (s32 *)heapAlloc(&mainHeap, maxFiles * 0xC);
+    for (i = 0; i < maxFiles; i++) {
         (*tbl)[i * 3] = 0;
         (*tbl)[i * 3 + 1] = 0;
         (*tbl)[i * 3 + 2] = 0;
     }
-    if (arg1 > 0) {
+    if (nameBufSize > 0) {
         s32 p;
-        g->nameBufSize = arg1;
-        p = heapAlloc(&mainHeap, arg1);
+        g->nameBufSize = nameBufSize;
+        p = heapAlloc(&mainHeap, nameBufSize);
         g->nameBuf = p;
         g->nameEnd = p;
     } else {
@@ -80,12 +80,12 @@ void fcacheClear(void) {
     }
 }
 
-s32 fcacheAdd(s32 arg0) {
+s32 fcacheAdd(s32 name) {
     s32 i;
     s32 len;
     s32 end;
     for (i = 0; i < fileCache.count; i++) {
-        if (strcmp((const char *) (fileCache.entries[i * 3]), (const char *) arg0) == 0) {
+        if (strcmp((const char *) (fileCache.entries[i * 3]), (const char *) name) == 0) {
             if ((u32)fileCache.entries[i * 3 + 2] != 0) {
                 return i;
             }
@@ -98,7 +98,7 @@ s32 fcacheAdd(s32 arg0) {
     }
     switch (fileGetMode()) {
     case 0:
-        fileCache.entries[i * 3 + 2] = dvdFileGetLength(arg0);
+        fileCache.entries[i * 3 + 2] = dvdFileGetLength(name);
         if ((u32)fileCache.entries[i * 3 + 2] == 0) {
             return -1;
         }
@@ -111,11 +111,11 @@ s32 fcacheAdd(s32 arg0) {
     }
     fileCache.count++;
     if ((u32)fileCache.nameBuf == 0) {
-        fileCache.entries[i * 3] = arg0;
+        fileCache.entries[i * 3] = name;
     } else {
         fileCache.entries[i * 3] = fileCache.nameEnd;
-        strcpy((void *)fileCache.nameEnd, (const char *) arg0);
-        len = strlen((char *)arg0) + 1;
+        strcpy((void *)fileCache.nameEnd, (const char *) name);
+        len = strlen((char *)name) + 1;
         end = fileCache.nameEnd + len;
         if ((u32)(end - fileCache.nameBuf) >= (u32)fileCache.nameBufSize) {
             fcacheClear();
@@ -155,8 +155,8 @@ s32 fcacheFind(s32 name) {
     return fcacheAdd(name);
 }
 
-u32 fcacheGetLength(s32 arg0) {
-    return (fileCache.entries[arg0 * 3 + 2] + 0x7FF) & 0xFFFFF800;
+u32 fcacheGetLength(s32 index) {
+    return (fileCache.entries[index * 3 + 2] + 0x7FF) & 0xFFFFF800;
 }
 
 void fileMode1Init(void) {

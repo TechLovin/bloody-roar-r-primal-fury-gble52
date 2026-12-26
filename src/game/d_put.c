@@ -1246,15 +1246,15 @@ void spriteCurSetAlpha(u8 alpha) {
     }
 }
 
-void spriteCurSetScale(f32 farg0) {
+void spriteCurSetScale(f32 scale) {
     if (spriteCur != NULL) {
-        spriteCur->scale = farg0;
+        spriteCur->scale = scale;
     }
 }
 
-void spriteCurSetRotZ(f32 farg0) {
+void spriteCurSetRotZ(f32 angle) {
     if (spriteCur != NULL) {
-        spriteCur->rz = farg0;
+        spriteCur->rz = angle;
     }
     if (spriteCur != NULL) {
         spriteCur->flags |= 0x800;

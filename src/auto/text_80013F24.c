@@ -218,11 +218,11 @@ s32 motStart(Motion *motion, s32 actNo, f32 blendEnd) {
 }
 
 s32 motApplyFlip(Motion *motion) {
-    s32 temp_r4;
+    s32 flags;
 
-    temp_r4 = motion->flags;
-    if (temp_r4 & 0x200) {
-        motion->flags = temp_r4 & 0xFFFFFDFF;
+    flags = motion->flags;
+    if (flags & 0x200) {
+        motion->flags = flags & 0xFFFFFDFF;
         motion->flags ^= 4;
         return 1;
     }

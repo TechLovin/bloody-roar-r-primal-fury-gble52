@@ -26,7 +26,7 @@
 
 s32 chrAutoGuardCount;
 
-void chrSetForm(Chr *self, s32 arg1) {
+void chrSetForm(Chr *self, s32 formId) {
     ChrForm *form;
     Model *oldModel;
     Motion *oldMotion;
@@ -35,8 +35,8 @@ void chrSetForm(Chr *self, s32 arg1) {
     sel = 0;
     oldModel = self->model;
     oldMotion = self->motion;
-    if (arg1 >= 0) {
-        self->form = arg1;
+    if (formId >= 0) {
+        self->form = formId;
     } else {
         u32 t = self->form & 0xF0;
         if (t != 0) {

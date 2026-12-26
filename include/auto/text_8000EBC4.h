@@ -53,26 +53,26 @@ typedef struct Asset {
     /* 0x3C */ u32 sequence;
 } Asset; /* size 0x40 */
 
-void assetInit(s32 arg0);
-s32 assetFreeByData(u32 arg0, u32 arg1);
-s32 assetFreeByName(s32 arg0, u32 arg1, u32 arg2);
-s32 assetFreeByFlags(u32 arg0, u32 arg1);
+void assetInit(s32 maxAssets);
+s32 assetFreeByData(u32 address, u32 types);
+s32 assetFreeByName(s32 name, u32 include, u32 exclude);
+s32 assetFreeByFlags(u32 include, u32 exclude);
 u32 assetFree(Asset *asset);
-s32 assetSetDefaultFlags(s32 arg0);
-Asset *assetGetNth(u32 arg0, u32 arg1, s32 arg2);
-s32 assetGetCount(u32 arg0, u32 arg1);
+s32 assetSetDefaultFlags(s32 flags);
+Asset *assetGetNth(u32 include, u32 exclude, s32 index);
+s32 assetGetCount(u32 include, u32 exclude);
 void assetCopyName(void *dst, const char *s);
 s32 assetCompareName(const char *entryName, const char *name);
-void *assetLoad(s32 arg0, s32 flags);
+void *assetLoad(s32 name, s32 flags);
 HSD_Archive *assetLoadArchive(s32 a, u32 flags);
-void assetReport(s32 arg0);
+void assetReport(s32 detailed);
 void assetReportArchive(void *data);
 void assetReportScene(SceneData *scene);
 void assetReportMot(void *motion);
 void assetReportPtl(void *particle);
-void *assetAlloc(void *size, u32 arg1);
-void *assetLoadFile(void *arg0, u32 arg1);
+void *assetAlloc(s32 size, u32 atEnd);
+void *assetLoadFile(void *path, u32 atEnd);
 void assetFreeArchive(HSD_Archive *archive);
-HSD_Archive *assetParseArchive(s32 arg0, u32 arg1);
+HSD_Archive *assetParseArchive(s32 path, u32 arg1);
 
 #endif

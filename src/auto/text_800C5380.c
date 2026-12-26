@@ -152,17 +152,17 @@ void mtxFromYAxis(f32 *out, f32 *in) {
     out[10] = z[2];
 }
 
-void mtxFromYDir(f32 *arg0, f32 *arg1) {
+void mtxFromYDir(f32 *mtx, f32 *dir) {
     Vec c, a, b;
     Vec *pc = &c;
     f32 len;
 
-    len = PSVECMag((Vec *) arg1);
+    len = PSVECMag((Vec *) dir);
     if (0.0f != len) {
         len = 1.0f / len;
-        pc->x = arg1[0] * len;
-        pc->y = arg1[1] * len;
-        pc->z = arg1[2] * len;
+        pc->x = dir[0] * len;
+        pc->y = dir[1] * len;
+        pc->z = dir[2] * len;
     }
     if (fabs_bits(pc->y) > 0.9f) {
         a.x = 1.0f;
@@ -188,25 +188,25 @@ void mtxFromYDir(f32 *arg0, f32 *arg1) {
         b.y *= len;
         b.z *= len;
     }
-    arg0[0] = a.x;
-    arg0[4] = a.y;
-    arg0[8] = a.z;
-    arg0[1] = pc->x;
-    arg0[5] = pc->y;
-    arg0[9] = pc->z;
-    arg0[2] = b.x;
-    arg0[6] = b.y;
-    arg0[10] = b.z;
+    mtx[0] = a.x;
+    mtx[4] = a.y;
+    mtx[8] = a.z;
+    mtx[1] = pc->x;
+    mtx[5] = pc->y;
+    mtx[9] = pc->z;
+    mtx[2] = b.x;
+    mtx[6] = b.y;
+    mtx[10] = b.z;
 }
 
-void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2) {
+void mtxFromAxisDir(f32 *mtx, s32 axis, f32 *dir) {
     Vec a, b, c;
     f32 *pa = (f32 *)&a;
     Vec *pb = &b;
     f32 len;
-    pa[0] = arg2[0];
-    pa[1] = arg2[1];
-    pa[2] = arg2[2];
+    pa[0] = dir[0];
+    pa[1] = dir[1];
+    pa[2] = dir[2];
     if (fabs_bits(a.y) > 0.9f) {
         b.x = 1.0f;
         b.z = b.y = 0.0f;
@@ -231,39 +231,39 @@ void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2) {
         c.y *= len;
         c.z *= len;
     }
-    if (arg1 == 0) {
+    if (axis == 0) {
         c.x = -c.x;
         c.y = -c.y;
         c.z = -c.z;
-        arg0[0] = a.x;
-        arg0[4] = a.y;
-        arg0[8] = a.z;
-        arg0[1] = b.x;
-        arg0[5] = b.y;
-        arg0[9] = b.z;
-        arg0[2] = c.x;
-        arg0[6] = c.y;
-        arg0[10] = c.z;
-    } else if (arg1 == 1) {
-        arg0[0] = b.x;
-        arg0[4] = b.y;
-        arg0[8] = b.z;
-        arg0[1] = a.x;
-        arg0[5] = a.y;
-        arg0[9] = a.z;
-        arg0[2] = c.x;
-        arg0[6] = c.y;
-        arg0[10] = c.z;
+        mtx[0] = a.x;
+        mtx[4] = a.y;
+        mtx[8] = a.z;
+        mtx[1] = b.x;
+        mtx[5] = b.y;
+        mtx[9] = b.z;
+        mtx[2] = c.x;
+        mtx[6] = c.y;
+        mtx[10] = c.z;
+    } else if (axis == 1) {
+        mtx[0] = b.x;
+        mtx[4] = b.y;
+        mtx[8] = b.z;
+        mtx[1] = a.x;
+        mtx[5] = a.y;
+        mtx[9] = a.z;
+        mtx[2] = c.x;
+        mtx[6] = c.y;
+        mtx[10] = c.z;
     } else {
-        arg0[0] = c.x;
-        arg0[4] = c.y;
-        arg0[8] = c.z;
-        arg0[1] = b.x;
-        arg0[5] = b.y;
-        arg0[9] = b.z;
-        arg0[2] = a.x;
-        arg0[6] = a.y;
-        arg0[10] = a.z;
+        mtx[0] = c.x;
+        mtx[4] = c.y;
+        mtx[8] = c.z;
+        mtx[1] = b.x;
+        mtx[5] = b.y;
+        mtx[9] = b.z;
+        mtx[2] = a.x;
+        mtx[6] = a.y;
+        mtx[10] = a.z;
     }
 }
 
@@ -326,7 +326,7 @@ void modelSetupMtx(Model *p) {
     }
 }
 
-void modelAnimJoints(Model *p, s32 arg1) {
+void modelAnimJoints(Model *p, s32 unused1) {
     s32 off, i;
     ModelJoint *s;
     HSD_JObj *o;
@@ -650,11 +650,11 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
 }
 
 void fxViewCamGXProc(HSD_GObj *gobj, u32 unused1) {
-    HSD_CObj *temp_r31;
+    HSD_CObj *cobj;
 
-    temp_r31 = HSD_GObjGetHSDObj(gobj);
+    cobj = HSD_GObjGetHSDObj(gobj);
     HSD_StateInvalidate(-1);
-    if (HSD_CObjSetCurrent(temp_r31) != 0) {
+    if (HSD_CObjSetCurrent(cobj) != 0) {
         gobjRunGXLinks(gobj, 7);
         HSD_CObjEndCurrent();
         parDraw(gobj);
@@ -1449,53 +1449,53 @@ void fxViewEditMaterial(HSD_Material *mat, s32 *cursor, s32 *line) {
     *line += 1;
 }
 
-void fxViewEditColor(u8 *arg0) {
+void fxViewEditColor(u8 *color) {
     f32 *p;
 
     p = &padStates[0].stickX;
     if (padStates[0].stickX > 0.4f) {
-        arg0[0]++;
+        color[0]++;
     }
     if (*p < -0.4f) {
-        arg0[0]--;
+        color[0]--;
     }
     p = &padStates[0].stickY;
     if (padStates[0].stickY > 0.4f) {
-        arg0[1]++;
+        color[1]++;
     }
     if (*p < -0.4f) {
-        arg0[1]--;
+        color[1]--;
     }
     p = &padStates[0].subStickX;
     if (padStates[0].subStickX > 0.4f) {
-        arg0[2]++;
+        color[2]++;
     }
     if (*p < -0.4f) {
-        arg0[2]--;
+        color[2]--;
     }
     p = &padStates[0].subStickY;
     if (padStates[0].subStickY > 0.4f) {
-        arg0[3]++;
+        color[3]++;
     }
     if (*p < -0.4f) {
-        arg0[3]--;
+        color[3]--;
     }
     if (padStates[0].repeat & 2) {
-        *(s32 *)arg0 = -1;
+        *(s32 *)color = -1;
     }
     if (padStates[0].repeat & 1) {
-        *(s32 *)arg0 = 0;
+        *(s32 *)color = 0;
     }
 }
 
 void fxViewModelDraw(HSD_GObj *gobj, u32 pass) {
     s32 gobjGetRenderPass(s32);
-    s32 temp_r31;
+    s32 jobj;
 
     GXSetZMode(1, 1, 1);
     GXSetBlendMode(1, 4, 1, 0);
-    temp_r31 = (s32) gobj->hsd_obj;
-    HSD_JObjDispAll((HSD_JObj *) temp_r31, 0, gobjGetRenderPass(pass), 0);
+    jobj = (s32) gobj->hsd_obj;
+    HSD_JObjDispAll((HSD_JObj *) jobj, 0, gobjGetRenderPass(pass), 0);
     HSD_StateInvalidate(-1);
 }
 
@@ -1586,18 +1586,18 @@ void fxViewLoadParticles(void) {
 }
 
 /* From here to fxViewParticleCreate: not in the game, but their strings are; GUESS: names and code */
-void mathTestUpdate(f32 *arg0);
-void thunderTestUpdate(s32 *arg0);
-void particleSetUpdate(s32 *arg0);
-void particleMoveUpdate(f32 *arg0);
+void mathTestUpdate(f32 *params);
+void thunderTestUpdate(s32 *params);
+void particleSetUpdate(s32 *params);
+void particleMoveUpdate(f32 *params);
 
 void mathTestCreate(void) {
     fxViewAddControl(0, "MATH_TEST", NULL, (FxControlFunc) mathTestUpdate, NULL);
 }
 
-void mathTestUpdate(f32 *arg0) {
-    dbgPrintf("ANG=%f   DIR=%f \n", arg0[0], arg0[1]);
-    dbgPrintf("%f  %f  %f  \n", arg0[2], arg0[3], arg0[4]);
+void mathTestUpdate(f32 *params) {
+    dbgPrintf("ANG=%f   DIR=%f \n", params[0], params[1]);
+    dbgPrintf("%f  %f  %f  \n", params[2], params[3], params[4]);
 }
 
 void cpuTestCreate(void) {
@@ -1654,29 +1654,29 @@ void boneThunderTestCreate(void) {
     assetLoad((s32) "chr/cmn/1103.txg", 0);
 }
 
-void thunderTestUpdate(s32 *arg0) {
-    dbgPrintf("X %d  Y %d \n", arg0[0], arg0[1]);
-    dbgPrintf("RGB %x \n", arg0[2]);
-    dbgPrintf("Z   %x \n", arg0[3]);
+void thunderTestUpdate(s32 *params) {
+    dbgPrintf("X %d  Y %d \n", params[0], params[1]);
+    dbgPrintf("RGB %x \n", params[2]);
+    dbgPrintf("Z   %x \n", params[3]);
 }
 
 void particleSetCreate(void) {
     fxViewAddControl(0, "PARTICLE_SET", NULL, (FxControlFunc) particleSetUpdate, NULL);
 }
 
-void particleSetUpdate(s32 *arg0) {
-    dbgPrintf("BANK %d \n", arg0[0]);
-    dbgPrintf("ID   %d \n", arg0[1]);
+void particleSetUpdate(s32 *params) {
+    dbgPrintf("BANK %d \n", params[0]);
+    dbgPrintf("ID   %d \n", params[1]);
 }
 
 void particleMoveCreate(void) {
     fxViewAddControl(0, "PARTICLE_MOVE", NULL, (FxControlFunc) particleMoveUpdate, NULL);
 }
 
-void particleMoveUpdate(f32 *arg0) {
-    dbgPrintf("ANG  %f \n", arg0[0]);
-    dbgPrintf("DIR  %f \n", arg0[1]);
-    dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", arg0[2], arg0[3], arg0[4]);
+void particleMoveUpdate(f32 *params) {
+    dbgPrintf("ANG  %f \n", params[0]);
+    dbgPrintf("DIR  %f \n", params[1]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", params[2], params[3], params[4]);
 }
 
 void fxViewParticleCreate(void) {
@@ -1764,16 +1764,16 @@ void texViewCreate(void) {
     assetLoad((s32) "/saho/tex_view", 0);
 }
 
-void appSrtTestUpdate(s32 *arg0);
+void appSrtTestUpdate(s32 *params);
 
 void appSrtTestCreate(void) {
     fxViewAddControl(0, "psAppSRT_Proc", NULL, (FxControlFunc) appSrtTestUpdate, NULL);
 }
 
-void appSrtTestUpdate(s32 *arg0) {
-    f32 *v = (f32 *) (arg0 + 1);
+void appSrtTestUpdate(s32 *params) {
+    f32 *v = (f32 *) (params + 1);
 
-    dbgPrintf("APPSRT NO %d \n", arg0[0]);
+    dbgPrintf("APPSRT NO %d \n", params[0]);
     dbgPrintf(" trans  (%f,%f,%f) \n", v[0], v[1], v[2]);
     dbgPrintf(" scale  (%f,%f,%f) \n", v[3], v[4], v[5]);
     dbgPrintf(" rotate (%f,%f,%f) \n", v[6], v[7], v[8]);

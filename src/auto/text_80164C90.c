@@ -51,15 +51,15 @@ void perfUpdateMax(void) {
     }
 }
 
-void perfSetGraph(s32 arg0, s32 arg1, s32 arg2) {
-    lbl_801FF3F0 = arg0;
-    lbl_801FF3F4 = arg1;
-    if (((s32) perfPeakOn == 0) && (arg2 != 0)) {
+void perfSetGraph(s32 frames, s32 showText, s32 showPeak) {
+    lbl_801FF3F0 = frames;
+    lbl_801FF3F4 = showText;
+    if (((s32) perfPeakOn == 0) && (showPeak != 0)) {
         perfPeakCPU = 0.0f;
         perfPeakDraw = 0.0f;
         perfPeakTotal = 0.0f;
     }
-    perfPeakOn = arg2;
+    perfPeakOn = showPeak;
 }
 
 

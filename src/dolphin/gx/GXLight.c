@@ -5,13 +5,13 @@
 #include <__gx.h>
 
 f32 cos(f32);
-void GXInitLightAttn(GXLightObj *light, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
-    ((f32 *) light)[4] = farg0;
-    ((f32 *) light)[5] = farg1;
-    ((f32 *) light)[6] = farg2;
-    ((f32 *) light)[7] = farg3;
-    ((f32 *) light)[8] = farg4;
-    ((f32 *) light)[9] = farg5;
+void GXInitLightAttn(GXLightObj *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2) {
+    ((f32 *) light)[4] = a0;
+    ((f32 *) light)[5] = a1;
+    ((f32 *) light)[6] = a2;
+    ((f32 *) light)[7] = k0;
+    ((f32 *) light)[8] = k1;
+    ((f32 *) light)[9] = k2;
 }
 
 void GXInitLightSpot(GXLightObj *lt_obj, f32 t, GXSpotFn spot_func) {
@@ -52,66 +52,66 @@ void GXInitLightSpot(GXLightObj *lt_obj, f32 t, GXSpotFn spot_func) {
     ((f32 *)lt_obj)[6] = c;
 }
 
-void GXInitLightDistAttn(GXLightObj *lt_obj, f32 farg0, f32 farg1, GXDistAttnFn arg1) {
-    f32 var_f3;
-    f32 var_f4;
+void GXInitLightDistAttn(GXLightObj *lt_obj, f32 refDist, f32 refBrightness, GXDistAttnFn distFunc) {
+    f32 k1;
+    f32 k2;
     f32 one;
     f32 temp;
 
-    if (farg0 < 0.0f) {
-        arg1 = 0;
+    if (refDist < 0.0f) {
+        distFunc = 0;
     }
-    if (farg1 <= 0.0f || farg1 >= 1.0f) {
-        arg1 = 0;
+    if (refBrightness <= 0.0f || refBrightness >= 1.0f) {
+        distFunc = 0;
     }
-    switch (arg1) {
+    switch (distFunc) {
     case 1:
         one = 1.0f;
-        var_f4 = 0.0f;
-        var_f3 = (one - farg1) / (farg1 * farg0);
+        k2 = 0.0f;
+        k1 = (one - refBrightness) / (refBrightness * refDist);
         break;
     case 2:
         one = 1.0f;
-        temp = farg1 * farg0;
-        var_f3 = (0.5f * (one - farg1)) / temp;
-        var_f4 = (0.5f * (one - farg1)) / (farg0 * temp);
+        temp = refBrightness * refDist;
+        k1 = (0.5f * (one - refBrightness)) / temp;
+        k2 = (0.5f * (one - refBrightness)) / (refDist * temp);
         break;
     case 3:
         one = 1.0f;
-        var_f3 = 0.0f;
-        var_f4 = (one - farg1) / (farg0 * (farg1 * farg0));
+        k1 = 0.0f;
+        k2 = (one - refBrightness) / (refDist * (refBrightness * refDist));
         break;
     case 0:
     default:
         one = 1.0f;
-        var_f3 = 0.0f;
-        var_f4 = var_f3;
+        k1 = 0.0f;
+        k2 = k1;
         break;
     }
     ((f32 *)lt_obj)[7] = one;
-    ((f32 *)lt_obj)[8] = var_f3;
-    ((f32 *)lt_obj)[9] = var_f4;
+    ((f32 *)lt_obj)[8] = k1;
+    ((f32 *)lt_obj)[9] = k2;
 }
 
-void GXInitLightPos(GXLightObj *light, f32 farg0, f32 farg1, f32 farg2) {
-    ((f32 *) light)[10] = farg0;
-    ((f32 *) light)[11] = farg1;
-    ((f32 *) light)[12] = farg2;
+void GXInitLightPos(GXLightObj *light, f32 x, f32 y, f32 z) {
+    ((f32 *) light)[10] = x;
+    ((f32 *) light)[11] = y;
+    ((f32 *) light)[12] = z;
 }
 
-void GXInitLightDir(GXLightObj *light, f32 farg0, f32 farg1, f32 farg2) {
-    ((f32 *) light)[13] = (f32) -farg0;
-    ((f32 *) light)[14] = (f32) -farg1;
-    ((f32 *) light)[15] = (f32) -farg2;
+void GXInitLightDir(GXLightObj *light, f32 x, f32 y, f32 z) {
+    ((f32 *) light)[13] = (f32) -x;
+    ((f32 *) light)[14] = (f32) -y;
+    ((f32 *) light)[15] = (f32) -z;
 }
 
 void GXInitLightColor(GXLightObj *lt_obj, GXColor color) {
     lt_obj->dummy[3] = (color.r << 24) | (color.g << 16) | (color.b << 8) | color.a;
 }
 
-void GXLoadLightObjImm(GXLightObj *lt_obj, GXLightID arg1) {
+void GXLoadLightObjImm(GXLightObj *lt_obj, GXLightID lightId) {
     s32 r;
-    switch (arg1) {
+    switch (lightId) {
     case 0x1: r = 0; break;
     case 0x2: r = 1; break;
     case 0x4: r = 2; break;

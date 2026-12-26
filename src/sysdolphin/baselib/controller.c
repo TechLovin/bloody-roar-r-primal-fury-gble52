@@ -80,7 +80,7 @@ skip:
     }
 }
 
-void HSD_PadFlushQueue(s32 arg0) {
+void HSD_PadFlushQueue(s32 mode) {
     s32 en;
     s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
     PadLibData *p = &HSD_PadLibData;
@@ -88,7 +88,7 @@ void HSD_PadFlushQueue(s32 arg0) {
     HSD_PadData *a;
     u8 v;
     en = OSDisableInterrupts();
-    switch (arg0) {
+    switch (mode) {
     case 0:
         while (p->qcount > 1) {
             u8 old = p->qread;
@@ -121,19 +121,19 @@ void HSD_PadFlushQueue(s32 arg0) {
     OSRestoreInterrupts(en);
 }
 
-void HSD_PadClampCheck1(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
-    u8 temp_r7;
+void HSD_PadClampCheck1(u8 *value, u8 shift, u8 min, u8 max) {
+    u8 old;
 
-    temp_r7 = *arg0;
-    if (temp_r7 < arg2) {
-        *arg0 = 0;
+    old = *value;
+    if (old < min) {
+        *value = 0;
         return;
     }
-    if (temp_r7 > arg3) {
-        *arg0 = arg3;
+    if (old > max) {
+        *value = max;
     }
-    if (arg1 == 1) {
-        *arg0 -= arg2;
+    if (shift == 1) {
+        *value -= min;
     }
 }
 
@@ -362,7 +362,7 @@ void HSD_PadRenewCopyStatus(void) {
     }
 }
 
-void HSD_PadInit(u8 arg0, HSD_PadData *arg1, u16 arg2, HSD_PadRumbleListData *list) {
+void HSD_PadInit(u8 qnum, HSD_PadData *queue, u16 maxRumble, HSD_PadRumbleListData *list) {
     static HSD_PadStatus statusDefault = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
     static PadLibData libDefault = {
         0, 0, 0, 0, 0, NULL, 45, 8, 0, 30, 0.0f, 0, 0, 127, 0, 0, 255, 0, 0, 255, 0, 127, 255, 255,
@@ -370,9 +370,9 @@ void HSD_PadInit(u8 arg0, HSD_PadData *arg1, u16 arg2, HSD_PadRumbleListData *li
     PadLibData *h = &HSD_PadLibData;
     int i;
     *h = libDefault;
-    h->qnum = arg0;
-    h->queue = arg1;
-    HSD_PadRumbleInit(arg2, list);
+    h->qnum = qnum;
+    h->queue = queue;
+    HSD_PadRumbleInit(maxRumble, list);
     for (i = 0; i < 4; i++) {
         HSD_PadMasterStatus[i] = statusDefault;
         HSD_PadCopyStatus[i] = statusDefault;

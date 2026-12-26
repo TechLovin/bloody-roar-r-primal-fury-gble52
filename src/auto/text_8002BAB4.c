@@ -50,18 +50,18 @@ static char *trainingLabels[2][5] = {
 };
 s32 hudTaskTraining(Hud *p, u32 arg);
 /* One controller's input this frame. */
-void *hudCreate(s32 arg0, s32 arg1) {
+void *hudCreate(s32 kind, s32 first) {
     void *r;
-    switch (arg0) {
+    switch (kind) {
     case 0:
-        if (arg1 == 0) {
+        if (first == 0) {
             r = taskCreate(9, hudTask, sizeof(Hud));
         } else {
             r = taskCreateFirst(9, hudTask, sizeof(Hud));
         }
         break;
     case 1:
-        if (arg1 == 0) {
+        if (first == 0) {
             r = taskCreate(9, hudTaskTraining, sizeof(Hud));
         } else {
             r = taskCreateFirst(9, hudTaskTraining, sizeof(Hud));

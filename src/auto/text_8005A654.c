@@ -41,8 +41,8 @@ s32 howToLoad(s32 unused) {
     return 0;
 }
 
-s32 howToInit(s32 arg0, s32 unused1) {
-    s32 *work = (s32 *) arg0;
+s32 howToInit(s32 workAddr, s32 unused1) {
+    s32 *work = (s32 *) workAddr;
     work[0] = 0;
     work[1] = 0;
     work[2] = 0;

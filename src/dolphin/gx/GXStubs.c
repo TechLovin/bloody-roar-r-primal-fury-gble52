@@ -37,6 +37,6 @@ s32 GXGetCPUFifo();
 void __GXSetDirtyState(void);
 void __GXSendFlushPrim(void);
 void __GXSendFlushPrim(void);
-void __GXSetRange(f32 arg0, f32 arg1) {
+void __GXSetRange(f32 unused0, f32 unused1) {
 
 }

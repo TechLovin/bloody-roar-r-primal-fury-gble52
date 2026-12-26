@@ -205,11 +205,11 @@ void padClear(void) {
     padStates[3].subStickX = f;
 }
 
-void padUpdateStickDir(PadInput *pad, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
+void padUpdateStickDir(PadInput *pad, f32 unused1, f32 overlap, f32 x, f32 y) {
     f32 len, ang, t, diff;
-    len = sqrtf(farg3 * farg3 + farg4 * farg4);
-    ang = atan2f(farg4, farg3);
-    t = 0.5f * farg2;
+    len = sqrtf(x * x + y * y);
+    ang = atan2f(y, x);
+    t = 0.5f * overlap;
     diff = len - pad->stickLen;
     pad->stickLen = len;
     pad->held &= 0xFFF0FFFF;
@@ -367,16 +367,16 @@ void dbgPrintPad(PadInput *pad) {
     dbgPrintf("%+1.2f %+1.2f\n", pad->analogL, pad->analogR);
 }
 
-void padRumbleSet(u8 arg0, s32 arg1) {
+void padRumbleSet(u8 pad, s32 mode) {
     extern void HSD_PadRumbleAdd(); /* used differently here than in its header */
     extern void HSD_PadRumbleRemove(); /* used differently here than in its header */
-    switch (arg1) {
+    switch (mode) {
     case 3:
-        HSD_PadRumbleAdd(arg0, 0, 0xA, 0, padRumbleLong);
+        HSD_PadRumbleAdd(pad, 0, 0xA, 0, padRumbleLong);
         break;
     case 2:
     case 0:
-        HSD_PadRumbleRemove(arg0);
+        HSD_PadRumbleRemove(pad);
         break;
     }
 }

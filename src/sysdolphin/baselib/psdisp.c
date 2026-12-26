@@ -36,9 +36,9 @@ static GXColor psTevColor1;
 static GXColor psTevColor2;
 static GXPosNrmMtx psCurrentMtx;
 
-void setVtxDesc(s32 arg0) {
+void setVtxDesc(s32 kind) {
     GXClearVtxDesc();
-    switch (arg0) {                                 /* irregular */
+    switch (kind) {                                 /* irregular */
     case 0:
         GXSetVtxDesc(9, 1);
         GXSetVtxDesc(0xD, 2);
@@ -1012,7 +1012,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
           }
       }
       
-void psDispParticles(int arg0, unsigned int arg1) {
+void psDispParticles(int linkMask, unsigned int pass) {
     HSD_psTexObj tex;
     HSD_Particle *head;
     HSD_Particle *tail;
@@ -1029,7 +1029,7 @@ void psDispParticles(int arg0, unsigned int arg1) {
     s32 first = 1;
     void *lastTlut;
 
-    if (arg1 == 0) {
+    if (pass == 0) {
         if (psFrame < 0xFF) {
             psFrame++;
         } else {
@@ -1039,11 +1039,11 @@ void psDispParticles(int arg0, unsigned int arg1) {
     }
 
     for (i = 0; i < 16; i++) {
-        if (!(arg0 & (1 << i))) {
+        if (!(linkMask & (1 << i))) {
             continue;
         }
         particleSort(i, &head, &tail);
-        switch (arg1) {
+        switch (pass) {
         case 1:
             p = head;
             break;
@@ -1057,7 +1057,7 @@ void psDispParticles(int arg0, unsigned int arg1) {
         while (p != NULL) {
             u32 *form;
 
-            if (arg1 == 1 && !(p->kind & 8)) {
+            if (pass == 1 && !(p->kind & 8)) {
                 break;
             }
             if (p->size < 1.1920929e-07f) {

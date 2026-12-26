@@ -9,14 +9,14 @@ void HSD_Free(void *ptr) {
 }
 
 s32 HSD_MemAlloc(s32 size) {
-    s32 temp_r3;
+    s32 adr;
 
     if (size <= 0) {
         return 0;
     }
-    temp_r3 = OSAllocFromHeap(HSD_GetHeap(), size);
-    if (temp_r3 == 0) {
+    adr = OSAllocFromHeap(HSD_GetHeap(), size);
+    if (adr == 0) {
         __assert("memory.c", 0x34, "adr");
     }
-    return temp_r3;
+    return adr;
 }

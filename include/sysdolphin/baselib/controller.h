@@ -83,9 +83,9 @@ extern HSD_PadStatus HSD_PadCopyStatus[4];
 
 u8 HSD_PadGetRawQueueCount(void);
 void HSD_PadRenewRawStatus(void);
-void HSD_PadFlushQueue(s32 arg0);
+void HSD_PadFlushQueue(s32 mode);
 void HSD_PadRenewMasterStatus(void);
 void HSD_PadRenewCopyStatus(void);
-void HSD_PadInit(u8 arg0, HSD_PadData *arg1, u16 arg2, HSD_PadRumbleListData *list);
+void HSD_PadInit(u8 qnum, HSD_PadData *queue, u16 maxRumble, HSD_PadRumbleListData *list);
 
 #endif

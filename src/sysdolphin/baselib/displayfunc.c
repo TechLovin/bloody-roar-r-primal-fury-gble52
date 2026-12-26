@@ -43,12 +43,12 @@ void HSD_ZListInitAllocData(void) {
     HSD_ObjAllocInit(&zlistAllocData, sizeof(HSD_ZList), 4);
 }
 
-void HSD_StateInitDirect(s32 vtxfmt, s32 arg1) {
+void HSD_StateInitDirect(s32 vtxfmt, s32 renderMode) {
     HSD_ClearVtxDesc();
     GXSetVtxAttrFmt(vtxfmt, 9, 1, 4, 0);
     GXSetVtxAttrFmt(vtxfmt, 0xB, 1, 5, 0);
     HSD_StateInitTev();
-    HSD_SetupRenderMode(arg1 | 0x28000000);
+    HSD_SetupRenderMode(renderMode | 0x28000000);
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xB, 1);
     GXSetCurrentMtx(0);
@@ -410,9 +410,9 @@ void _HSD_ZListClear(void) {
     zlistXluCount = 0;
 }
 
-void zlistSetMode(s32 arg0, s32 arg1) {
-    zlistEnabled = arg0;
-    zlistSortEnabled = arg1;
+void zlistSetMode(s32 enabled, s32 sorted) {
+    zlistEnabled = enabled;
+    zlistSortEnabled = sorted;
 }
 
 static inline BOOL HSD_JObjHasDObj(HSD_JObj *jobj) {

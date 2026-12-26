@@ -17,7 +17,7 @@
 
 static u16 inputDefaultButtons[8] = { 16, 32, 64, 640, 2048, 4096, 8192, 0 };
 
-void inputResetConfig(s32 arg0) {
+void inputResetConfig(s32 unused0) {
     u16 *s = inputDefaultButtons;
     int j;
     for (j = 0; j < 8; j++) saveData.padMaps[0][j] = s[j];
@@ -26,27 +26,27 @@ void inputResetConfig(s32 arg0) {
     for (j = 0; j < 8; j++) saveData.padMaps[3][j] = s[j];
 }
 
-u16 inputMapButtons(u16 *arg0, s32 arg1) {
-    u16 var_r0 = 0;
+u16 inputMapButtons(u16 *padMap, s32 buttons) {
+    u16 mapped = 0;
     if (dbgOptions.debug != 0) {
-        if (arg1 & 0x80000) var_r0 |= 1;
-        if (arg1 & 0x40000) var_r0 |= 2;
-        if (arg1 & 0x10000) var_r0 |= 4;
-        if (arg1 & 0x20000) var_r0 |= 8;
+        if (buttons & 0x80000) mapped |= 1;
+        if (buttons & 0x40000) mapped |= 2;
+        if (buttons & 0x10000) mapped |= 4;
+        if (buttons & 0x20000) mapped |= 8;
     } else {
-        if (arg1 & 0x80002) var_r0 |= 1;
-        if (arg1 & 0x40001) var_r0 |= 2;
-        if (arg1 & 0x10008) var_r0 |= 4;
-        if (arg1 & 0x20004) var_r0 |= 8;
-        if (arg1 & 0x10) var_r0 |= arg0[6];
+        if (buttons & 0x80002) mapped |= 1;
+        if (buttons & 0x40001) mapped |= 2;
+        if (buttons & 0x10008) mapped |= 4;
+        if (buttons & 0x20004) mapped |= 8;
+        if (buttons & 0x10) mapped |= padMap[6];
     }
-    if (arg1 & 0x200) var_r0 |= arg0[0];
-    if (arg1 & 0x100) var_r0 |= arg0[1];
-    if (arg1 & 0x400) var_r0 |= arg0[2];
-    if (arg1 & 0x800) var_r0 |= arg0[3];
-    if (arg1 & 0x40) var_r0 |= arg0[4];
-    if (arg1 & 0x20) var_r0 |= arg0[5];
-    return var_r0;
+    if (buttons & 0x200) mapped |= padMap[0];
+    if (buttons & 0x100) mapped |= padMap[1];
+    if (buttons & 0x400) mapped |= padMap[2];
+    if (buttons & 0x800) mapped |= padMap[3];
+    if (buttons & 0x40) mapped |= padMap[4];
+    if (buttons & 0x20) mapped |= padMap[5];
+    return mapped;
 }
 
 void inputClear(Chr *chr) {
@@ -99,7 +99,7 @@ void inputInit(Chr *chr, s32 unused) {
     chrClearJpAtk(chr);
 }
 
-s32 inputCheckGuard(Chr *p, s32 arg1) {
+s32 inputCheckGuard(Chr *p, s32 unused1) {
     ChrInput *in = &p->input;
     s32 r = 0;
     u16 t;
@@ -240,8 +240,8 @@ static inline void updatePad(Chr *p, s32 pad) {
     p->padPressed = p->padNew;
 }
 
-void inputUpdate(Chr *chr, int arg1) {
-    s32 *temp_r4;
+void inputUpdate(Chr *chr, int buttons) {
+    s32 *cpuFlags;
     s32 base;
     s32 angle;
     s32 flags;
@@ -253,7 +253,7 @@ void inputUpdate(Chr *chr, int arg1) {
     pad = 0;
     base = camGetAngleY(0);
     if (!(chr->chrState & 0x10)) {
-        pad = arg1;
+        pad = buttons;
         if ((chr->stateFlags & 0x40) || (chr->moveSetFlags & 0x10)) {
             angle = base + chr->angle;
         } else {
@@ -264,17 +264,17 @@ void inputUpdate(Chr *chr, int arg1) {
             front = !front;
         }
         if (chr->control == 0) {
-            pad = inputMapButtons(saveData.padMaps[chr->index], arg1);
+            pad = inputMapButtons(saveData.padMaps[chr->index], buttons);
             if (front != 0) {
                 /* Mirror: swap the left and right bits. */
-                arg1 = pad & ~3;
+                buttons = pad & ~3;
                 if (pad & 2) {
-                    arg1 |= 1;
+                    buttons |= 1;
                 }
                 if (pad & 1) {
-                    arg1 |= 2;
+                    buttons |= 2;
                 }
-                pad = arg1;
+                pad = buttons;
             }
             if (!(chr->moveSetFlags & 0x400000) && ((chr->chrFlags & 1) || (pad & 0x80))) {
                 pad |= 0x400;
@@ -295,9 +295,9 @@ void inputUpdate(Chr *chr, int arg1) {
         pad |= 0x100;
     }
     cur = replayInput(chr->index, pad, 0);
-    temp_r4 = (s32 *) chr->cpu;
-    if (temp_r4 != NULL && (*temp_r4 & 0x40000)) {
-        *temp_r4 &= ~0x40000;
+    cpuFlags = (s32 *) chr->cpu;
+    if (cpuFlags != NULL && (*cpuFlags & 0x40000)) {
+        *cpuFlags &= ~0x40000;
         cur &= ~0x3A7F;
     }
     updatePad(chr, cur);
@@ -345,7 +345,7 @@ void inputPrintHistory(Chr *chr, s32 unused) {
     dbgPrintf("\n");
 }
 
-void playerInit(Player *p, s32 index, s32 arg2) {
+void playerInit(Player *p, s32 index, s32 unused2) {
     p->flags = 0;
     if (index == 0) {
         p->flags |= 1;
@@ -356,7 +356,7 @@ void playerInit(Player *p, s32 index, s32 arg2) {
     p->index = index;
     p->state = 0;
     p->mode = 0;
-    playerInitSelection(p, arg2);
+    playerInitSelection(p, unused2);
     p->playTime = 0;
     p->stateTime = 0;
     p->chrFlags = 0;
@@ -420,7 +420,7 @@ void playerInitSelection(Player *p, s32 unused) {
     }
 }
 
-void fn_8003B7E0(Player *player, s32 arg1) {
+void fn_8003B7E0(Player *player, s32 unused1) {
 
 }
 

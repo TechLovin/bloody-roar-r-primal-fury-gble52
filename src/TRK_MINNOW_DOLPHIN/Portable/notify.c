@@ -15,18 +15,18 @@ static inline s32 TRKAppendBuffer1_ui8(TRKBuffer *buf, const u8 data) {
     buf->length++;
     return 0;
 }
-s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 arg2, s32 arg3, s32 arg4);
+s32 TRKRequestSend(TRKBuffer *buf, s32 *replyBufID, s32 minReplySize, s32 retries, s32 useTimeout);
 void TRKReleaseBuffer(s32 bufID);
 s32 TRKGetFreeBuffer(s32 *bufID, TRKBuffer **outBuf);
 s32 TRKTargetAddStopInfo(void *buffer);
 s32 TRKTargetAddExceptionInfo(void *buffer);
 s32 TRKDoNotifyStopped(s32 cmd) {
     s32 result;
-    s32 sp8;
+    s32 replyBufID;
     TRKBuffer *buffer;
-    s32 spC;
+    s32 bufID;
 
-    result = TRKGetFreeBuffer(&spC, &buffer);
+    result = TRKGetFreeBuffer(&bufID, &buffer);
 
     if (result == 0) {
         result = TRKAppendBuffer1_ui8(buffer, cmd);
@@ -39,13 +39,13 @@ s32 TRKDoNotifyStopped(s32 cmd) {
             }
         }
 
-        result = TRKRequestSend(buffer, &sp8, 2, 3, 1);
+        result = TRKRequestSend(buffer, &replyBufID, 2, 3, 1);
 
         if (result == 0) {
-            TRKReleaseBuffer(sp8);
+            TRKReleaseBuffer(replyBufID);
         }
 
-        TRKReleaseBuffer(spC);
+        TRKReleaseBuffer(bufID);
     }
 
     return result;

@@ -117,11 +117,11 @@ static inline void resetText(void) {
     dbgText.cursorY = 10000.0f;
 }
 
-int dbgTextInit(int arg0, int arg1) {
+int dbgTextInit(int arg0, int max) {
     dbgText.flags = 0;
     dbgText.b = arg0;
-    dbgText.max = arg1;
-    dbgText.entries = (DbgTextEntry *) heapAlloc(&mainHeap, arg1 * sizeof(DbgTextEntry));
+    dbgText.max = max;
+    dbgText.entries = (DbgTextEntry *) heapAlloc(&mainHeap, max * sizeof(DbgTextEntry));
     dbgText.marginX = 0.0f;
     dbgText.offsetY = 24.0f;
     dbgText.charWidth = 12.0f;
@@ -142,21 +142,21 @@ void dbgTextExit(void) {
     dbgText.entries = NULL;
 }
 
-void dbgMoveTo(s32 arg0, s32 arg1) {
-    dbgText.cursorX = (f32) arg0;
-    dbgText.cursorY = (f32) arg1;
+void dbgMoveTo(s32 x, s32 y) {
+    dbgText.cursorX = (f32) x;
+    dbgText.cursorY = (f32) y;
 }
 
-void dbgSetY(s32 arg0) {
-    dbgText.cursorY = (f32) arg0;
+void dbgSetY(s32 y) {
+    dbgText.cursorY = (f32) y;
 }
 
-void dbgSetPos(s32 arg0, s32 arg1, s32 arg2) {
-    if (arg2 != 0) {
+void dbgSetPos(s32 x, s32 y, s32 restore) {
+    if (restore != 0) {
         dbgPrintf("#l");
     } else {
         dbgPrintf("#s");
-        dbgMoveTo(arg0, arg1);
+        dbgMoveTo(x, y);
     }
 }
 
@@ -201,7 +201,7 @@ s32 dbgPrintf(const char *fmt, ...) {
     return 0;
 }
 
-s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
+s32 dbgPrintfColor(s32 color, const char *fmt, ...) {
     va_list ap;
     DbgTextEntry *e;
     if (dbgText.count >= dbgText.max - 1) {
@@ -215,7 +215,7 @@ s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
     e->kind = 0;
     e->x = (s32)dbgText.cursorX;
     e->y = (s32)dbgText.cursorY;
-    *(s32 *)&e->color = arg0;
+    *(s32 *)&e->color = color;
     e->charWidth = dbgText.charWidth;
     e->charHeight = dbgText.charHeight;
     va_start(ap, fmt);
@@ -256,7 +256,7 @@ s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...) {
     return 0;
 }
 
-s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
+s32 dbgPrintfColorSize(s32 color, const char *fmt, f32 x, f32 y, ...) {
     va_list ap;
     DbgTextEntry *e;
     if (dbgText.count >= dbgText.max - 1) {
@@ -270,7 +270,7 @@ s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
     e->kind = 0;
     e->x = (s32)dbgText.cursorX;
     e->y = (s32)dbgText.cursorY;
-    *(s32 *)&e->color = arg0;
+    *(s32 *)&e->color = color;
     e->charWidth = x;
     e->charHeight = y;
     va_start(ap, fmt);

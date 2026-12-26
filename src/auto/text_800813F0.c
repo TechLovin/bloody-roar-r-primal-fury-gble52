@@ -26,7 +26,7 @@ typedef struct CpuDebugMenu {
     /* 0x00 */ u8 p0[8]; /* 0x08 */ s16 x; /* 0x0A */ s16 y; /* 0x0C */ s32 fC; /* 0x10 */ u32 page; /* 0x14 */ u32 flags; /* 0x18 */ s32 value; /* 0x1C */ s32 col; /* 0x20 */ s32 row; /* 0x24 */ u8 p24[0x60];
     /* 0x84 */ f32 *range; /* 0x88 */ u8 p88[0xC]; /* 0x94 */ u8 *bytes; /* 0x98 */ s16 *shorts; /* 0x9C */ void *params; /* 0xA0 */ f32 *floats; /* 0xA4 */ void (*draw)(int);
 } CpuDebugMenu;
-s32 cpuDebugMenuRun();
+s32 cpuDebugMenuRun(Script *ctx, s32 unused1);
 
 void *cpuGetRate(Cpu *a, s32 mode);
 void cpuDecide(Script *ctx, ScrThread *task);
@@ -35,7 +35,7 @@ typedef struct WaitRange {
     /* 0x0 */ u16 min;
     /* 0x2 */ u16 max;
 } WaitRange;
-void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2);
+void cpuMakeKeys(Script *ctx, s32 unused1, s32 useKeys);
 
 /* Script words: opcode in bits 16-23, two byte operands below. */
 #define SEQ_OP(w) ((u8)((w) >> 16))
@@ -1827,14 +1827,14 @@ void cpuDecide(Script *ctx, ScrThread *task) {
     e->frames++;
 }
 
-void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
-    Chr *o = SCR_MAIN(arg0)->chr;
-    Cpu *e = (Cpu *)arg0->globals;
+void cpuDebugDraw(Script *ctx, s32 unused1, s32 unused2) {
+    Chr *o = SCR_MAIN(ctx)->chr;
+    Cpu *e = (Cpu *)ctx->globals;
     s32 i;
     s32 cur;
 
     if (((cpuDebugFlags & 0x10) && o->index == 0) || ((cpuDebugFlags & 0x1000) && o->index != 0)) {
-        cpuDebugMenuRun(arg0, arg1);
+        cpuDebugMenuRun(ctx, unused1);
         cpuDebugFlags &= ~0x1010;
     } else {
         if (o->index == 0 && (padAll.held & 0x800) && (padAll.pressed & 0x200)) {
@@ -2605,14 +2605,13 @@ static inline void cpuDebugMenuUpdate(CpuDebugMenu *m, Cpu *e) {
     }
 }
 
-s32 cpuDebugMenuRun(Script *arg0) {
+s32 cpuDebugMenuRun(Script *ctx, s32 unused1) {
     extern void testMenuInit(void *, void (*)(), s32, s32); /* used differently here than in its header */
     CpuDebugMenu menu;
     CpuDebugMenu *m = &menu;
-    Chr *o = SCR_MAIN(arg0)->chr;
-    Cpu *e = (Cpu *)arg0->globals;
-    s32 side = o->index;
-    s32 x = side * 0x140 + 8;
+    Chr *o = SCR_MAIN(ctx)->chr;
+    Cpu *e = (Cpu *)ctx->globals;
+    s32 x = o->index * 0x140 + 8;
 
     testMenuInit(m, cpuDebugMenuDraw, x, 0x3C);
     m->range = e->range;
@@ -2627,15 +2626,15 @@ s32 cpuDebugMenuRun(Script *arg0) {
     }
 }
 
-void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2) {
-    Chr *p = SCR_MAIN(arg0)->chr;
+void cpuMakeKeys(Script *ctx, s32 unused1, s32 useKeys) {
+    Chr *p = SCR_MAIN(ctx)->chr;
     Chr *c = p->enemy;
-    Cpu *e = (Cpu *)arg0->globals;
+    Cpu *e = (Cpu *)ctx->globals;
     s32 var;
     s32 cnt;
     s32 cond;
     if (pauseState.active == 0) {
-        if (arg2 != 0) {
+        if (useKeys != 0) {
             var = e->keys;
         } else {
             var = 0;

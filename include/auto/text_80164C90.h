@@ -4,7 +4,7 @@
 #include "common.h"
 
 void perfUpdateMax(void);
-void perfSetGraph(s32 arg0, s32 arg1, s32 arg2);
+void perfSetGraph(s32 frames, s32 showText, s32 showPeak);
 void *perfGetGraph(void);
 
 #endif

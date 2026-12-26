@@ -18,9 +18,9 @@ void *HSD_AudioMalloc(u32 size);
 void HSD_AudioFree(void *ptr);
 void audioInit(u8 voices, u8 music, u8 sfx, u32 aramSize);
 void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize);
-void audioStopSound(u16 arg0);
-void audioSetVolume(s8 arg0, s32 volume);
-void audioApplyVolume(int arg);
+void audioStopSound(u16 key);
+void audioSetVolume(s8 level, s32 time);
+void audioApplyVolume(int time);
 
 extern u8 audioVolume;
 

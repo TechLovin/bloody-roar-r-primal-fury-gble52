@@ -7,16 +7,16 @@
 
 
 void hitEffectGuard(); /* no parameter list: callers pass different arguments */
-void hitEffectCreate(Chr *chr, f32 *arg1, s32 arg2, s32 arg3, s32 arg4);
-void hitEffectSpark(Chr *self, f32 *arg1, s32 arg2, s32 arg3, s32 unused4);
+void hitEffectCreate(Chr *chr, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 power);
+void hitEffectSpark(Chr *self, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 unused4);
 void fn_8002AFE0(Chr *unused0, f32 *unused1, s32 unused2, s32 unused3, s32 unused4);
 void chrJointEffect(Chr *chr, s32 joint, s32 unused2, s32 unused3, s32 unused4);
 void fn_8002B078(Chr *unused0);
-void chrTrailColored(Chr *chr, s32 joint, s32 arg2, s32 arg3, s32 arg4, s32 unused5);
-void chrTrailClaw(Chr *chr, s32 joint, s32 arg2, s32 arg3, s32 arg4);
-void chrTrailBolt(Chr *chr, s32 joint, s32 arg2, s32 arg3, s32 arg4, s32 unused5);
-void chrTrailPlain(Chr *chr, s32 joint, s32 arg2, s32 arg3, s32 arg4, s32 unused5);
-void chrTrailGlow(Chr *chr, s32 joint, s32 arg2, s32 arg3, s32 arg4, s32 unused5);
+void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5);
+void chrTrailClaw(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime);
+void chrTrailBolt(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5);
+void chrTrailPlain(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5);
+void chrTrailGlow(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5);
 void chrTrailParticle(); /* no parameter list: callers pass different arguments */
 
 #endif

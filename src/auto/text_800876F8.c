@@ -83,9 +83,9 @@ s32 menuTestRun() {
     return *res;
 }
 
-void menuTestOpen(u32 arg0) {
+void menuTestOpen(u32 item) {
     s32 h;
-    switch (arg0) {
+    switch (item) {
     case 0:
         memset(lbl_801AC8F0, 0, 0x12);
         break;
@@ -131,8 +131,8 @@ void menuTestOpen(u32 arg0) {
     }
 }
 
-void menuTestClose(s32 arg0) {
-    switch (arg0) {
+void menuTestClose(s32 item) {
+    switch (item) {
     case 0:
     case 1:
         break;

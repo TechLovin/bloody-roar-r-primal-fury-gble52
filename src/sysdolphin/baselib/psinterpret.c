@@ -1279,14 +1279,14 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
     return pp->next;
 }
 
-void psRunParticles(u32 arg0) {
+void psRunParticles(u32 skipMask) {
     HSD_Particle *next;
     HSD_Particle *cur;
     HSD_Particle *prev;
     s32 i;
     s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
-    for (i = 0; i < 16; i++, arg0 >>= 1) {
-        if (!(arg0 & 0x10000)) {
+    for (i = 0; i < 16; i++, skipMask >>= 1) {
+        if (!(skipMask & 0x10000)) {
             prev = NULL;
             cur = psGetParticleList(i);
             while (cur != NULL) {

@@ -33,19 +33,19 @@ typedef struct NameEntry {
     /* 0xFC */ u8 name[4];
 } NameEntry; /* size 0x100 */
 
-void *nameEntryCreate(Player *player, s32 arg1);
+void *nameEntryCreate(Player *player, s32 kind);
 s32 nameEntryInit(NameEntry *entry, s32 kind);
-s32 nameEntryInput(NameEntry *entry, s32 arg1);
-s32 nameEntryUpdate(NameEntry *entry, s32 arg1);
+s32 nameEntryInput(NameEntry *entry, s32 unused1);
+s32 nameEntryUpdate(NameEntry *entry, s32 unused1);
 s32 nameEntryDrawHelp(s32 unused0, s32 unused1);
 s32 fn_8002EA94(s32 unused0, s32 unused1);
-s32 nameEntryShowLetter(NameEntry *entry, s32 arg1);
+s32 nameEntryShowLetter(NameEntry *entry, s32 added);
 s32 nameEntryFinish(NameEntry *entry);
 s32 nameEntryClose(NameEntry *entry);
 s32 roundInit(struct FightWork *a, s32 b);
 void fightInit(struct FightWork *fight, s32 arg1);
 void fightCreate(s32 unused0);
-void fightSend(s32 arg0);
+void fightSend(s32 msg);
 void fightPrint(struct FightWork *fight, s32 unused);
 
 #endif

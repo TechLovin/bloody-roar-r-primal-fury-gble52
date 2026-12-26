@@ -81,11 +81,11 @@ void fxCamCreate(void) {
 }
 
 void fxCamGXProc(HSD_GObj *gobj, u32 unused1) {
-    HSD_CObj *temp_r31;
+    HSD_CObj *cobj;
 
-    temp_r31 = HSD_GObjGetHSDObj(gobj);
+    cobj = HSD_GObjGetHSDObj(gobj);
     HSD_StateInvalidate(-1);
-    if (HSD_CObjSetCurrent(temp_r31) != 0) {
+    if (HSD_CObjSetCurrent(cobj) != 0) {
         gobjRunGXLinks(gobj, 7);
         HSD_CObjEndCurrent();
     }
@@ -139,8 +139,8 @@ void fn_800C9E48(void *unused0) {
 
 }
 
-void fxTexInitObj(void *obj, TxgEntry *entry, s32 arg2, s32 arg3) {
-    char sp20[16];
+void fxTexInitObj(void *obj, TxgEntry *entry, s32 image, s32 palette) {
+    char tlutObj[16];
     u32 type = entry->type;
 
     switch (type) {
@@ -148,13 +148,13 @@ void fxTexInitObj(void *obj, TxgEntry *entry, s32 arg2, s32 arg3) {
     case 9: {
         u32 *p = &entry->data[entry->count];
         type = (type == 8) ? 0x10 : 0x100;
-        GXInitTlutObj((GXTlutObj *) sp20, (void *) p[arg3], entry->tlutFormat, (u16)type);
-        GXLoadTlut((GXTlutObj *) sp20, 0);
-        GXInitTexObjCI(obj, (void *) entry->data[arg2], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0, 0);
+        GXInitTlutObj((GXTlutObj *) tlutObj, (void *) p[palette], entry->tlutFormat, (u16)type);
+        GXLoadTlut((GXTlutObj *) tlutObj, 0);
+        GXInitTexObjCI(obj, (void *) entry->data[image], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0, 0);
         break;
     }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj(obj, (void *) entry->data[arg2], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0);
+        GXInitTexObj(obj, (void *) entry->data[image], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0);
         break;
     default:
         __assert("eft_main.c", 0x140, "0");
@@ -162,9 +162,9 @@ void fxTexInitObj(void *obj, TxgEntry *entry, s32 arg2, s32 arg3) {
     }
 }
 
-void fxTexLoad(TxgEntry *entry, s32 arg1, s32 arg2, s32 id) {
-    char sp40[16];
-    char sp20[32];
+void fxTexLoad(TxgEntry *entry, s32 image, s32 palette, s32 id) {
+    char tlutObj[16];
+    char texObj[32];
     u32 type = entry->type;
 
     switch (type) {
@@ -172,30 +172,30 @@ void fxTexLoad(TxgEntry *entry, s32 arg1, s32 arg2, s32 id) {
     case 9: {
         u32 *p = &entry->data[entry->count];
         type = (type == 8) ? 0x10 : 0x100;
-        GXInitTlutObj((GXTlutObj *) sp40, (void *) p[arg2], entry->tlutFormat, (u16)type);
-        GXLoadTlut((GXTlutObj *) sp40, 0);
-        GXInitTexObjCI((GXTexObj *) sp20, (void *) entry->data[arg1], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0, 0);
+        GXInitTlutObj((GXTlutObj *) tlutObj, (void *) p[palette], entry->tlutFormat, (u16)type);
+        GXLoadTlut((GXTlutObj *) tlutObj, 0);
+        GXInitTexObjCI((GXTexObj *) texObj, (void *) entry->data[image], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0, 0);
         break;
     }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj((GXTexObj *) sp20, (void *) entry->data[arg1], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0);
+        GXInitTexObj((GXTexObj *) texObj, (void *) entry->data[image], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0);
         break;
     default:
         __assert("eft_main.c", 0x16C, "0");
         break;
     }
-    GXLoadTexObj((GXTexObj *) sp20, id);
+    GXLoadTexObj((GXTexObj *) texObj, id);
 }
 
 void fxProject(Vec *out, HSD_CObj *cobj, Vec *pos) {
-    char sp94[0x30];
-    char sp54[0x40];
-    char sp34[0x20];
-    char sp14[0x20];
-    HSD_CObjGetViewingMtx(cobj, (MtxPtr) sp94);
-    fxPackProjection((f32 *)sp34, (f32 *)sp54, fxMakeProjection(cobj, (Mtx44Ptr) sp54));
-    fxPackViewport((f32 *) sp14, cobj);
-    GXProject(pos->x, pos->y, pos->z, (MtxPtr) sp94, (f32 *) sp34, (f32 *) sp14, &out->x, &out->y, &out->z);
+    char viewMtx[0x30];
+    char projMtx[0x40];
+    char projection[0x20];
+    char viewport[0x20];
+    HSD_CObjGetViewingMtx(cobj, (MtxPtr) viewMtx);
+    fxPackProjection((f32 *)projection, (f32 *)projMtx, fxMakeProjection(cobj, (Mtx44Ptr) projMtx));
+    fxPackViewport((f32 *) viewport, cobj);
+    GXProject(pos->x, pos->y, pos->z, (MtxPtr) viewMtx, (f32 *) projection, (f32 *) viewport, &out->x, &out->y, &out->z);
 }
 
 s32 fxMakeProjection(HSD_CObj *cobj, Mtx44Ptr mtx) {
@@ -249,53 +249,53 @@ void fxPackViewport(f32 *vp, HSD_CObj *cobj) {
     vp[5] = 1.0f;
 }
 
-s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 arg2) {
+s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 tolerance) {
     extern void GXPeekZ(u32, u32, u32 *); /* used differently here than in its header */
-    char spB8[0x20];
-    f32 sp98[8];
-    char sp68[0x30];
-    char sp28[0x40];
+    char projection[0x20];
+    f32 viewport[8];
+    char viewMtx[0x30];
+    char projMtx[0x40];
     f32 o[3];
-    u32 sp18[2];
+    u32 peekedZ[2];
     s32 n;
     f32 t;
     s32 a, b, m;
-    HSD_CObjGetViewingMtx(cobj, (MtxPtr) sp68);
+    HSD_CObjGetViewingMtx(cobj, (MtxPtr) viewMtx);
     switch (cobj->projection_type) {
     case 1:
         n = 0;
-        C_MTXPerspective((Mtx44Ptr) sp28, cobj->projection_param.perspective.fov, cobj->projection_param.perspective.aspect, cobj->near, cobj->far);
+        C_MTXPerspective((Mtx44Ptr) projMtx, cobj->projection_param.perspective.fov, cobj->projection_param.perspective.aspect, cobj->near, cobj->far);
         break;
     case 2:
         n = 0;
-        C_MTXFrustum((Mtx44Ptr) sp28, cobj->projection_param.frustum.top, cobj->projection_param.frustum.bottom, cobj->projection_param.frustum.left, cobj->projection_param.frustum.right, cobj->near, cobj->far);
+        C_MTXFrustum((Mtx44Ptr) projMtx, cobj->projection_param.frustum.top, cobj->projection_param.frustum.bottom, cobj->projection_param.frustum.left, cobj->projection_param.frustum.right, cobj->near, cobj->far);
         break;
     case 3:
         n = 1;
-        C_MTXOrtho((Mtx44Ptr) sp28, cobj->projection_param.ortho.top, cobj->projection_param.ortho.bottom, cobj->projection_param.ortho.left, cobj->projection_param.ortho.right, cobj->near, cobj->far);
+        C_MTXOrtho((Mtx44Ptr) projMtx, cobj->projection_param.ortho.top, cobj->projection_param.ortho.bottom, cobj->projection_param.ortho.left, cobj->projection_param.ortho.right, cobj->near, cobj->far);
         break;
     }
-    fxPackProjection((f32 *)spB8, (f32 *)sp28, n);
-    sp98[0] = cobj->viewport.left;
-    sp98[1] = cobj->viewport.top;
-    sp98[2] = cobj->viewport.right;
-    sp98[3] = cobj->viewport.bottom;
-    sp98[4] = 0.0f;
-    sp98[5] = 1.0f;
-    GXProject(c[0], c[1], c[2], (MtxPtr) sp68, (f32 *) spB8, sp98, &o[0], &o[1], &o[2]);
+    fxPackProjection((f32 *)projection, (f32 *)projMtx, n);
+    viewport[0] = cobj->viewport.left;
+    viewport[1] = cobj->viewport.top;
+    viewport[2] = cobj->viewport.right;
+    viewport[3] = cobj->viewport.bottom;
+    viewport[4] = 0.0f;
+    viewport[5] = 1.0f;
+    GXProject(c[0], c[1], c[2], (MtxPtr) viewMtx, (f32 *) projection, viewport, &o[0], &o[1], &o[2]);
     if (o[0] < cobj->viewport.left || o[0] > cobj->viewport.right) {
         return 1;
     }
     if (o[1] < cobj->viewport.top || o[1] > cobj->viewport.bottom) {
         return 1;
     }
-    GXPeekZ((s32)o[0], (s32)o[1], &sp18[1]);
+    GXPeekZ((s32)o[0], (s32)o[1], &peekedZ[1]);
     t = 16777215.0f * o[2];
     a = __cvt_fp2unsigned(t);
-    if (sp18[1] < __cvt_fp2unsigned(t)) {
-        b = sp18[1] - a;
+    if (peekedZ[1] < __cvt_fp2unsigned(t)) {
+        b = peekedZ[1] - a;
         m = b >> 31;
-        if ((u32)((m ^ b) - m) > arg2) {
+        if ((u32)((m ^ b) - m) > tolerance) {
             return 1;
         }
     }

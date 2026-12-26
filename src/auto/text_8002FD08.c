@@ -278,14 +278,14 @@ end:
     }
 }
 
-s32 fightCheckRoundEnd(FightWork *p, s32 arg1) {
-    s32 var_r29;
+s32 fightCheckRoundEnd(FightWork *p, s32 roundOver) {
+    s32 result;
     Chr *g, *h;
     Player *r27, *r26;
     s32 t;
     u32 t2;
     s32 st;
-    var_r29 = -1;
+    result = -1;
     g = gameWork.chrs[0];
     h = gameWork.chrs[1];
     r27 = g->player;
@@ -322,7 +322,7 @@ s32 fightCheckRoundEnd(FightWork *p, s32 arg1) {
             fadeSetFlags(1);
         }
     }
-    if (arg1 != 0) {
+    if (roundOver != 0) {
         if (p->timeLeft == 0) {
             t = g->chrState;
             if (t & 1) {
@@ -384,23 +384,23 @@ s32 fightCheckRoundEnd(FightWork *p, s32 arg1) {
                 p->flags |= 0x400;
             }
         }
-        var_r29 = 5;
+        result = 5;
     }
     t2 = g->chrState & 0x10;
     if (t2 != 0 && (h->chrState & 0x10)) {
-        var_r29 = 5;
+        result = 5;
         p->flags &= ~0x800;
         p->flags |= 0x100;
     } else if (h->chrState & 0x10) {
-        var_r29 = 5;
+        result = 5;
         p->flags &= ~0x800;
         p->flags |= 0x200;
     } else if (t2 != 0) {
-        var_r29 = 5;
+        result = 5;
         p->flags &= ~0x800;
         p->flags |= 0x400;
     }
-    return var_r29;
+    return result;
 }
 
 s32 fightJudge(FightWork *fight, s32 unused1) {
@@ -440,43 +440,43 @@ s32 fightJudge(FightWork *fight, s32 unused1) {
 }
 
 void cpuAdjustLevel(FightWork *fight, s32 unused1) {
-    s32 temp_r3;
-    s32 var_r4;
+    s32 flags;
+    s32 playerWon;
 
-    temp_r3 = fight->flags;
-    if (temp_r3 & 0x30000) {
-        var_r4 = 0;
-        if ((temp_r3 & 0x10000) && (temp_r3 & 0x200)) {
-            var_r4 = 1;
+    flags = fight->flags;
+    if (flags & 0x30000) {
+        playerWon = 0;
+        if ((flags & 0x10000) && (flags & 0x200)) {
+            playerWon = 1;
         }
-        if ((temp_r3 & 0x20000) && (temp_r3 & 0x400)) {
-            var_r4 = 1;
+        if ((flags & 0x20000) && (flags & 0x400)) {
+            playerWon = 1;
         }
-        if (temp_r3 & 0x800) {
-            if (var_r4 != 0) {
+        if (flags & 0x800) {
+            if (playerWon != 0) {
                 cpuAddLevel(0xA, 0);
                 return;
             }
             cpuAddLevel(-0xA, 0);
             return;
         }
-        if (temp_r3 & 0x1000) {
-            if (var_r4 != 0) {
+        if (flags & 0x1000) {
+            if (playerWon != 0) {
                 cpuAddLevel(0xA, 0);
                 return;
             }
             cpuAddLevel(-0xA, 0);
             return;
         }
-        if (temp_r3 & 0x2000) {
-            if (var_r4 != 0) {
+        if (flags & 0x2000) {
+            if (playerWon != 0) {
                 cpuAddLevel(0xF, 0);
                 return;
             }
             cpuAddLevel(-0xA, 0);
             return;
         }
-        if (var_r4 != 0) {
+        if (playerWon != 0) {
             cpuAddLevel(0xA, 0);
             return;
         }
@@ -518,7 +518,7 @@ void fightKeepState(FightWork *fight, Chr *chr, s32 unused2) {
     p->keptBeast = chr->beast;
 }
 
-s32 fightScoreRound(FightWork *fight, s32 arg1) {
+s32 fightScoreRound(FightWork *fight, s32 unused1) {
     Chr *a;
     Chr *b;
     a = gameWork.chrs[0];
@@ -541,7 +541,7 @@ s32 fightScoreRound(FightWork *fight, s32 arg1) {
             fight->flags |= 0x1000;
         }
     }
-    cpuAdjustLevel(fight, arg1);
+    cpuAdjustLevel(fight, unused1);
     return 0;
 }
 
@@ -586,43 +586,43 @@ s32 fightNextRound(FightWork *fight, s32 unused1) {
     return 0;
 }
 
-void fightRecordWin(FightWork *fight, Player *player, Chr *chr, Chr *arg3, s32 arg4) {
-    s32 temp_r3;
+void fightRecordWin(FightWork *fight, Player *player, Chr *chr, Chr *loser, s32 vsCpu) {
+    s32 streak;
 
     if (gameWork.mode != 7) {
         if (opponentIsSpecial() != 0) {
             player->totalTime = player->totalTime - player->fightTime;
         }
         player->fightTime = 0;
-        if (arg4 == 0) {
+        if (vsCpu == 0) {
             player->winStreak = player->winStreak + 1;
-            temp_r3 = player->winStreak;
-            if (temp_r3 > player->bestStreak) {
-                player->bestStreak = temp_r3;
+            streak = player->winStreak;
+            if (streak > player->bestStreak) {
+                player->bestStreak = streak;
             }
         } else {
             if (chr->loseCount == 0) {
                 player->straightWins = player->straightWins + 1;
             }
             player->cpuWins = player->cpuWins + 1;
-            if (gameWork.mode == 2 && arg3->type == 7) {
+            if (gameWork.mode == 2 && loser->type == 7) {
                 gameWork.f688 |= 2;
             }
-            if ((gameWork.mode == 2 || (u32)(gameWork.mode - 5) <= 1U) && arg3->type == 4) {
+            if ((gameWork.mode == 2 || (u32)(gameWork.mode - 5) <= 1U) && loser->type == 4) {
                 gameWork.f688 |= 4;
             }
-            if (gameWork.mode == 2 && arg3->type == 9) {
+            if (gameWork.mode == 2 && loser->type == 9) {
                 gameWork.f688 |= 8;
             }
-            if (gameWork.mode == 5 && arg3->type == 0xF) {
+            if (gameWork.mode == 5 && loser->type == 0xF) {
                 gameWork.f688 |= 0x10;
             }
         }
         {
-            s32 temp_r5 = player->wins;
-            player->wins = temp_r5 + 1;
+            s32 wins = player->wins;
+            player->wins = wins + 1;
         }
-        recordAddWin(player, arg4);
+        recordAddWin(player, vsCpu);
         gameSetWinner(player, 1);
         if (!(fight->flags & 0x40000)) {
             opponentsNext(0);
@@ -632,14 +632,14 @@ void fightRecordWin(FightWork *fight, Player *player, Chr *chr, Chr *arg3, s32 a
     }
 }
 
-void fightRecordLoss(FightWork *a, Player *player, Chr *b, s32 arg3) {
+void fightRecordLoss(FightWork *a, Player *player, Chr *b, s32 vsCpu) {
     s32 *st = &gameWork.mode;
     if (*st != 7) {
         if (opponentIsSpecial() != 0) {
             player->totalTime = player->totalTime - player->fightTime;
         }
         player->fightTime = 0;
-        if (arg3 == 0) {
+        if (vsCpu == 0) {
             if (*st == 2) {
                 playerLose(player, 0);
             }
@@ -651,7 +651,7 @@ void fightRecordLoss(FightWork *a, Player *player, Chr *b, s32 arg3) {
                 playerLose(player, 0);
             }
         }
-        recordAddLoss(player, arg3);
+        recordAddLoss(player, vsCpu);
     }
 }
 
@@ -717,7 +717,7 @@ end:
     return 0;
 }
 
-s32 fightLoserLeaves(FightWork *fight, s32 arg1) {
+s32 fightLoserLeaves(FightWork *fight, s32 winner) {
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 r;
     Player *a, *b;
@@ -732,7 +732,7 @@ s32 fightLoserLeaves(FightWork *fight, s32 arg1) {
     }
     gameCheckContinue(0);
     if (!(fight->flags & 0x40000)) {
-        switch (arg1) {
+        switch (winner) {
         case 0:
             if (fight->flags & 0x40) {
                 if (gameWork.mode != 2 && gameWork.mode != 6 && gameWork.mode != 9) {

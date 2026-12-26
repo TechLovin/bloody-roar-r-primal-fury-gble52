@@ -108,14 +108,14 @@ typedef struct Model {
 
 void modelListInit(void);
 s32 modelGetCount(void);
-Model *modelGetNth(s32 arg0);
+Model *modelGetNth(s32 index);
 void modelReport(s32 arg0);
-s32 ptrListCount(u32 **arg0);
+s32 ptrListCount(u32 **list);
 Model *modelCreate(void *name, s32 index, s32 flags);
 void modelFree(Model *model);
 void modelFreeTree(Model *model);
 void modelFreeAll(void);
-s32 modelAddChildren(Model *model, s32 arg1, s32 unused2);
+s32 modelAddChildren(Model *model, s32 childCount, s32 unused2);
 Model *modelGetChild(Model *model, s32 index);
 void jointMakeMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx);
 void modelInitJoints(Model *model, s32 unused);
@@ -138,8 +138,8 @@ void modelSetGObjData(HSD_GObj *gobj, void *user_data);
 void modelShowDObj(Model *model, s32 idx, s32 mode);
 void jobjShowOtherDObjs(HSD_JObj *jobj, void *unused1, s32 unused2);
 void modelShowOtherDObjs(Model *model, s32 idx, s32 mode);
-s32 camCreate(s32 arg0, s32 unused1);
-s32 camLoad(s32 arg0, s32 arg1);
+s32 camCreate(s32 model, s32 unused1);
+s32 camLoad(s32 name, s32 flags);
 s32 fn_80013258(u32 unused0);
 s32 camFreeAll(); /* no parameter list: callers pass different arguments */
 void camGXProc(HSD_GObj *gobj, u32 unused1);
