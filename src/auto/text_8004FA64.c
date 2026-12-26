@@ -74,7 +74,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
         ScrTask *r;
         viewCamCreate();
         viewLightCreate(0, 0, 0);
-        gameWork.fight = (FightWork *)heapAlloc(&mainHeap, sizeof(FightWork));
+        gameWork.fight = heapAlloc(&mainHeap, sizeof(FightWork));
         memset(gameWork.fight, 0, sizeof(FightWork));
         r = scrCreate("game/player00", 0xC, 0);
         if (r != 0) {
@@ -627,7 +627,7 @@ void textPrintf(u32 a, u32 b, s32 c, char *fmt, ...) {
     struct { char b[0x100]; } buf;
     struct { va_list ap; } v;
     va_start(v.ap, fmt);
-    vsprintf(buf.b, (const char *) fmt, *&v.ap);
+    vsprintf(buf.b, fmt, *&v.ap);
     textPutColor(c);
     textPutSize(a, b);
     textPutFlagsOr(1);

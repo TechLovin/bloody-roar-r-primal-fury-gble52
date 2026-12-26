@@ -73,7 +73,7 @@ void fxCamCreate(void) {
     gobjSetObj(a, gobjKindCObj, n);
     GObj_SetupGXLinkMax(a, fxCamGXProc, 0xE);
     a->gxlink_prios = 0x100000000000;
-    b = (FxCam *) heapAlloc(&mainHeap, sizeof(FxCam));
+    b = heapAlloc(&mainHeap, sizeof(FxCam));
     memset(b, 0, sizeof(FxCam));
     b->gobj = a;
     GObj_InitUserData(a, 0x14, fxCamFree, b);

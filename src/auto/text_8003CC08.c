@@ -263,7 +263,7 @@ void chrUpdateModel(Chr *p, s32 arg1) {
         moveStoreDelta(p, 0);
         chrEnableCollision(p, 0);
     } else {
-        *(u32 *) p->model &= ~1;
+        p->model->flags &= ~1;
         disp = 0;
         switch (p->index) {
         case 0: disp = dbgOptions.disp[0]; break;
@@ -272,13 +272,13 @@ void chrUpdateModel(Chr *p, s32 arg1) {
         case 3: disp = dbgOptions.disp[3]; break;
         }
         if (!(disp & 1)) {
-            *(u32 *) p->model |= 1;
+            p->model->flags |= 1;
         }
         if (p->moveSetFlags & 2) {
-            *(u32 *) p->model |= 1;
+            p->model->flags |= 1;
         }
         if (p->effectFlags & 0x400) {
-            *(u32 *) p->model |= 1;
+            p->model->flags |= 1;
         }
     }
 }

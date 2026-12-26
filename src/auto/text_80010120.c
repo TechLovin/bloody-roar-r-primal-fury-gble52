@@ -198,7 +198,7 @@ Model *modelCreate(void *name, s32 index, s32 flags) {
     get_slot_tables(tables, index, &jointTable, &dobjTable);
     read_slot_count(jointTable, &joints, &count);
     read_slot_count(dobjTable, &dobjs, &count);
-    model = (Model *) heapAlloc(&mainHeap, count * sizeof(ModelJoint) + sizeof(Model));
+    model = heapAlloc(&mainHeap, count * sizeof(ModelJoint) + sizeof(Model));
     if (model == NULL) {
         return NULL;
     }

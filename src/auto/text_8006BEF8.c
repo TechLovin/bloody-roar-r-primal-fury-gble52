@@ -328,7 +328,7 @@ void scrAlloc(Script *script, s32 threadCount, s32 globalCount, s32 stackSize) {
     script->globalCount = globalCount;
     script->stackSize = stackSize;
     script->size = script->globalCount + ((script->threadCount * sizeof(ScrThread)) >> 2) + script->stackSize * (script->threadCount - 1);
-    script->threads = (ScrThread *)heapAlloc(&mainHeap, script->size << 2);
+    script->threads = heapAlloc(&mainHeap, script->size << 2);
     script->globals = (s32 *)((char *)script->threads + ((script->threadCount * sizeof(ScrThread)) & ~3));
     script->stacks = script->globals + script->globalCount;
     memset(script->threads, 0, (script->threadCount * sizeof(ScrThread)) & ~3);

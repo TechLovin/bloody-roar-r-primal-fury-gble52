@@ -91,7 +91,7 @@ char *GetMemoryEntry(s32 idx) {
                 n *= 2;
             }
             sz = n * 4;
-            classMemoryTable = (void **)HSD_MemAlloc(sz);
+            classMemoryTable = HSD_MemAlloc(sz);
             if (classMemoryTable == NULL) {
                 return NULL;
             }
@@ -102,7 +102,7 @@ char *GetMemoryEntry(s32 idx) {
             while (idx >= m) {
                 m *= 2;
             }
-            p = (void *)HSD_MemAlloc(m * 4);
+            p = HSD_MemAlloc(m * 4);
             if (p == NULL) {
                 return NULL;
             }
@@ -119,7 +119,7 @@ char *GetMemoryEntry(s32 idx) {
         }
     }
     if (classMemoryTable[idx] == NULL) {
-        u32 *e = (u32 *)HSD_MemAlloc(0x14);
+        u32 *e = HSD_MemAlloc(0x14);
         if (e == NULL) {
             return NULL;
         }
@@ -195,7 +195,7 @@ void *hsdAllocMemPiece(int size) {
             return 0;
         }
     }
-    q = (void **)HSD_MemAlloc(classMemoryTableSize << 5);
+    q = HSD_MemAlloc(classMemoryTableSize << 5);
     if (q == 0) {
         return 0;
     }

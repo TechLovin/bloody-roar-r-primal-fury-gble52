@@ -131,10 +131,10 @@ void *heapRealloc(Heap *heap, void *ptr, int size) {
     void *r;
     u32 aligned = (size + 0x1F) & ~0x1F;
     if (ptr == 0) {
-        r = (void *) heapAlloc(heap, aligned);
+        r = heapAlloc(heap, aligned);
     } else {
         heapFree(heap, ptr);
-        r = (void *) heapAlloc(heap, aligned);
+        r = heapAlloc(heap, aligned);
         if (ptr != r) {
             memcpy(r, ptr, aligned);
         }
@@ -279,7 +279,7 @@ s32 heapGetBlockSize(Heap *heap, void *ptr) {
 
 void poolInit(Pool *pool, u32 count, s32 blockSize);
 void *poolCreate(s32 count, s32 blockSize) {
-    Pool *r = (Pool *)heapAlloc(&mainHeap, (((blockSize + 0x1F) & ~0x1F) + 4) * count + 0x10);
+    Pool *r = heapAlloc(&mainHeap, (((blockSize + 0x1F) & ~0x1F) + 4) * count + 0x10);
     poolInit(r, count, blockSize);
     return r;
 }
@@ -305,7 +305,7 @@ void poolInit(Pool *pool, u32 count, s32 blockSize) {
 }
 
 s32 *taskCreateFirst(s32 list, void *func, s32 size) {
-    Task *task = (Task *) heapAlloc(&mainHeap, size + sizeof(Task));
+    Task *task = heapAlloc(&mainHeap, size + sizeof(Task));
     Task *next;
     Task *head;
     if (task == NULL) {
@@ -323,7 +323,7 @@ s32 *taskCreateFirst(s32 list, void *func, s32 size) {
 }
 
 s32 *taskCreate(s32 list, void *func, s32 size) {
-    Task *task = (Task *) heapAlloc(&mainHeap, size + sizeof(Task));
+    Task *task = heapAlloc(&mainHeap, size + sizeof(Task));
     Task *tail;
     Task *next;
     if (task == NULL) {

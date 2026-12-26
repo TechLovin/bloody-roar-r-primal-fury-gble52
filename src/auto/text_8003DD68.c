@@ -272,8 +272,8 @@ void replayInit(FightWork *fight, s32 unused1) {
                 entry->sides[j].motions[2] = 0;
             }
         }
-        replayBuffers[0] = (u16 *) heapAlloc(&mainHeap, 0xE10);
-        replayBuffers[1] = (u16 *) heapAlloc(&mainHeap, 0xE10);
+        replayBuffers[0] = heapAlloc(&mainHeap, 0xE10);
+        replayBuffers[1] = heapAlloc(&mainHeap, 0xE10);
     }
 }
 
@@ -303,7 +303,7 @@ void replayFree(s32 unused0) {
         }
     }
     heapFree(&mainHeap, replayBuffers[0]);
-    heapFree(&mainHeap, (void *) (replayBuffers[1]));
+    heapFree(&mainHeap, replayBuffers[1]);
 }
 
 s32 fn_8003E648(s32 unused0) {

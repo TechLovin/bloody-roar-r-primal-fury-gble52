@@ -318,7 +318,7 @@ OSThread *hvqmDecodeStart(MoviePlayer *p, u32 n) {
     total += size;
     total += ROUND_UP_32(p->blockMax * sizeof(MovieBlock));
     total += ROUND_UP_32(HVQM4BuffSize(&p->seqObj));
-    p->frames = (MovieFrame *) heapAlloc(&mainHeap, total);
+    p->frames = heapAlloc(&mainHeap, total);
     if (p->frames == NULL) {
         return NULL;
     }
@@ -789,7 +789,7 @@ MoviePlayer *hvqmOpen(char *name, s32 readBlockSize, s32 readBlockCount, u32 fra
     if (hvqmWork != NULL) {
         return NULL;
     }
-    hvqmWork = (MoviePlayer *) heapAlloc(&mainHeap, sizeof(MoviePlayer));
+    hvqmWork = heapAlloc(&mainHeap, sizeof(MoviePlayer));
     p = hvqmWork;
     if (hvqmWork == NULL) {
         hvqmWork = NULL;

@@ -640,7 +640,7 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args) {
             s32 ang = i * step;
             s32 idx;
             mtxGetPos(b, (Vec4 *)v);
-            s = ((f32 *)p)[3] + (((f32 *)p)[4] - ((f32 *)p)[3]) * (s32)HSD_Rand() / 65536.0f;
+            s = ((f32 *)p)[3] + (((f32 *)p)[4] - ((f32 *)p)[3]) * HSD_Rand() / 65536.0f;
             idx = angleToIndex(ang);
             v[0] += s * sinTable[(idx + 0x1000) & 0x3FFF];
             v[1] = chr->groundY;
@@ -823,7 +823,7 @@ s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
         vecFromPolarX(&o->vel, -(p[1] * 16 - 0x8000), p[2] * 16 + 0x4000);
         o->random = -*(f32 *)&p[3];
         o->random *= 1.8f;
-        o->genLife = (u32)p[4];
+        o->genLife = p[4];
         p += 5;
         break;
     }

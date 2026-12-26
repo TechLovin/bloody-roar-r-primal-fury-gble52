@@ -213,7 +213,7 @@ s32 parFollowFree(HSD_Particle *pp) {
     s32 *follow = pp->userdata;
     s32 **head;
     if (follow != NULL) {
-        head = (s32 **) parFollowPool;
+        head = parFollowPool;
         fl_push(head, follow);
         pp->userdata = NULL;
     }

@@ -39,7 +39,7 @@ void assetInit(s32 maxAssets) {
         h->count = 0;
         h->max = maxAssets;
         max = &h->max;
-        h->pool = (u32 *)poolCreate(*max, sizeof(Asset));
+        h->pool = poolCreate(*max, sizeof(Asset));
         n = &h->list;
         n->item = LIST_END;
         h->list.prev = n;
@@ -295,7 +295,7 @@ s32 assetCompareName(const char *entryName, const char *name) {
 s32 assetGetType(char *name) {
     u8 *ext;
 
-    ext = (u8 *)strchr((char *)name, 0x2E);
+    ext = (u8 *)strchr(name, 0x2E);
     if (ext != NULL && (s32)ext[0] == 0x2E) {
         if (tolower((s8)ext[1]) == 0x64 && tolower((s8)ext[2]) == 0x61 && tolower((s8)ext[3]) == 0x74) {
             return 1;
@@ -575,7 +575,7 @@ void assetReportPtl(void *particle) {
 void *assetAlloc(s32 size, u32 atEnd) {
     void *mem;
     if (atEnd == 0) {
-        mem = (void *) heapAlloc(&mainHeap, size);
+        mem = heapAlloc(&mainHeap, size);
     } else {
         mem = heapAllocEnd(&mainHeap, size);
     }
@@ -614,7 +614,7 @@ HSD_Archive *assetParseArchive(char *path, u32 atEnd) {
     s32 size;
     HSD_Archive *archive;
 
-    data = assetLoadFile((void *) path, atEnd);
+    data = assetLoadFile(path, atEnd);
     if (data == NULL) {
         return NULL;
     }

@@ -241,7 +241,7 @@ s32 hostLoadFile(char *path, void **out, u32 *outSize) {
         return -5;
     }
     size = info.size;
-    *out = (void *) (heapAlloc(&mainHeap, (size + 0x1FFF) & ~0x1FFF));
+    *out = heapAlloc(&mainHeap, (size + 0x1FFF) & ~0x1FFF);
     if (*out == 0) {
         FIOFclose(fd);
         return -2;
@@ -444,7 +444,7 @@ HostDir *hostReadDir(char *dir, char *ext, s32 isSubDir) {
     if (isSubDir == 0) {
         hostDirTail = NULL;
         if (hostDirEntries == NULL) {
-            hostDirEntries = (FIOFindData *) heapAlloc(&mainHeap, 0x100 * sizeof(FIOFindData));
+            hostDirEntries = heapAlloc(&mainHeap, 0x100 * sizeof(FIOFindData));
         }
     }
     strcpy(path, dir);
@@ -471,8 +471,8 @@ HostDir *hostReadDir(char *dir, char *ext, s32 isSubDir) {
                 break;
             }
         }
-        node = (HostDir *) heapAlloc(&mainHeap, 0x80);
-        ents = (FIOFindData *) (heapAlloc(&mainHeap, n * sizeof(FIOFindData)));
+        node = heapAlloc(&mainHeap, 0x80);
+        ents = heapAlloc(&mainHeap, n * sizeof(FIOFindData));
         if (ents != NULL && node != NULL) {
             node->next = NULL;
             node->entries = ents;
@@ -635,7 +635,7 @@ MenuNode *dvdReadDir(char *dirPath, char *ext, s32 isSubDir) {
     if (isSubDir == 0) {
         dvdDirTail = NULL;
         if (dvdDirEntries == NULL) {
-            dvdDirEntries = (DvdEntry *) heapAlloc(&mainHeap, 0x100 * sizeof(DvdEntry));
+            dvdDirEntries = heapAlloc(&mainHeap, 0x100 * sizeof(DvdEntry));
         }
     }
     strcpy(path, dirPath);
@@ -663,8 +663,8 @@ MenuNode *dvdReadDir(char *dirPath, char *ext, s32 isSubDir) {
             if (n >= 0x100) break;
         }
         if (n != 0) {
-            r30 = (MenuNode *) heapAlloc(&mainHeap, sizeof(MenuNode));
-            ents = (DvdEntry *) heapAlloc(&mainHeap, n * sizeof(DvdEntry));
+            r30 = heapAlloc(&mainHeap, sizeof(MenuNode));
+            ents = heapAlloc(&mainHeap, n * sizeof(DvdEntry));
             if (ents != NULL && r30 != NULL) {
                 r30->next = NULL;
                 r30->entries = ents;

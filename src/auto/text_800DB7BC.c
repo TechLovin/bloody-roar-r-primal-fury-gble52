@@ -111,7 +111,7 @@ static inline void trail_strip_vtx(Vec *p, GXColor *c, u8 alpha) {
 
 
 static inline void *Trail_Alloc(s32 size) {
-    void *buf = (void *)heapAlloc(&mainHeap, size);
+    void *buf = heapAlloc(&mainHeap, size);
     return buf;
 }
 
@@ -879,7 +879,7 @@ void fxTrailMultiGXProc(HSD_GObj *gobj, u32 pass) {
     if ((pass == 2U) && (u32)trail->state != 0 && trail->pointCount >= 1) {
         fxTrailMultiSetupGX((s32 *)trail);
         if (trail->flags & 0x10000) {
-            GXInitTexObj((GXTexObj *) &texObj, (void *) drawScreenCopy(0xA), 0x280, 0x1E0, 4, 0, 0, 0);
+            GXInitTexObj((GXTexObj *) &texObj, drawScreenCopy(0xA), 0x280, 0x1E0, 4, 0, 0, 0);
             GXLoadTexObj((GXTexObj *) &texObj, 0);
             GXClearVtxDesc();
             GXSetVtxDesc(9, 1);
@@ -2308,7 +2308,7 @@ FxFlare *fxFlareCreate(Txg *tex, int flags, int count) {
     gobj = GObj_Create(0xA073, 0x1E, 0);
     GObj_SetupGXLink(gobj, fxFlareGXProc, 0x2C, 0);
     size = Flare_PartsSize(count);
-    parts = (FxFlarePart *)heapAlloc(&mainHeap, size);
+    parts = heapAlloc(&mainHeap, size);
     GObj_InitUserData(gobj, 0xA, fxFlareFree, flare);
     memset(flare, 0, sizeof(FxFlare));
     memset(parts, 0, size);
@@ -2613,7 +2613,7 @@ void fxFlareFree(void *data) {
 
 FxSprite *fxSpriteCreate(s32 flags, Txg *tex, MtxPtr mtx) {
     HSD_GObj *gobj;
-    FxSprite *sprite = (FxSprite *) heapAlloc(&mainHeap, sizeof(FxSprite));
+    FxSprite *sprite = heapAlloc(&mainHeap, sizeof(FxSprite));
     if (sprite == NULL) {
         return NULL;
     }

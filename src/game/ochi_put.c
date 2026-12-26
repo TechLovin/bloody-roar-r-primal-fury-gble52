@@ -533,7 +533,7 @@ void viewCamCreate(void) {
     cobj = createDebugCObj();
     setupCameraGObj(obj, gobjKindCObj, cobj);
     HSD_GObj_SetupProc(obj, viewCamUpdate, 0);
-    cam = (DebugCam *) (heapAlloc(&mainHeap, sizeof(DebugCam)));
+    cam = heapAlloc(&mainHeap, sizeof(DebugCam));
     GObj_InitUserData(obj, 0, viewCamFreeData, cam);
     cam->unk0 = 0;
     cam->mode = 0;
@@ -658,7 +658,7 @@ void viewModelLoad(void *path, s32 modelNo, s32 motionSource) {
             }
             break;
         }
-        w = (ViewModel *)heapAlloc(&mainHeap, 0x38);
+        w = heapAlloc(&mainHeap, 0x38);
         GObj_InitUserData(r, 1, viewModelFreeData, w);
         w->model = obj;
         w->motions = NULL;
@@ -1242,7 +1242,7 @@ void viewMenuCreate(void) {
 
     HSD_GObj_SetupProc(h, viewMenuUpdate, 0);
     GObj_SetupGXLink(h, viewMenuDraw, 0x1E, 0x80);
-    p = (ViewMenu *) heapAlloc(&mainHeap, sizeof(ViewMenu));
+    p = heapAlloc(&mainHeap, sizeof(ViewMenu));
     GObj_InitUserData(h, 0, viewMenuFree, p);
     p->unkA8 = 0;
     p->page = 0;
@@ -1586,7 +1586,7 @@ s32 viewMenuTxg(ViewMenu *menu, u16 cmd) {
         menu->image = 0;
         menu->palette = 0;
     }
-    menu->textures = (Txg *) assetGetNth(8, 0, menu->txgNo)->textures;
+    menu->textures = assetGetNth(8, 0, menu->txgNo)->textures;
     switch (cmd) {
     case 0x100:
         dbgPrintf("<TXG MENU>\n");
@@ -1594,7 +1594,7 @@ s32 viewMenuTxg(ViewMenu *menu, u16 cmd) {
     case 1:
         if (!(padAll.held & 0xF)) {
             menuAdjustValue(&menu->txgNo, 0, n - 1, 1);
-            menu->textures = (Txg *) assetGetNth(8, 0, menu->txgNo)->textures;
+            menu->textures = assetGetNth(8, 0, menu->txgNo)->textures;
             menu->group = 0;
             menu->image = 0;
             menu->palette = 0;

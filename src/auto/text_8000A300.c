@@ -455,7 +455,7 @@ void sysInitHSD(void) {
     HSD_SetInitParameter(3, 0x80000);
     HSD_SetInitParameter(4, p);
     videoConfig.xfb = *HSD_AllocateXFB(2, p);
-    HSD_GXSetFifoObj(GXInit((void *) HSD_AllocateFifo(0x40000), 0x40000));
+    HSD_GXSetFifoObj(GXInit(HSD_AllocateFifo(0x40000), 0x40000));
     HSD_InitComponent();
     zlistSetMode(0, 0);
     gobjGetInitDefaults((HSD_GObjLibInitDataType *) sp);

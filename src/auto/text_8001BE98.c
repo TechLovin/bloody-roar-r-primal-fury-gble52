@@ -200,14 +200,12 @@ void chrSetRate(Chr *chr, s32 forcedRate) {
 }
 
 void chrUpdateTimers(Chr *p, s32 unused1) {
-    f32 *f = (f32 *)p;
     Chr *q;
     s32 t;
-    (((f32 *) p->motion))[4] = 0.0166666666 * (f32)p->rate / 256.0;
-    if (f[0x46] != 0.0f) {
-        f32 *r = (f32 *) p->motion;
-        if (r[3] >= f[0x44] - 0.0001f && r[3] <= f[0x45]) {
-            r[4] *= f[0x46];
+    p->motion->timeStep = 0.0166666666 * (f32)p->rate / 256.0;
+    if (p->rateScale != 0.0f) {
+        if (p->motion->time >= p->rateFrom - 0.0001f && p->motion->time <= p->rateTo) {
+            p->motion->timeStep *= p->rateScale;
         }
     }
     p->actionTime += p->rate;

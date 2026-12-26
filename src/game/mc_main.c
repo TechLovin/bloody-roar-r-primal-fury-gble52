@@ -1052,7 +1052,7 @@ s32 mcGetFree(s32 chan, s32 *byteNotUsed, s32 *filesNotUsed) {
     state = &mcSlotState[chan];
     do {
         tries -= 1;
-        switch (CARDFreeBlocks(chan, (s32 *) byteNotUsed, (s32 *) filesNotUsed)) {
+        switch (CARDFreeBlocks(chan, byteNotUsed, filesNotUsed)) {
         case 0:
             *error = 0;
             tries = 0;
@@ -1251,7 +1251,7 @@ int mcRunStartup(s32 inFrame) {
         return 0;
     }
     mcStartupDone = 1;
-    st = (McTask *)heapAlloc(&mainHeap, 0x38);
+    st = heapAlloc(&mainHeap, 0x38);
     st->state = 0;
     if (inFrame == 0) {
         frameInit(0);
@@ -1268,7 +1268,7 @@ int mcRunStartup(s32 inFrame) {
             mcFlags.flags = 0;
             mcFlags.statTime = 0;
             st->timer = 0x1E;
-            mcBuffer = (void *) heapAlloc(&mainHeap, 0x2000);
+            mcBuffer = heapAlloc(&mainHeap, 0x2000);
             memset(mcBuffer, 0xFF, 0x2000);
             if (mcBuffer == NULL) {
                 msg = 0x1A;
@@ -1468,7 +1468,7 @@ s32 mcLoadTask(McTask *mc, u32 msg) {
             mc->state = 0xF1;
             break;
         }
-        mcBuffer = (void *) heapAlloc(&mainHeap, 0x2000);
+        mcBuffer = heapAlloc(&mainHeap, 0x2000);
         if (mcBuffer == 0) {
             mc->state = 0xF1;
             break;
@@ -1668,11 +1668,11 @@ s32 mcRunSave(s32 autoSave) {
     if ((mcFlags.flags & 2) || (autoSave != 0 && saveData.dirty == 0)) {
         return 0;
     }
-    mcBuffer = (void *) heapAlloc(&mainHeap, 0x2000);
+    mcBuffer = heapAlloc(&mainHeap, 0x2000);
     if (mcBuffer == NULL) {
         return 0;
     }
-    p = (McTask *) heapAlloc(&mainHeap, 0x38);
+    p = heapAlloc(&mainHeap, 0x38);
     p->state = 0;
     while (p != NULL) {
         sysWork.padCount = 0;
@@ -1934,7 +1934,7 @@ s32 mcSaveTask(void *p, u32 msg) {
         if ((mcFlags.flags & 2) || (mc->autoSave != 0 && saveData.dirty == 0)) {
             mc->state = 0xF1;
         } else {
-            mcBuffer = (void *) heapAlloc(&mainHeap, 0x2000);
+            mcBuffer = heapAlloc(&mainHeap, 0x2000);
             if (mcBuffer == NULL) {
                 mc->state = 0xF1;
             } else {
@@ -2369,7 +2369,7 @@ s32 mcStepSave(McTask *mc, s32 step, s32 *msg, u8 *buf) {
             memcpy(buf, &saveData, sizeof(saveData));
             DCStoreRange(buf, 0x954);
             memcpy(mcSaveBuffer, buf, mcGetSectorSize(0));
-            ((McSaveSector *) mcSaveBuffer)->checksum = mcChecksum((u8 *)mcSaveBuffer, mcGetSectorSize(0) - 4);
+            ((McSaveSector *) mcSaveBuffer)->checksum = mcChecksum(mcSaveBuffer, mcGetSectorSize(0) - 4);
             DCStoreRange(mcSaveBuffer, mcGetSectorSize(0));
             if (mcFlags.flags & 0x10) {
                 mc->timer = 0xA;
@@ -3999,7 +3999,7 @@ void UnpackTexPalette(TEXPalette *hdr) {
 }
 
 void TEXGetPalette(TEXPalette **palette, char *name) {
-    *palette = (TEXPalette *) fileLoadAllocEnd(name);
+    *palette = fileLoadAllocEnd(name);
     if (*palette != NULL) {
         UnpackTexPalette(*palette);
     }

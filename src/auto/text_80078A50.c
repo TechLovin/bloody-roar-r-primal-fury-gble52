@@ -421,7 +421,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
                 heapFree(&mainHeap, scrPrimColors);
                 scrPrimColors = NULL;
             }
-            scrPrimColors = (u32 *) heapAlloc(&mainHeap, *a * sizeof(u32));
+            scrPrimColors = heapAlloc(&mainHeap, *a * sizeof(u32));
             break;
         }
         break;

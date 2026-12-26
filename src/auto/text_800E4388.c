@@ -68,7 +68,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param);
 
 /* Random value between lo and hi. */
 static inline f32 randRange_E4C50(f32 hi, f32 lo) {
-    return lo + ((hi - lo) * (s32)HSD_Rand()) / 65536.0f;
+    return lo + ((hi - lo) * HSD_Rand()) / 65536.0f;
 }
 
 /* Random value between hi * ratio and hi. */
@@ -78,7 +78,7 @@ static inline f32 randScaled_E4C50(f32 hi, f32 ratio) {
 
 /* Random value from 0 up to 1. */
 static inline f32 randf_E4C50(void) {
-    return (s32)HSD_Rand() / 65536.0f;
+    return HSD_Rand() / 65536.0f;
 }
 
 static inline void vecAdd_E4C50(Vec *a, Vec *b, Vec *out) {
@@ -248,7 +248,7 @@ static inline f32 texLength_E53D0(f32 len) {
 /* Random angle within the owner's spread, to either side. */
 static inline void randSpread_E4C50(FxBolt *owner, f32 *ang) {
     f32 range = owner->bendAngle;
-    *ang = -range + (range - -range) * (s32)HSD_Rand() / 65536.0f;
+    *ang = -range + (range - -range) * HSD_Rand() / 65536.0f;
 }
 
 /* Unlink a bolt and all of its points and free them. */
@@ -859,7 +859,7 @@ s32 fxSparkTask(FxSpark *this, u32 msg) {
             }
             max = this->maxSpeed;
             min = max / 2.0f;
-            it->speed = min + ((max - min) * (s32)HSD_Rand()) / 65536.0f;
+            it->speed = min + ((max - min) * HSD_Rand()) / 65536.0f;
         }
         this->state = 1;
         break;
@@ -881,7 +881,7 @@ s32 fxSparkTask(FxSpark *this, u32 msg) {
                         idle->state = 0;
                         max = this->maxSpeed;
                         min = max / 2.0f;
-                        idle->speed = min + ((max - min) * (s32)HSD_Rand()) / 65536.0f;
+                        idle->speed = min + ((max - min) * HSD_Rand()) / 65536.0f;
                         idle->dist = 0.0f;
                         idle->joint = 0;
                         idle->rest = 0.0f;
@@ -891,7 +891,7 @@ s32 fxSparkTask(FxSpark *this, u32 msg) {
                         *idle->joints = 0;
                         *idle->dists = 0.0f;
                         *idle->radii = 0.0f;
-                        *idle->angles = -180.0f + (360.0f * (s32)HSD_Rand()) / 65536.0f;
+                        *idle->angles = -180.0f + (360.0f * HSD_Rand()) / 65536.0f;
                         break;
                     }
                 }
@@ -955,7 +955,7 @@ void fxSparkInitPath(FxSpark *fx) {
     f32 scale;
 
     sz = fx->jointCount * sizeof(s32) + fx->jointCount * sizeof(f32) + fx->jointCount * sizeof(f32) + fx->maxPoints * (fx->itemCount * sizeof(f32)) + fx->maxPoints * (fx->itemCount * sizeof(f32)) + fx->maxPoints * (fx->itemCount * sizeof(f32)) + fx->maxPoints * (fx->itemCount * sizeof(s16));
-    p = (u8 *)heapAlloc(&mainHeap, sz);
+    p = heapAlloc(&mainHeap, sz);
     memset(p, 0, sz);
     fx->buf = p;
     p = assignArray_E5F70(&fx->mtxs, p, fx->jointCount, sizeof(s32));
@@ -1003,7 +1003,7 @@ void fxSparkMove(FxSpark *fx, FxSparkItem *item) {
         } else {
             max = item->speed;
             min = max / 2.0f;
-            step = min + ((max - min) * (s32)HSD_Rand()) / 65536.0f;
+            step = min + ((max - min) * HSD_Rand()) / 65536.0f;
         }
         total = step;
         moved = 0.0f;
@@ -1030,7 +1030,7 @@ void fxSparkMove(FxSpark *fx, FxSparkItem *item) {
         } else {
             max = fx->pointDist;
             min = max / 2.0f;
-            lim = min + ((max - min) * (s32)HSD_Rand()) / 65536.0f;
+            lim = min + ((max - min) * HSD_Rand()) / 65536.0f;
         }
         rem = lim;
         while (acc > lim) {
@@ -1080,9 +1080,9 @@ void fxSparkMove(FxSpark *fx, FxSparkItem *item) {
             } else {
                 max = fx->jitter;
                 min = max / 2.0f;
-                item->radii[idx] += -min + ((max + min) * (s32)HSD_Rand()) / 65536.0f;
+                item->radii[idx] += -min + ((max + min) * HSD_Rand()) / 65536.0f;
                 max = 1.0 + 80.0 / item->radii[idx];
-                item->angles[idx] = item->angles[prev] + (-max + ((max + max) * (s32)HSD_Rand()) / 65536.0f);
+                item->angles[idx] = item->angles[prev] + (-max + ((max + max) * HSD_Rand()) / 65536.0f);
             }
             acc -= lim;
         }

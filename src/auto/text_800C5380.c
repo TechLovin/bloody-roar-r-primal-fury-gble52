@@ -557,7 +557,7 @@ void fxViewCamCreate(void) {
     r = HSD_CObjLoadDesc((HSD_CObjDesc *) &fxViewCamDesc);
     gobjSetObj(o, gobjKindCObj, r);
     GObj_SetupGXLinkMax(o, fxViewCamGXProc, 0);
-    cam = (FxViewCam *)heapAlloc(&mainHeap, sizeof(FxViewCam));
+    cam = heapAlloc(&mainHeap, sizeof(FxViewCam));
     memset(cam, 0, sizeof(FxViewCam));
     GObj_InitUserData(o, 4, fxViewCamFree, cam);
     fxViewAddControl(1, "CAMERA", o, (FxControlFunc) fxViewCamUpdate, NULL);
@@ -794,7 +794,7 @@ void fxViewToolsCreate(void) {
 
 void fxViewFileCreate(void) {
     s32 fxViewFileUpdate();
-    FileMenu *menu = (FileMenu *) heapAlloc(&mainHeap, sizeof(FileMenu));
+    FileMenu *menu = heapAlloc(&mainHeap, sizeof(FileMenu));
     fxViewAddControl(0, "EFFECT_VIEW", menu, (FxControlFunc) fxViewFileUpdate, fxViewFileFree);
     memset(menu, 0, sizeof(FileMenu));
     strcpy(menu->names[menu->depth], "");
@@ -997,7 +997,7 @@ void fxViewModelCreate(FileMenu *menu, s32 count, Vec *pos) {
         c = gobjKindJObj;
         gobjSetObj(o->gobj, c, o->jobj);
         GObj_SetupGXLink(o->gobj, fxViewModelDraw, 0xB, 0);
-        p = (JointViewer *)heapAlloc(&mainHeap, sizeof(JointViewer));
+        p = heapAlloc(&mainHeap, sizeof(JointViewer));
         memset(p, 0, sizeof(JointViewer));
         p->model = o;
         p->control = fxViewAddControl(2, menu->path, p, (FxControlFunc) fxViewModelUpdate, (FxControlFunc) fxViewModelFree);
@@ -1522,7 +1522,7 @@ int fxViewTxgCreate(FileMenu *menu) {
     TxgViewer *p;
     txg = txgLoad(menu->path, 0);
     if (txg != NULL) {
-        p = (TxgViewer *)heapAlloc(&mainHeap, sizeof(TxgViewer));
+        p = heapAlloc(&mainHeap, sizeof(TxgViewer));
         memset(p, 0, sizeof(TxgViewer));
         p->txg = txg;
         p->gobj = GObj_Create(0xA, 0xE, 0);
@@ -1682,7 +1682,7 @@ void fxViewParticleCreate(void) {
     ParticleViewer *p;
     HSD_GObj *h = GObj_Create(0x13, 0x10, 0);
     GObj_SetupGXLink(h, fxViewParticleDraw, 0xD, 0);
-    p = (ParticleViewer *) heapAlloc(&mainHeap, sizeof(ParticleViewer));
+    p = heapAlloc(&mainHeap, sizeof(ParticleViewer));
     memset(p, 0, sizeof(ParticleViewer));
     fxViewAddControl(0, "PARTICLE_CTRL", p, (FxControlFunc) fxViewParticleUpdate, fxViewParticleFree);
 }

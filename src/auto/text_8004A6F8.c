@@ -119,7 +119,7 @@ s32 pauseGameTask(GameMenu *p, u32 msg);
 s32 pauseGameItem(GameMenu *p, u16 item);
 s16 pauseDebugUpdate(void *work, PadInput *b);
 s32 pauseDebugInit(void) {
-    PauseDebug *p = (PauseDebug *) heapAlloc(&mainHeap, sizeof(PauseDebug));
+    PauseDebug *p = heapAlloc(&mainHeap, sizeof(PauseDebug));
     pauseState.update = (s32 (*)(void *, PadInput *)) pauseDebugUpdate;
     pauseState.data = p;
     p->step = 0;
@@ -467,7 +467,7 @@ s32 pauseGameTask(GameMenu *p, u32 msg) {
     switch (p->step) {
     case 0:
         p->result = 0;
-        dbgMenuInit(&p->menu, (void *) pauseGameItem, 0xD);
+        dbgMenuInit(&p->menu, pauseGameItem, 0xD);
         p->menu.moveKind = 1;
         p->menu.arg = p;
         p->stage = dbgOptions.stageDisp;
@@ -805,7 +805,7 @@ s32 pauseQuitTask(PauseQuit *p, u32 msg) {
 
 s16 pauseMenuUpdate(PauseMenu *a, PadInput *b);
 s32 pauseMenuInit(void) {
-    PauseMenu *p = (PauseMenu *) heapAlloc(&mainHeap, sizeof(PauseMenu));
+    PauseMenu *p = heapAlloc(&mainHeap, sizeof(PauseMenu));
     pauseState.update = (s32 (*)(void *, PadInput *)) pauseMenuUpdate;
     pauseState.data = p;
     p->step = 0;
@@ -818,7 +818,7 @@ s16 pauseMenuUpdate(PauseMenu *a, PadInput *b) {
     switch (a->step) {
     case 0:
         a->result = 0;
-        dbgMenuInit(menu, (void *) pauseMenuItem, 3);
+        dbgMenuInit(menu, pauseMenuItem, 3);
         a->menu.cursorKind = 0xFF;
         a->menu.moveKind = 0;
         a->menu.arg = a;
@@ -1002,7 +1002,7 @@ s32 pauseMenuItem(void *menu, u16 item) {
 s16 trainingMenuUpdate(TrainingMenu *a0, PadInput *a1);
 s32 trainingMenuItem(TrainingMenu *a, u16 item);
 s32 trainingMenuInit(void) {
-    TrainingMenu *p = (TrainingMenu *) heapAlloc(&mainHeap, sizeof(TrainingMenu));
+    TrainingMenu *p = heapAlloc(&mainHeap, sizeof(TrainingMenu));
     pauseState.update = (s32 (*)(void *, PadInput *)) trainingMenuUpdate;
     pauseState.data = p;
     p->step = 0;

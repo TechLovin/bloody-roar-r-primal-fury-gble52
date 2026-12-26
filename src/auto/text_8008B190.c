@@ -191,7 +191,7 @@ void versusTestCamCreate(void) {
     GObj_SetupGXLinkMax(n, camGXProc, 0xA);
     n->gxlink_prios = 0x40100001;
     HSD_GObj_SetupProc(n, versusTestCamUpdate, 0);
-    p = (f32 *) heapAlloc(&mainHeap, 0x2C);
+    p = heapAlloc(&mainHeap, 0x2C);
     memset(p, 0, 0x2C);
     HSD_CObjGetInterest(o, (Vec *) (p + 5));
     HSD_CObjGetEyePosition(o, (Vec *) (p + 2));

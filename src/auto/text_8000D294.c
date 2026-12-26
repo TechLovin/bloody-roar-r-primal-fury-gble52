@@ -408,7 +408,7 @@ void fileReqInit(s32 max) {
     } else {
         fileReqs.count = 0;
         fileReqs.max = max;
-        fileReqs.pool = (u32 **) poolCreate(fileReqs.max, sizeof(FileReq));
+        fileReqs.pool = poolCreate(fileReqs.max, sizeof(FileReq));
         fileReqs.head.item = (u32 *) 1;
         fileReqs.head.prev = &fileReqs.head;
         fileReqs.head.next = &fileReqs.head;

@@ -65,7 +65,7 @@ void aramFileInit(s32 max) {
         files->pos = 0;
         files->count = 0;
         files->max = max;
-        files->pool = (u32 **) poolCreate(*q, sizeof(AramFile));
+        files->pool = poolCreate(*q, sizeof(AramFile));
         n = &files->head;
         n->item = LIST_END;
         files->head.prev = n;
@@ -409,7 +409,7 @@ void aramFileReport(s32 listFiles) {
     ListNode *n;
     if (listFiles != 0) {
         n = files->head.next;
-        while ((u32) n->item != (u32) LIST_END) {
+        while (n->item != LIST_END) {
             n = n->next;
         }
     }

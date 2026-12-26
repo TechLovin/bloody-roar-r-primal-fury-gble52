@@ -1242,7 +1242,7 @@ void keyRecClear(KeyRec *rec) {
 
 void keyRecAlloc(KeyRec *rec, s32 size, u32 flags, s32 alloc) {
     if (alloc != 0) {
-        rec->data = (u32 *)heapAlloc(&mainHeap, size + 4);
+        rec->data = heapAlloc(&mainHeap, size + 4);
         rec->size = size / 4;
     }
     rec->flags = flags;
