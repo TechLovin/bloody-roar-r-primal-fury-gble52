@@ -24,7 +24,7 @@ Facts were measured on 24 December 2026 unless a date is given.
 
 ## 1. Where the project stands
 
-All 3935 functions match and all 316 files are linked from source, with their data (25 December 2026). How the last
+All 3935 functions match and all 316 files are linked from source, with their data (26 December 2026). How the last
 seven functions were solved is in `AGENTS.md`, §4.5 and §4.6. What is left is making the source clearer.
 
 The Dolphin SDK, C library, runtime and debugger stub have their own folders. The game was one file of 81,000 lines until
@@ -144,10 +144,10 @@ src/hvqm4/                   Hudson's video decoder
 
 "Matching" only means the bytes are right. The goal is source that the original programmers might have written.
 
-| Leftover | Gauntlet at 100% | Here, before the import | Here, 2026-12-25 |
+| Leftover | Gauntlet at 100% | Here, before the import | Here, 2026-12-26 |
 |---|---|---|---|
-| `extern` lines pasted into source files | 4987 | 10,691 | 165 |
-| Pragma lines | 3829 | 1253 | 1,502 (1,214 came with the MetroTRK source) |
+| `extern` lines pasted into source files | 4987 | 10,691 | 73 |
+| Pragma lines | 3829 | 1253 | 20 (1,502 for a while, 1,214 of them from the MetroTRK source) |
 | `M2C_*` decompiler macros | 147 | 2116 | 0 |
 
 What Gauntlet learned while removing them:
