@@ -31,27 +31,26 @@ static inline MovieReadBlock *findBuffer(u16 state) {
 }
 
 /* Read thread, its stack, its message queue and buffer, the buffer list's mutex and the open file's name. */
-static char hvqmReadOSThread[0x310];
+static OSThread hvqmReadOSThread;
 static char hvqmReadStack[0x1000];
-static char hvqmReadDoneQueue[0x20];
-static void *hvqmReadDoneMsgs[0x10];
-static char hvqmReadMutex[0x18];
+static OSMessageQueue hvqmReadDoneQueue;
+static OSMessage hvqmReadDoneMsgs[0x10];
+static OSMutex hvqmReadMutex;
 static char hvqmReadName[0x100];
 
 void hvqmReadDone(s32 result) {
     if (result == -1) {
-        OSSendMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage) 4, 0);
+        OSSendMessage(&hvqmReadDoneQueue, (OSMessage) 4, 0);
     } else {
-        OSSendMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage) 1, 0);
+        OSSendMessage(&hvqmReadDoneQueue, (OSMessage) 1, 0);
     }
 }
 
 s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
-    char *b = hvqmReadOSThread;
     MoviePlayer *base = hvqmWork;
     MovieReadBlock *e;
     u32 i;
-    OSLockMutex((OSMutex *) (b + 0x1370));
+    OSLockMutex(&hvqmReadMutex);
     e = hvqmReadBlocks;
     for (i = 0; i < hvqmReadBlockCount; i++, e++) {
         if (e->loopNo == base->decodeLoopNo && e->state == 2
@@ -60,20 +59,19 @@ s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
                 size = e->end - off;
             }
             memcpy(dst, e->buf + off - e->start, size);
-            OSUnlockMutex((OSMutex *) (b + 0x1370));
+            OSUnlockMutex(&hvqmReadMutex);
             return size;
         }
     }
-    OSUnlockMutex((OSMutex *) (b + 0x1370));
+    OSUnlockMutex(&hvqmReadMutex);
     return 0;
 }
 
 s32 hvqmReadRelease(s32 size) {
-    char *b = hvqmReadOSThread;
     MoviePlayer *base = hvqmWork;
     MovieReadBlock *e;
     u32 i;
-    OSLockMutex((OSMutex *) (b + 0x1370));
+    OSLockMutex(&hvqmReadMutex);
     e = hvqmReadBlocks;
     for (i = 0; i < hvqmReadBlockCount; i++, e++) {
         if (e->loopNo == base->decodeLoopNo && e->state == 2
@@ -81,17 +79,16 @@ s32 hvqmReadRelease(s32 size) {
             && e->end <= hvqmReadPos + size) {
             e->state = 0;
             hvqmReadPos += size;
-            OSUnlockMutex((OSMutex *) (b + 0x1370));
-            OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 3, 1);
+            OSUnlockMutex(&hvqmReadMutex);
+            OSSendMessage(&hvqmReadDoneQueue, (OSMessage) 3, 1);
             return 1;
         }
     }
-    OSUnlockMutex((OSMutex *) (b + 0x1370));
+    OSUnlockMutex(&hvqmReadMutex);
     return 0;
 }
 
 void *hvqmReadThread(void *unused) {
-    char *b = hvqmReadOSThread;
     MoviePlayer *p = hvqmWork;
     s32 sp;
     s32 r28;
@@ -104,7 +101,7 @@ void *hvqmReadThread(void *unused) {
     hvqmReadLength = hvqmReadFile->length;
     hvqmReadNext = 0;
     p->readLoopNo = 0;
-    OSLockMutex((OSMutex *) (b + 0x1370));
+    OSLockMutex(&hvqmReadMutex);
     e = hvqmReadBlocks;
     for (i = 0; i < hvqmReadBlockCount; i++) {
         e->buf = hvqmReadBuffer + hvqmReadBlockSize * i;
@@ -113,13 +110,13 @@ void *hvqmReadThread(void *unused) {
         e->loopNo = p->readLoopNo;
         e++;
     }
-    OSUnlockMutex((OSMutex *) (b + 0x1370));
+    OSUnlockMutex(&hvqmReadMutex);
     r28 = hvqmReadLength;
     r27 = (hvqmReadLength + 0x1F) & ~0x1F;
-    OSSendMessage((OSMessageQueue *) (b + 0x1310), 0, 1);
+    OSSendMessage(&hvqmReadDoneQueue, 0, 1);
     r26 = 0;
     for (;;) {
-        OSReceiveMessage((OSMessageQueue *) (b + 0x1310), (OSMessage *) &sp, 1);
+        OSReceiveMessage(&hvqmReadDoneQueue, (OSMessage *) &sp, 1);
         switch (sp) {
         case 3:
             break;
@@ -128,10 +125,10 @@ void *hvqmReadThread(void *unused) {
             p->readLoopNo++;
             r28 = hvqmReadLength;
             r27 = (hvqmReadLength + 0x1F) & ~0x1F;
-            OSSendMessage((OSMessageQueue *) (b + 0x1310), 0, 1);
+            OSSendMessage(&hvqmReadDoneQueue, 0, 1);
             break;
         case 0:
-            OSLockMutex((OSMutex *) (b + 0x1370));
+            OSLockMutex(&hvqmReadMutex);
             e = findBuffer(0);
             if (e != 0) {
                 r25 = r27 < hvqmReadBlockSize ? r27 : hvqmReadBlockSize;
@@ -140,33 +137,33 @@ void *hvqmReadThread(void *unused) {
                 e->state = 1;
                 e->loopNo = p->readLoopNo;
             } else {
-                OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 2, 1);
+                OSSendMessage(&hvqmReadDoneQueue, (OSMessage) 2, 1);
             }
-            OSUnlockMutex((OSMutex *) (b + 0x1370));
+            OSUnlockMutex(&hvqmReadMutex);
             break;
         case 1:
-            OSLockMutex((OSMutex *) (b + 0x1370));
+            OSLockMutex(&hvqmReadMutex);
             e = findBuffer(1);
             e->end = e->start + r25;
             r26 += r25;
             r27 -= r25;
             r28 -= r25;
             e->state = 2;
-            OSUnlockMutex((OSMutex *) (b + 0x1370));
+            OSUnlockMutex(&hvqmReadMutex);
             if (r28 <= 0) {
-                OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 5, 1);
+                OSSendMessage(&hvqmReadDoneQueue, (OSMessage) 5, 1);
             } else {
-                OSSendMessage((OSMessageQueue *) (b + 0x1310), 0, 1);
+                OSSendMessage(&hvqmReadDoneQueue, 0, 1);
             }
             break;
         case 2:
-            OSReceiveMessage((OSMessageQueue *) (b + 0x1310), (OSMessage *) &sp, 1);
+            OSReceiveMessage(&hvqmReadDoneQueue, (OSMessage *) &sp, 1);
             if (sp == 3) sp = 0;
-            OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) sp, 1);
+            OSSendMessage(&hvqmReadDoneQueue, (OSMessage) sp, 1);
             break;
         case 4:
             hvqmReadStatus = 1;
-            while (OSReceiveMessage((OSMessageQueue *) (b + 0x1310), (OSMessage *) &sp, 1) != 0) {}
+            while (OSReceiveMessage(&hvqmReadDoneQueue, (OSMessage *) &sp, 1) != 0) {}
             break;
         default:
             OSPanic("exhvqm4read.c", 0x195, "Undfined message\n");
@@ -186,14 +183,13 @@ s32 hvqmReadGetStatus(void) {
 }
 
 s32 hvqmRead(void *dst, s32 size) {
-    char *b = hvqmReadOSThread;
     MoviePlayer *p = hvqmWork;
     s32 left, n, off;
     MovieReadBlock *e;
     u32 i;
     if (hvqmReadLength < hvqmReadNext + size) {
         hvqmReadNext = 0;
-        OSLockMutex((OSMutex *) (b + 0x1370));
+        OSLockMutex(&hvqmReadMutex);
         e = hvqmReadBlocks;
         for (i = 0; i < hvqmReadBlockCount; i++) {
             u16 a = e->loopNo;
@@ -203,8 +199,8 @@ s32 hvqmRead(void *dst, s32 size) {
             }
             e++;
         }
-        OSUnlockMutex((OSMutex *) (b + 0x1370));
-        OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 3, 1);
+        OSUnlockMutex(&hvqmReadMutex);
+        OSSendMessage(&hvqmReadDoneQueue, (OSMessage) 3, 1);
     }
     left = size;
     off = hvqmReadNext;
@@ -234,7 +230,7 @@ s32 hvqmReadStop(OSThread *thread) {
     hvqmReadBlocks = 0;
     hvqmReadBuffer = 0;
     hvqmReadFile = 0;
-    while (OSReceiveMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage *) &sp, 0) != 0) {}
+    while (OSReceiveMessage(&hvqmReadDoneQueue, (OSMessage *) &sp, 0) != 0) {}
     return 1;
 }
 
@@ -264,27 +260,27 @@ OSThread *hvqmReadStart(MoviePlayer *player, char *name, s32 blockSize, s32 bloc
         hvqmReadBuffer = 0;
         return 0;
     }
-    while (OSReceiveMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage *) &msg, 0) != 0) {
+    while (OSReceiveMessage(&hvqmReadDoneQueue, (OSMessage *) &msg, 0) != 0) {
     }
     player->readLoopNo = 0;
     hvqmReadStatus = 0;
-    if (OSCreateThread((OSThread *) hvqmReadOSThread, hvqmReadThread, name, hvqmReadStack + sizeof(hvqmReadStack), sizeof(hvqmReadStack), 8, 1) == 0) {
+    if (OSCreateThread(&hvqmReadOSThread, hvqmReadThread, name, hvqmReadStack + sizeof(hvqmReadStack), sizeof(hvqmReadStack), 8, 1) == 0) {
         heapFree(&mainHeap, hvqmReadBuffer);
         hvqmReadFile = 0;
         hvqmReadBlocks = 0;
         hvqmReadBuffer = 0;
         return 0;
     }
-    OSResumeThread((OSThread *) hvqmReadOSThread);
-    return (OSThread *) hvqmReadOSThread;
+    OSResumeThread(&hvqmReadOSThread);
+    return &hvqmReadOSThread;
 }
 
 void hvqmReadInit(void) {
     hvqmReadBuffer = 0;
     hvqmReadBlocks = 0;
     hvqmReadFile = 0;
-    OSInitMessageQueue((OSMessageQueue *) (hvqmReadOSThread + 0x1310), (OSMessage *) (hvqmReadOSThread + 0x1330), 0x10);
-    OSInitMutex((OSMutex *) (hvqmReadOSThread + 0x1370));
+    OSInitMessageQueue(&hvqmReadDoneQueue, hvqmReadDoneMsgs, 0x10);
+    OSInitMutex(&hvqmReadMutex);
 }
 
 void hvqmDrawXFB(MoviePlayer *player, u8 *src, u8 *dst) {

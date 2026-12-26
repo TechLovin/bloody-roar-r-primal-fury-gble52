@@ -226,7 +226,7 @@ void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32
     FxTrailBolt *bolt;
     FxTrail *r = (fxTrailCreate(chr, modelGetMappedJointMtx(chr->motion, chr->model, joint), 9, 8, 5));
     if (r != NULL) {
-        f32 *f;
+        Vec *f;
         r->color.r = 0x8C;
         r->color.g = 0x50;
         r->color.b = 0xFF;
@@ -238,17 +238,17 @@ void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32
         switch (joint) {
         case 0xE:
         case 0xA:
-            f = &chrTrailHandPos[chr->type][1].x;
-            r->pos.x = f[0];
-            r->pos.y = f[1];
-            r->pos.z = f[2];
+            f = &chrTrailHandPos[chr->type][1];
+            r->pos.x = f->x;
+            r->pos.y = f->y;
+            r->pos.z = f->z;
             break;
         case 0x14:
         case 0x11:
-            f = &chrTrailColoredPos[chr->type][1].x;
-            r->pos.x = f[0];
-            r->pos.y = f[1];
-            r->pos.z = f[2];
+            f = &chrTrailColoredPos[chr->type][1];
+            r->pos.x = f->x;
+            r->pos.y = f->y;
+            r->pos.z = f->z;
             break;
         default:
             break;
@@ -261,8 +261,8 @@ void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32
     }
     bolt = fxTrailBoltCreate(9, txgLoad("chr/cmn/1100", 0), chr, 3, 0x10, 2);
     if (bolt != NULL) {
-        u8 *p;
-        f32 *g;
+        Vec *p;
+        Vec *g;
         FxTrailItem *e;
         FxTrailNode *n;
         bolt->image = 0;
@@ -277,24 +277,24 @@ void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32
         switch (joint) {
         case 0xE:
         case 0xA:
-            p = (u8 *) chrTrailHandPos[chr->type];
+            p = chrTrailHandPos[chr->type];
             break;
         case 0x14:
         case 0x11:
-            p = (u8 *) chrTrailColoredPos[chr->type];
+            p = chrTrailColoredPos[chr->type];
             break;
         default:
-            p = (u8 *) chrTrailHandPos;
+            p = chrTrailHandPos[0];
             break;
         }
         n = bolt->list.next;
-        g = (f32 *)p;
+        g = p;
         while ((e = n->item) != (FxTrailItem *)1) {
             e->mtx = modelGetMappedJointMtx(chr->motion, chr->model, joint);
-            e->pos.x = g[0];
-            e->pos.y = g[1];
-            e->pos.z = g[2];
-            g += 3;
+            e->pos.x = g->x;
+            e->pos.y = g->y;
+            e->pos.z = g->z;
+            g++;
             n = n->next;
         }
     }
@@ -343,8 +343,8 @@ void chrTrailClaw(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 un
 void chrTrailBolt(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5) {
     FxTrailBolt *r = fxTrailBoltCreate(9, txgLoad("chr/cmn/1100", 0), chr, 3, 0x10, 2);
     if (r != NULL) {
-        u8 *p;
-        f32 *f;
+        Vec *p;
+        Vec *f;
         FxTrailItem *e;
         FxTrailNode *n;
         r->image = chrTrailImages[chr->type];
@@ -359,24 +359,24 @@ void chrTrailBolt(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 un
         switch (joint) {
         case 0xE:
         case 0xA:
-            p = (u8 *) chrTrailHandPos[chr->type];
+            p = chrTrailHandPos[chr->type];
             break;
         case 0x2D:
         case 0x33:
-            p = (u8 *) chrTrailFootPos[chr->type];
+            p = chrTrailFootPos[chr->type];
             break;
         default:
-            p = (u8 *) chrTrailHandPos;
+            p = chrTrailHandPos[0];
             break;
         }
         n = r->list.next;
-        f = (f32 *)p;
+        f = p;
         while ((e = n->item) != (FxTrailItem *)1) {
             e->mtx = modelGetMappedJointMtx(chr->motion, chr->model, joint);
-            e->pos.x = f[0];
-            e->pos.y = f[1];
-            e->pos.z = f[2];
-            f += 3;
+            e->pos.x = f->x;
+            e->pos.y = f->y;
+            e->pos.z = f->z;
+            f++;
             n = n->next;
         }
     }
@@ -385,21 +385,21 @@ void chrTrailBolt(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 un
 void chrTrailPlain(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5) {
     FxTrail *r = (fxTrailCreate(chr, modelGetMappedJointMtx(chr->motion, chr->model, joint), 9, 0xC, 6));
     if (r != NULL) {
-        u8 *p = (u8 *) &chrTrailColors[chr->type];
-        f32 *f;
-        r->color.r = p[0];
-        r->color.g = p[1];
-        r->color.b = p[2];
-        r->color.a = p[3];
-        p = (u8 *) &chrTrailColors[chr->type];
-        r->edgeColor.r = p[0];
-        r->edgeColor.g = p[1];
-        r->edgeColor.b = p[2];
-        r->edgeColor.a = p[3];
-        f = &chrTrailHandPos[chr->type][1].x;
-        r->pos.x = f[0];
-        r->pos.y = f[1];
-        r->pos.z = f[2];
+        GXColor *p = &chrTrailColors[chr->type];
+        Vec *f;
+        r->color.r = p->r;
+        r->color.g = p->g;
+        r->color.b = p->b;
+        r->color.a = p->a;
+        p = &chrTrailColors[chr->type];
+        r->edgeColor.r = p->r;
+        r->edgeColor.g = p->g;
+        r->edgeColor.b = p->b;
+        r->edgeColor.a = p->a;
+        f = &chrTrailHandPos[chr->type][1];
+        r->pos.x = f->x;
+        r->pos.y = f->y;
+        r->pos.z = f->z;
         r->edgeColor.a = 0;
         r->width = 1.8f;
         r->taper = 0.0f;
@@ -413,8 +413,8 @@ void chrTrailGlow(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 un
     FxTrailGlow *r = fxTrailGlowCreate(chr, txgLoad(fxTrailTexNames[chr->type], 0), 1, 0xC, 5);
     if (r != NULL) {
         MtxPtr mtx;
-        u8 *p;
-        f32 *f;
+        Vec *p;
+        Vec *f;
         FxTrailItem *e;
         FxTrailNode *n;
         r->delay = delay;
@@ -426,24 +426,24 @@ void chrTrailGlow(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 un
         switch (joint) {
         case 0xE:
         case 0xA:
-            p = (u8 *) chrTrailHandPos[chr->type];
+            p = chrTrailHandPos[chr->type];
             break;
         case 0x2D:
         case 0x33:
-            p = (u8 *) chrTrailFootPos[chr->type];
+            p = chrTrailFootPos[chr->type];
             break;
         default:
-            p = (u8 *) chrTrailHandPos;
+            p = chrTrailHandPos[0];
             break;
         }
         n = r->list.next;
-        f = (f32 *)p;
+        f = p;
         while ((e = n->item) != (FxTrailItem *)1) {
             e->mtx = mtx;
-            e->pos.x = f[0];
-            e->pos.y = f[1];
-            e->pos.z = f[2];
-            f += 3;
+            e->pos.x = f->x;
+            e->pos.y = f->y;
+            e->pos.z = f->z;
+            f++;
             n = n->next;
         }
     }

@@ -912,16 +912,12 @@ ReplayCtrl *replayGetWork(void) {
 }
 
 s32 fn_8003FFD4(s32 unused) {
-    s32 *p = (s32 *)replayData;
+    s32 i;
     s32 r = 0;
-    if (*p & 1) {
-        r = 1;
-    }
-    if (*(p += 0xd0 / 4) & 1) {
-        r = 1;
-    }
-    if (p[0xd0 / 4] & 1) {
-        return 1;
+    for (i = 0; i < 3; i++) {
+        if (replayData[i].unk0 & 1) {
+            r = 1;
+        }
     }
     return r;
 }

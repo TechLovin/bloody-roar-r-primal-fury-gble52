@@ -142,16 +142,16 @@ s32 *fxSendPosDir(s32 unused, Chr *chr, s32 *args) {
     f32 *dirY;
     f32 *dirZ;
     f32 *pos;
-    f32 *t;
+    MtxPtr mtx;
     HSD_Generator *o;
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         return args + 3;
     }
-    t = (f32 *)modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
-    sysWork.workVec[0].x = t[3];
+    mtx = modelGetMappedJointMtx(chr->motion, chr->model, args[0]);
+    sysWork.workVec[0].x = mtx[0][3];
     pos = &sysWork.workVec[0].x;
-    *(y = &pos[1]) = t[7];
-    *(z = &pos[2]) = t[11];
+    *(y = &pos[1]) = mtx[1][3];
+    *(z = &pos[2]) = mtx[2][3];
     dir = &sysWork.workVec[1].x;
     vecFromPolar((Vec *) dir, -(chr->attackAngle + 0x8000),
                 -((((chr->modelAngle + chr->angleDiff + chr->attackDir) << 16) >> 16) - 0x4000));
@@ -515,10 +515,10 @@ u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *args) {
     return (u8 *)args;
 }
 /* Translation column of a 3x4 matrix. */
-static inline void mtxGetPos(f32 *m, Vec4 *out) {
-    out->x = m[3];
-    out->y = m[7];
-    out->z = m[11];
+static inline void mtxGetPos(MtxPtr m, Vec *out) {
+    out->x = m[0][3];
+    out->y = m[1][3];
+    out->z = m[2][3];
 }
 
 /* Sine table index of a 16-bit angle, rounded to the nearest entry. */
@@ -601,7 +601,7 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *args) {
 
 s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args) {
     FxBolt *e;
-    f32 *b;
+    MtxPtr b;
     u32 n;
     s32 *q;
     s32 kind = args[0];
@@ -619,7 +619,7 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args) {
         return p;
     }
     a = txgLoad("chr/cmn/1100", 0);
-    b = (f32 *)modelGetMappedJointMtx(chr->motion, chr->model, p[0]);
+    b = modelGetMappedJointMtx(chr->motion, chr->model, p[0]);
     switch (kind) {
     case 0:
     case 1:
@@ -639,7 +639,7 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args) {
             f32 s;
             s32 ang = i * step;
             s32 idx;
-            mtxGetPos(b, (Vec4 *)&v);
+            mtxGetPos(b, &v);
             s = ((f32 *)p)[3] + (((f32 *)p)[4] - ((f32 *)p)[3]) * HSD_Rand() / 65536.0f;
             idx = angleToIndex(ang);
             v.x += s * sinTable[(idx + 0x1000) & 0x3FFF];

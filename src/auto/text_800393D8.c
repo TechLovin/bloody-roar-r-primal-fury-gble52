@@ -344,39 +344,38 @@ void moveCheckLanding(Chr *chr, s32 unused1) {
 }
 
 void moveUpdateSpeed(Chr *chr, s32 unused1) {
-    f32 *p = (f32 *)chr;
-    f32 t = p[0x6D];
+    f32 t = chr->moveSpeed;
     s32 idx = chr->angle + chr->moveDir;
     if (t > 0.0f) {
         s32 k = (idx + 2) >> 2;
-        p[0x7B] = t * -sinTable[k & 0x3FFF] + p[0x7B];
-        p[0x7D] = p[0x6D] * sinTable[(k + 0x1000) & 0x3FFF] + p[0x7D];
+        chr->move.x += t * -sinTable[k & 0x3FFF];
+        chr->move.z += chr->moveSpeed * sinTable[(k + 0x1000) & 0x3FFF];
         chr->moveFlags |= 1;
-        p[0x6D] += p[0x6E];
-        p[0x6D] = (p[0x6D] < -100.0) ? -100.0 : (p[0x6D] > 100.0) ? 100.0 : p[0x6D];
-        if (p[0x6D] < 0.0f) {
-            p[0x6E] = 0.0f;
-            p[0x6D] = 0.0f;
+        chr->moveSpeed += chr->moveAccel;
+        chr->moveSpeed = (chr->moveSpeed < -100.0) ? -100.0 : (chr->moveSpeed > 100.0) ? 100.0 : chr->moveSpeed;
+        if (chr->moveSpeed < 0.0f) {
+            chr->moveAccel = 0.0f;
+            chr->moveSpeed = 0.0f;
         }
     } else if (t < 0.0f) {
         s32 k = (idx + 2) >> 2;
-        p[0x7B] = t * -sinTable[k & 0x3FFF] + p[0x7B];
-        p[0x7D] = p[0x6D] * sinTable[(k + 0x1000) & 0x3FFF] + p[0x7D];
+        chr->move.x += t * -sinTable[k & 0x3FFF];
+        chr->move.z += chr->moveSpeed * sinTable[(k + 0x1000) & 0x3FFF];
         chr->moveFlags |= 1;
-        p[0x6D] += p[0x6E];
-        p[0x6D] = (p[0x6D] < -100.0) ? -100.0 : (p[0x6D] > 100.0) ? 100.0 : p[0x6D];
-        if (p[0x6D] > 0.0f) {
-            p[0x6E] = 0.0f;
-            p[0x6D] = 0.0f;
+        chr->moveSpeed += chr->moveAccel;
+        chr->moveSpeed = (chr->moveSpeed < -100.0) ? -100.0 : (chr->moveSpeed > 100.0) ? 100.0 : chr->moveSpeed;
+        if (chr->moveSpeed > 0.0f) {
+            chr->moveAccel = 0.0f;
+            chr->moveSpeed = 0.0f;
         }
     }
-    t = p[0x75];
+    t = chr->damageSpeed;
     if (t > 0.0f) {
-        p[0x7B] = t * -sinTable[((chr->damageDir + 2) >> 2) & 0x3FFF] + p[0x7B];
-        p[0x7D] = p[0x75] * sinTable[(((chr->damageDir + 2) >> 2) + 0x1000) & 0x3FFF] + p[0x7D];
+        chr->move.x += t * -sinTable[((chr->damageDir + 2) >> 2) & 0x3FFF];
+        chr->move.z += chr->damageSpeed * sinTable[(((chr->damageDir + 2) >> 2) + 0x1000) & 0x3FFF];
         chr->moveFlags |= 1;
-        p[0x75] *= p[0x76];
-        p[0x75] = (p[0x75] < -100.0) ? -100.0 : (p[0x75] > 100.0) ? 100.0 : p[0x75];
+        chr->damageSpeed *= chr->damageBrake;
+        chr->damageSpeed = (chr->damageSpeed < -100.0) ? -100.0 : (chr->damageSpeed > 100.0) ? 100.0 : chr->damageSpeed;
     }
 }
 

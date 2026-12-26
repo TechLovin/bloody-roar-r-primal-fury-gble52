@@ -13,6 +13,7 @@
 #include "auto/text_8003DD68.h"
 #include "auto/text_80042844.h"
 #include "auto/text_80046AE8.h"
+#include "auto/text_800813F0.h"
 #include "dolphin/mtx.h"
 
 static u16 inputDefaultButtons[8] = { 16, 32, 64, 640, 2048, 4096, 8192, 0 };
@@ -241,7 +242,7 @@ static inline void updatePad(Chr *p, s32 pad) {
 }
 
 void inputUpdate(Chr *chr, int buttons) {
-    s32 *cpuFlags;
+    Cpu *cpu;
     s32 base;
     s32 angle;
     s32 flags;
@@ -295,9 +296,9 @@ void inputUpdate(Chr *chr, int buttons) {
         keys |= 0x100;
     }
     cur = replayInput(chr->index, keys, 0);
-    cpuFlags = (s32 *) chr->cpu;
-    if (cpuFlags != NULL && (*cpuFlags & 0x40000)) {
-        *cpuFlags &= ~0x40000;
+    cpu = chr->cpu;
+    if (cpu != NULL && (cpu->cpuFlags & 0x40000)) {
+        cpu->cpuFlags &= ~0x40000;
         cur &= ~0x3A7F;
     }
     updatePad(chr, cur);

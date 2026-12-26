@@ -741,7 +741,7 @@ static inline void FillField2(u16 *f, s32 sh, s32 mask) {
 
 s32 mcRead(s32 chan, void *buf, s32 blocks, s32 block, s32 mode) {
     s32 poll;
-    char *ptr;
+    CARDFileInfo *ptr;
     s32 wait;
     s32 *error;
     s32 *state;
@@ -759,7 +759,7 @@ s32 mcRead(s32 chan, void *buf, s32 blocks, s32 block, s32 mode) {
     }
     length = blocks * mcSectorSizes[chan];
     offset = block * mcSectorSizes[chan];
-    ptr = (char *) &mcFileInfos[chan];
+    ptr = &mcFileInfos[chan];
     poll = mode & 1;
     wait = mode & 2;
     error = &mcErrors[chan];
@@ -768,7 +768,7 @@ s32 mcRead(s32 chan, void *buf, s32 blocks, s32 block, s32 mode) {
         if ((poll != 0) || (start == 0)) {
             result = CARDGetResultCode(chan);
         } else {
-            result = CARDReadAsync((CARDFileInfo *) ptr, buf, length, offset, 0);
+            result = CARDReadAsync(ptr, buf, length, offset, 0);
         }
         tries -= 1;
         switch (result) {
@@ -806,7 +806,7 @@ s32 mcRead(s32 chan, void *buf, s32 blocks, s32 block, s32 mode) {
 
 s32 mcWrite(s32 chan, void *buf, s32 blocks, s32 block, s32 mode) {
     s32 poll;
-    char *ptr;
+    CARDFileInfo *ptr;
     s32 wait;
     s32 *error;
     s32 *state;
@@ -824,7 +824,7 @@ s32 mcWrite(s32 chan, void *buf, s32 blocks, s32 block, s32 mode) {
     }
     length = blocks * mcSectorSizes[chan];
     offset = block * mcSectorSizes[chan];
-    ptr = (char *) &mcFileInfos[chan];
+    ptr = &mcFileInfos[chan];
     poll = mode & 1;
     wait = mode & 2;
     error = &mcErrors[chan];
@@ -833,7 +833,7 @@ s32 mcWrite(s32 chan, void *buf, s32 blocks, s32 block, s32 mode) {
         if ((poll != 0) || (start == 0)) {
             result = CARDGetResultCode(chan);
         } else {
-            result = CARDWriteAsync((struct CARDFileInfo *) ptr, buf, length, offset, 0);
+            result = CARDWriteAsync(ptr, buf, length, offset, 0);
         }
         tries -= 1;
         switch (result) {

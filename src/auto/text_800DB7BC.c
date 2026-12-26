@@ -616,10 +616,9 @@ static inline FxTrailMultiItem *Trail_AllocMultiItems(s32 count, s32 points) {
 }
 
 FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s32 points, s32 steps) {
-    s32 off;
     HSD_GObj *temp;
     u8 *p;
-    u8 *items;
+    FxTrailMultiItem *items;
     FxTrailMultiItem *item;
     s32 i;
     FxTrailMulti *obj;
@@ -650,14 +649,13 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
         obj->flags |= 4;
         obj->flags &= ~8;
     }
-    items = (u8 *)Trail_AllocMultiItems(count, obj->maxPoints);
-    obj->items = (FxTrailMultiItem *)items;
-    p = items + count * sizeof(FxTrailMultiItem);
-    for (i = 0, off = 0; i < count; i++) {
-        item = (FxTrailMultiItem *)((u8 *)obj->items + off);
+    items = Trail_AllocMultiItems(count, obj->maxPoints);
+    obj->items = items;
+    p = (u8 *) (items + count);
+    for (i = 0; i < count; i++) {
+        item = &obj->items[i];
         memset(item, 0, sizeof(FxTrailMultiItem));
         item->effect = obj;
-        off += 0x34;
         step = obj->maxPoints * 0xC;
         item->points = (Vec *)p;
         p += step;
@@ -1226,8 +1224,7 @@ static GXColor fxTrailClawAmbient = { 0, 0, 0, 0xFF };
 static GXColor fxTrailClawColor = { 0x80, 0x80, 0x80, 0xFF };
 
 void fxTrailClawSetupGX(s32 map, FxTrailClaw *ctx) {
-    s32 *flagsPtr = (s32 *)ctx;
-    s32 mtx[12];
+    Mtx mtx;
     u32 flags;
     u32 zTest;
 
@@ -1236,7 +1233,7 @@ void fxTrailClawSetupGX(s32 map, FxTrailClaw *ctx) {
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
     GXSetChanAmbColor(4, fxTrailClawAmbient);
     GXSetChanMatColor(0, fxTrailClawColor);
-    flags = *flagsPtr;
+    flags = ctx->flags;
     zTest = flags & 1;
     if ((zTest != 0) && (flags & 2)) {
         GXSetZMode(1, 1, 1);
@@ -1251,7 +1248,7 @@ void fxTrailClawSetupGX(s32 map, FxTrailClaw *ctx) {
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0, map, 4);
-    if (*flagsPtr & 0x20) {
+    if (ctx->flags & 0x20) {
         GXSetTevColorOp(0, 1, 0, 0, 1, 0);
         GXSetTevAlphaOp(0, 1, 0, 0, 1, 0);
         GXSetTevColorIn(0, 0xF, 0xF, 0xF, 8);
@@ -1594,7 +1591,7 @@ void fxTrailGlowGXProc(HSD_GObj *gobj, u32 pass) {
     FxTrailGlow *p = gobj->user_data;
     HSD_CObj *cobj = HSD_CObjGetCurrent();
     if (pass == 2 && p->state >= 2) {
-        f32 *a, *b;
+        Vec *a, *b;
         FxTrailNode *n;
         fxTexLoad(p->tex->entries[0], 0, 0, 0);
         fxTexLoad(p->tex->entries[0], 1, 0, 1);
@@ -1607,11 +1604,11 @@ void fxTrailGlowGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxAttrFmt(0, 9, 1, 4, 0);
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-        b = (f32 *) &cobj->interest->pos;
-        a = (f32 *) &cobj->eyepos->pos;
-        v.x = a[0] - b[0];
-        v.y = a[1] - b[1];
-        v.z = a[2] - b[2];
+        b = &cobj->interest->pos;
+        a = &cobj->eyepos->pos;
+        v.x = a->x - b->x;
+        v.y = a->y - b->y;
+        v.z = a->z - b->z;
         {
             f32 len = PSVECMag(&v);
             if (0.0f != len) {
@@ -1815,17 +1812,17 @@ s32 fxTrailBoltTask(FxTrailBolt *trail, u32 msg) {
         trail->state = 1;
     case 1:
         for (n1 = trail->list.next; (u32)(it = n1->item) != 1; n1 = n1->next) {
-            f32 *dst;
+            Vec *dst;
             py = &it->cur.y;
             pz = &it->cur.z;
             it->prev.x = it->cur.x;
             it->prev.y = *py;
             it->prev.z = *pz;
             PSMTXMultVec(it->mtx, &it->pos, &it->cur);
-            dst = (f32 *)it->points;
-            dst[0] = it->cur.x;
-            dst[1] = *py;
-            dst[2] = *pz;
+            dst = it->points;
+            dst->x = it->cur.x;
+            dst->y = *py;
+            dst->z = *pz;
         }
         if (--trail->delay > 0) {
             break;
@@ -1987,7 +1984,7 @@ void fxTrailBoltGXProc(HSD_GObj *gobj, u32 pass) {
     FxTrailBolt *p = HSD_GObjGetUserData(gobj);
 
     if (pass == 2) {
-        f32 *a, *b;
+        Vec *a, *b;
         FxTrailNode *n;
         if (p->state == 0 || p->state == 1) {
             return;
@@ -2001,11 +1998,11 @@ void fxTrailBoltGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
         fxTexLoad(p->tex->entries[0], p->image, 0, 0);
-        b = (f32 *) &cobj->interest->pos;
-        a = (f32 *) &cobj->eyepos->pos;
-        v.x = a[0] - b[0];
-        v.y = a[1] - b[1];
-        v.z = a[2] - b[2];
+        b = &cobj->interest->pos;
+        a = &cobj->eyepos->pos;
+        v.x = a->x - b->x;
+        v.y = a->y - b->y;
+        v.z = a->z - b->z;
         {
             f32 len = PSVECMag(&v);
             if (0.0f != len) {

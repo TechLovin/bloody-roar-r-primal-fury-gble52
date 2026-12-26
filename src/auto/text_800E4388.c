@@ -643,7 +643,7 @@ void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
     FxBolt *p = gobj->user_data;
     HSD_CObj *cobj = HSD_CObjGetCurrent();
     if (pass == 2) {
-        f32 *a, *b;
+        Vec *a, *b;
         ListNode *n;
         fxTexLoad(p->tex->entries[0], p->image, 0, 0);
         fxBoltSetupGX(p->flags);
@@ -654,11 +654,11 @@ void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxAttrFmt(0, 9, 1, 3, 4);
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-        b = (f32 *) &cobj->interest->pos;
-        a = (f32 *) &cobj->eyepos->pos;
-        v.x = a[0] - b[0];
-        v.y = a[1] - b[1];
-        v.z = a[2] - b[2];
+        b = &cobj->interest->pos;
+        a = &cobj->eyepos->pos;
+        v.x = a->x - b->x;
+        v.y = a->y - b->y;
+        v.z = a->z - b->z;
         {
             f32 len = PSVECMag(&v);
             if (0.0f != len) {
@@ -1149,7 +1149,7 @@ void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
         cobj = HSD_CObjGetCurrent();
         q = (p = gobj->user_data)->owner;
         if (!(q->moveSetFlags & 2) && ((p->flags & 0x20000) || p->ownerModel == q->model)) {
-            f32 *a, *b;
+            Vec *a, *b;
             ListNode *n;
             FxSparkItem *h;
             fxTexLoad(p->tex->entries[0], p->image, 0, 0);
@@ -1162,11 +1162,11 @@ void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
             GXSetVtxAttrFmt(0, 9, 1, 3, 4);
             GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
             GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-            b = (f32 *) &cobj->interest->pos;
-            a = (f32 *) &cobj->eyepos->pos;
-            v.x = a[0] - b[0];
-            v.y = a[1] - b[1];
-            v.z = a[2] - b[2];
+            b = &cobj->interest->pos;
+            a = &cobj->eyepos->pos;
+            v.x = a->x - b->x;
+            v.y = a->y - b->y;
+            v.z = a->z - b->z;
             {
                 f32 len = PSVECMag(&v);
                 if (0.0f != len) {

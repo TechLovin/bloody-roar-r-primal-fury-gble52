@@ -23,7 +23,6 @@
 
 
 
-#define RT (menuWork)
 
 #define SLIDE_OUT_DOWN(e) do { (e)->destY = ((e)->h * 4 + 0x1e0) << 16; (e)->posTime = 20; (e)->animFlags |= 0x2000000; } while (0)
 
@@ -31,9 +30,39 @@ static s16 moviePlayerSel;
 static s32 titleMenuCount;
 static s32 moviePlayerWait;
 
-/* Option menu values: [0] settings, [0x16] four 9-entry button configs; then the saved copy of all that. */
-s16 menuWork[2 * 0x3A];
-#define menuSavedWork (&menuWork[0x3A])
+/* The values of the options menu. */
+typedef struct MenuValues {
+    /* 0x00 */ s16 comStrength;
+    /* 0x02 */ s16 life;
+    /* 0x04 */ s16 winsNeeded;
+    /* 0x06 */ s16 teamSize; /* 0: 3 characters, 1: 5 */
+    /* 0x08 */ s16 roundTime;
+    /* 0x0A */ s16 walls;
+    /* 0x0C */ s16 blood;
+    /* 0x0E */ s16 unk0E;
+    /* 0x10 */ s16 stereo;
+    /* 0x12 */ s16 seVolume;
+    /* 0x14 */ s16 bgmVolume;
+    /* 0x16 */ s16 bgmNo; /* the piece in the music player */
+    /* 0x18 */ s16 sfxType; /* the kind in the sound test */
+    /* 0x1A */ s16 sfxNo; /* the effect in the sound test */
+    /* 0x1C */ s16 sfxLoaded; /* the kind whose banks are loaded */
+    /* 0x1E */ s16 pack; /* handle of the open sound file */
+    /* 0x20 */ s16 bank; /* the bank loaded last */
+    /* 0x22 */ s16 bankCount; /* number of banks loaded */
+    /* 0x24 */ s16 statsPage; /* the kind of statistic */
+    /* 0x26 */ s16 statsChr; /* the character it is about */
+    /* 0x28 */ s16 autoSave;
+    /* 0x2A */ s16 chrCount;
+    /* 0x2C */ s16 buttons[4][9]; /* the button settings of each player, then rumble */
+} MenuValues;
+
+typedef struct MenuWork {
+    /* 0x00 */ MenuValues cur;
+    /* 0x74 */ MenuValues saved; /* what they were when the menu opened */
+} MenuWork;
+
+MenuWork menuWork;
 /* the values of the cheats page */
 s16 cheatsWork[10];
 /* Option menu rows, top to bottom: text alpha, height, text y, bar y, bar alpha. */
@@ -230,10 +259,10 @@ static inline void swapRecords(CharRecord *rec, int a, int b) {
 }
 
 /* y position (16.16) of a table row, the rows spread over the screen's height */
-#define ROW_Y(row) ((0x119 / menuWork[0x15] * (row) + 0x87) << 16)
+#define ROW_Y(row) ((0x119 / menuWork.cur.chrCount * (row) + 0x87) << 16)
 /* the same for a table that starts at top */
 static inline s32 rowY(int row, int top) {
-    return (0x119 / menuWork[0x15] * row + top) << 16;
+    return (0x119 / menuWork.cur.chrCount * row + top) << 16;
 }
 
 /* set an item's text and show it */
@@ -712,14 +741,8 @@ static inline void stepValue(s16 *value, s32 delta, s16 start, s16 end) {
     } while (locked); \
     o->text = table[row][v]
 
-/* game options, menuWork */
-typedef struct GameOptions {
-    /* 0x00 */ s16 opt[0x16];
-    /* 0x2C */ s16 buttons[4][9];
-} GameOptions;
-
 /* STEP_ROW for a value of the player's button settings */
-#define PAD_VALUE(n) ((&menuWork[player * 9])[0x16 + (n)])
+#define PAD_VALUE(n) (menuWork.cur.buttons[player][n])
 #define STEP_PAD_ROW(n, table) \
     PAD_VALUE(n) += delta; \
     if (PAD_VALUE(n) >= end) { \
@@ -756,7 +779,6 @@ short optConvertButton(int a, short b) {
 }
 
 s32 menuLoadPage(u32 page) {
-    s16 *rt = menuWork;
     GSt *g = &gameWork;
     s16 (*rows)[9];
     s16 *p;
@@ -764,16 +786,16 @@ s32 menuLoadPage(u32 page) {
     s32 i;
     switch (page) {
     case 1:
-        rt[0] = optionData.comStrength;
-        rt[1] = optionData.life;
-        rt[2] = optionData.winsNeeded;
-        rt[3] = (optionData.teamSize == 3) ? 0 : 1;
-        rt[4] = optionData.roundTime;
-        rt[5] = optionData.walls;
-        rt[6] = (optionData.blood == 0x80) ? 1 : 0;
+        menuWork.cur.comStrength = optionData.comStrength;
+        menuWork.cur.life = optionData.life;
+        menuWork.cur.winsNeeded = optionData.winsNeeded;
+        menuWork.cur.teamSize = (optionData.teamSize == 3) ? 0 : 1;
+        menuWork.cur.roundTime = optionData.roundTime;
+        menuWork.cur.walls = optionData.walls;
+        menuWork.cur.blood = (optionData.blood == 0x80) ? 1 : 0;
         break;
     case 2:
-        rows = ((GameOptions *)rt)->buttons;
+        rows = menuWork.cur.buttons;
         for (i = 0; i < 4; i++) {
             rows[i][1] = optConvertButton(0, saveData.padMaps[i][0]);
             rows[i][0] = optConvertButton(0, saveData.padMaps[i][1]);
@@ -787,22 +809,22 @@ s32 menuLoadPage(u32 page) {
         }
         break;
     case 3:
-        rt[8] = optionData.stereo;
-        rt[10] = optionData.bgmVolume;
-        rt[9] = optionData.seVolume;
-        rt[11] = 0;
-        rt[12] = 0;
-        rt[13] = 0;
-        rt[14] = rt[12];
-        rt[15] = 0;
-        rt[16] = 0;
-        rt[17] = 0;
+        menuWork.cur.stereo = optionData.stereo;
+        menuWork.cur.bgmVolume = optionData.bgmVolume;
+        menuWork.cur.seVolume = optionData.seVolume;
+        menuWork.cur.bgmNo = 0;
+        menuWork.cur.sfxType = 0;
+        menuWork.cur.sfxNo = 0;
+        menuWork.cur.sfxLoaded = menuWork.cur.sfxType;
+        menuWork.cur.pack = 0;
+        menuWork.cur.bank = 0;
+        menuWork.cur.bankCount = 0;
         break;
     case 4:
-        menuWork[0x12] = 1;
-        menuWork[0x13] = 1;
-        p = &menuWork[0x15];
-        menuWork[0x15] = 0xd;
+        menuWork.cur.statsPage = 1;
+        menuWork.cur.statsChr = 1;
+        p = &menuWork.cur.chrCount;
+        menuWork.cur.chrCount = 0xd;
         f = optionData.unlockedChrs;
         if (f & 1) *p += 1;
         if (f & 2) *p += 1;
@@ -811,125 +833,125 @@ s32 menuLoadPage(u32 page) {
         if (f & 0x10) *p += 1;
         break;
     case 5:
-        rt[0x14] = optionData.autoSave;
+        menuWork.cur.autoSave = optionData.autoSave;
         break;
     case 8:
         moviePlayerSel = 0;
         break;
     case 9:
-        rt[0x74] = 3;
+        cheatsWork[0] = 3;
         f = optionData.unlockedCheats;
-        if (f & 7) rt[0x74]++;
-        if (f & 0x38) rt[0x74]++;
-        if (f & 0xC0) rt[0x74]++;
-        if (f & 0x100) rt[0x74]++;
-        if (f & 0x200) rt[0x74]++;
-        if (f & 0x3800) rt[0x74]++;
-        if (f & 0x200) rt[0x74]++;
-        if (f & 0x400) rt[0x74]++;
-        rt[0x75] = g->cheatsOn;
+        if (f & 7) cheatsWork[0]++;
+        if (f & 0x38) cheatsWork[0]++;
+        if (f & 0xC0) cheatsWork[0]++;
+        if (f & 0x100) cheatsWork[0]++;
+        if (f & 0x200) cheatsWork[0]++;
+        if (f & 0x3800) cheatsWork[0]++;
+        if (f & 0x200) cheatsWork[0]++;
+        if (f & 0x400) cheatsWork[0]++;
+        cheatsWork[1] = g->cheatsOn;
         f = optionData.cheats;
-        if (f & 1) rt[0x76] = 1;
-        else if (f & 2) rt[0x76] = 2;
-        else if (f & 4) rt[0x76] = 3;
-        else rt[0x76] = 0;
-        if (f & 8) rt[0x77] = 1;
-        else if (f & 0x10) rt[0x77] = 2;
-        else if (f & 0x20) rt[0x77] = 3;
-        else rt[0x77] = 0;
-        if (f & 0x40) rt[0x78] = 1;
-        else if (f & 0x80) rt[0x78] = 2;
-        else rt[0x78] = 0;
-        if (f & 0x100) rt[0x79] = 1;
-        else rt[0x79] = 0;
-        if (f & 0x200) rt[0x7A] = 1;
-        else rt[0x7A] = 0;
-        if (f & 0x400) rt[0x7B] = 1;
-        else rt[0x7B] = 0;
-        if (f & 0x800) rt[0x7C] = 1;
-        else if (f & 0x1000) rt[0x7C] = 2;
-        else if (f & 0x2000) rt[0x7C] = 3;
-        else rt[0x7C] = 0;
+        if (f & 1) cheatsWork[2] = 1;
+        else if (f & 2) cheatsWork[2] = 2;
+        else if (f & 4) cheatsWork[2] = 3;
+        else cheatsWork[2] = 0;
+        if (f & 8) cheatsWork[3] = 1;
+        else if (f & 0x10) cheatsWork[3] = 2;
+        else if (f & 0x20) cheatsWork[3] = 3;
+        else cheatsWork[3] = 0;
+        if (f & 0x40) cheatsWork[4] = 1;
+        else if (f & 0x80) cheatsWork[4] = 2;
+        else cheatsWork[4] = 0;
+        if (f & 0x100) cheatsWork[5] = 1;
+        else cheatsWork[5] = 0;
+        if (f & 0x200) cheatsWork[6] = 1;
+        else cheatsWork[6] = 0;
+        if (f & 0x400) cheatsWork[7] = 1;
+        else cheatsWork[7] = 0;
+        if (f & 0x800) cheatsWork[8] = 1;
+        else if (f & 0x1000) cheatsWork[8] = 2;
+        else if (f & 0x2000) cheatsWork[8] = 3;
+        else cheatsWork[8] = 0;
         break;
     }
     return 0;
 }
 
 s32 menuStorePage(s32 page) {
-    s16 *rt = menuWork;
     u32 *f;
     s32 i;
     switch (page) {
     case 1:
-        optionData.comStrength = rt[0];
-        optionData.life = rt[1];
-        optionData.winsNeeded = rt[2];
-        optionData.teamSize = (rt[3] == 0) ? 3 : 5;
-        optionData.roundTime = rt[4];
-        optionData.walls = rt[5];
-        optionData.blood = (rt[6] == 1) ? 0x80 : 0;
+        optionData.comStrength = menuWork.cur.comStrength;
+        optionData.life = menuWork.cur.life;
+        optionData.winsNeeded = menuWork.cur.winsNeeded;
+        optionData.teamSize = (menuWork.cur.teamSize == 0) ? 3 : 5;
+        optionData.roundTime = menuWork.cur.roundTime;
+        optionData.walls = menuWork.cur.walls;
+        optionData.blood = (menuWork.cur.blood == 1) ? 0x80 : 0;
         break;
     case 2:
+        /* needs the cast: buttons[i] alone puts the offset of the array into each load */
         for (i = 0; i < 4; i++) {
-            saveData.padMaps[i][0] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][1]);
-            saveData.padMaps[i][1] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][0]);
-            saveData.padMaps[i][2] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][2]);
-            saveData.padMaps[i][3] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][3]);
-            saveData.padMaps[i][4] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][4]);
-            saveData.padMaps[i][5] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][5]);
-            saveData.padMaps[i][6] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][6]);
-            saveData.padMaps[i][7] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][7]);
-            optionData.rumble[i] = ((s16 (*)[9])&rt[0x16])[i][8];
+            saveData.padMaps[i][0] = optConvertButton(1, ((s16 (*)[9]) menuWork.cur.buttons[0])[i][1]);
+            saveData.padMaps[i][1] = optConvertButton(1, ((s16 (*)[9]) menuWork.cur.buttons[0])[i][0]);
+            saveData.padMaps[i][2] = optConvertButton(1, ((s16 (*)[9]) menuWork.cur.buttons[0])[i][2]);
+            saveData.padMaps[i][3] = optConvertButton(1, ((s16 (*)[9]) menuWork.cur.buttons[0])[i][3]);
+            saveData.padMaps[i][4] = optConvertButton(1, ((s16 (*)[9]) menuWork.cur.buttons[0])[i][4]);
+            saveData.padMaps[i][5] = optConvertButton(1, ((s16 (*)[9]) menuWork.cur.buttons[0])[i][5]);
+            saveData.padMaps[i][6] = optConvertButton(1, ((s16 (*)[9]) menuWork.cur.buttons[0])[i][6]);
+            saveData.padMaps[i][7] = optConvertButton(1, ((s16 (*)[9]) menuWork.cur.buttons[0])[i][7]);
+            optionData.rumble[i] = ((s16 (*)[9]) menuWork.cur.buttons[0])[i][8];
         }
         break;
     case 3:
-        optionData.stereo = rt[8];
-        optionData.seVolume = rt[9];
-        optionData.bgmVolume = rt[10];
+        optionData.stereo = menuWork.cur.stereo;
+        optionData.seVolume = menuWork.cur.seVolume;
+        optionData.bgmVolume = menuWork.cur.bgmVolume;
         break;
     case 5:
-        optionData.autoSave = rt[0x14];
+        optionData.autoSave = menuWork.cur.autoSave;
         break;
     case 9:
-        gameWork.cheatsOn = rt[0x75];
+        gameWork.cheatsOn = cheatsWork[1];
         f = &optionData.cheats;
         *f &= ~7;
-        switch (rt[0x76]) {
+        switch (cheatsWork[2]) {
         case 0: break;
         case 1: *f |= 1; break;
         case 2: *f |= 2; break;
         case 3: *f |= 4; break;
         }
         *f &= ~0x38;
-        switch (rt[0x77]) {
+        switch (cheatsWork[3]) {
         case 0: break;
         case 1: *f |= 8; break;
         case 2: *f |= 0x10; break;
         case 3: *f |= 0x20; break;
         }
         *f &= ~0xC0;
-        switch (rt[0x78]) {
+        switch (cheatsWork[4]) {
         case 0: break;
         case 1: *f |= 0x40; break;
         case 2: *f |= 0x80; break;
         }
         *f &= ~0x100;
-        switch (rt[0x79]) {
+        switch (cheatsWork[5]) {
         case 0: break;
         case 1: *f |= 0x100; break;
         }
         *f &= ~0x200;
-        switch (rt[0x7A]) {
+        switch (cheatsWork[6]) {
         case 0: break;
         case 1: *f |= 0x200; break;
         }
         *f &= ~0x400;
-        switch (rt[0x7B]) {
+        switch (cheatsWork[7]) {
         case 0: break;
         case 1: *f |= 0x400; break;
         }
         *f &= ~0x3800;
-        switch (rt[0x7C]) {
+        switch (cheatsWork[8]) {
         case 0: break;
         case 1: *f |= 0x800; break;
         case 2: *f |= 0x1000; break;
@@ -955,11 +977,11 @@ s32 menuSetValues(TitleWork *a, PadPage *b, s32 page, s32 player) {
     case 1:
         items = a->menu.mainItems;
         sel[0] = 0;
-        sel[1] = menuWork[0];
-        sel[2] = menuWork[1];
-        sel[3] = menuWork[4];
-        sel[4] = menuWork[2];
-        sel[5] = menuWork[3];
+        sel[1] = menuWork.cur.comStrength;
+        sel[2] = menuWork.cur.life;
+        sel[3] = menuWork.cur.roundTime;
+        sel[4] = menuWork.cur.winsNeeded;
+        sel[5] = menuWork.cur.teamSize;
         sel[6] = 0;
         sel[7] = 0;
         for (i = 0; i < 8; i++) {
@@ -970,15 +992,15 @@ s32 menuSetValues(TitleWork *a, PadPage *b, s32 page, s32 player) {
         if (player == 0) {
             sel[0] = 0;
             sel[1] = 0;
-            sel[2] = menuWork[player * 9 + 0x16];
-            sel[3] = menuWork[player * 9 + 0x17];
-            sel[4] = menuWork[player * 9 + 0x18];
-            sel[5] = menuWork[player * 9 + 0x19];
-            sel[6] = menuWork[player * 9 + 0x1A];
-            sel[7] = menuWork[player * 9 + 0x1B];
-            sel[8] = menuWork[player * 9 + 0x1C];
+            sel[2] = menuWork.cur.buttons[player][0];
+            sel[3] = menuWork.cur.buttons[player][1];
+            sel[4] = menuWork.cur.buttons[player][2];
+            sel[5] = menuWork.cur.buttons[player][3];
+            sel[6] = menuWork.cur.buttons[player][4];
+            sel[7] = menuWork.cur.buttons[player][5];
+            sel[8] = menuWork.cur.buttons[player][6];
             sel[9] = 0;
-            sel[10] = menuWork[player * 9 + 0x1E];
+            sel[10] = menuWork.cur.buttons[player][8];
             sel[11] = 0;
             sel[12] = 0;
             for (i = 0; i < 13; i++) {
@@ -987,15 +1009,15 @@ s32 menuSetValues(TitleWork *a, PadPage *b, s32 page, s32 player) {
         } else if (player == 1) {
             sel[0] = 1;
             sel[1] = 1;
-            sel[2] = menuWork[player * 9 + 0x16];
-            sel[3] = menuWork[player * 9 + 0x17];
-            sel[4] = menuWork[player * 9 + 0x18];
-            sel[5] = menuWork[player * 9 + 0x19];
-            sel[6] = menuWork[player * 9 + 0x1A];
-            sel[7] = menuWork[player * 9 + 0x1B];
-            sel[8] = menuWork[player * 9 + 0x1C];
+            sel[2] = menuWork.cur.buttons[player][0];
+            sel[3] = menuWork.cur.buttons[player][1];
+            sel[4] = menuWork.cur.buttons[player][2];
+            sel[5] = menuWork.cur.buttons[player][3];
+            sel[6] = menuWork.cur.buttons[player][4];
+            sel[7] = menuWork.cur.buttons[player][5];
+            sel[8] = menuWork.cur.buttons[player][6];
             sel[9] = 0;
-            sel[10] = menuWork[player * 9 + 0x1E];
+            sel[10] = menuWork.cur.buttons[player][8];
             sel[11] = 0;
             sel[12] = 0;
             for (i = 0; i < 13; i++) {
@@ -1005,16 +1027,16 @@ s32 menuSetValues(TitleWork *a, PadPage *b, s32 page, s32 player) {
         break;
     case 3:
         items = a->menu.mainItems;
-        sprintf(page3Values[2][0], "MUSIC VOLUME          %3d", menuWork[10]);
-        sprintf(page3Values[3][0], "SFX VOLUME            %3d", menuWork[9]);
-        sprintf(page3Values[7][0], "SFX PLAYER            %3d", menuWork[13] + 1);
+        sprintf(page3Values[2][0], "MUSIC VOLUME          %3d", menuWork.cur.bgmVolume);
+        sprintf(page3Values[3][0], "SFX VOLUME            %3d", menuWork.cur.seVolume);
+        sprintf(page3Values[7][0], "SFX PLAYER            %3d", menuWork.cur.sfxNo + 1);
         sel[0] = 0;
-        sel[1] = menuWork[8];
+        sel[1] = menuWork.cur.stereo;
         sel[2] = 0;
         sel[3] = 0;
         sel[4] = 0;
-        sel[6] = sel[5] = menuWork[11];
-        sel[7] = menuWork[12];
+        sel[6] = sel[5] = menuWork.cur.bgmNo;
+        sel[7] = menuWork.cur.sfxType;
         sel[8] = 0;
         sel[9] = 0;
         sel[10] = 0;
@@ -1025,8 +1047,8 @@ s32 menuSetValues(TitleWork *a, PadPage *b, s32 page, s32 player) {
     case 4:
         items = a->menu.mainItems;
         sel[0] = 0;
-        sel[1] = menuWork[0x12];
-        sel[2] = menuWork[0x13];
+        sel[1] = menuWork.cur.statsPage;
+        sel[2] = menuWork.cur.statsChr;
         sel[3] = 0;
         for (i = 0; i < 4; i++) {
             items[10 + i]->text = page4Values[i][sel[i]];
@@ -1035,7 +1057,7 @@ s32 menuSetValues(TitleWork *a, PadPage *b, s32 page, s32 player) {
     case 5:
         items = a->menu.mainItems;
         sel[0] = 0;
-        sel[1] = menuWork[0x14];
+        sel[1] = menuWork.cur.autoSave;
         sel[2] = 0;
         sel[3] = 0;
         sel[4] = 0;
@@ -1086,34 +1108,34 @@ static inline void resetButtonConfig(s16 *config) {
 }
 
 s32 menuSetDefaults(u32 page, s32 player) {
-    GameOptions *options = (GameOptions *)menuWork;
+    MenuValues *options = &menuWork.cur;
     switch (page) {
     case 1:
-        options->opt[0] = 3;
-        options->opt[1] = 3;
-        options->opt[2] = 2;
-        options->opt[3] = 0;
-        options->opt[4] = 2;
-        options->opt[5] = 1;
-        options->opt[6] = 1;
+        options->comStrength = 3;
+        options->life = 3;
+        options->winsNeeded = 2;
+        options->teamSize = 0;
+        options->roundTime = 2;
+        options->walls = 1;
+        options->blood = 1;
         break;
     case 2:
         resetButtonConfig(options->buttons[player]);
         break;
     case 3: {
         s16 *wait, *volumeB, *volumeA;
-        volumeA = &options->opt[9];
-        volumeB = &options->opt[10];
-        wait = &options->opt[17];
-        options->opt[8] = 1;
-        options->opt[9] = 100;
-        options->opt[10] = 100;
-        options->opt[11] = 0;
-        options->opt[12] = 0;
-        options->opt[13] = 0;
-        options->opt[14] = options->opt[12];
-        options->opt[15] = 0;
-        options->opt[16] = 0;
+        volumeA = &options->seVolume;
+        volumeB = &options->bgmVolume;
+        wait = &options->bankCount;
+        options->stereo = 1;
+        options->seVolume = 100;
+        options->bgmVolume = 100;
+        options->bgmNo = 0;
+        options->sfxType = 0;
+        options->sfxNo = 0;
+        options->sfxLoaded = options->sfxType;
+        options->pack = 0;
+        options->bank = 0;
         while (*wait != 0) {
             sndBankUnload();
             *wait -= 1;
@@ -1123,11 +1145,11 @@ s32 menuSetDefaults(u32 page, s32 player) {
         break;
     }
     case 4:
-        options->opt[18] = 1;
-        options->opt[19] = 1;
+        options->statsPage = 1;
+        options->statsChr = 1;
         break;
     case 5:
-        options->opt[20] = 0;
+        options->autoSave = 0;
         break;
     case 9:
         cheatsWork[1] = 0;
@@ -1147,15 +1169,15 @@ s32 menuIsChanged(void) {
     s16 *p;
     s16 *q;
     s32 i;
-    if (menuSavedWork[0] != menuWork[0]) return 1;
-    if (menuSavedWork[1] != menuWork[1]) return 1;
-    if (menuSavedWork[2] != menuWork[2]) return 1;
-    if (menuSavedWork[3] != menuWork[3]) return 1;
-    if (menuSavedWork[4] != menuWork[4]) return 1;
-    if (menuSavedWork[10] != menuWork[10]) return 1;
-    if (menuSavedWork[9] != menuWork[9]) return 1;
-    p = menuWork + 0x16;
-    q = menuSavedWork + 0x16;
+    if (menuWork.saved.comStrength != menuWork.cur.comStrength) return 1;
+    if (menuWork.saved.life != menuWork.cur.life) return 1;
+    if (menuWork.saved.winsNeeded != menuWork.cur.winsNeeded) return 1;
+    if (menuWork.saved.teamSize != menuWork.cur.teamSize) return 1;
+    if (menuWork.saved.roundTime != menuWork.cur.roundTime) return 1;
+    if (menuWork.saved.bgmVolume != menuWork.cur.bgmVolume) return 1;
+    if (menuWork.saved.seVolume != menuWork.cur.seVolume) return 1;
+    p = menuWork.cur.buttons[0];
+    q = menuWork.saved.buttons[0];
     for (i = 0; i < 4; i++) {
         if (q[0] != p[0]) return 1;
         if (q[1] != p[1]) return 1;
@@ -1169,7 +1191,7 @@ s32 menuIsChanged(void) {
         p += 9;
         q += 9;
     }
-    if (menuSavedWork[0x14] != menuWork[0x14]) return 1;
+    if (menuWork.saved.autoSave != menuWork.cur.autoSave) return 1;
     return 0;
 }
 
@@ -1350,13 +1372,13 @@ s32 menuSetLabels(TitleWork *work, PadPage *b, s32 c, s32 d)
         page = b->page;
         sel = b->cursor[d];
         switch (sel) {
-        case 2: v = menuWork[d * 9 + 0x16 + 0]; break;
-        case 3: v = menuWork[d * 9 + 0x16 + 1]; break;
-        case 4: v = menuWork[d * 9 + 0x16 + 2]; break;
-        case 5: v = menuWork[d * 9 + 0x16 + 3]; break;
-        case 6: v = menuWork[d * 9 + 0x16 + 4]; break;
-        case 7: v = menuWork[d * 9 + 0x16 + 5]; break;
-        case 8: v = menuWork[d * 9 + 0x16 + 6]; break;
+        case 2: v = menuWork.cur.buttons[d][0]; break;
+        case 3: v = menuWork.cur.buttons[d][1]; break;
+        case 4: v = menuWork.cur.buttons[d][2]; break;
+        case 5: v = menuWork.cur.buttons[d][3]; break;
+        case 6: v = menuWork.cur.buttons[d][4]; break;
+        case 7: v = menuWork.cur.buttons[d][5]; break;
+        case 8: v = menuWork.cur.buttons[d][6]; break;
         case 0:
         case 1:
         case 9:
@@ -1821,7 +1843,6 @@ static PageRange page3Ranges[10] = {
 
 s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32 player) {
 #define LOCKED(v, n, flags, bit) ((v) == (n) && !((flags) & (bit)))
-#define VALUE(n) (menuWork[n])
 #define EXTRA(n) (cheatsWork[n])
     extern s32 statsShowVersus(TitleWork *, s32, void *); /* see statsShowPage */
     u32 flags2, flags;
@@ -1848,11 +1869,11 @@ s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32
         start = page1Ranges[row].start;
         end = page1Ranges[row].end;
         switch (row) {
-        case 1: STEP_ROW(VALUE(0), page1Values); break;
-        case 2: STEP_ROW(VALUE(1), page1Values); break;
-        case 3: STEP_ROW(VALUE(4), page1Values); break;
-        case 4: STEP_ROW(VALUE(2), page1Values); break;
-        case 5: STEP_ROW(VALUE(3), page1Values); break;
+        case 1: STEP_ROW(menuWork.cur.comStrength, page1Values); break;
+        case 2: STEP_ROW(menuWork.cur.life, page1Values); break;
+        case 3: STEP_ROW(menuWork.cur.roundTime, page1Values); break;
+        case 4: STEP_ROW(menuWork.cur.winsNeeded, page1Values); break;
+        case 5: STEP_ROW(menuWork.cur.teamSize, page1Values); break;
         case 0:
         case 6:
         case 7:
@@ -1894,50 +1915,50 @@ s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32
         end = page3Ranges[row].end;
         switch (row) {
         case 1:
-            STEP_ROW(VALUE(8), page3Values);
-            sndSetStereo(VALUE(8));
+            STEP_ROW(menuWork.cur.stereo, page3Values);
+            sndSetStereo(menuWork.cur.stereo);
             break;
         case 2:
-            stepValue(&VALUE(10), delta, start, end);
-            sprintf(page3Values[2][0], "MUSIC VOLUME          %3d", VALUE(10));
-            bgmSetVolume(VALUE(10));
+            stepValue(&menuWork.cur.bgmVolume, delta, start, end);
+            sprintf(page3Values[2][0], "MUSIC VOLUME          %3d", menuWork.cur.bgmVolume);
+            bgmSetVolume(menuWork.cur.bgmVolume);
             break;
         case 3:
-            stepValue(&VALUE(9), delta, start, end);
-            sprintf(page3Values[3][0], "SFX VOLUME            %3d", VALUE(9));
-            seSetVolume(VALUE(9));
+            stepValue(&menuWork.cur.seVolume, delta, start, end);
+            sprintf(page3Values[3][0], "SFX VOLUME            %3d", menuWork.cur.seVolume);
+            seSetVolume(menuWork.cur.seVolume);
             break;
         case 4:
             flags = optionData.unlockedChrs;
             flags2 = getStageUnlocks();
-            STEP_ROW_WHILE(VALUE(11), page3Values,
-                LOCKED(VALUE(11), 13, flags, 8) || LOCKED(VALUE(11), 12, flags, 4) ||
-                LOCKED(VALUE(11), 14, flags, 2) || LOCKED(VALUE(11), 3, flags2, 1) ||
-                LOCKED(VALUE(11), 17, flags2, 1) || LOCKED(VALUE(11), 18, flags2, 1));
-            items->items[5]->text = page3Values[5][VALUE(11)];
+            STEP_ROW_WHILE(menuWork.cur.bgmNo, page3Values,
+                LOCKED(menuWork.cur.bgmNo, 13, flags, 8) || LOCKED(menuWork.cur.bgmNo, 12, flags, 4) ||
+                LOCKED(menuWork.cur.bgmNo, 14, flags, 2) || LOCKED(menuWork.cur.bgmNo, 3, flags2, 1) ||
+                LOCKED(menuWork.cur.bgmNo, 17, flags2, 1) || LOCKED(menuWork.cur.bgmNo, 18, flags2, 1));
+            items->items[5]->text = page3Values[5][menuWork.cur.bgmNo];
             break;
         case 6:
             flags = optionData.unlockedChrs;
-            STEP_ROW_WHILE(VALUE(12), page3Values,
-                LOCKED(VALUE(12), 12, flags, 2) || LOCKED(VALUE(12), 11, flags, 8) ||
-                LOCKED(VALUE(12), 10, flags, 4) || LOCKED(VALUE(12), 16, flags, 8) ||
-                LOCKED(VALUE(12), 18, flags, 4) || LOCKED(VALUE(12), 20, flags, 1) ||
-                LOCKED(VALUE(12), 25, flags, 2));
-            VALUE(13) = 0;
-            sprintf(page3Values[7][0], "SFX PLAYER            %3d", VALUE(13) + 1);
-            page3Ranges[7].end = voiceRanges[VALUE(12)].end;
+            STEP_ROW_WHILE(menuWork.cur.sfxType, page3Values,
+                LOCKED(menuWork.cur.sfxType, 12, flags, 2) || LOCKED(menuWork.cur.sfxType, 11, flags, 8) ||
+                LOCKED(menuWork.cur.sfxType, 10, flags, 4) || LOCKED(menuWork.cur.sfxType, 16, flags, 8) ||
+                LOCKED(menuWork.cur.sfxType, 18, flags, 4) || LOCKED(menuWork.cur.sfxType, 20, flags, 1) ||
+                LOCKED(menuWork.cur.sfxType, 25, flags, 2));
+            menuWork.cur.sfxNo = 0;
+            sprintf(page3Values[7][0], "SFX PLAYER            %3d", menuWork.cur.sfxNo + 1);
+            page3Ranges[7].end = voiceRanges[menuWork.cur.sfxType].end;
             break;
         case 7: {
-            s16 last = voiceRanges[VALUE(12)].end;
-            s16 first = voiceRanges[VALUE(12)].start;
+            s16 last = voiceRanges[menuWork.cur.sfxType].end;
+            s16 first = voiceRanges[menuWork.cur.sfxType].start;
 
             flags = optionData.unlockedChrs;
             do {
-                stepValue(&VALUE(13), delta, first, last);
-            } while (VALUE(12) == 2 &&
-                     (LOCKED(VALUE(13), 3, flags, 8) || LOCKED(VALUE(13), 5, flags, 4) ||
-                      LOCKED(VALUE(13), 7, flags, 1) || LOCKED(VALUE(13), 12, flags, 2)));
-            sprintf(page3Values[7][0], "SFX PLAYER            %3d", VALUE(13) + 1);
+                stepValue(&menuWork.cur.sfxNo, delta, first, last);
+            } while (menuWork.cur.sfxType == 2 &&
+                     (LOCKED(menuWork.cur.sfxNo, 3, flags, 8) || LOCKED(menuWork.cur.sfxNo, 5, flags, 4) ||
+                      LOCKED(menuWork.cur.sfxNo, 7, flags, 1) || LOCKED(menuWork.cur.sfxNo, 12, flags, 2)));
+            sprintf(page3Values[7][0], "SFX PLAYER            %3d", menuWork.cur.sfxNo + 1);
             break;
         }
         case 0:
@@ -1953,8 +1974,8 @@ s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32
         end = page4Ranges[row].end;
         switch (row) {
         case 1:
-            STEP_ROW_WHILE(VALUE(0x12), page4Values, VALUE(0x12) == 0);
-            if (VALUE(0x12) >= 4) {
+            STEP_ROW_WHILE(menuWork.cur.statsPage, page4Values, menuWork.cur.statsPage == 0);
+            if (menuWork.cur.statsPage >= 4) {
                 items->items[2]->flags &= ~0x10000;
             } else {
                 items->items[2]->flags |= 0x10000;
@@ -1963,12 +1984,12 @@ s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32
             break;
         case 2:
             flags = optionData.unlockedChrs;
-            STEP_ROW_WHILE(VALUE(0x13), page4Values, VALUE(0x13) == 0 || SLOT_HIDDEN(VALUE(0x13), flags));
-            if (VALUE(0x12) == 4) {
-                statsShowVersus(menu, VALUE(0x13), slide);
+            STEP_ROW_WHILE(menuWork.cur.statsChr, page4Values, menuWork.cur.statsChr == 0 || SLOT_HIDDEN(menuWork.cur.statsChr, flags));
+            if (menuWork.cur.statsPage == 4) {
+                statsShowVersus(menu, menuWork.cur.statsChr, slide);
             }
-            if (VALUE(0x12) == 5) {
-                statsMoveMatrix(menu, VALUE(0x13), slide);
+            if (menuWork.cur.statsPage == 5) {
+                statsMoveMatrix(menu, menuWork.cur.statsChr, slide);
             }
             break;
         case 0:
@@ -1981,7 +2002,7 @@ s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *slide, s32 delta, s32
         start = page5Ranges[row].start;
         end = page5Ranges[row].end;
         switch (row) {
-        case 1: STEP_ROW(VALUE(0x14), page5Values); break;
+        case 1: STEP_ROW(menuWork.cur.autoSave, page5Values); break;
         case 0:
         case 2:
         default:
@@ -2453,19 +2474,19 @@ s32 optionsShowAudio(TitleWork *work, s32 show) {
 
 /* release the banks loaded so far */
 static inline void freeVoiceBanks(void) {
-    while (menuWork[17] != 0) {
+    while (menuWork.cur.bankCount != 0) {
         sndBankUnload();
-        menuWork[17]--;
+        menuWork.cur.bankCount--;
     }
 }
 
 /* once the file is open, load it as a bank and close it */
 static inline s32 loadVoiceBank(char *name, s32 bank, s32 group) {
-    menuWork[15] = packLoad(name, 0);
-    if (menuWork[15] >= 0) {
-        menuWork[16] = sndBankLoad(bank, group, 0);
-        menuWork[17]++;
-        packClose(menuWork[15]);
+    menuWork.cur.pack = packLoad(name, 0);
+    if (menuWork.cur.pack >= 0) {
+        menuWork.cur.bank = sndBankLoad(bank, group, 0);
+        menuWork.cur.bankCount++;
+        packClose(menuWork.cur.pack);
         return 1;
     }
     return 0;
@@ -2490,7 +2511,7 @@ s32 optionsLoadVoices(TitleWork *work, s32 unused1) {
         p->voiceState = 1;
         break;
     case 1:
-        switch (menuWork[12]) {
+        switch (menuWork.cur.sfxType) {
         case 1:
             p->voiceState = 0xF0;
             break;
@@ -2576,7 +2597,7 @@ s32 optionsLoadVoices(TitleWork *work, s32 unused1) {
             LOAD_VOICE_BANK("fpack/chr/yug3000.fpk", 17, 2);
             break;
         case 0:
-            menuWork[16] = 0;
+            menuWork.cur.bank = 0;
             p->voiceState = 0xF0;
             break;
         default:
@@ -2586,7 +2607,7 @@ s32 optionsLoadVoices(TitleWork *work, s32 unused1) {
         break;
     case 0xF0:
     case 0xF1:
-        menuWork[14] = menuWork[12];
+        menuWork.cur.sfxLoaded = menuWork.cur.sfxType;
         p->voiceState = 0;
         p->flags &= ~1;
         break;
@@ -2618,7 +2639,7 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
             menuUpdateArrows(work, 0, 2, 0);
             menuSetLabels(work, 0, 1, 0);
             if (p->cursor == 7) {
-                if (menuWork[12] != menuWork[14]) {
+                if (menuWork.cur.sfxType != menuWork.cur.sfxLoaded) {
                     p->voiceState = 0;
                     p->flags |= 1;
                 }
@@ -2636,7 +2657,7 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
             menuUpdateArrows(work, 0, 2, 0);
             menuSetLabels(work, 0, 1, 0);
             if (p->cursor == 7) {
-                if (menuWork[12] != menuWork[14]) {
+                if (menuWork.cur.sfxType != menuWork.cur.sfxLoaded) {
                     p->voiceState = 0;
                     p->flags |= 1;
                 }
@@ -2691,9 +2712,9 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
         case 9: {
             Obj2d *q;
             sndRequest(0x300, 6, 0x7F00, 0);
-            while (menuWork[17] != 0) {
+            while (menuWork.cur.bankCount != 0) {
                 sndBankUnload();
-                menuWork[17]--;
+                menuWork.cur.bankCount--;
             }
             q = p->items[9];
             q->flags &= 0xFFFF7FFF;
@@ -2710,8 +2731,8 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
         case 4: {
             Obj2d *q;
             bgmStop();
-            sndRequest(0x203, menuCharOrder[menuWork[11]], 0, 0);
-            sndRequest(0x200, menuCharOrder[menuWork[11]], 0, 0);
+            sndRequest(0x203, menuCharOrder[menuWork.cur.bgmNo], 0, 0);
+            sndRequest(0x200, menuCharOrder[menuWork.cur.bgmNo], 0, 0);
             q = p->items[4];
             q->flags &= 0xFFFF7FFF;
             q->cmdStart = q->cmd = p->cmdFlash;
@@ -2722,7 +2743,7 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
         case 7: {
             Obj2d *q;
             sndRequest(0x303, -1, 0x7F00, 0);
-            sndRequest(0x300, menuVoices[menuWork[12]][menuWork[13]], 0x7F00, 0);
+            sndRequest(0x300, menuVoices[menuWork.cur.sfxType][menuWork.cur.sfxNo], 0x7F00, 0);
             q = p->items[7];
             q->flags &= 0xFFFF7FFF;
             q->cmdStart = q->cmd = p->cmdFlash;
@@ -3225,7 +3246,7 @@ s32 statsShowPage(TitleWork *work, s32 slide) {
     for (i = 0; i < 18; i++) {
         b->rowIcons[i]->flags |= 0x10000;
     }
-    switch (menuWork[0x12]) {
+    switch (menuWork.cur.statsPage) {
     case 0:
         e = rankingGetEntry(0, 0);
         for (i = 0; i < 10; i++) {
@@ -3274,10 +3295,10 @@ s32 statsShowPage(TitleWork *work, s32 slide) {
         statsShowOverall(work, slide);
         break;
     case 4:
-        statsShowVersus(work, menuWork[0x13], slide);
+        statsShowVersus(work, menuWork.cur.statsChr, slide);
         break;
     case 5:
-        statsShowMatrix(work, menuWork[0x13], slide);
+        statsShowMatrix(work, menuWork.cur.statsChr, slide);
         break;
     }
     return 0;
@@ -3394,7 +3415,7 @@ s32 optionsUpdateStats(TitleWork *work, void *slide) {
                 if (p->cursor < 1) {
                     p->cursor = 3;
                 }
-            } while (p->cursor == 2 && menuWork[0x24 / 2] < 4);
+            } while (p->cursor == 2 && menuWork.cur.statsPage < 4);
             menuHighlightItem(work, 0, slide);
             menuUpdateArrows(work, 0, 2, 0);
         } else if (padAll.repeat & 0x20004) {
@@ -3403,7 +3424,7 @@ s32 optionsUpdateStats(TitleWork *work, void *slide) {
                 if (p->cursor > 3) {
                     p->cursor = 1;
                 }
-            } while (p->cursor == 2 && menuWork[0x24 / 2] < 4);
+            } while (p->cursor == 2 && menuWork.cur.statsPage < 4);
             menuHighlightItem(work, 0, slide);
             menuUpdateArrows(work, 0, 2, 0);
         } else if (padAll.repeat & 0x40001) {
@@ -3540,9 +3561,6 @@ static inline void closeMenu(OptionMenu *menu) {
     menu->wait = 0x18;
 }
 
-static inline void saveButtonConfig(s32 player) {
-    memcpy(&menuWork[0x3A + 0x16 + player * 9], &menuWork[0x16 + player * 9], 0x12);
-}
 
 /* Read the current options into the menu tables and keep a copy to detect changes. */
 static inline void loadOptions(void) {
@@ -3551,11 +3569,11 @@ static inline void loadOptions(void) {
     menuLoadPage(3);
     menuLoadPage(4);
     menuLoadPage(5);
-    memcpy(menuSavedWork, menuWork, 0x2C);
-    saveButtonConfig(0);
-    saveButtonConfig(1);
-    saveButtonConfig(2);
-    saveButtonConfig(3);
+    memcpy(&menuWork.saved, &menuWork.cur, 0x2C);
+    memcpy(menuWork.saved.buttons[0], menuWork.cur.buttons[0], sizeof(menuWork.cur.buttons[0]));
+    memcpy(menuWork.saved.buttons[1], menuWork.cur.buttons[1], sizeof(menuWork.cur.buttons[1]));
+    memcpy(menuWork.saved.buttons[2], menuWork.cur.buttons[2], sizeof(menuWork.cur.buttons[2]));
+    memcpy(menuWork.saved.buttons[3], menuWork.cur.buttons[3], sizeof(menuWork.cur.buttons[3]));
 }
 
 s32 optionsUpdateCard(TitleWork *work, void *slide) {
@@ -4911,7 +4929,6 @@ s32 cheatsSetColors(TitleWork *work, s32 cheatsOn) {
 
 s32 cheatsUpdate(TitleWork *work, void *slide) {
     OptionMenu *p = &work->menu;
-    s16 *b = menuWork;
     Obj2d *q;
     s32 s;
     if (work->menu.wait != 0) {
@@ -4933,7 +4950,7 @@ s32 cheatsUpdate(TitleWork *work, void *slide) {
                     p->cursor = 9;
                 }
                 s = p->cursor;
-            } while ((s != 1 && s != 9 && b[0xEA / 2] == 0)
+            } while ((s != 1 && s != 9 && cheatsWork[1] == 0)
                   || (s == 2 && !(optionData.unlockedCheats & 7))
                   || (s == 3 && !(optionData.unlockedCheats & 0x38))
                   || (s == 4 && !(optionData.unlockedCheats & 0xC0))
@@ -4944,7 +4961,7 @@ s32 cheatsUpdate(TitleWork *work, void *slide) {
             menuHighlightItem(work, 0, slide);
             menuUpdateArrows(work, 0, 2, 0);
             menuSetLabels(work, 0, 1, 0);
-            cheatsSetColors(work, b[0xEA / 2]);
+            cheatsSetColors(work, cheatsWork[1]);
         } else if (padAll.repeat & 0x20004) {
             do {
                 p->cursor += 1;
@@ -4952,7 +4969,7 @@ s32 cheatsUpdate(TitleWork *work, void *slide) {
                     p->cursor = 1;
                 }
                 s = p->cursor;
-            } while ((s != 1 && s != 9 && b[0xEA / 2] == 0)
+            } while ((s != 1 && s != 9 && cheatsWork[1] == 0)
                   || (s == 2 && !(optionData.unlockedCheats & 7))
                   || (s == 3 && !(optionData.unlockedCheats & 0x38))
                   || (s == 4 && !(optionData.unlockedCheats & 0xC0))
@@ -4963,7 +4980,7 @@ s32 cheatsUpdate(TitleWork *work, void *slide) {
             menuHighlightItem(work, 0, slide);
             menuUpdateArrows(work, 0, 2, 0);
             menuSetLabels(work, 0, 1, 0);
-            cheatsSetColors(work, b[0xEA / 2]);
+            cheatsSetColors(work, cheatsWork[1]);
         } else if (padAll.repeat & 0x40001) {
             if (menuChangeValue(work, 0, slide, -1, 0) != 0) {
                 menuUpdateArrows(work, 0, 3, 0);
@@ -4982,7 +4999,7 @@ s32 cheatsUpdate(TitleWork *work, void *slide) {
         menuHighlightItem(work, 0, slide);
         menuUpdateArrows(work, 0, 2, 0);
         menuSetLabels(work, 0, 1, 0);
-        cheatsSetColors(work, b[0xEA / 2]);
+        cheatsSetColors(work, cheatsWork[1]);
         q = p->items[9];
         q->flags &= 0xFFFF7FFF;
         setSpriteCmd(q, p->cmdPress);

@@ -835,9 +835,10 @@ s32 dbgPadMenu(DbgPadMenu *p, u32 msg) {
 }
 
 s32 dbgPadMenuItem(DbgPadMenu *menu, u16 item) {
-    u8 *p;
+    HSD_PadStatus *p;
     s32 i;
-    u8 e, a, b, c, d;
+    s8 e, a, b;
+    u8 c, d;
     switch (item) {
     case 0x100:
         dbgPrintf("    PADCONFIG MENU\n\n");
@@ -986,14 +987,14 @@ s32 dbgPadMenuItem(DbgPadMenu *menu, u16 item) {
         dbgPrintf("\n");
         for (i = 0; i < 4; i++) {
             dbgPrintPad(&padStates[i]);
-            p = (u8 *) &HSD_PadCopyStatus[(u8)i];
-            e = p[0x18];
-            a = p[0x1A];
-            b = p[0x1B];
-            c = p[0x1C];
-            d = p[0x1D];
-            dbgPrintf("(%+3d %+3d) ", (s8)e, (s8)p[0x19]);
-            dbgPrintf("(%+3d %+3d) ", (s8)a, (s8)b);
+            p = &HSD_PadCopyStatus[(u8)i];
+            e = p->stickX;
+            a = p->subStickX;
+            b = p->subStickY;
+            c = p->analogL;
+            d = p->analogR;
+            dbgPrintf("(%+3d %+3d) ", e, p->stickY);
+            dbgPrintf("(%+3d %+3d) ", a, b);
             dbgPrintf("%3d %3d\n", c, d);
         }
         break;

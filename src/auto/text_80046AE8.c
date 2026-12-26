@@ -667,18 +667,19 @@ void fn_80048058(s32 unused0, s32 unused1) {
 }
 
 s32 stageCheckBehindFlag(Model *model, s32 joint) {
-    f32 buf[16];
+    Mtx mtx;
+    Vec pad; /* needs 12 more bytes of frame here; cause unknown */
     s32 hide;
-    char *p;
+    MtxPtr p;
 
     hide = 0;
     if (joint < 0) {
         return 0;
     }
     eobj_setup_matrix(model->joints[joint].jobj);
-    p = (char *) model->joints[joint].jobj->mtx;
-    PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) p, (MtxPtr) &buf[3]);
-    if (buf[14] >= 0.0f) {
+    p = model->joints[joint].jobj->mtx;
+    PSMTXConcat(stageCamCObj->view_mtx, p, mtx);
+    if (mtx[2][3] >= 0.0f) {
         hide = 1;
     }
     if (hide != 0) {
@@ -690,10 +691,11 @@ s32 stageCheckBehindFlag(Model *model, s32 joint) {
 }
 
 s32 stageCheckBehind(Model *model, s32 joint) {
-    f32 buf[16];
+    Mtx mtx;
+    Vec pad; /* needs 12 more bytes of frame here; cause unknown */
     s32 hide;
     HSD_JObj *o;
-    char *p;
+    MtxPtr p;
 
     hide = 0;
     if (joint < 0) {
@@ -704,9 +706,9 @@ s32 stageCheckBehind(Model *model, s32 joint) {
             HSD_JObjSetupMatrixSub(o);
         }
     }
-    p = (char *) model->joints[joint].jobj->mtx;
-    PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) p, (MtxPtr) &buf[3]);
-    if (buf[14] >= 0.0f) {
+    p = model->joints[joint].jobj->mtx;
+    PSMTXConcat(stageCamCObj->view_mtx, p, mtx);
+    if (mtx[2][3] >= 0.0f) {
         hide = 1;
     }
     if (hide != 0) {

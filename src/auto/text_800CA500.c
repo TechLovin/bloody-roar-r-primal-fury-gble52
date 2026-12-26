@@ -3204,7 +3204,7 @@ u32 *fxOpPart(FxOwner *obj, FxScript *script, u32 *p) {
     case 40: {
         s32 i, end, n;
         s32 dstCol, srcCol;
-        f32 *mtx;
+        MtxPtr mtx;
         q = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         dstCol = (u16)(q[1] >> 16);
         srcCol = (u16)q[1];
@@ -3215,9 +3215,9 @@ u32 *fxOpPart(FxOwner *obj, FxScript *script, u32 *p) {
         } else {
             end = i + 1;
         }
-        mtx = (f32 *)modelGetMappedJointMtx(obj->target->motion, obj->target->model, *(s32 *)b);
+        mtx = modelGetMappedJointMtx(obj->target->motion, obj->target->model, *(s32 *)b);
         for (; i < end; i++) {
-            d4_mtx_copy_col(obj->models[i]->model->joints[q[0]].mtx, dstCol, (f32 (*)[4])mtx, srcCol);
+            d4_mtx_copy_col(obj->models[i]->model->joints[q[0]].mtx, dstCol, mtx, srcCol);
         }
         p = q + 2;
         break;

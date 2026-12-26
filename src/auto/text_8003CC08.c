@@ -484,10 +484,9 @@ void chrSetEnemy(Chr *chr, Chr *enemy) {
 s32 chrCount(s32 unused) {
     s32 n = 0;
     s32 i;
-    s32 **g = (s32 **)&gameWork;
     for (i = 0; i < 4; i++) {
-        s32 *e = g[0x668 / 4 + i];
-        if (e != NULL && (*e & 1)) n++;
+        Chr *chr = gameWork.chrs[i];
+        if (chr != NULL && (chr->chrState & 1)) n++;
     }
     return n;
 }

@@ -616,21 +616,21 @@ static inline void camVecCopy(Vec *out, Vec *a) {
 }
 
 /* World position of a joint: the translation column of its matrix. */
-static inline void camJointPos(Vec *out, char *joint) {
-    f32 *m = (f32 *)(joint + 0x44);
-    out->x = m[3];
-    out->y = m[7];
-    out->z = m[11];
+static inline void camJointPos(Vec *out, HSD_JObj *joint) {
+    MtxPtr m = joint->mtx;
+    out->x = m[0][3];
+    out->y = m[1][3];
+    out->z = m[2][3];
 }
 
 /* The character's body joint. */
-static inline char *camCharJoint(Chr *chr) {
-    return (char *) chr->model->joints[3].jobj;
+static inline HSD_JObj *camCharJoint(Chr *chr) {
+    return chr->model->joints[3].jobj;
 }
 
 /* World position of a character's body joint. */
 static inline void camCharPos(Vec *out, Chr *chr) {
-    char *joint = camCharJoint(chr);
+    HSD_JObj *joint = camCharJoint(chr);
     camJointPos(out, joint);
 }
 
@@ -1078,7 +1078,7 @@ void fightCamPrint(FightCam *cam, s32 unused1) {
     if (cam != NULL) {
         HSD_CObj *h;
         f32 f;
-        f32 *p;
+        MtxPtr p;
         dbgPrintf("FLAG%x mode%d step%d no%d camera%x bone%d,%d\n", cam->flags, cam->mode, cam->step, cam->no, cam->unk14, cam->joint, cam->enemyJoint);
         dbgPrintf("M_FLAG%x M_SPD%4.2f M_RATE%4.2f ANG%4.2f ROLL%4.2f\n", cam->moveFlags, cam->moveSpeed, cam->moveRate, 0.005493164f * cam->fov, 0.005493164f * camGetAngleY(0));
         dbgPrintf("POS%4.2f,%4.2f,%4.2f\n", cam->eye.x, cam->eye.y, cam->eye.z);
@@ -1086,15 +1086,15 @@ void fightCamPrint(FightCam *cam, s32 unused1) {
         h = camGetCObj(0);
         f = HSD_CObjGetFov(h);
         dbgPrintf("VIEW MTX\n");
-        p = (f32 *) HSD_CObjGetViewingMtxPtr(h);
-        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
-        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[4], p[5], p[6], p[7]);
-        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[8], p[9], p[10], p[11]);
+        p = HSD_CObjGetViewingMtxPtr(h);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0][0], p[0][1], p[0][2], p[0][3]);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[1][0], p[1][1], p[1][2], p[1][3]);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[2][0], p[2][1], p[2][2], p[2][3]);
         dbgPrintf("INV VIEW MTX\n");
-        p = (f32 *) HSD_CObjGetInvViewingMtxPtr(h);
-        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
-        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[4], p[5], p[6], p[7]);
-        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[8], p[9], p[10], p[11]);
+        p = HSD_CObjGetInvViewingMtxPtr(h);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0][0], p[0][1], p[0][2], p[0][3]);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[1][0], p[1][1], p[1][2], p[1][3]);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[2][0], p[2][1], p[2][2], p[2][3]);
         dbgPrintf("FOV %4.2f\n", f);
     }
 }

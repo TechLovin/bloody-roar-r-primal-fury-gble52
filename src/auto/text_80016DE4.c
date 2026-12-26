@@ -186,8 +186,8 @@ void colSetBindJoints(ColSet *a, Model *b) {
             if (idx < 0) {
                 r = sysWork.identityMtx;
             } else {
-                char *t = (char *) b->joints[idx].jobj;
-                if (t != NULL) r = t + 0x44;
+                HSD_JObj *jobj = b->joints[idx].jobj;
+                if (jobj != NULL) r = jobj->mtx;
             }
             f->mtx = r;
             a->shapes[i].mtx2 = 0;

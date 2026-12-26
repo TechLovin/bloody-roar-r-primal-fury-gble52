@@ -3891,8 +3891,8 @@ typedef struct PoseEditor {
 
 void faceEditDraw(u8 *menu) {
     PoseEditor *m = (PoseEditor *)menu;
-    u8 *o = (u8 *) gameWork.chrs[0]->model;
-    u8 *e;
+    Model *o = gameWork.chrs[0]->model;
+    ModelJoint *e;
     s32 i;
     f32 v[4];
 
@@ -3929,9 +3929,9 @@ void faceEditDraw(u8 *menu) {
                 } else {
                     dbgPrintf("BONE : %d(%f)\n", m->joint + 0x5A, m->boneValue);
                 }
-                e = (u8 *) &((Model *) o)->joints[m->joint + 0x5A];
+                e = &o->joints[m->joint + 0x5A];
                 if ((m->flags & 0x400) || m->msgTime != 0) {
-                    dbgDrawAxes(0, jobjGetMtx(((ModelJoint *) e)->jobj), 1.5f);
+                    dbgDrawAxes(0, jobjGetMtx(e->jobj), 1.5f);
                     if (m->msgTime != 0) {
                         m->msgTime--;
                     }
@@ -3940,23 +3940,23 @@ void faceEditDraw(u8 *menu) {
                     switch (m->kind) {
                     case 0:
                         dbgPrintf("ROTAT\n");
-                        quatCopy((Quaternion *)&v, (Quaternion *)(e + 0x24));
-                        axisToRot(&sysWork.workVec[0].x, (f32 *) (e + 0x24));
+                        quatCopy((Quaternion *)&v, &e->quat);
+                        axisToRot(&sysWork.workVec[0].x, &e->quat.x);
                         dbgPrintf("ROT X : %f\n", sysWork.workVec[0].x);
                         dbgPrintf("ROT Y : %f\n", sysWork.workVec[0].y);
                         dbgPrintf("ROT Z : %f\n", sysWork.workVec[0].w);
                         break;
                     case 1:
                         dbgPrintf("TRANS\n");
-                        quatCopy((Quaternion *)&v, (Quaternion *)(e + 4));
+                        quatCopy((Quaternion *)&v, (Quaternion *) &e->translate);
                         break;
                     case 2:
                         dbgPrintf("SCALE\n");
-                        quatCopy((Quaternion *)&v, (Quaternion *)(e + 0x14));
+                        quatCopy((Quaternion *)&v, (Quaternion *) &e->scale);
                         break;
                     }
                     if (m->kind == 0) {
-                        dbgDrawAxes(0, jobjGetMtx(((ModelJoint *) e)->jobj), 1.5f);
+                        dbgDrawAxes(0, jobjGetMtx(e->jobj), 1.5f);
                     } else {
                         dbgPrintf("X : %f\n", v[0]);
                         dbgPrintf("Y : %f\n", v[1]);
@@ -4096,7 +4096,7 @@ void faceEditUpdate(void *menu) {
     PoseEditor *m = menu;
     Chr *chr = gameWork.chrs[0];
     JointPose *poses = m->poses;
-    u8 *obj = (u8 *) chr->model;
+    Model *obj = chr->model;
     JointPose tmp[13];
     JointPose *file;
     char path[0x100];
@@ -4113,7 +4113,7 @@ void faceEditUpdate(void *menu) {
             m->flags &= ~0x3C00;
             if (!(m->flags & 0x200)) {
                 for (i = 0; i < 13; i++) {
-                    poseToJoint(&((Model *) obj)->joints[i + 0x5A], &m->cur[i]);
+                    poseToJoint(&obj->joints[i + 0x5A], &m->cur[i]);
                 }
             }
         }
@@ -4146,7 +4146,7 @@ void faceEditUpdate(void *menu) {
             } else if (m->flags & 0x4000) {
                 if (m->msgTime == 0) {
                     for (i = 0; i < 13; i++) {
-                        poseFromJoint(&m->cur[i], &((Model *) obj)->joints[i + 0x5A]);
+                        poseFromJoint(&m->cur[i], &obj->joints[i + 0x5A]);
                     }
                 }
                 if (++m->msgTime > 20) {
@@ -4166,7 +4166,7 @@ void faceEditUpdate(void *menu) {
                     if (boneCountUp(&m->motTime, m->motFrame, m->speed) != 0) {
                         if (poses != NULL) {
                             for (i = 0; i < 13; i++) {
-                                poseToJoint(&((Model *) obj)->joints[i + 0x5A], &poses[i + m->frame * 13]);
+                                poseToJoint(&obj->joints[i + 0x5A], &poses[i + m->frame * 13]);
                             }
                         }
                         m->motTime = -1.0f;
@@ -4174,7 +4174,7 @@ void faceEditUpdate(void *menu) {
                         left = m->motFrame - m->motTime;
                         if (poses != NULL) {
                             for (i = 0; i < 13; i++) {
-                                poseBlendJoint((f32 *) (&((Model *) obj)->joints[i + 0x5A]), (f32 *) (&poses[i + m->frame * 13]), left);
+                                poseBlendJoint((f32 *) (&obj->joints[i + 0x5A]), (f32 *) (&poses[i + m->frame * 13]), left);
                             }
                         }
                     }
@@ -4237,7 +4237,7 @@ void faceEditUpdate(void *menu) {
                 both = 0;
             }
             if (m->flags & 2) {
-                ModelJoint *e = &((Model *) obj)->joints[m->joint + 0x5A];
+                ModelJoint *e = &obj->joints[m->joint + 0x5A];
                 if (!(padAll.held & 0xC10)) {
                     if (padAll.repeat & 8) {
                         m->boneValue += 0.01f;
@@ -4371,7 +4371,7 @@ void faceEditUpdate(void *menu) {
                 padClearFlagOnPress(&m->flags, 0x200, 1);
             }
             for (i = 0; i < 13; i++) {
-                poseFromJoint(&m->cur[i], &((Model *) obj)->joints[i + 0x5A]);
+                poseFromJoint(&m->cur[i], &obj->joints[i + 0x5A]);
             }
         }
         break;

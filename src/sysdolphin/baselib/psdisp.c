@@ -261,7 +261,7 @@ static inline void setupChanColor(HSD_Particle *p) {
     GXColor prim;
     GXColor amb;
     GXColor mat;
-    u8 *lobj;
+    HSD_LObj *lobj;
 
     if (p->kind & 0x80000000) {
         getColorMatAmb(p, &mat, &amb);
@@ -277,9 +277,9 @@ static inline void setupChanColor(HSD_Particle *p) {
             psMatColor = prim;
             GXSetChanMatColor(0, prim);
         }
-        lobj = (u8 *) HSD_LObjGetActiveByID(0x100);
+        lobj = HSD_LObjGetActiveByID(0x100);
         if (lobj != NULL) {
-            HSD_MulColor((u8 *) &amb, lobj + 0x10, (u8 *) &amb);
+            HSD_MulColor((u8 *) &amb, (u8 *) &lobj->color, (u8 *) &amb);
         } else {
             amb.r = amb.g = amb.b = 0;
         }
