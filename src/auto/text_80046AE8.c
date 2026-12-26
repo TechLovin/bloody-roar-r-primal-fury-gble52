@@ -335,12 +335,12 @@ f32 stageGetGroundY(s32 unused) {
     return stage->groundY;
 }
 
-f32 *stageGetCenterMtx(s32 unused0) {
+MtxPtr stageGetCenterMtx(s32 unused0) {
     Stage *stage = gameWork.fight->stage;
     if (stage == NULL) {
-        return sysWork.identityMtx[0];
+        return sysWork.identityMtx;
     }
-    return stage->centerMtx[0];
+    return stage->centerMtx;
 }
 
 static inline void copyVec800474AC(Vec *dst, Vec *src) {

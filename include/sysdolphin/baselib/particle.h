@@ -68,6 +68,23 @@ typedef struct HSD_Particle {
     s32 (*callback)(struct HSD_Particle *);
 } HSD_Particle; /* size 0x98 */
 
+/* A file with the generators of a particle bank. The pointers are offsets until psInitDataBankLocate. */
+typedef struct PsCmdFile {
+    /* 0x00 */ u16 version; /* 0, or 0x40 to 0x43 */
+    /* 0x02 */ u16 bank; /* its number in the game */
+    /* 0x04 */ union {
+        struct {
+            s32 count;
+            HSD_psCmdList *lists[1];
+        } all; /* version 0 */
+        struct {
+            s32 first; /* number of the first one */
+            s32 count;
+            HSD_psCmdList *lists[1];
+        } part; /* the others */
+    } u;
+} PsCmdFile;
+
 extern s32 (**psCallbackTable)(HSD_Particle *);
 extern u16 psAppSRTPeak;
 extern u16 psGeneratorPeak;
@@ -77,9 +94,9 @@ extern u16 psGeneratorCount;
 extern u16 psParticleCount;
 extern HSD_JObj *psPointJObjs[8];
 
-void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4);
-void psInitDataBankLocate(u8 *arg0, s32 *arg1, s32 *arg2);
-void psInitDataBank(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void psInitDataBankLoad(s32 arg0, PsCmdFile *file, s32 *arg2, s32 *arg3, s32 *arg4);
+void psInitDataBankLocate(PsCmdFile *file, s32 *arg1, s32 *arg2);
+void psInitDataBank(s32 arg0, PsCmdFile *file, s32 *tex, s32 *refs, s32 *forms);
 void psInit(s32 n);
 void psExit(void);
 HSD_Particle *psStartParticleSub(HSD_Particle *prev, s32 linkNo, s32 bank, s32 id, s32 flag);

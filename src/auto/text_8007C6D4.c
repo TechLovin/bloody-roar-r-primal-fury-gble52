@@ -1043,9 +1043,9 @@ u32 *scrOpAction(Script *owner, ScrThread *thread, u32 *p) {
         y = SCR_POS(SCR_LO(p[1]));
         switch (scrGetArg(cmd)) {
         case 0:
-            pos[0] = x + stageGetCenterMtx(0)[3];
+            pos[0] = x + stageGetCenterMtx(0)[0][3];
             pos[1] = stageGetGroundY(0);
-            pos[2] = y + stageGetCenterMtx(0)[11];
+            pos[2] = y + stageGetCenterMtx(0)[2][3];
             modelSetPos(chr->model, pos);
             break;
         case 1:

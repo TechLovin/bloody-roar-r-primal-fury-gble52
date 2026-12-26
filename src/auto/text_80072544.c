@@ -18,6 +18,7 @@
 #include "auto/text_80016DE4.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_80036D40.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8004A0F4.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
@@ -1796,7 +1797,7 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         w = *a;
         lobj = lightCreateAmbient(0, 0);
-        r = (s32)fightLightSet((LightSet *)w, lobj, *b, 0);
+        r = (s32)fightLightSet((FightWork *)w, lobj, *b, 0);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
@@ -1804,7 +1805,7 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         w = *a;
         lobj = lightCreateInfinite(0, 0);
-        r = (s32)fightLightSet((LightSet *)w, lobj, *b, 0);
+        r = (s32)fightLightSet((FightWork *)w, lobj, *b, 0);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
@@ -1812,7 +1813,7 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         w = *a;
         lobj = lightCreatePoint(0, 0);
-        r = (s32)fightLightSet((LightSet *)w, lobj, *b, 0);
+        r = (s32)fightLightSet((FightWork *)w, lobj, *b, 0);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
@@ -1820,14 +1821,14 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         w = *a;
         lobj = lightCreateSpot(0, 0);
-        r = (s32)fightLightSet((LightSet *)w, lobj, *b, 0);
+        r = (s32)fightLightSet((FightWork *)w, lobj, *b, 0);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
     case 27:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         w = *a;
-        r = (s32)fightLightSet((LightSet *)w, NULL, *b, 0);
+        r = (s32)fightLightSet((FightWork *)w, NULL, *b, 0);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;

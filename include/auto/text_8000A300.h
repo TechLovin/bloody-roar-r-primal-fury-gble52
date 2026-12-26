@@ -150,7 +150,17 @@ typedef struct DbgOptions {
 #define DBG_FOG 0x100
 
 extern SysWork sysWork;
-extern u8 videoConfig[0x40];
+/* The settings of the screen, changed in a debug menu. */
+typedef struct VideoConfig {
+    /* 0x00 */ s32 resolution;
+    /* 0x04 */ s32 buffer;
+    /* 0x08 */ s32 gamma;
+    /* 0x0C */ u8 padC[0x28];
+    /* 0x34 */ s32 zList;
+    /* 0x38 */ s32 zSort;
+    /* 0x3C */ s32 xfb; /* the first frame buffer */
+} VideoConfig;
+extern VideoConfig videoConfig;
 extern Options optionData;
 extern DbgOptions dbgOptions;
 extern PauseState pauseState;

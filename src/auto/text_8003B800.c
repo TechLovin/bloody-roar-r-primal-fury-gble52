@@ -114,7 +114,7 @@ void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
     if (p == NULL) {
         return;
     }
-    st = p->state;
+    st = p->step;
     if (player->flags & 0x20) {
         return;
     }
@@ -268,7 +268,7 @@ void playerDrawTime(Player *p, s32 arg1, s32 arg2, s32 arg3) {
     if (fight == NULL) {
         return;
     }
-    st = fight->state;
+    st = fight->step;
     switch (st) {
     case 0:
     case 1:

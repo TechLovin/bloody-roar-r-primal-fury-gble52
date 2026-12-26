@@ -7,6 +7,22 @@
 #include "auto/text_8003B800.h"
 #include "auto/text_8003CC08.h"
 
+/* The state of the replay. */
+typedef struct ReplayCtrl {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 entry;
+    /* 0x08 */ s32 end;
+    /* 0x0C */ s32 pos;
+    /* 0x10 */ s32 saveTime;
+    /* 0x14 */ s32 koStep; /* of fightKoReplay in the low byte, how it fades above, 0 when it does not run */
+    /* 0x18 */ s32 koTime;
+    /* 0x1C */ s32 koPos; /* pos at the K.O. */
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 round;
+    /* 0x2C */ s32 difficulty;
+    /* 0x30 */ struct FightWork *fight;
+} ReplayCtrl;
 
 void rankingInitTable(RankEntry *entry, s32 arg1);
 void rankingInit(s32 arg0);
@@ -34,7 +50,7 @@ void fn_8003FF2C(s32 arg0);
 void replayEnd(); /* no parameter list: callers pass different arguments */
 s32 replayState(); /* no parameter list: callers pass different arguments */
 s32 fn_8003FFA8(s32 arg0);
-void *replayGetWork(void);
+ReplayCtrl *replayGetWork(void);
 s32 fn_8003FFD4(); /* no parameter list: callers pass different arguments */
 void opponentsForPlayer(Player *a, s32 arg1);
 void opponentsInitArcade(Player *a);

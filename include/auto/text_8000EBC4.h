@@ -2,6 +2,7 @@
 #define AUTO_TEXT_8000EBC4_H
 
 #include "common.h"
+#include "sysdolphin/baselib/particle.h"
 #include "auto/text_80007778.h"
 #include "sysdolphin/baselib/archive.h"
 #include "sysdolphin/baselib/fog.h"
@@ -21,6 +22,14 @@ typedef struct SceneData {
 } SceneData;
 
 /* A loaded file and the data found in it, by file type. */
+/* The files of a particle bank, by their extensions. */
+typedef struct ParticleFiles {
+    /* 0x0 */ PsCmdFile *ptl;
+    /* 0x4 */ s32 *txg;
+    /* 0x8 */ s32 *ref;
+    /* 0xC */ void *txf; /* may be missing */
+} ParticleFiles;
+
 typedef struct Asset {
     /* 0x00 */ u32 flags;
     /* 0x04 */ u32 unk4;
@@ -30,7 +39,7 @@ typedef struct Asset {
     /* 0x28 */ SceneData *sceneData;
     /* 0x2C */ u32 jcv;
     /* 0x30 */ u32 motion;
-    /* 0x34 */ u32 particles;
+    /* 0x34 */ ParticleFiles *particles;
     /* 0x38 */ u32 textures;
     /* 0x3C */ u32 sequence;
 } Asset; /* size 0x40 */

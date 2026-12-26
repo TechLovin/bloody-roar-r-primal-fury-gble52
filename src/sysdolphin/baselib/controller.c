@@ -6,85 +6,16 @@
 #include "dolphin/pad.h"
 #include "math.h"
 
-typedef struct PadEnt150 {
-    u16 bits;
-    u8 pad2[8];
-    s8 axis;
-    u8 pad[1];
-} PadEnt150;
-typedef struct PadSet150 {
-    PadEnt150 e[4];
-    s32 extra;
-} PadSet150;
-typedef struct PadHist150 {
-    u8 count;
-    u8 head;
-    u8 tail;
-    u8 filled;
-    u8 mode;
-    u8 pad5[3];
-    PadSet150 *buf;
-    s32 repeatStart;
-    s32 repeatInterval;
-    u8 pad14[0x12];
-    s8 scaleStick;
-    u8 scaleTrigger;
-    u8 scaleAnalog;
-    u8 crossDir;
-    u8 flag;
-    u8 flag2;
-} PadHist150;
-typedef struct PadSlot {
-    u32 cur;
-    u32 prev;
-    u32 pressed;
-    u32 repeat;
-    u32 released;
-    s32 timer;
-    u8 b18[8];
-    f32 f20[8];
-    u8 pad40[2];
-    u8 b42;
-} PadSlot;
-/* The state of the library, HSD_PadLibData. */
-typedef struct PadLibData {
-    /* 0x00 */ u8 qnum;
-    /* 0x01 */ u8 qread;
-    /* 0x02 */ u8 qwrite;
-    /* 0x03 */ u8 qcount;
-    /* 0x04 */ s32 qtype;
-    /* 0x08 */ PadSet150 *queue;
-    /* 0x0C */ s32 repeat_start;
-    /* 0x10 */ s32 repeat_interval;
-    /* 0x14 */ u8 adc_type;
-    /* 0x15 */ u8 adc_th;
-    /* 0x18 */ f32 adc_angle;
-    /* 0x1C */ u8 clamp_stickType;
-    /* 0x1D */ u8 clamp_stickShift;
-    /* 0x1E */ u8 clamp_stickMax;
-    /* 0x1F */ u8 clamp_stickMin;
-    /* 0x20 */ u8 clamp_analogLRShift;
-    /* 0x21 */ u8 clamp_analogLRMax;
-    /* 0x22 */ u8 clamp_analogLRMin;
-    /* 0x23 */ u8 clamp_analogABShift;
-    /* 0x24 */ u8 clamp_analogABMax;
-    /* 0x25 */ u8 clamp_analogABMin;
-    /* 0x26 */ u8 scale_stick;
-    /* 0x27 */ u8 scale_analogLR;
-    /* 0x28 */ u8 scale_analogAB;
-    /* 0x29 */ u8 cross_dir;
-    /* 0x2A */ u8 reset_switch_status;
-    /* 0x2B */ u8 reset_switch;
-    /* 0x2C */ u16 rumble_max;
-    /* 0x30 */ void *rumble_free;
-} PadLibData;
+PadLibData HSD_PadLibData;
+HSD_PadStatus HSD_PadMasterStatus[4];
+HSD_PadStatus HSD_PadCopyStatus[4];
 
 u8 HSD_PadGetRawQueueCount(void) {
     s32 en;
     u8 v;
     s32 pad[2];
     en = OSDisableInterrupts();
-    v = HSD_PadLibData[3];
+    v = HSD_PadLibData.qcount;
     OSRestoreInterrupts(en);
     return v;
 }
@@ -92,49 +23,49 @@ u8 HSD_PadGetRawQueueCount(void) {
 static const u32 padDirBits[4] = { 0x80000000, 0x40000000, 0x20000000, 0x10000000 };
 
 void HSD_PadRenewRawStatus(void) {
-    PadSet150 cur;
+    HSD_PadData cur;
     u8 spare[0x20];
-    PadHist150 *h = (PadHist150 *)HSD_PadLibData;
-    PadSet150 *prev;
+    PadLibData *h = &HSD_PadLibData;
+    HSD_PadData *prev;
     u32 flags;
     int i;
     HSD_PadRumbleInterpret();
-    cur.extra = PADRead((PADStatus *) &cur);
-    prev = (PadSet150 *)((u8 *)h->buf + h->tail * 0x34);
-    if (h->filled == h->count) {
-        switch (h->mode) {
+    cur.motors = PADRead(cur.stat);
+    prev = &h->queue[h->qwrite];
+    if (h->qcount == h->qnum) {
+        switch (h->qtype) {
         case 0: {
-            PadSet150 *n;
-            h->head = (h->head + 1) % h->count;
-            n = (PadSet150 *)((u8 *)h->buf + h->head * 0x34);
-            if (h->count != 1) {
-                n->e[0].bits = prev->e[0].bits | n->e[0].bits;
-                n->e[1].bits = prev->e[1].bits | n->e[1].bits;
-                n->e[2].bits = prev->e[2].bits | n->e[2].bits;
-                n->e[3].bits = prev->e[3].bits | n->e[3].bits;
+            HSD_PadData *n;
+            h->qread = (h->qread + 1) % h->qnum;
+            n = &h->queue[h->qread];
+            if (h->qnum != 1) {
+                n->stat[0].button = prev->stat[0].button | n->stat[0].button;
+                n->stat[1].button = prev->stat[1].button | n->stat[1].button;
+                n->stat[2].button = prev->stat[2].button | n->stat[2].button;
+                n->stat[3].button = prev->stat[3].button | n->stat[3].button;
             } else {
-                cur.e[0].bits = cur.e[0].bits | n->e[0].bits;
-                cur.e[1].bits = cur.e[1].bits | n->e[1].bits;
-                cur.e[2].bits = cur.e[2].bits | n->e[2].bits;
-                cur.e[3].bits = cur.e[3].bits | n->e[3].bits;
+                cur.stat[0].button = cur.stat[0].button | n->stat[0].button;
+                cur.stat[1].button = cur.stat[1].button | n->stat[1].button;
+                cur.stat[2].button = cur.stat[2].button | n->stat[2].button;
+                cur.stat[3].button = cur.stat[3].button | n->stat[3].button;
             }
             break;
         }
         case 1:
-            h->head = (h->head + 1) % h->count;
+            h->qread = (h->qread + 1) % h->qnum;
             break;
         case 2:
             goto skip;
         }
     } else {
-        h->filled = h->filled + 1;
+        h->qcount = h->qcount + 1;
     }
     *prev = cur;
-    h->tail = (h->tail + 1) % h->count;
+    h->qwrite = (h->qwrite + 1) % h->qnum;
 skip:
     flags = 0;
     for (i = 0; i < 4; i++) {
-        if (cur.e[i].axis == -1) {
+        if (cur.stat[i].err == -1) {
             flags |= padDirBits[i];
         }
     }
@@ -142,48 +73,48 @@ skip:
         PADReset(flags);
     }
     if (OSGetResetSwitchState() != 0) {
-        h->flag = 1;
-    } else if (h->flag != 0) {
-        h->flag2 = 1;
-        h->flag = 0;
+        h->reset_switch_status = 1;
+    } else if (h->reset_switch_status != 0) {
+        h->reset_switch = 1;
+        h->reset_switch_status = 0;
     }
 }
 
 void HSD_PadFlushQueue(s32 arg0) {
     s32 en;
     s32 pad[4];
-    u8 *p = HSD_PadLibData;
-    u8 *b;
-    u8 *a;
+    PadLibData *p = &HSD_PadLibData;
+    HSD_PadData *b;
+    HSD_PadData *a;
     u8 v;
     en = OSDisableInterrupts();
     switch (arg0) {
     case 0:
-        while (p[3] > 1) {
-            u8 old = p[1];
-            a = *(u8 **)(p + 8) + old * 0x34;
-            p[1] = (old + 1) % p[0];
-            b = *(u8 **)(p + 8) + p[1] * 0x34;
-            *(u16 *)(b + 0x0) = *(u16 *)(a + 0x0) | *(u16 *)(b + 0x0);
-            *(u16 *)(b + 0xC) = *(u16 *)(a + 0xC) | *(u16 *)(b + 0xC);
-            *(u16 *)(b + 0x18) = *(u16 *)(a + 0x18) | *(u16 *)(b + 0x18);
-            *(u16 *)(b + 0x24) = *(u16 *)(a + 0x24) | *(u16 *)(b + 0x24);
-            p[3] = p[3] - 1;
+        while (p->qcount > 1) {
+            u8 old = p->qread;
+            a = &p->queue[old];
+            p->qread = (old + 1) % p->qnum;
+            b = &p->queue[p->qread];
+            b->stat[0].button = a->stat[0].button | b->stat[0].button;
+            b->stat[1].button = a->stat[1].button | b->stat[1].button;
+            b->stat[2].button = a->stat[2].button | b->stat[2].button;
+            b->stat[3].button = a->stat[3].button | b->stat[3].button;
+            p->qcount = p->qcount - 1;
         }
         break;
     case 1:
-        p[1] = p[2];
-        p[3] = 0;
+        p->qread = p->qwrite;
+        p->qcount = 0;
         break;
     case 2:
-        if (p[3] > 1) {
-            if (p[2] != 0) {
-                v = p[2] - 1;
+        if (p->qcount > 1) {
+            if (p->qwrite != 0) {
+                v = p->qwrite - 1;
             } else {
-                v = p[0] - 1;
+                v = p->qnum - 1;
             }
-            p[1] = v;
-            p[3] = 1;
+            p->qread = v;
+            p->qcount = 1;
         }
         break;
     }
@@ -219,9 +150,7 @@ static inline f32 rsqrt80150C68(f32 x) {
     return x;
 }
 
-void HSD_PadClampCheck3(u8 *arg0, u8 *arg1, u8 shift, s8 min, s8 max) {
-    s8 *x = (s8 *)arg0;
-    s8 *y = (s8 *)arg1;
+void HSD_PadClampCheck3(s8 *x, s8 *y, u8 shift, s8 min, s8 max) {
     f32 r = rsqrt80150C68((f32)*x * (f32)*x + (f32)*y * (f32)*y);
     if (r < min) {
         *x = *y = 0;
@@ -251,8 +180,8 @@ static inline f32 sqrt_150(f32 d) {
     return d;
 }
 
-void HSD_PadADConvertCheck1(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    u8 *g = HSD_PadLibData;
+void HSD_PadADConvertCheck1(u32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    PadLibData *g = &HSD_PadLibData;
     f32 len;
     f32 ang;
     f32 t;
@@ -266,8 +195,8 @@ void HSD_PadADConvertCheck1(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32
     } else {
         ang = atan2((f32) arg2, (f32) arg1);
     }
-    t = 0.5f * *(f32 *)(g + 0x18);
-    if (!(len < (f32) (s8) g[0x15])) {
+    t = 0.5f * g->adc_angle;
+    if (!(len < (f32) g->adc_th)) {
         if (ang < -2.356194490192345 + t) {
             *arg0 |= arg5;
         }
@@ -286,134 +215,133 @@ void HSD_PadADConvertCheck1(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32
     }
 }
 
-void HSD_PadCrossDir(u8 *arg0) {
-    u32 *flags = (u32 *)arg0;
-    switch (HSD_PadLibData[0x29]) {
+void HSD_PadCrossDir(HSD_PadStatus *mp) {
+    switch (HSD_PadLibData.cross_dir) {
     case 0:
         break;
     case 1:
-        if (*flags & 0xC) {
-            *flags &= ~3;
+        if (mp->button & 0xC) {
+            mp->button &= ~3;
         }
         break;
     case 2:
-        if (*flags & 3) {
-            *flags &= ~0xC;
+        if (mp->button & 3) {
+            mp->button &= ~0xC;
         }
         break;
     case 3:
-        if (*flags & 0xC) {
-            if (*flags & 3) {
-                if (arg0[0x40] == 1) {
-                    *flags &= ~3;
+        if (mp->button & 0xC) {
+            if (mp->button & 3) {
+                if (mp->cross_dir == 1) {
+                    mp->button &= ~3;
                 } else {
-                    *flags &= ~0xC;
+                    mp->button &= ~0xC;
                 }
             } else {
-                arg0[0x40] = 1;
+                mp->cross_dir = 1;
             }
-        } else if (*flags & 3) {
-            arg0[0x40] = 2;
+        } else if (mp->button & 3) {
+            mp->cross_dir = 2;
         }
         break;
     }
 }
 
-static inline void HSD_PadClamp(PadSlot *mp) {
-    u8 *p = HSD_PadLibData;
-    switch (p[0x1C]) {
+static inline void HSD_PadClamp(HSD_PadStatus *mp) {
+    PadLibData *p = &HSD_PadLibData;
+    switch (p->clamp_stickType) {
     case 0:
-        HSD_PadClampCheck3(&mp->b18[0], &mp->b18[1], p[0x1D], p[0x1F], p[0x1E]);
-        HSD_PadClampCheck3(&mp->b18[2], &mp->b18[3], p[0x1D], p[0x1F], p[0x1E]);
+        HSD_PadClampCheck3(&mp->stickX, &mp->stickY, p->clamp_stickShift, p->clamp_stickMin, p->clamp_stickMax);
+        HSD_PadClampCheck3(&mp->subStickX, &mp->subStickY, p->clamp_stickShift, p->clamp_stickMin, p->clamp_stickMax);
         break;
     default:
         break;
     }
-    HSD_PadClampCheck1(&mp->b18[4], p[0x20], p[0x22], p[0x21]);
-    HSD_PadClampCheck1(&mp->b18[5], p[0x20], p[0x22], p[0x21]);
-    HSD_PadClampCheck1(&mp->b18[6], p[0x23], p[0x25], p[0x24]);
-    HSD_PadClampCheck1(&mp->b18[7], p[0x23], p[0x25], p[0x24]);
+    HSD_PadClampCheck1(&mp->analogL, p->clamp_analogLRShift, p->clamp_analogLRMin, p->clamp_analogLRMax);
+    HSD_PadClampCheck1(&mp->analogR, p->clamp_analogLRShift, p->clamp_analogLRMin, p->clamp_analogLRMax);
+    HSD_PadClampCheck1(&mp->analogA, p->clamp_analogABShift, p->clamp_analogABMin, p->clamp_analogABMax);
+    HSD_PadClampCheck1(&mp->analogB, p->clamp_analogABShift, p->clamp_analogABMin, p->clamp_analogABMax);
 }
 
-static inline void HSD_PadADConvert(PadSlot *mp) {
-    u8 *p = HSD_PadLibData;
-    switch (p[0x14]) {
+static inline void HSD_PadADConvert(HSD_PadStatus *mp) {
+    PadLibData *p = &HSD_PadLibData;
+    switch (p->adc_type) {
     case 0:
-        HSD_PadADConvertCheck1((s32 *)mp, mp->b18[0], mp->b18[1], 0x10000, 0x20000, 0x40000, 0x80000);
-        HSD_PadADConvertCheck1((s32 *)mp, mp->b18[2], mp->b18[3], 0x100000, 0x200000, 0x400000, 0x800000);
+        HSD_PadADConvertCheck1(&mp->button, mp->stickX, mp->stickY, 0x10000, 0x20000, 0x40000, 0x80000);
+        HSD_PadADConvertCheck1(&mp->button, mp->subStickX, mp->subStickY, 0x100000, 0x200000, 0x400000, 0x800000);
         break;
     default:
         break;
     }
 }
 
-static inline void HSD_PadScale(PadSlot *mp) {
-    u8 *p = HSD_PadLibData;
-    mp->f20[0] = (f32)(s8)mp->b18[0] / *(s8 *)(p + 0x26);
-    mp->f20[1] = (f32)(s8)mp->b18[1] / *(s8 *)(p + 0x26);
-    mp->f20[2] = (f32)(s8)mp->b18[2] / *(s8 *)(p + 0x26);
-    mp->f20[3] = (f32)(s8)mp->b18[3] / *(s8 *)(p + 0x26);
-    mp->f20[4] = (f32)mp->b18[4] / *(u8 *)(p + 0x27);
-    mp->f20[5] = (f32)mp->b18[5] / *(u8 *)(p + 0x27);
-    mp->f20[6] = (f32)mp->b18[6] / *(u8 *)(p + 0x28);
-    mp->f20[7] = (f32)mp->b18[7] / *(u8 *)(p + 0x28);
+static inline void HSD_PadScale(HSD_PadStatus *mp) {
+    PadLibData *p = &HSD_PadLibData;
+    mp->nml_stickX = (f32)mp->stickX / p->scale_stick;
+    mp->nml_stickY = (f32)mp->stickY / p->scale_stick;
+    mp->nml_subStickX = (f32)mp->subStickX / p->scale_stick;
+    mp->nml_subStickY = (f32)mp->subStickY / p->scale_stick;
+    mp->nml_analogL = (f32)mp->analogL / p->scale_analogLR;
+    mp->nml_analogR = (f32)mp->analogR / p->scale_analogLR;
+    mp->nml_analogA = (f32)mp->analogA / p->scale_analogAB;
+    mp->nml_analogB = (f32)mp->analogB / p->scale_analogAB;
 }
 
 #pragma push
 #pragma inline_depth(1)
 void HSD_PadRenewMasterStatus(void) {
-    PadHist150 *h = (PadHist150 *)HSD_PadLibData;
-    PadSlot *slot = (PadSlot *)((u8 *)h + 0x34);
-    PadEnt150 *src;
+    PadLibData *h = &HSD_PadLibData;
+    HSD_PadStatus *slot = HSD_PadMasterStatus;
+    PADStatus *src;
     s32 flags;
     int i;
     s32 en;
     s32 pad[2];
     en = OSDisableInterrupts();
-    if (h->filled != 0) {
-        src = h->buf[h->head].e;
-        flags = h->buf[h->head].extra;
-        h->head = (h->head + 1) % h->count;
-        h->filled--;
-        for (i = 0; i < 4; i++, slot = (PadSlot *)((u8 *)slot + 0x44), src++) {
-            slot->prev = slot->cur;
-            slot->b42 = src->axis;
-            slot->pad40[1] = (flags & padDirBits[i]) ? 1 : 0;
-            if ((s8)slot->b42 == 0) {
-                slot->cur = src->bits;
-                slot->b18[0] = src->pad2[0];
-                slot->b18[1] = src->pad2[1];
-                slot->b18[2] = src->pad2[2];
-                slot->b18[3] = src->pad2[3];
-                slot->b18[4] = src->pad2[4];
-                slot->b18[5] = src->pad2[5];
-                slot->b18[6] = src->pad2[6];
-                slot->b18[7] = src->pad2[7];
+    if (h->qcount != 0) {
+        src = h->queue[h->qread].stat;
+        flags = h->queue[h->qread].motors;
+        h->qread = (h->qread + 1) % h->qnum;
+        h->qcount--;
+        for (i = 0; i < 4; i++, slot++, src++) {
+            slot->last_button = slot->button;
+            slot->err = src->err;
+            slot->support_rumble = (flags & padDirBits[i]) ? 1 : 0;
+            if (slot->err == 0) {
+                slot->button = src->button;
+                slot->stickX = src->stickX;
+                slot->stickY = src->stickY;
+                slot->subStickX = src->substickX;
+                slot->subStickY = src->substickY;
+                slot->analogL = src->triggerLeft;
+                slot->analogR = src->triggerRight;
+                slot->analogA = src->analogA;
+                slot->analogB = src->analogB;
                 HSD_PadClamp(slot);
                 HSD_PadADConvert(slot);
                 HSD_PadScale(slot);
-                HSD_PadCrossDir((u8 *)slot);
-            } else if ((s8)slot->b42 == -3) {
-                slot->b42 = 0;
+                HSD_PadCrossDir(slot);
+            } else if (slot->err == -3) {
+                slot->err = 0;
             } else {
-                slot->cur = 0;
-                slot->b18[3] = 0; slot->b18[2] = 0; slot->b18[1] = 0; slot->b18[0] = 0;
-                slot->b18[7] = 0; slot->b18[6] = 0; slot->b18[5] = 0; slot->b18[4] = 0;
-                slot->f20[3] = 0.0f; slot->f20[2] = 0.0f;
-                slot->f20[1] = 0.0f; slot->f20[0] = 0.0f;
-                slot->f20[7] = 0.0f; slot->f20[6] = 0.0f;
-                slot->f20[5] = 0.0f; slot->f20[4] = 0.0f;
+                slot->button = 0;
+                slot->subStickY = 0; slot->subStickX = 0; slot->stickY = 0; slot->stickX = 0;
+                slot->analogB = 0; slot->analogA = 0; slot->analogR = 0; slot->analogL = 0;
+                slot->nml_subStickY = 0.0f; slot->nml_subStickX = 0.0f;
+                slot->nml_stickY = 0.0f; slot->nml_stickX = 0.0f;
+                slot->nml_analogB = 0.0f; slot->nml_analogA = 0.0f;
+                slot->nml_analogR = 0.0f; slot->nml_analogL = 0.0f;
             }
-            slot->pressed = slot->cur & (slot->prev ^ slot->cur);
-            slot->released = slot->prev & (slot->prev ^ slot->cur);
-            if ((slot->prev ^ slot->cur) != 0) {
-                slot->repeat = slot->pressed;
-                slot->timer = h->repeatStart;
-            } else if (--slot->timer != 0) {
+            slot->trigger = slot->button & (slot->last_button ^ slot->button);
+            slot->release = slot->last_button & (slot->last_button ^ slot->button);
+            if ((slot->last_button ^ slot->button) != 0) {
+                slot->repeat = slot->trigger;
+                slot->repeat_count = h->repeat_start;
+            } else if (--slot->repeat_count != 0) {
                 slot->repeat = 0;
             } else {
-                slot->repeat = slot->cur;
-                slot->timer = h->repeatInterval;
+                slot->repeat = slot->button;
+                slot->repeat_count = h->repeat_interval;
             }
         }
     }
@@ -422,74 +350,69 @@ void HSD_PadRenewMasterStatus(void) {
 
 #pragma pop
 void HSD_PadRenewCopyStatus(void) {
-    u8 *base = HSD_PadLibData;
-    PadSlot *src = (PadSlot *)(base + 0x34);
-    PadSlot *dst = (PadSlot *)(base + 0x144);
+    PadLibData *base = &HSD_PadLibData;
+    HSD_PadStatus *src = HSD_PadMasterStatus;
+    HSD_PadStatus *dst = HSD_PadCopyStatus;
     int i;
-    for (i = 0; i < 4; i++, src = (PadSlot *)((u8 *)src + 0x44), dst = (PadSlot *)((u8 *)dst + 0x44)) {
-        dst->prev = dst->cur;
-        dst->b42 = src->b42;
-        dst->pad40[1] = src->pad40[1];
-        if ((s8)dst->b42 == 0) {
-            dst->cur = src->cur;
-            dst->b18[0] = src->b18[0];
-            dst->b18[1] = src->b18[1];
-            dst->b18[2] = src->b18[2];
-            dst->b18[3] = src->b18[3];
-            dst->b18[4] = src->b18[4];
-            dst->b18[5] = src->b18[5];
-            dst->b18[6] = src->b18[6];
-            dst->b18[7] = src->b18[7];
-            dst->f20[0] = src->f20[0];
-            dst->f20[1] = src->f20[1];
-            dst->f20[2] = src->f20[2];
-            dst->f20[3] = src->f20[3];
-            dst->f20[4] = src->f20[4];
-            dst->f20[5] = src->f20[5];
-            dst->f20[6] = src->f20[6];
-            dst->f20[7] = src->f20[7];
+    for (i = 0; i < 4; i++, src++, dst++) {
+        dst->last_button = dst->button;
+        dst->err = src->err;
+        dst->support_rumble = src->support_rumble;
+        if (dst->err == 0) {
+            dst->button = src->button;
+            dst->stickX = src->stickX;
+            dst->stickY = src->stickY;
+            dst->subStickX = src->subStickX;
+            dst->subStickY = src->subStickY;
+            dst->analogL = src->analogL;
+            dst->analogR = src->analogR;
+            dst->analogA = src->analogA;
+            dst->analogB = src->analogB;
+            dst->nml_stickX = src->nml_stickX;
+            dst->nml_stickY = src->nml_stickY;
+            dst->nml_subStickX = src->nml_subStickX;
+            dst->nml_subStickY = src->nml_subStickY;
+            dst->nml_analogL = src->nml_analogL;
+            dst->nml_analogR = src->nml_analogR;
+            dst->nml_analogA = src->nml_analogA;
+            dst->nml_analogB = src->nml_analogB;
         } else {
-            dst->cur = 0;
-            dst->b18[3] = 0; dst->b18[2] = 0; dst->b18[1] = 0; dst->b18[0] = 0;
-            dst->b18[7] = 0; dst->b18[6] = 0; dst->b18[5] = 0; dst->b18[4] = 0;
-            dst->f20[3] = 0.0f; dst->f20[2] = 0.0f;
-            dst->f20[1] = 0.0f; dst->f20[0] = 0.0f;
-            dst->f20[7] = 0.0f; dst->f20[6] = 0.0f;
-            dst->f20[5] = 0.0f; dst->f20[4] = 0.0f;
+            dst->button = 0;
+            dst->subStickY = 0; dst->subStickX = 0; dst->stickY = 0; dst->stickX = 0;
+            dst->analogB = 0; dst->analogA = 0; dst->analogR = 0; dst->analogL = 0;
+            dst->nml_subStickY = 0.0f; dst->nml_subStickX = 0.0f;
+            dst->nml_stickY = 0.0f; dst->nml_stickX = 0.0f;
+            dst->nml_analogB = 0.0f; dst->nml_analogA = 0.0f;
+            dst->nml_analogR = 0.0f; dst->nml_analogL = 0.0f;
         }
-        dst->pressed = dst->cur & (dst->prev ^ dst->cur);
-        dst->released = dst->prev & (dst->prev ^ dst->cur);
-        if ((dst->prev ^ dst->cur) != 0) {
-            dst->repeat = dst->pressed;
-            dst->timer = *(s32 *)(base + 0xC);
-        } else if (--dst->timer != 0) {
+        dst->trigger = dst->button & (dst->last_button ^ dst->button);
+        dst->release = dst->last_button & (dst->last_button ^ dst->button);
+        if ((dst->last_button ^ dst->button) != 0) {
+            dst->repeat = dst->trigger;
+            dst->repeat_count = base->repeat_start;
+        } else if (--dst->repeat_count != 0) {
             dst->repeat = 0;
         } else {
-            dst->repeat = dst->cur;
-            dst->timer = *(s32 *)(base + 0x10);
+            dst->repeat = dst->button;
+            dst->repeat_count = base->repeat_interval;
         }
     }
 }
 
-u8 HSD_PadLibData[0x34];
-HSD_PadStatus HSD_PadMasterStatus[4];
-HSD_PadStatus HSD_PadCopyStatus[4];
-void HSD_PadInit(u8 arg0, s32 arg1, u16 arg2, s32 arg3) {
+void HSD_PadInit(u8 arg0, HSD_PadData *arg1, u16 arg2, HSD_PadRumbleListData *arg3) {
     static HSD_PadStatus statusDefault = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
     static PadLibData libDefault = {
         0, 0, 0, 0, 0, NULL, 45, 8, 0, 30, 0.0f, 0, 0, 127, 0, 0, 255, 0, 0, 255, 0, 127, 255, 255,
     };
-    PadHist150 *h = (PadHist150 *)HSD_PadLibData;
+    PadLibData *h = &HSD_PadLibData;
     int i;
-    *(PadLibData *)h = libDefault;
-    h->count = arg0;
-    h->buf = (PadSet150 *)arg1;
+    *h = libDefault;
+    h->qnum = arg0;
+    h->queue = arg1;
     HSD_PadRumbleInit(arg2, arg3);
     for (i = 0; i < 4; i++) {
-        HSD_PadStatus *mp = &HSD_PadMasterStatus[i];
-        HSD_PadStatus *cp = &HSD_PadCopyStatus[i];
-        *mp = statusDefault;
-        *cp = statusDefault;
+        HSD_PadMasterStatus[i] = statusDefault;
+        HSD_PadCopyStatus[i] = statusDefault;
     }
     PADInit();
 }

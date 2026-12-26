@@ -24,11 +24,11 @@
 #include "dolphin/mtx.h"
 
 #define PLAYER_IS_DOWN(p) \
-    (((*(u32 *)((p) + 0x120) & 0x30000) && !(*(u32 *)((p) + 0x120) & 0x08000000)) != 0)
+    ((((p)->actionFlags & 0x30000) && !((p)->actionFlags & 0x08000000)) != 0)
 #define PLAYER_IS_OPEN(p) \
-    ((!(*(u32 *)((p) + 0x124) & 0x80) || (*(u32 *)((p) + 0x124) & 0x80000000)) != 0)
+    ((!((p)->stateFlags & 0x80) || ((p)->stateFlags & 0x80000000)) != 0)
 #define PLAYER_IS_INVINCIBLE(p) \
-    ((*(u32 *)((p) + 0x120) & 0x40000) || ((PLAYER_IS_DOWN(p) && PLAYER_IS_OPEN(p)) != 0))
+    (((p)->actionFlags & 0x40000) || ((PLAYER_IS_DOWN(p) && PLAYER_IS_OPEN(p)) != 0))
 
 
 static inline void vec_scaleXYZ(f32 *x, f32 *y, f32 *z, f32 scale) {
@@ -514,7 +514,7 @@ void hitGetCenter(ColSet *set, f32 *center) {
 }
 
 s32 hitTest(Chr *arg0, Chr *arg1, f32 *arg2) {
-    u32 ret = PLAYER_IS_INVINCIBLE((u8 *) arg1);
+    u32 ret = PLAYER_IS_INVINCIBLE(arg1);
     u32 m = arg0->attackFlags & 0x1000;
     ColSet *set;
     s32 i;
@@ -1843,58 +1843,58 @@ void chrDrawCollision(Chr *arg0) {
     }
 }
 
-void lifeReset(u8 *p, s32 mode) {
+void lifeReset(Chr *p, s32 mode) {
     s32 mul;
     s16 v;
     u32 t;
-    *(s32 *)(p + 0x248) = 10;
-    mul = *(s32 *)(p + 0x28);
+    p->recoverRate = 10;
+    mul = p->unk28;
     switch (mode) {
     case 0:
-        *(s32 *)(p + 0x260) = 0x1E00;
+        p->beast = 0x1E00;
         if (gameWork.mode == 4) {
-            *(s32 *)(p + 0x260) = 0x3BFF;
+            p->beast = 0x3BFF;
         }
     case 1:
     case 2:
-        *(s32 *)(p + 0x240) = 0;
-        *(s32 *)(p + 0x23C) = 0;
-        *(s32 *)(p + 0x244) = 0;
-        v = gameWork.players[*(s32 *)(p + 4)].keptDamage;
+        p->damage = 0;
+        p->shownDamage = 0;
+        p->fixedDamage = 0;
+        v = gameWork.players[p->index].keptDamage;
         if (v != 0) {
-            *(s32 *)(p + 0x240) = v;
-            *(s32 *)(p + 0x23C) = v;
-            *(s32 *)(p + 0x244) = v;
-            gameWork.players[*(s32 *)(p + 4)].keptDamage = 0;
+            p->damage = v;
+            p->shownDamage = v;
+            p->fixedDamage = v;
+            gameWork.players[p->index].keptDamage = 0;
         }
         if (gameWork.mode == 8 || gameWork.mode == 9) {
-            *(s32 *)(p + 0x20) = gameWork.players[*(s32 *)(p + 4)].keptForm;
-            *(s32 *)(p + 0x260) = gameWork.players[*(s32 *)(p + 4)].keptBeast;
-            gameWork.players[*(s32 *)(p + 4)].keptForm = 0;
-            gameWork.players[*(s32 *)(p + 4)].keptBeast = 0x1E00;
+            p->form = gameWork.players[p->index].keptForm;
+            p->beast = gameWork.players[p->index].keptBeast;
+            gameWork.players[p->index].keptForm = 0;
+            gameWork.players[p->index].keptBeast = 0x1E00;
         }
-        *(s32 *)(p + 0x250) = *(s32 *)(p + 0x250) * mul / 100;
-        if (*(s32 *)(p + 0x260) == -1) {
-            *(s32 *)(p + 0x260) = 0;
+        p->maxLife = p->maxLife * mul / 100;
+        if (p->beast == -1) {
+            p->beast = 0;
         }
         break;
     case 3:
-        *(s32 *)(p + 0x250) = *(s32 *)(p + 0x250) * mul / 100;
-        t = *(u32 *)(p + 0x250);
-        *(u32 *)(p + 0x240) = t;
-        *(u32 *)(p + 0x23C) = t;
-        *(u32 *)(p + 0x244) = t;
-        if (*(s32 *)(p + 0x260) != -2) {
-            *(s32 *)(p + 0x260) = 0x1E00;
+        p->maxLife = p->maxLife * mul / 100;
+        t = p->maxLife;
+        p->damage = t;
+        p->shownDamage = t;
+        p->fixedDamage = t;
+        if (p->beast != -2) {
+            p->beast = 0x1E00;
         }
-        *(u32 *)(p + 0x124) |= 0x200000;
+        p->stateFlags |= 0x200000;
         break;
     }
     if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x800)) {
-        *(s32 *)(p + 0x260) = -2;
+        p->beast = -2;
     }
     if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x3000)) {
-        *(s32 *)(p + 0x260) = 0x3BFF;
+        p->beast = 0x3BFF;
     }
 }
 
@@ -1904,7 +1904,7 @@ void lifeInit(Chr *arg0, s32 mode) {
     arg0->addedDamage = 0;
     arg0->lastDamage = 0;
     arg0->pendingBeast = 0;
-    lifeReset((u8 *) arg0, mode);
+    lifeReset(arg0, mode);
 }
 
 s32 gaugeIsReady(Chr *arg0, s32 unused1) {

@@ -46,7 +46,7 @@ typedef struct FxViewCam {
 
 typedef struct JointViewer {
     /* 0x00 */ Model *model;
-    /* 0x04 */ s32 control;
+    /* 0x04 */ struct FxControl *control;
     /* 0x08 */ s32 cursor;
     /* 0x0C */ s32 joint;
     /* 0x10 */ s32 kind; /* index into fxViewTsrNames */
@@ -58,7 +58,7 @@ typedef struct JointViewer {
 typedef struct TxgViewer {
     /* 0x00 */ Txg *txg;
     /* 0x04 */ HSD_GObj *gobj;
-    /* 0x08 */ s32 control;
+    /* 0x08 */ struct FxControl *control;
     /* 0x0C */ u8 padC[0x20];
 } TxgViewer; /* size: 0x2C */
 
@@ -94,7 +94,7 @@ void fxViewGridCreate(void);
 void fxViewGridDraw(HSD_GObj *unused0, u32 unused1);
 void fxViewToolsCreate(void);
 void fxViewFileCreate(void);
-void fxViewFileFree(s32 arg0);
+void fxViewFileFree(void *arg0);
 void fxViewModelMenu(FileMenu *menu);
 void fxViewModelCreate(FileMenu *menu, s32 count, Vec *pos);
 void fxViewPrintMObj(HSD_MObj *mobj, s32 *cursor, s32 *line);
@@ -107,12 +107,12 @@ void fxViewModelFree(JointViewer *viewer);
 void fxViewTxgMenu(FileMenu *menu);
 void fn_800C89D4(void);
 void fn_800C89D8(HSD_GObj *unused0, u32 unused1);
-void fxViewTxgFree(s32 arg0);
+void fxViewTxgFree(void *arg0);
 void fxViewParticleMenu(FileMenu *menu);
 void fxViewLoadParticles(void);
 void fxViewParticleCreate(void);
 void fxViewParticleUpdate(ParticleViewer *viewer);
 void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1);
-void fxViewParticleFree(s32 arg0);
+void fxViewParticleFree(void *arg0);
 
 #endif

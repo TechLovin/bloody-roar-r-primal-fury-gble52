@@ -725,53 +725,52 @@ s32 nameEntryClose(NameEntry *entry) {
     return 0;
 }
 
-s32 roundInit(u8 *arg, s32 b) {
-    u32 *a = (u32 *)arg;
+s32 roundInit(FightWork *a, s32 b) {
     s32 *st = &gameWork.mode;
     s32 *p68c;
     s32 m;
     s32 s0, s1;
     if (*st == 2 || *st == 9 || (u32)(*st - 5) <= 2) {
-        cpuUpdateLevel(0, a[6]);
+        cpuUpdateLevel(0, a->round);
     }
     p68c = &gameWork.cheatsOn;
     if (*p68c != 0 && (optionData.cheats & 0x200)) {
         gameWork.cpuLevel = 0xFF;
     }
-    m = a[0] & 0x400000;
-    a[0] = 0;
+    m = a->flags & 0x400000;
+    a->flags = 0;
     if (b == 0 || m != 0) {
-        a[0] |= 0x400000;
+        a->flags |= 0x400000;
     }
     if (*st == 7) {
-        a[0] |= 0x80000;
+        a->flags |= 0x80000;
     } else {
         s0 = (gameWork.players[0].state == 2);
         s1 = (gameWork.players[1].state == 2);
         if (gameWork.players[0].state == 2) {
-            a[0] |= 0x20;
+            a->flags |= 0x20;
         }
         if (s1) {
-            a[0] |= 0x40;
+            a->flags |= 0x40;
         }
         if (s0 && !s1) {
-            a[0] |= 0x10000;
+            a->flags |= 0x10000;
         }
         if (!s0 && s1) {
-            a[0] |= 0x20000;
+            a->flags |= 0x20000;
         }
         if (s0 && s1) {
-            a[0] |= 0x40000;
+            a->flags |= 0x40000;
         }
         if (!s0 && !s1) {
-            a[0] |= 0x80000;
+            a->flags |= 0x80000;
         }
     }
-    if ((s32)(a[6] + 1) >= gameWork.winsNeeded * 2 - 1) {
-        a[0] |= 0x100000;
+    if (a->round + 1 >= gameWork.winsNeeded * 2 - 1) {
+        a->flags |= 0x100000;
     }
-    if ((s32)a[6] < 0) {
-        a[0] |= 0x200000;
+    if (a->round < 0) {
+        a->flags |= 0x200000;
     }
     if (s0) {
         fn_8003B7E0(&gameWork.players[0], 0);
@@ -780,47 +779,47 @@ s32 roundInit(u8 *arg, s32 b) {
         fn_8003B7E0(&gameWork.players[1], 0);
     }
     switch (gameWork.roundTime) {
-    case 0: a[4] = 0x4B0; break;
-    case 1: a[4] = 0x960; break;
-    case 2: a[4] = 0xE10; break;
-    case 3: a[4] = 0x1518; break;
-    case 4: a[4] = -1; break;
-    case 5: a[4] = 0x3C; break;
-    case 6: a[4] = -1; break;
+    case 0: a->timeLeft = 0x4B0; break;
+    case 1: a->timeLeft = 0x960; break;
+    case 2: a->timeLeft = 0xE10; break;
+    case 3: a->timeLeft = 0x1518; break;
+    case 4: a->timeLeft = -1; break;
+    case 5: a->timeLeft = 0x3C; break;
+    case 6: a->timeLeft = -1; break;
     }
     if (*st == 5) {
-        a[4] = 0xE10;
+        a->timeLeft = 0xE10;
     }
     if (*p68c != 0 && (optionData.cheats & 0x2000)) {
-        a[4] = -1;
+        a->timeLeft = -1;
     }
     if (*st != 4) {
-        a[7] = gameWork.cpuLevel;
+        a->difficulty = gameWork.cpuLevel;
     }
-    a[8] = gameWork.walls;
+    a->walls = gameWork.walls;
     if (*st == 6) {
-        a[4] = 0xE10;
+        a->timeLeft = 0xE10;
     }
     return 0;
 }
 
-void fightInit(u8 *arg0, s32 arg1) {
-    *(s32 *)(arg0 + 4) = 0;
-    *(s32 *)(arg0 + 8) = 0;
-    *(s32 *)(arg0 + 0xC) = 0;
-    *(s32 *)(arg0 + 0x14) = gameWork.fightNo;
-    *(s32 *)(arg0 + 0x18) = 0;
-    *(s32 *)(arg0 + 0x24) = 0;
+void fightInit(FightWork *arg0, s32 arg1) {
+    arg0->mode = 0;
+    arg0->step = 0;
+    arg0->result = 0;
+    arg0->stageNo = gameWork.fightNo;
+    arg0->round = 0;
+    arg0->setup = 0;
     if (gameWork.mode == 8 || gameWork.mode == 9) {
-        *(s32 *)(arg0 + 0x18) = gameWork.round;
-        if (*(s32 *)(arg0 + 0x18) < 0) {
-            *(s32 *)(arg0 + 0x24) = 3;
+        arg0->round = gameWork.round;
+        if (arg0->round < 0) {
+            arg0->setup = 3;
         }
     }
     roundInit(arg0, arg1);
-    *(s32 *)(arg0 + 0x2C) = 0;
-    *(s32 *)(arg0 + 0x30) = 0;
-    *(s32 *)(arg0 + 0x28) = gameWork.blood;
+    arg0->stage = NULL;
+    arg0->camera = NULL;
+    arg0->blood = gameWork.blood;
     fightLightCreate(arg0, arg1);
 }
 
@@ -834,7 +833,7 @@ void fightSend(s32 arg0) {
     taskSendAll(0x4000);
 }
 
-void fightPrint(s32 *arg0, s32 unused) {
-    dbgPrintf("flag%x mode%d step%d result%x time%d(%d:%02d)\n", arg0[0], arg0[1], arg0[2], arg0[3], arg0[4], arg0[4] / 60, (arg0[4] % 60) * 100 / 60);
-    dbgPrintf("stage%d round%d diffic%x wall%x\nsetup%d blood%x stg_p%x cam_p%x\n", arg0[5], arg0[6], arg0[7], arg0[8], arg0[9], arg0[10], arg0[11], arg0[12]);
+void fightPrint(FightWork *arg0, s32 unused) {
+    dbgPrintf("flag%x mode%d step%d result%x time%d(%d:%02d)\n", arg0->flags, arg0->mode, arg0->step, arg0->result, arg0->timeLeft, arg0->timeLeft / 60, (arg0->timeLeft % 60) * 100 / 60);
+    dbgPrintf("stage%d round%d diffic%x wall%x\nsetup%d blood%x stg_p%x cam_p%x\n", arg0->stageNo, arg0->round, arg0->difficulty, arg0->walls, arg0->setup, arg0->blood, arg0->stage, arg0->camera);
 }

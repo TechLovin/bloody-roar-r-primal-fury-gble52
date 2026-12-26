@@ -26,9 +26,14 @@
 #include "math.h"
 #include "string.h"
 
-u8 padQueue[0x284]; /* five states of the controllers, then the rumble library's nodes */
+/* what the library works with */
+struct {
+    /* 0x000 */ HSD_PadData queue[5];
+    /* 0x104 */ HSD_PadRumbleListData rumbles[12];
+} padQueue;
 PadConfig padConfig;
 PadInput padAll;
+PadInput padStates[4];
 
 static PadConfig padConfigUnused = { 15, 2, 0, 40, 0.0f, 0, 1, 87, 15, 72, 1, 15, 0, 15, 1, 170, 40, 130, 3 };
 static PadConfig padConfigGame = { 30, 4, 0, 40, 0.0f, 0, 1, 87, 15, 72, 1, 15, 0, 15, 1, 170, 40, 130, 3 };
@@ -43,7 +48,7 @@ static PadConfig *padConfigCur;
 static PadConfig *padConfigDefault;
 
 void padInit(void) {
-    HSD_PadInit(5, (s32) padQueue, 0xC, (s32) (padQueue + 0x104));
+    HSD_PadInit(5, padQueue.queue, 12, padQueue.rumbles);
     rumbleSetMax(3);
     padConfig = padConfigGame;
     padSetDefaultConfig((PadConfig *) 1);
@@ -89,35 +94,35 @@ PadConfig *padSetConfig(PadConfig *arg0) {
     {
         s32 x = arg0->repeatStart;
         s32 y = arg0->repeatInterval;
-        *(s32 *)(HSD_PadLibData + 0xC) = x;
-        *(s32 *)(HSD_PadLibData + 0x10) = y;
+        HSD_PadLibData.repeat_start = x;
+        HSD_PadLibData.repeat_interval = y;
     }
     {
         f32 f = arg0->adcAngle;
         u8 c = arg0->adcType;
         u8 d = arg0->adcTh;
-        HSD_PadLibData[0x14] = c;
-        HSD_PadLibData[0x15] = d;
-        *(f32 *)(HSD_PadLibData + 0x18) = f;
+        HSD_PadLibData.adc_type = c;
+        HSD_PadLibData.adc_th = d;
+        HSD_PadLibData.adc_angle = f;
     }
     {
         u8 a, b, c, d;
         d = arg0->stickMin; c = arg0->stickMax; b = arg0->stickShift; a = arg0->stickType;
-        HSD_PadLibData[0x1C] = a;
-        HSD_PadLibData[0x1D] = b;
-        HSD_PadLibData[0x1E] = c;
-        HSD_PadLibData[0x1F] = d;
+        HSD_PadLibData.clamp_stickType = a;
+        HSD_PadLibData.clamp_stickShift = b;
+        HSD_PadLibData.clamp_stickMax = c;
+        HSD_PadLibData.clamp_stickMin = d;
     }
-    HSD_PadLibData[0x26] = arg0->scaleStick;
+    HSD_PadLibData.scale_stick = arg0->scaleStick;
     {
         u8 a, b, c;
         c = arg0->triggerMin; b = arg0->triggerMax; a = arg0->triggerShift;
-        HSD_PadLibData[0x20] = a;
-        HSD_PadLibData[0x21] = b;
-        HSD_PadLibData[0x22] = c;
+        HSD_PadLibData.clamp_analogLRShift = a;
+        HSD_PadLibData.clamp_analogLRMax = b;
+        HSD_PadLibData.clamp_analogLRMin = c;
     }
-    HSD_PadLibData[0x27] = arg0->scaleTrigger;
-    HSD_PadLibData[0x29] = arg0->crossDir;
+    HSD_PadLibData.scale_analogLR = arg0->scaleTrigger;
+    HSD_PadLibData.cross_dir = arg0->crossDir;
     return prev;
 }
 
@@ -126,83 +131,82 @@ void padFlush(s32 unused0) {
 }
 
 void padClear(void) {
-    s32 *p = (s32 *)padQueue;
     f32 f;
-    p[0x2D0 / 4] = 0;
-    p[0x2C8 / 4] = 0;
-    p[0x2CC / 4] = 0;
-    p[0x2C4 / 4] = 0;
-    p[0x2C0 / 4] = 0;
+    padAll.released = 0;
+    padAll.held = 0;
+    padAll.pressed = 0;
+    padAll.repeat = 0;
+    padAll.last = 0;
     f = 0.0f;
-    ((f32 *)p)[0x2BC / 4] = f;
-    ((f32 *)p)[0x2B8 / 4] = f;
-    ((f32 *)p)[0x2AC / 4] = f;
-    ((f32 *)p)[0x2A8 / 4] = f;
-    ((f32 *)p)[0x2B4 / 4] = f;
-    ((f32 *)p)[0x2B0 / 4] = f;
-    p[0x320 / 4] = -1;
-    p[0x318 / 4] = -1;
-    p[0x314 / 4] = -1;
-    p[0x310 / 4] = -1;
-    p[0x308 / 4] = -1;
-    p[0x30C / 4] = -1;
-    p[0x304 / 4] = -1;
-    p[0x300 / 4] = -1;
-    p[0x2E4 / 4] = -1;
-    ((f32 *)p)[0x2FC / 4] = f;
-    ((f32 *)p)[0x2F8 / 4] = f;
-    ((f32 *)p)[0x2EC / 4] = f;
-    ((f32 *)p)[0x2E8 / 4] = f;
-    ((f32 *)p)[0x2F4 / 4] = f;
-    ((f32 *)p)[0x2F0 / 4] = f;
-    p[0x360 / 4] = -1;
-    p[0x358 / 4] = -1;
-    p[0x354 / 4] = -1;
-    p[0x350 / 4] = -1;
-    p[0x348 / 4] = -1;
-    p[0x34C / 4] = -1;
-    p[0x344 / 4] = -1;
-    p[0x340 / 4] = -1;
-    p[0x324 / 4] = -1;
-    ((f32 *)p)[0x33C / 4] = f;
-    ((f32 *)p)[0x338 / 4] = f;
-    ((f32 *)p)[0x32C / 4] = f;
-    ((f32 *)p)[0x328 / 4] = f;
-    ((f32 *)p)[0x334 / 4] = f;
-    ((f32 *)p)[0x330 / 4] = f;
-    p[0x3A0 / 4] = -1;
-    p[0x398 / 4] = -1;
-    p[0x394 / 4] = -1;
-    p[0x390 / 4] = -1;
-    p[0x388 / 4] = -1;
-    p[0x38C / 4] = -1;
-    p[0x384 / 4] = -1;
-    p[0x380 / 4] = -1;
-    p[0x364 / 4] = -1;
-    ((f32 *)p)[0x37C / 4] = f;
-    ((f32 *)p)[0x378 / 4] = f;
-    ((f32 *)p)[0x36C / 4] = f;
-    ((f32 *)p)[0x368 / 4] = f;
-    ((f32 *)p)[0x374 / 4] = f;
-    ((f32 *)p)[0x370 / 4] = f;
-    p[0x3E0 / 4] = -1;
-    p[0x3D8 / 4] = -1;
-    p[0x3D4 / 4] = -1;
-    p[0x3D0 / 4] = -1;
-    p[0x3C8 / 4] = -1;
-    p[0x3CC / 4] = -1;
-    p[0x3C4 / 4] = -1;
-    p[0x3C0 / 4] = -1;
-    p[0x3A4 / 4] = -1;
-    ((f32 *)p)[0x3BC / 4] = f;
-    ((f32 *)p)[0x3B8 / 4] = f;
-    ((f32 *)p)[0x3AC / 4] = f;
-    ((f32 *)p)[0x3A8 / 4] = f;
-    ((f32 *)p)[0x3B4 / 4] = f;
-    ((f32 *)p)[0x3B0 / 4] = f;
+    padAll.analogR = f;
+    padAll.analogL = f;
+    padAll.stickY = f;
+    padAll.stickX = f;
+    padAll.subStickY = f;
+    padAll.subStickX = f;
+    padStates[0].resetTimer = -1;
+    padStates[0].unk34 = -1;
+    padStates[0].stickLen = -1;
+    padStates[0].released = -1;
+    padStates[0].held = -1;
+    padStates[0].pressed = -1;
+    padStates[0].repeat = -1;
+    padStates[0].last = -1;
+    padStates[0].flags = -1;
+    padStates[0].analogR = f;
+    padStates[0].analogL = f;
+    padStates[0].stickY = f;
+    padStates[0].stickX = f;
+    padStates[0].subStickY = f;
+    padStates[0].subStickX = f;
+    padStates[1].resetTimer = -1;
+    padStates[1].unk34 = -1;
+    padStates[1].stickLen = -1;
+    padStates[1].released = -1;
+    padStates[1].held = -1;
+    padStates[1].pressed = -1;
+    padStates[1].repeat = -1;
+    padStates[1].last = -1;
+    padStates[1].flags = -1;
+    padStates[1].analogR = f;
+    padStates[1].analogL = f;
+    padStates[1].stickY = f;
+    padStates[1].stickX = f;
+    padStates[1].subStickY = f;
+    padStates[1].subStickX = f;
+    padStates[2].resetTimer = -1;
+    padStates[2].unk34 = -1;
+    padStates[2].stickLen = -1;
+    padStates[2].released = -1;
+    padStates[2].held = -1;
+    padStates[2].pressed = -1;
+    padStates[2].repeat = -1;
+    padStates[2].last = -1;
+    padStates[2].flags = -1;
+    padStates[2].analogR = f;
+    padStates[2].analogL = f;
+    padStates[2].stickY = f;
+    padStates[2].stickX = f;
+    padStates[2].subStickY = f;
+    padStates[2].subStickX = f;
+    padStates[3].resetTimer = -1;
+    padStates[3].unk34 = -1;
+    padStates[3].stickLen = -1;
+    padStates[3].released = -1;
+    padStates[3].held = -1;
+    padStates[3].pressed = -1;
+    padStates[3].repeat = -1;
+    padStates[3].last = -1;
+    padStates[3].flags = -1;
+    padStates[3].analogR = f;
+    padStates[3].analogL = f;
+    padStates[3].stickY = f;
+    padStates[3].stickX = f;
+    padStates[3].subStickY = f;
+    padStates[3].subStickX = f;
 }
 
-void padUpdateStickDir(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
+void padUpdateStickDir(PadInput *pad, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     f32 len, ang, t, diff;
     len = sqrtf(farg3 * farg3 + farg4 * farg4);
     if (0.0f == farg3) {
@@ -215,54 +219,42 @@ void padUpdateStickDir(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
         ang = atan2(farg4, farg3);
     }
     t = 0.5f * farg2;
-    diff = len - *(s32 *)(arg0 + 0x30);
-    *(s32 *)(arg0 + 0x30) = len;
-    *(u32 *)(arg0 + 0x24) &= 0xFFF0FFFF;
+    diff = len - pad->stickLen;
+    pad->stickLen = len;
+    pad->held &= 0xFFF0FFFF;
     if (len < 15.0f) {
-        *(u32 *)arg0 &= ~1;
+        pad->flags &= ~1;
         return;
     }
     if (diff < -2.5f) {
-        *(u32 *)arg0 &= ~1;
+        pad->flags &= ~1;
         return;
     }
     if (len > 69.0f) {
-        *(u32 *)arg0 |= 1;
+        pad->flags |= 1;
     }
     if (diff > 5.0f) {
-        *(u32 *)arg0 |= 1;
+        pad->flags |= 1;
     }
-    if (*(u32 *)arg0 & 1) {
+    if (pad->flags & 1) {
         if (ang < -2.356194490192345 + t) {
-            *(u32 *)(arg0 + 0x24) |= 0x40000;
+            pad->held |= 0x40000;
         }
         if (ang >= -2.356194490192345 - t && ang <= -0.7853981633974483 + t) {
-            *(u32 *)(arg0 + 0x24) |= 0x20000;
+            pad->held |= 0x20000;
         }
         if (ang > -0.7853981633974483 - t && ang < 0.7853981633974483 + t) {
-            *(u32 *)(arg0 + 0x24) |= 0x80000;
+            pad->held |= 0x80000;
         }
         if (ang >= 0.7853981633974483 - t && ang <= 2.356194490192345 + t) {
-            *(u32 *)(arg0 + 0x24) |= 0x10000;
+            pad->held |= 0x10000;
         }
         if (ang > 2.356194490192345 - t) {
-            *(u32 *)(arg0 + 0x24) |= 0x40000;
+            pad->held |= 0x40000;
         }
     }
 }
 
-typedef struct PadLib {
-    u8 queue[0xC];
-    s32 repeat_start;
-    s32 repeat_interval;
-    u8 adc_type;
-    s8 adc_th;
-    f32 adc_angle;
-} PadLib;
-
-/* the game's own state of one controller */
-
-PadInput padStates[4];
 
 /* the buttons of all controllers together */
 #define ALL_PADS (&padAll)
@@ -273,7 +265,7 @@ static inline void addButtons(u32 *all, u32 buttons) {
 }
 
 static inline void updateStick(PadInput *pad, s8 x, s8 y) {
-    padUpdateStickDir((u8 *)pad, ((PadLib *)HSD_PadLibData)->adc_th, ((PadLib *)HSD_PadLibData)->adc_angle, x, y);
+    padUpdateStickDir(pad, HSD_PadLibData.adc_th, HSD_PadLibData.adc_angle, x, y);
 }
 
 static inline u32 getPressed(u32 last, u32 held) {
@@ -407,16 +399,16 @@ void padRumblePlay(s32 a, s32 b, s32 unused2) {
     if (optionData.rumble[a] != 0) {
         switch (b) {
         case 0:
-            HSD_PadRumbleAdd((u8)a, 0, (s32) u, 0, (s32) padRumbleLong);
+            HSD_PadRumbleAdd((u8)a, 0, (s32) u, 0, padRumbleLong);
             break;
         case 1:
-            HSD_PadRumbleAdd((u8)a, (s32) 1, (s32) u, 0, (s32) padRumble4);
+            HSD_PadRumbleAdd((u8)a, (s32) 1, (s32) u, 0, padRumble4);
             break;
         case 2:
-            HSD_PadRumbleAdd((u8)a, (s32) 2, (s32) u, 0, (s32) padRumble8);
+            HSD_PadRumbleAdd((u8)a, (s32) 2, (s32) u, 0, padRumble8);
             break;
         case 3:
-            HSD_PadRumbleAdd((u8)a, (s32) 3, (s32) u, 0, (s32) padRumble10);
+            HSD_PadRumbleAdd((u8)a, (s32) 3, (s32) u, 0, padRumble10);
             break;
         }
     }

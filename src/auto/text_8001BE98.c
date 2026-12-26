@@ -483,9 +483,9 @@ void chrPlayDamageVoice(Chr *p, s32 arg1, s32 arg2) {
     s32 t;
     if (arg2 != 0) {
         if (!(p->form & 0xF)) {
-            v = *(s32 *)((char *) p->voices + 0x8);
+            v = p->voices[2];
         } else {
-            v = *(s32 *)((char *) p->voices + 0x14);
+            v = p->voices[5];
         }
         if (v >= 0) {
             if ((v & 0xF00) == 0x200) {
@@ -499,10 +499,10 @@ void chrPlayDamageVoice(Chr *p, s32 arg1, s32 arg2) {
         if ((t & 0x08000000) && (arg1 & 0x04000000)) {
             if (!(p->form & 0xF)) {
                 if (!(t & 0x80)) {
-                    v = *(s32 *)((char *) p->voices + 0);
+                    v = p->voices[0];
                     sndRequest(0x300, 0x11A, 0x7F00, 0);
                 } else {
-                    v = *(s32 *)((char *) p->voices + 4);
+                    v = p->voices[1];
                     sndRequest(0x300, 0x11B, 0x7F00, 0);
                 }
             } else {
@@ -511,7 +511,7 @@ void chrPlayDamageVoice(Chr *p, s32 arg1, s32 arg2) {
                 } else {
                     sndRequest(0x300, 0x11B, 0x7F00, 0);
                 }
-                v = *(s32 *)((char *) p->voices + 0xC);
+                v = p->voices[3];
             }
             if (v >= 0) {
                 if ((v & 0xF00) == 0x200) {
@@ -982,15 +982,10 @@ void chrPrintCombo(Chr *chr, s32 unused) {
 }
 
 void chrUpdateLookTarget(Chr *p) {
-    u8 *q;
     HSD_JObj *jobj = NULL;
 
-    q = (u8 *) p->enemy;
-    if (q != 0) {
-        q = *(u8 **)(q + 0x108);
-        if (q != 0) {
-            jobj = ((Model *) q)->joints[6].jobj;
-        }
+    if (p->enemy != NULL && p->enemy->model != NULL) {
+        jobj = p->enemy->model->joints[6].jobj;
     }
     p->model->bones[97].target = jobj;
     p->model->bones[100].target = jobj;

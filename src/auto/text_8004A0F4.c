@@ -4,6 +4,7 @@
 #include "auto/text_8000A300.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80042844.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8004A0F4.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
@@ -13,12 +14,10 @@
 #include "sysdolphin/baselib/lobj.h"
 #include "dolphin/mtx.h"
 
- /* size 0x3C */
 
-
-void fightLightUpdate(LightSet *set, s32 arg1);
-void fightLightInit(LightSet *set, s32 unused1);
-void *fightLightCreate(u8 *arg0, s32 arg1) {
+void fightLightUpdate(FightWork *fight, s32 arg1);
+void fightLightInit(FightWork *fight, s32 unused1);
+void *fightLightCreate(struct FightWork *arg0, s32 arg1) {
     s32 *p = taskCreate(0xF, fightLightTask, 0xC);
     if (p == NULL) {
         return NULL;
@@ -26,7 +25,7 @@ void *fightLightCreate(u8 *arg0, s32 arg1) {
     p[0] = 0;
     p[1] = arg1;
     p[2] = (s32)arg0;
-    fightLightInit((LightSet *) arg0, arg1);
+    fightLightInit(arg0, arg1);
     return p;
 }
 
@@ -43,7 +42,7 @@ s32 fightLightTask(s32 *arg0, u32 arg1) {
         arg0[0]++;
     case 1:
         if (pauseState.active == 0) {
-            fightLightUpdate((LightSet *) arg0[2], arg0[1]);
+            fightLightUpdate((FightWork *) arg0[2], arg0[1]);
         }
         break;
     case 0xF0:
@@ -55,18 +54,18 @@ s32 fightLightTask(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-void fightLightInit(LightSet *set, s32 unused1) {
+void fightLightInit(FightWork *fight, s32 unused1) {
     s32 i;
     for (i = 0; i < 4; i++) {
         LightSlot *slot;
-        set->slots[i].flags = 0;
-        set->slots[i].x4 = 0;
-        set->slots[i].x6 = 0;
-        set->slots[i].blend = 0.0f;
-        set->slots[i].speed = 0.0f;
-        set->slots[i].gobj = 0;
-        set->slots[i].lobj = 0;
-        slot = &set->slots[i];
+        fight->lights[i].flags = 0;
+        fight->lights[i].x4 = 0;
+        fight->lights[i].x6 = 0;
+        fight->lights[i].blend = 0.0f;
+        fight->lights[i].speed = 0.0f;
+        fight->lights[i].gobj = 0;
+        fight->lights[i].lobj = 0;
+        slot = &fight->lights[i];
         slot->pos[0] = 0.0f;
         slot->pos[1] = 0.0f;
         slot->pos[2] = 0.0f;
@@ -139,56 +138,56 @@ static void set_slot_color(LightSlot *slot) {
     HSD_LObjSetColor(slot->lobj, color);
 }
 
-void fightLightUpdate(LightSet *set, s32 arg1) {
+void fightLightUpdate(FightWork *fight, s32 arg1) {
     f32 pos[3];
     s32 i;
     HSD_CObj *cobj;
 
     cobj = camGetCObj(0);
     for (i = 0; i < 4; i++) {
-        if (set->slots[i].flags & 1) {
-            if (set->slots[i].flags & 0x40) {
+        if (fight->lights[i].flags & 1) {
+            if (fight->lights[i].flags & 0x40) {
                 void *mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
-                pos[0] = 0.1 * set->slots[i].pos[0];
-                pos[1] = 0.1 * set->slots[i].pos[1];
-                pos[2] = 0.1 * set->slots[i].pos[2];
+                pos[0] = 0.1 * fight->lights[i].pos[0];
+                pos[1] = 0.1 * fight->lights[i].pos[1];
+                pos[2] = 0.1 * fight->lights[i].pos[2];
                 PSMTXMultVec(mtx, (Vec *) pos, (Vec *) pos);
-                HSD_LObjSetPosition(set->slots[i].lobj, (Vec *) pos);
+                HSD_LObjSetPosition(fight->lights[i].lobj, (Vec *) pos);
             }
-            lightUpdateBlend(set, &set->slots[i], arg1);
-            if (!(set->slots[i].flags & 0x20)) {
-                set_slot_color(&set->slots[i]);
+            lightUpdateBlend(fight, &fight->lights[i], arg1);
+            if (!(fight->lights[i].flags & 0x20)) {
+                set_slot_color(&fight->lights[i]);
             }
         }
     }
 }
 
-LightSlot *fightLightSet(LightSet *set, HSD_LObj *lobj, s32 i, s32 unused3) {
+LightSlot *fightLightSet(FightWork *fight, HSD_LObj *lobj, s32 i, s32 unused3) {
     LightSlot *slot;
     HSD_GObj *gobj;
 
-    if (set->slots[i].flags & 1) {
-        HSD_GObjFree(set->slots[i].gobj);
+    if (fight->lights[i].flags & 1) {
+        HSD_GObjFree(fight->lights[i].gobj);
     }
     if (lobj == NULL) {
-        set->slots[i].flags = 0;
+        fight->lights[i].flags = 0;
         return NULL;
     }
     gobj = GObj_Create(0x6000, 0xA, 0x80);
     gobjSetObj(gobj, gobjKindLObj, lobj);
     GObj_SetupGXLink(gobj, lightGXProc, 0, 0x80);
-    set->slots[i].flags = 0;
-    set->slots[i].x4 = 0;
-    set->slots[i].x6 = 0;
-    set->slots[i].blend = 0.0f;
-    set->slots[i].speed = 0.0f;
-    set->slots[i].gobj = 0;
-    set->slots[i].lobj = 0;
-    slot = &set->slots[i];
+    fight->lights[i].flags = 0;
+    fight->lights[i].x4 = 0;
+    fight->lights[i].x6 = 0;
+    fight->lights[i].blend = 0.0f;
+    fight->lights[i].speed = 0.0f;
+    fight->lights[i].gobj = 0;
+    fight->lights[i].lobj = 0;
+    slot = &fight->lights[i];
     slot->pos[0] = 0.0f;
     slot->pos[1] = 0.0f;
     slot->pos[2] = 0.0f;
-    set->slots[i].lobj = lobj;
-    set->slots[i].gobj = gobj;
+    fight->lights[i].lobj = lobj;
+    fight->lights[i].gobj = gobj;
     return slot;
 }

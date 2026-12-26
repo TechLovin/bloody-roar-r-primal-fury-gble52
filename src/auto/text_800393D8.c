@@ -101,7 +101,7 @@ static inline void modelGetJointPos(Model *model, int joint, Vec *pos) {
 }
 
 /* World height of a joint: the Y translation of its matrix at 0x44. */
-static inline f32 jointGetPosY(HSD_JObj *jobj) { return ((f32 *) jobj->mtx)[7]; }
+static inline f32 jointGetPosY(HSD_JObj *jobj) { return jobj->mtx[1][3]; }
 
 void moveUpdatePos(Chr *arg0, s32 arg1) {
     f32 d[3];
@@ -110,9 +110,9 @@ void moveUpdatePos(Chr *arg0, s32 arg1) {
     f32 a, b, c;
     f32 t;
 
-    v[0] = *(f32 *)((char *)stageGetCenterMtx(0) + 0xC);
+    v[0] = stageGetCenterMtx(0)[0][3];
     v[1] = stageGetGroundY(0);
-    v[2] = *(f32 *)((char *)stageGetCenterMtx(0) + 0x2C);
+    v[2] = stageGetCenterMtx(0)[2][3];
     modelGetPos(arg0->model, (f32 *)arg0->pos);
     arg0->modelAngle = modelGetAngle(arg0->model);
     arg0->angle = moveAngleToDir(arg0, arg0->modelAngle);
@@ -168,9 +168,9 @@ void moveUpdateTarget(Chr *self, int unused) {
     arg0->move[0] = 0.0f;
     arg0->move[1] = 0.0f;
     arg0->move[2] = 0.0f;
-    pos[0] = *(f32 *)((u8 *)stageGetCenterMtx(0) + 0xC);
+    pos[0] = stageGetCenterMtx(0)[0][3];
     pos[1] = stageGetGroundY(0);
-    pos[2] = *(f32 *)((u8 *)stageGetCenterMtx(0) + 0x2C);
+    pos[2] = stageGetCenterMtx(0)[2][3];
     if (p != NULL) {
         modelGetJointPos(p->model, 6, (Vec *)a);
         modelGetJointPos(p->model, 3, (Vec *)b);
@@ -378,7 +378,7 @@ void moveUpdateSpeed(Chr *arg0, s32 unused1) {
     }
     t = p[0x75];
     if (t > 0.0f) {
-        p[0x7B] = t * -*(f32 *)((char *)sinTable + ((arg0->damageDir + 2) & 0xFFFC)) + p[0x7B];
+        p[0x7B] = t * -sinTable[((arg0->damageDir + 2) >> 2) & 0x3FFF] + p[0x7B];
         p[0x7D] = p[0x75] * sinTable[(((arg0->damageDir + 2) >> 2) + 0x1000) & 0x3FFF] + p[0x7D];
         arg0->moveFlags |= 1;
         p[0x75] = p[0x75] * p[0x76];

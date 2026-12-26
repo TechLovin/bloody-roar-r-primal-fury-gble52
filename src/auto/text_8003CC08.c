@@ -331,7 +331,7 @@ void chrDebugPrint(Chr *arg0) {
     switch (v) {
     case 1:
         if (arg0->index == 0) {
-            fightPrint((s32 *) gameWork.fight, 0);
+            fightPrint(gameWork.fight, 0);
         }
         if (arg0->index == 1) {
             fightCamPrint(gameWork.fight->camera, 0);

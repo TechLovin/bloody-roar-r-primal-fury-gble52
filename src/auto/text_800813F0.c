@@ -998,7 +998,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         p++;
         break;
     case 0xE2:
-        cpuInitTask(ctx, (char *)e);
+        cpuInitTask(ctx, e);
         keyRecClear(buf);
         p++;
         break;
@@ -1109,35 +1109,35 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
     return p;
 }
 
-void cpuInitTask(void *a, char *p) {
-    s32 v = *(s32 *)(*(char **)((char *)a + 0x10) + 0x38);
-    *(s32 *)(p + 0) = 0x1020;
-    *(s32 *)(p + 4) = 0;
-    *(s16 *)(p + 8) = 0;
-    *(s8 *)(p + 0xA) = 0;
-    *(s32 *)(p + 0xC) = v;
-    *(s16 *)(p + 0x18) = 0;
-    *(s16 *)(p + 0x1A) = 0;
-    *(s16 *)(p + 0x1C) = 0;
-    *(s16 *)(p + 0x1E) = 0;
-    *(s16 *)(p + 0x20) = 0;
-    *(s16 *)(p + 0x22) = 0;
-    *(s16 *)(p + 0x24) = 0;
-    *(s16 *)(p + 0x26) = 0;
-    *(s16 *)(p + 0x28) = 0;
-    *(s16 *)(p + 0x2A) = 0;
-    *(s32 *)(p + 0x2C) = 0;
-    *(s32 *)(p + 0x30) = 0;
-    *(s32 *)(p + 0x34) = 0;
-    *(s32 *)(p + 0x38) = 0;
-    *(s32 *)(p + 0x3C) = 0;
-    *(s32 *)(p + 0x40) = 0;
-    *(s32 *)(p + 0x44) = 0;
-    *(s32 *)(p + 0x48) = 0;
-    *(s32 *)(p + 0x4C) = 0;
-    *(s32 *)(p + 0x50) = 0;
-    *(s32 *)(p + 0x54) = 0;
-    *(s32 *)(p + 0x58) = 0;
+void cpuInitTask(Script *script, Cpu *cpu) {
+    Chr *chr = SCR_MAIN(script)->chr;
+    cpu->cpuFlags = 0x1020;
+    cpu->autoFlags = 0;
+    cpu->state = 0;
+    cpu->guardCount = 0;
+    cpu->chr = chr;
+    cpu->keyTime = 0;
+    cpu->frames = 0;
+    cpu->waitTime = 0;
+    cpu->waitHalf = 0;
+    cpu->enemyAct = 0;
+    cpu->rangeKind = 0;
+    cpu->tableFlags = 0;
+    cpu->unk26 = 0;
+    cpu->unk28 = 0;
+    cpu->unk2A = 0;
+    cpu->unk2C = 0;
+    cpu->range = NULL;
+    cpu->waitTable = NULL;
+    cpu->reactTable = NULL;
+    cpu->guardTable = NULL;
+    cpu->hguardTable = NULL;
+    cpu->ukemiTable = NULL;
+    cpu->escapeTable = NULL;
+    cpu->fescapeTable = NULL;
+    cpu->leverTable = NULL;
+    cpu->throwTable = NULL;
+    cpu->ukemiAtkTable = NULL;
 }
 
 /* The tables of the CPU opponent. Those with 16 entries have one for each level. */

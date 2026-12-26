@@ -60,9 +60,9 @@ Obj2d *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 0x20:
             d->texId = arg0[2];
             d->layer = arg0[3];
-            *((u8 *)d + 0xE8) = arg0[4];
-            *((u8 *)d + 0xE9) = arg0[5];
-            *((u8 *)d + 0xEA) = arg0[6];
+            d->tex = arg0[4];
+            d->image = arg0[5];
+            d->palette = arg0[6];
             d->x = arg0[7];
             d->y = arg0[8];
             d->w = (s16)arg0[9];

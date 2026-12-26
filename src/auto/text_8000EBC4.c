@@ -61,7 +61,7 @@ s32 assetFreeByData(u32 arg0, u32 arg1) {
         next = n->next;
         e = (Asset *)item;
         if ((arg1 & 2) && e->motion == arg0) { assetFree(e); i++; }
-        if ((arg1 & 4) && e->particles == arg0) { assetFree(e); i++; }
+        if ((arg1 & 4) && (u32) e->particles == arg0) { assetFree(e); i++; }
         if ((arg1 & 8) && e->textures == arg0) { assetFree(e); i++; }
         if ((arg1 & 0x10) && e->sequence == arg0) { assetFree(e); i++; }
         n = next;
@@ -145,22 +145,21 @@ u32 assetFree(Asset *e) {
         heapFree(&mainHeap, (void *)e->motion);
         e->motion = 0;
     }
-    if (e->particles != 0U) {
-        u32 *p = (u32 *)e->particles;
-        if (p[0] != 0U) {
-            heapFree(&mainHeap, (void *)p[0]);
+    if (e->particles != NULL) {
+        if (e->particles->ptl != NULL) {
+            heapFree(&mainHeap, e->particles->ptl);
         }
-        if (((u32 *)e->particles)[1] != 0U) {
-            heapFree(&mainHeap, (void *)((u32 *)e->particles)[1]);
+        if (e->particles->txg != NULL) {
+            heapFree(&mainHeap, e->particles->txg);
         }
-        if (((u32 *)e->particles)[2] != 0U) {
-            heapFree(&mainHeap, (void *)((u32 *)e->particles)[2]);
+        if (e->particles->ref != NULL) {
+            heapFree(&mainHeap, e->particles->ref);
         }
-        if (((u32 *)e->particles)[3] != 0U) {
-            heapFree(&mainHeap, (void *)((u32 *)e->particles)[3]);
+        if (e->particles->txf != NULL) {
+            heapFree(&mainHeap, e->particles->txf);
         }
-        heapFree(&mainHeap, (void *)e->particles);
-        e->particles = 0;
+        heapFree(&mainHeap, e->particles);
+        e->particles = NULL;
     }
     if (e->textures != 0U) {
         heapFree(&mainHeap, (void *)e->textures);
@@ -217,7 +216,7 @@ Asset *assetNew(const char *name) {
     e->sceneData = NULL;
     e->jcv = 0;
     e->motion = 0;
-    e->particles = 0;
+    e->particles = NULL;
     e->sequence = 0;
     e->textures = 0;
     return e;
@@ -416,36 +415,36 @@ void *assetLoad(s32 arg0, s32 flags) {
         ent->flags = flags;
     }
     if (flags & 4) {
-        u32 *ptl = assetAlloc((void *) 0x10, flags & 0x800);
+        ParticleFiles *ptl = assetAlloc((void *) sizeof(ParticleFiles), flags & 0x800);
         if (ptl == NULL) {
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".ptl");
-        ptl[0] = (u32)assetLoadFile(path, flags & 0x800);
-        if (ptl[0] == 0) {
+        ptl->ptl = assetLoadFile(path, flags & 0x800);
+        if (ptl->ptl == NULL) {
             heapFree(&mainHeap, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".txg");
-        ptl[1] = (u32)assetLoadFile(path, flags & 0x800);
-        if (ptl[1] == 0) {
-            heapFree(&mainHeap, (void *)ptl[0]);
+        ptl->txg = assetLoadFile(path, flags & 0x800);
+        if (ptl->txg == NULL) {
+            heapFree(&mainHeap, ptl->ptl);
             heapFree(&mainHeap, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".ref");
-        ptl[2] = (u32)assetLoadFile(path, flags & 0x800);
-        if (ptl[2] == 0) {
-            heapFree(&mainHeap, (void *)ptl[0]);
-            heapFree(&mainHeap, (void *)ptl[1]);
+        ptl->ref = assetLoadFile(path, flags & 0x800);
+        if (ptl->ref == NULL) {
+            heapFree(&mainHeap, ptl->ptl);
+            heapFree(&mainHeap, ptl->txg);
             heapFree(&mainHeap, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".txf");
-        ptl[3] = (u32)assetLoadFile(path, flags & 0x800);
+        ptl->txf = assetLoadFile(path, flags & 0x800);
         setExtension(path, (const char *)arg0, ".ptl");
         ent = assetNew(path);
-        ent->particles = (u32)ptl;
+        ent->particles = ptl;
         ent->flags = flags;
     }
     if (flags & 8) {
@@ -502,7 +501,7 @@ void assetReport(s32 arg0) {
         if (e->motion != 0) {
             SCENE_REPORT(e->motion);
         }
-        if (e->particles != 0) {
+        if (e->particles != NULL) {
             SCENE_REPORT(e->particles);
         }
         if (e->sequence != 0) {
@@ -520,7 +519,7 @@ void assetReport(s32 arg0) {
         if (arg0 != 0 && e->motion != 0) {
             assetReportMot((void *)e->motion);
         }
-        if (arg0 != 0 && e->particles != 0) {
+        if (arg0 != 0 && e->particles != NULL) {
             assetReportPtl((void *)e->particles);
         }
         n = n->next;

@@ -28,6 +28,7 @@ clutHeader	0	numEntries		CLUTHeader: UnpackTexPalette, same names as in the SDK
 clutHeader	2	unpacked		CLUTHeader: UnpackTexPalette, same names as in the SDK
 clutHeader	4	format		CLUTHeader: UnpackTexPalette, same names as in the SDK
 clutHeader	8	data		CLUTHeader: UnpackTexPalette, same names as in the SDK
+cpu	C	chr		Cpu: cpuInitTask fills it; the fighter it plays
 dbgOptions	0	debug		DbgOptions: the debug menus copy their items to and from it; level: 0 is off
 dbgOptions	4	flags		DbgOptions: the debug menus copy their items to and from it; DBG_
 dbgOptions	C	chrFlags		DbgOptions: the debug menus copy their items to and from it; one per player, as in the arrays below
@@ -58,6 +59,32 @@ debugCam	14	interest		DebugCam: viewCamCreate fills it, viewCamApply moves the c
 debugCam	20	speed		DebugCam: viewCamCreate fills it, viewCamApply moves the camera with it; part of the way the camera moves in a frame
 debugCam	24	fov		DebugCam: viewCamCreate fills it, viewCamApply moves the camera with it
 debugCam	28	roll		DebugCam: viewCamCreate fills it, viewCamApply moves the camera with it
+fightLight	0	flags		LightSlot: the fightLight functions blend and place the light
+fightLight	4	x4		LightSlot: the fightLight functions blend and place the light
+fightLight	6	x6		LightSlot: the fightLight functions blend and place the light
+fightLight	8	blend		LightSlot: the fightLight functions blend and place the light
+fightLight	C	speed		LightSlot: the fightLight functions blend and place the light
+fightLight	10	pos		LightSlot: the fightLight functions blend and place the light
+fightLight	1C	to		LightSlot: the fightLight functions blend and place the light
+fightLight	28	from		LightSlot: the fightLight functions blend and place the light
+fightLight	34	gobj		LightSlot: the fightLight functions blend and place the light
+fightLight	38	lobj		LightSlot: the fightLight functions blend and place the light
+fightWork	0	flags		FightWork: fightPrint prints most of these names
+fightWork	4	mode		FightWork: fightPrint prints most of these names
+fightWork	8	step		FightWork: fightPrint prints most of these names
+fightWork	C	result		FightWork: fightPrint prints most of these names
+fightWork	10	timeLeft		FightWork: fightPrint prints most of these names; -1: no limit
+fightWork	14	stageNo		FightWork: fightPrint prints most of these names
+fightWork	18	round		FightWork: fightPrint prints most of these names
+fightWork	1C	difficulty		FightWork: fightPrint prints most of these names
+fightWork	20	walls		FightWork: fightPrint prints most of these names
+fightWork	24	setup		FightWork: fightPrint prints most of these names
+fightWork	28	blood		FightWork: fightPrint prints most of these names
+fightWork	2C	stage		FightWork: fightPrint prints most of these names
+fightWork	30	camera		FightWork: fightPrint prints most of these names
+fightWork	34	msg		FightWork: fightPrint prints most of these names
+fightWork	38	msgArg		FightWork: fightPrint prints most of these names
+fightWork	58	lights		FightWork: fightPrint prints most of these names
 fileMenu	0	names		FileMenu: file browser of the effect viewer, control EFFECT_VIEW; of the open directories
 fileMenu	240	depth		FileMenu: file browser of the effect viewer, control EFFECT_VIEW
 fileMenu	244	cursor		FileMenu: file browser of the effect viewer, control EFFECT_VIEW
@@ -97,6 +124,17 @@ fxBoltPoint	0	self		these three are an ListNode
 fxBoltPoint	4	prev		the ring of points of a bolt
 fxBoltPoint	8	next		the ring of points of a bolt
 fxBoltPoint	C	pos		the ring of points of a bolt
+fxControl	0	flags		FxControl: fxViewAddControl and fxViewControlUpdate; 1: chosen by X + up, 2: choose it at the next frame
+fxControl	4	link		FxControl: fxViewAddControl and fxViewControlUpdate
+fxControl	10	name		FxControl: fxViewAddControl and fxViewControlUpdate
+fxControl	30	suffix		FxControl: fxViewAddControl and fxViewControlUpdate; number behind a name used more than once
+fxControl	38	arg		FxControl: fxViewAddControl and fxViewControlUpdate
+fxControl	3C	update		FxControl: fxViewAddControl and fxViewControlUpdate
+fxControl	40	free		FxControl: fxViewAddControl and fxViewControlUpdate
+fxControlList	0	flags		FxControlList: fxViewControlInit makes it
+fxControlList	4	head		FxControlList: fxViewControlInit makes it
+fxControlList	10	count		FxControlList: fxViewControlInit makes it
+fxControlList	14	cur		FxControlList: fxViewControlInit makes it; place of the chosen one
 fxFlare	0	flags		FxFlare: a lens flare, task fxFlareTask; 0x10000 hidden, 0x20000 and 0x40000 at a position, 0x80000 at a matrix
 fxFlare	4	state		FxFlare: a lens flare, task fxFlareTask
 fxFlare	8	list		FxFlare: a lens flare, task fxFlareTask
@@ -403,16 +441,6 @@ HSD_PObj	E	n_display	fE	HSD_PObj: same offset as in the library as known from Me
 HSD_PObj	10	display	f10	HSD_PObj: same offset as in the library as known from Melee; arguments of GXCallDisplayList and HSD_AObjLoadDesc
 HSD_PObj	18	aobj	f18/unk18	HSD_PObj: same offset as in the library as known from Melee; arguments of GXCallDisplayList and HSD_AObjLoadDesc
 HSD_PObjInfo	40	setup_mtx	f40	HSD_PObjInfo: same offset as in the library as known from Melee; second method after the class part
-HSD_PadRumbleListData	4	id	unk4	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
-HSD_PadRumbleListData	8	pause	unk8	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
-HSD_PadRumbleListData	9	priority	unk9	the list is sorted by it
-HSD_PadRumbleListData	A	status	unkA	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
-HSD_PadRumbleListData	C	loop_count	unkC	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
-HSD_PadRumbleListData	E	wait	unkE	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
-HSD_PadRumbleListData	10	frame	unk10	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
-HSD_PadRumbleListData	14	stack	unk14	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
-HSD_PadRumbleListData	18	listp	unk18	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
-HSD_PadRumbleListData	1C	headp	unk1C	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
 HSD_Particle	4	kind	u4	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	8	bank	u8_	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
 HSD_Particle	9	texGroup	u9	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
@@ -1672,6 +1700,36 @@ packEntry	18	packedSize	f18	bytes read; third argument of lzDecode
 packEntry	1C	size	f1c	last argument of lzDecode
 packHeader	4	count	f4	number of entries searched
 packHeader	8	entries	f8	table of the files in the pack
+padData	0	stat		HSD_PadData: filled by PADRead
+padData	30	motors		HSD_PadData: filled by PADRead; the result of PADRead: a bit for each controller with a motor
+padLibData	0	qnum		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	1	qread		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	2	qwrite		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	3	qcount		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	4	qtype		PadLibData: Melee's names; same layout in controller.c and padSetConfig; what happens when the queue is full
+padLibData	8	queue		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	C	repeat_start		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	10	repeat_interval		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	14	adc_type		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	15	adc_th		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	18	adc_angle		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	1C	clamp_stickType		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	1D	clamp_stickShift		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	1E	clamp_stickMax		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	1F	clamp_stickMin		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	20	clamp_analogLRShift		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	21	clamp_analogLRMax		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	22	clamp_analogLRMin		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	23	clamp_analogABShift		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	24	clamp_analogABMax		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	25	clamp_analogABMin		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	26	scale_stick		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	27	scale_analogLR		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	28	scale_analogAB		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	29	cross_dir		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	2A	reset_switch_status		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	2B	reset_switch		PadLibData: Melee's names; same layout in controller.c and padSetConfig
+padLibData	2C	rumble_info		PadLibData: Melee's names; same layout in controller.c and padSetConfig
 padMenu	28	repeatStart	h28	item REPEAT_START, padConfig + 0
 padMenu	2A	repeatInterval	h2A	item REPEAT_INTERVAL, padConfig + 4
 padMenu	2C	adcType	h2C	item ADC_TYPE, padConfig + 8
@@ -1714,6 +1772,10 @@ padState	38	err	f38/w38	padUpdate: getPadError, below 0 when the controller is m
 parFollow	0	life	a/time	parFollowInit fills it, parFollow uses it
 parFollow	4	mtx	p	parFollowInit fills it, parFollow uses it
 parFollow	8	pos	x	parFollowInit fills it, parFollow uses it
+particleFiles	0	ptl		ParticleFiles: assetLoad loads the files with these extensions
+particleFiles	4	txg		ParticleFiles: assetLoad loads the files with these extensions
+particleFiles	8	ref		ParticleFiles: assetLoad loads the files with these extensions
+particleFiles	C	txf		ParticleFiles: assetLoad loads the files with these extensions; may be missing
 particleViewer	8	cursor		ParticleViewer: control PARTICLE_CTRL, whose texts name the fields
 particleViewer	C	linkNo		ParticleViewer: control PARTICLE_CTRL, whose texts name the fields
 particleViewer	10	bank		ParticleViewer: control PARTICLE_CTRL, whose texts name the fields
@@ -1821,6 +1883,9 @@ primSprite	24	kind		PrimSprite: primAddSprite and primDrawSprite; 1: centred, 0x
 primSprite	26	tex	h26	fifth argument of primAddSprite
 primSprite	28	image		PrimSprite: primAddSprite and primDrawSprite; 0xGGIIPP: group, image and palette of the texture file
 primSprite	2C	angle		PrimSprite: primAddSprite and primDrawSprite; degrees
+psCmdFile	0	version		PsCmdFile: psInitDataBankLocate and psInitDataBankLoad; 0, or 0x40 to 0x43
+psCmdFile	2	bank		PsCmdFile: psInitDataBankLocate and psInitDataBankLoad; its number in the game
+psCmdFile	4	count		PsCmdFile: psInitDataBankLocate and psInitDataBankLoad
 rankEntry	0	name		RankEntry: filled by rankingInsert
 rankEntry	C	time		RankEntry: filled by rankingInsert
 rankEntry	10	winStreak		RankEntry: filled by rankingInsert
@@ -1832,6 +1897,9 @@ replayCtrl	4	entry		the replay functions use it
 replayCtrl	8	end		the replay functions use it
 replayCtrl	C	pos		the replay functions use it
 replayCtrl	10	saveTime		the replay functions use it
+replayCtrl	14	koStep		ReplayCtrl: fightKoReplay steps through them; of fightKoReplay in the low byte, how it fades above, 0 when it does not run
+replayCtrl	18	koTime		ReplayCtrl: fightKoReplay steps through them
+replayCtrl	1C	koPos		ReplayCtrl: fightKoReplay steps through them; pos at the K.O.
 replayCtrl	28	round		the replay functions use it
 replayCtrl	2C	difficulty		the replay functions use it
 replayCtrl	30	fight	unk30	the fight work the replay belongs to
@@ -1856,6 +1924,24 @@ replaySide	20	motions		one fighter of a saved frame
 replaySide	2C	motionSizes		one fighter of a saved frame
 replaySide	38	hitSet		one fighter of a saved frame
 replaySide	44	hitSetSize		one fighter of a saved frame
+rumbleData	0	last_status		HSD_RumbleData: Melee's names; one for each controller
+rumbleData	1	status		HSD_RumbleData: Melee's names; one for each controller
+rumbleData	2	direct_status		HSD_RumbleData: Melee's names; one for each controller
+rumbleData	4	nb_list		HSD_RumbleData: Melee's names; one for each controller
+rumbleData	8	listdatap		HSD_RumbleData: Melee's names; one for each controller
+rumbleInfo	0	max_list		HSD_PadRumbleInfo: Melee's names; the free nodes
+rumbleInfo	4	listdatap		HSD_PadRumbleInfo: Melee's names; the free nodes; the free ones
+rumbleList	0	next		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands
+rumbleList	4	id		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands
+rumbleList	8	pause		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands
+rumbleList	9	pri		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands
+rumbleList	A	status		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands
+rumbleList	C	loop_count		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands
+rumbleList	E	wait		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands
+rumbleList	10	frame		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands; frames left; -1: for ever, -2: once
+rumbleList	14	stack		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands; start of the loop
+rumbleList	18	listp		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands; next command
+rumbleList	1C	headp		HSD_PadRumbleListData: Melee's names; HSD_PadRumbleInterpret1 runs the commands; first command
 saveData	0	key		SaveData: copied whole to and from the memory card (0x954 bytes)
 saveData	20	dirty		SaveData: copied whole to and from the memory card (0x954 bytes); not saved yet
 saveData	24	dbgOptions		SaveData: copied whole to and from the memory card (0x954 bytes); copy of dbgOptions but for its last word
@@ -2049,15 +2135,6 @@ task	0	next		taskCreate and taskCreateFromPool fill it
 task	4	prev		taskCreate and taskCreateFromPool fill it
 task	8	func	f8/unk8	taskFind compares it with the function asked for; taskRunAll calls it
 task	C	pool	unkC/param	third argument of taskCreateFromPool
-testBone	8	x	f8	dbgSetPos argument
-testBone	A	y	fA	dbgSetPos argument
-testBone	10	cursor	f10	the chosen line, 1 to 7
-testBone	60	flags	f60	first line of the menu
-testBone	64	player	f64	second line of the menu
-testBone	68	joint	f68	third line of the menu
-testBone	6C	kind	f6C	fourth line of the menu
-testBone	74	vec	f74	three numbers changed by lines 3 and up
-testBone	84	mtx	f84	matrix of the chosen joint
 testBoneWork	C	chrA	unkC	gameWork.chrA
 testBoneWork	10	chrB	unk10	gameWork.chrB
 testCam	0	mode		TestCam: testCamInput and testCamApply; 0: turn, 1: move
@@ -2164,6 +2241,12 @@ txg	4	entries		start of a .txg file, txgRelocate turns the offsets into pointers
 txgViewer	0	txg		TxgViewer: textures in the effect viewer, fxViewTxgCreate
 txgViewer	4	gobj		TxgViewer: textures in the effect viewer, fxViewTxgCreate
 txgViewer	8	control		TxgViewer: textures in the effect viewer, fxViewTxgCreate
+videoConfig	0	resolution		VideoConfig: the video debug menu sets the fields by name
+videoConfig	4	buffer		VideoConfig: the video debug menu sets the fields by name
+videoConfig	8	gamma		VideoConfig: the video debug menu sets the fields by name
+videoConfig	34	zList		VideoConfig: the video debug menu sets the fields by name
+videoConfig	38	zSort		VideoConfig: the video debug menu sets the fields by name
+videoConfig	3C	xfb		VideoConfig: the video debug menu sets the fields by name; the first frame buffer
 viewMenu	0	menus		ViewMenu: the menus of the model viewer print or adjust it; model, motion, texture, texture file
 viewMenu	AC	target		ViewMenu: the menus of the model viewer print or adjust it; the selected joint: drawn, and the camera can follow it
 viewMenu	B0	jobj		ViewMenu: the menus of the model viewer print or adjust it

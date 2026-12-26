@@ -9,14 +9,6 @@
 #include "sysdolphin/baselib/pslist.h"
 #include "dolphin/os.h"
 
-typedef struct RelocEnt {
-    u32 count;
-    u32 type;
-    u8 pad[0xC];
-    u16 unk14;
-    u16 unk16;
-    u32 slots[1];
-} RelocEnt;
 /* The particle banks: reference numbers, texture groups, form groups and command lists of each. */
 s32 *psRefBanks[64];
 s32 psTexGroupCounts[64];
@@ -34,7 +26,7 @@ u16 psGeneratorPeak;
 u16 psAppSRTPeak;
 s32 (**psCallbackTable)(HSD_Particle *);
 
-void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
+void psInitDataBankLoad(s32 arg0, PsCmdFile *file, s32 *arg2, s32 *arg3, s32 *arg4) {
     if (arg4 != NULL && *arg4 != *arg2) {
         OSPanic("particle.c", 0x56, "illigal form data (strange number of group)\n");
     }
@@ -46,15 +38,15 @@ void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     } else {
         psFormBanks[arg0] = NULL;
     }
-    switch (*arg1) {
+    switch (file->version) {
     case 0:
-        psCmdCounts[arg0] = ((s32 *)arg1)[1];
-        psCmdBanks[arg0] = (HSD_psCmdList **)((u8 *)arg1 + 8);
+        psCmdCounts[arg0] = file->u.all.count;
+        psCmdBanks[arg0] = file->u.all.lists;
         break;
     case 0x40: case 0x41: case 0x42: case 0x43: {
-        s32 a = ((s32 *)arg1)[1];
-        psCmdCounts[arg0] = ((s32 *)arg1)[2] + a;
-        psCmdBanks[arg0] = (HSD_psCmdList **)((u8 *)arg1 + 0xC - a * 4);
+        s32 first = file->u.part.first;
+        psCmdCounts[arg0] = file->u.part.count + first;
+        psCmdBanks[arg0] = file->u.part.lists - first;
         break;
     }
     default:
@@ -63,7 +55,7 @@ void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     }
 }
 
-void psInitDataBankLocate(u8 *arg0, s32 *arg1, s32 *arg2) {
+void psInitDataBankLocate(PsCmdFile *file, s32 *arg1, s32 *arg2) {
     s32 start;
     u32 *e;
     s32 n;
@@ -71,42 +63,42 @@ void psInitDataBankLocate(u8 *arg0, s32 *arg1, s32 *arg2) {
     u32 j;
     u32 *p;
     s32 end;
-    u32 *tbl;
-    RelocEnt **ents;
+    HSD_psCmdList **tbl;
+    HSD_psTexGroup **ents;
     u32 palette;
 
-    switch (*(u16 *)arg0) {
+    switch (file->version) {
     case 0:
-        tbl = (u32 *)(arg0 + 8);
-        end = *(s32 *)(arg0 + 4);
+        tbl = file->u.all.lists;
+        end = file->u.all.count;
         start = 0;
         for (i = 0; i < end; i++) {
-            ((u32 *)arg0)[i + 2] += (u32)arg0;
+            ((u32 *) file)[i + 2] += (u32) file;
         }
         break;
     case 0x40:
     case 0x41:
     case 0x42:
     case 0x43:
-        start = *(s32 *)(arg0 + 4);
-        end = *(s32 *)(arg0 + 8) + start;
-        tbl = (u32 *)(arg0 + 0xC) - start;
-        for (i = 0; i < *(s32 *)(arg0 + 8); i++) {
-            s32 *q = (s32 *)arg0 + i;
+        start = file->u.part.first;
+        end = file->u.part.count + start;
+        tbl = file->u.part.lists - start;
+        for (i = 0; i < file->u.part.count; i++) {
+            s32 *q = (s32 *) file + i;
             if (q[3] != 0) {
-                q[3] += (s32)arg0;
+                q[3] += (s32) file;
             }
         }
         break;
     }
     for (i = start; i < end; i++) {
-        if (tbl[i] != 0) {
-            *(u32 *)(tbl[i] + 8) &= 0xF1FFFFFF;
-            *(u32 *)(tbl[i] + 8) |= 0x08000000;
+        if (tbl[i] != NULL) {
+            tbl[i]->kind &= 0xF1FFFFFF;
+            tbl[i]->kind |= 0x08000000;
         }
     }
     n = arg1[0];
-    ents = (RelocEnt **)(arg1 + 1);
+    ents = (HSD_psTexGroup **)(arg1 + 1);
     for (i = 1; i <= n; i++) {
         if (arg1[i] != 0) {
             arg1[i] += (s32)arg1;
@@ -114,29 +106,29 @@ void psInitDataBankLocate(u8 *arg0, s32 *arg1, s32 *arg2) {
     }
     for (i = 0; i < n; i++) {
         if (ents[i] != NULL) {
-            for (j = 0; j < ents[i]->count; j++) {
-                e = &ents[i]->slots[j];
+            for (j = 0; j < ents[i]->num; j++) {
+                e = (u32 *) &ents[i]->texTable[j];
                 if (*e != 0) {
                     *e += (u32)arg1;
                 }
             }
-            if (ents[i]->type == 8 || ents[i]->type - 9 <= 1) {
-                if (ents[i]->unk16 & 1) {
-                    j = ents[i]->count;
-                    palette = ents[i]->slots[j];
+            if ((u32) ents[i]->fmt == 8 || (u32) ents[i]->fmt - 9 <= 1) {
+                if (ents[i]->palnum & 1) {
+                    j = ents[i]->num;
+                    palette = (u32) ents[i]->texTable[j];
                     if (palette != 0) {
-                        ents[i]->slots[j] = palette + (u32)arg1;
+                        ents[i]->texTable[j] = (void *) (palette + (u32)arg1);
                     }
                 } else if (ents[i]->unk14 != 0) {
-                    for (j = ents[i]->count; j < ents[i]->count + ents[i]->unk14; j++) {
-                        e = &ents[i]->slots[j];
+                    for (j = ents[i]->num; j < ents[i]->num + ents[i]->unk14; j++) {
+                        e = (u32 *) &ents[i]->texTable[j];
                         if (*e != 0) {
                             *e += (u32)arg1;
                         }
                     }
                 } else {
-                    for (j = ents[i]->count; j < ents[i]->count * 2; j++) {
-                        e = &ents[i]->slots[j];
+                    for (j = ents[i]->num; j < ents[i]->num * 2; j++) {
+                        e = (u32 *) &ents[i]->texTable[j];
                         if (*e != 0) {
                             *e += (u32)arg1;
                         }
@@ -160,10 +152,10 @@ void psInitDataBankLocate(u8 *arg0, s32 *arg1, s32 *arg2) {
     }
 }
 
-void psInitDataBank(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void psInitDataBank(s32 arg0, PsCmdFile *file, s32 *tex, s32 *refs, s32 *forms) {
     if (arg0 < 0x40) {
-        psInitDataBankLocate((u8 *) arg1, (s32 *) arg2, (s32 *) arg4);
-        psInitDataBankLoad(arg0, (u16 *) arg1, (s32 *) arg2, (s32 *) arg3, (s32 *) arg4);
+        psInitDataBankLocate(file, tex, forms);
+        psInitDataBankLoad(arg0, file, tex, refs, forms);
     }
 }
 

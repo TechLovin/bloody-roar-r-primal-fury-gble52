@@ -3,29 +3,47 @@
 
 #include "common.h"
 #include "auto/text_8000A300.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/lobj.h"
 
 typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
 
-/* Work of the running fight or select screen. */
+/* A light of the fight that changes its colour. */
+typedef struct LightSlot {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s16 x4;
+    /* 0x06 */ s16 x6;
+    /* 0x08 */ f32 blend;
+    /* 0x0C */ f32 speed;
+    /* 0x10 */ f32 pos[3];
+    /* 0x1C */ f32 to[3];
+    /* 0x28 */ f32 from[3];
+    /* 0x34 */ HSD_GObj *gobj;
+    /* 0x38 */ HSD_LObj *lobj;
+} LightSlot;
+
+/* Work of the running fight or select screen. fightPrint prints it with these names. */
 typedef struct FightWork {
-    u32 flags;
-    s32 unk4;
-    s32 state;
-    u8 padC[4];
-    s32 timeLeft;
-    s32 unk14;
-    s32 round;
-    s32 difficulty;
-    u8 pad20[0xC];
-    struct Stage *stage;
-    struct FightCam *camera;
-    s32 msg;
-    s32 msgArg;
-    s32 unk3C;
-    s32 unk40;
-    s32 unk44;
-    f32 unk48[4];
-    u8 pad58[0xF0];
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s32 mode;
+    /* 0x08 */ s32 step;
+    /* 0x0C */ s32 result;
+    /* 0x10 */ s32 timeLeft; /* -1: no limit */
+    /* 0x14 */ s32 stageNo;
+    /* 0x18 */ s32 round;
+    /* 0x1C */ s32 difficulty;
+    /* 0x20 */ s32 walls;
+    /* 0x24 */ s32 setup;
+    /* 0x28 */ s32 blood;
+    /* 0x2C */ struct Stage *stage;
+    /* 0x30 */ struct FightCam *camera;
+    /* 0x34 */ s32 msg;
+    /* 0x38 */ s32 msgArg;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ s32 unk44;
+    /* 0x48 */ f32 unk48[4];
+    /* 0x58 */ LightSlot lights[4];
 } FightWork;
 
 /* One fight of a player's list of opponents. */

@@ -1179,7 +1179,7 @@ void modelGXProc(HSD_GObj *gobj, u32 pass) {
             } else {
                 fogOn();
             }
-            t = *(s32 *)(videoConfig + 0x34);
+            t = videoConfig.zList;
             v = t;
             if (t == 0) {
                 if (p->flags & 0x100) {
@@ -1267,19 +1267,19 @@ void modelShowOtherDObjs(Model *model, s32 idx, s32 mode) {
 
 s32 camCreate(s32 arg0, s32 unused1) {
     s32 pad[2];
-    s32 *temp_r3_2;
+    void **cameras;
     HSD_CObj *cobj;
-    void *temp_r3;
+    Asset *asset;
 
-    temp_r3 = *(void **)((char *)arg0 + 0x1C);
-    if (temp_r3 == NULL) {
+    asset = ((Model *) arg0)->asset;
+    if (asset == NULL) {
         return 0;
     }
-    temp_r3_2 = *(s32 **)(*(char **)((char *)temp_r3 + 0x28) + 4);
-    if (temp_r3_2 == NULL) {
+    cameras = asset->sceneData->cameras;
+    if (cameras == NULL) {
         return 0;
     }
-    cobj = HSD_CObjLoadDesc((HSD_CObjDesc *) *temp_r3_2);
+    cobj = HSD_CObjLoadDesc(cameras[0]);
     HSD_CObjSetAspect(cobj, 1.27f);
     psSetCamera(cobj);
     return (s32) cobj;
@@ -1287,19 +1287,19 @@ s32 camCreate(s32 arg0, s32 unused1) {
 
 s32 camLoad(s32 arg0, s32 arg1) {
     s32 pad[2];
-    s32 *temp_r3_2;
+    void **cameras;
     HSD_CObj *cobj;
-    void *temp_r3;
+    Asset *asset;
 
-    temp_r3 = assetLoad(arg0, arg1 | 1);
-    if (temp_r3 == NULL) {
+    asset = assetLoad(arg0, arg1 | 1);
+    if (asset == NULL) {
         return 0;
     }
-    temp_r3_2 = *(s32 **)(*(char **)((char *)temp_r3 + 0x28) + 4);
-    if (temp_r3_2 == NULL) {
+    cameras = asset->sceneData->cameras;
+    if (cameras == NULL) {
         return 0;
     }
-    cobj = HSD_CObjLoadDesc((HSD_CObjDesc *) *temp_r3_2);
+    cobj = HSD_CObjLoadDesc(cameras[0]);
     HSD_CObjSetAspect(cobj, 1.27f);
     psSetCamera(cobj);
     return (s32) cobj;
@@ -1327,7 +1327,7 @@ void camGXProc(HSD_GObj *gobj, u32 unused1) {
     HSD_StateInvalidate(-1);
     if (HSD_CObjSetCurrent(gobj->hsd_obj) != 0) {
         gobjRunGXLinks(gobj, 7);
-        zlistSetMode(*(s32 *)(videoConfig + 0x34), *(s32 *)(videoConfig + 0x38));
+        zlistSetMode(videoConfig.zList, videoConfig.zSort);
         HSD_CObjEndCurrent();
         fn_800C9E48(gobj);
         parDraw(gobj);

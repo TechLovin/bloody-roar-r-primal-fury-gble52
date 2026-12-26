@@ -81,10 +81,10 @@ void *hudCreate(s32 arg0, s32 arg1) {
 }
 
 
-#define CHK5(o) if (gameWork.fight->state != 5) FLD(o, 4, u32) &= ~0x10000
+#define CHK5(o) if (gameWork.fight->step != 5) FLD(o, 4, u32) &= ~0x10000
 
 s32 hudTask(Hud *hud, u32 msg) {
-    s32 v = gameWork.fight->state;
+    s32 v = gameWork.fight->step;
     if (msg != 0) {
         if (msg & 1) {
             hud->state = 0xF0;
@@ -322,7 +322,7 @@ void hudUpdateLife(Hud *hud) {
             c->w = x;
             c->x = (0x107 - (s32)x) << 16;
             if (hp == 0) {
-                if (gameWork.fight->state == 1) {
+                if (gameWork.fight->step == 1) {
                     t = BE_SC(A->damage, A->maxLife);
                     x = 240.0f - 2.4f * (100.0f * t);
                     b->uv[0] = b->uv[6] = t;
@@ -377,7 +377,7 @@ void hudUpdateLife(Hud *hud) {
             c->w = x;
             c->x = (0x179 - (s32)x) << 16;
             if (hp == 0) {
-                if (gameWork.fight->state == 1) {
+                if (gameWork.fight->step == 1) {
                     t = BE_SC(A->damage, A->maxLife);
                     x = 2.4f * (100.0f * t) + -240.0f;
                     b->uv[0] = b->uv[6] = t;

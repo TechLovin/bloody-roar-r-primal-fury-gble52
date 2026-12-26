@@ -23,7 +23,7 @@ static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
 }
 
 void hitEffectGuard(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3) {
-    LightSet *set;
+    FightWork *fight;
     LightSlot *slot;
     HSD_LObj *lobj;
     s32 zero;
@@ -40,11 +40,11 @@ void hitEffectGuard(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         sysWork.msgTarget = zero;
         sysWork.msg = 2;
         taskSendList(0x10, 0x800, 1);
-        set = (LightSet *) gameWork.fight;
+        fight = gameWork.fight;
         lobj = lightCreatePoint(0, 0);
         HSD_LObjSetPosition(lobj, (Vec *) arg1);
         HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
-        slot = fightLightSet(set, lobj, 0, 0);
+        slot = fightLightSet(fight, lobj, 0, 0);
         slot->flags = 1;
         slot->x6 = zero;
         slot->blend = 1.0f;
@@ -68,7 +68,7 @@ void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     f32 v;
     s32 st;
     HSD_Generator *t;
-    LightSet *set;
+    FightWork *fight;
     LightSlot *slot;
     HSD_LObj *lobj;
     if (!(arg0->enemy->moveSetFlags & 0x40)) {
@@ -131,11 +131,11 @@ void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             }
         }
-        set = (LightSet *) gameWork.fight;
+        fight = gameWork.fight;
         lobj = lightCreatePoint(0, 0);
         HSD_LObjSetPosition(lobj, (Vec *) arg1);
         HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
-        slot = fightLightSet(set, lobj, 0, 0);
+        slot = fightLightSet(fight, lobj, 0, 0);
         slot->flags = 1;
         slot->x6 = 0;
         slot->blend = 1.0f;
@@ -156,7 +156,7 @@ void hitEffectSpark(Chr *self, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
     f32 *pos = arg1;
     HSD_Generator *t;
     u8 *cmd;
-    LightSet *set;
+    FightWork *fight;
     LightSlot *slot;
     HSD_LObj *lobj;
     if (!(self->enemy->moveSetFlags & 0x40)) {
@@ -184,11 +184,11 @@ void hitEffectSpark(Chr *self, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
                 cmd[1] = 1;
             }
         } else {
-            set = (LightSet *) gameWork.fight;
+            fight = gameWork.fight;
             lobj = lightCreatePoint(0, 0);
             HSD_LObjSetPosition(lobj, (Vec *) pos);
             HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
-            slot = fightLightSet(set, lobj, 0, 0);
+            slot = fightLightSet(fight, lobj, 0, 0);
             slot->flags = 1;
             slot->x6 = 0;
             slot->blend = 1.0f;

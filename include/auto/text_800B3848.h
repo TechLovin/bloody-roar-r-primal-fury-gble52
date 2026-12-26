@@ -72,7 +72,7 @@ void boneModeClear(Model *model, s32 arg1, s32 arg2);
 void boneSetWind(f32 x, f32 y, f32 z);
 void boneStartSwing(Model *model, BoneSwing *swing, s32 arg2, s32 arg3);
 void boneFindParents(Model *model);
-u32 boneFindParent(s32 a0, u8 *a1);
+HSD_JObj *boneFindParent(HSD_JObj *jobj, BoneSlot *slot);
 s32 boneCountDown(f32 *a, f32 *b, f32 f);
 void vecLerp(f32 *a, f32 *b, f32 *c, f32 t);
 void vec4Lerp(f32 *a, f32 *b, f32 *c, f32 t);

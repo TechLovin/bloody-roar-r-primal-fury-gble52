@@ -68,7 +68,7 @@ void stageSetWalls(Stage *stage, s32 mode);
 void stageShake(s32 arg0);
 void fn_800470B0(s32 arg0, s32 unused1);
 f32 stageGetGroundY(s32 unused);
-f32 *stageGetCenterMtx(s32 unused0);
+MtxPtr stageGetCenterMtx(s32 unused0);
 s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2);
 void stagePlayWallSound(StageChunk *chunk, s32 kind);
 void stageDamageWalls(Stage *stage, s32 a, s32 mode);

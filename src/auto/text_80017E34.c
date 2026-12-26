@@ -580,12 +580,12 @@ s32 colCapsuleBox(ColShape *a, ColShape *b, f32 *out) {
         V3_98_transform((Vec *)Q, a->mtx, (Vec *)Q);
     }
     if (b->mtx != NULL) {
-        P[0] -= ((f32 *)b->mtx)[3];
-        P[1] -= ((f32 *)b->mtx)[7];
-        P[2] -= ((f32 *)b->mtx)[11];
-        Q[0] -= ((f32 *)b->mtx)[3];
-        Q[1] -= ((f32 *)b->mtx)[7];
-        Q[2] -= ((f32 *)b->mtx)[11];
+        P[0] -= b->mtx[0][3];
+        P[1] -= b->mtx[1][3];
+        P[2] -= b->mtx[2][3];
+        Q[0] -= b->mtx[0][3];
+        Q[1] -= b->mtx[1][3];
+        Q[2] -= b->mtx[2][3];
         PSMTXInverse(b->mtx, (f32 (*)[4]) m);
         PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) P, (Vec *) P);
         PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) Q, (Vec *) Q);
@@ -703,9 +703,9 @@ s32 colCapsuleBox(ColShape *a, ColShape *b, f32 *out) {
     }
     if (b->mtx != NULL) {
         PSMTXMultVecSR(b->mtx, (Vec *) out, (Vec *) out);
-        out[0] += ((f32 *)b->mtx)[3];
-        out[1] += ((f32 *)b->mtx)[7];
-        out[2] += ((f32 *)b->mtx)[11];
+        out[0] += b->mtx[0][3];
+        out[1] += b->mtx[1][3];
+        out[2] += b->mtx[2][3];
     }
     b->flags &= 0xF03FFFFF;
     b->flags |= hit;
@@ -734,12 +734,12 @@ s32 colCapsuleBox2(ColShape *a, ColShape *b, f32 *out) {
         V3_98_transform((Vec *)Q, a->mtx, (Vec *)Q);
     }
     if (b->mtx != NULL) {
-        P[0] -= ((f32 *)b->mtx)[3];
-        P[1] -= ((f32 *)b->mtx)[7];
-        P[2] -= ((f32 *)b->mtx)[11];
-        Q[0] -= ((f32 *)b->mtx)[3];
-        Q[1] -= ((f32 *)b->mtx)[7];
-        Q[2] -= ((f32 *)b->mtx)[11];
+        P[0] -= b->mtx[0][3];
+        P[1] -= b->mtx[1][3];
+        P[2] -= b->mtx[2][3];
+        Q[0] -= b->mtx[0][3];
+        Q[1] -= b->mtx[1][3];
+        Q[2] -= b->mtx[2][3];
         PSMTXInverse(b->mtx, (f32 (*)[4]) m);
         PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) P, (Vec *) P);
         PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) Q, (Vec *) Q);
@@ -876,9 +876,9 @@ done:
     }
     if (b->mtx != NULL) {
         PSMTXMultVecSR(b->mtx, (Vec *) out, (Vec *) out);
-        out[0] += ((f32 *)b->mtx)[3];
-        out[1] += ((f32 *)b->mtx)[7];
-        out[2] += ((f32 *)b->mtx)[11];
+        out[0] += b->mtx[0][3];
+        out[1] += b->mtx[1][3];
+        out[2] += b->mtx[2][3];
     }
     b->flags &= 0xF03FFFFF;
     b->flags |= hit;

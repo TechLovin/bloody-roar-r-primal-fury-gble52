@@ -581,7 +581,7 @@ void fxViewCamCreate(void) {
     cam = (FxViewCam *)heapAlloc(&mainHeap, sizeof(FxViewCam));
     memset(cam, 0, sizeof(FxViewCam));
     GObj_InitUserData(o, 4, fxViewCamFree, cam);
-    fxViewAddControl(1, "CAMERA", o, fxViewCamUpdate, 0);
+    fxViewAddControl(1, "CAMERA", o, (FxControlFunc) fxViewCamUpdate, NULL);
     o->gxlink_prios = 0x40107C00;
     cam->pitch = 0.0f;
     cam->yaw = 90.0f;
@@ -818,7 +818,7 @@ void fxViewToolsCreate(void) {
 void fxViewFileCreate(void) {
     s32 fxViewFileUpdate();
     FileMenu *menu = (FileMenu *) heapAlloc(&mainHeap, sizeof(FileMenu));
-    fxViewAddControl(0, "EFFECT_VIEW", menu, fxViewFileUpdate, fxViewFileFree);
+    fxViewAddControl(0, "EFFECT_VIEW", menu, (FxControlFunc) fxViewFileUpdate, fxViewFileFree);
     memset(menu, 0, sizeof(FileMenu));
     strcpy(menu->names[menu->depth], "");
 }
@@ -919,8 +919,8 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     DVDCloseDir(&dir);
 }
 
-void fxViewFileFree(s32 arg0) {
-    heapFree(&mainHeap, (void *) arg0);
+void fxViewFileFree(void *arg0) {
+    heapFree(&mainHeap, arg0);
 }
 
 static u8 fxViewUnused[0x98]; /* GUESS: nothing left in the game uses these bytes */
@@ -1023,7 +1023,7 @@ void fxViewModelCreate(FileMenu *menu, s32 count, Vec *pos) {
         p = (JointViewer *)heapAlloc(&mainHeap, sizeof(JointViewer));
         memset(p, 0, sizeof(JointViewer));
         p->model = o;
-        p->control = fxViewAddControl(2, menu->path, p, fxViewModelUpdate, fxViewModelFree);
+        p->control = fxViewAddControl(2, menu->path, p, (FxControlFunc) fxViewModelUpdate, (FxControlFunc) fxViewModelFree);
         o->flags |= 0x40;
         modelAddAnim(o, 0, 0);
         if (o->count != 0) {
@@ -1059,7 +1059,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
     s32 cursor;
 
     if (*fl & 0x200) {
-        fxViewRemoveControl((char *) arg0->control);
+        fxViewRemoveControl(arg0->control);
         *fl &= ~0x200;
         return;
     }
@@ -1551,7 +1551,7 @@ int fxViewTxgCreate(FileMenu *menu) {
         p->txg = (Txg *)r;
         p->gobj = GObj_Create(0xA, 0xE, 0);
         GObj_SetupGXLink(p->gobj, fn_800C89D8, 0xC, 0);
-        p->control = fxViewAddControl(2, menu->path, p, fn_800C89D4, fxViewTxgFree);
+        p->control = fxViewAddControl(2, menu->path, p, (FxControlFunc) fn_800C89D4, fxViewTxgFree);
     }
 }
 
@@ -1563,8 +1563,8 @@ void fn_800C89D8(HSD_GObj *unused0, u32 unused1) {
 
 }
 
-void fxViewTxgFree(s32 arg0) {
-    heapFree(&mainHeap, (void *) arg0);
+void fxViewTxgFree(void *arg0) {
+    heapFree(&mainHeap, arg0);
 }
 
 void fxViewParticleMenu(FileMenu *menu) {
@@ -1584,26 +1584,26 @@ static char sCharBankNames[17][0x10] = {
     "chr/stu/2000", "chr/uli/2000", "chr/ura/2000", "chr/xio/2000", "chr/yug/2000",
 };
 
-static inline s32 *getParticleBank(char *name) {
+static inline ParticleFiles *getParticleBank(char *name) {
     Asset *asset = assetLoad((s32)name, 4);
     if (asset == NULL) {
         return NULL;
     }
-    return (s32 *)asset->particles;
+    return asset->particles;
 }
 
 void fxViewLoadParticles(void) {
-    s32 *v;
+    ParticleFiles *v;
     s32 i;
 
     v = getParticleBank("chr/cmn/2000");
-    psInitDataBank(((u16 *)v[0])[1], (s32) v[0], v[1], v[2], 0);
+    psInitDataBank(v->ptl->bank, v->ptl, v->txg, v->ref, NULL);
     v = getParticleBank("chr/cmn/2005");
-    psInitDataBank(((u16 *)v[0])[1], (s32) v[0], v[1], v[2], 0);
+    psInitDataBank(v->ptl->bank, v->ptl, v->txg, v->ref, NULL);
     for (i = 0; i < 16; i++) {
         v = getParticleBank(sCharBankNames[i]);
         if (v != NULL) {
-            psInitDataBank(((u16 *)v[0])[1], (s32) v[0], v[1], v[2], 0);
+            psInitDataBank(v->ptl->bank, v->ptl, v->txg, v->ref, NULL);
         }
     }
 }
@@ -1615,7 +1615,7 @@ void particleSetUpdate(s32 *arg0);
 void particleMoveUpdate(f32 *arg0);
 
 void mathTestCreate(void) {
-    fxViewAddControl(0, "MATH_TEST", NULL, mathTestUpdate, NULL);
+    fxViewAddControl(0, "MATH_TEST", NULL, (FxControlFunc) mathTestUpdate, NULL);
 }
 
 void mathTestUpdate(f32 *arg0) {
@@ -1628,7 +1628,7 @@ void cpuTestCreate(void) {
 }
 
 void thunderTestCreate(void) {
-    fxViewAddControl(0, "SET THUNDER", NULL, thunderTestUpdate, NULL);
+    fxViewAddControl(0, "SET THUNDER", NULL, (FxControlFunc) thunderTestUpdate, NULL);
 }
 
 char fxViewCharFiles[34][32] = {
@@ -1673,7 +1673,7 @@ void thunderTestLoad(void) {
 }
 
 void boneThunderTestCreate(void) {
-    fxViewAddControl(0, "BONE THUNDER", NULL, thunderTestUpdate, NULL);
+    fxViewAddControl(0, "BONE THUNDER", NULL, (FxControlFunc) thunderTestUpdate, NULL);
     assetLoad((s32) "chr/cmn/1103.txg", 0);
 }
 
@@ -1684,7 +1684,7 @@ void thunderTestUpdate(s32 *arg0) {
 }
 
 void particleSetCreate(void) {
-    fxViewAddControl(0, "PARTICLE_SET", NULL, particleSetUpdate, NULL);
+    fxViewAddControl(0, "PARTICLE_SET", NULL, (FxControlFunc) particleSetUpdate, NULL);
 }
 
 void particleSetUpdate(s32 *arg0) {
@@ -1693,7 +1693,7 @@ void particleSetUpdate(s32 *arg0) {
 }
 
 void particleMoveCreate(void) {
-    fxViewAddControl(0, "PARTICLE_MOVE", NULL, particleMoveUpdate, NULL);
+    fxViewAddControl(0, "PARTICLE_MOVE", NULL, (FxControlFunc) particleMoveUpdate, NULL);
 }
 
 void particleMoveUpdate(f32 *arg0) {
@@ -1708,7 +1708,7 @@ void fxViewParticleCreate(void) {
     GObj_SetupGXLink(h, fxViewParticleDraw, 0xD, 0);
     p = (ParticleViewer *) heapAlloc(&mainHeap, sizeof(ParticleViewer));
     memset(p, 0, sizeof(ParticleViewer));
-    fxViewAddControl(0, "PARTICLE_CTRL", p, fxViewParticleUpdate, fxViewParticleFree);
+    fxViewAddControl(0, "PARTICLE_CTRL", p, (FxControlFunc) fxViewParticleUpdate, fxViewParticleFree);
 }
 
 void fxViewParticleUpdate(ParticleViewer *viewer) {
@@ -1774,8 +1774,8 @@ void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1) {
     psDispParticles(0xFFFF);
 }
 
-void fxViewParticleFree(s32 arg0) {
-    heapFree(&mainHeap, (void *) arg0);
+void fxViewParticleFree(void *arg0) {
+    heapFree(&mainHeap, arg0);
 }
 
 /* From here on: not in the game, but their strings are; GUESS: names and code */
@@ -1790,7 +1790,7 @@ void texViewCreate(void) {
 void appSrtTestUpdate(s32 *arg0);
 
 void appSrtTestCreate(void) {
-    fxViewAddControl(0, "psAppSRT_Proc", NULL, appSrtTestUpdate, NULL);
+    fxViewAddControl(0, "psAppSRT_Proc", NULL, (FxControlFunc) appSrtTestUpdate, NULL);
 }
 
 void appSrtTestUpdate(s32 *arg0) {

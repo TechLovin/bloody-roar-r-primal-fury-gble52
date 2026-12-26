@@ -4,83 +4,53 @@
 #include "sysdolphin/baselib/rumble.h"
 #include "dolphin/pad.h"
 
-typedef struct SeqState {
-    u8 pad0[8];
-    u8 state;
-    u8 pad9;
-    u8 val;
-    u8 padB;
-    u16 loopCnt;
-    u16 runCnt;
-    s32 remain;
-    u8 *loopPtr;
-    u8 *cur;
-    u8 *start;
-} SeqState;
-typedef struct QPool {
-    u16 max;
-    u16 pad;
-    QNode *free;
-} QPool;
-QList padRumbleLists[4];
-typedef struct N151 {
-    struct N151 *next;
-} N151;
-typedef struct E151 {
-    u8 cur;
-    u8 prev;
-    u8 raw;
-    u8 pad3;
-    u16 count;
-    u8 pad6[2];
-    N151 *list;
-} E151;
+HSD_RumbleData padRumbleLists[4];
 
-static QList padRumbleListDefault = { 0, 0, 0, NULL };
+static HSD_RumbleData padRumbleListDefault = { 0, 0, 0, 0, NULL };
 
 #pragma push
 #pragma dont_inline on
-void HSD_PadRumbleFree(QList *q, QNode *n) {
-    QPool *pool = (QPool *)(HSD_PadLibData + 0x2C);
-    QNode **pp = &q->head;
+void HSD_PadRumbleFree(HSD_RumbleData *q, HSD_PadRumbleListData *n) {
+    HSD_PadRumbleInfo *pool = &HSD_PadLibData.rumble_info;
+    HSD_PadRumbleListData **pp = &q->listdatap;
     while (*pp != n) {
         pp = &(*pp)->next;
     }
     *pp = n->next;
-    q->count--;
-    n->next = pool->free;
-    pool->free = n;
+    q->nb_list--;
+    n->next = pool->listdatap;
+    pool->listdatap = n;
 }
 #pragma pop
 void HSD_PadRumbleRemove(u8 arg0) {
-    QList *q = &((QList *)padRumbleLists)[arg0];
-    QPool *pool;
-    QNode *next;
-    QNode *n;
-    QNode **pp;
+    HSD_RumbleData *q = &padRumbleLists[arg0];
+    HSD_PadRumbleInfo *pool;
+    HSD_PadRumbleListData *next;
+    HSD_PadRumbleListData *n;
+    HSD_PadRumbleListData **pp;
     BOOL en = OSDisableInterrupts();
-    n = q->head;
-    pool = (QPool *)(HSD_PadLibData + 0x2C);
+    n = q->listdatap;
+    pool = &HSD_PadLibData.rumble_info;
     while (n != NULL) {
         next = n->next;
-        pp = &q->head;
+        pp = &q->listdatap;
         while (*pp != n) {
             pp = &(*pp)->next;
         }
         *pp = next;
-        q->count--;
-        n->next = pool->free;
-        pool->free = n;
+        q->nb_list--;
+        n->next = pool->listdatap;
+        pool->listdatap = n;
         n = next;
     }
     OSRestoreInterrupts(en);
 }
 static inline void removeAllNodes(u8 no) {
-    QList *q = &((QList *)padRumbleLists)[no];
+    HSD_RumbleData *q = &padRumbleLists[no];
     BOOL en = OSDisableInterrupts();
-    QNode *n;
-    QNode *next;
-    for (n = q->head; n != NULL; n = next) {
+    HSD_PadRumbleListData *n;
+    HSD_PadRumbleListData *next;
+    for (n = q->listdatap; n != NULL; n = next) {
         next = n->next;
         HSD_PadRumbleFree(q, n);
     }
@@ -95,123 +65,123 @@ void HSD_PadRumbleRemoveAll(void) {
     }
 }
 #pragma pop
-static inline void insertNode(QList *q, QNode *n) {
-    QNode **pp = &q->head;
-    QNode *cur;
-    while ((cur = *pp) != NULL && cur->priority <= n->priority) {
+static inline void insertNode(HSD_RumbleData *q, HSD_PadRumbleListData *n) {
+    HSD_PadRumbleListData **pp = &q->listdatap;
+    HSD_PadRumbleListData *cur;
+    while ((cur = *pp) != NULL && cur->pri <= n->pri) {
         pp = &cur->next;
     }
     n->next = cur;
     *pp = n;
-    q->count++;
+    q->nb_list++;
 }
-s32 HSD_PadRumbleAdd(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
-    QPool *pool = (QPool *)(HSD_PadLibData + 0x2C);
-    QList *q = &((QList *)padRumbleLists)[arg0];
+s32 HSD_PadRumbleAdd(u8 arg0, s32 id, s32 frame, u8 pri, void *list) {
+    HSD_PadRumbleInfo *pool = &HSD_PadLibData.rumble_info;
+    HSD_RumbleData *q = &padRumbleLists[arg0];
     s32 ret = 0;
-    QNode *n;
+    HSD_PadRumbleListData *n;
     BOOL en = OSDisableInterrupts();
-    n = pool->free;
-    if (n != NULL && q->count < pool->max) {
-        pool->free = n->next;
-        n->id = arg1;
+    n = pool->listdatap;
+    if (n != NULL && q->nb_list < pool->max_list) {
+        pool->listdatap = n->next;
+        n->id = id;
         n->pause = 0;
-        n->priority = arg3;
+        n->pri = pri;
         n->status = 0;
         n->loop_count = 0;
         n->wait = 0;
-        n->frame = arg2;
-        n->stack = 0;
-        n->headp = arg4;
-        n->listp = arg4;
+        n->frame = frame;
+        n->stack = NULL;
+        n->headp = list;
+        n->listp = list;
         insertNode(q, n);
         ret = 1;
     }
     OSRestoreInterrupts(en);
     return ret;
 }
-void rumbleSetMax(s16 arg0) {
+void rumbleSetMax(u16 arg0) {
     s32 en = OSDisableInterrupts();
-    *(s16 *)(HSD_PadLibData + 0x2C) = arg0;
+    HSD_PadLibData.rumble_info.max_list = arg0;
     OSRestoreInterrupts(en);
 }
-s32 HSD_PadRumbleInterpret1(SeqState *s, u8 *out) {
-    if (s->state == 1) {
+s32 HSD_PadRumbleInterpret1(HSD_PadRumbleListData *s, u8 *out) {
+    if (s->pause == 1) {
         return 0;
     }
-    while (s->runCnt == 0) {
-        switch ((*s->cur >> 5) & 7) {
+    while (s->wait == 0) {
+        switch ((*(u8 *) s->listp >> 5) & 7) {
         case 0:
-            if (s->remain == -2) {
+            if (s->frame == -2) {
                 return 1;
             }
-            s->cur = s->start;
+            s->listp = s->headp;
             break;
         case 1:
-            s->val = 2;
-            s->runCnt = *(u16 *)s->cur & 0x1FFF;
-            s->cur += 2;
+            s->status = 2;
+            s->wait = *s->listp & 0x1FFF;
+            s->listp++;
             break;
         case 2:
-            s->val = 1;
-            s->runCnt = *(u16 *)s->cur & 0x1FFF;
-            s->cur += 2;
+            s->status = 1;
+            s->wait = *s->listp & 0x1FFF;
+            s->listp++;
             break;
         case 3:
-            s->val = 0;
-            s->runCnt = *(u16 *)s->cur & 0x1FFF;
-            s->cur += 2;
+            s->status = 0;
+            s->wait = *s->listp & 0x1FFF;
+            s->listp++;
             break;
         case 4:
-            s->loopCnt = *(u16 *)s->cur & 0x1FFF;
-            s->cur += 2;
-            s->loopPtr = s->cur;
+            s->loop_count = *s->listp & 0x1FFF;
+            s->listp++;
+            s->stack = s->listp;
             break;
         case 5:
-            if (--s->loopCnt != 0) {
-                s->cur = s->loopPtr;
+            if (--s->loop_count != 0) {
+                s->listp = s->stack;
             } else {
-                s->cur += 2;
+                s->listp++;
             }
             break;
         }
     }
-    *out = s->val;
-    s->runCnt--;
-    if (s->remain != -1 && s->remain != -2) {
-        if (--s->remain == 0) {
+    *out = s->status;
+    s->wait--;
+    if (s->frame != -1 && s->frame != -2) {
+        if (--s->frame == 0) {
             return 1;
         }
     }
     return 0;
 }
 void HSD_PadRumbleInterpret(void) {
-    N151 **pool;
-    E151 *e;
-    N151 *n;
-    N151 *next;
-    N151 *q;
+    HSD_PadRumbleInfo *pool;
+    HSD_RumbleData *e;
+    HSD_PadRumbleListData *n;
+    HSD_PadRumbleListData *next;
+    HSD_PadRumbleListData **q;
     s32 i;
     s32 pad[2];
-    e = (E151 *)padRumbleLists;
-    pool = (N151 **)(HSD_PadLibData + 0x2C);
+    e = padRumbleLists;
+    pool = &HSD_PadLibData.rumble_info;
     for (i = 0; i < 4; i++, e++) {
-        e->prev = e->raw;
-        for (n = e->list; n != NULL; n = next) {
+        e->status = e->direct_status;
+        for (n = e->listdatap; n != NULL; n = next) {
             next = n->next;
-            if (HSD_PadRumbleInterpret1((SeqState *) n, &e->prev) != 0) {
-                q = (N151 *)&e->list;
-                while (q->next != n) {
-                    q = q->next;
+            if (HSD_PadRumbleInterpret1(n, &e->status) != 0) {
+                q = &e->listdatap;
+                while (*q != n) {
+                    q = &(*q)->next;
                 }
-                q->next = n->next;
-                e->count--;
-                n->next = pool[1];
-                pool[1] = n;
+                *q = n->next;
+                e->nb_list--;
+                n->next = pool->listdatap;
+                pool->listdatap = n;
             }
         }
-        if (e->prev != e->cur) {
-            switch (e->prev) {
+        if (e->status != e->last_status) {
+            switch (e->status) {
             case 0:
                 PADControlMotor(i, 2);
                 break;
@@ -222,20 +192,20 @@ void HSD_PadRumbleInterpret(void) {
                 PADControlMotor(i, 1);
                 break;
             }
-            e->cur = e->prev;
+            e->last_status = e->status;
         }
     }
 }
-void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
-    QPool *pool = (QPool *)(HSD_PadLibData + 0x2C);
+void HSD_PadRumbleInit(u16 arg0, HSD_PadRumbleListData *arg1) {
+    HSD_PadRumbleInfo *pool = &HSD_PadLibData.rumble_info;
     int i;
-    pool->max = arg0;
-    pool->free = (QNode *)arg1;
+    pool->max_list = arg0;
+    pool->listdatap = arg1;
     if (arg0 != 0) {
         for (i = 0; i < arg0 - 1; i++) {
-            pool->free[i].next = &pool->free[i + 1];
+            pool->listdatap[i].next = &pool->listdatap[i + 1];
         }
-        pool->free[i].next = NULL;
+        pool->listdatap[i].next = NULL;
     }
     for (i = 0; i < 4; i++) {
         padRumbleLists[i] = padRumbleListDefault;

@@ -1525,39 +1525,39 @@ void boneSetWind(f32 x, f32 y, f32 z) {
 
 #pragma push
 #pragma inline_depth(0)
-void boneInitSlots(char *p, s32 n, s32 unused) {
+void boneInitSlots(BoneSlot *slots, s32 n, s32 unused) {
     f32 tmp[6];
-    char *q = p;
+    BoneSlot *q = slots;
     s32 i = 0;
     f32 z = 0.0f;
     tmp[0] = z;
-    for (; i < n; i++, q += 0x80) {
-        *(s32 *)(q + 0x0) = 0;
-        *(s32 *)(q + 0x4) = 0;
-        *(s32 *)(q + 0x8) = 0;
-        *(s32 *)(q + 0xC) = 0;
-        *(s32 *)(q + 0x10) = 0;
-        vec4SetUnitX((f32 *)(q + 0x14));
-        vec4Zero((f32 *)(q + 0x24));
-        vec4Zero((f32 *)(q + 0x34));
-        vecZero((f32 *)(q + 0x44));
-        *(s32 *)(q + 0x50) = 0;
-        *(f32 *)(q + 0x54) = z;
-        *(s16 *)(q + 0x5A) = 0;
-        *(s16 *)(q + 0x58) = 0;
-        *(s16 *)(q + 0x5C) = 0;
-        *(s16 *)(q + 0x5E) = 0;
-        *(s16 *)(q + 0x60) = 0;
-        *(s16 *)(q + 0x62) = -1;
-        *(s16 *)(q + 0x64) = -1;
-        *(s16 *)(q + 0x66) = -1;
-        *(s16 *)(q + 0x68) = -1;
-        *(s16 *)(q + 0x6A) = -1;
-        *(f32 *)(q + 0x6C) = z;
-        *(f32 *)(q + 0x70) = z;
-        *(f32 *)(q + 0x74) = z;
-        *(f32 *)(q + 0x78) = z;
-        *(s32 *)(q + 0x7C) = 0;
+    for (; i < n; i++, q++) {
+        q->mode = 0;
+        q->flags = 0;
+        q->commands = 0;
+        q->swing = NULL;
+        q->target = NULL;
+        vec4SetUnitX(q->pos);
+        vec4Zero(q->vel);
+        vec4Zero(q->rot);
+        vecZero(q->prevPos);
+        q->parent = NULL;
+        q->f54 = z;
+        q->f5A = 0;
+        q->wind = 0;
+        q->h5C[0] = 0;
+        q->h5C[1] = 0;
+        q->h5C[2] = 0;
+        q->h5C[3] = -1;
+        q->h5C[4] = -1;
+        q->h5C[5] = -1;
+        q->h5C[6] = -1;
+        q->h5C[7] = -1;
+        q->f6C[0] = z;
+        q->f6C[1] = z;
+        q->f6C[2] = z;
+        q->f6C[3] = z;
+        q->w7C[0] = 0;
     }
 }
 #pragma pop
@@ -1625,33 +1625,27 @@ void boneFindParents(Model *model) {
     s32 i;
     if (p != NULL) {
         for (i = 0; i < model->count; i++) {
-            boneFindParent((s32) q[i].jobj, (u8 *) &p[i]);
+            boneFindParent(q[i].jobj, &p[i]);
         }
         model->boneHits[1] = NULL;
         model->boneHits[0] = NULL;
     }
 }
 
-u32 boneFindParent(s32 a0, u8 *a1) {
-    s32 pad[4];
-    u32 v;
-    if (a0 != 0) {
-        if (a0 == 0) {
-            __assert("jobj.h", 0x476, "jobj");
-        }
-        jobjSetupDirtyMtx((HSD_JObj *) a0);
-        if ((u32)a0 == 0) {
-            v = 0;
-        } else {
-            v = *(u32 *)(a0 + 0xC);
-        }
-        if (v != 0) {
-            *(u32 *)(a1 + 0x50) = v;
+HSD_JObj *boneFindParent(HSD_JObj *jobj, BoneSlot *slot) {
+    s32 pad[2];
+    HSD_JObj *v;
+    if (jobj != NULL) {
+        HSD_ASSERT("jobj.h", 0x476, jobj);
+        jobjSetupDirtyMtx(jobj);
+        v = jobj == NULL ? NULL : jobj->parent;
+        if (v != NULL) {
+            slot->parent = v;
             return v;
         }
     }
-    *(u32 *)(a1 + 0x50) = 0;
-    return 0;
+    slot->parent = NULL;
+    return NULL;
 }
 
 s32 boneCountDown(f32 *a, f32 *b, f32 f) {
@@ -2032,8 +2026,7 @@ static inline void boneVecScale(f32 *out, f32 *in, f32 scale) {
     out[2] = in[2] * scale;
 }
 
-void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
-    s16 *p;
+void bonePushOut(Model *model, BoneSlot *slot, ModelJoint *unused2, f32 *out) {
     ColList *q;
     MtxPtr m;
     s32 i;
@@ -2048,17 +2041,16 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     s32 a;
     s32 b;
 
-    if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
+    if (model->boneHits[0] != NULL && (slot->flags & 0x40000000)) {
         flags = boneChr->actionFlags;
         if ((flags & 0x30000) == 0 || (flags & 0x08000000)) {
             q = &btlHitWork[7];
-            p = (s16 *)(arg1 + 6);
             found = 0;
-            for (i = 3; i < 8; i++, p++) {
-                if (p[0x2E] < 0) {
+            for (i = 3; i < 8; i++) {
+                if (slot->h5C[i] < 0) {
                     break;
                 }
-                if (colTestShape(*(ColSet **)(arg0 + 0x104), p[0x2E], 0x4000, 0, q) != 0) {
+                if (colTestShape(model->boneHits[0], slot->h5C[i], 0x4000, 0, q) != 0) {
                     f32 *g;
                     colSumPush(q);
                     g = &sysWork.workVec[0].x;
@@ -2074,8 +2066,8 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                     }
                     dirToAngle(v, v);
                     k = 10.0f * PSVECMag((Vec *) w);
-                    if (!(*(u32 *)(arg1 + 4) & 0x20000000)) {
-                        v[1] = *(f32 *)(arg1 + 0x54);
+                    if (!(slot->flags & 0x20000000)) {
+                        v[1] = slot->f54;
                     }
                     xi = (s32)(182.04445f * v[0]);
                     yi = (s32)(182.04445f * v[1]);
@@ -2087,20 +2079,20 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                     w[0] *= k;
                     w[1] *= k;
                     w[2] *= k;
-                    if (!(*(u32 *)(arg1 + 4) & 0x100)) {
-                        *(u32 *)(arg1 + 4) |= 0x100;
+                    if (!(slot->flags & 0x100)) {
+                        slot->flags |= 0x100;
                     }
                     found = 1;
-                    arg3[0] = w[0];
-                    arg3[1] = w[1];
-                    arg3[2] = w[2];
-                    arg3[3] = w[3];
+                    out[0] = w[0];
+                    out[1] = w[1];
+                    out[2] = w[2];
+                    out[3] = w[3];
                     break;
                 }
             }
             if (found == 0) {
-                if (*(u32 *)(arg1 + 4) & 0x100) {
-                    *(u32 *)(arg1 + 4) &= ~0x100;
+                if (slot->flags & 0x100) {
+                    slot->flags &= ~0x100;
                 }
             }
         }
@@ -2588,7 +2580,7 @@ void boneSwing(u8 *arg0, BoneSlot *bones, ModelJoint *ents, s32 idx) {
         }
         boneAddSpread(p, ents, idx, BONE_DIR);
         boneLimitToJoint(p, ents, idx);
-        bonePushOut((char *)arg0, (char *)p, (s32)ents, BONE_DIR);
+        bonePushOut((Model *) arg0, p, ents, BONE_DIR);
         mtxMultVec(v, sysWork.workMtx[0], boneAxisX);
         if (p->flags & 0x100) {
             V3_B8CBC_scale((Vec *)v, 0.5f * cfg->unkC);
@@ -2751,44 +2743,44 @@ void boneUpdatePart(Model *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
     }
 }
 
-void boneEnableShapes(char *arg0, s32 arg1) {
-    char *p;
-    u32 *q;
+void boneEnableShapes(Model *model, s32 on) {
+    ColSet *p;
+    ColShape *q;
     s32 i;
-    if (arg0 == NULL) return;
-    p = *(char **)(arg0 + 0x104);
+    if (model == NULL) return;
+    p = model->boneHits[0];
     if (p != NULL) {
-        q = *(u32 **)(p + 0x3C);
+        q = p->shapes;
         i = 0;
-        if (arg1 != 0) {
-            while (i < *(s32 *)(p + 0x34)) {
+        if (on != 0) {
+            while (i < p->count) {
                 i++;
-                *q &= ~3;
-                q += 0x10;
+                q->flags &= ~3;
+                q++;
             }
         } else {
-            while (i < *(s32 *)(p + 0x34)) {
+            while (i < p->count) {
                 i++;
-                *q |= 3;
-                q += 0x10;
+                q->flags |= 3;
+                q++;
             }
         }
     }
-    p = *(char **)(arg0 + 0x108);
+    p = model->boneHits[1];
     if (p != NULL) {
-        q = *(u32 **)(p + 0x3C);
+        q = p->shapes;
         i = 0;
-        if (arg1 != 0) {
-            while (i < *(s32 *)(p + 0x34)) {
+        if (on != 0) {
+            while (i < p->count) {
                 i++;
-                *q &= ~3;
-                q += 0x10;
+                q->flags &= ~3;
+                q++;
             }
         } else {
-            while (i < *(s32 *)(p + 0x34)) {
+            while (i < p->count) {
                 i++;
-                *q |= 3;
-                q += 0x10;
+                q->flags |= 3;
+                q++;
             }
         }
     }
@@ -2798,11 +2790,11 @@ void boneUpdate(Model *model, Chr *arg1) {
     f32 *src = boneWindForce;
     f32 *p1;
     f32 *p2;
-    s32 s = (s32) model->joints;
-    char *chan = (char *) model->bones;
+    ModelJoint *s = model->joints;
+    BoneSlot *chan = model->bones;
     s32 i;
     s32 r;
-    char *c;
+    BoneSlot *c;
     s32 n;
     f32 v;
     if (arg1 != NULL && chan != NULL) {
@@ -2843,19 +2835,19 @@ void boneUpdate(Model *model, Chr *arg1) {
                 }
             }
         }
-        boneEnableShapes((char *) model, 1);
+        boneEnableShapes(model, 1);
         c = chan;
         for (n = 0; n < model->count; n++) {
-            if (*(u32 *)(c + 4) & 1) {
-                if (r < 8 && (*(u32 *)c & 1)) {
+            if (c->flags & 1) {
+                if (r < 8 && (c->mode & 1)) {
                     s32 wind = (s16)(arg1->index * 4 + ((s32)((u16)HSD_Rand() * 4) / 65536));
-                    *(s16 *)(c + 0x58) = wind;
+                    c->wind = wind;
                 }
-                boneUpdatePart(model, (BoneSlot *) chan, (ModelJoint *) s, n);
+                boneUpdatePart(model, chan, s, n);
             }
-            c += 0x80;
+            c++;
         }
-        boneEnableShapes((char *) model, 0);
+        boneEnableShapes(model, 0);
     }
 }
 
@@ -2985,7 +2977,7 @@ void boneAlloc(Model *model) {
     if (model->bones == NULL) {
         if (model->count != 0) {
             model->bones = (BoneSlot *) heapAlloc(&mainHeap, model->count * sizeof(BoneSlot));
-            boneInitSlots((char *) model->bones, model->count, 0);
+            boneInitSlots(model->bones, model->count, 0);
         } else {
             model->bones = NULL;
         }

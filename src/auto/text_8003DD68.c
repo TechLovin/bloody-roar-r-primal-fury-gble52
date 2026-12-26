@@ -52,20 +52,6 @@ typedef struct ReplayEntry {
     u32 stageHitSetBSize;
 } ReplayEntry; /* size 0xD0 */
 
-typedef struct ReplayCtrl {
-    s32 state;
-    s32 entry;
-    s32 end;
-    s32 pos;
-    s32 saveTime;
-    s32 unk14[3];
-    s32 unk20;
-    s32 unk24;
-    s32 round;
-    s32 difficulty;
-    FightWork *fight;
-} ReplayCtrl;
-
 /* the last moments of the fight, its start (3) and its end (4) */
 static ReplayEntry replayData[5];
 static ReplayCtrl replayCtrl;
@@ -261,7 +247,7 @@ void replayInit(FightWork *arg0, s32 arg1) {
         task = taskCreate(0x13, replayTask, 8);
         task[0] = 0;
         task[1] = arg1;
-        ctrl->unk24 = arg0->unk14;
+        ctrl->unk24 = arg0->stageNo;
         ctrl->round = arg0->round;
         ctrl->difficulty = arg0->difficulty;
         for (i = 0; i < 5; i++) {
@@ -800,9 +786,9 @@ void replayPrepare(s32 arg0) {
     p->end = 0;
     p->saveTime = 0;
     p->pos = 0;
-    p->unk14[0] = 0;
-    p->unk14[1] = 0;
-    p->unk14[2] = 0;
+    p->koStep = 0;
+    p->koTime = 0;
+    p->koPos = 0;
     replayAlloc(0);
     replaySaveAll(3, p->pos, 0, 0);
 }
@@ -916,13 +902,13 @@ s32 replayState(s32 arg0) {
 s32 fn_8003FFA8(s32 arg0) {
     ReplayCtrl *p = &replayCtrl;
     if (arg0 < 0) {
-        return p->unk14[0];
+        return p->koStep;
     }
-    p->unk14[0] = arg0;
+    p->koStep = arg0;
     return arg0;
 }
 
-void *replayGetWork(void) {
+ReplayCtrl *replayGetWork(void) {
     return &replayCtrl;
 }
 

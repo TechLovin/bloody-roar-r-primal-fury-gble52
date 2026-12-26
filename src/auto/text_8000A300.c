@@ -26,6 +26,9 @@
 #include "math.h"
 #include "string.h"
 
+SysWork sysWork;
+VideoConfig videoConfig;
+
 void dbgMenuDraw(DbgMenu *);
 void dbgMenuPrintCursor(DbgMenu *);
 void dbgMenuPrintBlank(DbgMenu *);
@@ -302,19 +305,18 @@ void dbgPrintOnOff(s32 unused, s32 a) {
 void sysClearState(void) {
     SysWork *p = &sysWork;
     memset(p, 0, sizeof(SysWork));
-    /* videoConfig, which follows sysWork */
-    memset((u8 *)(p + 1), 0, 0x40);
+    memset(&videoConfig, 0, sizeof(VideoConfig));
     PSMTXIdentity(p->identityMtx);
     p->unk1360 = 0;
     p->country = 1;
     p->language = 1;
     p->discError = 0;
     p->flags = 0;
-    *(s32 *)((u8 *)(p + 1)) = 4;
-    *(s32 *)((u8 *)(p + 1) + 0x4) = 1;
-    *(s32 *)((u8 *)(p + 1) + 0x8) = 0;
-    *(s32 *)((u8 *)(p + 1) + 0x34) = 0;
-    *(s32 *)((u8 *)(p + 1) + 0x38) = 0;
+    videoConfig.resolution = 4;
+    videoConfig.buffer = 1;
+    videoConfig.gamma = 0;
+    videoConfig.zList = 0;
+    videoConfig.zSort = 0;
 }
 
 s16 fn_8000ABE8(s32 a) {
@@ -452,7 +454,7 @@ void sysInitHSD(void) {
     HSD_SetInitParameter(2, 2);
     HSD_SetInitParameter(3, 0x80000);
     HSD_SetInitParameter(4, p);
-    *(s32 *)(videoConfig + 0x3C) = *HSD_AllocateXFB(2, p);
+    videoConfig.xfb = *HSD_AllocateXFB(2, p);
     GXInit((void *) HSD_AllocateFifo(0x40000), 0x40000);
     HSD_GXSetFifoObj();
     HSD_InitComponent();
@@ -476,5 +478,3 @@ void sysInitHSD(void) {
 PauseState pauseState;
 DbgOptions dbgOptions;
 Options optionData;
-u8 videoConfig[0x40];
-SysWork sysWork;

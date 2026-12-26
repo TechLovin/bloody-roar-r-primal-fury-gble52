@@ -11,7 +11,7 @@ typedef struct Cpu {
     /* 0x08 */ s16 state;
     /* 0x0A */ u8 guardCount;
     /* 0x0B */ u8 escapeCount;
-    /* 0x0C */ u8 padC[4];
+    /* 0x0C */ struct Chr *chr; /* the fighter it plays */
     /* 0x10 */ s32 seed; /* of lcgNext */
     /* 0x14 */ u32 keys;
     /* 0x18 */ s16 keyTime;
@@ -21,7 +21,10 @@ typedef struct Cpu {
     /* 0x20 */ s16 enemyAct;
     /* 0x22 */ s16 rangeKind;
     /* 0x24 */ u16 tableFlags;
-    /* 0x26 */ u8 pad26[0xA];
+    /* 0x26 */ s16 unk26;
+    /* 0x28 */ s16 unk28;
+    /* 0x2A */ s16 unk2A;
+    /* 0x2C */ s32 unk2C;
     /* 0x30 */ f32 *range;
     /* 0x34 */ s16 *waitTable;
     /* 0x38 */ u8 *reactTable;
@@ -36,7 +39,7 @@ typedef struct Cpu {
     /* 0x5C */ KeyRec keyRec;
 } Cpu;
 
-void cpuInitTask(void *a, char *p);
+void cpuInitTask(struct Script *script, Cpu *cpu);
 void cpuInitTables(void *unused, void **p);
 
 #endif

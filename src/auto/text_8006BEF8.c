@@ -365,7 +365,7 @@ s32 scrGetGlobal(s32 c, s32 *out, s32 r5) {
     case 0x30: *out = (s32)(u8 *)&sysWork; break;
     case 0x32: *out = (s32)padStates; break;
     case 0x33: *out = (s32)&padAll; break;
-    case 0x34: *out = (s32)videoConfig; break;
+    case 0x34: *out = (s32)&videoConfig; break;
     case 0x39: *out = (s32)&optionData; break;
     case 0x3A: *out = (s32)&dbgOptions; break;
     case 0x3B: *out = (s32) &pauseState; break;

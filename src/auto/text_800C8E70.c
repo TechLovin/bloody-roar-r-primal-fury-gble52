@@ -34,149 +34,140 @@
 #include "stdio.h"
 #include "string.h"
 
-static inline void fl_push(s32 **head, s32 *n) {
-    *--n = (s32)*head;
-    *head = n;
-}
-
-
-typedef struct C91Item { u32 flags; u8 pad4[0x34]; void *arg; void (*func)(void *); } C91Item;
-typedef struct C91Node { C91Item *item; void *unk4; struct C91Node *next; } C91Node;
-typedef struct C91List { u8 pad0[0xC]; C91Node *head; s32 count; s32 cur; } C91List;
-
-s32 poolCreate(s32 arg0, s32 arg1);
-
-static s32 **fxViewControlPool;
+static Pool *fxViewControlPool;
 
 void fxViewControlInit(void) {
-    s32 poolCreate(s32, s32);
     HSD_GObj *h;
-    s32 *p;
-    fxViewControlPool = (s32 **) poolCreate(0x20, 0x44);
+    FxControlList *list;
+    fxViewControlPool = (Pool *) poolCreate(0x20, sizeof(FxControl));
     h = GObj_Create(0xB, 0xA, 0);
     HSD_GObj_SetupProc(h, fxViewControlUpdate, 0);
-    p = (s32 *) heapAlloc(&mainHeap, 0x18);
-    GObj_InitUserData(h, 5, fxViewControlFree, p);
-    p[0] = 0x80;
-    p[1] = 1;
-    p[2] = (s32)(p + 1);
-    p[3] = (s32)(p + 1);
-    p[5] = 0;
-    p[4] = 0;
+    list = (FxControlList *) heapAlloc(&mainHeap, sizeof(FxControlList));
+    GObj_InitUserData(h, 5, fxViewControlFree, list);
+    list->flags = 0x80;
+    list->head.item = LIST_END;
+    list->head.prev = &list->head;
+    list->head.next = &list->head;
+    list->cur = 0;
+    list->count = 0;
 }
 
 void fxViewControlFree(void *data) {
-    char *n = *(char **)((char *) data + 0xC);
-    char *b;
-    char *a;
-    char *e;
-    while ((e = *(char **)n) != (char *)1) {
-        a = *(char **)(e + 8);
-        b = *(char **)(e + 0xC);
-        *(char **)(a + 8) = b;
-        *(char **)(b + 4) = a;
-        if (*(void **)(e + 0x40) != NULL) {
-            (*(void (**)(s32))(e + 0x40))(*(s32 *)(e + 0x38));
+    ListNode *n = ((FxControlList *) data)->head.next;
+    ListNode *b;
+    ListNode *a;
+    FxControl *e;
+    while ((e = n->item) != LIST_END) {
+        a = e->link.prev;
+        b = e->link.next;
+        a->next = b;
+        b->prev = a;
+        if (e->free != NULL) {
+            e->free(e->arg);
         }
-        n = *(char **)(n + 8);
+        n = n->next;
     }
-    heapFree(&mainHeap, (void *) ((s32) fxViewControlPool));
+    heapFree(&mainHeap, fxViewControlPool);
     heapFree(&mainHeap, data);
 }
 
 
-static inline void linkItem(s32 *list, char *item) {
-    *(char **)(list[3] + 4) = item + 4;
-    *(char **)(item + 4) = item;
-    *(s32 **)(item + 8) = list + 1;
-    *(s32 *)(item + 0xC) = list[3];
-    list[3] = (s32)(item + 4);
-    list[4]++;
+static inline void linkItem(FxControlList *list, FxControl *item) {
+    list->head.next->prev = &item->link;
+    item->link.item = item;
+    item->link.prev = &list->head;
+    item->link.next = list->head.next;
+    list->head.next = &item->link;
+    list->count++;
 }
 
-s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
-    char *name = arg1;
-    char *item;
-    s32 *list;
-    C91Node *n;
+FxControl *fxViewAddControl(s32 flags, char *title, void *arg, FxControlFunc update, FxControlFunc free) {
+    char *name = title;
+    FxControl *item;
+    FxControlList *list;
+    ListNode *n;
     s32 count;
     HSD_GObj *gobj;
-    s32 *head;
+    void **head;
     s32 pad[2];
     if ((u32)strlen(name) >= 0x20) {
-        return 0;
+        return NULL;
     }
     gobj = gobjFindInLink(0xB, 0xA);
     if (gobj == NULL) {
-        return 0;
+        return NULL;
     }
     list = gobj->user_data;
-    head = *fxViewControlPool;
+    head = fxViewControlPool->free;
     if (head == NULL) {
         item = NULL;
     } else {
-        item = (char *)(head + 1);
-        *fxViewControlPool = (s32 *)*head;
+        item = (FxControl *)(head + 1);
+        fxViewControlPool->free = *head;
     }
     if (item == NULL) {
-        return 0;
+        return NULL;
     }
-    memset(item, 0, 0x44);
-    *(s32 *)item = arg0;
-    strcpy(item + 0x10, name);
-    *(void **)(item + 0x38) = arg2;
-    *(void **)(item + 0x3C) = arg3;
-    *(void **)(item + 0x40) = arg4;
+    memset(item, 0, sizeof(FxControl));
+    item->flags = flags;
+    strcpy(item->name, name);
+    item->arg = arg;
+    item->update = update;
+    item->free = free;
     linkItem(list, item);
     count = 0;
-    for (n = (C91Node *)list[3]; (u32)n->item != 1; n = n->next) {
-        if (strcmp(name, (char *)n->item + 0x10) == 0) {
+    for (n = list->head.next; n->item != LIST_END; n = n->next) {
+        if (strcmp(name, ((FxControl *) n->item)->name) == 0) {
             count++;
         }
     }
     if (count > 1) {
-        sprintf(item + 0x30, "%c%d%c", 0x28, count, 0x29);
+        sprintf(item->suffix, "%c%d%c", 0x28, count, 0x29);
     }
-    return (s32)item;
+    return item;
 }
 
+static inline void freeItem(Pool *pool, void **item) {
+    *--item = pool->free;
+    pool->free = item;
+}
 
-static inline s32 removeItem(char *item) {
-    char *a;
-    char *b;
-    s32 *list;
+static inline s32 removeItem(FxControl *item) {
+    ListNode *a;
+    ListNode *b;
+    FxControlList *list;
     HSD_GObj *gobj = gobjFindInLink(0xB, 0xA);
     if (gobj == NULL) {
         return (s32) gobj;
     }
     list = gobj->user_data;
-    a = *(char **)(item + 8);
-    b = *(char **)(item + 0xC);
-    *(char **)(a + 8) = b;
-    *(char **)(b + 4) = a;
-    if (*(void (**)(s32))(item + 0x40) != NULL) {
-        (*(void (**)(s32))(item + 0x40))(*(s32 *)(item + 0x38));
+    a = item->link.prev;
+    b = item->link.next;
+    a->next = b;
+    b->prev = a;
+    if (item->free != NULL) {
+        item->free(item->arg);
     }
-    fl_push(fxViewControlPool, (s32 *)item);
-    list[4]--;
+    freeItem(fxViewControlPool, (void **) item);
+    list->count--;
     return 1;
 }
 
-void fxViewRemoveControl(char *arg0) {
-    removeItem(arg0);
+void fxViewRemoveControl(FxControl *item) {
+    removeItem(item);
 }
 
 void fxViewControlUpdate(HSD_GObj *gobj) {
-    C91List *list = HSD_GObjGetUserData(gobj);
-    C91Node *n;
-    C91Item *it;
+    FxControlList *list = HSD_GObjGetUserData(gobj);
+    ListNode *n;
+    FxControl *it;
     s32 i;
     if (list->count != 0) {
         if (padStates[0].held & 0x400) {
             if (padStates[0].repeat & 8) {
                 i = 0;
-                for (n = list->head; (u32)n->item != 1; n = n->next) {
-                    if (n->item->flags & 1) list->cur = i;
+                for (n = list->head.next; n->item != LIST_END; n = n->next) {
+                    if (((FxControl *) n->item)->flags & 1) list->cur = i;
                     i++;
                 }
             } else {
@@ -187,20 +178,20 @@ void fxViewControlUpdate(HSD_GObj *gobj) {
             }
         }
         i = 0;
-        for (n = list->head; (u32)n->item != 1; n = n->next) {
-            if (n->item->flags & 2) {
-                n->item->flags &= ~2;
+        for (n = list->head.next; n->item != LIST_END; n = n->next) {
+            if (((FxControl *) n->item)->flags & 2) {
+                ((FxControl *) n->item)->flags &= ~2;
                 list->cur = i;
             }
             i++;
         }
-        n = list->head;
+        n = list->head.next;
         for (i = 0; i < list->cur; i++) n = n->next;
         it = n->item;
         dbgMoveTo(0x14, 0xC);
-        dbgPrintf("control: %s%s\n", (char *)it + 0x10, (char *)it + 0x30);
+        dbgPrintf("control: %s%s\n", it->name, it->suffix);
         if (!(padStates[0].held & 0x400)) {
-            it->func(it->arg);
+            it->update(it->arg);
         }
     }
 }

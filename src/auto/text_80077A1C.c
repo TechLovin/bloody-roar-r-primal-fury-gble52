@@ -202,13 +202,6 @@ static inline u32 *scriptPtr(Script *vm, u32 offset) {
     return (u32 *)(SCR_MAIN(vm)->script.code + offset);
 }
 
-typedef struct ModelSet77E88 {
-    u8 pad0[0x10];
-    u32 *tables[9];
-    u8 *parts34[8];
-    s32 count;
-} ModelSet77E88;
-
 u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
     extern void chrTrailClaw(Chr *, s32, s32, s32, s32, s32);
     s32 *p58;
@@ -395,12 +388,12 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
         c += 4;
         break;
     case 16: {
-        ModelSet77E88 *set;
+        FxOwner *set;
         s32 i;
         c = scrGetOperand(script, thread, &p58, c);
-        set = (ModelSet77E88 *)*p58;
-        for (i = 0; i < set->count; i++) {
-            GObj_SetupGXLink((HSD_GObj *) (*(s32 *)(*(u8 **)(set->parts34[i] + 4) + 0x2C)), modelGXProc, c[0], c[1]);
+        set = (FxOwner *)*p58;
+        for (i = 0; i < set->modelCount; i++) {
+            GObj_SetupGXLink(set->models[i]->model->gobj, modelGXProc, c[0], c[1]);
         }
         c += 2;
         break;
@@ -427,7 +420,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
         c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         table = c[0];
         entry = c[1];
-        (*(ModelSet77E88 **)p58)->tables[table][entry] = *p54;
+        ((u32 *) (*(FxOwner **)p58)->scripts[table])[entry] = *p54;
         c += 2;
         break;
     }
@@ -495,7 +488,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
         s32 part;
         c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         part = c[0];
-        *(s32 *)((*(ModelSet77E88 **)p58)->parts34[part] + 4) = *p54;
+        (*(FxOwner **)p58)->models[part]->model = (Model *) *p54;
         c++;
         break;
     }
@@ -545,9 +538,10 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
     s32 *sp18;
     void **sp14;
     s32 r;
-    u8 *t;
-    void *o;
-    s32 *q;
+    Asset *t;
+    PsCmdFile *o;
+    HSD_CObj *cobj;
+    ParticleFiles *q;
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
         arg2 = scrGetOperand(script, thread, &sp18, arg2);
@@ -555,7 +549,7 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
         if (t == 0) {
             r = 0;
         } else {
-            r = *(s32 *)(t + 0x34);
+            r = (s32) t->particles;
         }
         thread->result = r;
         thread->cond = r;
@@ -571,14 +565,14 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
         break;
     case 1:
         arg2 = scrGetTwoOperands(script, thread, &sp18, (s32 **) &sp14, arg2);
-        q = (s32 *)*sp14;
-        psInitDataBank(*sp18, (s32) q[0], q[1], q[2], 0);
+        q = (ParticleFiles *)*sp14;
+        psInitDataBank(*sp18, q->ptl, q->txg, q->ref, 0);
         break;
     case 2:
         arg2 = scrGetOperand(script, thread, &sp18, arg2);
-        q = (s32 *)*sp18;
-        o = (void *)q[0];
-        psInitDataBank(*(u16 *)((u8 *)o + 2), (s32) o, q[1], q[2], 0);
+        q = (ParticleFiles *)*sp18;
+        o = q->ptl;
+        psInitDataBank(o->bank, o, q->txg, q->ref, 0);
         break;
     case 3:
         psKillAllParticles();
@@ -587,11 +581,11 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
         break;
     case 4:
         if (arg2[1] != 0) {
-            o = (void *) heapAlloc(&mainHeap, sizeof(HSD_CObj));
-            memcpy(o, HSD_CObjGetCurrent(), sizeof(HSD_CObj));
-            memset(o, 0, sizeof(HSD_Obj));
-            ((HSD_CObj *) o)->aobj = NULL;
-            psSetCamera(o);
+            cobj = (HSD_CObj *) heapAlloc(&mainHeap, sizeof(HSD_CObj));
+            memcpy(cobj, HSD_CObjGetCurrent(), sizeof(HSD_CObj));
+            memset(cobj, 0, sizeof(HSD_Obj));
+            cobj->aobj = NULL;
+            psSetCamera(cobj);
         } else {
             psSetCamera(0);
         }

@@ -42,10 +42,10 @@ s32 fn_8002EA94(s32 unused0, s32 unused1);
 s32 nameEntryShowLetter(NameEntry *entry, s32 arg1);
 s32 nameEntryFinish(NameEntry *entry);
 s32 nameEntryClose(NameEntry *entry);
-s32 roundInit(u8 *arg, s32 b);
-void fightInit(u8 *arg0, s32 arg1);
+s32 roundInit(struct FightWork *a, s32 b);
+void fightInit(struct FightWork *arg0, s32 arg1);
 void fightCreate(s32 unused0);
 void fightSend(s32 arg0);
-void fightPrint(s32 *arg0, s32 unused);
+void fightPrint(struct FightWork *arg0, s32 unused);
 
 #endif

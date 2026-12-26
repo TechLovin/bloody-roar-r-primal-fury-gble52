@@ -681,8 +681,7 @@ u32 *scrOpMenu2D(Script *script, ScrThread *thread, u32 *p) {
     s32 r;
     u32 *q;
     s32 *t;
-    u32 *e;
-    u8 *e8;
+    Obj2d *e;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(script, thread, &a, (s32 **) &b, p);
@@ -694,75 +693,75 @@ u32 *scrOpMenu2D(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 1:
         p = scrGetTwoOperands(script, thread, &a, (s32 **) &b, p);
-        t = (s32 *)*a;
+        e = (Obj2d *)*a;
         r = (s32)scriptPtr(script, *p);
-        t[5] = r;
-        t[4] = r;
-        t[6] = 0;
+        e->cmd = (s32 *) r;
+        e->cmdStart = (s32 *) r;
+        e->wait = 0;
         if (*b != 0) {
-            obj2dUpdate((Obj2d *) t);
+            obj2dUpdate(e);
         }
         p++;
         break;
     case 2:
         p = scrGetOperand(script, thread, &a, p);
-        ((s32 *)*a)[5] = 0;
+        ((Obj2d *)*a)->cmd = NULL;
         break;
     case 3:
         p = scrGetOperand(script, thread, &a, p);
-        *(s32 *)*a = 0xF0;
+        ((Obj2d *)*a)->state = 0xF0;
         break;
     case 4:
         q = scrGetTwoOperands(script, thread, &a, (s32 **) &b, p);
-        e = (u32 *)*a;
+        e = (Obj2d *)*a;
         switch (*q) {
-        case 0: e[1] = *b; break;
-        case 1: e[18] = *b; break;
-        case 2: e[2] = *b; break;
+        case 0: e->flags = *b; break;
+        case 1: e->drawFlags = *b; break;
+        case 2: e->animFlags = *b; break;
         }
         p = q + 1;
         break;
     case 5:
         q = scrGetTwoOperands(script, thread, &a, (s32 **) &b, p);
-        e = (u32 *)*a;
+        e = (Obj2d *)*a;
         switch (*q) {
-        case 0: e[1] |= *b; break;
-        case 1: e[18] |= *b; break;
-        case 2: e[2] |= *b; break;
+        case 0: e->flags |= *b; break;
+        case 1: e->drawFlags |= *b; break;
+        case 2: e->animFlags |= *b; break;
         }
         p = q + 1;
         break;
     case 6:
         q = scrGetTwoOperands(script, thread, &a, (s32 **) &b, p);
-        e = (u32 *)*a;
+        e = (Obj2d *)*a;
         switch (*q) {
-        case 0: e[1] &= *b; break;
-        case 1: e[18] &= *b; break;
-        case 2: e[2] &= *b; break;
+        case 0: e->flags &= *b; break;
+        case 1: e->drawFlags &= *b; break;
+        case 2: e->animFlags &= *b; break;
         }
         p = q + 1;
         break;
     case 7:
         q = scrGetTwoOperands(script, thread, &a, (s32 **) &b, p);
-        e = (u32 *)*a;
+        e = (Obj2d *)*a;
         switch (*q) {
-        case 0: e[1] &= ~*b; break;
-        case 1: e[18] &= ~*b; break;
-        case 2: e[2] &= ~*b; break;
+        case 0: e->flags &= ~*b; break;
+        case 1: e->drawFlags &= ~*b; break;
+        case 2: e->animFlags &= ~*b; break;
         }
         p = q + 1;
         break;
     case 8:
         q = scrGetOperand(script, thread, &a, p);
         p = q + 3;
-        e8 = (u8 *)*a;
-        e8[0xE8] = q[0];
-        e8[0xE9] = q[1];
-        e8[0xEA] = q[2];
+        e = (Obj2d *)*a;
+        e->tex = q[0];
+        e->image = q[1];
+        e->palette = q[2];
         break;
     case 9:
         p = scrGetOperand(script, thread, &a, p);
-        *(u32 **)((u8 *)*a + 0xDC) = p;
+        ((Obj2d *)*a)->text = (char *) p;
         for (;;) {
             if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {
                 break;
@@ -1335,47 +1334,47 @@ u32 *scrOpFight(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        fightInit((u8 *) *a, *b);
+        fightInit((FightWork *) *a, *b);
         break;
     case 1:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fightCheckRound((s32 *) *a, *b);
+        r = fightCheckRound((FightWork *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;
     case 2:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fightEnd(*a, *b);
+        r = fightEnd((FightWork *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fightNextRound((s32 *) *a, *b);
+        r = fightNextRound((FightWork *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;
     case 4:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fightJudge(*a, *b);
+        r = fightJudge((FightWork *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;
     case 5:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fightScoreRound((u32 *) *a, *b);
+        r = fightScoreRound((FightWork *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;
     case 6:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = roundInit((u8 *) *a, *b);
+        r = roundInit((FightWork *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;
     case 7:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fightLoserLeaves((s32 *) *a, *b);
+        r = fightLoserLeaves((FightWork *) *a, *b);
         thread->result = r;
         thread->cond = r;
         if (thread->cond != 0) {
@@ -1384,13 +1383,13 @@ u32 *scrOpFight(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 8:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fn_8002FD90((u32 *) *a, *b);
+        r = fn_8002FD90((FightWork *) *a, (Chr *) *b);
         thread->result = r;
         thread->cond = r;
         break;
     case 9:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fightCancelTime((u32 *) *a, *b);
+        r = fightCancelTime((FightWork *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;

@@ -15,12 +15,20 @@
 #include "dolphin/os.h"
 #include "string.h"
 
+/* an entry of a disc directory */
+typedef struct DvdEntry {
+    s32 entryNum;
+    s32 isDir;
+    char name[0x24];
+} DvdEntry;
+
+/* a directory of the disc with its entries */
 typedef struct MenuNode {
     struct MenuNode *next;
-    u8 *entries;
+    DvdEntry *entries;
     s16 count;
     s16 sel;
-    char path[1];
+    char path[0x74];
 } MenuNode;
 typedef struct BcNode {
     struct BcNode *next;
@@ -30,12 +38,6 @@ typedef struct BcNode {
     char name[1];
 } BcNode;
 typedef struct FNode { struct FNode *next; void *data; } FNode;
-/* an entry of a disc directory */
-typedef struct DvdEntry {
-    s32 entryNum;
-    s32 isDir;
-    char name[0x24];
-} DvdEntry;
 
 static s32 hostEvents[256];
 static MenuNode *dvdDirRoot;
@@ -626,10 +628,8 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
 }
 
 MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
-    typedef struct { char d[0x2c]; } Raw;
-    typedef struct { s32 a; s32 b; char *name; } Dirent;
-    char spA4[0xc];
-    Dirent d;
+    DVDDir dir;
+    DVDDirEntry d;
     char sp18[0x80];
     MenuNode *r30 = NULL;
     DvdEntry *ents;
@@ -640,44 +640,44 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
     if (arg2 == 0) {
         dvdDirTail = NULL;
         if (dvdDirEntries == NULL) {
-            dvdDirEntries = (DvdEntry *) heapAlloc(&mainHeap, 0x2C00);
+            dvdDirEntries = (DvdEntry *) heapAlloc(&mainHeap, 0x100 * sizeof(DvdEntry));
         }
     }
     strcpy(sp18, arg0);
     strcat(sp18, ".");
-    if (DVDOpenDir(sp18, (DVDDir *) spA4) == 1) {
-        *(s32 *)dvdDirEntries = -1;
+    if (DVDOpenDir(sp18, &dir) == 1) {
+        dvdDirEntries[0].entryNum = -1;
         n++;
-        *(s32 *)((char *)dvdDirEntries + 4) = n;
-        strcpy((char *)dvdDirEntries + (n - 1) * 0x2c + 8, ".");
-        *(s32 *)((char *)dvdDirEntries + 0x2c) = -2;
-        *(s32 *)((char *)dvdDirEntries + 0x30) = n;
-        strcpy((char *)dvdDirEntries + n * 0x2c + 8, "..");
+        dvdDirEntries[0].isDir = n;
+        strcpy(dvdDirEntries[n - 1].name, ".");
+        dvdDirEntries[1].entryNum = -2;
+        dvdDirEntries[1].isDir = n;
+        strcpy(dvdDirEntries[n].name, "..");
         n++;
-        while (DVDReadDir((DVDDir *) spA4, (DVDDirEntry *) &d) == 1) {
-            if (d.b != 1 && arg1 != NULL) {
+        while (DVDReadDir(&dir, &d) == 1) {
+            if (d.isDir != 1 && arg1 != NULL) {
                 dot = strrchr(d.name, 0x2E);
                 if (dot == NULL || strcmp(dot + 1, arg1) != 0) {
                     continue;
                 }
             }
-            *(s32 *)((char *)dvdDirEntries + n * 0x2c) = d.a;
-            *(s32 *)((char *)dvdDirEntries + n * 0x2c + 4) = d.b;
-            strcpy((char *)dvdDirEntries + n * 0x2c + 8, d.name);
+            dvdDirEntries[n].entryNum = d.entryNum;
+            dvdDirEntries[n].isDir = d.isDir;
+            strcpy(dvdDirEntries[n].name, d.name);
             n++;
             if (n >= 0x100) break;
         }
         if (n != 0) {
-            r30 = (MenuNode *) heapAlloc(&mainHeap, 0x80);
-            ents = (DvdEntry *) heapAlloc(&mainHeap, n * 0x2c);
+            r30 = (MenuNode *) heapAlloc(&mainHeap, sizeof(MenuNode));
+            ents = (DvdEntry *) heapAlloc(&mainHeap, n * sizeof(DvdEntry));
             if (ents != NULL && r30 != NULL) {
                 r30->next = NULL;
-                r30->entries = (u8 *)ents;
+                r30->entries = ents;
                 r30->count = n;
                 r30->sel = 0;
                 strcpy(r30->path, arg0);
                 for (i = 0; i < n; i++) {
-                    ((Raw *)ents)[i] = ((Raw *)dvdDirEntries)[i];
+                    ents[i] = dvdDirEntries[i];
                 }
                 if (dvdDirTail == NULL) {
                     dvdDirTail = r30;

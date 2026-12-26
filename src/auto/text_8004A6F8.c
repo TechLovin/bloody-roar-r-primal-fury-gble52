@@ -276,11 +276,11 @@ s32 pauseScreenTask(ScreenMenu *p, u32 msg) {
         dbgMenuInit(&p->menu, (void *) ((s32)pauseScreenItem), 6);
         p->menu.moveKind = 1;
         p->menu.arg = p;
-        p->resolution = *(s32 *)(videoConfig + 0);
-        p->buffer = *(s32 *)(videoConfig + 4);
-        p->gamma = *(s32 *)(videoConfig + 8);
-        p->zList = *(s32 *)(videoConfig + 0x34);
-        p->zSort = *(s32 *)(videoConfig + 0x38);
+        p->resolution = videoConfig.resolution;
+        p->buffer = videoConfig.buffer;
+        p->gamma = videoConfig.gamma;
+        p->zList = videoConfig.zList;
+        p->zSort = videoConfig.zSort;
         p->snapshot = 0;
         p->step = p->step + 1;
         break;
@@ -347,7 +347,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
         break;
     case 1:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->resolution, 0, 8, 1)) {
-            *(s32 *)videoConfig = menu->resolution;
+            videoConfig.resolution = menu->resolution;
             HSD_VISetConfigure(renderModes[menu->resolution]);
         }
         break;
@@ -356,7 +356,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
         break;
     case 2:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->buffer, 0, 2, 1)) {
-            *(s32 *)(videoConfig + 4) = menu->buffer;
+            videoConfig.buffer = menu->buffer;
         }
         break;
     case 0x102:
@@ -364,7 +364,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
         break;
     case 3:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->gamma, 0, 2, 1)) {
-            *(s32 *)(videoConfig + 8) = menu->gamma;
+            videoConfig.gamma = menu->gamma;
             HSD_VIData.current.vi.gamma = menu->gamma;
         }
         break;
@@ -373,7 +373,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
         break;
     case 4:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->zList, 0, 1, 1)) {
-            *(s32 *)(videoConfig + 0x34) = menu->zList;
+            videoConfig.zList = menu->zList;
         }
         break;
     case 0x104:
@@ -382,7 +382,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
         break;
     case 5:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->zSort, 0, 1, 1)) {
-            *(s32 *)(videoConfig + 0x38) = menu->zSort;
+            videoConfig.zSort = menu->zSort;
         }
         break;
     case 0x105:
