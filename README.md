@@ -43,7 +43,9 @@ sending.
   debugger stub, imported from the Gauntlet Dark Legacy decompilation
 - `src/sysdolphin/baselib/`, `src/musyx/runtime/`: HAL's graphics library and the MusyX sound library, under their
   original file names
-- `src/auto/`: units not yet split into original files; the name is the start address
+- `src/game/`: the game. Eight files have their original names; the others are named after their content, because the
+  original names are not known (`docs/game_files.tsv` says which)
+- `src/hvqm4/`: Hudson's video decoder
 - `include/`: shared headers
 - `config/GBLE52/`: splits, symbols and build config for `dtk`
 

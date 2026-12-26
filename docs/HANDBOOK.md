@@ -24,12 +24,12 @@ Facts were measured on 24 December 2026 unless a date is given.
 
 ## 1. Where the project stands
 
-All 3935 functions match and all 315 files are linked from source, with their data (25 December 2026). How the last
+All 3935 functions match and all 316 files are linked from source, with their data (25 December 2026). How the last
 seven functions were solved is in `AGENTS.md`, §4.5 and §4.6. What is left is making the source clearer.
 
 The Dolphin SDK, C library, runtime and debugger stub have their own folders. The game was one file of 81,000 lines until
-24 December 2026; it is now 91 files. Eight have their original names and are in `src/game/`, the rest are in
-`src/auto/` under their start address. [`game_files.tsv`](game_files.tsv) lists them.
+24 December 2026; it is now 92 files in `src/game/`. Eight have their original names, the rest are named after what
+is in them, which is a guess: their original names are not known. [`game_files.tsv`](game_files.tsv) lists them.
 
 The cuts come from the constants each file keeps for itself: when the same constant is stored twice, a new file has
 begun. That proves there are at least 72 files, but it usually narrows a boundary to a few functions rather than one
@@ -132,12 +132,12 @@ a merged file brings pragmas and pasted declarations that have to be removed lat
 The target tree:
 
 ```
-src/game/                    the game, under original file names where known
+src/game/                    the game, under original file names where known, else descriptive ones
 src/sysdolphin/baselib/      HAL's library
 src/musyx/runtime/           the sound library
 src/dolphin/  src/MSL/  src/Runtime*/  src/TRK_MINNOW_DOLPHIN/
 include/                     one header per source file at the same path, plus SDK headers
-src/auto/                    whatever is not identified yet
+src/hvqm4/                   Hudson's video decoder
 ```
 
 ## 5. Matching without making a mess

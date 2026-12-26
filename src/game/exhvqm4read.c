@@ -1,7 +1,7 @@
 /* 0x800EB0AC-0x800EBEF4. HVQM4 read thread and its buffers. The assert in hvqmReadThread names this file; the start comes from its own .bss block (hvqmReadOSThread). */
 #include "common.h"
-#include "auto/text_80006680.h"
-#include "auto/text_80007778.h"
+#include "game/sys_init.h"
+#include "game/heap_task.h"
 #include "game/exhvqm4read.h"
 #include "game/hvqm_player.h"
 #include "dolphin/dvd.h"

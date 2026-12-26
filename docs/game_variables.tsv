@@ -476,13 +476,13 @@ address	symbol	old_symbol	evidence
 0x8019B5EC	fxSparkUnused	-	its contents; no use found
 0x8019B754	fxSparkJointScales	lbl_8019B754	size of a spark at each joint; used by fxSparkInitPath
 0x8019B9AC	fxTrailTexNames	lbl_8019B9AC	texture file of each character's trail
-0x8019BACC	chrTrailPoints	lbl_8019BACC	used in text_8002A980.c
-0x8019BB14	chrTrailImages	lbl_8019BB14	used in text_8002A980.c
-0x8019BB38	chrTrailParticles	lbl_8019BB38	used in text_8002A980.c
-0x8019BBEC	chrTrailBeastParticles	lbl_8019BBEC	used in text_8002A980.c
-0x8019BCA0	chrTrailHandPos	lbl_8019BCA0	used in text_8002A980.c
-0x8019BF28	chrTrailFootPos	lbl_8019BF28	used in text_8002A980.c
-0x8019C1B0	chrTrailColoredPos	lbl_8019C1B0	used in text_8002A980.c
+0x8019BACC	chrTrailPoints	lbl_8019BACC	used in hit_effect.c
+0x8019BB14	chrTrailImages	lbl_8019BB14	used in hit_effect.c
+0x8019BB38	chrTrailParticles	lbl_8019BB38	used in hit_effect.c
+0x8019BBEC	chrTrailBeastParticles	lbl_8019BBEC	used in hit_effect.c
+0x8019BCA0	chrTrailHandPos	lbl_8019BCA0	used in hit_effect.c
+0x8019BF28	chrTrailFootPos	lbl_8019BF28	used in hit_effect.c
+0x8019C1B0	chrTrailColoredPos	lbl_8019C1B0	used in hit_effect.c
 0x8019C438	movieInfos	lbl_8019C438	table of movies returned by movieGetInfo
 0x8019F420	HankakuToCode	lbl_8019F420	single-byte table of GetFontCode; name as in the SDK's OSFont.c
 0x8019F5A0	Zenkaku2Code	lbl_8019F5A0	double-byte table of GetFontCode; name as in the SDK's OSFont.c
@@ -562,8 +562,8 @@ address	symbol	old_symbol	evidence
 0x801A8558	ipicLineDecFuncs	lbl_801A8558	decoders of IpicLineDec
 0x801A8598	motionCompFuncs	lbl_801A8598	functions of MotionComp by half-pixel position
 0x801A85A8	motionCompStatsFuncs	lbl_801A85A8	used by prediAotBlock0, PrediAotBlock
-0x801A85B8	sAdpcmIndexTable	lbl_801A85B8	its contents; used elsewhere in text_80178410.c
-0x801A85F8	sAdpcmStepTable	-	its contents; used elsewhere in text_80178410.c
+0x801A85B8	sAdpcmIndexTable	lbl_801A85B8	its contents; used elsewhere in hvqm4_audio.c
+0x801A85F8	sAdpcmStepTable	-	its contents; used elsewhere in hvqm4_audio.c
 0x801A8760	mainHeap	lbl_801A8760	the heap sysHeapInit creates; nearly every heapAlloc uses it
 0x801A8778	taskLists	lbl_801A8778	the 30 list heads that taskCreate and taskSendList index
 0x801A8958	dbgText	lbl_801A8958	state of the debug text functions
@@ -612,9 +612,9 @@ address	symbol	old_symbol	evidence
 0x801AC6B0	menuWork	lbl_801AC6B0	values, sprites and loaded files of the menus
 0x801AC798	cheatsWork	lbl_801AC798	the values of the cheats page; used by menuSetValues, menuSetDefaults, menuUpdateArrows
 0x801AC7AC	menuTextAlpha	lbl_801AC7AC	text brightness of each row
-0x801AC7D8	menuRowHeight	-	its contents; used elsewhere in text_8005C244.c
-0x801AC804	menuTextY	-	its contents; used elsewhere in text_8005C244.c
-0x801AC830	menuBarY	-	its contents; used elsewhere in text_8005C244.c
+0x801AC7D8	menuRowHeight	-	its contents; used elsewhere in title.c
+0x801AC804	menuTextY	-	its contents; used elsewhere in title.c
+0x801AC830	menuBarY	-	its contents; used elsewhere in title.c
 0x801AC85C	menuBarAlpha	lbl_801AC85C	bar brightness of each row
 0x801AC888	scrPrimUV	lbl_801AC888	texture coordinates for the primAdd functions
 0x801AC8A8	scrDiscColors	lbl_801AC8A8	colours scrOpAttack gives to primAddDisc
@@ -807,7 +807,7 @@ address	symbol	old_symbol	evidence
 0x801FEE34	fxViewLightShininess	lbl_801FEE34	part of fxViewLightDesc
 0x801FEE3C	menuDownPow	lbl_801FEE3C	used by fxViewFileUpdate
 0x801FEE40	menuUpPow	lbl_801FEE40	used by fxViewFileUpdate
-0x801FEE68	copies	lbl_801FEE68	used by fxViewModelMenu; static in text_800C5380.c
+0x801FEE68	copies	lbl_801FEE68	used by fxViewModelMenu; static in fx_view.c
 0x801FEE7C	modelDownPow	lbl_801FEE7C	used by fxViewModelUpdate
 0x801FEE80	modelUpPow	lbl_801FEE80	used by fxViewModelUpdate
 0x801FEEA0	fxTrailAmbient	lbl_801FEEA0	used by fxTrailSetupGX

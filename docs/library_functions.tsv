@@ -1661,8 +1661,8 @@ address	size	symbol	library_name	library_file	evidence
 0x8016368C	0x2C	HSD_GObj_LObjCallback	HSD_GObj_LObjCallback	sysdolphin/baselib/gobj.c	code
 0x801636B8	0x44	HSD_GObj_JObjCallback	HSD_GObj_JObjCallback	sysdolphin/baselib/gobj.c	code
 0x801638D0	0x270	HSD_GObjInit	HSD_GObjInit	sysdolphin/baselib/gobj.c	near
-0x80163B40	0xE4	DrawRectangle	DrawRectangle	auto/text_80163B40.c	context
-0x80163C24	0x3A0	DrawASCII	DrawASCII	auto/text_80163B40.c	context
+0x80163B40	0xE4	DrawRectangle	DrawRectangle	sysdolphin/baselib/perf_draw.c	context
+0x80163C24	0x3A0	DrawASCII	DrawASCII	sysdolphin/baselib/perf_draw.c	context
 0x80165028	0x120	psInitDataBankLoad	psInitDataBankLoad	sysdolphin/baselib/particle.c	near
 0x80165148	0x38C	psInitDataBankLocate	psInitDataBankLocate	sysdolphin/baselib/particle.c	code
 0x801654D4	0x68	psInitDataBank	psInitDataBank	sysdolphin/baselib/particle.c	near

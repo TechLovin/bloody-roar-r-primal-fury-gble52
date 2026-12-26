@@ -1,0 +1,562 @@
+/* 0x80016DE4-0x80017E34. GUESS: file name from the content, the original is unknown; boundaries from constant pools. */
+#include "common.h"
+#include "game/sys_init.h"
+#include "game/heap_task.h"
+#include "game/dbg_menu.h"
+#include "game/col_set.h"
+#include "game/col_test.h"
+#include "game/chr.h"
+#include "game/util.h"
+#include "game/d_put.h"
+#include "dolphin/mtx.h"
+
+
+/* sysWork: the shape a search found and its set */
+
+/* debug report, compiled out in this build */
+#define COL_REPORT (void)
+
+/* insert p in front of h's first node */
+static inline void link_node(ColSet *p, ColSet *h, s32 *cnt) {
+    h->next->prev = p;
+    p->self = p;
+    p->prev = h;
+    p->next = h->next;
+    h->next = p;
+    (*cnt)++;
+}
+
+/* take p out of its list, if it's in one */
+static inline void unlink_node(ColSet *p, s32 *cnt) {
+    ColSet *prev = p->prev;
+    ColSet *next;
+    if (prev != NULL) {
+        next = p->next;
+        prev->next = next;
+        next->prev = prev;
+        p->prev = NULL;
+        (*cnt)--;
+    }
+}
+
+static inline void set_v3(Vec *v, f32 x, f32 y, f32 z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+static inline void copy_v3(Vec *dst, Vec *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static inline void clear_v3(Vec *v) {
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
+}
+
+/* vector along x, used to measure a matrix's scale */
+static inline void set_x4(f32 *v, f32 x) {
+    v[0] = x;
+    v[1] = 0.0f;
+    v[2] = 0.0f;
+    v[3] = 0.0f;
+}
+
+static inline void sum_v3(Vec *dst, Vec *a, Vec *b) {
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+static inline void scale_v3(Vec *dst, Vec *src, f32 s) {
+    dst->x = src->x * s;
+    dst->y = src->y * s;
+    dst->z = src->z * s;
+}
+
+static inline void normalize_v3(Vec *dst, Vec *src) {
+    f32 len = PSVECMag((Vec *) src);
+    if (0.0f != len) {
+        scale_v3(dst, src, 1.0f / len);
+    }
+}
+
+static inline void clear_v4(Vec4 *v) {
+    f32 z = 0.0f;
+    v->x = z;
+    v->y = z;
+    v->z = z;
+    v->w = z;
+}
+
+static inline void init_node(ColSet *p, ColSet *h, s32 *cnt) {
+    p->unk20 = 0;
+    p->unk28 = 0;
+    link_node(p, h, cnt);
+    p->nextHit = NULL;
+    clear_v4((Vec4 *)p->unk10);
+    p->unk2C = 0;
+    p->flags = 0;
+}
+
+ColSet *colSetCreate(s32 count, ColList *cols) {
+    ColSet *p;
+    s32 i;
+    p = heapAlloc(&mainHeap, count * sizeof(ColShape) + sizeof(ColSet));
+    if (p == NULL) return NULL;
+    init_node(p, (ColSet *)cols, &cols->count);
+    p->count = count;
+    p->shapes = (ColShape *)(p + 1);
+    for (i = 0; i < p->count; i++) {
+        p->shapes[i].flags = 3;
+        p->shapes[i].mtx = NULL;
+        p->shapes[i].id = 0;
+        p->shapes[i].mtx2 = 0;
+        clear_v4((Vec4 *)p->shapes[i].pos);
+    }
+    return p;
+}
+
+ColSet *colSetCreateIn(s32 count, ColList *cols) {
+    ColSet *p;
+    s32 i;
+    p = heapAlloc(&mainHeap, count * sizeof(ColShape) + sizeof(ColSet));
+    if (p == NULL) return NULL;
+    p->unk20 = 0;
+    p->unk28 = 0;
+    link_node(p, cols->last, &cols->count);
+    p->nextHit = NULL;
+    clear_v4((Vec4 *)p->unk10);
+    p->unk2C = 0;
+    p->flags = 0;
+    p->count = count;
+    p->shapes = (ColShape *)(p + 1);
+    for (i = 0; i < p->count; i++) {
+        p->shapes[i].flags = 3;
+        p->shapes[i].mtx = NULL;
+        p->shapes[i].id = 0;
+        p->shapes[i].mtx2 = 0;
+        clear_v4((Vec4 *)p->shapes[i].pos);
+    }
+    return p;
+}
+
+void colSetFree(ColSet *set, ColList *cols) {
+    unlink_node(set, &cols->count);
+    heapFree(&mainHeap, set);
+}
+
+void colSetEnable(ColSet *set, s32 mode) {
+    s32 i;
+
+    switch (mode) {
+    case 0:
+        for (i = 0; i < set->count; i++) {
+            set->shapes[i].flags |= 1;
+        }
+        break;
+    case 1:
+        for (i = 0; i < set->count; i++) {
+            if (set->shapes[i].flags & 0x3C) {
+                set->shapes[i].flags &= ~1;
+            }
+        }
+        break;
+    case 2:
+        for (i = 0; i < set->count; i++) {
+            set->shapes[i].flags = 3;
+        }
+        break;
+    }
+}
+
+void colSetBindJoints(ColSet *a, Model *b) {
+    s32 i;
+    for (i = 0; i < a->count; i++) {
+        ColShape *e = &a->shapes[i];
+        void *r;
+        e->flags &= ~2;
+        if (e->flags & 0x3C) {
+            ColShape *f = &a->shapes[i];
+            s32 idx = f->id;
+            r = NULL;
+            if (idx < 0) {
+                r = sysWork.identityMtx;
+            } else {
+                HSD_JObj *jobj = b->joints[idx].jobj;
+                if (jobj != NULL) r = jobj->mtx;
+            }
+            f->mtx = r;
+            a->shapes[i].mtx2 = 0;
+            if (r == NULL) e->flags |= 2;
+        } else {
+            e->flags |= 2;
+        }
+    }
+}
+
+void colSetChangeFlags(ColSet *a, s32 mode, s32 mask) {
+    s32 i;
+    for (i = 0; i < a->count; i++) {
+        ColShape *e = &a->shapes[i];
+        if (e->flags & mask) {
+            switch (mode) {
+            case 0: e->flags |= 1; break;
+            case 1: e->flags &= ~1; break;
+            case 2: e->flags |= 2; break;
+            case 3: e->flags &= ~2; break;
+            }
+        }
+    }
+}
+
+void colSetLink(ColSet *a, ColList *b) {
+    f32 z;
+    a->unk20 = 0;
+    a->unk28 = 0;
+    b->first->prev = a;
+    a->self = a;
+    a->prev = (ColSet *)b;
+    a->next = b->first;
+    b->first = a;
+    b->count++;
+    a->nextHit = NULL;
+    z = 0.0f;
+    a->unk10[0] = z;
+    a->unk10[1] = z;
+    a->unk10[2] = z;
+    a->unk10[3] = z;
+    a->unk2C = 0;
+    a->flags = 0;
+}
+
+void colSetUnlink(ColSet *a, ColList *b) {
+    unlink_node(a, &b->count);
+}
+
+
+/* draw a box, in world space when it has no matrix */
+static inline void draw_box(void *mtx, Vec *min, Vec *max, u32 color, u32 flags) {
+    if (mtx == NULL) {
+        dbgDrawBox(0, sysWork.identityMtx, min, max, color, flags);
+    } else {
+        dbgDrawBox(0, mtx, min, max, color, flags);
+    }
+}
+
+void colSetDraw(ColSet *set, s32 rgba) {
+    s32 i;
+    s32 color = rgba;
+    ColShape *e = set->shapes;
+
+    for (i = 0; i < set->count; i++, e++) {
+        if (e->flags & 3) continue;
+        if (e->flags & 4) {
+            Vec pos;
+            if (e->mtx == NULL) {
+                clear_v3(&pos);
+            } else {
+                copy_v3(&pos, (Vec *) e->start);
+                PSMTXMultVec(e->mtx, &pos, &pos);
+            }
+            if (!(e->flags & 0x10000)) {
+                dbgDrawCircle(0, &pos, color, e->radius);
+            } else {
+                f32 r[4];
+                set_x4(r, e->radius);
+                mtxMultVecSR((Vec *) r, e->mtx, (Vec *) r);
+                dbgDrawCircle(0, &pos, color, PSVECMag((Vec *) r));
+            }
+        } else if (e->flags & 8) {
+            Vec start;
+            Vec end;
+            copy_v3(&start, (Vec *) e->start);
+            copy_v3(&end, (Vec *) e->end);
+            if (e->mtx != NULL) {
+                PSMTXMultVec(e->mtx, &start, &start);
+                if (!(e->flags & 0x10000000)) {
+                    if (e->mtx2 != NULL && !(e->flags & 0x20000000)) {
+                        PSMTXMultVec(e->mtx2, &end, &end);
+                    } else {
+                        void *mtx = e->mtx;
+                        PSMTXMultVec(mtx, &end, &end);
+                    }
+                }
+            }
+            dbgDrawLine(0, &start, &end, color);
+            if (e->radius > 0.0f) {
+                if (!(e->flags & 0x10000)) {
+                    dbgDrawCircle(0, &start, color, e->radius);
+                    dbgDrawCircle(0, &end, color, e->radius);
+                } else {
+                    f32 r[4];
+                    f32 len;
+                    set_x4(r, e->radius);
+                    mtxMultVecSR((Vec *) r, e->mtx, (Vec *) r);
+                    len = PSVECMag((Vec *) r);
+                    dbgDrawCircle(0, &start, color, len);
+                    dbgDrawCircle(0, &end, color, len);
+                }
+            }
+        } else if (e->flags & 0x10) {
+            draw_box(e->mtx, (Vec *) e->start, (Vec *) e->end, color, e->flags);
+        } else if (e->flags & 0x20) {
+            draw_box(e->mtx, (Vec *) e->start, (Vec *) e->end, color, e->flags);
+        } else if (e->flags & 0x40) {
+        } else if (e->flags & 0x80) {
+        } else if (e->flags & 0x100) {
+        } else if (e->flags & 0x200) {
+            COL_REPORT("%x (%f, %f, %f)\n", e->flags, e->start[0], e->start[1], e->start[2]);
+        }
+    }
+}
+
+void colListDraw(s32 kinds, s32 skip, s32 color, ColList *list) {
+    ColSet *p;
+    ColSet *e;
+    for (p = list->first; (e = p->self) != (ColSet *)1; p = p->next) {
+        if (!(e->flags & skip) && (e->flags & kinds)) {
+            s32 n = e->count;
+            if (n != 0 && !(n & 0x80000000)) {
+                colSetDraw(e, color);
+            }
+        }
+    }
+}
+
+f32 colFindDeepest(ColList *list) {
+    f32 best = -1.0f;
+    SysWork *g = &sysWork;
+    s32 i;
+    ColSet *a = list->hits;
+    ColShape *b;
+    ColShape **out = &g->msgPtrs[1];
+    *out = NULL;
+    for (; a != NULL; a = a->nextHit) {
+        b = a->shapes;
+        for (i = 0; i < a->count; i++, b++) {
+            if (!(b->flags & 3)) {
+                f32 v = b->depth;
+                if (best < v) {
+                    *out = b;
+                    best = v;
+                    g->msgPtrs[0] = a;
+                }
+            }
+        }
+    }
+    return best;
+}
+
+f32 colSumPush(ColList *list) {
+    f32 d[4];
+    SysWork *g = &sysWork;
+    f32 *x = (f32 *) g->workVec;
+    f32 *y;
+    f32 *z;
+    ColShape **slot = &((ColShape **) g->msgPtrs)[1];
+    f32 v = 0.0f;
+    s32 i;
+    ColSet *n = list->hits;
+    ColShape *s;
+
+    y = &x[1];
+    z = &x[2];
+    g->workVec[0].x = 0.0f;
+    g->workVec[0].y = 0.0f;
+    g->workVec[0].z = 0.0f;
+    g->workVec[0].w = 0.0f;
+    g->msgPtrs[1] = NULL;
+    for (; n != NULL; n = n->nextHit) {
+        s = n->shapes;
+        for (i = 0; i < n->count; i++, s++) {
+            if ((s->flags & 3) == 0) {
+                v = s->depth;
+                if (v > 0.0f) {
+                    normalize_v3((Vec *)d, (Vec *)s->pos);
+                    scale_v3((Vec *)d, (Vec *)d, v);
+                    *x += d[0];
+                    *y += d[1];
+                    *z += d[2];
+                    *slot = s;
+                    g->msgPtrs[0] = n;
+                }
+            }
+        }
+    }
+    return v;
+}
+
+f32 colProjectPoint(Vec *point, ColList *list) {
+    Vec4 *dst = &sysWork.workVec[0];
+    Vec4 *src = (Vec4 *)&point;
+    f32 ret;
+    s32 i;
+    ColSet *n;
+    ColShape *s;
+    for (n = list->hits; n != 0; n = n->nextHit) {
+        s = n->shapes;
+        for (i = 0; i < n->count; i++, s++) {
+            if ((s->flags & 3) == 0) {
+                ret = s->depth;
+                if (0.0f != ret) {
+                    if (s->flags & 0x10) colProjectPointSide(s, point, (f32 *) dst);
+                    else if (s->flags & 0x20) fn_8001A3A4(s, point, (Vec *) dst);
+                    else { dst->x = src->x; dst->y = src->y; dst->z = src->z; dst->w = src->w; }
+                }
+            }
+        }
+    }
+    return ret;
+}
+
+f32 colFindNearest(Vec *point, ColList *list) {
+    SysWork *g = &sysWork;
+    ColShape **ps = &g->msgPtrs[1];
+    s32 *pi = &g->msgArgs[0];
+    f32 best = 100000.0f;
+    Vec v;
+    f32 d;
+    s32 i;
+    ColSet *n = list->hits;
+    ColShape *s;
+    *ps = 0;
+    *pi = 0;
+    for (; n != 0; n = n->nextHit) {
+        s = n->shapes;
+        for (i = 0; i < n->count; i++, s++) {
+            if ((s->flags & 3) == 0 && 0.0f != s->depth) {
+                if (s->flags & 0xF0) {
+                    d = PSVECDistance((Vec *) &point, (Vec *) s->pos);
+                } else {
+                    f32 *q = s->mtx[0];
+                    set_v3(&v, q[3], q[7], q[11]);
+                    d = PSVECDistance((Vec *) &point, &v);
+                }
+                if (!(d > 10000.0) && best > d) {
+                    *ps = s;
+                    best = d;
+                    g->msgPtrs[0] = n;
+                    *pi = i;
+                }
+            }
+        }
+    }
+    if (best == 100000.0) return -1.0f;
+    return best;
+}
+
+
+/* a matrix's translation */
+static inline void get_trans(Vec *v, MtxPtr m) {
+    set_v3(v, m[0][3], m[1][3], m[2][3]);
+}
+
+
+f32 colFindGround(Vec *point, ColList *list, f32 maxY) {
+    SysWork *g = &sysWork;
+    ColShape **ps = &g->msgPtrs[1];
+    s32 *pi = &g->msgArgs[0];
+    f32 best = 100000.0f;
+    f32 v1[3];
+    f32 v2[3];
+    f32 d;
+    s32 i;
+    ColSet *n = list->hits;
+    ColShape *s;
+    s32 ok;
+    *ps = 0;
+    *pi = 0;
+    for (; n != 0; n = n->nextHit) {
+        s = n->shapes;
+        for (i = 0; i < n->count; i++, s++) {
+            if ((s->flags & 3) == 0 && 0.0f != s->depth) {
+                ok = 0;
+                if ((s->flags & 0x10) && (s->flags & 0x8000000)) {
+                    ok = 1;
+                    get_trans((Vec *) v1, s->mtx);
+                    sum_v3((Vec *)s->pos, (Vec *)v1, (Vec *)s->end);
+                } else if ((s->flags & 0x20) && (s->flags & 0x4000000)) {
+                    ok = 1;
+                    get_trans((Vec *) v2, s->mtx);
+                    sum_v3((Vec *)s->pos, (Vec *)v2, (Vec *)s->start);
+                }
+                if (ok && s->pos[1] < maxY) {
+                    d = point->y - s->pos[1];
+                    if (!(d <= -0.0001f) && best > d) {
+                        *ps = s;
+                        best = d;
+                        g->msgPtrs[0] = n;
+                        *pi = i;
+                    }
+                }
+            }
+        }
+    }
+    if (best == 100000.0) return -1.0f;
+    return best;
+}
+
+ColSet *colTestShape(ColSet *set, s32 index, s32 kinds, s32 skip, ColList *list) {
+    s32 f;
+    ColSet *q;
+    ColSet *e;
+    ColSet *p;
+    ColShape *shape;
+    list->hitCount = 0;
+    list->hits = NULL;
+    if (set == NULL) {
+        return NULL;
+    }
+    f = set->count;
+    if (f == 0 || (f & 0x80000000)) {
+        return NULL;
+    }
+    shape = &set->shapes[index];
+    if (shape->flags & 3) {
+        return NULL;
+    }
+    for (p = list->first; (e = p->self) != (ColSet *)1; p = p->next) {
+        q = e;
+        f = e->flags;
+        if ((f & skip) == 0 && (f & kinds) != 0) {
+            if (e != set || (e->unk2C & 0x40000000)) {
+                e->nextHit = NULL;
+                if (colTestSet(q, set, shape)) {
+                    e->nextHit = list->hits;
+                    list->hits = e;
+                    list->hitCount++;
+                }
+            }
+        }
+    }
+    return list->hits;
+}
+
+ColSet *colTestShapeList(ColShape *shape, s32 kinds, s32 skip, ColList *list) {
+    ColSet *e;
+    ColSet *p;
+    ColSet *q;
+    s32 f;
+    list->hitCount = 0;
+    list->hits = NULL;
+    if (shape->flags & 3) {
+        return NULL;
+    }
+    for (p = list->first; (e = p->self) != (ColSet *)1; p = p->next) {
+        q = e;
+        f = e->flags;
+        if ((f & skip) == 0 && (f & kinds) != 0) {
+            e->nextHit = NULL;
+            if (colTestSet(q, NULL, shape)) {
+                e->nextHit = list->hits;
+                list->hits = e;
+                list->hitCount++;
+            }
+        }
+    }
+    return list->hits;
+}

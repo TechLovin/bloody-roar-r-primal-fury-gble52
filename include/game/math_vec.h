@@ -1,0 +1,19 @@
+#ifndef GAME_MATH_VEC_H
+#define GAME_MATH_VEC_H
+
+#include "dolphin/mtx.h"
+
+#include "common.h"
+
+void mathInitTables(void);
+s32 mathAtan2(f32 x, f32 y);
+s32 vecGetYaw(Vec *v);
+s32 vecGetPitch(Vec *v);
+void vecFromAngles(Vec *out, s32 x, s32 y);
+void vecFromAnglesScaled(Vec *out, s32 x, s32 y, f32 scale);
+void vecBounce(Vec *v, f32 *w, f32 k);
+void axisToEuler(Vec *euler, f32 *axis);
+void mathAxisToRot(f32 *rot, f32 *axis);
+void mathRotToAxis(f32 *out, f32 *in);
+
+#endif

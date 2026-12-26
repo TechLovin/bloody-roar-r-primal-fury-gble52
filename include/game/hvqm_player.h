@@ -2,8 +2,8 @@
 #define GAME_HVQM_PLAYER_H
 
 #include "common.h"
-#include "auto/text_801710F0.h"
-#include "auto/text_80178410.h"
+#include "hvqm4/hvqm4_video.h"
+#include "hvqm4/hvqm4_audio.h"
 #include "dolphin/os.h"
 
 struct MoviePlayer;

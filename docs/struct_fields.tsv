@@ -2186,9 +2186,9 @@ keyRec	10	pos		keyRecWrite and keyRecRead use it
 keyRec	14	total		frames recorded; the position when playing
 lightSetDesc	0	desc		LightSetDesc: descriptive, from the code that uses it; GUESS
 lightSetDesc	4	anims		LightSetDesc: descriptive, from the code that uses it; GUESS
-listNode	0	item		the list functions of text_80007778.c link it
+listNode	0	item		the list functions of heap_task.c link it
 listNode	4	prev	unk4	link to the node before
-listNode	8	next		the list functions of text_80007778.c link it
+listNode	8	next		the list functions of heap_task.c link it
 mcFlags	0	flags		McFlags: descriptive, from the code that uses it; GUESS
 mcFlags	4	statTime		McFlags: time of the save file when it was last read or written
 mcPlane	0	run		MCPlane: initMCHandler fills it
@@ -3168,8 +3168,8 @@ sysWork	460	msgFloats	msgArgF0-3/f	arguments as floats, fxSendValues stores thre
 sysWork	860	msgPtrs	unk864/p/set/shape/hitFlags	arguments as pointers; colFindNearest leaves the set and the shape it found here
 sysWork	C60	workMtx	-	boneSetupParentMtx: matrix of the parent, its inverse and a copy
 sysWork	F60	workVec	unkF60/hitDir/sum/v	place and direction of an effect; colSumPush adds up the push here
-sysWork	1364	country	unk1364	setCountry in text_8005AD58.c stores it
-sysWork	1368	language	unk1368	setLanguage in text_8005AD58.c stores it
+sysWork	1364	country	unk1364	setCountry in boot.c stores it
+sysWork	1368	language	unk1368	setLanguage in boot.c stores it
 sysWork	136C	discError	unk136C	discErrorCheck translates the drive's status; discErrorPrint prints the message for it
 sysWork	1370	flags		SysWork: descriptive, from the code that uses it; GUESS
 task	0	next		taskCreate and taskCreateFromPool fill it

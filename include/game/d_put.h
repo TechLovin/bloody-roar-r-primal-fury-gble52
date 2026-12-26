@@ -3,7 +3,7 @@
 
 #include "common.h"
 #include "dolphin/mtx.h"
-#include "auto/text_80017E34.h"
+#include "game/col_test.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/pobj.h"

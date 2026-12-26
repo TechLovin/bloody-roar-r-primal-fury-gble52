@@ -1,0 +1,488 @@
+/* 0x8000B108-0x8000E92C. GUESS: file name from the content, the original is unknown; boundaries from constant pools. */
+#include "common.h"
+#include "game/sys_init.h"
+#include "game/frame.h"
+#include "game/heap_task.h"
+#include "game/dbg_text.h"
+#include "game/pad_input.h"
+#include "game/dbg_menu.h"
+#include "game/sys_reset.h"
+#include "game/file.h"
+#include "game/aram_file.h"
+#include "game/file_req.h"
+#include "game/pack.h"
+#include "game/disc_error.h"
+#include "game/sound.h"
+#include "sysdolphin/baselib/class.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/random.h"
+#include "dolphin/dvd.h"
+#include "string.h"
+
+
+
+
+typedef struct FileReqList {
+    /* 0x00 */ s16 count;
+    /* 0x02 */ s16 max;
+    /* 0x04 */ Pool *pool;
+    /* 0x08 */ ListNode head;
+} FileReqList;
+static FileReqList fileReqs;
+static FileReqWork fileReqWork;
+
+/* Unlinks a request from the list and returns its slot to the pool. */
+static inline void releaseFileReq(FileReq *item) {
+    ListNode *prev;
+    ListNode *next;
+    if (item != NULL) {
+        fileReqs.count--;
+        item->flags = 0;
+        item->wait = 0;
+        item->name[0] = 0;
+        item->data = NULL;
+        prev = item->node.prev;
+        next = item->node.next;
+        prev->next = next;
+        next->prev = prev;
+        poolPut(fileReqs.pool, item);
+    }
+}
+
+
+s32 fileUpdate(s32 unused) {
+    s32 ret = 0;
+    SysWork *g;
+    u32 *flags;
+
+    fileReqTask(&fileReqWork, 0);
+    bgmCheckDiscError();
+    movieCheckDiscError();
+    g = &sysWork;
+    flags = &g->flags;
+    if (g->flags & 1) {
+        discErrorBegin();
+        do {
+            g->padCount = 0;
+            discErrorPrint(g->discError, 0);
+            frameDraw();
+            ret = frameWait();
+            padUpdate();
+            if (!(*flags & 2)) {
+                *flags |= 4;
+                fileReqTask(&fileReqWork, 0);
+                sndRequestRun();
+                bgmCheckDiscError();
+                movieCheckDiscError();
+            }
+        } while (*flags & 0xC3);
+        discErrorEnd();
+        *flags &= ~4;
+    }
+    return ret;
+}
+
+s32 fileReqTask(FileReqWork *work, u32 msg) {
+    FileReq *req;
+    ListNode *n;
+    s32 cnt;
+
+    if (msg != 0) {
+        return 0;
+    }
+    sysCheckReset();
+    if (fileReqs.pool == NULL) {
+        return 0;
+    }
+    req = work->req;
+    if (req == NULL) {
+        n = fileReqs.head.next;
+        while (n->item != LIST_END) {
+            req = (FileReq *) (u32) n->item;
+            if (!(req->flags & 0x100)) {
+                work->req = req;
+                break;
+            }
+            n = n->next;
+        }
+    }
+    if (work->req != NULL) {
+        req->flags &= ~0x200;
+        if (req->step != 0) {
+            if (discErrorCheck(DVDGetCommandBlockStatus(&req->file.cb)) != 0) {
+                req->flags |= 0x200;
+                return 0;
+            }
+        }
+        if (req->step == 0) {
+            req->step++;
+        }
+        cnt = req->wait;
+        if (cnt != 0) {
+            req->wait = cnt - 1;
+            return 0;
+        }
+        if (req->flags & 0x40) {
+            if (DVDConvertPathToEntrynum(req->name) < 0) {
+                req->size = 0;
+            } else {
+                req->size = 1;
+            }
+            req->flags |= 0x100;
+            work->req = NULL;
+            return 0;
+        }
+        if (req->flags & 0x80) {
+            switch (req->step) {
+            case 0:
+            case 1:
+                if (DVDOpen(req->name, &req->file) == 1) {
+                    req->size = (req->file.length + 0x1F) & ~0x1F;
+                    req->step++;
+                }
+                return 0;
+            case 2:
+                if (DVDClose(&req->file) == 1) {
+                    req->flags |= 0x100;
+                    work->req = NULL;
+                }
+                return 0;
+            }
+        }
+        if (req->flags & 0x3F) {
+            switch (req->step) {
+            case 0:
+            case 1:
+                if (DVDConvertPathToEntrynum(req->name) < 0) {
+                    req->flags |= 0x100;
+                    req->data = NULL;
+                    req->size = 0;
+                    work->req = NULL;
+                } else if (DVDOpen(req->name, &req->file) == 1) {
+                    if (req->size == 0) {
+                        req->size = (req->file.length + 0x1F) & ~0x1F;
+                    }
+                    if (req->flags & 0x22) {
+                        req->data = heapAlloc(&mainHeap, req->size);
+                    }
+                    if (req->flags & 4) {
+                        req->data = heapAllocEnd(&mainHeap, req->size);
+                    }
+                    if (req->flags & 8) {
+                        req->data = osHeapAlloc(req->size);
+                    }
+                    req->step++;
+                }
+                break;
+            case 2:
+                if (DVDReadAsyncPrio(&req->file, req->data, req->size, req->offset, 0, 2) != 0) {
+                    req->step++;
+                }
+                break;
+            case 3:
+                if (DVDGetCommandBlockStatus(&req->file.cb) == 0) {
+                    req->step++;
+                }
+                break;
+            case 4:
+                if (DVDClose(&req->file) == 1) {
+                    req->step++;
+                }
+            case 5:
+                if (req->flags & 0x20) {
+                    aramFileAdd(req->name, req->data, req->size, req->cacheFlags);
+                }
+                if (req->flags & 0x20) {
+                    heapFree(&mainHeap, req->data);
+                    req->data = NULL;
+                }
+                req->flags |= 0x100;
+                work->req = NULL;
+                break;
+            }
+        }
+    }
+    return 0;
+}
+
+int fileReqGetCount() {
+    ListNode *n;
+    s32 i = 0;
+    if (fileReqs.pool == NULL) {
+        return 0;
+    }
+    n = fileReqs.head.next;
+    while (n->item != LIST_END) {
+        if (!(((FileReq *) n->item)->flags & 0x100)) {
+            i++;
+        }
+        n = n->next;
+    }
+    return i;
+}
+
+s32 fileReqLoadSize(char *path, void *data, s32 offset, s32 size) {
+    s32 ret;
+    s32 flags;
+    FileReq *req;
+    FileReq *new;
+
+    req = fileReqFind(path);
+    if (req != NULL) {
+        flags = req->flags;
+        if (flags & 0x200) {
+            return -1;
+        }
+        if (!(flags & 0x100)) {
+            return -1;
+        }
+        ret = req->size;
+        fileReqFree(req);
+        return ret;
+    }
+    new = fileReqNew(path);
+    new->flags = 1;
+    new->wait = 2;
+    new->data = data;
+    new->offset = offset;
+    new->size = size;
+    new->step = 0;
+    return -1;
+}
+
+void *fileReqLoadAlloc(char *path) {
+    void *ret;
+    s32 flags;
+    FileReq *req;
+    FileReq *new;
+
+    req = fileReqFind(path);
+    if (req != NULL) {
+        flags = req->flags;
+        if (flags & 0x200) {
+            return (void *) -1;
+        }
+        if (!(flags & 0x100)) {
+            return (void *) -1;
+        }
+        ret = req->data;
+        fileReqFree(req);
+        return ret;
+    }
+    new = fileReqNew(path);
+    new->flags = 2;
+    new->wait = 2;
+    new->data = NULL;
+    new->offset = 0;
+    new->size = 0;
+    new->step = 0;
+    return (void *) -1;
+}
+
+void *fileReqLoadAllocEnd(char *path) {
+    void *ret;
+    s32 flags;
+    FileReq *req;
+    FileReq *new;
+
+    req = fileReqFind(path);
+    if (req != NULL) {
+        flags = req->flags;
+        if (flags & 0x200) {
+            return (void *) -1;
+        }
+        if (!(flags & 0x100)) {
+            return (void *) -1;
+        }
+        ret = req->data;
+        fileReqFree(req);
+        return ret;
+    }
+    new = fileReqNew(path);
+    new->flags = 4;
+    new->wait = 2;
+    new->data = NULL;
+    new->offset = 0;
+    new->size = 0;
+    new->step = 0;
+    return (void *) -1;
+}
+
+void *fileReqLoadOSAlloc(char *path) {
+    void *ret;
+    s32 flags;
+    FileReq *req;
+    FileReq *new;
+
+    req = fileReqFind(path);
+    if (req != NULL) {
+        flags = req->flags;
+        if (flags & 0x200) {
+            return (void *) -1;
+        }
+        if (!(flags & 0x100)) {
+            return (void *) -1;
+        }
+        ret = req->data;
+        fileReqFree(req);
+        return ret;
+    }
+    new = fileReqNew(path);
+    new->flags = 8;
+    new->wait = 2;
+    new->data = NULL;
+    new->offset = 0;
+    new->size = 0;
+    new->step = 0;
+    return (void *) -1;
+}
+
+s32 fileReqLoadAram(char *path, s32 cacheFlags) {
+    s32 ret;
+    s32 flags;
+    FileReq *req;
+    AramFile *entry;
+    FileReq *new;
+
+    req = fileReqFind(path);
+    if (req != NULL) {
+        flags = req->flags;
+        if (flags & 0x200) {
+            return -1;
+        }
+        if (!(flags & 0x100)) {
+            return -1;
+        }
+        ret = req->size;
+        fileReqFree(req);
+        return ret;
+    }
+    entry = aramFileFind(path);
+    if (entry != NULL) {
+        return entry->size;
+    }
+    new = fileReqNew(path);
+    new->flags = 0x20;
+    new->wait = 2;
+    new->data = NULL;
+    new->offset = 0;
+    new->size = 0;
+    new->step = 0;
+    new->cacheFlags = cacheFlags;
+    return -1;
+}
+
+void fileReqInit(s32 max) {
+    if (max == 0) {
+        fileReqs.count = 0;
+        fileReqs.max = 0;
+        fileReqs.pool = NULL;
+        fileReqs.head.item = (u32 *) 1;
+        fileReqs.head.prev = &fileReqs.head;
+        fileReqs.head.next = &fileReqs.head;
+    } else {
+        fileReqs.count = 0;
+        fileReqs.max = max;
+        fileReqs.pool = poolCreate(fileReqs.max, sizeof(FileReq));
+        fileReqs.head.item = (u32 *) 1;
+        fileReqs.head.prev = &fileReqs.head;
+        fileReqs.head.next = &fileReqs.head;
+        fileReqWork.unk0 = 0;
+        fileReqWork.unk4 = 0;
+        fileReqWork.size = sizeof(FileReqWork);
+        fileReqWork.unkC = 0;
+        fileReqWork.req = NULL;
+    }
+}
+
+s32 fileReqFree(FileReq *req) {
+    FileReqList *list = &fileReqs;
+    ListNode *prev;
+    ListNode *next;
+    ListNode *head;
+    if (req == NULL) {
+        return 0;
+    }
+    list->count--;
+    head = req->node.next;
+    req->flags = 0;
+    req->wait = 0;
+    req->name[0] = 0;
+    req->data = NULL;
+    prev = req->node.prev;
+    next = req->node.next;
+    prev->next = next;
+    next->prev = prev;
+    poolPut(list->pool, req);
+    return (s32) head->item;
+}
+
+void fileReqFreeAll(void) {
+    ListNode *n;
+    ListNode *next;
+    if (fileReqs.pool == NULL) {
+        return;
+    }
+    n = fileReqs.head.next;
+    while (n->item != LIST_END) {
+        next = n->next;
+        releaseFileReq(n->item);
+        n = next;
+    }
+    if (fileReqs.count != 0) {
+        *(s32 *)1 = 0;
+    }
+}
+
+static inline FileReq *fileReqFromPool(void) {
+    return poolGet(fileReqs.pool);
+}
+
+FileReq *fileReqNew(const char *name) {
+    FileReqList *list = &fileReqs;
+    FileReq *req;
+    ListNode *head;
+    s32 len;
+    char *dst;
+    s32 s;
+
+    list->count += 1;
+    req = fileReqFromPool();
+    head = list->head.prev;
+    head->next->prev = &req->node;
+    req->node.item = req;
+    req->node.prev = head;
+    req->node.next = head->next;
+    head->next = &req->node;
+    s = (s32) name;
+    dst = req->name;
+    len = strlen((char *) s);
+    if (len > 0x3F) {
+        s = len + s;
+        s -= 0x3F;
+    }
+    strcpy(dst, (const char *) s);
+    return req;
+}
+
+FileReq *fileReqFind(char *name) {
+    s32 s;
+    FileReq *req;
+    ListNode *n;
+    s32 len;
+    for (n = fileReqs.head.next; (req = n->item) != LIST_END; n = n->next) {
+        s = (s32) name;
+        len = strlen((char *) s);
+        if (len > 0x3F) {
+            s = len + s;
+            s -= 0x3F;
+        }
+        if (strcmp(req->name, (const char *) s) == 0) {
+            return req;
+        }
+    }
+    return NULL;
+}

@@ -41,7 +41,7 @@ add_relocations:
 - source: .text:0x80067B40
   type: l
   target: optionData
-# The geometry of two unused test models in text_80096D34.c. It is game content, so it is
+# The geometry of two unused test models in test_modes.c. It is game content, so it is
 # not in the source: it is taken from the DOL into build/GBLE52/include/assets.
 extract:
 - symbol: testModel1Pos

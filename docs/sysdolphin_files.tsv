@@ -43,9 +43,9 @@ start	end	functions	unit	name_evidence	start_choices	earliest_start	latest_start
 0x80163148	0x80163294	4	sysdolphin/baselib/gobjobject.c	assert	9	fn_80162E78	fn_801631CC	names+padding+pool+code
 0x80163294	0x80163388	2	sysdolphin/baselib/gobjuserdata.c	assert	1	fn_80163294	fn_80163294	names+padding+pool
 0x80163388	0x80163B40	12	sysdolphin/baselib/gobj.c	GUESS	7	fn_80163388	fn_801636FC	names+padding+pool
-0x80163B40	0x80164754	6	auto/text_80163B40.c	-	3	fn_801638BC	fn_80163B40	names+padding+pool
-0x80164754	0x80164C90	4	auto/text_80164754.c	-	4	fn_80164754	fn_801648A8	names+padding+pool
-0x80164C90	0x80165028	3	auto/text_80164C90.c	-	1	fn_80164C90	fn_80164C90	names+padding+pool
+0x80163B40	0x80164754	6	sysdolphin/baselib/perf_draw.c	GUESS from the content	3	fn_801638BC	fn_80163B40	names+padding+pool
+0x80164754	0x80164C90	4	sysdolphin/baselib/perf_graph.c	GUESS from the content	4	fn_80164754	fn_801648A8	names+padding+pool
+0x80164C90	0x80165028	3	sysdolphin/baselib/perf_stat.c	GUESS from the content	1	fn_80164C90	fn_80164C90	names+padding+pool
 0x80165028	0x80166074	15	sysdolphin/baselib/particle.c	assert	1	fn_80165028	fn_80165028	names+padding+pool
 0x80166074	0x80169FBC	8	sysdolphin/baselib/psinterpret.c	assert	6	fn_80165FB4	fn_80166194	names+padding+pool
 0x80169FBC	0x8016C470	14	sysdolphin/baselib/generator.c	assert	4	fn_80169FBC	fn_8016A0D4	names+padding+pool
@@ -53,4 +53,4 @@ start	end	functions	unit	name_evidence	start_choices	earliest_start	latest_start
 0x8016FCF4	0x8017050C	3	sysdolphin/baselib/psdisptev.c	code	1	fn_8016FCF4	fn_8016FCF4	names+pool
 0x8017050C	0x801708F0	8	sysdolphin/baselib/psappsrt.c	code	3	fn_8017050C	fn_801705F8	names+pool
 0x801708F0	0x801710F0	6	sysdolphin/baselib/pslist.c	assert	6	fn_80170798	fn_80170B7C	names
-0x801710F0	0x8017882C	44	auto/text_801710F0.c	-	-	-	-	content
+0x801710F0	0x8017882C	44	hvqm4/hvqm4_video.c	GUESS from the content	-	-	-	content

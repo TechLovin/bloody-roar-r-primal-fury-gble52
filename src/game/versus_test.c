@@ -1,0 +1,1088 @@
+/* 0x8008B190-0x8008DFB4. GUESS: file name from the content, the original is unknown; boundaries from constant pools. */
+#include "common.h"
+#include "game/sys_init.h"
+#include "game/heap_task.h"
+#include "game/dbg_text.h"
+#include "game/pad_input.h"
+#include "game/model.h"
+#include "game/col_test.h"
+#include "game/versus_test.h"
+#include "game/d_put.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/gobjproc.h"
+#include "sysdolphin/baselib/gobjuserdata.h"
+#include "sysdolphin/baselib/state.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "math.h"
+#include "string.h"
+
+
+
+static s32 versusTestGridFrame;
+
+
+static inline void V3Scale(Vec *v, f32 s) {
+    v->x *= s;
+    v->y *= s;
+    v->z *= s;
+}
+
+/* Sine table lookups, angle in degrees. */
+#define SIN_DEG(deg) (sinTable[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
+
+/* Field of view in radians. */
+static inline f32 debugCam_getFovRad(DebugCam *cam) {
+    return 0.017453292f * cam->fov;
+}
+
+void versusTestInit(void) {
+    texIdSet(txgLoad("game/0010.txg", 0x800), 0x6A);
+    texIdSet(txgLoad("game/0070.txg", 0x800), 0x6B);
+    texIdSet(txgLoad("game/0080.txg", 0x800), 0x69);
+    versusTestCamCreate();
+    versusTestGridCreate();
+    versusTestCreate();
+}
+
+void versusTestExit(void) {
+    versusTestCamFree();
+    versusTestGridFree();
+    fn_8008B5EC();
+}
+
+void versusTestCreate(void) {
+    s32 *task;
+
+    task = taskCreate(0xF, versusTestTask, 8);
+    if (task != NULL) {
+        memset(task, 0, 8);
+        *task = 0;
+    }
+}
+
+s32 versusTestTask(s32 *task, u32 msg) {
+
+    if (msg != 0) {
+        if (msg & 1) {
+            *task = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (*task) {
+    case 0:
+        *task = 2;
+        break;
+    case 2:
+        if (padAll.pressed & 0x10) {
+            versusTestGridFrame = (versusTestGridFrame >= 10) ? 0 : versusTestGridFrame + 1;
+        }
+        switch (versusTestGridFrame) {
+        case 0: dbgPrintf("mode : CHR1P\n\n"); break;
+        case 2: dbgPrintf("mode : CHR1_2P\n\n"); break;
+        case 3: dbgPrintf("mode : NAME1P\n\n"); break;
+        case 4: dbgPrintf("mode : NAME2P\n\n"); break;
+        case 5: dbgPrintf("mode : NAME1_2P\n\n"); break;
+        case 6: dbgPrintf("mode : PLATE1P\n\n"); break;
+        case 7: dbgPrintf("mode : PLATE2P\n\n"); break;
+        case 8: dbgPrintf("mode : PLATE1_2P\n\n"); break;
+        case 9: dbgPrintf("mode : STAGE\n\n"); break;
+        case 10: dbgPrintf("mode : CAMERA\n\n"); break;
+        }
+        switch (versusTestGridFrame) {
+        case 0: versusTestEditChr1(); break;
+        case 2: versusTestEditChr2(); break;
+        case 3: versusTestEditName1(); break;
+        case 5: versusTestEditName2(); break;
+        case 6: versusTestEditPlate1(); break;
+        case 8: versusTestEditPlate2(); break;
+        case 9: break;
+        }
+        switch (versusTestGridFrame) {
+        case 0:
+            versusTestDrawChr(0);
+            versusTestDrawBack(0);
+            break;
+        case 1:
+            versusTestDrawChrMirror(0);
+            versusTestDrawBack(0);
+            break;
+        case 2:
+            versusTestDrawChr(1);
+            versusTestDrawChrMirror(1);
+            versusTestDrawBack(0);
+            break;
+        case 3:
+            versusTestDrawChr(0);
+            versusTestDrawPlate(0);
+            versusTestDrawName(0);
+            versusTestDrawBack(0);
+            break;
+        case 4:
+            versusTestDrawChrMirror(0);
+            versusTestDrawPlateMirror(0);
+            versusTestDrawNameMirror(0);
+            versusTestDrawBack(0);
+            break;
+        case 5:
+            versusTestDrawChr(1);
+            versusTestDrawChrMirror(1);
+            versusTestDrawName(1);
+            versusTestDrawNameMirror(1);
+            versusTestDrawBack(0);
+            break;
+        case 6:
+            versusTestDrawChr(0);
+            versusTestDrawPlate(0);
+            versusTestDrawName(0);
+            versusTestDrawBack(0);
+            break;
+        case 7:
+            versusTestDrawChrMirror(0);
+            versusTestDrawPlateMirror(0);
+            versusTestDrawNameMirror(0);
+            versusTestDrawBack(0);
+            break;
+        case 8:
+            versusTestDrawChr(1);
+            versusTestDrawChrMirror(1);
+            versusTestDrawPlate(1);
+            versusTestDrawPlateMirror(1);
+            versusTestDrawName(1);
+            versusTestDrawNameMirror(1);
+            versusTestDrawBack(0);
+            break;
+        case 9:
+            versusTestDrawName(1);
+            versusTestDrawNameMirror(1);
+            versusTestDrawStage();
+            versusTestDrawBack(0);
+            break;
+        }
+        break;
+    case 0xF0:
+        *task = 0xF1;
+        break;
+    case 0xF1:
+        *task = -1;
+        taskDelete(task);
+        break;
+    }
+    return 0;
+}
+
+void fn_8008B5EC(void) {
+
+}
+
+void versusTestCamCreate(void) {
+    HSD_GObj *n = GObj_Create(0, 0, 0x80);
+    HSD_CObj *o = versusTestCamLoad();
+    f32 *p;
+    gobjSetObj(n, gobjKindCObj, o);
+    GObj_SetupGXLinkMax(n, camGXProc, 0xA);
+    n->gxlink_prios = 0x40100001;
+    HSD_GObj_SetupProc(n, versusTestCamUpdate, 0);
+    p = heapAlloc(&mainHeap, 0x2C);
+    memset(p, 0, 0x2C);
+    HSD_CObjGetInterest(o, (Vec *) (p + 5));
+    HSD_CObjGetEyePosition(o, (Vec *) (p + 2));
+    p[9] = HSD_CObjGetFov(o);
+    p[10] = HSD_CObjGetRoll(o);
+    p[8] = 0.1f;
+    GObj_InitUserData(n, 0, versusTestCamFreeData, p);
+}
+
+HSD_CObj *versusTestCamLoad(void) {
+    HSD_RectU16 scissor;
+    HSD_RectF32 viewport;
+    Vec v;
+    Vec *p;
+    HSD_CObj *o;
+
+    o = HSD_CObjAlloc();
+    HSD_CObjSetFlags(o, 0);
+    HSD_CObjSetProjectionType(o, 1);
+    HSD_CObjGetViewportf(o, &viewport);
+    HSD_CObjGetScissor(o, &scissor);
+    HSD_CObjSetViewportfx4(o, 0.0f, 640.0f, 0.0f, 480.0f);
+    HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
+    p = &v;
+    p->x = 0.0f;
+    p->y = 10.0f;
+    p->z = 150.0f;
+    HSD_CObjSetEyePosition(o, p);
+    p->x = 0.0f;
+    p->y = 10.0f;
+    p->z = 0.0f;
+    HSD_CObjSetInterest(o, p);
+    HSD_CObjSetRoll(o, 0.0f);
+    HSD_CObjSetNear(o, 0.1f);
+    HSD_CObjSetFar(o, 32768.0f);
+    HSD_CObjSetOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f);
+    HSD_CObjSetPerspective(o, 10.0f, 1.27f);
+    return o;
+}
+
+void versusTestCamOrbit(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy);
+void versusTestCamTrack(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy);
+void versusTestCamUpdate(HSD_GObj *gobj) {
+    DebugCam *cam = gobj->user_data;
+    HSD_CObj *a = gobj->hsd_obj;
+    s16 v;
+    int x;
+    if (padStates[0].pressed & 1) {
+        v = cam->mode;
+        x = (0 >= v) ? (0) : (v - 1);
+        cam->mode = x;
+    }
+    if (padStates[0].pressed & 2) {
+        v = cam->mode;
+        if (3 <= v) x = 3; else x = v + 1;
+        cam->mode = x;
+    }
+    switch (cam->mode) {
+    case 0:
+        versusTestCamOrbit(a, cam, padStates[0].subStickX, padStates[0].subStickY);
+        break;
+    case 1:
+        versusTestCamTrack(a, cam, padStates[0].subStickX, padStates[0].subStickY);
+        break;
+    case 2:
+        versusTestCamDolly(a, cam, padStates[0].subStickX, padStates[0].subStickY);
+        break;
+    case 3:
+        if (0.0f != padStates[0].subStickX || 0.0f != padStates[0].subStickY) {
+            cam->eye.x = 0.0f;
+            cam->eye.y = 11.0f;
+            cam->eye.z = 30.0f;
+            cam->interest.x = 0.0f;
+            cam->interest.y = 11.0f;
+            cam->interest.z = 0.0f;
+            cam->fov = 40.0f;
+            cam->roll = 0.0f;
+        }
+        break;
+    }
+    versusTestCamApply(a, cam);
+    dbgMoveTo(0x30, 0x20);
+    switch (cam->mode) {
+    case 0: dbgPrintf("orbit     :  \n"); return;
+    case 1: dbgPrintf("tracking  :  \n"); return;
+    case 2: dbgPrintf("dolly     :  \n"); return;
+    case 3: dbgPrintf("reset\n"); return;
+    }
+}
+
+void versusTestCamOrbit(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
+    Vec dir;
+    Vec axis;
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    f32 mtx[3][4];
+    f32 angle;
+    f32 delta;
+
+    if (0.0f != dx || 0.0f != dy) {
+        versusTestCamGetDir(cam, &dir);
+        angle = 57.29578f * acosf(PSVECDotProduct(&dir, &up));
+        delta = 4.0f * dy;
+        if (angle + delta > 179.0f) {
+            delta = 179.0f - angle;
+        }
+        if (angle + delta < 1.0f) {
+            delta = 1.0f - angle;
+        }
+        PSVECCrossProduct(&up, &dir, &axis);
+        PSVECNormalize(&axis, &axis);
+        PSMTXRotAxisRad(mtx, &axis, 0.017453292f * delta);
+        PSMTXMultVec(mtx, &dir, &dir);
+        delta = versusTestCamGetDist(cam);
+        PSMTXRotAxisRad(mtx, &up, 0.017453292f * (4.0f * dx));
+        PSMTXMultVec(mtx, &dir, &dir);
+        PSVECScale(&dir, &dir, delta);
+        PSVECSubtract(&cam->interest, &dir, &cam->eye);
+    }
+}
+
+void versusTestCamTrack(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
+    Vec right;
+    Vec up;
+    f32 dist;
+    f32 scale;
+
+    if (0.0f != dx || 0.0f != dy) {
+        versusTestCamGetRight(cam, &right);
+        versusTestCamGetUp(cam, &up);
+        dist = versusTestCamGetDist(cam);
+        scale = 0.03f * (2.0f * (dist * tanf(debugCam_getFovRad(cam) / 2.0f)));
+        PSVECScale(&right, &right, scale * -dx);
+        PSVECScale(&up, &up, scale * dy);
+        PSVECAdd(&cam->interest, &right, &cam->interest);
+        PSVECAdd(&cam->interest, &up, &cam->interest);
+        PSVECAdd(&cam->eye, &right, &cam->eye);
+        PSVECAdd(&cam->eye, &up, &cam->eye);
+    }
+}
+
+void versusTestCamDolly(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
+    Vec dir;
+    if (0.0f != dy) {
+        f32 len;
+        versusTestCamGetDir(cam, &dir);
+        len = versusTestCamGetDist(cam);
+        PSVECScale(&dir, &dir, len * (1.0f - (0.1f * dy)));
+        PSVECSubtract(&cam->interest, &dir, &cam->eye);
+    }
+}
+
+void versusTestCamGetUp(DebugCam *cam, Vec *up) {
+    Vec a;
+    Vec b;
+    Vec q;
+    Mtx m;
+
+    versusTestCamGetDir(cam, &a);
+    if (1.0 - fabsf(a.y) < 0.0001) {
+        b.x = sqrtf(a.y * a.y + a.z * a.z);
+        b.y = a.y * (-a.x / b.x);
+        b.z = a.z * (-a.x / b.x);
+    } else {
+        b.y = sqrtf(a.x * a.x + a.z * a.z);
+        b.x = a.x * (-a.y / b.y);
+        b.z = a.z * (-a.y / b.y);
+    }
+    PSMTXRotAxisRad(m, &a, -cam->roll);
+    PSMTXMultVecSR(m, &b, &q);
+    PSVECNormalize(&q, up);
+}
+
+void versusTestCamGetRight(DebugCam *cam, Vec *right) {
+    Vec up;
+    Vec dir;
+
+    versusTestCamGetDir(cam, &dir);
+    versusTestCamGetUp(cam, &up);
+    PSVECCrossProduct(&up, &dir, right);
+    PSVECNormalize(right, right);
+}
+
+void versusTestCamGetDir(DebugCam *cam, Vec *dir) {
+    PSVECSubtract(&cam->interest, &cam->eye, dir);
+    PSVECNormalize(dir, dir);
+}
+
+f32 versusTestCamGetDist(DebugCam *cam) {
+    Vec d;
+    PSVECSubtract(&cam->interest, &cam->eye, &d);
+    return PSVECMag(&d);
+}
+
+void versusTestCamApply(HSD_CObj *o, DebugCam *cam) {
+    f32 v;
+    Vec *dp;
+    Vec b;
+    Vec a;
+    Vec d;
+
+    dp = &d;
+    HSD_CObjGetEyePosition(o, &a);
+    dp->x = cam->eye.x - a.x;
+    dp->y = cam->eye.y - a.y;
+    dp->z = cam->eye.z - a.z;
+    V3Scale(dp, cam->speed);
+    a.x += dp->x;
+    a.y += dp->y;
+    a.z += dp->z;
+    HSD_CObjSetEyePosition(o, &a);
+    HSD_CObjGetInterest(o, &b);
+    dp->x = cam->interest.x - b.x;
+    dp->y = cam->interest.y - b.y;
+    dp->z = cam->interest.z - b.z;
+    V3Scale(dp, cam->speed);
+    b.x += dp->x;
+    b.y += dp->y;
+    b.z += dp->z;
+    HSD_CObjSetInterest(o, &b);
+    v = HSD_CObjGetRoll(o);
+    HSD_CObjSetRoll(o, cam->speed * (cam->roll - v) + v);
+    v = HSD_CObjGetFov(o);
+    HSD_CObjSetFov(o, cam->speed * (cam->fov - v) + v);
+}
+
+void *versusTestCamFree(void) {
+    while (*gobjPLinkHeads != 0) {
+        HSD_GObjFree(*gobjPLinkHeads);
+    }
+    return *gobjPLinkHeads;
+}
+
+void versusTestCamFreeData(void *data) {
+    heapFree(&mainHeap, data);
+}
+
+void versusTestGridCreate(void) {
+    HSD_GObj *gobj = GObj_Create(0xA000, 0x28, 0x80);
+    GObj_SetupGXLink(gobj, versusTestGridDraw, 0x1E, 0x80);
+    HSD_GObj_SetupProc(gobj, fn_8008C3C8, 0);
+}
+
+void fn_8008C3C8(HSD_GObj *unused0) {
+
+}
+
+void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
+    Mtx mtx;
+    s32 i;
+    f32 lim, nlim, x;
+    if (versusTestGridFrame > 10) {
+        HSD_StateInitDirect(0, 2);
+        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+        GXLoadPosMtxImm(mtx, 0);
+        HSD_StateSetLineWidth(0xC, 5);
+        GXBegin(0xA8, 0, 6);
+        GXPosition3f32(-5.0f, 0.0f, 0.0f);
+        GXColor4u8(0xFF, 0, 0, 0xFF);
+        GXPosition3f32(5.0f, 0.0f, 0.0f);
+        GXColor4u8(0xFF, 0, 0, 0xFF);
+        GXPosition3f32(0.0f, -5.0f, 0.0f);
+        GXColor4u8(0, 0xFF, 0, 0xFF);
+        GXPosition3f32(0.0f, 5.0f, 0.0f);
+        GXColor4u8(0, 0xFF, 0, 0xFF);
+        GXPosition3f32(0.0f, 0.0f, -5.0f);
+        GXColor4u8(0, 0, 0xFF, 0xFF);
+        GXPosition3f32(0.0f, 0.0f, 5.0f);
+        GXColor4u8(0, 0, 0xFF, 0xFF);
+        HSD_StateInitDirect(0, 2);
+        HSD_StateSetZMode(1, 3, 1);
+        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+        GXLoadPosMtxImm(mtx, 0);
+        HSD_StateSetLineWidth(6, 5);
+        GXBegin(0xA8, 0, 0x54);
+        lim = 100.0f;
+        nlim = -lim;
+        for (i = -10; i < 11; i++) {
+            x = 10.0f * i;
+            GXPosition3f32(x, 0.0f, nlim);
+            GXColor4u8(0x7F, 0x7F, 0x7F, 0xFF);
+            GXPosition3f32(x, 0.0f, lim);
+            GXColor4u8(0x7F, 0x7F, 0x7F, 0xFF);
+            GXPosition3f32(nlim, 0.0f, x);
+            GXColor4u8(0x7F, 0x7F, 0x7F, 0xFF);
+            GXPosition3f32(lim, 0.0f, x);
+            GXColor4u8(0x7F, 0x7F, 0x7F, 0xFF);
+        }
+    }
+}
+
+void *versusTestGridFree(void) {
+    while (gobjPLinkHeads[0x28] != 0) {
+        HSD_GObjFree(gobjPLinkHeads[0x28]);
+    }
+    return gobjPLinkHeads[0x28];
+}
+
+static f32 versusTestChr1X = -6.0f;
+static f32 versusTestChr1Y = 8.0f;
+static f32 versusTestChr1Z = 6.0f;
+static f32 versusTestChr1W = 3.0f;
+static f32 versusTestChr1H = 4.0f;
+static f32 versusTestChr1RotX = 6.0f;
+static f32 versusTestChr1RotY = 5.0f;
+static f32 versusTestChr1RotZ = 10.0f;
+static f32 versusTestChr1Angle = 1.0f;
+
+void versusTestEditChr1(void) {
+    if (padAll.held & 0x40) {
+        if (padAll.pressed & 0x80000) {
+            versusTestChr1RotX += 1.0f;
+        } else if (padAll.pressed & 0x40000) {
+            versusTestChr1RotX -= 1.0f;
+        }
+        if (padAll.pressed & 0x10000) {
+            versusTestChr1RotY += 1.0f;
+        } else if (padAll.pressed & 0x20000) {
+            versusTestChr1RotY -= 1.0f;
+        }
+        if (padAll.pressed & 0x100) {
+            versusTestChr1RotZ += 1.0f;
+        } else if (padAll.pressed & 0x200) {
+            versusTestChr1RotZ -= 1.0f;
+        }
+        if (padAll.pressed & 0x800) {
+            versusTestChr1Angle += 1.0f;
+        } else if (padAll.pressed & 0x400) {
+            versusTestChr1Angle -= 1.0f;
+        }
+    } else if (padAll.held & 0x20) {
+        if (padAll.pressed & 0x80000) {
+            versusTestChr1W += 1.0f;
+        } else if (padAll.pressed & 0x40000) {
+            versusTestChr1W -= 1.0f;
+        }
+        if (padAll.pressed & 0x10000) {
+            versusTestChr1H += 1.0f;
+        } else if (padAll.pressed & 0x20000) {
+            versusTestChr1H -= 1.0f;
+        }
+    } else {
+        if (padAll.pressed & 0x80000) {
+            versusTestChr1X += 1.0f;
+        } else if (padAll.pressed & 0x40000) {
+            versusTestChr1X -= 1.0f;
+        }
+        if (padAll.pressed & 0x10000) {
+            versusTestChr1Y += 1.0f;
+        } else if (padAll.pressed & 0x20000) {
+            versusTestChr1Y -= 1.0f;
+        }
+        if (padAll.pressed & 0x100) {
+            versusTestChr1Z += 1.0f;
+        } else if (padAll.pressed & 0x200) {
+            versusTestChr1Z -= 1.0f;
+        }
+    }
+    if (padAll.pressed & 0x1000) {
+        versusTestChr1X = -4.0f;
+        versusTestChr1Y = 10.0f;
+        versusTestChr1Z = -1.0f;
+        versusTestChr1W = 3.0f;
+        versusTestChr1H = 4.0f;
+        versusTestChr1RotX = 6.0f;
+        versusTestChr1RotY = 5.0f;
+        versusTestChr1RotZ = 10.0f;
+        versusTestChr1Angle = 1.0f;
+    }
+    dbgPrintf("  offset : %f | %f | %f\n", versusTestChr1X, versusTestChr1Y, versusTestChr1Z);
+    dbgPrintf("  size   : %f | %f\n", versusTestChr1W, versusTestChr1H);
+    dbgPrintf("  r      : %f | %f | %f\n", versusTestChr1RotX, versusTestChr1RotY, versusTestChr1RotZ);
+    dbgPrintf("  a      : %f\n", versusTestChr1Angle);
+}
+
+static f32 versusTestChr2X = -10.0f;
+static f32 versusTestChr2Y = 5.0f;
+static f32 versusTestChr2Z = -3.0f;
+static f32 versusTestChr2W = 3.0f;
+static f32 versusTestChr2H = 4.0f;
+static f32 versusTestChr2RotX = 6.0f;
+static f32 versusTestChr2RotY = 5.0f;
+static f32 versusTestChr2RotZ = 10.0f;
+static f32 versusTestChr2Angle = 1.0f;
+
+void versusTestEditChr2(void) {
+    if (padAll.held & 0x40) {
+        if (padAll.pressed & 0x80000) {
+            versusTestChr2RotX += 1.0f;
+        } else if (padAll.pressed & 0x40000) {
+            versusTestChr2RotX -= 1.0f;
+        }
+        if (padAll.pressed & 0x10000) {
+            versusTestChr2RotY += 1.0f;
+        } else if (padAll.pressed & 0x20000) {
+            versusTestChr2RotY -= 1.0f;
+        }
+        if (padAll.pressed & 0x100) {
+            versusTestChr2RotZ += 1.0f;
+        } else if (padAll.pressed & 0x200) {
+            versusTestChr2RotZ -= 1.0f;
+        }
+        if (padAll.pressed & 0x800) {
+            versusTestChr2Angle += 1.0f;
+        } else if (padAll.pressed & 0x400) {
+            versusTestChr2Angle -= 1.0f;
+        }
+    } else if (padAll.held & 0x20) {
+        if (padAll.pressed & 0x80000) {
+            versusTestChr2W += 1.0f;
+        } else if (padAll.pressed & 0x40000) {
+            versusTestChr2W -= 1.0f;
+        }
+        if (padAll.pressed & 0x10000) {
+            versusTestChr2H += 1.0f;
+        } else if (padAll.pressed & 0x20000) {
+            versusTestChr2H -= 1.0f;
+        }
+    } else {
+        if (padAll.pressed & 0x80000) {
+            versusTestChr2X += 1.0f;
+        } else if (padAll.pressed & 0x40000) {
+            versusTestChr2X -= 1.0f;
+        }
+        if (padAll.pressed & 0x10000) {
+            versusTestChr2Y += 1.0f;
+        } else if (padAll.pressed & 0x20000) {
+            versusTestChr2Y -= 1.0f;
+        }
+        if (padAll.pressed & 0x100) {
+            versusTestChr2Z += 1.0f;
+        } else if (padAll.pressed & 0x200) {
+            versusTestChr2Z -= 1.0f;
+        }
+    }
+    if (padAll.pressed & 0x1000) {
+        versusTestChr2X = -9.0f;
+        versusTestChr2Y = 6.0f;
+        versusTestChr2Z = -11.0f;
+        versusTestChr2W = 3.0f;
+        versusTestChr2H = 4.0f;
+        versusTestChr2RotX = 6.0f;
+        versusTestChr2RotY = 5.0f;
+        versusTestChr2RotZ = 10.0f;
+        versusTestChr2Angle = 1.0f;
+    }
+    dbgPrintf("  offset : %f | %f | %f\n", versusTestChr2X, versusTestChr2Y, versusTestChr2Z);
+    dbgPrintf("  size   : %f | %f\n", versusTestChr2W, versusTestChr2H);
+    dbgPrintf("  r      : %f | %f | %f\n", versusTestChr2RotX, versusTestChr2RotY, versusTestChr2RotZ);
+    dbgPrintf("  a      : %f\n", versusTestChr2Angle);
+}
+
+static f32 versusTestName1X = -2.7f;
+static f32 versusTestName1Y = 8.0f;
+static f32 versusTestName1Z = 16.0f;
+static f32 versusTestName1W = 6.0f;
+static f32 versusTestName1H = 2.0f;
+
+void versusTestEditName1(void) {
+    if (!(padAll.held & 0x40)) {
+        if (padAll.held & 0x20) {
+            if (padAll.pressed & 0x80000) {
+                versusTestName1W += 0.1f;
+            } else if (padAll.pressed & 0x40000) {
+                versusTestName1W -= 0.1f;
+            }
+            if (padAll.pressed & 0x10000) {
+                versusTestName1H += 0.1f;
+            } else if (padAll.pressed & 0x20000) {
+                versusTestName1H -= 0.1f;
+            }
+        } else {
+            if (padAll.pressed & 0x80000) {
+                versusTestName1X += 0.1f;
+            } else if (padAll.pressed & 0x40000) {
+                versusTestName1X -= 0.1f;
+            }
+            if (padAll.pressed & 0x10000) {
+                versusTestName1Y += 0.1f;
+            } else if (padAll.pressed & 0x20000) {
+                versusTestName1Y -= 0.1f;
+            }
+            if (padAll.pressed & 0x100) {
+                versusTestName1Z += 0.1f;
+            } else if (padAll.pressed & 0x200) {
+                versusTestName1Z -= 0.1f;
+            }
+        }
+    }
+    if (padAll.pressed & 0x1000) {
+        versusTestName1X = -5.0f;
+        versusTestName1Y = 6.0f;
+        versusTestName1Z = 9.0f;
+        versusTestName1W = 6.0f;
+        versusTestName1H = 2.0f;
+    }
+    dbgPrintf("  pos : %f | %f | %f\n", versusTestName1X, versusTestName1Y, versusTestName1Z);
+    dbgPrintf("  size   : %f | %f\n", versusTestName1W, versusTestName1H);
+}
+
+static f32 versusTestName2X = -5.5f;
+static f32 versusTestName2Y = 5.5f;
+static f32 versusTestName2Z = 11.0f;
+static f32 versusTestName2W = 6.0f;
+static f32 versusTestName2H = 2.0f;
+
+void versusTestEditName2(void) {
+    if (!(padAll.held & 0x40)) {
+        if (padAll.held & 0x20) {
+            if (padAll.pressed & 0x80000) {
+                versusTestName2W += 0.1f;
+            } else if (padAll.pressed & 0x40000) {
+                versusTestName2W -= 0.1f;
+            }
+            if (padAll.pressed & 0x10000) {
+                versusTestName2H += 0.1f;
+            } else if (padAll.pressed & 0x20000) {
+                versusTestName2H -= 0.1f;
+            }
+        } else {
+            if (padAll.pressed & 0x80000) {
+                versusTestName2X += 0.1f;
+            } else if (padAll.pressed & 0x40000) {
+                versusTestName2X -= 0.1f;
+            }
+            if (padAll.pressed & 0x10000) {
+                versusTestName2Y += 0.1f;
+            } else if (padAll.pressed & 0x20000) {
+                versusTestName2Y -= 0.1f;
+            }
+            if (padAll.pressed & 0x100) {
+                versusTestName2Z += 0.1f;
+            } else if (padAll.pressed & 0x200) {
+                versusTestName2Z -= 0.1f;
+            }
+        }
+    }
+    if (padAll.pressed & 0x1000) {
+        versusTestName2X = -3.0f;
+        versusTestName2Y = 6.0f;
+        versusTestName2Z = 9.0f;
+        versusTestName2W = 6.0f;
+        versusTestName2H = 2.0f;
+    }
+    dbgPrintf("  pos : %f | %f | %f\n", versusTestName2X, versusTestName2Y, versusTestName2Z);
+    dbgPrintf("  size   : %f | %f\n", versusTestName2W, versusTestName2H);
+}
+
+static f32 versusTestPlate1X = -2.6f;
+static f32 versusTestPlate1Y = 8.5f;
+static f32 versusTestPlate1Z = 16.0f;
+static f32 versusTestPlate1W = 6.0f;
+static f32 versusTestPlate1H = 2.0f;
+
+void versusTestEditPlate1(void) {
+    if (!(padAll.held & 0x40)) {
+        if (padAll.held & 0x20) {
+            if (padAll.pressed & 0x80000) {
+                versusTestPlate1W += 0.1f;
+            } else if (padAll.pressed & 0x40000) {
+                versusTestPlate1W -= 0.1f;
+            }
+            if (padAll.pressed & 0x10000) {
+                versusTestPlate1H += 0.1f;
+            } else if (padAll.pressed & 0x20000) {
+                versusTestPlate1H -= 0.1f;
+            }
+        } else {
+            if (padAll.pressed & 0x80000) {
+                versusTestPlate1X += 0.1f;
+            } else if (padAll.pressed & 0x40000) {
+                versusTestPlate1X -= 0.1f;
+            }
+            if (padAll.pressed & 0x10000) {
+                versusTestPlate1Y += 0.1f;
+            } else if (padAll.pressed & 0x20000) {
+                versusTestPlate1Y -= 0.1f;
+            }
+            if (padAll.pressed & 0x100) {
+                versusTestPlate1Z += 0.1f;
+            } else if (padAll.pressed & 0x200) {
+                versusTestPlate1Z -= 0.1f;
+            }
+        }
+    }
+    if (padAll.pressed & 0x1000) {
+        versusTestPlate1X = -5.0f;
+        versusTestPlate1Y = 6.0f;
+        versusTestPlate1Z = 9.0f;
+        versusTestPlate1W = 6.0f;
+        versusTestPlate1H = 2.0f;
+    }
+    dbgPrintf("  pos : %f | %f | %f\n", versusTestPlate1X, versusTestPlate1Y, versusTestPlate1Z);
+    dbgPrintf("  size   : %f | %f\n", versusTestPlate1W, versusTestPlate1H);
+}
+
+static f32 versusTestPlate2X = -5.5f;
+static f32 versusTestPlate2Y = 6.0f;
+static f32 versusTestPlate2Z = 11.0f;
+static f32 versusTestPlate2W = 6.0f;
+static f32 versusTestPlate2H = 2.0f;
+
+void versusTestEditPlate2(void) {
+    if (!(padAll.held & 0x40)) {
+        if (padAll.held & 0x20) {
+            if (padAll.pressed & 0x80000) {
+                versusTestPlate2W += 0.1f;
+            } else if (padAll.pressed & 0x40000) {
+                versusTestPlate2W -= 0.1f;
+            }
+            if (padAll.pressed & 0x10000) {
+                versusTestPlate2H += 0.1f;
+            } else if (padAll.pressed & 0x20000) {
+                versusTestPlate2H -= 0.1f;
+            }
+        } else {
+            if (padAll.pressed & 0x80000) {
+                versusTestPlate2X += 0.1f;
+            } else if (padAll.pressed & 0x40000) {
+                versusTestPlate2X -= 0.1f;
+            }
+            if (padAll.pressed & 0x10000) {
+                versusTestPlate2Y += 0.1f;
+            } else if (padAll.pressed & 0x20000) {
+                versusTestPlate2Y -= 0.1f;
+            }
+            if (padAll.pressed & 0x100) {
+                versusTestPlate2Z += 0.1f;
+            } else if (padAll.pressed & 0x200) {
+                versusTestPlate2Z -= 0.1f;
+            }
+        }
+    }
+    if (padAll.pressed & 0x1000) {
+        versusTestPlate2X = -3.0f;
+        versusTestPlate2Y = 6.0f;
+        versusTestPlate2Z = 9.0f;
+        versusTestPlate2W = 6.0f;
+        versusTestPlate2H = 2.0f;
+    }
+    dbgPrintf("  pos : %f | %f | %f\n", versusTestPlate2X, versusTestPlate2Y, versusTestPlate2Z);
+    dbgPrintf("  size   : %f | %f\n", versusTestPlate2W, versusTestPlate2H);
+}
+
+void versusTestDrawChr(s32 side) {
+    f32 pos[18][3];
+    f32 dy[18];
+    f32 a[2];
+    f32 e0, e1;
+    f32 sx, sy, sz, sw;
+    f32 x, y, z;
+    s32 i;
+
+    if (side != 0) {
+        x = versusTestChr2X; y = versusTestChr2Y; z = versusTestChr2Z;
+        e0 = versusTestChr2W; e1 = versusTestChr2H;
+        sx = versusTestChr2RotX; sy = versusTestChr2RotY; sz = versusTestChr2RotZ; sw = versusTestChr2Angle;
+    } else {
+        x = versusTestChr1X; y = versusTestChr1Y; z = versusTestChr1Z;
+        e0 = versusTestChr1W; e1 = versusTestChr1H;
+        sx = versusTestChr1RotX; sy = versusTestChr1RotY; sz = versusTestChr1RotZ; sw = versusTestChr1Angle;
+    }
+    for (i = 0; i < 18; i++) {
+        s32 angle;
+        pos[i][0] = sx * SIN_DEG(20.0f * i - 10.0f);
+        pos[i][1] = sy * SIN_DEG(180.0f + 20.0f * i);
+        angle = 182.04445f * (20.0f * i);
+        pos[i][2] = sz * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+        dy[i] = sw * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+    }
+    a[0] = e0;
+    a[1] = e1;
+    for (i = 0; i < 18; i++) {
+        Vec b;
+        s32 color;
+        b.x = x + pos[i][0];
+        b.y = (y + pos[i][1]) - dy[i];
+        b.z = z + pos[i][2];
+        color = (i == 0) ? -1 : 0x808080FF;
+        primAddSprite(0x61, &b, a, color, 0x6A, 0, 0, 0.0f, 0x214);
+    }
+}
+
+void versusTestDrawChrMirror(s32 side) {
+    f32 pos[18][3];
+    f32 dy[18];
+    f32 a[2];
+    f32 e0, e1;
+    f32 sx, sy, sz, sw;
+    f32 x, y, z;
+    s32 i;
+
+    if (side != 0) {
+        x = versusTestChr2X; y = versusTestChr2Y; z = versusTestChr2Z;
+        e0 = -versusTestChr2W; e1 = versusTestChr2H;
+        sx = versusTestChr2RotX; sy = versusTestChr2RotY; sz = versusTestChr2RotZ; sw = versusTestChr2Angle;
+    } else {
+        x = versusTestChr1X; y = versusTestChr1Y; z = versusTestChr1Z;
+        e0 = -versusTestChr1W; e1 = versusTestChr1H;
+        sx = versusTestChr1RotX; sy = versusTestChr1RotY; sz = versusTestChr1RotZ; sw = versusTestChr1Angle;
+    }
+    for (i = 0; i < 18; i++) {
+        s32 angle;
+        pos[i][0] = sx * SIN_DEG(20.0f * i - 10.0f);
+        pos[i][1] = sy * SIN_DEG(180.0f + 20.0f * i);
+        angle = 182.04445f * (20.0f * i);
+        pos[i][2] = sz * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+        dy[i] = sw * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+    }
+    a[0] = e0;
+    a[1] = e1;
+    for (i = 0; i < 18; i++) {
+        Vec b;
+        s32 color;
+        b.x = -(x + pos[i][0]);
+        b.y = (y + pos[i][1]) - dy[i];
+        b.z = z + pos[i][2];
+        color = (i == 0) ? -1 : 0x808080FF;
+        primAddSprite(0x61, &b, a, color, 0x6A, 0, 0, 0.0f, 0x214);
+    }
+}
+
+void versusTestDrawName(s32 side) {
+    f32 b[2];
+    Vec a;
+    if (side != 0) {
+        a.x = versusTestName2X;
+        a.y = versusTestName2Y;
+        a.z = versusTestName2Z;
+        b[0] = versusTestName2W;
+        b[1] = versusTestName2H;
+    } else {
+        a.x = versusTestName1X;
+        a.y = versusTestName1Y;
+        a.z = versusTestName1Z;
+        b[0] = versusTestName1W;
+        b[1] = versusTestName1H;
+    }
+    primAddSprite(0x61, &a, b, -1, 0x6A, 0x10000, 0, 0.0f, 0x214);
+}
+
+void versusTestDrawNameMirror(s32 side) {
+    f32 b[2];
+    Vec a;
+    if (side != 0) {
+        a.x = -versusTestName2X;
+        a.y = versusTestName2Y;
+        a.z = versusTestName2Z;
+        b[0] = versusTestName2W;
+        b[1] = versusTestName2H;
+    } else {
+        a.x = -versusTestName1X;
+        a.y = versusTestName1Y;
+        a.z = versusTestName1Z;
+        b[0] = versusTestName1W;
+        b[1] = versusTestName1H;
+    }
+    primAddSprite(0x61, &a, b, -1, 0x6A, 0x11010, 0, 0.0f, 0x214);
+}
+
+void versusTestDrawPlate(s32 side) {
+    f32 b[2];
+    Vec a;
+    if (side != 0) {
+        a.x = versusTestPlate2X;
+        a.y = versusTestPlate2Y;
+        a.z = versusTestPlate2Z;
+        b[0] = versusTestPlate2W;
+        b[1] = versusTestPlate2H;
+    } else {
+        a.x = versusTestPlate1X;
+        a.y = versusTestPlate1Y;
+        a.z = versusTestPlate1Z;
+        b[0] = versusTestPlate1W;
+        b[1] = versusTestPlate1H;
+    }
+    primAddSprite(0x61, &a, b, -1, 0x6A, 0x30000, 0, 0.0f, 0x214);
+}
+
+void versusTestDrawPlateMirror(s32 side) {
+    f32 b[2];
+    Vec a;
+    if (side != 0) {
+        a.x = -versusTestPlate2X;
+        a.y = versusTestPlate2Y;
+        a.z = versusTestPlate2Z;
+        b[0] = -versusTestPlate2W;
+        b[1] = versusTestPlate2H;
+    } else {
+        a.x = -versusTestPlate1X;
+        a.y = versusTestPlate1Y;
+        a.z = versusTestPlate1Z;
+        b[0] = -versusTestPlate1W;
+        b[1] = versusTestPlate1H;
+    }
+    primAddSprite(0x61, &a, b, -1, 0x6A, 0x30000, 0, 0.0f, 0x214);
+}
+
+void versusTestDrawStage(void) {
+    spriteBeginCentered(0x6B, 7);
+    spriteCurSetTex(1, 0, 0);
+    spriteCurSetPos(0x140, 0xA0);
+    spriteCurSetSize(0x280, 0xF0);
+    spriteCurSetColor(-1);
+    spriteCurSetScale(1.0f);
+    spriteCurSetRotZ(0.0f);
+    spriteCurFlagsOr(0x4000);
+    spriteCurClear();
+    spriteBeginCentered(0x6B, 6);
+    spriteCurSetTex(4, 0, 0);
+    spriteCurSetPos(0x140, 0xA0);
+    spriteCurSetSize(0x140, 0xC0);
+    spriteCurSetColor(-1);
+    spriteCurSetScale(1.0f);
+    spriteCurSetRotZ(0.0f);
+    spriteCurFlagsOr(0x4000);
+    spriteCurClear();
+}
+
+/* turning of the four pictures in each of the two corners */
+static f32 versusTestBackRot1[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+static f32 versusTestBackRot2[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+void versusTestDrawBack(s32 halves) {
+    s32 j;
+    s32 i;
+    s32 a[4][2] = {{3, 0}, {3, 1}, {2, 0}, {1, 0}};
+    s32 b[4][2] = {{0x200, 0x200}, {0x200, 0x200}, {0x1A0, 0x1A0}, {0x160, 0x180}};
+    versusTestBackRot1[0] += 0.1f;
+    versusTestBackRot1[1] -= 0.1f;
+    versusTestBackRot1[2] += 0.1f;
+    versusTestBackRot2[0] += 0.2f;
+    versusTestBackRot2[1] -= 0.2f;
+    versusTestBackRot2[2] += 0.2f;
+    for (i = 0; i < 4; i++) {
+        spriteBeginCentered(0x69, 3);
+        spriteCurSetTex(a[i][0], a[i][1], 0);
+        spriteCurSetPos(0xA0, 0x78);
+        spriteCurSetSize(b[i][0], b[i][0]);
+        spriteCurSetColor(0xFF000080);
+        spriteCurSetScale(1.0f);
+        spriteCurSetRotZ(versusTestBackRot1[i]);
+        spriteCurFlagsOr(0x4000);
+        spriteCurClear();
+    }
+    for (j = 0; j < 4; j++) {
+        spriteBeginCentered(0x69, 4);
+        spriteCurSetTex(a[j][0], a[j][1], 0);
+        spriteCurSetPos(0x280, 0x1E0);
+        spriteCurSetSize(b[j][0], b[j][0]);
+        spriteCurSetColor(0x808080);
+        spriteCurSetScale(1.75f);
+        spriteCurSetRotZ(versusTestBackRot2[j]);
+        spriteCurFlagsOr(0x4000);
+        spriteCurClear();
+    }
+    if (halves == 0) return;
+    if (halves == 1) {
+        spriteBegin(0x6A, 5);
+        spriteCurSetTex(2, 0, 0);
+        spriteCurSetPos(0x140, 0);
+        spriteCurSetSize(0x140, 0x1E0);
+        spriteCurSetColor(-1);
+        spriteCurSetScale(1.0f);
+        spriteCurSetRotZ(0.0f);
+        spriteCurFlagsOr(0x4000);
+        spriteCurClear();
+    } else if (halves == 2) {
+        spriteBegin(0x6A, 5);
+        spriteCurSetTex(2, 0, 0);
+        spriteCurSetPos(0x140, 0);
+        spriteCurSetSize(-0x140, 0x1E0);
+        spriteCurSetColor(-1);
+        spriteCurSetScale(1.0f);
+        spriteCurSetRotZ(0.0f);
+        spriteCurFlagsOr(0x4000);
+        spriteCurClear();
+    } else if (halves == 3) {
+        spriteBegin(0x6A, 5);
+        spriteCurSetTex(2, 0, 0);
+        spriteCurSetPos(0x140, 0);
+        spriteCurSetSize(0x140, 0x1E0);
+        spriteCurSetColor(-1);
+        spriteCurSetScale(1.0f);
+        spriteCurSetRotZ(0.0f);
+        spriteCurFlagsOr(0x4000);
+        spriteCurClear();
+        spriteBegin(0x6A, 5);
+        spriteCurSetTex(2, 0, 0);
+        spriteCurSetPos(0x140, 0);
+        spriteCurSetSize(-0x140, 0x1E0);
+        spriteCurSetColor(-1);
+        spriteCurSetScale(1.0f);
+        spriteCurSetRotZ(0.0f);
+        spriteCurFlagsOr(0x4000);
+        spriteCurClear();
+    }
+}

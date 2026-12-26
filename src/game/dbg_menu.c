@@ -1,0 +1,479 @@
+/* 0x8000A300-0x8000B108. GUESS: file name from the content, the original is unknown; boundaries from constant pools. */
+#include "common.h"
+#include "game/sys_init.h"
+#include "game/heap_task.h"
+#include "game/dbg_text.h"
+#include "game/pad_input.h"
+#include "game/dbg_menu.h"
+#include "game/pause_menu.h"
+#include "game/sound.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/controller.h"
+#include "sysdolphin/baselib/displayfunc.h"
+#include "sysdolphin/baselib/fobj.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/id.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/list.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/robj.h"
+#include "sysdolphin/baselib/rumble.h"
+#include "sysdolphin/baselib/shadow.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
+#include "math.h"
+#include "string.h"
+
+SysWork sysWork;
+VideoConfig videoConfig;
+
+void dbgMenuDraw(DbgMenu *);
+void dbgMenuPrintCursor(DbgMenu *);
+void dbgMenuPrintBlank(DbgMenu *);
+void dbgMenuMove(DbgMenu *);
+
+void dbgMenuInit(DbgMenu *menu, void *drawItem, s8 itemCount) {
+    menu->unk0 = 0;
+    menu->state = 0;
+    menu->locked = 0;
+    menu->cursorKind = 0;
+    menu->moveKind = 0;
+    menu->drawItem = drawItem;
+    menu->itemCount = itemCount;
+    menu->cursor = 1;
+    menu->arg = menu;
+    menu->unk14 = 0;
+    menu->unk16 = 0;
+    menu->pad = NULL;
+}
+
+void dbgMenuRun(DbgMenu *o) {
+    switch (o->state) {
+    case 0:
+        o->state++;
+    case 1:
+        if (o->locked == 0) {
+            dbgMenuMove(o);
+            o->drawItem(o->arg, o->cursor);
+        }
+        dbgMenuDraw(o);
+        break;
+    case 0xF0:
+    case 0xF8:
+        break;
+    }
+}
+
+void dbgMenuDraw(DbgMenu *o) {
+    s32 i;
+    o->drawItem(o->arg, 0x100);
+    for (i = 1; i <= o->itemCount; i++) {
+        if (i == o->cursor) {
+            dbgMenuPrintCursor(o);
+        } else {
+            dbgMenuPrintBlank(o);
+        }
+        o->drawItem(o->arg, i + 0x100);
+    }
+    o->drawItem(o->arg, 0x1FF);
+}
+
+void dbgMenuMove(DbgMenu *o) {
+    PadInput *in = &padAll;
+
+    if (o->pad != NULL) {
+        in = o->pad;
+    }
+    if (in->held & 0xFFF0FFF0) {
+        return;
+    }
+    switch (o->moveKind) {
+    case 0:
+        if (in->repeat & 0x20004) {
+            sndRequest(0x300, 7, 0x7F00, 0);
+            if (o->cursor >= o->itemCount) {
+                o->cursor = 1;
+            } else {
+                o->cursor++;
+            }
+        }
+        if (in->repeat & 0x10008) {
+            sndRequest(0x300, 7, 0x7F00, 0);
+            if (o->cursor == 1) {
+                o->cursor = o->itemCount;
+            } else {
+                o->cursor--;
+            }
+        }
+        break;
+    case 1:
+        if (in->repeat & 0x20000) {
+            sndRequest(0x300, 7, 0x7F00, 0);
+            if (o->cursor >= o->itemCount) {
+                o->cursor = 1;
+            } else {
+                o->cursor++;
+            }
+        }
+        if (in->repeat & 0x10000) {
+            sndRequest(0x300, 7, 0x7F00, 0);
+            if (o->cursor == 1) {
+                o->cursor = o->itemCount;
+            } else {
+                o->cursor--;
+            }
+        }
+        break;
+    case 2:
+        if (in->repeat & 0x80002) {
+            sndRequest(0x300, 8, 0x7F00, 0);
+            if (o->cursor >= o->itemCount) {
+                o->cursor = 1;
+            } else {
+                o->cursor++;
+            }
+        }
+        if (in->repeat & 0x40001) {
+            sndRequest(0x300, 8, 0x7F00, 0);
+            if (o->cursor == 1) {
+                o->cursor = o->itemCount;
+            } else {
+                o->cursor--;
+            }
+        }
+        break;
+    }
+}
+
+void dbgMenuPrintCursor(DbgMenu *o) {
+    switch (o->cursorKind) {
+    case 0:
+        dbgPrintf("> ");
+        break;
+    }
+}
+
+void dbgMenuPrintBlank(DbgMenu *o) {
+    switch (o->cursorKind) {
+    case 0:
+        dbgPrintf("  ");
+        break;
+    }
+}
+
+s32 menuAdjustValue(s16 *value, s16 min, s16 max, s32 flags) {
+    s16 old;
+    s32 buttons;
+
+    old = *value;
+    if (old < min) {
+        *value = min;
+    }
+    if (*value > max) {
+        *value = max;
+    }
+    if (padAll.held & 0xFFF0FFF0) {
+        return 0;
+    }
+    if (flags & 0xF0) {
+        buttons = padAll.held;
+    } else {
+        buttons = padAll.repeat;
+    }
+    if (buttons & 0x80002) {
+        if (flags & 0xF) {
+            sndRequest(0x300, 8, 0x7F00, 0);
+        }
+        *value += 1;
+        if (*value > max) {
+            *value = min;
+        }
+    }
+    if (buttons & 0x40001) {
+        if (flags & 0xF) {
+            sndRequest(0x300, 8, 0x7F00, 0);
+        }
+        *value -= 1;
+        if (*value < min) {
+            *value = max;
+        }
+    }
+    if (old == *value) {
+        return 0;
+    }
+    return 1;
+}
+
+s32 menuAdjustNumber(s16 *value, s16 min, s16 max, s32 flags) {
+    s16 old;
+    s32 step;
+
+    step = 1;
+    old = *value;
+    if (old < min) {
+        *value = min;
+    }
+    if (*value > max) {
+        *value = max;
+    }
+    if (padAll.held & 0xFF90FFF0) {
+        return 0;
+    }
+    if (padAll.held & 0x40) {
+        step = 0xA;
+    }
+    if (padAll.held & 0x20) {
+        step = 0x64;
+    }
+    if (padAll.repeat & 0x80002) {
+        if (flags & 0xF) {
+            sndRequest(0x300, 8, 0x7F00, 0);
+        }
+        *value += step;
+        if (*value > max) {
+            *value = min;
+        }
+    }
+    if (padAll.repeat & 0x40001) {
+        if (flags & 0xF) {
+            sndRequest(0x300, 8, 0x7F00, 0);
+        }
+        *value -= step;
+        if (*value < min) {
+            *value = max;
+        }
+    }
+    if (old == *value) {
+        return 0;
+    }
+    return 1;
+}
+
+s32 menuAdjustValueDir(s16 *value, s16 min, s16 max, s32 flags) {
+    s32 buttons;
+
+    if (*value < min) {
+        *value = min;
+    }
+    if (*value > max) {
+        *value = max;
+    }
+    if (padAll.held & 0xFFF3FFFC) {
+        return 0;
+    }
+    if (flags & 0xF0) {
+        buttons = padAll.held;
+    } else {
+        buttons = padAll.repeat;
+    }
+    if (buttons & 0x80002) {
+        if (flags & 0xF) {
+            sndRequest(0x300, 8, 0x7F00, 0);
+        }
+        *value += 1;
+        if (*value > max) {
+            *value = min;
+        }
+        return 1;
+    }
+    if (buttons & 0x40001) {
+        if (flags & 0xF) {
+            sndRequest(0x300, 8, 0x7F00, 0);
+        }
+        *value -= 1;
+        if (*value < min) {
+            *value = max;
+        }
+        return -1;
+    }
+    return 0;
+}
+
+void dbgPrintOnOff(void *unused0, s32 a) {
+    switch (a) {
+    case 0:
+        dbgPrintf("Off\n");
+        break;
+    case 1:
+        dbgPrintf("On \n");
+        break;
+    }
+}
+
+void sysClearState(void) {
+    SysWork *p = &sysWork;
+    memset(p, 0, sizeof(SysWork));
+    memset(&videoConfig, 0, sizeof(VideoConfig));
+    PSMTXIdentity(p->identityMtx);
+    p->unk1360 = 0;
+    p->country = 1;
+    p->language = 1;
+    p->discError = 0;
+    p->flags = 0;
+    videoConfig.resolution = 4;
+    videoConfig.buffer = 1;
+    videoConfig.gamma = 0;
+    videoConfig.zList = 0;
+    videoConfig.zSort = 0;
+}
+
+s16 fn_8000ABE8(s32 a) {
+    s16 *p = &pauseState.active;
+    if (pauseState.step < 0) {
+        *p = 0;
+        return 0;
+    }
+    if (pauseState.hold != 0) {
+        pauseState.hold--;
+        *p = pauseState.state;
+        if (pauseState.hold == 0) {
+            *p = 0;
+            pauseState.state = 0;
+        }
+    } else {
+        *p = a;
+    }
+    return *p;
+}
+
+void pauseHold(s32 frames) {
+    s16 *p = &pauseState.state;
+    s16 v = frames;
+    *p = 8;
+    pauseState.hold = v;
+    if (pauseState.hold == 0) {
+        pauseState.active = 0;
+        *p = 0;
+    }
+}
+
+void pauseInit(s32 mode) {
+    pauseState.active = 0;
+    pauseState.state = 0;
+    pauseState.step = 0;
+    pauseState.update = NULL;
+    pauseState.data = NULL;
+    pauseState.hold = 0;
+    if (mode < 0) {
+        pauseState.step = -1;
+    }
+    switch (mode) {
+    case 0:
+        break;
+    case 1:
+        if (dbgOptions.debug != 0) {
+            pauseDebugInit();
+        }
+        break;
+    case 2:
+        pauseMenuInit();
+        break;
+    case 3:
+        trainingMenuInit();
+        break;
+    }
+}
+
+void pauseExit(void) {
+    if (pauseState.data != NULL) {
+        heapFree(&mainHeap, pauseState.data);
+    }
+    pauseState.data = NULL;
+}
+
+s32 pauseUpdate(PadInput *pad) {
+    PauseState *q = &pauseState;
+
+    if (pauseState.step < 0) {
+        q->active = 0;
+        return 0;
+    }
+    if (pauseState.hold != 0) {
+        pauseState.hold--;
+        q->active = pauseState.state;
+        if (pauseState.hold == 0) {
+            q->active = 0;
+            pauseState.state = 0;
+        }
+        return q->active;
+    }
+    if (optionData.pauseOn == 0) {
+        return q->active;
+    }
+    if (pauseState.update != NULL) {
+        return pauseState.update(pauseState.data, pad);
+    }
+    if (pauseState.state == 0) {
+        if (pad->pressed & 0x1000) {
+            sndRequest(0x300, 2, 0x7F00, 0);
+            pauseState.state = 0xF;
+            pauseState.step = 0;
+            bgmPause();
+            q->padConfig = padSetConfig((PadConfig *) 1);
+        }
+        q->active = pauseState.state ^ pauseState.step;
+    } else if (pauseState.state > 0) {
+        pauseState.step = 0;
+        if (!(pad->held & 0x60)) {
+            dbgPrintf("PAUSE\n");
+        }
+        if (pad->pressed & 0x1000) {
+            padSetConfig(q->padConfig);
+            if (pad->held & 0x10) {
+                sndRequest(0x300, 5, 0x7F00, 0);
+                bgmResume();
+                return -1;
+            }
+            sndRequest(0x300, 4, 0x7F00, 0);
+            pauseState.state = -4;
+            pauseState.step = 0;
+            q->active = 0xF;
+            bgmResume();
+        } else {
+            if (pad->repeat & 0x10) {
+                pauseState.step = 0xF;
+            }
+            q->active = pauseState.state ^ pauseState.step;
+        }
+    } else {
+        if (pauseState.state < 0) {
+            pauseState.state++;
+        }
+        q->active = 0xF;
+    }
+    return q->active;
+}
+
+void sysInitHSD(void) {
+    HSD_GObjLibInitDataType init;
+    GXRenderModeObj *p = &GXNtsc480IntDf;
+    HSD_SetInitParameter(0, 0x40000);
+    HSD_SetInitParameter(1, 2);
+    HSD_SetInitParameter(2, 2);
+    HSD_SetInitParameter(3, 0x80000);
+    HSD_SetInitParameter(4, p);
+    videoConfig.xfb = *HSD_AllocateXFB(2, p);
+    HSD_GXSetFifoObj(GXInit(HSD_AllocateFifo(0x40000), 0x40000));
+    HSD_InitComponent();
+    zlistSetMode(0, 0);
+    gobjGetInitDefaults(&init);
+    init.p_link_max = 0x3F;
+    init.gproc_pri_max = 3;
+    HSD_GObjInit(&init);
+    HSD_ObjAllocAddFree(&gobjAllocData, 0x226);
+    HSD_ObjAllocAddFree(HSD_AObjGetAllocData(), 0x28A);
+    HSD_ObjAllocAddFree(HSD_FObjGetAllocData(), 0xBB8);
+    HSD_ObjAllocAddFree(HSD_IDGetAllocData(), 0x578);
+    HSD_ObjAllocAddFree(HSD_SListGetAllocData(), 0xC1C);
+    HSD_ObjAllocAddFree(HSD_VecGetAllocData(), 0x44C);
+    HSD_ObjAllocAddFree(HSD_MtxGetAllocData(), 0x2BC);
+    HSD_ObjAllocAddFree(HSD_RObjGetAllocData(), 0xFA);
+    HSD_ObjAllocAddFree(HSD_RvalueObjGetAllocData(), 0xC8);
+    HSD_ObjAllocAddFree(HSD_ShadowGetAllocData(), 0xA);
+}
+
+PauseState pauseState;
+DbgOptions dbgOptions;
+Options optionData;

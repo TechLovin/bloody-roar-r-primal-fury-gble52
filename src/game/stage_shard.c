@@ -1,0 +1,596 @@
+/* 0x80048C78-0x8004A0F4. GUESS: file name from the content, the original is unknown; boundaries from constant pools. */
+#include "common.h"
+#include "game/math_vec.h"
+#include "game/heap_task.h"
+#include "game/dbg_menu.h"
+#include "game/model.h"
+#include "game/col_set.h"
+#include "game/stage.h"
+#include "game/stage_shard.h"
+#include "game/sound.h"
+#include "game/fx_view.h"
+#include "game/saho_par.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/generator.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/psinterpret.h"
+#include "sysdolphin/baselib/random.h"
+#include "dolphin/mtx.h"
+
+s32 shardTask(struct ShardWork *work, u32 msg);
+typedef struct ShardWork {
+    /* 0x000 */ s32 state;
+    /* 0x004 */ s32 kind; /* 0: a wall, 1: the floor */
+    /* 0x008 */ s32 flags;
+    /* 0x00C */ s32 num;
+    /* 0x010 */ s32 timer;
+    /* 0x014 */ s32 frame;
+    /* 0x018 */ Stage *stage;
+    /* 0x01C */ Model *model;
+    /* 0x020 */ StageChunk *chunk;
+    /* 0x024 */ ColSet hitSet;
+    /* 0x064 */ ColShape entryBuf[32];
+    /* 0x864 */ s32 unk864;
+    /* 0x868 */ s32 bounces[32];
+    /* 0x8E8 */ f32 gravity[32];
+    /* 0x968 */ f32 rotX[32];
+    /* 0x9E8 */ f32 rotZ[32];
+    /* 0xA68 */ Vec unkA68[32];
+    /* 0xBE8 */ Vec vel[32];
+} ShardWork;
+
+static inline void getMtxPos(MtxPtr mtx, Vec *pos) {
+    pos->x = mtx[0][3];
+    pos->y = mtx[1][3];
+    pos->z = mtx[2][3];
+}
+
+static inline void subVec(Vec *dst, Vec *src) {
+    dst->x -= src->x;
+    dst->y -= src->y;
+    dst->z -= src->z;
+}
+
+static inline void addVec(Vec *dst, Vec *src) {
+    dst->x += src->x;
+    dst->y += src->y;
+    dst->z += src->z;
+}
+
+static inline f32 getVecLength(Vec *vec) {
+    return PSVECMag((Vec *) vec);
+}
+
+static inline f32 limitShardDist(f32 dist) {
+    f32 result = dist;
+    if (dist > 40.0) {
+        result = 30.0f;
+    }
+    return result;
+}
+
+static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
+    switch (type) {
+    case 0:
+    case 1:
+    case 2:
+        work->vel[n].x = -(f32)(-0.2 + (0.4 * HSD_Rand()) / 65536.0);
+        work->vel[n].y = -((-0.1 / 30.0) * len + (f32)(-0.7000000000000001 + ((-0.5 - -0.7000000000000001) * HSD_Rand()) / 65536.0));
+        work->vel[n].z = -((0.2 / 30.0) * len + (f32)(0.4 + (0.6 * HSD_Rand()) / 65536.0));
+        break;
+    case 3:
+        work->vel[n].x = -(f32)(-0.5 + HSD_Rand() / 65536.0);
+        work->vel[n].y = -((-0.5 / 30.0) * len + (f32)(-1.0 + (0.5 * HSD_Rand()) / 65536.0));
+        work->vel[n].z = -((0.5 / 30.0) * len + (f32)(0.5 + (4.5 * HSD_Rand()) / 65536.0));
+        break;
+    }
+}
+
+s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type) {
+    Vec v;
+    Vec base;
+    ModelJoint *part;
+    Model *model;
+    Model *src;
+    ShardWork *work;
+    s32 i;
+    s32 partNo;
+    HSD_JObj *bone;
+    s32 n;
+    ColShape *entry;
+    f32 len;
+    u8 link;
+
+    if (stage->shardModels[chunk->shardModel] == NULL) {
+        return 0;
+    }
+    model = modelGetChild(stage->shardModels[chunk->shardModel], -1);
+    if (model == NULL) {
+        return 0;
+    }
+    stage->shardCount++;
+    work = (ShardWork *)taskCreate(6, shardTask, 0xD68);
+    if (work == NULL) {
+        return 0;
+    }
+    model->flags |= 0x20000;
+    model->flags |= 0x20;
+    if (model->gobj == 0) {
+        model->gobj = GObj_Create(0x8000, 0x1E, 0x80);
+        link = gobjKindJObj;
+        gobjSetObj(model->gobj, link, model->jobj);
+        GObj_SetupGXLink(model->gobj, modelGXProc, 0x14, 0x80);
+        modelSetGObjData(model->gobj, model);
+    }
+    work->state = 0;
+    work->kind = 0;
+    work->frame = 0;
+    work->timer = 0x258;
+    work->stage = stage;
+    work->model = model;
+    work->flags = chunk->flags;
+    work->chunk = chunk;
+    src = stage->models[2];
+    if (chunk->flags & 0x10) {
+        src = stage->models[4];
+    }
+    partNo = chunk->jointWhole;
+    HSD_JObjClearFlagsAll(work->model->jobj, 0x10);
+    work->num = work->model->count;
+    colSetLink(&work->hitSet, &btlHitWork[1]);
+    colSetUnlink(&work->hitSet, &btlHitWork[1]);
+    work->hitSet.flags = 0x2004;
+    work->hitSet.count = 0x20;
+    work->hitSet.shapes = work->entryBuf;
+    colSetEnable(&work->hitSet, 2);
+    getMtxPos(src->joints[partNo].jobj->mtx, (Vec *)&base);
+    PSMTXCopy(src->joints[partNo].jobj->mtx, work->model->joints[0].mtx);
+    work->model->joints[0].flags |= 0x1E0;
+    modelUpdate(work->model);
+    n = 0;
+    for (i = 1; i < work->num; i++) {
+        part = &work->model->joints[i];
+        bone = part->jobj;
+        if (bone != NULL) {
+            HSD_JObjClearFlags(bone, 0x10);
+            part->flags |= 4;
+            part->translate.x = 0.0f;
+            part->translate.y = 0.0f;
+            part->translate.z = 0.0f;
+            part->rotate.x = 0.0f;
+            part->rotate.y = 0.0f;
+            part->rotate.z = 0.0f;
+            work->bounces[n] = 0;
+            entry = &work->hitSet.shapes[n];
+            entry->flags = 4;
+            entry->flags |= 0x800;
+            if (bone->mtx != NULL) {
+                entry->mtx = bone->mtx;
+            }
+            entry->start[0] = 0.0f;
+            entry->start[1] = 0.0f;
+            entry->start[2] = 0.0f;
+            entry->radius = 4.0f;
+            getMtxPos(bone->mtx, &v);
+            subVec(&v, (Vec *)&base);
+            len = getVecLength(&v);
+            work->vel[n].x = 0.0f;
+            work->vel[n].y = 0.0f;
+            work->vel[n].z = 0.0f;
+            len = limitShardDist(len);
+            initShardVel(work, n, type, len);
+            work->gravity[n] = -(0.05 + (0.5 / 30.0) * (30.0 - len));
+            work->rotX[n] = 2.0f + (3.0f * HSD_Rand()) / 65536.0f;
+            work->rotZ[n] = 2.0f + (3.0f * HSD_Rand()) / 65536.0f;
+            if (HSD_Rand() & 1) {
+                work->rotX[n] = -work->rotX[n];
+            }
+            if (HSD_Rand() & 1) {
+                work->rotZ[n] = -work->rotZ[n];
+            }
+            part->flags |= 0x1C0;
+            n++;
+        }
+    }
+    modelUpdate(work->model);
+    return 0;
+}
+
+
+static inline u32 isLandingHit(u32 flags) {
+    return !(flags & 0x4000) && (flags & 0x8000);
+}
+
+static inline void normalizeVec(Vec *dst, Vec *src) {
+    f32 len = PSVECMag((Vec *) src);
+    if (0.0f != len) {
+        f32 scale = 1.0f / len;
+        dst->x = src->x * scale;
+        dst->y = src->y * scale;
+        dst->z = src->z * scale;
+    }
+}
+
+s32 shardTask(ShardWork *work, u32 msg) {
+    s32 state;
+    f32 mtx[3][4];
+    Vec push;
+    Vec dir;
+    HSD_JObj *first;
+    ModelJoint *part;
+    s32 i;
+    s32 n;
+    HSD_JObj *bone;
+    u32 flags;
+
+    if (msg != 0) {
+        if (msg & 1) {
+            work->state = 0xF0;
+            return 1;
+        }
+        if ((msg & 0x800) && sysWork.msg == 0x3E9) {
+            work->state = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    state = work->state;
+    switch (state) {
+    case 0:
+        work->state++;
+    case 1:
+        if (pauseState.active == 0) {
+            ColList *lists;
+            SysWork *game;
+
+            work->timer--;
+            if (work->timer <= 0) {
+                work->state = 0xF0;
+            }
+            n = 0;
+            first = work->model->joints[0].jobj;
+            if (first == NULL) {
+                break;
+            }
+            lists = btlHitWork;
+            game = &sysWork;
+            for (i = 1; i < work->num; i++) {
+                flags = 0;
+                part = &work->model->joints[i];
+                bone = part->jobj;
+                if (bone != NULL) {
+                    HSD_JObjClearFlags(bone, 0x10);
+                    if (work->frame > 2 && colTestShape(&work->hitSet, n, 4, 0, &btlHitWork[1]) != NULL) {
+                        ColSet *hit;
+                        ColShape *entry;
+                        s32 k;
+                        for (hit = lists[1].hits; hit != NULL; hit = hit->nextHit) {
+                            entry = hit->shapes;
+                            for (k = 0; k < hit->count; k++, entry++) {
+                                if ((entry->flags & 3) == 0 && 0.0f != entry->depth) {
+                                    flags |= entry->flags & 0xF000;
+                                }
+                            }
+                        }
+                        if (!isLandingHit(flags)) {
+                            colSumPush(&btlHitWork[1]);
+                            PSMTXInverse(first->mtx, mtx);
+                            normalizeVec(&dir, (Vec *) &sysWork.workVec[0]);
+                            PSMTXMultVecSR(mtx, (Vec *) &sysWork.workVec[0], (Vec *) &push);
+                            PSMTXMultVecSR(mtx, (Vec *) &dir, (Vec *) &dir);
+                            vecBounce(&work->vel[n], &dir.x, 0.2f);
+                            part->translate.x += push.x;
+                            part->translate.y += push.y;
+                            part->translate.z += push.z;
+                            if (dir.y > 0.8f) {
+                                if ((n == 1 || n == 4) && work->bounces[n] < 4) {
+                                    stagePlayWallSound(work->chunk, 3);
+                                }
+                                work->bounces[n]++;
+                            }
+                            work->rotX[n] = -work->rotX[n];
+                            work->rotZ[n] = -work->rotZ[n];
+                        } else if (work->bounces[n] != 0x3E8) {
+                            HSD_Generator *e;
+                            work->bounces[n] = 0x3E8;
+                            e = psStartGenerator(0, 0, 0xE);
+                            e->pos.x = bone->mtx[0][3];
+                            e->pos.y = bone->mtx[1][3];
+                            e->pos.z = bone->mtx[2][3];
+                            e->random = -6.0f;
+                            psSetUserFunc(e, parUserFuncs[1]);
+                            game->msgTarget = 0;
+                            game->msg = 0x16;
+                            game->msgPtrs[1] = bone->mtx;
+                            game->msgArgs[1] = 3;
+                            game->msgFloats[2] = 1.4f;
+                            taskSendList(0x10, 0x800, 1);
+                            if (n == 1 || n == 4) {
+                                stageShake(5);
+                            }
+                        }
+                    }
+                    if (work->bounces[n] > 4) {
+                        if (work->bounces[n] >= 8) {
+                            HSD_JObjSetFlags(bone, 0x10);
+                            if (work->timer > 0x3C) {
+                                work->timer = 0x3C;
+                            }
+                        } else if (work->frame & 1) {
+                            HSD_JObjSetFlags(bone, 0x10);
+                        }
+                    }
+                    if (work->bounces[n] < 0x3E8) {
+                        part->rotate.x += 0.017453292f * work->rotX[n];
+                        part->rotate.z += 0.017453292f * work->rotZ[n];
+                        work->vel[n].y += work->gravity[n];
+                        part->translate.x += work->vel[n].x;
+                        part->translate.y += work->vel[n].y;
+                        part->translate.z += work->vel[n].z;
+                        work->vel[n].x *= 0.99f;
+                        work->vel[n].y *= 0.99f;
+                        work->vel[n].z *= 0.99f;
+                        part->flags |= 0x1C0;
+                    }
+                    n++;
+                }
+            }
+            work->frame++;
+        }
+        modelUpdate(work->model);
+        break;
+    case 0xF0:
+        if (work->model != NULL) {
+            HSD_JObjSetFlagsAll(work->model->jobj, 0x10);
+            work->model->flags &= ~0x20000;
+        }
+        work->state = 0xF1;
+    case 0xF1:
+        work->stage->shardCount -= 1;
+        taskDelete(work);
+        break;
+    }
+    return 0;
+}
+
+s32 shardReset(ShardWork *work, s32 hide) {
+    s32 i;
+    for (i = 1; i < work->num; i++) {
+        ModelJoint *part = &work->model->joints[i];
+        HSD_JObj *bone = part->jobj;
+        if (bone != NULL) {
+            if (hide != 0) {
+                HSD_JObjSetFlags(bone, 0x10);
+            } else {
+                HSD_JObjClearFlags(bone, 0x10);
+            }
+            part->translate.x = 0.0f;
+            part->translate.y = 0.0f;
+            part->translate.z = 0.0f;
+            part->rotate.x = 0.0f;
+            part->rotate.y = 0.0f;
+            part->rotate.z = 0.0f;
+            part->flags |= 0x1C0;
+        }
+    }
+    return 0;
+}
+
+static inline f32 absf(f32 x) {
+    f32 result = __fabsf(x);
+    return result;
+}
+
+s32 stageBreakTask(ShardWork *work, u32 msg);
+s32 stageBreakCreate(Stage *stage, Model *model, Vec *pos) {
+    ShardWork *work;
+    s32 i;
+    s32 n;
+    ShardWork *t = taskFind(stageBreakTask);
+
+    if (t != NULL) {
+        t->stage->flags &= ~0x100;
+        t->timer = 0x1E0;
+        return -1;
+    }
+    work = (ShardWork *)taskCreate(6, stageBreakTask, 0xD68);
+    if (work == NULL) {
+        return 0;
+    }
+    n = 0;
+    work->state = 0;
+    work->kind = 1;
+    work->frame = 0;
+    work->timer = 0x1E0;
+    work->stage = stage;
+    work->model = model;
+    model->flags |= 0x20;
+    work->num = work->model->count;
+    colSetLink(&work->hitSet, &btlHitWork[1]);
+    colSetUnlink(&work->hitSet, &btlHitWork[1]);
+    work->hitSet.flags = 0x2004;
+    work->hitSet.count = 0x20;
+    work->hitSet.shapes = work->entryBuf;
+    colSetEnable(&work->hitSet, 2);
+    shardReset(work, 0);
+    modelUpdate(work->model);
+    for (i = 1; i < work->num; i++) {
+        ModelJoint *part = &work->model->joints[i];
+        HSD_JObj *bone = part->jobj;
+        if (bone != NULL) {
+            ColShape *entry;
+            Vec v;
+            f32 len;
+
+            part->flags |= 4;
+            work->bounces[n] = 0;
+            entry = &work->hitSet.shapes[n];
+            entry->flags = 4;
+            entry->flags |= 0x800;
+            if (bone->mtx != NULL) {
+                entry->mtx = bone->mtx;
+            }
+            entry->start[0] = 0.0f;
+            entry->start[1] = 0.0f;
+            entry->start[2] = 0.0f;
+            entry->radius = 2.0f;
+            v.x = bone->mtx[0][3];
+            v.y = bone->mtx[1][3];
+            v.z = bone->mtx[2][3];
+            v.x -= pos->x;
+            v.y -= pos->y;
+            v.z -= pos->z;
+            v.y = 0.0f;
+            len = PSVECMag((Vec *) &v);
+            v.x *= 0.01f;
+            v.y *= 0.01f;
+            v.z *= 0.01f;
+            work->vel[n].x = v.x;
+            work->vel[n].y = v.y;
+            work->vel[n].z = v.z;
+            if (len > 40.0) {
+                len = 40.0f;
+            }
+            work->vel[n].y = 0.0125 * len;
+            work->gravity[n] = -0.1f;
+            part->translate.x = 0.0f;
+            part->translate.y = 0.0f;
+            part->translate.z = 0.0f;
+            part->rotate.x = 0.0f;
+            part->rotate.y = 0.0f;
+            part->rotate.z = 0.0f;
+            work->rotX[n] = 0.1f + (1.9f * HSD_Rand()) / 65536.0f;
+            work->rotZ[n] = 0.1f + (1.9f * HSD_Rand()) / 65536.0f;
+            if (HSD_Rand() & 1) {
+                work->rotX[n] = -work->rotX[n];
+            }
+            if (HSD_Rand() & 1) {
+                work->rotZ[n] = -work->rotZ[n];
+            }
+            part->flags |= 0x1C0;
+            n++;
+        }
+    }
+    modelUpdate(work->model);
+    return 0;
+}
+
+s32 stageBreakTask(ShardWork *work, u32 msg) {
+    ModelJoint *part;
+    s32 active;
+    s32 i;
+    s32 n;
+    HSD_JObj *bone;
+
+    if (msg != 0) {
+        if (msg & 1) {
+            work->state = 0xF0;
+            return 1;
+        }
+        if ((msg & 0x800) && sysWork.msg == 0x3E9) {
+            shardReset(work, 0);
+            modelUpdate(work->model);
+            work->state = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (work->state) {
+    case 0:
+        work->state++;
+        work->frame = 0;
+    case 1:
+        if (pauseState.active == 0) {
+            work->timer--;
+            if (work->timer <= 0) {
+                shardReset(work, 1);
+                modelUpdate(work->model);
+                work->stage->flags |= 0x100;
+                work->state = 0xF0;
+                break;
+            }
+            if (work->stage->flags & 0x10) {
+                sysWork.msgArgs[0] = 9;
+                sysWork.msgFloats[0] = 1.5f;
+                taskSendAll(0x400);
+            }
+            active = 0;
+            n = 0;
+            for (i = 1; i < work->num; i++) {
+                part = &work->model->joints[i];
+                bone = part->jobj;
+                if (bone != NULL) {
+                    HSD_JObjClearFlags(bone, 0x10);
+                    if (work->stage->flags & 0x10) {
+                        if (work->frame > 30) {
+                            if (colTestShape(&work->hitSet, n, 4, 0, &btlHitWork[1]) != NULL) {
+                                if (n == 0) {
+                                    sndRequest(0x300, 0x403, 0x7F00, 0);
+                                }
+                                work->bounces[n]++;
+                                if (work->bounces[n] < 3) {
+                                    active = 1;
+                                }
+                                colSumPush(&btlHitWork[1]);
+                                addVec((Vec *) &part->translate, (Vec *) &sysWork.workVec[0]);
+                                work->vel[n].y = 0.6f * -work->vel[n].y;
+                                work->rotX[n] = -work->rotX[n];
+                                work->rotZ[n] = -work->rotZ[n];
+                                if (work->timer > 0x3C) {
+                                    work->timer = 0x3C;
+                                }
+                            } else {
+                                active = 1;
+                            }
+                        } else {
+                            active = 1;
+                        }
+                        if (work->bounces[n] != 0 && (work->frame & 1)) {
+                            HSD_JObjSetFlags(bone, 0x10);
+                        }
+                        part->rotate.x += 0.017453292f * work->rotX[n];
+                        part->rotate.z += 0.017453292f * work->rotZ[n];
+                        work->vel[n].y += work->gravity[n];
+                        part->translate.x += work->vel[n].x;
+                        part->translate.y += work->vel[n].y;
+                        part->translate.z += work->vel[n].z;
+                    } else {
+                        active = 1;
+                        part->rotate.x += 0.017453292f * (work->rotX[n] / 4.0f);
+                        part->rotate.z += 0.017453292f * (work->rotZ[n] / 4.0f);
+                        if (absf(part->rotate.x) > 0.017453292f) {
+                            work->rotX[n] = -work->rotX[n];
+                        }
+                        if (absf(part->rotate.z) > 0.017453292f) {
+                            work->rotZ[n] = -work->rotZ[n];
+                        }
+                    }
+                    part->flags |= 0x1C0;
+                    n++;
+                }
+            }
+            if (active == 0) {
+                work->stage->flags |= 0x100;
+                shardReset(work, 1);
+                work->state = 0xF0;
+            }
+            if (work->stage->flags & 0x10) {
+                work->frame++;
+            }
+        }
+        modelUpdate(work->model);
+        break;
+    case 0xF0:
+        sysWork.msgArgs[0] = 9;
+        sysWork.msgFloats[0] = 1.0f;
+        taskSendAll(0x400);
+        work->state = 0xF1;
+    case 0xF1:
+        taskDelete(work);
+        break;
+    }
+    return 0;
+}

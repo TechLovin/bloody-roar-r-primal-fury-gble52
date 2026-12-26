@@ -2,7 +2,7 @@
 #define GAME_OCHI_PUT_H
 
 #include "common.h"
-#include "auto/text_8000A300.h"
+#include "game/dbg_menu.h"
 #include "game/gl_tex.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"

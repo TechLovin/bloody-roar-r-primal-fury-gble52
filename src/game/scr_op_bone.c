@@ -1,0 +1,456 @@
+/* 0x80076B40-0x80077A1C. GUESS: file name from the content, the original is unknown; boundaries from constant pools. */
+#include "common.h"
+#include "game/motion.h"
+#include "game/chr_action.h"
+#include "game/chr.h"
+#include "game/script.h"
+#include "game/util.h"
+#include "game/bone.h"
+
+#define F8 ((w >> 8) & 0xFF)
+
+static s32 scrAttackPower[2];
+static u32 *lbl_801FF5A8;
+
+static inline f32 scrAbs(f32 v) {
+    *(u32 *)&v &= 0x7FFFFFFF;
+    return v;
+}
+
+/* 8-bit argument of a script command word. */
+static inline s32 scrGetArg(u32 cmd) {
+    return (cmd >> 8) & 0xFF;
+}
+
+/* Restart flags of a material animation. */
+static inline void scrSetMatLoop(BoneSlot *mat, u8 mode) {
+    mat->flags &= ~0x08000000;
+    if (mode & 0x10) {
+        mat->flags |= 0x1080000;
+    } else {
+        mat->flags |= 0x80000;
+    }
+}
+
+u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
+    s32 *a;
+    s32 *b;
+    s32 *c;
+    u32 w;
+    s32 arg;
+    Model *model;
+    u32 flags;
+    u32 *cur;
+    BoneSlot *mat;
+    BoneSlot *mats;
+    f32 *key;
+    s32 n;
+    s16 value;
+
+    w = *p;
+    switch ((u8)(w >> 16)) {
+    case 0:
+        p = scrGetOperand(vm, thread, &a, p);
+        boneAlloc((Model *) *a);
+        break;
+    case 1:
+        p = scrGetOperand(vm, thread, &a, p);
+        boneFree((Model *) *a);
+        break;
+    case 2:
+        p = scrGetOperand(vm, thread, &a, p);
+        boneStartSwing((Model *) *a, scrGetData(vm, p[1]), p[0], 1);
+        p += 2;
+        break;
+    case 3:
+        p = scrGetTwoOperands(vm, thread, &a, &b, p);
+        boneUpdate((Model *) *a, (Chr *) *b);
+        break;
+    case 4:
+        p = scrGetOperand(vm, thread, &a, p);
+        if ((Model *) *a != NULL) {
+            boneFindParents((Model *) *a);
+        }
+        break;
+    case 8:
+        cur = p;
+        arg = (u8)(w >> 8);
+        p = scrGetOperand(vm, thread, &a, cur);
+        model = (Model *)*a;
+        flags = 0;
+        if (arg & 1) {
+            flags |= 0x10000;
+        }
+        if (arg & 8) {
+            flags |= 0x80000;
+        }
+        boneCreateShapes(model, &model->boneHits[0], scrGetData(vm, p[0]), flags | 0x4000);
+        p += 1;
+        break;
+    case 9:
+        cur = p;
+        arg = (u8)(w >> 8);
+        p = scrGetOperand(vm, thread, &a, cur);
+        model = (Model *)*a;
+        flags = 0x80000;
+        if (arg & 1) {
+            flags |= 0x10000;
+        }
+        if (arg & 8) {
+            flags |= 0x80000;
+        }
+        boneCreateShapes(model, &model->boneHits[1], scrGetData(vm, p[0]), flags | 0x4000);
+        p += 1;
+        break;
+    case 10:
+        arg = (u8)(w >> 8);
+        if (arg > 2) {
+            p = scrGetOperand(vm, thread, &a, p);
+            model = (Model *)*a;
+        }
+        switch (arg) {
+        case 0:
+            boneSetOptions(p[1]);
+            break;
+        case 1:
+            boneOptionsOr(p[1]);
+            break;
+        case 2:
+            boneOptionsClear(p[1]);
+            break;
+        case 4:
+            boneFlagsOr(model, p[0], p[1]);
+            break;
+        case 5:
+            boneFlagsClear(model, p[0], p[1]);
+            break;
+        case 7:
+            boneModeOr(model, p[0], p[1]);
+            break;
+        case 8:
+            boneModeClear(model, p[0], p[1]);
+            break;
+        }
+        p += 2;
+        break;
+    case 11:
+        p = scrGetOperand(vm, thread, &a, p);
+        mat = &((Model *)*a)->bones[p[0]];
+        mat->target = scrGetData(vm, p[1]);
+        mat->h5C[6] = 0;
+        mat->rot[0] = -1.0f;
+        mat->rot[1] = 30.0f;
+        mat->rot[2] = 1.0f;
+        p += 2;
+        break;
+    case 12:
+        p = scrGetTwoOperands(vm, thread, &a, &c, p);
+        ((BoneSlot *) ((Model *)*a)->bones)[p[0]].rot[1] = *(f32 *)c;
+        p += 1;
+        break;
+    case 13:
+        p = scrGetTwoOperands(vm, thread, &a, &c, p);
+        ((BoneSlot *) ((Model *)*a)->bones)[p[0]].rot[2] = *(f32 *)c;
+        p += 1;
+        break;
+    case 14:
+        p = scrGetOperand(vm, thread, &a, p);
+        mat = &((Model *)*a)->bones[p[0]];
+        mat->h5C[5] = scrGetArg(w);
+        mat->rot[0] = 0.0f;
+        p += 1;
+        break;
+    case 18:
+        p = scrGetOperand(vm, thread, &a, p);
+        arg = (u16)scrGetArg(w);
+        mats = ((Model *)*a)->bones;
+        n = (s16)(p[0] >> 16);
+        mats[n].f5A = 0;
+        mats[n].h5C[0] = arg;
+        mats[n].h5C[1] = p[0];
+        mats[n].h5C[2] = p[1] >> 16;
+        mats[n].h5C[3] = p[1];
+        mats[n].f6C[1] = *(f32 *)&p[2];
+        mats[n].mode |= 0x400;
+        p += 3;
+        break;
+    case 19:
+        p = scrGetOperand(vm, thread, &a, p);
+        mat = &((Model *)*a)->bones[p[0]];
+        value = scrGetArg(w);
+        mat->w7C[0] = (s32) scrGetData(vm, p[1]);
+        scrSetMatLoop(mat, value);
+        key = (f32 *) mat->w7C[0];
+        mat->vel[0] = key[0];
+        mat->vel[1] = key[1];
+        mat->vel[2] = key[2];
+        mat->vel[3] = key[3];
+        for (n = 0; key[0] >= 0.0f; n++) {
+            key += 4;
+        }
+        mat->h5C[1] = 0;
+        mat->h5C[2] = 0;
+        mat->h5C[3] = 0;
+        mat->h5C[4] = 0;
+        mat->h5C[6] = value & 1;
+        mat->h5C[7] = n;
+        p += 2;
+        break;
+    case 20:
+        arg = (u8)(w >> 8);
+        p = scrGetOperand(vm, thread, &a, p);
+        boneSetCommands((Model *) *a, p[0], (s32) scrGetData(vm, p[1]), arg);
+        p += 2;
+        break;
+    case 21:
+        p = scrGetOperand(vm, thread, &a, p);
+        mats = ((Model *)*a)->bones;
+        mats[(s16)(p[0] >> 16)].mode |= 0x40;
+        mats[(s16)(p[0] >> 16)].f5A = p[0];
+        p += 1;
+        break;
+    case 22:
+        p = scrGetOperand(vm, thread, &a, p);
+        model = (Model *)*a;
+        if ((u8)(p[0] >> 8)) {
+            boneRequestReset(model);
+        } else {
+            boneSetFlag2(model);
+        }
+        break;
+    case 23:
+        p = scrGetOperand(vm, thread, &a, p);
+        mats = ((Model *)*a)->bones;
+        mats[(s16)(p[0] >> 16)].mode |= 0x10;
+        mats[(s16)(p[0] >> 16)].h5C[2] = p[0];
+        p += 1;
+        break;
+    case 40:
+        arg = (u8)(w >> 8);
+        p = scrGetOperand(vm, thread, &a, p);
+        boneSetFloat((Model *) *a, p[0], arg, *(f32 *)&p[1]);
+        p += 2;
+        break;
+    case 41:
+        arg = (u8)(w >> 8);
+        p = scrGetOperand(vm, thread, &a, p);
+        boneSetVec((Model *) *a, p[0], arg, scrGetData(vm, p[1]));
+        p += 2;
+        break;
+    case 42:
+        arg = (u8)(w >> 8);
+        p = scrGetOperand(vm, thread, &a, p);
+        boneSetShort((Model *) *a, (s16)(p[0] >> 16), arg, p[0]);
+        p += 1;
+        break;
+    case 43:
+        arg = (u8)(w >> 8);
+        p = scrGetOperand(vm, thread, &a, p);
+        boneSetInt((Model *) *a, p[0], arg, (s32) scrGetData(vm, p[1]));
+        p += 2;
+        break;
+    case 128:
+        p = scrGetOperand(vm, thread, &a, p);
+        boneClearRObj((Model *) *a, (s16)(p[0] >> 16), (u16)p[0]);
+        p += 1;
+        break;
+    }
+    return p;
+}
+
+u32 *scrOpFade(Script *vm, ScrThread *thread, u32 *p) {
+    Chr *self;
+    Chr *other;
+    u32 w;
+    s32 *b;
+    s32 *a;
+
+    w = *p;
+    self = SCR_MAIN(vm)->chr;
+    other = self->enemy;
+    switch ((u8)(w >> 16)) {
+    case 0x00:
+        p += 3;
+        break;
+    case 0x01:
+        p += 2;
+        break;
+    case 0x20:
+        if (self != NULL && other != NULL) {
+            BoneSlot *mats = self->model->bones;
+            ModelJoint *joints = other->model->joints;
+            if (mats != NULL && joints != NULL) {
+                mats[(u16)(p[1] >> 16)].target = joints[(u16)p[1]].jobj;
+            }
+        }
+        p += 2;
+        break;
+    case 0x40:
+        other->addedHits += (u16)w;
+        p += 1;
+        break;
+    case 0x80:
+        p = scrGetTwoOperands(vm, thread, &a, &b, p);
+        *(f32 *)a = vecGetYawDeg((void *) *b);
+        thread->cond = *(f32 *)a;
+        break;
+    case 0x81:
+        if ((u8)w) {
+            if (other->motion->flags & 4) {
+                thread->cond = 1;
+            } else {
+                thread->cond = 0;
+            }
+        } else {
+            if (self->motion->flags & 4) {
+                thread->cond = 1;
+            } else {
+                thread->cond = 0;
+            }
+        }
+        p += 1;
+        break;
+    case 0xA0:
+        fadeStart(p[1] >> 16, (s16) p[1]);
+        p += 2;
+        break;
+    case 0xA1:
+        fadeTo((u8) w, *(f32 *)&p[1], *(f32 *)&p[2]);
+        p += 3;
+        break;
+    case 0xA2:
+        fadeFromTo((u8) w, *(f32 *)&p[1], *(f32 *)&p[2], *(f32 *)&p[3]);
+        p += 4;
+        break;
+    case 0xA3:
+        fadeSetLayer(w);
+        p += 1;
+        break;
+    case 0xA4:
+        fadeSetFlags(w);
+        p += 1;
+        break;
+    case 0xA5:
+        fadeFlagsOr(w);
+        p += 1;
+        break;
+    case 0xA6:
+        fadeFlagsAnd(w);
+        p += 1;
+        break;
+    case 0xA7:
+        fadeRun();
+        p += 1;
+        break;
+    case 0xA8:
+        fadeSetHold(w);
+        p += 1;
+        break;
+    case 0xA9:
+        thread->cond = thread->result = fadeGetDone();
+        p += 1;
+        break;
+    case 0xAA:
+        fadeFlagsAnd(~(s16)w);
+        p += 1;
+        break;
+    case 0xAB:
+        thread->cond = fadeFlagsTest((s16) w);
+        p += 1;
+        break;
+    case 0xC0:
+        if ((u8)w) {
+            if (scrAbs(0.0054931640625f * other->angleDiff) > 90.0f) {
+                thread->cond = 1;
+            } else {
+                thread->cond = 0;
+            }
+        } else {
+            if (scrAbs(0.0054931640625f * self->angleDiff) > 90.0f) {
+                thread->cond = 1;
+            } else {
+                thread->cond = 0;
+            }
+        }
+        p += 1;
+        break;
+    case 0xC1: {
+        Model *model;
+        f32 base;
+        f32 diff;
+        f64 range;
+        if (F8) {
+            model = other->model;
+            base = other->groundY;
+        } else {
+            model = self->model;
+            base = self->groundY;
+        }
+        p = scrGetOperand(vm, thread, &a, p);
+        diff = jobjGetMtx(model->joints[3].jobj)[1][3] - base;
+        range = 0.1 * *(f32 *)a;
+        if (diff - range > 0.0001f) {
+            thread->cond = 1;
+        } else if (range - diff > 0.0001f) {
+            thread->cond = -1;
+        } else {
+            thread->cond = 0;
+        }
+        break;
+    }
+    case 0xE0: {
+        s32 rate = (s8)w;
+        Chr *target;
+        if (F8) {
+            target = other;
+        } else {
+            target = self;
+        }
+        if (target->fixedDamage < target->damage) {
+            if (rate == 0) {
+                rate = (target->beast * 4 + 0x3BFF) * 100 / 153590;
+            }
+            target->damage -= target->maxLife * rate / 100;
+            if (target->fixedDamage > target->damage) {
+                target->damage = target->fixedDamage;
+            }
+        }
+        p += 1;
+        break;
+    }
+    case 0xE1: {
+        f32 dmg;
+        s32 n;
+        if ((s8)(w >> 8)) {
+            dmg = other->lastDamage;
+        } else {
+            dmg = self->lastDamage;
+        }
+        dmg *= 1.3f;
+        n = dmg;
+        if (other->hitCount + other->addedHits < 2) {
+            scrAttackPower[self->index] = n;
+        } else {
+            scrAttackPower[self->index] += n;
+        }
+        chrSetAttackPower(self, (s8)*p, scrAttackPower[self->index], scrAttackPower[self->index]);
+        p += 1;
+        break;
+    }
+    case 0xF0:
+        p += 1;
+        break;
+    case 0xF1:
+        p += 1;
+        lbl_801FF5A8 = p;
+        break;
+    case 0xF2:
+        lbl_801FF5A8 = NULL;
+        p += 1;
+        break;
+    default:
+        p += 1;
+        break;
+    }
+    return p;
+}

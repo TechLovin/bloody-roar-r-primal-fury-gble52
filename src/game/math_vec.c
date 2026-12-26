@@ -1,0 +1,165 @@
+/* 0x80006718-0x8000709C. GUESS: file name from the content, the original is unknown; boundaries from constant pools. */
+#include "common.h"
+#include "game/sys_init.h"
+#include "game/math_vec.h"
+#include "game/heap_task.h"
+#include "game/sys_reset.h"
+#include "dolphin/dvd.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
+#include "dolphin/vi.h"
+#include "math.h"
+
+static s16 *atanTable;
+f32 *sinTable;
+
+static inline s32 atan_idx(f32 r) {
+    f32 t = 2048.0f * r;
+    if (t > 0.0f) {
+        return 0.5f + t;
+    }
+    return t - 0.5f;
+}
+
+static inline s32 atan_tbl(f32 r) {
+    return ((u16 *)atanTable)[atan_idx(r)];
+}
+
+static inline void vec_scaleXYZ(f32 *x, f32 *y, f32 *z, f32 scale) {
+    *x *= scale;
+    *y *= scale;
+    *z *= scale;
+}
+
+/* Mirrors vel on the plane with normal n; dot is their dot product. */
+static inline void vec_reflect(Vec *vel, Vec *n, f32 dot) {
+    dot *= -2.0f;
+    vel->x += n->x * dot;
+    vel->y += n->y * dot;
+    vel->z += n->z * dot;
+}
+
+void mathInitTables(void) {
+    int i;
+    sinTable = heapAlloc(&mainHeap, 0x10000);
+    atanTable = heapAlloc(&mainHeap, 0x1002);
+    for (i = 0; i < 0x4000; i++) {
+        sinTable[i] = sin(0.017453292f * (360.0f * i / 16384.0f));
+    }
+    for (i = 0; i < 0x800; i++) {
+        atanTable[i] = 10430.378f * atan(i / 2048.0f);
+    }
+    atanTable[0x800] = 0x2000;
+}
+
+s32 mathAtan2(f32 x, f32 y) {
+    if (x >= 0.0f) {
+        if (y >= 0.0f) {
+            if (x >= y) {
+                if (0.0f == x) return 0;
+                return 0x4000 - atan_tbl(y / x);
+            }
+            if (0.0f == y) return 0x4000;
+            return atan_tbl(x / y);
+        } else {
+            f32 ny = -y;
+            if (x >= ny) {
+                if (0.0f == x) return 0;
+                return atan_tbl(ny / x) + 0x4000;
+            }
+            return 0x8000 - atan_tbl(x / ny);
+        }
+    }
+    if (y >= 0.0f) {
+        if (0.0f == y) return -0x4000;
+        {
+            f32 nx = -x;
+            if (nx >= y) {
+                return atan_tbl(y / nx) - 0x4000;
+            }
+            return -atan_tbl(nx / y);
+        }
+    }
+    if (x <= y) {
+        return -0x4000 - atan_tbl(y / x);
+    }
+    return atan_tbl(x / y) - 0x8000;
+}
+
+s32 vecGetYaw(Vec *v) {
+    mathAtan2(v->z, v->x);
+}
+
+s32 vecGetPitch(Vec *v) {
+    f32 x = v->x;
+    f32 z = v->z;
+    f32 a = x * x;
+    f32 b = z * z;
+    f32 len = sqrtf(a + b);
+    return mathAtan2(v->y, len);
+}
+
+void vecFromAngles(Vec *out, s32 x, s32 y) {
+    s32 a = (x + 2) >> 2;
+    s32 b = (y + 2) >> 2;
+    out->x = sinTable[(a + 0x1000) & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
+    out->y = sinTable[b & 0x3FFF];
+    out->z = sinTable[a & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
+}
+
+void vecFromAnglesScaled(Vec *out, s32 x, s32 y, f32 scale) {
+    s32 a = (x + 2) >> 2;
+    s32 b = (y + 2) >> 2;
+    out->x = sinTable[(a + 0x1000) & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
+    out->y = sinTable[b & 0x3FFF];
+    out->z = sinTable[a & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
+    out->x *= scale;
+    out->y *= scale;
+    out->z *= scale;
+}
+
+void vecBounce(Vec *v, f32 *w, f32 k) {
+    f32 *y;
+    f32 *z;
+    f32 dot = w[0] * v->x + w[1] * *(y = &v->y) + w[2] * *(z = &v->z);
+
+    if (dot >= 0.0f) {
+        return;
+    }
+    vec_reflect(v, (Vec *)w, dot);
+    vec_scaleXYZ(&v->x, y, z, 1.0f - k);
+}
+
+/* 0x10000 steps to a full turn. Unused, name and body are a guess: the original's constants
+ * have this factor before the ones of axisToEuler, so something here used it. */
+static f32 angle_toDegrees(f32 angle) {
+    return 0.0054931640625f * angle;
+}
+
+void axisToEuler(Vec *euler, f32 *axis) {
+    euler->z = 0.017453292f * 0.0054931640625f * mathAtan2(axis[1], axis[0]);
+    euler->y = 0.017453292f * 0.0054931640625f * mathAtan2(-axis[2], sqrtf(axis[1] * axis[1] + axis[0] * axis[0]));
+    euler->x = 0.017453292f * axis[3];
+}
+
+void mathAxisToRot(f32 *rot, f32 *axis) {
+    f32 y = axis[1];
+    rot[1] = 0.0054931640625f * mathAtan2(axis[2], y);
+    rot[0] = 0.0054931640625f * mathAtan2(sqrtf(y * y + axis[2] * axis[2]), axis[0]);
+    rot[2] = 0.0f;
+    rot[3] = axis[3];
+}
+
+void mathRotToAxis(f32 *out, f32 *in) {
+    f32 *tbl = sinTable;
+    s32 a = ((s32)(182.04445f * in[0]) + 2) >> 2;
+    s32 b = ((s32)(182.04445f * in[1]) + 2) >> 2;
+    f32 c = tbl[a & 0x3FFF];
+    f32 d = tbl[(a + 0x1000) & 0x3FFF];
+    f32 e = tbl[(b + 0x1000) & 0x3FFF];
+    f32 f = tbl[b & 0x3FFF];
+    out[0] = d;
+    out[1] = c * e;
+    out[2] = c * f;
+    out[3] = in[3];
+}

@@ -1,0 +1,937 @@
+/* 0x80046AE8-0x80048C78. GUESS: file name from the content, the original is unknown; boundaries from constant pools. */
+#include "common.h"
+#include "game/math_vec.h"
+#include "game/heap_task.h"
+#include "game/dbg_menu.h"
+#include "game/model.h"
+#include "game/model_anim.h"
+#include "game/col_set.h"
+#include "game/game.h"
+#include "game/chr.h"
+#include "game/fight_cam.h"
+#include "game/stage.h"
+#include "game/stage_shard.h"
+#include "game/sound.h"
+#include "game/gl_shad.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "dolphin/mtx.h"
+#include "math.h"
+
+/* debug report, compiled out: the arguments are still evaluated */
+#define STAGE_REPORT (void)
+static s32 stageCamAngle;
+static HSD_CObj *stageCamCObj;
+static f32 stageFighterDepth;
+
+static inline void eobj_setup_matrix(HSD_JObj *o) {
+    HSD_JObjSetupMatrix(o);
+}
+
+static inline MtxPtr getObjMtx(HSD_JObj *obj) {
+    return obj->mtx;
+}
+
+static inline MtxPtr stageCenter(Stage **stage) {
+    Stage *p = *stage;
+    if (p == NULL) {
+        return sysWork.identityMtx;
+    }
+    return p->centerMtx;
+}
+
+void stageInit(Stage *stage, s32 unused1) {
+    s32 i;
+    stage->flags = 0;
+    stage->unk4 = 0;
+    stage->unk8 = 0;
+    for (i = 0; i < 6; i++) {
+        stage->models[i] = 0;
+    }
+    stage->wallCount = 0;
+    stage->walls = 0;
+    stage->chunkCount = 0;
+    stage->chunks = 0;
+    stage->sets[0] = 0;
+    stage->sets[1] = 0;
+    stage->sets[2] = 0;
+    stage->shakeDelay = 2;
+    stage->shakeTimer = 0;
+    stage->breakCount = 0;
+    stage->shardCount = 0;
+    stage->unk64 = 0;
+    stage->groundY = 0.0f;
+    stage->unk6C = 0;
+    stage->unk70[0] = -1;
+    stage->unk70[1] = -1;
+    stage->unk70[2] = -1;
+    PSMTXIdentity(stage->centerMtx);
+    stage->shardModels[0] = 0;
+    stage->shardModels[1] = 0;
+    stage->shardModels[2] = 0;
+    stage->shardModels[3] = 0;
+}
+
+void stageFree(Stage *stage) {
+    int i;
+    if (stage->models[0] != 0) { modelFreeTree(stage->models[0]); }
+    stage->models[0] = 0;
+    if (stage->models[1] != 0) { modelFreeTree(stage->models[1]); }
+    stage->models[1] = 0;
+    if (stage->models[2] != 0) { modelFreeTree(stage->models[2]); }
+    stage->models[2] = 0;
+    if (stage->models[3] != 0) { modelFreeTree(stage->models[3]); }
+    stage->models[3] = 0;
+    if (stage->models[4] != 0) { modelFreeTree(stage->models[4]); }
+    stage->models[4] = 0;
+    if (stage->models[5] != 0) { modelFreeTree(stage->models[5]); }
+    stage->models[5] = 0;
+    for (i = 0; i < 4; i++) {
+        modelFreeTree(stage->shardModels[i]);
+        stage->shardModels[i] = 0;
+    }
+    if (stage->sets[0] != 0) { colSetFree(stage->sets[0], &btlHitWork[1]); }
+    stage->sets[0] = 0;
+    if (stage->sets[1] != 0) { colSetFree(stage->sets[1], &btlHitWork[1]); }
+    stage->sets[1] = 0;
+    if (stage->sets[2] != 0) { colSetFree(stage->sets[2], &btlHitWork[1]); }
+    stage->sets[2] = 0;
+}
+
+static inline void V3Set(Vec *v, f32 x, f32 y, f32 z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+static inline void chunkRestoreShadows(Model *p, StageChunk *e) {
+    if (e->flags & 0x20) {
+        if (e->jointWhole >= 0) modelEnableJointShadow(p, e->jointWhole);
+        if (e->jointCracked >= 0) modelEnableJointShadow(p, e->jointCracked);
+        if (e->jointBroken >= 0) modelEnableJointShadow(p, e->jointBroken);
+    }
+}
+
+void stageSetWalls(Stage *stage, s32 mode) {
+    s32 i;
+    if (stage->chunks != 0) {
+        f32 v[3];
+        V3Set((Vec *) v, stage->centerMtx[0][3], 1000.0f, stage->centerMtx[2][3]);
+        stageFindGround(v, &stage->groundY, 0);
+        stage->flags &= ~3;
+        if (gameWork.cheatsOn != 0 && (optionData.cheats & 8)) {
+            mode = 3;
+        }
+        if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x10)) {
+            mode = 0;
+        }
+        if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x20)) {
+            mode = 2;
+        }
+        switch (mode) {
+        case 0:
+            stage->flags |= 3;
+            break;
+        case 4:
+            stage->flags |= 0x43;
+            break;
+        case 5:
+            stage->flags |= 0x83;
+            break;
+        case 6:
+            colSetEnable(stage->sets[0], 0);
+            for (i = 0; i < stage->sets[0]->count; i++) {
+                stage->sets[0]->shapes[i].flags |= 3;
+            }
+            break;
+        case 7:
+            stage->flags |= 0x1000;
+            break;
+        }
+        if (gameWork.mode == 4) {
+            stage->flags = 0x1000;
+            mode = 1;
+        }
+        if (gameWork.mode == 1) {
+            stage->flags = 0x1000;
+            mode = 1;
+        }
+        if (gameWork.mode == 8 || gameWork.mode == 9) {
+            if (gameWork.fight->flags & 0x100000) {
+                stage->flags = 3;
+            } else {
+                stage->flags = 0x2000;
+            }
+            mode = 1;
+        }
+        for (i = 0; i < stage->chunkCount; i++) {
+            StageChunk *e = &stage->chunks[i];
+            switch (mode) {
+            case 0:
+            case 4:
+            case 5:
+                e->damage = 0;
+                break;
+            case 1:
+                e->damage = 0;
+                break;
+            case 2:
+                if (!(e->flags & 8)) {
+                    e->damage = e->maxDamage - 1;
+                }
+                break;
+            case 3:
+                if (!(e->flags & 8)) {
+                    e->damage = -1;
+                    e->breakTime = 0;
+                }
+                break;
+            case 6:
+                if (!(e->flags & 8)) {
+                    e->damage = -1;
+                }
+                break;
+            case 7:
+                e->damage = 0;
+                break;
+            }
+            if (!(e->flags & 0x10)) {
+                chunkRestoreShadows(stage->models[2], e);
+            }
+            if (e->flags & 0x10) {
+                chunkRestoreShadows(stage->models[4], e);
+            }
+        }
+    }
+}
+
+void stageShake(s32 power) {
+    sysWork.msgArgs[0] = 7;
+    sysWork.msgArgs[1] = power;
+    taskSendAll(0x200);
+}
+
+void fn_800470B0(s32 weight, s32 unused1) {
+    sysWork.msgArgs[0] = 6;
+    sysWork.msgArgs[1] = weight;
+    taskSendAll(0x200);
+}
+
+s32 stageCheckWall(Model *model, s32 joint, s32 maxAngle, s32 flags);
+
+static inline void *getEntMtx(HSD_JObj *obj) {
+    return obj->mtx;
+}
+
+void stageShowWall(Stage *stage, StageChunk *in, ColShape *shape, s32 unused_arg) {
+    Model *m;
+    s32 st = 0;
+    s32 idx = in->jointWhole;
+    HSD_JObj *obj;
+    u32 t = in->flags & 0x10;
+    if (t == 0) {
+        m = stage->models[2];
+    }
+    if (t != 0) {
+        m = stage->models[4];
+    }
+    if (in->damage < 0) {
+        idx = in->jointBroken;
+        st = 2;
+    } else if (in->damage > in->maxDamage / 2) {
+        st = 1;
+        idx = in->jointCracked;
+    }
+    if (in->jointWhole >= 0) {
+        V3Set(&m->joints[in->jointWhole].translate, 0.0f, 0.0f, 0.0f);
+        m->joints[in->jointWhole].flags |= 0x40;
+        m->joints[in->jointWhole].flags &= ~6;
+        obj = m->joints[in->jointWhole].jobj;
+        m->joints[in->jointWhole].flags &= ~0x30000;
+        HSD_JObjSetFlagsAll(obj, 0x10);
+        if (idx != in->jointWhole) {
+            shape->mtx = getEntMtx(m->joints[in->jointWhole].jobj);
+        }
+    }
+    if (in->jointCracked >= 0) {
+        V3Set(&m->joints[in->jointCracked].translate, 0.0f, 0.0f, 0.0f);
+        m->joints[in->jointCracked].flags |= 0x40;
+        m->joints[in->jointCracked].flags &= ~6;
+        obj = m->joints[in->jointCracked].jobj;
+        m->joints[in->jointCracked].flags &= ~0x30000;
+        HSD_JObjSetFlagsAll(obj, 0x10);
+        if (idx != in->jointCracked) {
+            shape->mtx = getEntMtx(m->joints[in->jointCracked].jobj);
+        }
+    }
+    if (in->jointBroken >= 0) {
+        obj = m->joints[in->jointBroken].jobj;
+        m->joints[in->jointBroken].flags &= ~0x30000;
+        HSD_JObjSetFlagsAll(obj, 0x10);
+    }
+    if (in->jointIntact >= 0) {
+        obj = m->joints[in->jointIntact].jobj;
+        HSD_JObjClearFlagsAll(obj, 0x10);
+        if (((stage->flags & 0x10) && !(in->flags & 0x10)) || st == 2) {
+            HSD_JObjSetFlagsAll(obj, 0x10);
+        }
+    }
+    if (in->jointRubble >= 0) {
+        obj = m->joints[in->jointRubble].jobj;
+        HSD_JObjClearFlagsAll(obj, 0x10);
+        if (st < 2) {
+            HSD_JObjSetFlagsAll(obj, 0x10);
+        }
+    }
+    if (idx >= 0) {
+        obj = m->joints[idx].jobj;
+        m->joints[idx].flags &= ~0x30000;
+        HSD_JObjClearFlagsAll(obj, 0x10);
+        V3Set(&m->joints[idx].translate, 0.0f, 0.0f, 0.0f);
+        if (st != 2) {
+            if (in->shakeZ < 0.0f) {
+                m->joints[idx].translate.z = 1.5 * in->shakeZ;
+            }
+        }
+        m->joints[idx].flags |= 0x40;
+        m->joints[idx].flags &= ~6;
+        if (!(in->flags & 0x100)) {
+            if (!(stage->flags & 0x80)) {
+                s32 r = 0;
+                if (stage->flags & 0x40) {
+                    r |= 1;
+                }
+                if (in->flags & 0x80) {
+                    r |= 0x10;
+                }
+                stageCheckWall(m, idx, 0x38E3, r);
+            }
+        }
+    }
+}
+
+f32 stageGetGroundY(s32 unused) {
+    Stage *stage = gameWork.fight->stage;
+    if (stage == NULL) {
+        return 0.0f;
+    }
+    return stage->groundY;
+}
+
+MtxPtr stageGetCenterMtx(s32 unused0) {
+    Stage *stage = gameWork.fight->stage;
+    if (stage == NULL) {
+        return sysWork.identityMtx;
+    }
+    return stage->centerMtx;
+}
+
+static inline void V3Copy(Vec *dst, Vec *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+s32 stageFindGround(f32 *pos, f32 *groundY, s32 getFlags) {
+    ColShape hit;
+    ColShape *p;
+    s32 r = 0;
+    if (gameWork.fight->stage == 0) {
+        return 0;
+    }
+    p = &hit;
+    p->flags = 8;
+    p->mtx = sysWork.identityMtx;
+    p->mtx2 = sysWork.identityMtx;
+    V3Copy((Vec *)hit.start, (Vec *)pos);
+    V3Copy((Vec *)hit.end, (Vec *)pos);
+    hit.start[1] = -1000.0f;
+    hit.end[1] = 1000.0f;
+    hit.radius = 0.0f;
+    hit.blend = 0.0f;
+    *groundY = 0.0f;
+    if (colTestShapeList(&hit, 2, 0, &btlHitWork[1]) != NULL) {
+        if (colFindGround((Vec *) pos, &btlHitWork[1], 1000.0f) > 0.0f) {
+            r = 0;
+            *groundY = (((ColShape *) sysWork.msgPtrs[1]))->pos[1];
+        }
+    } else if (colTestShapeList(&hit, 4, 0, &btlHitWork[1]) != NULL) {
+        if (colFindGround((Vec *) pos, &btlHitWork[1], pos[1]) > 0.0f) {
+            r = 1;
+            *groundY = (((ColShape *) sysWork.msgPtrs[1]))->pos[1];
+        }
+    }
+    if (getFlags != 0) {
+        ColSet *n = btlHitWork[1].hits;
+        for (; n != NULL; n = n->nextHit) {
+            ColShape *s = n->shapes;
+            s32 i;
+            for (i = 0; i < n->count; i++, s++) {
+                if (!(s->flags & 3) && 0.0f != s->depth) {
+                    r |= s->flags & 0xC000F000;
+                }
+            }
+        }
+    }
+    return r;
+}
+
+void stagePlayWallSound(StageChunk *chunk, s32 kind) {
+    s16 a = chunk->soundA;
+    s16 b;
+    if (a >= 0 && chunk->soundB >= 0) {
+        sndRequest(0x300, a, 0x7F00, 0);
+        return;
+    }
+    if (a >= 0) {
+        sndRequest(0x300, a + kind, 0x7F00, 0);
+    }
+    b = chunk->soundB;
+    if (b >= 0) {
+        switch (kind) {
+        case 0: kind = 0; break;
+        case 1: kind = 1; break;
+        case 2: kind = 1; break;
+        case 3: kind = 2; break;
+        }
+        sndRequest(0x300, b + kind, 0x7F00, 0);
+    }
+}
+
+void stageDamageWalls(Stage *stage, s32 a, s32 mode) {
+    s32 i;
+    if (stage->sets[1] != NULL) {
+        for (i = 0; i < stage->chunkCount; i++) {
+            StageChunk *e = &stage->chunks[i];
+            if (e->damage >= 0) {
+                if (0.0f != stage->sets[1]->shapes[i].depth) {
+                    if (stage->flags & 0x2000000) {
+                        stage->flags &= ~0x2000000;
+                        stagePlayWallSound(e, 0);
+                    }
+                    switch (mode) {
+                    case 0:
+                        if (!(e->flags & 1)) {
+                            if (!(e->flags & 8) && e->damage >= 0) {
+                                if (a >= 0x14) {
+                                    s32 n = e->damage + a;
+                                    if (n < e->maxDamage) {
+                                        if (n <= e->maxDamage / 2) {
+                                            stagePlayWallSound(e, 0);
+                                        } else {
+                                            stagePlayWallSound(e, 1);
+                                        }
+                                    }
+                                }
+                                if (!(stage->flags & 0x2000)) {
+                                    e->damage += a;
+                                }
+                                if (e->damage >= e->maxDamage) {
+                                    if (e->flags & 4) {
+                                        e->damage = -1;
+                                        e->breakTime = 0x1E;
+                                    } else {
+                                        e->damage = e->maxDamage - 1;
+                                    }
+                                }
+                            }
+                            if (!(e->flags & 2)) {
+                                if (a > 0x64) {
+                                    a = 0x64;
+                                }
+                                e->shakeX = 0.0f;
+                                e->shakeY = 0.0f;
+                                e->shakeZ = 0.1 * (f32)a;
+                                e->flags |= 1;
+                            }
+                        }
+                        break;
+                    case 1:
+                        if (!(e->flags & 1)) {
+                    case 2:
+                            if (!(e->flags & 8) && e->damage >= 0) {
+                                stagePlayWallSound(e, 1);
+                                if (!(stage->flags & 0x2000)) {
+                                    e->damage += a;
+                                }
+                                if (e->flags & 4) {
+                                    e->damage = -1;
+                                    e->breakTime = 0x1E;
+                                } else if (e->damage >= e->maxDamage) {
+                                    if ((stage->flags & 0x1000) || (stage->flags & 1) || (e->flags & 0x40)) {
+                                        e->damage = e->maxDamage - 1;
+                                    } else {
+                                        e->damage = -1;
+                                        e->breakTime = 0x1E;
+                                    }
+                                }
+                            }
+                            if (!(e->flags & 2)) {
+                                a *= 2;
+                                if (a > 0x64) {
+                                    a = 0x64;
+                                }
+                                e->shakeX = 0.0f;
+                                e->shakeY = 0.0f;
+                                e->shakeZ = 0.1 * (f32)a;
+                                e->flags |= 1;
+                            }
+                        }
+                        break;
+                    case 3:
+                        if (!(e->flags & 8) && e->damage >= 0) {
+                            stagePlayWallSound(e, 1);
+                            if (!(stage->flags & 0x2000)) {
+                                e->damage += a;
+                            }
+                            if (e->flags & 4) {
+                                e->damage = -1;
+                                e->breakTime = 0x1E;
+                            } else if (e->damage >= e->maxDamage) {
+                                if (stage->flags & 0x1000) {
+                                    e->damage = e->maxDamage - 1;
+                                } else {
+                                    e->damage = -1;
+                                    e->breakTime = 0;
+                                }
+                            }
+                        }
+                        break;
+                    }
+                    if (e->damage < 0) {
+                        s32 j;
+                        stagePlayWallSound(e, 2);
+                        e->shakeX = 0.0f;
+                        e->shakeY = 0.0f;
+                        e->shakeZ = 0.0f;
+                        if (e->shardModel >= 0) {
+                            shardCreate(stage, e, mode);
+                        }
+                        if (e->flags & 0x200) {
+                            for (j = 0; j < stage->chunkCount; j++) {
+                                StageChunk *f = &stage->chunks[j];
+                                if (e != f && e->group == f->group && !(f->flags & 8) && f->damage >= 0) {
+                                    f->flags |= 0x400;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (e->flags & 0x400) {
+                    e->damage = -1;
+                    e->breakTime = 0x1E;
+                    e->shakeX = 0.0f;
+                    e->shakeY = 0.0f;
+                    e->shakeZ = 0.0f;
+                    if (e->shardModel >= 0) {
+                        shardCreate(stage, e, mode);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void stageUpdateWalls(Stage *stage, s32 unused1) {
+    f32 pos[3];
+    f32 a, b;
+    f32 *py;
+    f32 *pz;
+    s32 i;
+    if (stage->flags & 0x4000) {
+        return;
+    }
+    if (stage->models[0]->flags & 0x40) {
+        modelGetAnimFrame(stage->models[0], &a, &b);
+        stage->animFrame = a;
+    }
+    stageCamCObj = camGetCObj(0);
+    stageCamAngle = camGetAngleY(0);
+    if (pauseState.active == 0) {
+        if (stage->shakeTimer == 0) {
+            stage->shakeTimer = stage->shakeDelay;
+            for (i = 0; i < stage->chunkCount; i++) {
+                StageChunk *e = &stage->chunks[i];
+                if (e->flags & 1) {
+                    py = &e->shakeY;
+                    pz = &e->shakeZ;
+                    e->shakeX *= -0.8f;
+                    *py *= -0.8f;
+                    *pz *= -0.8f;
+                    if (fabsf(e->shakeX) < 0.1 * 0.1f && fabsf(e->shakeY) < 0.1 * 0.1f && fabsf(e->shakeZ) < 0.1 * 0.1f) {
+                        e->flags &= ~1;
+                        e->shakeX = 0.0f;
+                        *py = 0.0f;
+                        *pz = 0.0f;
+                    }
+                }
+            }
+        } else {
+            stage->shakeTimer -= 1;
+        }
+    }
+    stageFighterDepth = stageGetFighterDepth(gameWork.fight->camera, unused1);
+    for (i = 0; i < stage->chunkCount; i++) {
+        StageChunk *e = &stage->chunks[i];
+        ColShape *f = &stage->sets[1]->shapes[i];
+        f->flags &= ~1;
+        stageShowWall(stage, e, f, 0);
+        if (e->damage < 0) {
+            if (e->breakTime > 0) {
+                e->breakTime--;
+            }
+            if (e->breakTime == 0) {
+                f->flags |= 1;
+            }
+        }
+    }
+    if (pauseState.active == 0 && !(stage->flags & 0x10) && stage->breakCount >= 0x7D0) {
+        Chr *p1 = gameWork.chrs[0];
+        Chr *p2 = gameWork.chrs[1];
+        s32 inAir1 = 0;
+        s32 inAir2 = 0;
+        Vec mid;
+        if (p1 == NULL) {
+            return;
+        }
+        if (p2 == NULL) {
+            return;
+        }
+        if (!(p1->actionFlags & 0x40100000) && ((p1->stateFlags & 0x10000000) || (p1->stateFlags & 0x80) || (p1->actionFlags & 0x8000))) {
+            inAir1 = 1;
+        }
+        if (!(p2->actionFlags & 0x40100000) && ((p2->stateFlags & 0x10000000) || (p2->stateFlags & 0x80) || (p2->actionFlags & 0x8000))) {
+            inAir2 = 1;
+        }
+        if (p1->moveSetFlags & 0x810000) {
+            inAir1 = 0;
+        }
+        if (p2->moveSetFlags & 0x810000) {
+            inAir2 = 0;
+        }
+        if (p1->stateFlags & 0x80000) {
+            inAir1 = 0;
+        }
+        if (p2->stateFlags & 0x80000) {
+            inAir2 = 0;
+        }
+        mid.x = 0.5f * (p1->pos[0] - p2->pos[0]) + p2->pos[0];
+        mid.y = 0.5f * (p1->pos[1] - p2->pos[1]) + p2->pos[1];
+        mid.z = 0.5f * (p1->pos[2] - p2->pos[2]) + p2->pos[2];
+        stageBreakCreate(stage, stage->models[1], &mid);
+        if (inAir1 != 0 && inAir2 != 0) {
+            stage->flags |= 0x10;
+            stage->flags |= 0x60000;
+            stage->sets[0]->shapes[5].flags &= ~1;
+            stage->sets[0]->shapes[0].flags |= 1;
+            sndRequest(0x300, 0x406, 0x7F00, 0);
+        }
+    }
+    V3Set((Vec *) pos, stage->centerMtx[0][3], 1000.0f, stage->centerMtx[2][3]);
+    stageFindGround(pos, &stage->groundY, 0);
+}
+
+s32 fn_80047FB8(Stage *stage, s32 amount) {
+    u32 flags = stage->flags;
+    if (flags & 0x20) {
+        return;
+    }
+    if (stage->breakCount >= 0x7D0) {
+        return;
+    }
+    if (!(flags & 0x2000)) {
+        stage->breakCount += amount;
+    }
+    if (stage->breakCount >= 0x7D0) {
+        stage->flags |= 0x20;
+    }
+}
+
+s32 fn_80047FFC(s32 unused0) {
+    Stage *stage = gameWork.fight->stage;
+    s32 f;
+    if (stage == NULL) {
+        return 0;
+    }
+    f = stage->flags;
+    if (!(f & 0x20)) {
+        return 0;
+    }
+    if (f & 0x10) {
+        if (f & 0x20000) {
+            return 1;
+        }
+        return 0;
+    }
+    return 1;
+}
+
+void fn_80048058(s32 unused0, s32 unused1) {
+
+}
+
+s32 stageCheckBehindFlag(Model *model, s32 joint) {
+    Mtx mtx;
+    s32 hide;
+    MtxPtr p;
+
+    hide = 0;
+    if (joint < 0) {
+        return 0;
+    }
+    eobj_setup_matrix(model->joints[joint].jobj);
+    p = getObjMtx(model->joints[joint].jobj);
+    PSMTXConcat(stageCamCObj->view_mtx, p, mtx);
+    if (mtx[2][3] >= 0.0f) {
+        hide = 1;
+    }
+    if (hide != 0) {
+        model->flags |= 2;
+    } else {
+        model->flags &= ~2;
+    }
+    return hide;
+}
+
+s32 stageCheckBehind(Model *model, s32 joint) {
+    Mtx mtx;
+    s32 hide;
+    HSD_JObj *o;
+    MtxPtr p;
+
+    hide = 0;
+    if (joint < 0) {
+        return 0;
+    }
+    if ((o = model->joints[joint].jobj) != NULL) {
+        if (HSD_JObjMtxIsDirty(o)) {
+            HSD_JObjSetupMatrixSub(o);
+        }
+    }
+    p = getObjMtx(model->joints[joint].jobj);
+    PSMTXConcat(stageCamCObj->view_mtx, p, mtx);
+    if (mtx[2][3] >= 0.0f) {
+        hide = 1;
+    }
+    if (hide != 0) {
+        HSD_JObjSetFlagsAll(model->joints[joint].jobj, 0x10);
+    } else {
+        HSD_JObjClearFlagsAll(model->joints[joint].jobj, 0x10);
+    }
+    return hide;
+}
+
+static inline void normalizeVec(Vec *v) {
+    f32 len = PSVECMag((Vec *) v);
+    if (0.0f != len) {
+        len = 1.0f / len;
+        v->x *= len;
+        v->y *= len;
+        v->z *= len;
+    }
+}
+
+static inline void V3Sub(Vec *dst, Vec *a, Vec *b) {
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
+
+static inline void getObjPos(HSD_JObj *obj, Vec *pos) {
+    MtxPtr mtx = getObjMtx(obj);
+    pos->x = mtx[0][3];
+    pos->y = mtx[1][3];
+    pos->z = mtx[2][3];
+}
+
+static inline void getCamPosArray(f32 *v) {
+    FightWork *fight = gameWork.fight;
+    Stage **stage = &fight->stage;
+    v[0] = stageCenter(stage)[0][3];
+    v[1] = 0.0f;
+    v[2] = stageCenter(stage)[2][3];
+}
+
+static inline s32 getDirAngle(Vec *dir) {
+    return ((-vecGetYaw(dir) + 0x4000) << 16) >> 16;
+}
+
+static inline s32 angle_diff(s32 a, s32 b) {
+    s32 d = ((a - b) << 16) >> 16;
+    return __abs(d);
+}
+
+s32 stageCheckAngleFlag(Model *model, s32 joint, s32 maxAngle) {
+    f32 m[3][4];
+    Vec pos;
+    f32 cam[3];
+    s32 hide;
+    s32 angle;
+    MtxPtr mtx;
+
+    hide = 0;
+    if (joint < 0) {
+        return 0;
+    }
+    eobj_setup_matrix(model->joints[joint].jobj);
+    mtx = getObjMtx(model->joints[joint].jobj);
+    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
+    if (m[2][3] >= 0.0f) {
+        hide = 1;
+    }
+    if (hide == 0) {
+        getObjPos(model->joints[joint].jobj, &pos);
+        if (0.0f == pos.x && 0.0f == pos.y && 0.0f == pos.z) {
+            return hide;
+        }
+        getCamPosArray(cam);
+        V3Sub(&pos, &pos, (Vec *)cam);
+        normalizeVec(&pos);
+        angle = getDirAngle(&pos);
+        if (angle_diff(angle, stageCamAngle) < maxAngle) {
+            hide = 1;
+        }
+    }
+    if (hide != 0) {
+        model->flags |= 2;
+    } else {
+        model->flags &= ~2;
+    }
+    return hide;
+}
+
+s32 stageCheckAngle(Model *model, s32 joint, s32 maxAngle) {
+    f32 m[3][4];
+    Vec pos;
+    f32 cam[3];
+    s32 hide;
+    s32 angle;
+    MtxPtr mtx;
+
+    hide = 0;
+    if (joint < 0) {
+        return 0;
+    }
+    eobj_setup_matrix(model->joints[joint].jobj);
+    mtx = getObjMtx(model->joints[joint].jobj);
+    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
+    if (m[2][3] >= 0.0f) {
+        hide = 1;
+    }
+    if (hide == 0) {
+        getObjPos(model->joints[joint].jobj, &pos);
+        if (0.0f == pos.x && 0.0f == pos.y && 0.0f == pos.z) {
+            return hide;
+        }
+        getCamPosArray(cam);
+        V3Sub(&pos, &pos, (Vec *)cam);
+        normalizeVec(&pos);
+        angle = getDirAngle(&pos);
+        if (angle_diff(angle, stageCamAngle) < maxAngle) {
+            hide = 1;
+        }
+    }
+    if (hide != 0) {
+        HSD_JObjSetFlagsAll(model->joints[joint].jobj, 0x10);
+    } else {
+        HSD_JObjClearFlagsAll(model->joints[joint].jobj, 0x10);
+    }
+    return hide;
+}
+
+s32 stageCheckDir(Model *model, s32 joint, s32 angle, s32 maxAngle) {
+    s32 hide = 0;
+    HSD_JObj *o;
+
+    if (joint < 0) {
+        return 0;
+    }
+    if ((o = model->joints[joint].jobj) != NULL) {
+        if (HSD_JObjMtxIsDirty(o)) {
+            HSD_JObjSetupMatrixSub(o);
+        }
+    }
+    if (angle_diff(((angle + 0x4000) << 16) >> 16, stageCamAngle) < maxAngle) {
+        hide = 1;
+    }
+    if (hide != 0) {
+        HSD_JObjSetFlagsAll(model->joints[joint].jobj, 0x10);
+    } else {
+        HSD_JObjClearFlagsAll(model->joints[joint].jobj, 0x10);
+    }
+    return hide;
+}
+
+s32 stageCheckWall(Model *model, s32 joint, s32 maxAngle, s32 flags) {
+    f32 m[3][4];
+    f32 limit;
+    Vec pos;
+    f32 cam[3];
+    s32 behind;
+    s32 hide;
+    s32 angle;
+    s32 diff;
+    MtxPtr mtx;
+
+    behind = 0;
+    hide = 0;
+    if (joint < 0) {
+        return 0;
+    }
+    eobj_setup_matrix(model->joints[joint].jobj);
+    mtx = getObjMtx(model->joints[joint].jobj);
+    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
+    if (m[2][3] >= 0.0f) {
+        behind = 1;
+    }
+    if (behind == 0) {
+        if (flags & 0x10) {
+            getObjPos(model->joints[joint].jobj, &pos);
+            if (0.0f == pos.x && 0.0f == pos.y && 0.0f == pos.z) {
+                return 0;
+            }
+            getCamPosArray(cam);
+            V3Sub(&pos, &pos, (Vec *)cam);
+            normalizeVec(&pos);
+            angle = ((-vecGetYaw(&pos) + 0x4000) << 16) >> 16;
+        } else {
+            pos.x = getObjMtx(model->joints[joint].jobj)[0][2];
+            pos.y = getObjMtx(model->joints[joint].jobj)[1][2];
+            pos.z = getObjMtx(model->joints[joint].jobj)[2][2];
+            angle = ((-vecGetYaw(&pos) - 0x4000) << 16) >> 16;
+        }
+        diff = angle_diff(angle, stageCamAngle);
+        if (diff < maxAngle) {
+            hide = 1;
+        }
+        if (!(flags & 1)) {
+            limit = stageFighterDepth - 10.0f;
+            if (m[2][3] < limit) {
+                hide = 0;
+            }
+        }
+    }
+    if (behind != 0 || hide != 0) {
+        HSD_JObjSetFlagsAll(model->joints[joint].jobj, 0x10);
+        if (!(flags & 1)) {
+            model->joints[joint].flags |= 0x10000;
+        }
+    } else {
+        HSD_JObjClearFlagsAll(model->joints[joint].jobj, 0x10);
+        if (!(flags & 1)) {
+            model->joints[joint].flags |= 0x20000;
+        }
+    }
+    return hide;
+}
+
+void stageCheckValues(Stage *stage, s32 unused1) {
+    s32 i;
+    for (i = 0; i < stage->wallCount; i++) {
+        STAGE_REPORT(stage->walls[i].flags);
+        STAGE_REPORT(stage->walls[i].unk4);
+    }
+    for (i = 0; i < stage->chunkCount; i++) {
+        STAGE_REPORT(stage->chunks[i].maxDamage);
+    }
+}

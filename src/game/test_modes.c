@@ -1,0 +1,4956 @@
+/* 0x80096D34-0x800A3C58. GUESS: file name from the content, the original is unknown; boundaries from constant pools. */
+#include "common.h"
+#include "math.h"
+#include "game/sys_init.h"
+#include "game/frame.h"
+#include "game/heap_task.h"
+#include "game/dbg_text.h"
+#include "game/pad_input.h"
+#include "game/dbg_menu.h"
+#include "game/sys_reset.h"
+#include "game/asset.h"
+#include "game/model.h"
+#include "game/col_test.h"
+#include "game/game.h"
+#include "game/edit.h"
+#include "game/name_entry.h"
+#include "game/dbg_game_menu.h"
+#include "game/chr.h"
+#include "game/sound.h"
+#include "game/test_modes.h"
+#include "game/util.h"
+#include "game/bone.h"
+#include "game/host_file.h"
+#include "game/movie_audio.h"
+#include "game/d_put.h"
+#include "game/hvqm_player.h"
+#include "game/mc_main.h"
+#include "game/saho_par.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/controller.h"
+#include "sysdolphin/baselib/displayfunc.h"
+#include "sysdolphin/baselib/fog.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/gobjproc.h"
+#include "sysdolphin/baselib/gobjuserdata.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/pobj.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/tev.h"
+#include "sysdolphin/baselib/video.h"
+#include "sysdolphin/baselib/wobj.h"
+#include "dolphin/card.h"
+#include "dolphin/dtk.h"
+#include "dolphin/gx.h"
+#include "dolphin/gx/GXStruct.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
+#include "stdio.h"
+#include "string.h"
+
+
+/* The flash of a hit: a disc that shows the screen, shrunk by uvScale. */
+typedef struct HitMark {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 flags; /* low digit: blend mode, second: colors, 0x100 to 0x1000: options */
+    /* 0x08 */ s32 timer;
+    /* 0x0C */ s32 fadeSpeed;
+    /* 0x10 */ s32 alpha; /* times 16 */
+    /* 0x14 */ s32 flashTime;
+    /* 0x18 */ u8 pad18[0x10];
+    /* 0x28 */ f32 pos[3];
+    /* 0x34 */ f32 radius;
+    /* 0x38 */ f32 uvScale[2];
+    /* 0x40 */ f32 shrinkSpeed;
+    /* 0x44 */ s32 unk44;
+} HitMark; /* size: 0x48 */
+
+static inline s16 Camera_GetFlagID(u32 flags) {
+    return (flags & 0xFFFF00) >> 8;
+}
+
+/* The other user data the test programs give to their objects; only the last is read. */
+typedef struct TestLight {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 kind;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+} TestLight; /* size: 0x8 */
+
+typedef struct TestMtx {
+    /* 0x00 */ f32 unk0[3];
+    /* 0x0C */ f32 unkC[3];
+    /* 0x18 */ Mtx unk18;
+    /* 0x48 */ Mtx unk48;
+} TestMtx; /* size: 0x78 */
+
+typedef struct TestJoint {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 count;
+    /* 0x0C */ HSD_JObj *jobj;
+} TestJoint; /* size: 0x10 */
+
+typedef struct TestModel {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+    /* 0x04 */ u16 unk4;
+    /* 0x06 */ u16 unk6;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ u32 unk10;
+    /* 0x14 */ u32 count;
+    /* 0x18 */ HSD_DObj **dobjs;
+} TestModel; /* size: 0x1C */
+
+/* debug report, compiled out in this build: only the arguments are evaluated */
+#define MODEL_REPORT (void)
+
+
+/* Descriptors for the debug cube (0x80189460) and the ground grid (0x8018968C). */
+typedef struct {
+    /* 0x0 */ s8 x, y, z;
+} S8Vtx;
+static S8Vtx sCubePos[14] __attribute__((aligned(32))) = {
+    { -100, 100, 100 }, { 100, 100, 100 }, { -100, -100, 100 }, { 100, -100, 100 }, { 100, -100, -100 },
+    { 100, 100, 100 }, { 100, 100, -100 }, { -100, 100, 100 }, { -100, 100, -100 }, { -100, -100, 100 },
+    { -100, -100, -100 }, { 100, -100, -100 }, { -100, 100, -100 }, { 100, 100, -100 }
+};
+static S8Vtx sCubeNrm[14] __attribute__((aligned(32))) = {
+    { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 1, 0, 0 },
+    { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 1, 0, 0 }, { -1, 0, 0 }
+};
+static u32 sCubeClr[14] __attribute__((aligned(32))) = {
+    0xFF000080, 0xFF000080, 0xFF000080, 0xFF000080, 0x80000080, 0xFF000080, 0x80000080,
+    0xFF000080, 0x80000080, 0xFF000080, 0x80000080, 0x80000080, 0x80000080, 0x80000080
+};
+static S8Vtx sSmallCubePos[14] __attribute__((aligned(32))) = {
+    { -50, 50, 50 }, { 50, 50, 50 }, { -50, -50, 50 }, { 50, -50, 50 }, { 50, -50, -50 },
+    { 50, 50, 50 }, { 50, 50, -50 }, { -50, 50, 50 }, { -50, 50, -50 }, { -50, -50, 50 },
+    { -50, -50, -50 }, { 50, -50, -50 }, { -50, 50, -50 }, { 50, 50, -50 }
+};
+static u32 sSmallCubeClr[14] __attribute__((aligned(32))) = {
+    0x00FF0080, 0x00FF0080, 0x00FF0080, 0x00FF0080, 0x00800080, 0x00FF0080, 0x00800080,
+    0x00FF0080, 0x00800080, 0x00FF0080, 0x00800080, 0x00800080, 0x00800080, 0x00800080
+};
+static HSD_VtxDescList sCubeVtxDesc[4] = {
+    { 9, 2, 1, 1, 0, 3, sCubePos },
+    { 10, 2, 0, 1, 0, 3, sCubeNrm },
+    { 11, 2, 1, 5, 0, 4, sCubeClr },
+    { 0xFF, 2, 0, 4, 0, 0, NULL }
+};
+static HSD_Material sCubeMaterial = { { 0x80, 0x80, 0x80, 0xFF }, { 0x80, 0x80, 0x80, 0xFF }, { 0x80, 0x80, 0x80, 0xFF }, 1.0f, 100.0f };
+static HSD_PObjDesc sCubePObjDesc = { NULL, NULL, sCubeVtxDesc, 0x8000, 0, NULL, { NULL } };
+static HSD_MObjDesc sCubeMObjDesc = { NULL, 2, NULL, &sCubeMaterial, NULL, NULL };
+static HSD_DObjDesc sCubeDObjDesc = { NULL, NULL, &sCubeMObjDesc, &sCubePObjDesc };
+static HSD_Joint sCubeJObjDesc = {
+    NULL, 0x40000, NULL, NULL, &sCubeDObjDesc, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, NULL, NULL
+};
+static HSD_VtxDescList sGridVtxDesc[4] = {
+    { 9, 3, 1, 4, 0, 12, NULL },
+    { 10, 3, 0, 1, 0, 3, NULL },
+    { 11, 3, 1, 5, 0, 4, NULL },
+    { 0xFF, 2, 0, 4, 0, 0, NULL }
+};
+static HSD_Material sGridMaterial = { { 0x80, 0x80, 0x80, 0xFF }, { 0x80, 0x80, 0x80, 0xFF }, { 0x80, 0x80, 0x80, 0xFF }, 0.5f, 50.0f };
+static HSD_PObjDesc sGridPObjDesc = { NULL, NULL, sGridVtxDesc, 0, 0, NULL, { NULL } };
+static HSD_MObjDesc sGridMObjDesc = { NULL, 0xC, NULL, &sGridMaterial, NULL, NULL };
+static HSD_DObjDesc sGridDObjDesc = { NULL, NULL, &sGridMObjDesc, &sGridPObjDesc };
+static HSD_Joint sGridJObjDesc = {
+    NULL, 0x50080, NULL, NULL, &sGridDObjDesc, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, NULL, NULL
+};
+
+/* Two test models, the second with an animation; nothing uses them. Their geometry is game
+   content, so the build takes it from the DOL (extract in config.yml). */
+extern HSD_DObjDesc testModel1DObj1;
+extern HSD_DObjDesc testModel1DObj2;
+extern HSD_DObjDesc testModel1DObj3;
+extern HSD_DObjDesc testModel1DObj4;
+extern HSD_DObjDesc testModel1DObj5;
+extern HSD_DObjDesc testModel1DObj6;
+extern HSD_DObjDesc testModel2DObj1;
+extern HSD_DObjDesc testModel2DObj5;
+extern HSD_DObjDesc testModel2DObj6;
+extern HSD_DObjDesc testModel2DObj7;
+extern HSD_Joint testModel2JObj1;
+extern HSD_Joint testModel2JObj2;
+extern HSD_Joint testModel2JObj3;
+extern HSD_Joint testModel2JObj4;
+extern HSD_AnimJoint testModel2AnimJoint1;
+extern HSD_AnimJoint testModel2AnimJoint2;
+extern HSD_AnimJoint testModel2AnimJoint3;
+extern HSD_AnimJoint testModel2AnimJoint4;
+
+u8 testModel1Pos[0x1DA0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Pos.inc"
+};
+u8 testModel1Nrm[0xB4C] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Nrm.inc"
+};
+HSD_Material testModel1Mat0 = { { 0x14, 0x12, 0x14, 0xFF }, { 0x3B, 0x38, 0x38, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj0 = { NULL, 0xC, NULL, &testModel1Mat0, NULL, NULL };
+HSD_Material testModel1Mat1 = { { 0x14, 0x12, 0x14, 0xFF }, { 0x3B, 0x38, 0x38, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj1 = { NULL, 0xC, NULL, &testModel1Mat1, NULL, NULL };
+HSD_Material testModel1Mat2 = { { 0x14, 0x12, 0x14, 0xFF }, { 0x3B, 0x38, 0x38, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj2 = { NULL, 0xC, NULL, &testModel1Mat2, NULL, NULL };
+HSD_Material testModel1Mat3 = { { 0x14, 0x12, 0x14, 0xFF }, { 0x3B, 0x38, 0x38, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj3 = { NULL, 0xC, NULL, &testModel1Mat3, NULL, NULL };
+HSD_Material testModel1Mat4 = { { 0x14, 0x12, 0x14, 0xFF }, { 0x3B, 0x38, 0x38, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj4 = { NULL, 0xC, NULL, &testModel1Mat4, NULL, NULL };
+HSD_Material testModel1Mat5 = { { 0x80, 0x08, 0x07, 0xFF }, { 0xB3, 0x0D, 0x0D, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj5 = { NULL, 0xC, NULL, &testModel1Mat5, NULL, NULL };
+HSD_Material testModel1Mat6 = { { 0x80, 0x80, 0x5C, 0xFF }, { 0xB3, 0xB3, 0x96, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel1MObj6 = { NULL, 0xC, NULL, &testModel1Mat6, NULL, NULL };
+HSD_VtxDescList testModel1Vtx[3] = {
+    { 9, 3, 1, 3, 12, 6, testModel1Pos },
+    { 10, 3, 0, 3, 14, 6, testModel1Nrm },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
+};
+u8 testModel1Disp0[0x1160] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp0.inc"
+};
+HSD_PObjDesc testModel1PObj0 = { NULL, NULL, testModel1Vtx, 0x8000, 139, testModel1Disp0, { NULL } };
+HSD_DObjDesc testModel1DObj0 = { NULL, &testModel1DObj1, &testModel1MObj6, &testModel1PObj0 };
+u8 testModel1Disp1[0x240] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp1.inc"
+};
+HSD_PObjDesc testModel1PObj1 = { NULL, NULL, testModel1Vtx, 0x8000, 18, testModel1Disp1, { NULL } };
+HSD_DObjDesc testModel1DObj1 = { NULL, &testModel1DObj2, &testModel1MObj5, &testModel1PObj1 };
+u8 testModel1Disp2[0x3E0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp2.inc"
+};
+HSD_PObjDesc testModel1PObj2 = { NULL, NULL, testModel1Vtx, 0x8000, 31, testModel1Disp2, { NULL } };
+HSD_DObjDesc testModel1DObj2 = { NULL, &testModel1DObj3, &testModel1MObj4, &testModel1PObj2 };
+u8 testModel1Disp3[0x780] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp3.inc"
+};
+HSD_PObjDesc testModel1PObj3 = { NULL, NULL, testModel1Vtx, 0x8000, 60, testModel1Disp3, { NULL } };
+HSD_DObjDesc testModel1DObj3 = { NULL, &testModel1DObj4, &testModel1MObj3, &testModel1PObj3 };
+u8 testModel1Disp4[0xB40] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp4.inc"
+};
+HSD_PObjDesc testModel1PObj4 = { NULL, NULL, testModel1Vtx, 0x8000, 90, testModel1Disp4, { NULL } };
+HSD_DObjDesc testModel1DObj4 = { NULL, &testModel1DObj5, &testModel1MObj2, &testModel1PObj4 };
+u8 testModel1Disp5[0x920] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp5.inc"
+};
+HSD_PObjDesc testModel1PObj5 = { NULL, NULL, testModel1Vtx, 0x8000, 73, testModel1Disp5, { NULL } };
+HSD_DObjDesc testModel1DObj5 = { NULL, &testModel1DObj6, &testModel1MObj1, &testModel1PObj5 };
+u8 testModel1Disp6[0x5A0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel1Disp6.inc"
+};
+HSD_PObjDesc testModel1PObj6 = { NULL, NULL, testModel1Vtx, 0x8000, 45, testModel1Disp6, { NULL } };
+HSD_DObjDesc testModel1DObj6 = { NULL, NULL, &testModel1MObj0, &testModel1PObj6 };
+HSD_Joint testModel1JObj = {
+    NULL, 0x10050080, NULL, NULL, &testModel1DObj0, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, -0.0f, 0.0f }, NULL, NULL
+};
+u8 testModel2Pos[0x1B20] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Pos.inc"
+};
+u8 testModel2Nrm[0x1548] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Nrm.inc"
+};
+HSD_Material testModel2Mat0 = { { 0x6D, 0xA4, 0xAA, 0xFF }, { 0x2E, 0xFF, 0xFF, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 0.448485f, 50.0f };
+HSD_MObjDesc testModel2MObj0 = { NULL, 0x6000000C, NULL, &testModel2Mat0, NULL, NULL };
+HSD_Material testModel2Mat1 = { { 0x58, 0x5C, 0x00, 0xFF }, { 0xA9, 0xB9, 0x22, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 107.27273f };
+HSD_MObjDesc testModel2MObj1 = { NULL, 0xC, NULL, &testModel2Mat1, NULL, NULL };
+HSD_Material testModel2Mat2 = { { 0x80, 0x80, 0x5C, 0xFF }, { 0xB3, 0xB3, 0x8A, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 85.454544f };
+HSD_MObjDesc testModel2MObj2 = { NULL, 0xC, NULL, &testModel2Mat2, NULL, NULL };
+HSD_Material testModel2Mat3 = { { 0x80, 0x80, 0x80, 0xFF }, { 0xB3, 0xB3, 0xB3, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel2MObj3 = { NULL, 0xC, NULL, &testModel2Mat3, NULL, NULL };
+HSD_Material testModel2Mat4 = { { 0x80, 0x80, 0x80, 0xFF }, { 0xB3, 0xB3, 0xB3, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f, 50.0f };
+HSD_MObjDesc testModel2MObj4 = { NULL, 0xC, NULL, &testModel2Mat4, NULL, NULL };
+HSD_VtxDescList testModel2Vtx[3] = {
+    { 9, 3, 1, 3, 12, 6, testModel2Pos },
+    { 10, 3, 0, 3, 14, 6, testModel2Nrm },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
+};
+u8 testModel2Disp0[0x1700] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp0.inc"
+};
+HSD_PObjDesc testModel2PObj0 = { NULL, NULL, testModel2Vtx, 0x8000, 184, testModel2Disp0, { NULL } };
+HSD_DObjDesc testModel2DObj0 = { NULL, &testModel2DObj1, &testModel2MObj1, &testModel2PObj0 };
+u8 testModel2Disp1[0x940] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp1.inc"
+};
+HSD_PObjDesc testModel2PObj1 = { NULL, NULL, testModel2Vtx, 0x8000, 74, testModel2Disp1, { NULL } };
+HSD_DObjDesc testModel2DObj1 = { NULL, NULL, &testModel2MObj0, &testModel2PObj1 };
+u8 testModel2Disp2[0x1C0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp2.inc"
+};
+HSD_PObjDesc testModel2PObj2 = { NULL, NULL, testModel2Vtx, 0x8000, 14, testModel2Disp2, { NULL } };
+HSD_DObjDesc testModel2DObj2 = { NULL, NULL, &testModel2MObj3, &testModel2PObj2 };
+u8 testModel2Disp3[0x1C0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp3.inc"
+};
+HSD_PObjDesc testModel2PObj3 = { NULL, NULL, testModel2Vtx, 0x8000, 14, testModel2Disp3, { NULL } };
+HSD_DObjDesc testModel2DObj3 = { NULL, NULL, &testModel2MObj4, &testModel2PObj3 };
+u8 testModel2Disp4[0xC0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp4.inc"
+};
+HSD_PObjDesc testModel2PObj4 = { NULL, NULL, testModel2Vtx, 0x8000, 6, testModel2Disp4, { NULL } };
+HSD_DObjDesc testModel2DObj4 = { NULL, &testModel2DObj5, &testModel2MObj2, &testModel2PObj4 };
+u8 testModel2Disp5[0x100] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp5.inc"
+};
+HSD_PObjDesc testModel2PObj5 = { NULL, NULL, testModel2Vtx, 0x8000, 8, testModel2Disp5, { NULL } };
+HSD_DObjDesc testModel2DObj5 = { NULL, &testModel2DObj6, &testModel2MObj2, &testModel2PObj5 };
+u8 testModel2Disp6[0x80] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp6.inc"
+};
+HSD_PObjDesc testModel2PObj6 = { NULL, NULL, testModel2Vtx, 0x8000, 4, testModel2Disp6, { NULL } };
+HSD_DObjDesc testModel2DObj6 = { NULL, &testModel2DObj7, &testModel2MObj2, &testModel2PObj6 };
+u8 testModel2Disp7[0x80] ATTRIBUTE_ALIGN(32) = {
+#include "assets/testModel2Disp7.inc"
+};
+HSD_PObjDesc testModel2PObj7 = { NULL, NULL, testModel2Vtx, 0x8000, 4, testModel2Disp7, { NULL } };
+HSD_DObjDesc testModel2DObj7 = { NULL, NULL, &testModel2MObj2, &testModel2PObj7 };
+HSD_Joint testModel2JObj0 = {
+    NULL, 0x30000000, &testModel2JObj1, NULL, NULL, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, NULL, NULL
+};
+HSD_Joint testModel2JObj1 = {
+    NULL, 0x100D0080, &testModel2JObj2, &testModel2JObj4, &testModel2DObj0, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, NULL, NULL
+};
+HSD_Joint testModel2JObj2 = {
+    NULL, 0x50080, NULL, &testModel2JObj3, &testModel2DObj2, { 0.0f, 0.0f, -6.283185f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.418171f }, NULL, NULL
+};
+HSD_Joint testModel2JObj3 = {
+    NULL, 0x50080, NULL, NULL, &testModel2DObj3, { 0.0f, 0.0f, -75.398224f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.749557f }, NULL, NULL
+};
+HSD_Joint testModel2JObj4 = {
+    NULL, 0x50080, NULL, NULL, &testModel2DObj4, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 5.167203f, 0.0f }, NULL, NULL
+};
+u8 testModel2Track0[9] = { 0x02, 0x00, 0x00, 0xD0, 0x05, 0x03, 0x79, 0x9B, 0x00 };
+HSD_FObjDesc testModel2FObj0 = { NULL, 9, 0.0f, 3, 0x2C, 0x88, testModel2Track0 };
+HSD_AObjDesc testModel2AObj0 = { 0x20000000, 720.0f, &testModel2FObj0, NULL };
+u8 testModel2Track1[23] = { 0x24, 0x00, 0x00, 0x50, 0x77, 0xD6, 0xBD, 0xCF, 0x05, 0xB5, 0xB4, 0x50, 0x77, 0xD6, 0xBD, 0x01, 0x9B, 0xB4, 0x50, 0x77, 0xD6, 0xBD, 0x00 };
+HSD_FObjDesc testModel2FObj1 = { NULL, 23, 0.0f, 3, 0x28, 0x00, testModel2Track1 };
+HSD_AObjDesc testModel2AObj1 = { 0x20000000, 720.0f, &testModel2FObj1, NULL };
+HSD_AnimJoint testModel2AnimJoint0 = { &testModel2AnimJoint1, NULL, NULL, NULL, 0 };
+HSD_AnimJoint testModel2AnimJoint1 = { &testModel2AnimJoint2, &testModel2AnimJoint4, NULL, NULL, 0 };
+HSD_AnimJoint testModel2AnimJoint2 = { NULL, &testModel2AnimJoint3, &testModel2AObj0, NULL, 0 };
+HSD_AnimJoint testModel2AnimJoint3 = { NULL, NULL, &testModel2AObj1, NULL, 0 };
+HSD_AnimJoint testModel2AnimJoint4 = { NULL, NULL, NULL, NULL, 0 };
+
+static s32 testFrameCount;
+static s16 testCamCount;
+static s16 testViewXBack;
+static s16 testViewYBack;
+static HSD_CObj *testCamMain; /* the camera the others copy their point of interest from */
+static s32 testGridVtxUncached;
+static s32 testCubeDList;
+static u32 testCubeDListSize;
+static s32 testGridDList;
+static u32 testGridDListSize;
+static Vec *testGridVtx;
+static u8 *testGridNormals;
+static s32 *testGridColors;
+static u32 testPrimFrame;
+static f32 testPrimScroll;
+static u8 testPrimImage;
+static u32 testTextFrame;
+static f32 testTextUnused; /* only set to 0 */
+static s32 testBoneFrame;
+static u32 testBoneFlags;
+static s32 testScreenFx;
+static CARDStat *testCardStats;
+static void *testCardBuffer;
+static u32 testRunMode;
+static f32 testSavedRotY;
+static s32 seqEditIndex;
+
+static char sNewFileName[0x24];
+static HSD_ObjAllocData testCamAllocData;
+static HSD_ObjAllocData testMtxAllocData;
+static HSD_ObjAllocData testJointAllocData;
+static HSD_ObjAllocData testModelAllocData;
+static u8 seqEditBuffer[0x1004];
+
+static s16 testCamSel = 1;
+static s16 testViewX = 0xA0;
+static s16 testViewY = 0x78;
+static f32 testCamWindowX = 160.0f;
+static f32 testCamWindowY = 120.0f;
+static f32 testPrimX = 320.0f;
+static f32 testPrimY = 240.0f;
+static u16 testPrimSize = 0x80;
+
+
+
+/* Memory card debug menu: testCardTask runs it, testCardMenuDraw draws it. */
+typedef struct CardMenu {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ u8 pad4[4];
+    /* 0x08 */ s16 x;
+    /* 0x0A */ s16 y;
+    /* 0x0C */ u32 result;
+    /* 0x10 */ s32 mode;
+    /* 0x14 */ u32 flags;
+    /* 0x18 */ s32 sel;
+    /* 0x1C */ u8 pad1C[8];
+    /* 0x24 */ s32 chan;
+    /* 0x28 */ s32 step;
+    /* 0x2C */ s32 confirm;
+    /* 0x30 */ u8 pad30[4];
+    /* 0x34 */ s32 op;
+    /* 0x38 */ u8 pad38[0xC];
+    /* 0x44 */ s32 scrollY;
+    /* 0x48 */ u8 pad48[0xC];
+    /* 0x54 */ s32 timer;
+    /* 0x58 */ u8 pad58[8];
+    /* 0x60 */ s32 shortage;
+    /* 0x64 */ s32 freeBytes;
+    /* 0x68 */ s32 freeFiles;
+    /* 0x6C */ s32 count; /* files found, or the banner/icon format of a new file */
+    /* 0x70 */ s32 blocks;
+    /* 0x74 */ u8 pad74[0x10];
+    /* 0x84 */ char *newName;
+    /* 0x88 */ CARDStat *files;
+} CardMenu;
+/* The menu that moves the joints of a fighter (testBoneMenuTask). */
+typedef struct JointEdit {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ u8 pad4[4];
+    /* 0x08 */ s16 x;
+    /* 0x0A */ s16 y;
+    /* 0x0C */ u8 padC[4];
+    /* 0x10 */ s32 cursor;
+    /* 0x14 */ u32 open;
+    /* 0x18 */ u8 pad18[0x48];
+    /* 0x60 */ s32 flags;
+    /* 0x64 */ s32 player;
+    /* 0x68 */ s32 joint;
+    /* 0x6C */ s32 kind;
+    /* 0x70 */ s32 freeCam; /* the camera does not follow the joint */
+    /* 0x74 */ f32 vec[4];
+    /* 0x84 */ void *mtx;
+} JointEdit;
+void testCamSelect(HSD_GObj *unused0) {
+    if ((padAll.held & 0x10) && (padAll.pressed & 0x800)) {
+        testCamSel += 1;
+        if (testCamSel > testCamAddCount(0)) {
+            testCamSel = 1;
+        }
+    }
+}
+
+/* not in the game, but its constant 50 is; GUESS: name and code */
+void testCamReset(HSD_GObj *gobj) {
+    TestCam *cam = gobj->user_data;
+    cam->pitch = cam->yaw = 0.0f;
+    cam->dist = 50.0f;
+}
+
+/* As in util.c; gen_fabsf of sysdolphin is the same. */
+static inline f32 absBits(f32 x) {
+    *(u32 *) &x &= 0x7FFFFFFF;
+    return x;
+}
+
+void testCamApply(HSD_GObj *gobj) {
+    TestCam *cam;
+    HSD_CObj *cobj;
+    HSD_WObj *interest;
+    s32 outOfRange;
+    Vec v;
+    Mtx rot;
+
+    cam = HSD_GObjGetUserData(gobj);
+    cobj = HSD_GObjGetHSDObj(gobj);
+    interest = HSD_CObjGetInterestWObj(cam->cobj);
+    v.y = 0.0f;
+    v.x = 0.0f;
+    v.z = cam->dist;
+    PSMTXRotRad(rot, 0x78, cam->pitch);
+    PSMTXMultVecSR(rot, &v, &v);
+    PSMTXRotRad(rot, 0x79, cam->yaw);
+    PSMTXMultVecSR(rot, &v, &v);
+    outOfRange = 0;
+    if (absBits(HSD_WObjGetPositionX(interest)) > 16777215.0f) {
+        outOfRange |= 1;
+    }
+    if (absBits(HSD_WObjGetPositionX(interest)) > 16777215.0f) {
+        outOfRange |= 2;
+    }
+    if (absBits(HSD_WObjGetPositionX(interest)) > 16777215.0f) {
+        outOfRange |= 4;
+    }
+    if (outOfRange != 0) {
+        HSD_WObjSetPositionX(interest, 0.0f);
+        HSD_WObjSetPositionY(interest, 0.0f);
+        HSD_WObjSetPositionZ(interest, 0.0f);
+    } else {
+        v.x += HSD_WObjGetPositionX(interest);
+        v.y += HSD_WObjGetPositionY(interest);
+        v.z += HSD_WObjGetPositionZ(interest);
+    }
+    HSD_CObjSetEyePosition(cobj, &v);
+}
+
+/* Removes the +-0.1 dead zone of an analog axis and rescales the rest to -1..1. */
+static inline f32 Pad_ApplyDeadZone(f32 v) {
+    if (v > -0.1f && v < 0.1f) {
+        return 0.0f;
+    }
+    return (v - 0.1f * ((v > 0.0f) ? 1 : -1)) / 0.9f;
+}
+
+void testCamInput(HSD_GObj *gobj, s32 flip) {
+    typedef struct { f32 x, y; } Stick;
+    TestCam *a = gobj->user_data;
+    HSD_CObj *b = gobj->hsd_obj;
+    Stick stick;
+    Stick trigger;
+    Vec v;
+    Mtx tmp;
+
+    if (a->no == testCamSel) {
+        a->flags &= ~1;
+    } else {
+        a->flags |= 1;
+    }
+    if (a->flags & 2) {
+        HSD_WObjSetPositionX(b->interest, HSD_WObjGetPositionX(HSD_CObjGetInterestWObj(a->cobj)));
+        HSD_WObjSetPositionY(b->interest, HSD_WObjGetPositionY(HSD_CObjGetInterestWObj(a->cobj)));
+        HSD_WObjSetPositionZ(b->interest, HSD_WObjGetPositionZ(HSD_CObjGetInterestWObj(a->cobj)));
+    }
+    if (padAll.held & 0x10) {
+        a->mode = 1;
+    } else {
+        a->mode = 0;
+    }
+    stick.x = HSD_PadCopyStatus[0].nml_subStickX;
+    stick.y = HSD_PadCopyStatus[0].nml_subStickY;
+    trigger.x = HSD_PadCopyStatus[0].nml_analogL;
+    trigger.y = HSD_PadCopyStatus[0].nml_analogR;
+    stick.x = Pad_ApplyDeadZone(stick.x);
+    stick.y = Pad_ApplyDeadZone(stick.y);
+    switch (a->mode) {
+    default:
+        a->mode = 0;
+    case 0:
+        switch (flip) {
+        case 1: stick.y *= -1.0f; break;
+        case 2: stick.x *= -1.0f; break;
+        }
+        a->yaw += M_PI / 60.0 * stick.x;
+        a->pitch -= M_PI / 60.0 * stick.y;
+        if (a->pitch < -1.5533431f) a->pitch = -1.5533431f;
+        if (a->pitch > 1.5533431f) a->pitch = 1.5533431f;
+        a->dist -= 0.025f * (a->dist * (trigger.y - trigger.x));
+        if (a->dist < 10.0f) a->dist = 10.0f;
+        if (a->dist > 10000.0f) a->dist = 10000.0f;
+        break;
+    case 1:
+        v.x = stick.x;
+        v.y = stick.y;
+        v.z = trigger.x - trigger.y;
+        PSMTXRotRad(tmp, 0x78, a->pitch);
+        PSMTXMultVecSR(tmp, &v, &v);
+        PSMTXRotRad(tmp, 0x79, a->yaw);
+        PSMTXMultVecSR(tmp, &v, &v);
+        wobjAddPositionX(b->interest, v.x);
+        wobjAddPositionY(b->interest, v.y);
+        wobjAddPositionZ(b->interest, v.z);
+        break;
+    }
+}
+
+void testCamProcLeft(HSD_GObj *gobj) {
+    testCamInput(gobj, 0);
+    testCamApply(gobj);
+}
+
+void testCamProcRight(HSD_GObj *gobj) {
+    testCamInput(gobj, 1);
+    testCamApply(gobj);
+}
+
+void testCamProcOther(HSD_GObj *gobj) {
+    testCamInput(gobj, 2);
+    testCamApply(gobj);
+}
+
+void testCamProcBounce(HSD_GObj *gobj) {
+    HSD_CObj *h = gobj->hsd_obj;
+    s16 viewport[4] = { 0, 320, 0, 240 };
+    u16 scissor[4] = { 0, 320, 0, 240 };
+    s16 x, y;
+
+    if (testViewXBack != 0) {
+        testViewX -= 0x18;
+        if (testViewX <= 0) {
+            testViewX = 0;
+            testViewXBack = 0;
+        }
+    } else {
+        testViewX += 0x18;
+        if (testViewX >= 0x1400) {
+            testViewX -= testViewX - 0x1400;
+            testViewXBack = 1;
+        }
+    }
+    if (testViewYBack != 0) {
+        testViewY -= 0x18;
+        if (testViewY <= 0) {
+            testViewY = 0;
+            testViewYBack = 0;
+        }
+    } else {
+        testViewY += 0x18;
+        if (testViewY >= 0xF00) {
+            testViewY -= testViewY - 0xF00;
+            testViewYBack = 1;
+        }
+    }
+    x = testViewX;
+    y = testViewY;
+    viewport[0] += x >> 4;
+    viewport[1] += x >> 4;
+    viewport[2] += y >> 4;
+    viewport[3] += y >> 4;
+    scissor[0] += x >> 4;
+    scissor[1] += x >> 4;
+    scissor[2] += y >> 4;
+    scissor[3] += y >> 4;
+    HSD_CObjSetViewport(h, (HSD_RectS16 *) viewport);
+    HSD_CObjSetScissor(h, (HSD_RectU16 *) scissor);
+    testCamInput(gobj, 0);
+    testCamApply(gobj);
+}
+
+/* Moves the screen offset with a pad's analog stick, limited to one 320x240 screen. */
+static inline void Pad_MoveScreenOffset(s32 port) {
+    HSD_PadStatus *pad = &HSD_PadCopyStatus[port];
+    f32 x = pad->nml_stickX;
+    f32 y = pad->nml_stickY;
+    s32 sign;
+
+    if (x > -0.1f && x < 0.1f) {
+        x = 0.0f;
+    } else {
+        sign = (x > 0.0f) ? 1 : -1;
+        x = (x - 0.1f * sign) / 0.9f;
+    }
+    if (y > -0.1f && y < 0.1f) {
+        y = 0.0f;
+    } else {
+        sign = (y > 0.0f) ? 1 : -1;
+        y = (y - 0.1f * sign) / 0.9f;
+    }
+    testCamWindowX += 3.0f * x;
+    if (testCamWindowX < 0.0f) {
+        testCamWindowX = 0.0f;
+    } else if (testCamWindowX > 320.0f) {
+        testCamWindowX = 320.0f;
+    }
+    testCamWindowY -= 3.0f * y;
+    if (testCamWindowY < 0.0f) {
+        testCamWindowY = 0.0f;
+    } else if (testCamWindowY > 240.0f) {
+        testCamWindowY = 240.0f;
+    }
+}
+
+void testCamProcWindow(HSD_GObj *gobj) {
+    HSD_CObj *h = gobj->hsd_obj;
+    s16 viewport[4] = { 0, 320, 0, 240 };
+    u16 scissor[4] = { 0, 320, 0, 240 };
+
+    Pad_MoveScreenOffset(0);
+    viewport[0] += (s32)testCamWindowX;
+    viewport[1] += (s32)testCamWindowX;
+    viewport[2] += (s32)testCamWindowY;
+    viewport[3] += (s32)testCamWindowY;
+    scissor[0] += (s32)testCamWindowX;
+    scissor[1] += (s32)testCamWindowX;
+    scissor[2] += (s32)testCamWindowY;
+    scissor[3] += (s32)testCamWindowY;
+    HSD_CObjSetViewport(h, (HSD_RectS16 *) viewport);
+    HSD_CObjSetScissor(h, (HSD_RectU16 *) scissor);
+    testCamInput(gobj, 0);
+    testCamApply(gobj);
+}
+
+void testCamProcPause(HSD_GObj *gobj) {
+    testCamInput(gobj, 0);
+    if (pauseState.active != 0) {
+        testCamApply(gobj);
+    }
+}
+
+u16 testCamAddCount(s16 delta) {
+    if (delta != 0) {
+        testCamCount += delta;
+    }
+    return testCamCount;
+}
+
+void *testCamCreate(u64 linkPrios, u32 flags) {
+    HSD_WObjDesc a = { NULL, { 0.0f, 0.0f, 1.0f }, NULL };
+    HSD_WObjDesc b = { NULL, { 0.0f, 0.0f, 0.0f }, NULL };
+    HSD_CObjPerspectiveDesc c = {
+        NULL, 0, PROJ_PERSPECTIVE, { 0, 640, 0, 480 }, { 0, 640, 0, 480 }, NULL, NULL, 0.0f, NULL, 0.1f, 32768.0f, 40.0f, 1.27f
+    };
+    HSD_GObj *h;
+    TestCam *e;
+    HSD_CObj *cobj;
+    h = GObj_Create(0, 0, 0x80);
+    cobj = objListLoadCObj((HSD_CObjDesc *) &c, &a, &b);
+    gobjSetObj(h, gobjKindCObj, cobj);
+    if (testCamMain != NULL) {
+        e = testCamCallback(5, h, testCamMain);
+    } else {
+        e = testCamCallback(5, h, cobj);
+    }
+    if (flags & 0x80000000) {
+        e->no = Camera_GetFlagID(flags);
+    } else {
+        testCamCount++;
+        e->no = testCamCount;
+    }
+    GObj_SetupGXLinkMax(h, testCamGXProc, 10);
+    h->gxlink_prios = linkPrios;
+    if (flags & 0x40000000) {
+        e->flags |= 2;
+    }
+    switch ((u8)flags) {
+    case 1:
+        HSD_GObj_SetupProc(h, testCamProcRight, 0);
+        break;
+    case 2:
+        HSD_GObj_SetupProc(h, testCamProcOther, 0);
+        break;
+    case 0x10: {
+        s16 scissor[4] = { 0, 320, 0, 240 };
+        s16 viewport[4] = { 0, 320, 0, 240 };
+        HSD_CObjSetScissor(cobj, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(cobj, (HSD_RectS16 *) viewport);
+        HSD_GObj_SetupProc(h, testCamProcLeft, 0);
+        break;
+    }
+    case 0x11: {
+        s16 viewport[4] = { 320, 640, 0, 240 };
+        s16 scissor[4] = { 320, 640, 0, 240 };
+        HSD_CObjSetScissor(cobj, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(cobj, (HSD_RectS16 *) viewport);
+        HSD_GObj_SetupProc(h, testCamProcRight, 0);
+        break;
+    }
+    case 0x12: {
+        s16 viewport[4] = { 0, 320, 240, 480 };
+        s16 scissor[4] = { 0, 320, 240, 480 };
+        HSD_CObjSetScissor(cobj, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(cobj, (HSD_RectS16 *) viewport);
+        HSD_GObj_SetupProc(h, testCamProcOther, 0);
+        break;
+    }
+    case 0x13: {
+        s16 viewport[4] = { 320, 640, 240, 480 };
+        s16 scissor[4] = { 320, 640, 240, 480 };
+        HSD_CObjSetScissor(cobj, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(cobj, (HSD_RectS16 *) viewport);
+        HSD_GObj_SetupProc(h, testCamProcLeft, 0);
+        break;
+    }
+    case 0x80:
+        testCamMain = cobj;
+    case 0x81:
+        HSD_GObj_SetupProc(h, testCamProcPause, 0);
+        break;
+    case 0xF0:
+        HSD_GObj_SetupProc(h, testCamProcBounce, 0);
+        break;
+    case 0xF1:
+        HSD_GObj_SetupProc(h, testCamProcWindow, 0);
+        break;
+    case 0:
+        testCamMain = cobj;
+    default:
+        HSD_GObj_SetupProc(h, testCamProcLeft, 0);
+        break;
+    }
+    testCamApply(h);
+    return h;
+}
+
+void testLightFreeData(void *data) {
+    heapFree(&mainHeap, data);
+}
+
+HSD_GObj *testLightCreate(u8 gx_link, u32 params) {
+    HSD_WObjDesc posDesc = { NULL, { 100.0f, 100.0f, 100.0f }, NULL };
+    f32 attn = 100.0f;
+    HSD_LObjDesc lightDesc = { NULL, NULL, 0xD, 0, { 0x80, 0x80, 0x80, 0xFF }, NULL, NULL, { NULL } };
+    HSD_LObjDesc ambientDesc = { NULL, NULL, 0, 0, { 0x60, 0x60, 0x60, 0xFF }, NULL, NULL, { NULL } };
+    HSD_GObj *h;
+    HSD_LObj *lobj;
+    TestLight *pk;
+
+    h = GObj_Create(0x6000, 10, 0x80);
+    lightDescSet(&ambientDesc, &lightDesc, NULL, NULL);
+    lightDescSet(&lightDesc, NULL, &posDesc, (HSD_LightAttn *) &attn);
+    lobj = objListLoadLObj(&ambientDesc);
+    gobjSetObj(h, gobjKindLObj, lobj);
+    pk = heapAlloc(&mainHeap, sizeof(TestLight));
+    pk->kind = params >> 16;
+    pk->unk0 = 0;
+    pk->unk4 = 0;
+    pk->unk6 = 0;
+    GObj_InitUserData(h, 5, testLightFreeData, pk);
+    GObj_SetupGXLink(h, testLightGXProc, gx_link, params & 0xFF);
+    HSD_LObjAddAnimAll(lobj, 0);
+    HSD_LObjReqAnimAll(lobj, 0.0f);
+    switch ((params >> 8) & 0xFF) {
+    case 1: {
+        GXColor color = { 0x80, 0x00, 0x00, 0xFF };
+        HSD_LObj *next = (lobj == NULL) ? NULL : lobj->next;
+        HSD_LObjSetColor(next, color);
+        break;
+    }
+    case 2: {
+        GXColor color = { 0x00, 0x80, 0x00, 0xFF };
+        HSD_LObj *next = (lobj == NULL) ? NULL : lobj->next;
+        HSD_LObjSetColor(next, color);
+        break;
+    }
+    case 3: {
+        GXColor color = { 0x00, 0x00, 0x80, 0xFF };
+        HSD_LObj *next = (lobj == NULL) ? NULL : lobj->next;
+        HSD_LObjSetColor(next, color);
+        break;
+    }
+    }
+    HSD_GObj_SetupProc(h, fn_800B1104, 0);
+    return h;
+}
+
+s32 lightCountList(SceneData *scene) {
+    LightSetDesc **p = scene->lights;
+    s32 i = 0;
+    while (*p != NULL) {
+        p++;
+        i++;
+    }
+    return i;
+}
+
+/* A light's NULL-terminated anim list. */
+static inline HSD_LightAnim **getLightAnims(LightSetDesc *desc) {
+    HSD_LightAnim **anims = desc->anims;
+    return anims;
+}
+
+s32 testLightLoad(u8 gx_link, char *name, u32 params) {
+    LightSetDesc **p;
+    HSD_GObj *w;
+    HSD_LObj *lobj;
+    s32 i;
+    HSD_LightAnim **anims;
+    s32 count;
+    s32 no;
+    LightSetDesc **list;
+    s32 n;
+    Asset *h;
+    TestLight *pk;
+    h = assetLoad(name, 1);
+    if (h == NULL) {
+        return 0;
+    }
+    w = NULL; /* needs w as the counter: another variable gets another register */
+    p = list = h->sceneData->lights;
+    while (*p != NULL) {
+        p++;
+        w = (HSD_GObj *) ((s32) w + 1);
+    }
+    n = (s32) w;
+    for (i = 0; i < n; i++) {
+        LightSetDesc *desc;
+        w = GObj_Create(0x6000, 10, 0x80);
+        lobj = objListLoadLObj(list[i]->desc);
+        gobjSetObj(w, gobjKindLObj, lobj);
+        pk = heapAlloc(&mainHeap, sizeof(TestLight));
+        pk->kind = params >> 16;
+        pk->unk0 = 0;
+        pk->unk4 = 0;
+        pk->unk6 = 0;
+        GObj_InitUserData(w, 5, testLightFreeData, pk);
+        GObj_SetupGXLink(w, testLightGXProc, gx_link, 0x80);
+        desc = list[i];
+        no = 1;
+        if (desc->anims != NULL) {
+            anims = desc->anims;
+            count = 0;
+            while (*anims != NULL) {
+                anims++;
+                count++;
+            }
+            if (no - 1 < count) {
+                HSD_LObjAddAnimAll(lobj, getLightAnims(desc)[no - 1]);
+            }
+            HSD_LObjReqAnimAll(lobj, 0.0f);
+            HSD_GObj_SetupProc(w, gobjAnimAll, 0);
+        } else {
+            HSD_LObjAddAnimAll(lobj, 0);
+            HSD_LObjReqAnimAll(lobj, 0.0f);
+            HSD_GObj_SetupProc(w, fn_800B1104, 0);
+        }
+    }
+    return n;
+}
+
+/* Sends the cube's vertex indices from i on: position, normal and colour share one index. */
+static inline void cubeSendIndices(s32 i) {
+    for (; i < 14; i++) {
+        GXPosition1x8(i);
+        GXNormal1x8(i);
+        GXColor1x8(i);
+    }
+}
+
+void testCubeCallback(s32 op) {
+
+    switch (op) {
+    case 0: case 1: case 2: case 4: case 5:
+        testCubeDList = (s32) OSAllocFromHeap(__OSCurrHeap, 0xA0);
+        DCInvalidateRange((void *)testCubeDList, 0xA0);
+        GXBeginDisplayList((void *) testCubeDList, 0x80);
+        GXBegin(0x98, 0, 14);
+        cubeSendIndices(0);
+        testCubeDListSize = GXEndDisplayList();
+        DCFlushRange((void *)testCubeDList, 0xA0);
+        sCubePObjDesc.n_display = testCubeDListSize >> 5;
+        sCubePObjDesc.display = (void *)testCubeDList;
+        break;
+    case 6: case 7: case 8:
+        GXCallDisplayList((void *) testCubeDList, testCubeDListSize);
+        break;
+    case 14: case 15:
+        OSFreeToHeap(__OSCurrHeap, (void *) testCubeDList);
+        break;
+    }
+}
+
+void testGridSendLines(void) {
+    s32 i, j;
+    for (i = 0; i < 0x65; i++) {
+        GXBegin(0xB0, 0, 0x65);
+        for (j = 0; j < 0x65; j++) {
+            GXPosition1x16(i * 0x65 + j);
+            GXNormal1x16(i * 0x65 + j);
+            GXColor1x16(i * 0x65 + j);
+        }
+    }
+    for (i = 0; i < 0x65; i++) {
+        GXBegin(0xB0, 0, 0x65);
+        for (j = 0; j < 0x65; j++) {
+            GXPosition1x16(i + j * 0x65);
+            GXNormal1x16(i + j * 0x65);
+            GXColor1x16(i + j * 0x65);
+        }
+    }
+}
+
+/* Uncached view of a cached address. */
+static inline s32 gridGetUncached(Vec *vtx) {
+    return (s32)vtx + 0x40000000;
+}
+
+void testGridCallback(s32 op, s32 color) {
+    s32 j, i, k, n;
+
+    switch (op) {
+    case 0: case 1: case 2: case 4: case 5:
+        testGridVtx = (Vec *)OSAllocFromHeap(__OSCurrHeap, 0x1DE2C);
+        testGridNormals = OSAllocFromHeap(__OSCurrHeap, 0x778B);
+        testGridColors = OSAllocFromHeap(__OSCurrHeap, 0x9F64);
+        DCInvalidateRange(testGridVtx, 0x1DE2C);
+        DCInvalidateRange(testGridNormals, 0x778B);
+        DCInvalidateRange(testGridColors, 0x9F64);
+        testGridVtxUncached = gridGetUncached(testGridVtx);
+        n = 0;
+        k = 0;
+        for (i = 0; i < 0x65; i++) {
+            for (j = 0; j < 0x65; j++) {
+                testGridVtx[k].x = 100.0f * j + -5000.0f;
+                testGridVtx[k].y = 0.0f;
+                testGridVtx[k].z = -(100.0f * i - 5000.0f);
+                testGridNormals[n] = 0;
+                testGridNormals[n + 1] = 1;
+                testGridNormals[n + 2] = 0;
+                testGridColors[k] = color;
+                n += 3;
+                k++;
+            }
+        }
+        sGridVtxDesc[0].vertex = testGridVtx;
+        sGridVtxDesc[1].vertex = testGridNormals;
+        sGridVtxDesc[2].vertex = testGridColors;
+        DCFlushRange(testGridVtx, 0x1DE2C);
+        DCFlushRange(testGridNormals, 0x778B);
+        DCFlushRange(testGridColors, 0x9F64);
+        testGridDList = (s32) OSAllocFromHeap(__OSCurrHeap, 0x4EEA0);
+        DCInvalidateRange((void *)testGridDList, 0x4EEA0);
+        GXBeginDisplayList((void *) testGridDList, 0x4EE80);
+        testGridSendLines();
+        testGridDListSize = GXEndDisplayList();
+        DCFlushRange((void *)testGridDList, 0x4EEA0);
+        sGridPObjDesc.n_display = testGridDListSize >> 5;
+        sGridPObjDesc.display = (void *)testGridDList;
+        break;
+    case 6: case 7: case 8:
+        GXCallDisplayList((void *) testGridDList, testGridDListSize);
+        break;
+    case 14: case 15:
+        OSFreeToHeap(__OSCurrHeap, testGridVtx);
+        OSFreeToHeap(__OSCurrHeap, testGridNormals);
+        OSFreeToHeap(__OSCurrHeap, testGridColors);
+        OSFreeToHeap(__OSCurrHeap, (void *) testGridDList);
+        break;
+    }
+}
+
+/* Number of entries in the DObj list testModelCallback returns. */
+static inline u32 list_getCount(TestModel *list) {
+    return list->count;
+}
+
+/* Entry i of that list. */
+static inline HSD_DObj *list_getDObj(TestModel *list, u32 i) {
+    return list->dobjs[i];
+}
+
+/* Adds render flags to a material and recompiles its TEV setup. */
+static inline void mobj_addFlags(HSD_MObj *mobj, u32 flags) {
+    HSD_MObjSetFlags(mobj, fn_8013DFC8(mobj) | flags);
+    HSD_MObjCompileTev(mobj);
+}
+
+void testModelLoad(u8 gx_link, char *name, u32 keepFlags) {
+    s32 polygons[2];
+    s32 vertices;
+    TestModel *list;
+    u32 j;
+    HSD_DObj *dobj;
+    HSD_MObj *mobj;
+    s32 i;
+    HSD_GObj *n29;
+    s32 n28;
+    SceneData *scene;
+    ModelDesc **arr;
+    Asset *t;
+
+    t = assetLoad(name, 1);
+    if (t == NULL) return;
+    scene = t->sceneData;
+    arr = scene->models;
+    for (i = 0; i < ptrListCount((u32 **) scene); i++) {
+        n28 = objListLoadJObj(arr[i]->joint);
+        n29 = GObj_Create(0x8000, 0x1E, 0x80);
+        gobjSetObj(n29, gobjKindJObj, (void *) n28);
+        if (keepFlags == 0) {
+            list = testModelCallback(5, n29);
+            for (j = 0; j < list_getCount(list); j++) {
+                dobj = list_getDObj(list, j);
+                if (dobj != NULL) {
+                    mobj = dobj ? dobj->mobj : NULL;
+                    if (mobj != NULL) {
+                        mobj_addFlags(mobj, 0x40000000);
+                    }
+                }
+            }
+        }
+        GObj_SetupGXLink(n29, HSD_GObj_JObjCallback, gx_link, 0x80);
+        jobjCountPolygons(n28, polygons, &vertices);
+    }
+}
+
+void testModelInitData(HSD_GObj *gobj, TestModel *data) {
+    HSD_DObj *p;
+    u32 n;
+    HSD_JObj *jobj;
+    u32 i, cnt;
+    data->unk2 = 0;
+    data->unk0 = 0;
+    data->unk6 = 0;
+    data->unk4 = 0;
+    data->unk8 = 0.0f;
+    data->unkC = 0;
+    data->unk10 = 0;
+    if (gobj != NULL) {
+        jobj = gobj->hsd_obj;
+    }
+    if (jobj != NULL) {
+        jobjCountReset();
+        jobjCountTree(jobj, 0xFF);
+        n = jobjCountGet(0);
+        data->count = jobjCountGet(1);
+        data->dobjs = OSAllocFromHeap(__OSCurrHeap, data->count * 4);
+        DCInvalidateRange(data->dobjs, data->count * 4);
+        for (cnt = i = 0; i < n; i++) {
+            jobjCountReset();
+            for (p = HSD_JObjGetDObj(jobjFindNth(jobj, i, 0)); p != NULL; p = HSD_DObjGetNext(p)) {
+                if (cnt >= data->count) {
+                    /* GUESS: a report that the list is full; without one, blt + b becomes a single bge */
+                    MODEL_REPORT(i);
+                    break;
+                }
+                data->dobjs[cnt] = p;
+                cnt++;
+            }
+        }
+    } else {
+        data->count = 0;
+        data->dobjs = NULL;
+    }
+}
+
+/* not in the game, but its strings and initial values are; GUESS: name and code */
+void testTextPattern(HSD_GObj *gobj) {
+    u32 buf[64] = { 0 };
+    dbgPrintf("0123456789012345678901234567890123456789\n");
+    dbgPrintf(" 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9\n");
+    dbgPrintf("0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 \n");
+    dbgPrintf("                   9                    \n");
+    dbgPrintf("     2             9               7    \n");
+    dbgPrintf("0                                      0\n");
+    gobj->user_data = buf;
+    dbgSetCharSize(5.0f, 0.5f);
+    dbgSetCharSize(0.01f, 1.0f);
+}
+
+u32 testColorsUnused1[16] = {
+    0xFFFFFFFF, 0xFFFFFFE0, 0xFFFFFFC0, 0xFFFFFFA0, 0xFFFFFF80, 0xFFFFFF60, 0xFFFFFF40, 0xFFFFFF20,
+    0xFFFFFF00, 0xFFFFFF20, 0xFFFFFF40, 0xFFFFFF60, 0xFFFFFF80, 0xFFFFFFA0, 0xFFFFFFC0, 0xFFFFFFE0
+};
+f32 testPrimUV[4][2] = { { 0.0f, 0.0f }, { 0.1f, 0.0f }, { 0.1f, 0.13f }, { 0.0f, 0.13f } };
+u32 testColorsUnused2[16] = {
+    0xFFFFFFFF, 0xFFFFFFE0, 0xFFFFFFC0, 0xFFFFFFA0, 0xFFFFFF80, 0xFFFFFF60, 0xFFFFFF40, 0xFFFFFF20,
+    0xFFFFFF00, 0xFFFFFF20, 0xFFFFFF40, 0xFFFFFF60, 0xFFFFFF80, 0xFFFFFFA0, 0xFFFFFFC0, 0xFFFFFFE0
+};
+
+/* not in the game, but its strings are; GUESS: name and code */
+void testTextCharset(void) {
+    dbgPrintf("0123456789\n");
+    dbgPrintf("!\"#$%&'()*+,-./:;<=>?@[\\]^_{|}~\n");
+    dbgPrintf("ABCDEFGHIJKLMNOPQRSTUVWXYZ\n");
+    dbgPrintf("abcdefghijklmnopqrstuvwxyz\n");
+}
+
+Vec testTextDiscPos = { 0.0f, 64.0f, 0.0f };
+
+s32 testPrimTask(s32 *state, u32 msg) {
+    f32 w, h, x, y;
+
+    if (msg != 0) {
+        if (msg & 1) {
+            *state = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (*state) {
+    case 0:
+        *state += 1;
+        break;
+    case 1:
+        if (pauseState.active == 0) {
+            testPrimFrame += 1;
+        }
+        {
+            Vec start = { 0.0f, 0.0f, 0.0f };
+            Vec end = { 0.0f, 64.0f, 0.0f };
+            primAddLine(&start, &end, 0xFF000040, 0xFFFF, 6, 0);
+        }
+        {
+            Vec fan[5] = {
+                { 0.0f, 16.0f, 32.0f }, { 32.0f, 16.0f, 0.0f },
+                { 0.0f, 16.0f, -32.0f }, { -32.0f, 16.0f, 0.0f },
+                { 0.0f, 16.0f, 32.0f }
+            };
+            u32 colors[5] = { 0xFF000040, 0x0000FFFF, 0xFF000040, 0x0000FFFF, 0xFF000040 };
+            primAddLineStrip((f32 *) fan, colors, 5, 6, 0x200);
+        }
+        {
+            Vec pos = { 0.0f, 16.0f, 0.0f };
+            f32 size[2] = { 32.0f, 32.0f };
+            f32 uv[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
+            primAddSprite(1, &pos, size, -0x40, 0x10000000, testPrimImage << 8, NULL, 0.0f, 0x636);
+            uv[0][1] += testPrimScroll;
+            uv[1][1] += testPrimScroll;
+            uv[2][1] += testPrimScroll;
+            uv[3][1] += testPrimScroll;
+            primAddSprite(0x71, &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x10000, uv[0], 0.0f, 0x236);
+            uv[0][0] += testPrimScroll;
+            uv[1][0] += testPrimScroll;
+            uv[2][0] += testPrimScroll;
+            uv[3][0] += testPrimScroll;
+            pos.x = 64.0f;
+            primAddSprite(0x31, &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x20000, uv[0], 0.0f, 0x236);
+            pos.x = -64.0f;
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
+            pos.z += 64.0f;
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
+            pos.z += 64.0f;
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
+            pos.z += 64.0f;
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, testPrimFrame * 8 % 360, 0x236);
+            pos.z = 0.0f;
+            pos.x = 128.0f;
+            primAddSprite(0x29, &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x50000, NULL, testPrimFrame * 8 % 360, 0x236);
+        }
+        if (pauseState.active == 0) {
+            testPrimScroll += 0.01f;
+            if (testPrimScroll > 1.0f) {
+                testPrimScroll = 0.0f;
+            }
+            if (testFrameCount % 60 == 0) {
+                testPrimImage++;
+            }
+        }
+        {
+            Vec strip[10] = {
+                { 0.0f, 0.0f, 0.0f }, { 0.0f, 16.0f, 0.0f },
+                { 0.0f, 16.0f, 16.0f }, { 0.0f, 0.0f, 16.0f },
+                { 0.0f, -16.0f, 16.0f }, { 0.0f, -16.0f, 0.0f },
+                { 0.0f, -16.0f, -16.0f }, { 0.0f, 0.0f, -16.0f },
+                { 0.0f, 16.0f, -16.0f }, { 0.0f, 16.0f, 0.0f }
+            };
+            u32 colors[10] = { 0xFFFFFFFF }; /* not used */
+            f32 rot[4];
+            Vec pos;
+            f32 scale[2];
+            pos.x = rot[0] = pos.y = rot[1] = 0.0f;
+            pos.z = -64.0f;
+            rot[2] = 0.0f;
+            rot[3] = testPrimFrame % 360;
+            scale[0] = 0.9f;
+            scale[1] = 0.9f;
+            primAddTriFan(strip, (void *) -0x80, scale, rot, &pos, 10, 0x10000000, 0, 0x716);
+        }
+        {
+            Vec boxMin = { -16.0f, -16.0f, -16.0f };
+            Vec boxMax = { 16.0f, 16.0f, 16.0f };
+            f32 mtx[3][4];
+            PSMTXRotRad(mtx, 'y', 0.017453292f * (testPrimFrame * 8 % 360));
+            mtx[0][3] = 0.0f;
+            mtx[1][3] = -32.0f;
+            mtx[2][3] = 32.0f;
+            dbgDrawAxes(NULL, mtx, 1.0f);
+            dbgDrawBox(0, mtx, &boxMin, &boxMax, -1, 0x1C0000);
+        }
+        {
+            Vec centre = { 0.0f, 32.0f, 32.0f };
+            dbgDrawCross(NULL, &centre, -0x80, 1.0f);
+            dbgDrawCircle(0, &centre, -1, 16.0f);
+        }
+        w = testPrimSize / 640.0f;
+        h = testPrimSize / 480.0f;
+        x = testPrimX / 640.0f - w / 2.0f;
+        y = testPrimY / 480.0f - h / 2.0f;
+        testPrimUV[0][0] = x;
+        testPrimUV[0][1] = y;
+        testPrimUV[1][0] = x + w;
+        testPrimUV[1][1] = y;
+        testPrimUV[2][0] = x + w;
+        testPrimUV[2][1] = y + h;
+        testPrimUV[3][0] = x;
+        testPrimUV[3][1] = y + h;
+        spriteBeginCentered(0, 4);
+        spriteCurFlagsOr(0x1000);
+        spriteCurSetPos(testPrimX, testPrimY);
+        spriteCurSetSize(testPrimSize, testPrimSize);
+        spriteCurSetTexFlags(0x10);
+        spriteCurSetUV(testPrimUV[0]);
+        spriteCurClear();
+        if (pauseState.active == 0) {
+            testPrimX += 4.0f * padStates[0].stickX;
+            testPrimY -= 4.0f * padStates[0].stickY;
+        }
+        break;
+    case 0xF0:
+        *state = 0xF1;
+    case 0xF1:
+        taskDelete(state);
+        break;
+    }
+    return 0;
+}
+
+s32 testTextTask(s32 *state, u32 msg) {
+    f32 uv[2];
+
+    if (msg != 0) {
+        if (msg & 1) {
+            *state = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (*state) {
+    case 0:
+        testTextFrame = 0;
+        testTextUnused = 0.0f;
+        *state += 1;
+        break;
+    case 1:
+        if (pauseState.active == 0) {
+            testTextFrame += 1;
+        }
+        textPutPos(0x10, 0x40);
+        textPutSize(0x10, 0x10);
+        textPutColor(-0x80);
+        textPutStringPtr("START\n");
+        textPutStringPtr("TEST\n");
+        textPutScissor((testTextFrame % 640) - 0x80, testTextFrame % 640, 0xF0, 0x140);
+        textPutSprite(0x4000, (testTextFrame % 640) - 0x88, 0xE8, -0x80, 0x90, 0x60, 0);
+        textPutPushPos((testTextFrame % 640) - 0x80, 0x170 - (u8)testTextFrame);
+        textPutStringPtr("PUSH\n");
+        textPutStringPtr("012345689\n");
+        textPutStringPtr("----\n");
+        textPutScissor(0x140, 0x1C0, 0x12C, 0x17C);
+        textPutSprite(0, 0x138, 0x124, 0x80, 0x90, 0x60, 0);
+        textPutPushPos(0x140, 0x1AC - (u8)testTextFrame);
+        textPutStringPtr("PUSH\n");
+        textPutStringPtr("abcdefghi\n");
+        textPutStringPtr("jklmnopqr\n");
+        textPutStringPtr("stuvwxyz\n");
+        textPutStringPtr("POP\n");
+        textPutPopPos();
+        textPutScissor(0, 0, 0, 0);
+        textPutStringPtr("012345689\n");
+        textPutStringPtr("----\n");
+        textPutStringPtr("012345689\n");
+        textPutStringPtr("POP\n");
+        textPutPopPos();
+        textPutScissor(0, 0x280, 0, 0x1E0);
+        textPutStringPtr("TEST\n");
+        textPutStringPtr("END\n");
+        spriteBeginCentered(0x4000, 0);
+        spriteCurSetPos(0x140, 0xF0);
+        spriteCurFlagsOr(0x4000);
+        spriteCurClear();
+        spriteBeginCentered(0x9010, 4);
+        spriteCurSetPos(0x140, 0xF0);
+        spriteCurSetSize(0x2D0, 0x2D0);
+        spriteCurSetZ(-0x2710);
+        {
+            f32 t = 75.0f;
+            spriteCurSetRot(t, 0x200);
+        }
+        spriteCurSetRot(testTextFrame * 2, 0x800);
+        spriteCurClear();
+        if (pauseState.active == 0) {
+            testTextDiscPos.x += 0.4f * padStates[0].stickX;
+            testTextDiscPos.z -= 0.4f * padStates[0].stickY;
+        }
+        uv[0] = 0.9f;
+        uv[1] = 0.9f;
+        primFlagsOr(1);
+        primAddDisc(&testTextDiscPos, (u32 *) (-1), uv, 16.0f, 0.0f, 0x20, 0x10000000, 0, 0x700);
+        primFlagsAnd(-2);
+        if (padAll.held & 0x10) {
+            if (padAll.pressed & 4) {
+                HSD_VIData.current.vi.update_clr = 0;
+            }
+            if (padAll.pressed & 8) {
+                HSD_VIData.current.vi.update_clr = 1;
+            }
+        }
+        break;
+    case 0xF0:
+        *state = 0xF1;
+    case 0xF1:
+        taskDelete(state);
+        break;
+    }
+    return 0;
+}
+
+/* The test that shows the bones of two fighters. */
+typedef struct TestBoneWork {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 mode; /* 1: also runs in a pause */
+    /* 0x08 */ u32 modelCount;
+    /* 0x0C */ Chr *chrA;
+    /* 0x10 */ Chr *chrB;
+    /* 0x14 */ s32 joint;
+    /* 0x18 */ s32 unk18[4];
+} TestBoneWork; /* size 0x28 */
+
+static inline HSD_JObj *getJointObj(ModelJoint *joints, s32 index) {
+    return joints[index].jobj;
+}
+
+/* fields of the screen effect settings (testScreenFx): alpha in bits 8-15, mode in bits 4-7 */
+static inline u8 getEffectAlpha(s32 settings) {
+    return (settings >> 8) & 0xFF;
+}
+
+static inline u8 getEffectMode(s32 settings) {
+    return settings & 0xF0;
+}
+
+static inline void setVec3(Vec *v, f32 x, f32 y, f32 z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+/* angle of the joint markers: swings between -20 and 20 degrees */
+static inline f32 getMarkerAngle(s32 time) {
+    if (time % 80 >= 40) {
+        return 60.0f - (time % 80);
+    }
+    return -20.0f + (time % 80);
+}
+
+static f32 testBoneUnused[2][4] = { { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f } };
+static u8 testBoneAlpha1 = 0xFF;
+static u8 testBoneAlpha2 = 0xFF;
+
+s32 testBoneTask(TestBoneWork *work, u32 msg) {
+
+    if (msg != 0) {
+        if (msg & 1) {
+            work->state = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (work->state) {
+    case 0:
+        work->unk18[0] = 0;
+        work->unk18[1] = 0;
+        work->unk18[2] = 0;
+        work->unk18[3] = 0;
+        work->mode = 0;
+        work->joint = 5;
+        work->state++;
+    case 1:
+        if ((work->chrA = gameWork.chrs[0]) == NULL) {
+            break;
+        }
+        work->modelCount = 2;
+        if (work->chrA->forms[0].model != NULL) {
+            if (work->chrA->forms[0].model->count != 0) {
+                MODEL_REPORT("%d %x\n", work->chrA->forms[0].model->count, work->chrA->forms[0].model->joints);
+            }
+        } else {
+            work->modelCount--;
+        }
+        if (work->chrA->forms[1].model != NULL) {
+            if (work->chrA->forms[1].model->count != 0) {
+                MODEL_REPORT("%d %x\n", work->chrA->forms[1].model->count, work->chrA->forms[1].model->joints);
+            }
+        } else {
+            work->modelCount--;
+        }
+        if (work->modelCount < 2) {
+            break;
+        }
+        if ((work->chrB = gameWork.chrs[1]) != NULL) {
+            Model *model = work->chrA->forms[0].model;
+            Model *otherModel = work->chrB->forms[0].model;
+            BoneSlot *bone = &model->bones[6];
+            ModelJoint *joint = &otherModel->joints[6];
+            bone->target = joint->jobj;
+            work->state++;
+        }
+        break;
+    case 2: {
+        Model *model;
+        ModelJoint *joints;
+        if ((model = work->chrA->model) == NULL) {
+            break;
+        }
+        if ((padAll.held & 0x800) && (padAll.pressed & 0x200)) {
+            work->mode ^= 1;
+        }
+        if (pauseState.active != 0 && work->mode != 0) {
+            boneUpdate(model, work->chrA);
+        }
+        if (model->count == 0) {
+            break;
+        }
+        if (padAll.repeat & 1) {
+            work->joint--;
+            if (work->joint < 0) {
+                work->joint = model->count - 1;
+            }
+        } else if (padAll.repeat & 2) {
+            work->joint++;
+        }
+        if (work->joint >= model->count) {
+            work->joint = 0;
+        }
+        joints = model->joints;
+        if (joints != NULL) {
+            HSD_JObj *jobj;
+            void *handMtx;
+            if ((jobj = joints[work->joint].jobj) != NULL) {
+                BoneSlot *bones = model->bones;
+                void *mtx = jobjGetMtx(jobj);
+                MtxPtr envelopeMtx = jobj->envelopemtx;
+                dbgSetPos(0x10, 0xF0, 0);
+                jobjGetMtx(HSD_JObjGetChild(jobj));
+                if (envelopeMtx != NULL && bones[work->joint].parent != 0) {
+                    dbgDrawAxes(NULL, mtx, 1.0f);
+                    if (padAll.pressed & 0x10) {
+                        vec4Zero(bones[work->joint].vel);
+                        vec4Zero(bones[work->joint].rot);
+                    }
+                    if (testBoneFlags & 1) {
+                        s32 i;
+                        f32 angle;
+                        Vec pos;
+                        f32 size[3];
+                        u32 colors[18];
+                        if (testBoneFrame & 0x200) {
+                            colors[0] = 0xFFFF00FF;
+                            angle = 0.0f;
+                            for (i = 0; i < 17; i++) {
+                                colors[i + 1] = 0;
+                                if (angle >= 360.0f) {
+                                    angle -= 360.0f;
+                                }
+                                angle += 22.5f;
+                            }
+                            for (i = 3; i < 21; i++) {
+                                if (getJointObj(joints, i) != NULL) {
+                                    mtxGetTrans(jobjGetMtx(getJointObj(joints, i)), &pos);
+                                    primAddDisc(&pos, colors, NULL, 3.2f, angle, 0x10, 0, 0, 0x226);
+                                }
+                            }
+                        }
+                        size[0] = 1.0f;
+                        size[1] = 0.9f;
+                        colors[0] = 0xFFFFFFC0;
+                        angle = 0.0f;
+                        for (i = 0; i < 17; i++) {
+                            colors[i + 1] = 0xFFFFFF00;
+                            if (angle >= 360.0f) {
+                                angle -= 360.0f;
+                            }
+                            angle += 22.5f;
+                        }
+                        if (testBoneFlags & 2) {
+                            angle = getMarkerAngle(testBoneFrame);
+                        } else {
+                            angle = 0.0f;
+                        }
+                        for (i = 3; i < 21; i++) {
+                            if (getJointObj(joints, i) != NULL) {
+                                mtxGetTrans(jobjGetMtx(getJointObj(joints, i)), &pos);
+                                primAddDisc(&pos, colors, size, 3.2f, angle, 0x10, 0x10000000, 0, 0x616);
+                            }
+                        }
+                        if (work->chrB->model != NULL && work->chrB->model->count != 0) {
+                            ModelJoint *other = work->chrB->model->joints;
+                            if (other != NULL && other[work->joint].jobj != NULL && jobjGetMtx(other[work->joint].jobj) != NULL) {
+                                colors[0] = testBoneAlpha1 | 0xFFFF0000;
+                                angle = 0.0f;
+                                for (i = 0; i < 17; i++) {
+                                    colors[i + 1] = testBoneAlpha2;
+                                    if (angle >= 360.0f) {
+                                        angle -= 360.0f;
+                                    }
+                                    angle += 22.5f;
+                                }
+                                if (testBoneFlags & 2) {
+                                    angle = getMarkerAngle(testBoneFrame);
+                                } else {
+                                    angle = 0.0f;
+                                }
+                                for (i = 3; i < 21; i++) {
+                                    if (getJointObj(other, i) != NULL) {
+                                        mtxGetTrans(jobjGetMtx(getJointObj(other, i)), &pos);
+                                        primAddDisc(&pos, colors, size, 3.2f, angle, 0x10, 0x20000000, 0, 0x626);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if ((padAll.held & 0x810) == 0x810) {
+                        if ((testBoneFlags & 1) && (padAll.pressed & 0x400)) {
+                            testBoneFlags ^= 2;
+                        }
+                        if (padAll.pressed & 0x400) {
+                            testBoneFlags ^= 1;
+                        }
+                    }
+                }
+                dbgMoveTo(0x10, 0x178);
+                dbgPrintf("%d:Bone %d\n", work->mode, work->joint);
+                dbgSetPos(0, 0, 1);
+            } else {
+                if (testScreenFx & 0x40000) {
+                    s32 degrees;
+                    Vec strip[10] = {
+                            { 3.2f, 0.0f, 0.0f },
+                            { 0.0f, 1.6f, 0.0f },
+                            { 0.0f, 1.2f, 1.2f },
+                            { 0.0f, 0.0f, 1.6f },
+                            { 0.0f, -1.2f, 1.2f },
+                            { 0.0f, -1.6f, 0.0f },
+                            { 0.0f, -1.2f, -1.2f },
+                            { 0.0f, 0.0f, -1.6f },
+                            { 0.0f, 1.2f, -1.2f },
+                            { 0.0f, 1.6f, 0.0f },
+                    };
+                    f32 rot[4];
+                    Vec centre;
+                    f32 scale[2];
+                    HSD_JObj *leftHand;
+                    HSD_JObj *rightHand;
+                    scale[0] = 0.5f;
+                    scale[1] = 0.5f;
+                    primFlagsOr(1);
+                    if ((leftHand = getJointObj(joints, 10)) != NULL) {
+                        handMtx = jobjGetMtx(leftHand);
+                        setVec3((Vec *) rot, 1.0f, 0.0f, 0.0f);
+                        mtxMultVecSR((Vec *) rot, handMtx, (Vec *) rot);
+                        axisToRot(rot, rot);
+                        degrees = testBoneFrame * 8 % 360;
+                        rot[3] = degrees;
+                        mtxGetTrans(handMtx, &centre);
+                        primAddTriFan(strip, (void *) -1, scale, rot, &centre, 10, 0x10000000, 0, 0x716);
+                    }
+                    if ((rightHand = getJointObj(joints, 14)) != NULL) {
+                        handMtx = jobjGetMtx(rightHand);
+                        setVec3((Vec *) rot, 1.0f, 0.0f, 0.0f);
+                        mtxMultVecSR((Vec *) rot, handMtx, (Vec *) rot);
+                        axisToRot(rot, rot);
+                        degrees = testBoneFrame * 8 % 360;
+                        rot[3] = degrees;
+                        mtxGetTrans(handMtx, &centre);
+                        primAddTriFan(strip, (void *) -1, scale, rot, &centre, 10, 0x10000000, 0, 0x716);
+                    }
+                    primFlagsAnd(-2);
+                }
+                if (padAll.pressed & 0x800) {
+                    testScreenFx ^= 0x10000;
+                    if (testScreenFx & 0x10000) {
+                        testScreenFx ^= 0x40000;
+                    }
+                }
+                if (testScreenFx & 0x10000) {
+                    s32 blend;
+                    s32 mode;
+                    dbgSetPos(0x10, 0xF0, 0);
+                    dbgMoveTo(0x10, 0x168);
+                    dbgPrintf("Alpha %x %x\n", getEffectAlpha(testScreenFx), testScreenFx);
+                    dbgSetPos(0, 0, 1);
+                    spriteBegin(0, 3);
+                    blend = testScreenFx & 0xF;
+                    switch (blend) {
+                    default:
+                        testScreenFx &= ~0xF;
+                    case 0:
+                        spriteCurFlagsOr(6);
+                        break;
+                    case 1:
+                        spriteCurFlagsOr(0x16);
+                        break;
+                    case 2:
+                        spriteCurFlagsOr(0x26);
+                        break;
+                    case 3:
+                        spriteCurFlagsOr(0x36);
+                        break;
+                    case 4:
+                        spriteCurFlagsOr(0x46);
+                        break;
+                    case 5:
+                        spriteCurFlagsOr(0x56);
+                        break;
+                    }
+                    if (padAll.held & 0x100) {
+                        if (padAll.pressed & 4) {
+                            testScreenFx += 1;
+                        } else if (padAll.pressed & 8) {
+                            testScreenFx += 0x10;
+                        }
+                        if ((testScreenFx & 0xF0) > 0x80) {
+                            testScreenFx &= ~0xF0;
+                        }
+                    } else {
+                        u8 alpha = getEffectAlpha(testScreenFx);
+                        testScreenFx &= ~0xFF00;
+                        if (padAll.pressed & 4) {
+                            alpha += 0x10;
+                        } else if (padAll.pressed & 8) {
+                            alpha -= 0x10;
+                        }
+                        testScreenFx |= alpha << 8;
+                    }
+                    spriteCurSetPos(0, 0);
+                    spriteCurSetSize(0x280, 0x1E0);
+                    spriteCurSetAlpha(getEffectAlpha(testScreenFx));
+                    mode = getEffectMode(testScreenFx);
+                    switch (mode) {
+                    case 0:
+                        spriteCurSetTexFlags(0x10);
+                        break;
+                    case 0x10:
+                        spriteCurSetTexFlags(0x20);
+                        break;
+                    case 0x30:
+                        spriteCurSetTexFlags(0x10);
+                        spriteCurSetRGB(0, 0, 0);
+                        break;
+                    case 0x40:
+                        spriteCurSetTexFlags(0x20);
+                        spriteCurSetRGB(0, 0, 0);
+                        break;
+                    case 0x50:
+                        spriteCurSetRGB(0, 0, 0);
+                        break;
+                    case 0x60:
+                        spriteCurSetTexFlags(0x10);
+                        spriteCurSetRGB(0x80, 0x80, 0x80);
+                        break;
+                    case 0x70:
+                        spriteCurSetTexFlags(0x20);
+                        spriteCurSetRGB(0x80, 0x80, 0x80);
+                        break;
+                    case 0x80:
+                        spriteCurSetRGB(0x80, 0x80, 0x80);
+                        break;
+                    }
+                    spriteCurClear();
+                }
+            }
+        }
+        if (pauseState.active == 0) {
+            testBoneFrame++;
+        }
+        break;
+    }
+    case 0xF0:
+        work->state = 0xF1;
+    case 0xF1:
+        taskDelete(work);
+        break;
+    }
+    return 0;
+}
+
+/* not in the game, but its initial values are; GUESS: name and code */
+HSD_Fog *testFogLoad(void) {
+    HSD_FogDesc desc = { 2, NULL, 10.0f, 5000.0f, { 0x80, 0x80, 0x80, 0xFF } };
+    return HSD_FogLoadDesc(&desc);
+}
+
+s32 testFadeTask(s32 *p, u32 msg) {
+    if (msg != 0) {
+        if (msg & 1) {
+            p[0] = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (p[0]) {
+    case 0:
+        p[1] = -1;
+        p[0]++;
+        break;
+    case 1:
+        if ((padAll.held & 0x810) == 0x810 && (padAll.pressed & 0x100)) {
+            p[1]++;
+            switch (p[1]) {
+            default:
+                p[1] = 0;
+            case 0: case 1:
+                fadeStart(0, 0x1438);
+                fadeFromTo(1, 255.0f, 0.0f, 0.0f);
+                fadeFromTo(2, 5.0f, 0.0f, 0.0f);
+                break;
+            case 2: case 3:
+                fadeStart(0, 0x1438);
+                fadeFromTo(1, 240.0f, 0.0f, 0.0f);
+                fadeFromTo(2, 5.0f, 0.0f, 0.0f);
+                break;
+            case 4: case 5:
+                fadeStart(0, 0x14B8);
+                fadeFromTo(1, 255.0f, 0.0f, 0.0f);
+                fadeFromTo(2, 5.0f, 0.0f, 0.0f);
+                break;
+            case 6: case 7:
+                fadeStart(0, 0x1428);
+                fadeFromTo(1, 255.0f, 0.0f, 0.0f);
+                break;
+            case 8: case 9:
+                fadeStart(0, 0x1428);
+                fadeFromTo(1, 240.0f, 0.0f, 0.0f);
+                break;
+            case 10: case 11:
+                fadeStart(0, 0x14A8);
+                fadeFromTo(1, 255.0f, 0.0f, 0.0f);
+                break;
+            }
+            fadeFromTo(0, 0.0f, 255.0f, 60.0f);
+            fadeFromTo(3, 1.0f, 1.1f, 30.0f);
+            fadeSetLayer(2);
+            fadeSetHold(0x78);
+        }
+        if (fadeGetDone() & 8) {
+            if (!(fadeGetDone() & 1)) {
+                switch (p[1]) {
+                case 0: case 2: case 4: case 6: case 8: case 10:
+                    fadeTo(3, 0.99f, 30.0f);
+                    break;
+                case 1: case 3: case 5: case 7: case 9:
+                    break;
+                }
+            } else if (fadeGetHold() <= 0x3C) {
+                fadeTo(3, 1.0f, 60.0f);
+                fadeTo(0, 0.0f, 60.0f);
+                fadeFlagsOr(0x800);
+            }
+        }
+        break;
+    case 0xF0:
+        p[0] = 0xF1;
+    case 0xF1:
+        taskDelete(p);
+        break;
+    }
+    return 0;
+}
+
+void testBoneMenuDraw(JointEdit *p) {
+    s32 i;
+    s32 *pa = &p->player;
+    s32 *pb = &p->joint;
+    s32 *pc = &p->kind;
+    s32 *pf = &p->flags;
+    f32 *pq = p->vec;
+    dbgSetPos(p->x, p->y, 0);
+    dbgSetCharSize(9.0f, 12.0f);
+    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+    dbgPrintf("BONE CONTROL\n");
+    dbgPrintf("TSR FLAG %x\n", *pf & 1);
+    for (i = 0; i < 7; i++) {
+        if (i == p->cursor) {
+            dbgPrintf("   >");
+        } else {
+            dbgPrintf("    ");
+        }
+        switch (i) {
+        case 0:
+            dbgPrintf("PLR     : %d\n", *pa);
+            break;
+        case 1:
+            dbgPrintf("BONE_NO : %d\n", *pb);
+            break;
+        case 2:
+            dbgPrintf("MODE    : ");
+            switch (*pc) {
+            case 0:
+                dbgPrintf("ROTATE\n");
+                break;
+            case 1:
+                dbgPrintf("TRANS\n");
+                break;
+            case 2:
+                dbgPrintf("SCALE\n");
+                break;
+            }
+            break;
+        case 3:
+            dbgPrintf("TSR   X : %4.4f\n", pq[0]);
+            break;
+        case 4:
+            dbgPrintf("      Y : %4.4f\n", pq[1]);
+            break;
+        case 5:
+            dbgPrintf("      Z : %4.4f\n", pq[2]);
+            break;
+        case 6:
+            dbgPrintf("      W : %4.4f\n", pq[3]);
+            break;
+        }
+    }
+    if (p->mtx != NULL) {
+        dbgDrawAxes(0, p->mtx, 1.5f);
+    }
+    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+    dbgSetCharSize(12.0f, 12.0f);
+    dbgSetPos(0, 0, 1);
+}
+
+/* One frame of the joint editor; returns whether it is open. */
+static inline s32 JointEdit_Frame(JointEdit *m, Model **model, s32 *player, s32 *joint, s32 *kind, s32 *flags, f32 *val) {
+    ModelJoint *e;
+    u32 open;
+    s32 k;
+    Vec pos;
+
+    if (padAll.held & 0x10) {
+        padToggleFlagOnPress(&m->open, 0x200, 1);
+    }
+    open = m->open & 1;
+    if (open == 0) {
+        return open;
+    }
+    if (gameWork.chrs[*player] != NULL && (*model = gameWork.chrs[*player]->model) != NULL) {
+        if (*joint >= (*model)->count) {
+            *joint = 0;
+        }
+        e = &(*model)->joints[*joint];
+        *flags = e->flags;
+        if (gameWork.fight != NULL && pauseState.active == 0) {
+            if (padStates[0].pressed & 0x400) {
+                m->freeCam ^= 1;
+            }
+            if (gameWork.fight->camera != NULL) {
+                if (gameWork.fight->camera->mode != 0x10) {
+                    sysWork.msgArgs[0] = 0;
+                    sysWork.msgArgs[1] = 0x10;
+                    taskSendAll(0x400);
+                }
+                testCamControl(gameWork.fight->camera, 1);
+                if (!(m->freeCam & 1) && e->jobj != NULL) {
+                    mtxGetTrans(jobjGetMtx(e->jobj), &pos);
+                    testCamSetTarget(gameWork.fight->camera, &pos);
+                }
+            }
+        }
+        if ((*model)->count != 0) {
+            padAdjustWrapV(&m->cursor, 1, 7);
+            if (e->jobj != NULL) {
+                m->mtx = jobjGetMtx(e->jobj);
+            }
+            switch (*kind) {
+            case 0:
+                if (!(padAll.held & 0x10)) {
+                    axisToRot(val, (f32 *) &e->quat);
+                } else {
+                    val[0] = e->quat.x;
+                    val[1] = e->quat.y;
+                    val[2] = e->quat.z;
+                    val[3] = e->quat.w;
+                }
+                break;
+            case 1:
+                val[0] = e->translate.x;
+                val[1] = e->translate.y;
+                val[2] = e->translate.z;
+                val[3] = e->translateW;
+                break;
+            case 2:
+                val[0] = e->scale.x;
+                val[1] = e->scale.y;
+                val[2] = e->scale.z;
+                val[3] = e->scaleW;
+                break;
+            }
+            k = *kind;
+            switch (m->cursor) {
+            case 0:
+                padAdjustWrapH(player, 1, 2);
+                m->x = *player * 0x140 + 0x10;
+                break;
+            case 1:
+                padAdjustWrapH(joint, 1, (*model)->count);
+                break;
+            case 2:
+                padAdjustWrapH(kind, 1, 3);
+                break;
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+                switch (k) {
+                case 0:
+                    padAdjustClampHF(&m->vec[m->cursor - 3], 1.0f, 0.0f);
+                    break;
+                default:
+                    padAdjustClampHF(&m->vec[m->cursor - 3], 0.1f, 0.0f);
+                    break;
+                }
+                break;
+            }
+            switch (k) {
+            case 0:
+                if (!(padAll.held & 0x10)) {
+                    rotToAxis((f32 *) &e->quat, val);
+                } else {
+                    e->quat.x = val[0];
+                    e->quat.y = val[1];
+                    e->quat.z = val[2];
+                    e->quat.w = val[3];
+                }
+                break;
+            case 1:
+                e->translate.x = val[0];
+                e->translate.y = val[1];
+                e->translate.z = val[2];
+                e->translateW = val[3];
+                break;
+            case 2:
+                e->scale.x = val[0];
+                e->scale.y = val[1];
+                e->scale.z = val[2];
+                e->scaleW = val[3];
+                break;
+            }
+        }
+        testMenuDraw((TestMenu *) m);
+    }
+    return 1;
+}
+
+/* One frame of the joint editor; returns whether it is open. */
+
+s32 testBoneMenuTask(JointEdit *m, u32 msg) {
+    Model *model;
+    s32 *player = &m->player;
+    s32 *joint = &m->joint;
+    s32 *kind = &m->kind;
+    s32 *flags = &m->flags;
+    f32 *val = m->vec;
+
+    if (msg != 0) {
+        if (msg & 1) {
+            m->state = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (m->state) {
+    case 0:
+        testMenuInit((TestMenu *) m, testBoneMenuDraw, 0, 0x108);
+        *player = 0;
+        *joint = 0;
+        *kind = 0;
+        m->freeCam = 0;
+        m->state++;
+        break;
+    case 1:
+        JointEdit_Frame(m, &model, player, joint, kind, flags, val);
+        break;
+    case 0xF0:
+        m->state = 0xF1;
+    case 0xF1:
+        taskDelete(m);
+        break;
+    }
+    return 0;
+}
+
+static HSD_VtxDescList testCardBannerVtx[4] = {
+    { 9, 1, 0, 1, 0, 0, NULL },
+    { 0xB, 1, 1, 5, 0, 0, NULL },
+    { 0xD, 1, 1, 0, 7, 0, NULL },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
+};
+static HSD_VtxDescList testCardIconVtx[4] = {
+    { 9, 1, 0, 1, 0, 0, NULL },
+    { 0xB, 1, 1, 5, 0, 0, NULL },
+    { 0xD, 1, 1, 0, 7, 0, NULL },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
+};
+
+s32 testCardDrawBanner(s32 x, s32 y, u8 *buffer, CARDStat *stat) {
+    Mtx mtx;
+    GXTlutObj tlutObj;
+    GXTexObj texObj;
+    u8 *image;
+
+    if (!(stat->bannerFormat & 3)) {
+        return 1;
+    }
+    drawSetVtxDesc(testCardBannerVtx);
+    PSMTXIdentity(mtx);
+    GXSetNumTexGens(1);
+    GXLoadTexMtxImm(mtx, 0x1E, 1);
+    GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
+    GXInvalidateTexAll();
+    image = buffer + stat->offsetBanner;
+    if ((stat->bannerFormat & 3) == 1) {
+        GXInitTlutObj(&tlutObj, buffer + stat->offsetBannerTlut, 2, 0x100);
+        GXLoadTlut(&tlutObj, 0);
+        GXInitTexObjCI(&texObj, image, 0x60, 0x20, 9, 0, 0, 0, 0);
+    } else {
+        GXInitTexObj(&texObj, image, 0x60, 0x20, 5, 0, 0, 0);
+    }
+    GXLoadTexObj(&texObj, 0);
+    GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(0, 0, 0, 4);
+    texSetTevMode(0);
+    drawSetRenderMode(0x16, 0);
+    mtx[0][3] = x;
+    mtx[1][3] = y;
+    mtx[2][3] = -100.0f;
+    GXLoadPosMtxImm(mtx, 0);
+    GXSetCurrentMtx(0);
+    GXBegin(0x80, 0, 4);
+    GXPosition2s8(-0x60, -0x20);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0, 0);
+    GXPosition2s8(0x5F, -0x20);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0x80, 0);
+    GXPosition2s8(0x5F, 0x1F);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0x80, 0x80);
+    GXPosition2s8(-0x60, 0x1F);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0, 0x80);
+    return 0;
+}
+
+s32 testCardDrawIcon(s32 x, s32 y, s32 index, u8 *buffer, CARDStat *stat) {
+    Mtx mtx;
+    GXTlutObj tlutObj;
+    GXTexObj texObj;
+    u8 *image;
+    u16 speed;
+    s32 n;
+
+    speed = stat->iconSpeed;
+    for (n = 0; n < 8; n++) {
+        if (!(speed & 3)) {
+            break;
+        }
+        speed >>= 2;
+    }
+    if (index >= n) {
+        return 1;
+    }
+    drawSetVtxDesc(testCardIconVtx);
+    PSMTXIdentity(mtx);
+    GXSetNumTexGens(1);
+    GXLoadTexMtxImm(mtx, 0x1E, 1);
+    GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
+    GXInvalidateTexAll();
+    image = buffer + stat->offsetIcon[index];
+    if (((stat->iconFormat >> (index * 2)) & 3) == 1) {
+        GXInitTlutObj(&tlutObj, buffer + stat->offsetIconTlut, 2, 0x100);
+        GXLoadTlut(&tlutObj, 0);
+        GXInitTexObjCI(&texObj, image, 0x20, 0x20, 9, 0, 0, 0, 0);
+    } else {
+        GXInitTexObj(&texObj, image, 0x20, 0x20, 5, 0, 0, 0);
+    }
+    GXLoadTexObj(&texObj, 0);
+    GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(0, 0, 0, 4);
+    texSetTevMode(0);
+    drawSetRenderMode(0x16, 0);
+    mtx[0][3] = x;
+    mtx[1][3] = y;
+    mtx[2][3] = -100.0f;
+    GXLoadPosMtxImm(mtx, 0);
+    GXSetCurrentMtx(0);
+    GXBegin(0x80, 0, 4);
+    GXPosition2s8(-0x20, -0x20);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0, 0);
+    GXPosition2s8(0x1F, -0x20);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0x80, 0);
+    GXPosition2s8(0x1F, 0x1F);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0x80, 0x80);
+    GXPosition2s8(-0x20, 0x1F);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0, 0x80);
+    return 0;
+}
+
+void testCardMenuDraw(void *menu) {
+    CardMenu *p = menu;
+    s32 t, n;
+    CARDStat *e;
+    s32 i;
+
+    dbgSetPos(p->x, p->y, 0);
+    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+    dbgPrintf("MEMRY CARD : ");
+    if (OSGetFontEncode() == 1) {
+        dbgPrintf("JAPAN\n");
+    } else {
+        dbgPrintf("OVERSEAS\n");
+    }
+    dbgPrintf("SLOT CHECK %d : ", p->chan);
+    if (mcIsAbsent(p->chan) != 0) {
+        dbgPrintf("ERROR\n");
+    } else {
+        dbgPrintf("OK\n");
+    }
+    dbgPrintf("MOUNT CHECK : ");
+    if (mcIsUnmounted(p->chan) != 0) {
+        dbgPrintf("ERROR\n");
+        return;
+    }
+    dbgPrintf("OK\n");
+    if (p->mode == -1) {
+        t = p->flags;
+        if (t & 1) {
+            if (t & 2) {
+                dbgPrintfColor(0xFF0000FF, "FORMAT...");
+                if (p->result == 1) {
+                    dbgPrintf("OK\n");
+                    return;
+                }
+                if (p->result == 2) {
+                    dbgPrintf("ERROR\n");
+                    return;
+                }
+                dbgPrintf("\n");
+                return;
+            }
+            dbgPrintf("FORMAT\n");
+            if (p->sel != 0) {
+                dbgPrintf("\n[YES]  NO \n");
+                return;
+            }
+            dbgPrintf("\n YES  [NO]\n");
+            return;
+        }
+        dbgPrintfColor(0xFFFF00FF, "FORMAT\n");
+        return;
+    }
+    dbgPrintf("MEMORYSIZE %d MBIT : SECTOR %d BYTE\n", mcGetMemSize(p->chan), mcGetSectorSize(p->chan));
+    t = p->flags;
+    if (t & 1) {
+        switch (p->mode) {
+        case 0:
+            dbgPrintf("FILE %d\n", p->count);
+            dbgPrintf("FREE MEMORY %d BLOCKS(%d BYTE) : FILE %d\n", p->freeBytes / 8192, p->freeBytes, p->freeFiles);
+            n = p->step;
+            e = p->files;
+            switch (n) {
+            case 2:
+                dbgMoveTo(0x20, p->scrollY);
+                for (i = 0; i < p->count; i++) {
+                    if (p->sel == i) {
+                        dbgPrintfColor(0xFFFF00FF, "%s : %d BLOCKS\n", e[i].fileName, e[i].length >> 13);
+                    } else {
+                        dbgPrintf("%s : %d BLOCKS\n", e[i].fileName, e[i].length >> 13);
+                    }
+                }
+                return;
+            case 3: {
+                CARDStat *q = &e[p->sel];
+                dbgPrintfColor(0xFFFF00FF, "%s : %d BLOCKS\n", q->fileName, q->length >> 13);
+                for (i = 0; i < 5; i++) {
+                    switch (i) {
+                    case 0:
+                        if (p->op == i) dbgPrintfColor(0xFFFF00FF, "USB LOAD\n");
+                        else dbgPrintf("USB LOAD\n");
+                        break;
+                    case 1:
+                        if (p->op == i) dbgPrintfColor(0xFFFF00FF, "USB SAVE\n");
+                        else dbgPrintf("USB SAVE\n");
+                        break;
+                    case 2:
+                        if (p->op == i) dbgPrintfColor(0xFFFF00FF, "DELETE\n");
+                        else dbgPrintf("DELETE\n");
+                        break;
+                    case 3:
+                        if (p->op == i) dbgPrintfColor(0xFFFF00FF, "BANNER\n");
+                        else dbgPrintf("BANNER\n");
+                        break;
+                    case 4:
+                        if (p->op == i) dbgPrintfColor(0xFFFF00FF, "ICON\n");
+                        else dbgPrintf("ICON\n");
+                        break;
+                    }
+                }
+                return;
+            }
+            case 4: {
+                CARDStat *q = &e[p->sel];
+                dbgPrintfColor(0xFFFF00FF, "%s : %d BLOCKS\n", q->fileName, q->length >> 13);
+                if (p->flags & 2) {
+                    switch (p->op) {
+                    case 0: dbgPrintf("USB LOAD..."); break;
+                    case 1: dbgPrintf("USB SAVE..."); break;
+                    case 2: dbgPrintf("  DELETE..."); break;
+                    case 3: dbgPrintf(" BANNER "); break;
+                    case 4: dbgPrintf("  ICON  "); break;
+                    }
+                    if (p->result == 1) {
+                        dbgPrintf("OK\n");
+                        return;
+                    }
+                    if (p->result == 2) {
+                        dbgPrintf("ERROR\n");
+                        return;
+                    }
+                    dbgPrintf("\n");
+                    return;
+                }
+                switch (p->op) {
+                case 0: dbgPrintf("USB LOAD\n"); break;
+                case 1: dbgPrintf("USB SAVE\n"); break;
+                case 2: dbgPrintf("  DELETE\n"); break;
+                case 3: dbgPrintf(" BANNER \n"); break;
+                case 4: dbgPrintf("  ICON  \n"); break;
+                }
+                if (p->confirm != 0) {
+                    dbgPrintf("\n[YES]  NO \n");
+                    return;
+                }
+                dbgPrintf("\n YES  [NO]\n");
+                return;
+            }
+            }
+            break;
+        case 1:
+            dbgPrintf("CREATE\n");
+            dbgPrintf("FILENAME : %s\n", p->newName);
+            dbgPrintf("FREE MEMORY %d BLOCKS(%d BYTE) : FILE %d\n", p->freeBytes / 8192, p->freeBytes, p->freeFiles);
+            n = p->count;
+            dbgPrintf("USE BLOCKS %d  BNR %x ICON %x BLOCK %d\n", p->blocks + 1, n & 3, (n >> 4) & 0xF, mcGetHeaderBlocks(n));
+            if (p->flags & 2) {
+                dbgPrintfColor(0xFF0000FF, "SAVE...");
+                if (p->result == 1) {
+                    dbgPrintf("OK\n");
+                    return;
+                }
+                if (p->result == 2) {
+                    dbgPrintf("ERROR\n");
+                    return;
+                }
+                if (p->result == 3) {
+                    dbgPrintf("ERROR OVER BLOCK %d\n", p->shortage);
+                    return;
+                }
+                dbgPrintf("\n");
+                return;
+            } else {
+                if (p->sel != 0) {
+                    dbgPrintf("\n[YES]  NO \n");
+                    return;
+                }
+                dbgPrintf("\n YES  [NO]\n");
+                return;
+            }
+            break;
+        case 2:
+            if (t & 2) {
+                dbgPrintfColor(0xFF0000FF, "FORMAT...");
+                if (p->result == 1) {
+                    dbgPrintf("OK\n");
+                    return;
+                }
+                if (p->result == 2) {
+                    dbgPrintf("ERROR\n");
+                    return;
+                }
+                dbgPrintf("\n");
+                return;
+            }
+            dbgPrintf("FORMAT\n");
+            if (p->sel != 0) {
+                dbgPrintf("\n[YES]  NO \n");
+                return;
+            }
+            dbgPrintf("\n YES  [NO]\n");
+            return;
+        }
+    } else {
+        for (i = 0; i < 3; i++) {
+            switch (i) {
+            case 0:
+                if (p->mode == i) dbgPrintfColor(0xFFFF00FF, "FILE\n");
+                else dbgPrintf("FILE\n");
+                break;
+            case 1:
+                if (p->mode == i) dbgPrintfColor(0xFFFF00FF, "CREATE\n");
+                else dbgPrintf("CREATE\n");
+                break;
+            case 2:
+                if (p->mode == i) dbgPrintfColor(0xFFFF00FF, "FORMAT\n");
+                else dbgPrintf("FORMAT\n");
+                break;
+            }
+        }
+    }
+}
+
+static CardHeader testCardHeader = { "MEMORY CARD TEST", "FILE CREATE TEST", "Memory Card Create Test Sample Data" };
+
+static inline void CardMenu_CloseChan(s32 chan) {
+
+    if (mcIsUnmounted(chan) == 0) {
+        mcUnmount(chan);
+    }
+}
+
+static inline void CardMenu_SelectMode(CardMenu *m) {
+    s32 chan = m->chan;
+
+    if (padAdjustWrapH(&m->chan, 1, 2) != 0) {
+        CardMenu_CloseChan(chan);
+        m->mode = 0;
+    } else {
+        padAdjustWrapV(&m->mode, 1, 3);
+    }
+}
+
+s32 testCardTask(CardMenu *m, u32 msg) {
+    /* both return nothing, but this test reads a result */
+    s32 size;
+    OSCalendarTime td;
+    s32 i;
+    s32 n;
+    s32 chan;
+
+    if (msg != 0) {
+        if (msg & 1) {
+            m->state = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (m->state) {
+    case 0:
+        testMenuInit((TestMenu *) m, testCardMenuDraw, 0x10, 0x20);
+        mcInit(1);
+        m->newName = sNewFileName;
+        mcProbeFailed(m->chan);
+        m->state++;
+        break;
+    case 1:
+        if (mcCheckRemoved(m->chan) != 0) {
+            padAdjustWrapH(&m->chan, 1, 2);
+            mcProbeFailed(m->chan);
+        } else if (mcIsUnmounted(m->chan) != 0) {
+            if (padAdjustWrapH(&m->chan, 1, 2) == 0) {
+                n = mcMountMsg(m->chan);
+                if (n == 0) {
+                    mcCheckMsg(m->chan);
+                } else if (n == 0x2F) {
+                    m->mode = -1;
+                } else {
+                    mcUnmount(m->chan);
+                    m->mode = 0;
+                }
+            }
+        } else if (m->mode == -1) {
+            if (m->flags & 1) {
+                if (m->flags & 2) {
+                    if (m->result != 0) {
+                        if (--m->timer < 0) {
+                            m->flags &= ~3;
+                            mcUnmount(m->chan);
+                            m->mode = 0;
+                        }
+                    } else if (--m->timer < 0) {
+                        if (mcFormatMsg(m->chan) != 0) {
+                            m->result = 2;
+                        } else {
+                            m->result = 1;
+                        }
+                        m->timer = 60;
+                    }
+                } else {
+                    padAdjustWrapH(&m->sel, 1, 2);
+                    if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
+                        if (m->sel != 0) {
+                            m->timer = 60;
+                        } else {
+                            m->flags &= ~3;
+                        }
+                    } else {
+                        padClearFlagOnPress(&m->flags, 0x200, 1);
+                    }
+                }
+            } else {
+                chan = m->chan;
+                if (padAdjustWrapH(&m->chan, 1, 2) != 0) {
+                    CardMenu_CloseChan(chan);
+                    m->mode = 0;
+                }
+                if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
+                    m->result = 0;
+                    m->sel = 0;
+                    m->flags &= ~2;
+                }
+            }
+        } else {
+            if (mcGetMemSize(m->chan) == 0 || mcGetSectorSize(m->chan) != 0x2000 || mcGetEncoding(m->chan) == 0xFFFF) {
+                mcCheckMsg(m->chan);
+                mcUnmount(m->chan);
+                break;
+            }
+            if (m->flags & 1) {
+                switch (m->mode) {
+                case 0:
+                    if (mcGetFree(m->chan, &m->freeBytes, &m->freeFiles) != 0) {
+                        if (testCardStats != NULL) {
+                            heapFree(&mainHeap, testCardStats);
+                            testCardStats = NULL;
+                        }
+                        m->flags &= ~3;
+                        break;
+                    }
+                    switch (m->step) {
+                    case 0:
+                        testCardStats = heapAlloc(&mainHeap, 0x6C00);
+                        if (testCardStats == NULL) {
+                            m->flags &= ~1;
+                            break;
+                        }
+                        m->step++;
+                    case 1:
+                        m->count = 0;
+                        for (i = 0; i < 256; i++) {
+                            do {
+                                n = CARDGetStatus(m->chan, i, &testCardStats[m->count]);
+                            } while (n == -1);
+                            if (n == 0) {
+                                m->count++;
+                            }
+                        }
+                        if (m->count == 0) {
+                            heapFree(&mainHeap, testCardStats);
+                            testCardStats = NULL;
+                            m->flags &= ~1;
+                            break;
+                        }
+                        m->files = testCardStats;
+                        m->op = 0;
+                        m->scrollY = 0x68;
+                        m->step++;
+                        break;
+                    case 2:
+                        padAdjustClampH(&m->scrollY, -4, 0);
+                        padAdjustWrapV(&m->sel, 1, m->count);
+                        if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
+                            m->step++;
+                        } else if (padClearFlagOnPress(&m->flags, 0x200, 1) != 0) {
+                            heapFree(&mainHeap, testCardStats);
+                            testCardStats = NULL;
+                        }
+                        break;
+                    case 3:
+                        padAdjustWrapV(&m->op, 1, 5);
+                        if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
+                            m->confirm = 0;
+                            m->step++;
+                        } else if (padClearFlagOnPress(&m->flags, 0x200, 2) != 0) {
+                            m->step--;
+                        }
+                        break;
+                    case 4:
+                        if (m->flags & 2) {
+                            if (m->result != 0) {
+                                if (m->op > 2 && m->result == 1) {
+                                    if (padClearFlagOnPress(&m->flags, 0x300, 2) != 0) {
+                                        heapFree(&mainHeap, testCardBuffer);
+                                        testCardBuffer = NULL;
+                                        m->result = 0;
+                                    } else if (m->op == 3) {
+                                        if (testCardDrawBanner(0x80, 0xF0, testCardBuffer, &testCardStats[m->sel]) != 0) {
+                                            heapFree(&mainHeap, testCardBuffer);
+                                            testCardBuffer = NULL;
+                                            m->flags &= ~2;
+                                            m->result = 0;
+                                        }
+                                    } else {
+                                        for (n = 0; testCardDrawIcon(n * 64 + 64, 0xF0, n, testCardBuffer, &testCardStats[m->sel]) == 0; n++) {
+                                        }
+                                    }
+                                } else if (--m->timer < 0) {
+                                    m->flags &= ~2;
+                                    m->result = 0;
+                                    m->sel = 0;
+                                    m->step = 1;
+                                }
+                            } else if (--m->timer < 0) {
+                                m->timer = 60;
+                                switch (m->op) {
+                                case 0:
+                                    if (hostLoadFile(testCardStats[m->sel].fileName, &testCardBuffer, (u32 *) &size) != 0) {
+                                        m->result = 2;
+                                        break;
+                                    }
+                                    if (mcOpenMsg(m->chan, testCardStats[m->sel].fileName, (size + 0x1FFF) / 0x2000) != 0) {
+                                        m->result = 2;
+                                        heapFree(&mainHeap, testCardBuffer);
+                                        testCardBuffer = NULL;
+                                        break;
+                                    }
+                                    if (mcWrite(m->chan, testCardBuffer, (size + 0x1FFF) / 0x2000, 0, 2) != 0) {
+                                        m->result = 2;
+                                    } else {
+                                        m->result = 1;
+                                    }
+                                    heapFree(&mainHeap, testCardBuffer);
+                                    testCardBuffer = NULL;
+                                    mcClose(m->chan);
+                                    break;
+                                case 1:
+                                    if (mcOpenMsg(m->chan, testCardStats[m->sel].fileName, testCardStats[m->sel].length / 0x2000) != 0) {
+                                        m->result = 2;
+                                        break;
+                                    }
+                                    testCardBuffer = heapAlloc(&mainHeap, testCardStats[m->sel].length);
+                                    if (testCardBuffer == NULL) {
+                                        mcClose(m->chan);
+                                        m->result = 2;
+                                        break;
+                                    }
+                                    if (mcRead(m->chan, testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
+                                        heapFree(&mainHeap, testCardBuffer);
+                                        testCardBuffer = NULL;
+                                        mcClose(m->chan);
+                                        m->result = 2;
+                                        break;
+                                    }
+                                    if (hostSaveFile((u8 *) testCardStats[m->sel].fileName, NULL, 0, 0) == 0) {
+                                        hostSaveFile(NULL, testCardBuffer, testCardStats[m->sel].length, 1);
+                                        hostSaveFile(NULL, NULL, 0, 4);
+                                        m->result = 1;
+                                    } else {
+                                        m->result = 2;
+                                    }
+                                    heapFree(&mainHeap, testCardBuffer);
+                                    testCardBuffer = NULL;
+                                    mcClose(m->chan);
+                                    break;
+                                case 2:
+                                    if (mcDelete(m->chan, testCardStats[m->sel].fileName) == 0) {
+                                        m->result = 1;
+                                    } else {
+                                        m->result = 2;
+                                    }
+                                    mcCheckMsg(m->chan);
+                                    break;
+                                case 3:
+                                case 4:
+                                    if (mcOpenMsg(m->chan, testCardStats[m->sel].fileName, testCardStats[m->sel].length / 0x2000) != 0) {
+                                        m->result = 2;
+                                        mcGetError(m->chan);
+                                        break;
+                                    }
+                                    testCardBuffer = heapAlloc(&mainHeap, testCardStats[m->sel].length);
+                                    if (testCardBuffer == NULL) {
+                                        mcClose(m->chan);
+                                        m->result = 2;
+                                        break;
+                                    }
+                                    if (mcRead(m->chan, testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
+                                        heapFree(&mainHeap, testCardBuffer);
+                                        testCardBuffer = NULL;
+                                        mcClose(m->chan);
+                                        m->result = 2;
+                                        break;
+                                    }
+                                    mcClose(m->chan);
+                                    m->result = 1;
+                                    break;
+                                }
+                            }
+                        } else {
+                            padAdjustWrapH(&m->confirm, 1, 2);
+                            if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
+                                if (m->confirm != 0) {
+                                    m->timer = 60;
+                                } else {
+                                    m->flags &= ~2;
+                                    m->step--;
+                                }
+                            } else if (padClearFlagOnPress(&m->flags, 0x200, 2) != 0) {
+                                m->step--;
+                            }
+                        }
+                        break;
+                    }
+                    break;
+                case 1:
+                    if (mcGetFree(m->chan, &m->freeBytes, &m->freeFiles) == 0) {
+                        if (m->flags & 2) {
+                            if (m->result != 0) {
+                                if (--m->timer < 0) {
+                                    m->flags &= ~3;
+                                }
+                            } else if (--m->timer < 0) {
+                                m->timer = 60;
+                                if (mcCreateMsg(m->chan, sNewFileName, m->blocks + 1) != 0) {
+                                    m->result = 2;
+                                    break;
+                                }
+                                if (mcReadStat(m->chan) != 0) {
+                                    mcClose(m->chan);
+                                    mcDelete(m->chan, sNewFileName);
+                                    m->result = 2;
+                                    break;
+                                }
+                                testCardBuffer = heapAlloc(&mainHeap, (m->blocks + 1) * mcGetSectorSize(m->chan));
+                                if (testCardBuffer == NULL) {
+                                    mcClose(m->chan);
+                                    mcDelete(m->chan, sNewFileName);
+                                    m->result = 2;
+                                    break;
+                                }
+                                memset(testCardBuffer, 0, (m->blocks + 1) * mcGetSectorSize(m->chan));
+                                n = mcLoadIconsType(&testCardHeader, m->count);
+                                m->shortage = mcBuildHeader(m->chan, &testCardHeader, n, testCardBuffer, (m->blocks + 1) * mcGetSectorSize(m->chan));
+                                mcFreeTextures();
+                                if (m->shortage != 0) {
+                                    heapFree(&mainHeap, testCardBuffer);
+                                    testCardBuffer = NULL;
+                                    mcClose(m->chan);
+                                    mcDelete(m->chan, sNewFileName);
+                                    m->shortage = (m->shortage + 0x1FFF) / 0x2000;
+                                    m->result = 3;
+                                    break;
+                                }
+                                if (mcWrite(m->chan, testCardBuffer, m->blocks + 1, 0, 2) != 0) {
+                                    heapFree(&mainHeap, testCardBuffer);
+                                    testCardBuffer = NULL;
+                                    mcClose(m->chan);
+                                    mcDelete(m->chan, sNewFileName);
+                                    m->result = 2;
+                                    break;
+                                }
+                                if (mcWriteStat(m->chan) != 0) {
+                                    mcClose(m->chan);
+                                    mcDelete(m->chan, sNewFileName);
+                                    m->result = 2;
+                                } else {
+                                    mcClose(m->chan);
+                                    m->result = 1;
+                                }
+                                heapFree(&mainHeap, testCardBuffer);
+                                testCardBuffer = NULL;
+                            }
+                        } else {
+                            if (padAll.held & 0x400) {
+                                padAdjustClampH(&m->blocks, 1, 0x20);
+                            } else if (padAll.held & 0x800) {
+                                n = m->count & 3;
+                                m->count &= 0xFC;
+                                if (padAll.repeat & 1) {
+                                    n--;
+                                } else if (padAll.repeat & 2) {
+                                    n++;
+                                }
+                                n &= 3;
+                                m->count |= n;
+                                if (padAll.repeat & 8) {
+                                    m->count -= 0x10;
+                                } else if (padAll.repeat & 4) {
+                                    m->count += 0x10;
+                                }
+                                if (m->count < 0) {
+                                    m->count += 0x30;
+                                } else if (m->count >= 0x30) {
+                                    m->count -= 0x30;
+                                }
+                            } else {
+                                padAdjustWrapH(&m->sel, 1, 2);
+                            }
+                            if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
+                                if (m->sel != 0 && m->freeFiles != 0 && m->freeBytes >= (m->blocks + 1) * 0x2000) {
+                                    m->timer = 60;
+                                } else {
+                                    m->flags &= ~3;
+                                }
+                            } else {
+                                padClearFlagOnPress(&m->flags, 0x200, 1);
+                            }
+                        }
+                    } else {
+                        m->flags &= ~1;
+                    }
+                    break;
+                case 2:
+                    if (m->flags & 2) {
+                        if (m->result != 0) {
+                            if (--m->timer < 0) {
+                                m->flags &= ~3;
+                            }
+                        } else if (--m->timer < 0) {
+                            if (mcFormatMsg(m->chan) != 0) {
+                                m->result = 2;
+                            } else {
+                                m->result = 1;
+                            }
+                            m->timer = 60;
+                        }
+                    } else {
+                        padAdjustWrapH(&m->sel, 1, 2);
+                        if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
+                            if (m->sel != 0) {
+                                m->timer = 60;
+                            } else {
+                                m->flags &= ~3;
+                            }
+                        } else {
+                            padClearFlagOnPress(&m->flags, 0x200, 1);
+                        }
+                    }
+                    break;
+                }
+            } else {
+                CardMenu_SelectMode(m);
+                if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
+                    OSTicksToCalendarTime(OSGetTime(), &td);
+                    sprintf(sNewFileName, "%04d_%02d_%02d_%02d_%02d_%02d", td.year, td.mon + 1, td.mday, td.hour, td.min, td.sec);
+                    m->result = 0;
+                    m->sel = 0;
+                    m->step = 0;
+                    m->count = 0;
+                    m->blocks = 0;
+                    m->flags &= ~2;
+                }
+            }
+        }
+        testMenuDraw((TestMenu *) m);
+        break;
+    case 0xF0:
+        CardMenu_CloseChan(0);
+        CardMenu_CloseChan(1);
+        m->state = 0xF1;
+    case 0xF1:
+        taskDelete(m);
+        break;
+    }
+    return 0;
+}
+
+s32 hitMarkTask(HitMark *mark, u32 msg) {
+    u32 buf[0x22];
+    s32 i;
+    u16 flags;
+    s32 t;
+    if (msg != 0) {
+        if (msg & 1) {
+            mark->state = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (mark->state) {
+    case 0:
+        mark->timer = 0x1C;
+        mark->fadeSpeed = 0x89;
+        mark->alpha = 0xF00;
+        if (mark->flags & 0x400) {
+            mark->shrinkSpeed = mark->radius / 14.0f;
+        }
+        mark->flashTime = 4;
+        mark->state++;
+    case 1:
+        flags = 0x600;
+        switch (mark->flags & 0xF) {
+        case 0: flags |= 0x17; break;
+        case 1: flags |= 0x27; break;
+        case 2: flags |= 0x37; break;
+        case 3: flags |= 0x47; break;
+        case 4: flags |= 0x7; break;
+        }
+        switch (mark->flags & 0xF0) {
+        case 0x00:
+            buf[0] = -0x100;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 4) | 0xFFFFFF0F;
+            break;
+        case 0x10:
+            buf[0] = 0;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 4) | 0xF;
+            break;
+        case 0x20:
+            buf[0] = -1;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 4) | 0xFFFFFF0F;
+            break;
+        case 0x30:
+            buf[0] = 0xFF;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 4) | 0xF;
+            break;
+        case 0x80:
+            buf[0] = -0x100;
+            for (i = 1; i < 0x22; i++) buf[i] = ((mark->alpha >> 8) * 0x11111100) | 0xFF;
+            break;
+        case 0x90:
+            buf[0] = -1;
+            for (i = 1; i < 0x22; i++) buf[i] = ((mark->alpha >> 8) * 0x11111100) | 0xFF;
+            break;
+        case 0xA0:
+            buf[0] = -0x100;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 8) * 0x11111100;
+            break;
+        case 0xB0:
+            buf[0] = -1;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 8) * 0x11111100;
+            break;
+        }
+        if (mark->flags & 0x100) {
+            primAddDisc((Vec *) mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0x20000000, 0, flags);
+        } else if (mark->flags & 0x200) {
+            primAddDisc((Vec *) mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0, 0, flags);
+        } else {
+            primAddDisc((Vec *) mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0x10000000, 0, flags);
+        }
+        if ((mark->flags & 0x1000) && mark->flashTime != 0) {
+            spriteBeginCentered(0, 0);
+            spriteCurFlagsOr(0x46);
+            spriteCurSetPos(0x140, 0xF0);
+            spriteCurSetSize(0x280, 0x1E0);
+            spriteCurSetColor(0xFF);
+            spriteCurClear();
+        }
+        if (pauseState.active == 0) {
+            if (mark->flashTime != 0) {
+                mark->flashTime--;
+            }
+            mark->alpha -= mark->fadeSpeed;
+            t = mark->timer - 1;
+            mark->timer = t;
+            if (t <= 0) {
+                mark->state = 0xF0;
+            } else if (mark->timer < 0xE) {
+                if (mark->flags & 0x400) {
+                    mark->radius -= mark->shrinkSpeed;
+                } else {
+                    mark->radius *= 1.07f;
+                }
+            }
+        } else {
+            fn_8009E198(1);
+        }
+        break;
+    case 0xF0:
+        mark->state = 0xF1;
+    case 0xF1:
+        taskDelete(mark);
+        break;
+    }
+    return 0;
+}
+
+HitMark *hitMarkCreate(s32 flags, Vec *pos1, Vec *pos2, f32 radius, f32 scaleU, f32 scaleV) {
+    HitMark *p = (HitMark *) taskCreate(0xF, hitMarkTask, sizeof(HitMark));
+    if (pos1 != NULL && pos2 != NULL) {
+        p->pos[0] = 0.5f * (pos1->x + pos2->x);
+        p->pos[1] = 0.5f * (pos1->y + pos2->y);
+        p->pos[2] = 0.5f * (pos1->z + pos2->z);
+    } else if (pos1 != NULL) {
+        p->pos[0] = pos1->x;
+        p->pos[1] = pos1->y;
+        p->pos[2] = pos1->z;
+    } else {
+        p->pos[0] = pos2->x;
+        p->pos[1] = pos2->y;
+        p->pos[2] = pos2->z;
+    }
+    p->radius = radius;
+    p->uvScale[0] = scaleU;
+    p->uvScale[1] = scaleV;
+    p->state = 0;
+    p->flags = flags;
+    taskRun(p);
+    return p;
+}
+
+s32 fn_8009E198(s32 unused0) {
+    return 0;
+}
+
+s32 testMovieTask(s32 *work, u32 msg) {
+    void *r;
+
+    if (msg != 0) {
+        if (msg & 1) {
+            work[0] = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (work[0]) {
+    case 0:
+        work[6] = 0xC;
+        work[0]++;
+    case 1:
+        if (pauseState.active == 0) {
+            if (hvqmGetState() == 5) {
+                if (padAll.repeat & 0x40001) {
+                    work[6]--;
+                } else if (padAll.repeat & 0x80002) {
+                    work[6]++;
+                } else if (padAll.pressed & 0x100) {
+                    if (movieGetInfo(work[6]) != 0) {
+                        movieStart(work[6], 0);
+                    }
+                } else if (padAll.pressed & 0x400) {
+                    sndRequest(0x203, work[6], 0, 0);
+                    sndRequest(0x200, work[6], 0, 0);
+                } else if (padAll.pressed & 0x800) {
+                    bgmStop();
+                }
+            }
+            if (work[6] < 0xC) {
+                work[6] = 0xC;
+            }
+        }
+        dbgSetPos(0x10, 0x168, 0);
+        dbgPrintf("MOVIE NO : %d\n", work[6]);
+        r = movieGetInfo(work[6]);
+        if (r != 0) {
+            dbgPrintf("NAME : %s\n", r);
+        }
+        dbgSetPos(0, 0, 1);
+        break;
+    case 0xF0:
+        work[0] = 0xF1;
+    case 0xF1:
+        taskDelete(work);
+        break;
+    }
+    return 0;
+}
+
+s32 testMenu(u32 *runMode) {
+    s32 *st = &sysWork.result;
+    u32 *cnt;
+    s32 i;
+    u32 tmp;
+
+    switch (*st) {
+    case 0:
+        sysWork.menuResult = 0;
+        testFrameCount = 0;
+        pauseInit(0);
+        frameInit(0);
+        frameLoopBegin();
+        drawInit(0x100, 0);
+        testInitData();
+        testFrameStart();
+        *st = *st + 1;
+        break;
+    case 1:
+        cnt = &sysWork.padCount;
+        *cnt = 0;
+        testFrameWait();
+        padUpdate();
+        tmp = *runMode & 0xFF;
+        padAdjustWrapH((s32 *) &tmp, 1, 8);
+        *runMode = (*runMode & ~0xFF) | tmp;
+        dbgMoveTo(0x10, 0x10);
+        dbgPrintf("SHIBA SELECT\n");
+        dbgPrintf("    ");
+        switch (*runMode & 0xFF) {
+        case 0: dbgPrintf("NORMAL TEST\n"); break;
+        case 1: dbgPrintf("GAME TEST\n"); break;
+        case 2: dbgPrintf("FACE EDIT\n"); break;
+        case 3: dbgPrintf("SEQ EDIT\n"); break;
+        case 4: dbgPrintf("TXG VIEWER\n"); break;
+        case 5: dbgPrintf("MEMORY CARD\n"); break;
+        case 6: dbgPrintf("MOVIE TEST\n"); break;
+        case 7: dbgPrintf("EXIT\n"); break;
+        }
+        if (padClearFlagOnPress(runMode, 0x1000, 0) != 0) {
+            *st = *st + 1;
+        }
+        taskRunLists(5, 0x19);
+        HSD_GObj_RunProcs();
+        taskRunLists(0, 5);
+        fn_800A5C18();
+        frameDraw();
+        *cnt = HSD_PadGetRawQueueCount();
+        while (*cnt != 0) {
+            padUpdate();
+            taskRunLists(5, 0x19);
+            HSD_GObj_RunProcs();
+            taskRunLists(0, 5);
+            *cnt = *cnt - 1;
+        }
+        break;
+    case 2:
+        *st = *st + 1;
+        break;
+    case 3:
+        taskRunAll();
+        frameLoopEnd();
+        frameExit();
+        pauseExit();
+        modelFreeAll();
+        assetFreeByFlags(0xFF, 0x10000);
+        drawExit();
+        i = 0x31;
+        do {
+            gobjFreeList(i);
+        } while (--i >= 0);
+        *runMode &= ~0x200;
+        sysWork.unk50 = 0;
+        *st = 0;
+        break;
+    }
+    return sysWork.menuResult;
+}
+
+static inline u32 SwapWordBytes(u8 *src) {
+    u32 v = *src;
+    return (v << 24) | ((v >> 16) & 0xFF00) | (v & 0xFF00) | ((v >> 16) & 0xFF);
+}
+
+/* One word of the byte swap test loops in testRun: read as bytes, then as a word. */
+#define SWAP_BYTES(dst, src, n) \
+    (dst)[n] = ((src)[(n) * 4 + 3] << 24) | ((src)[(n) * 4] << 16) | ((src)[(n) * 4 + 2] << 8) | (src)[(n) * 4 + 1]
+#define SWAP_WORD(dst, src, n, v) \
+    v = ((u32 *)(src))[n]; \
+    (dst)[n] = ((v) << 24) | (((v) >> 16) & 0xFF00) | ((v) & 0xFF00) | (((v) >> 16) & 0xFF)
+
+s32 testRun(s32 unused0) {
+    u8 order[4] = { 0x10, 0x20, 0x30, 0x40 };
+    char name[0x4C];
+    s32 *st;
+    SysWork *work;
+    s32 *done;
+    u8 *a;
+    u8 *b;
+    u8 *src;
+    u32 *dst;
+    u32 v;
+    u32 start;
+    u32 end;
+    u32 time;
+    s32 i;
+
+    /* Byte swap speed test. Nothing uses the results: the reports were probably compiled out. */
+    (void)SwapWordBytes(order);
+    a = heapAlloc(&mainHeap, 0x64000);
+    b = heapAlloc(&mainHeap, 0x64000);
+    if (b != 0 && a != 0) {
+        src = a;
+        start = OSGetTick();
+        dst = (u32 *)b;
+        for (i = 0x19000; i > 0; i -= 8) {
+            SWAP_BYTES(dst, src, 0);
+            SWAP_BYTES(dst, src, 1);
+            SWAP_BYTES(dst, src, 2);
+            SWAP_BYTES(dst, src, 3);
+            SWAP_BYTES(dst, src, 4);
+            SWAP_BYTES(dst, src, 5);
+            SWAP_BYTES(dst, src, 6);
+            SWAP_BYTES(dst, src, 7);
+            src += 0x20;
+            dst += 8;
+        }
+        end = OSGetTick();
+        time = end - start;
+        src = a;
+        start = OSGetTick();
+        dst = (u32 *)b;
+        for (i = 0x19000; i > 0; i -= 8) {
+            SWAP_WORD(dst, src, 0, v);
+            SWAP_WORD(dst, src, 1, v);
+            SWAP_WORD(dst, src, 2, v);
+            SWAP_WORD(dst, src, 3, v);
+            SWAP_WORD(dst, src, 4, v);
+            SWAP_WORD(dst, src, 5, v);
+            SWAP_WORD(dst, src, 6, v);
+            SWAP_WORD(dst, src, 7, v);
+            src += 0x20;
+            dst += 8;
+        }
+        end = OSGetTick();
+        time = end - start;
+    }
+    if (a != 0) {
+        heapFree(&mainHeap, a);
+    }
+    if (b != 0) {
+        heapFree(&mainHeap, b);
+    }
+    sprintf(name, "\a\b\x1b\f\n\r\t\v");
+    for (i = 0; i < 64; i++) {
+        if (name[i] == 0) {
+            break;
+        }
+    }
+    testRunMode &= 0xFF;
+    testRunMode |= 0x200;
+    work = &sysWork;
+    work->unk50 = 0;
+    st = &work->result;
+    *st = 0;
+    hostInit();
+    do {
+        done = &work->menuResult;
+        switch (testRunMode & 0x3FF) {
+        default: testMenu(&testRunMode); break;
+        case 0: testNormal(); break;
+        case 1: testGame(); break;
+        case 2: testFaceEdit(); break;
+        case 3: testSeqEdit(); break;
+        case 4: testTxgViewer(); break;
+        case 5: testMemoryCard(); break;
+        case 6: testMovie(); break;
+        case 7:
+            work->menuResult = 1;
+            *st = -1;
+            break;
+        }
+        testFrameCount++;
+    } while (*st != -1 || *done != 1);
+    *done = 0;
+    hostExit();
+    return *done;
+}
+
+static s32 testFirstInit = 1;
+
+void testInitData(void) {
+    if (testFirstInit != 0) {
+        testCamCallback(0, 0, 0);
+        testMtxCallback(0, 0);
+        testJointCallback(0, 0);
+        testModelCallback(0, 0);
+        testFirstInit = 0;
+    }
+    objListClear();
+}
+
+void testZListProc(HSD_GObj *unused0) {
+    if (padAll.held & 0x800) {
+        if (padAll.pressed & 1) {
+            zlistSetMode(1, 1);
+        }
+        if (padAll.pressed & 2) {
+            zlistSetMode(0, 0);
+        }
+    }
+}
+
+void testDrawCross(Vec *p, u32 c0, u32 c1, f32 d) {
+    Mtx viewMtx;
+
+    HSD_ClearVtxDesc();
+    GXSetVtxAttrFmt(0, 9, 1, 4, 0);
+    GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
+    HSD_StateInitTev();
+    HSD_SetupRenderMode(0x48000002);
+    GXSetVtxDesc(9, 1);
+    GXSetVtxDesc(0xB, 1);
+    GXSetCurrentMtx(0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), viewMtx);
+    GXLoadPosMtxImm(viewMtx, 0);
+    HSD_StateSetLineWidth(6, 5);
+    GXBegin(0xA8, 0, 6);
+    GXPosition3f32(p->x + d, p->y, p->z); GXColor1u32(c0);
+    GXPosition3f32(p->x - d, p->y, p->z); GXColor1u32(c0);
+    GXPosition3f32(p->x, p->y + d, p->z); GXColor1u32(c0);
+    GXPosition3f32(p->x, p->y - d, p->z); GXColor1u32(c0);
+    GXPosition3f32(p->x, p->y, p->z + d); GXColor1u32(c1);
+    GXPosition3f32(p->x, p->y, p->z - d); GXColor1u32(c1);
+}
+
+void testDrawInterest(HSD_GObj *gobj, u32 pass) {
+    Vec pos;
+    HSD_CObj *cobj;
+    HSD_WObj *p;
+
+    cobj = HSD_CObjGetCurrent();
+    if ((pass == 0U) && (cobj != NULL) && ((p = HSD_CObjGetInterestWObj(cobj)) != NULL)) {
+        HSD_WObjGetPosition(p, &pos);
+        testDrawCross(&pos, -0x80, 0xFF000080, 1.0f);
+    }
+}
+
+void testCamFreeData(void *data) {
+    HSD_ObjFree(&testCamAllocData, data);
+}
+
+void testMtxFreeData(void *data) {
+    HSD_ObjFree(&testMtxAllocData, data);
+}
+
+void testJointFreeData(void *data) {
+    HSD_ObjFree(&testJointAllocData, data);
+}
+
+void testModelFreeData(void *data) {
+    TestModel *p = data;
+    if (p->dobjs != NULL) {
+        OSFreeToHeap(__OSCurrHeap, p->dobjs);
+    }
+    HSD_ObjFree(&testModelAllocData, p);
+}
+
+TestCam *testCamCallback(u8 op, HSD_GObj *gobj, HSD_CObj *cobj) {
+    TestCam *cam;
+    f32 z;
+    switch (op) {
+    case 0:
+        HSD_ObjAllocInit(&testCamAllocData, sizeof(TestCam), 4);
+        cam = NULL;
+        break;
+    case 4:
+        cam = HSD_ObjAlloc(&testCamAllocData);
+        if (cam != NULL) {
+            cam->flags = 0;
+            cam->unk2 = 0;
+            cam->mode = 0;
+            z = 0.0f;
+            cam->pitch = z;
+            cam->yaw = z;
+            cam->dist = 50.0f;
+            cam->cobj = cobj;
+        }
+        break;
+    case 5:
+        cam = HSD_ObjAlloc(&testCamAllocData);
+        if (cam != NULL) {
+            cam->flags = 0;
+            cam->unk2 = 0;
+            cam->mode = 0;
+            z = 0.0f;
+            cam->pitch = z;
+            cam->yaw = z;
+            cam->dist = 50.0f;
+            cam->cobj = cobj;
+            if (gobj != NULL) {
+                GObj_InitUserData(gobj, 0, testCamFreeData, cam);
+            }
+        }
+        break;
+    }
+    return cam;
+}
+
+TestMtx *testMtxCallback(u8 op, HSD_GObj *gobj) {
+    TestMtx *data;
+    switch (op) {
+    case 0:
+        HSD_ObjAllocInit(&testMtxAllocData, sizeof(TestMtx), 4);
+        data = NULL;
+        break;
+    case 4:
+        data = HSD_ObjAlloc(&testMtxAllocData);
+        if (data != NULL) {
+            data->unk0[0] = data->unk0[1] = data->unk0[2] = 0.0f;
+            data->unkC[0] = data->unkC[1] = data->unkC[2] = 0.0f;
+            mtxIdentity(data->unk18);
+            mtxIdentity(data->unk48);
+        }
+        break;
+    case 5:
+        data = HSD_ObjAlloc(&testMtxAllocData);
+        if (data != NULL) {
+            data->unk0[0] = data->unk0[1] = data->unk0[2] = 0.0f;
+            data->unkC[0] = data->unkC[1] = data->unkC[2] = 0.0f;
+            mtxIdentity(data->unk18);
+            mtxIdentity(data->unk48);
+            if (gobj != NULL) {
+                GObj_InitUserData(gobj, 1, testMtxFreeData, data);
+            }
+        }
+        break;
+    }
+    return data;
+}
+
+TestJoint *testJointCallback(u8 op, HSD_GObj *gobj) {
+    HSD_JObj *jobj;
+    TestJoint *data;
+    switch (op) {
+    case 0:
+        HSD_ObjAllocInit(&testJointAllocData, sizeof(TestJoint), 4);
+        data = NULL;
+        break;
+    case 4:
+        data = HSD_ObjAlloc(&testJointAllocData);
+        if (data != NULL) {
+            data->unk2 = 0;
+            data->unk0 = 0;
+            data->unk6 = 0;
+            data->unk4 = 0;
+            if (gobj != NULL) {
+                jobj = HSD_GObjGetHSDObj(gobj);
+            }
+            if (jobj != NULL) {
+                jobjCountReset();
+                jobjCountTree(jobj, 0xFF);
+                data->count = jobjCountGet(0);
+                data->jobj = jobj;
+            } else {
+                data->jobj = NULL;
+            }
+        }
+        break;
+    case 5:
+        data = HSD_ObjAlloc(&testJointAllocData);
+        if (data != NULL) {
+            data->unk2 = 0;
+            data->unk0 = 0;
+            data->unk6 = 0;
+            data->unk4 = 0;
+            if (gobj != NULL) {
+                jobj = HSD_GObjGetHSDObj(gobj);
+            }
+            if (jobj != NULL) {
+                jobjCountReset();
+                jobjCountTree(jobj, 0xFF);
+                data->count = jobjCountGet(0);
+                data->jobj = jobj;
+            } else {
+                data->jobj = NULL;
+            }
+            if (gobj != NULL) {
+                GObj_InitUserData(gobj, 2, testJointFreeData, data);
+            }
+        }
+        break;
+    }
+    return data;
+}
+
+TestModel *testModelCallback(u8 op, HSD_GObj *gobj) {
+    TestModel *data;
+    switch (op) {
+    case 0:
+        HSD_ObjAllocInit(&testModelAllocData, sizeof(TestModel), 4);
+        data = NULL;
+        break;
+    case 4:
+        data = HSD_ObjAlloc(&testModelAllocData);
+        if (data != NULL) {
+            testModelInitData(gobj, data);
+        }
+        break;
+    case 5:
+        data = HSD_ObjAlloc(&testModelAllocData);
+        if (data != NULL) {
+            testModelInitData(gobj, data);
+            if (gobj != NULL) {
+                GObj_InitUserData(gobj, 3, testModelFreeData, data);
+            }
+        }
+        break;
+    }
+    return data;
+}
+
+s32 testNormal(void) {
+    SysWork *g = &sysWork;
+    s32 *st = &g->result;
+    u32 *cnt;
+    s32 i;
+
+    switch (*st) {
+    case 0:
+        testFrameCount = 0;
+        sysWork.menuResult = 0;
+        drawInit(0x100, 0);
+        mcRunStartup(0);
+        fn_800C9A68();
+        testNormalInit();
+        pauseInit(1);
+        frameInit(0);
+        frameLoopBegin();
+        *st = *st + 1;
+        testFrameStart();
+        break;
+    case 1:
+        cnt = &sysWork.padCount;
+        *cnt = 0;
+        testFrameWait();
+        sysCheckReset();
+        padUpdate();
+        if (pauseUpdate(&padAll) < 0) {
+            *st = -1;
+        }
+        taskRunLists(0, 5);
+        HSD_GObj_RunProcs();
+        taskRunLists(5, 0x19);
+        if (padAll.held & 0x10) {
+            if (padAll.pressed & 0x200) {
+                mcStartLoad(0);
+            } else if (padAll.pressed & 0x400) {
+                mcStartSave(0);
+            }
+        }
+        fn_800A5C18();
+        frameDraw();
+        *cnt = HSD_PadGetRawQueueCount();
+        while (*cnt != 0) {
+            padUpdate();
+            if (pauseUpdate(&padAll) < 0) {
+                *st = -1;
+            }
+            taskRunLists(0, 5);
+            HSD_GObj_RunProcs();
+            taskRunLists(5, 0x19);
+            *cnt = *cnt - 1;
+        }
+        break;
+    case -1:
+        testCubeCallback(0xE);
+        testGridCallback(0xE, 0);
+        taskSendAll(1);
+        taskRunAll();
+        frameLoopEnd();
+        frameExit();
+        pauseExit();
+        modelFreeAll();
+        assetFreeByFlags(0xFF, 0x10000);
+        drawExit();
+        fn_800C9A6C();
+        i = 0x31;
+        do {
+            gobjFreeList(i);
+        } while (--i >= 0);
+        sysWork.menuResult = 1;
+        break;
+    }
+    return sysWork.menuResult;
+}
+
+/* Load a texture file and register it under an id. */
+static inline Txg *loadTexFile(char *name, s32 id) {
+    Txg *tex = txgLoad(name, 0x800);
+    texIdAdd(tex, id);
+    return tex;
+}
+
+static void testLoadTextures(void) {
+    loadTexFile("cmn/0010.txg", 0x4000);
+    loadTexFile("particle/rd61.txg", 0x9010);
+    loadTexFile("particle/hal_sml.txg", 0x9011);
+    loadTexFile("2d/default.txg", 0x9000);
+    loadTexFile("2d/tes10.txg", 0x9001);
+    loadTexFile("game/0100.txg", 0x9002);
+}
+
+void testNormalInit(void) {
+    HSD_GObj *h;
+    s32 flags;
+
+    testCubeCallback(0);
+    testGridCallback(0, 0xFF0080);
+    h = GObj_Create(0x9000, 0x14, 0);
+    HSD_GObj_SetupProc(h, testZListProc, 0);
+    h = GObj_Create(0x9000, 0x14, 0x80);
+    HSD_GObj_SetupProc(h, testCamSelect, 0);
+    testCamSel = 1;
+    testCamCount = 0;
+    testCamCreate(0x100001, 0);
+    testCamCreate(0x100002, 1);
+    testCamCreate(0x100004, 2);
+    testCamCreate(0x100008, 0);
+    testCamCreate(0x100001, 0x10);
+    flags = (testCamAddCount(0) << 8) & 0xFFFF00;
+    testCamCreate(0x100002, flags | 0x80000000 | 0x11);
+    testCamCreate(0x100004, flags | 0x80000000 | 0x12);
+    testCamCreate(0x100008, flags | 0x80000000 | 0x13);
+    testCamCreate(0x100001, 0xF0);
+    flags = (testCamAddCount(0) << 8) & 0xFFFF00;
+    testCamCreate(0x100001, flags | 0x80000000 | 0xF1);
+    h = GObj_Create(0x8000, 0x1E, 0x80);
+    GObj_SetupGXLink(h, testDrawInterest, 0x14, 0xFF);
+    HSD_GObj_SetupProc(h, fn_800B1104, 0);
+    testLightCreate(0, 0x80);
+    testLightCreate(1, 0x80);
+    testLightCreate(2, 0x80);
+    testLightCreate(3, 0x80);
+    testLightLoad(0, "stg/001/0000.dat", 0x80);
+    testModelLoad(0x14, "stg/001/0000.dat", 0);
+    testLoadTextures();
+    *taskCreate(0xF, testPrimTask, 8) = 0;
+    *taskCreate(0xF, testTextTask, 8) = 0;
+    *taskCreate(0xF, testFadeTask, 0x38) = 0;
+}
+
+/* GUESS: a function with the color as a value explains the frame of the three callers. */
+static inline void setClearColor(GXColor color) {
+    HSD_VIData.current.vi.clear_clr = color;
+}
+
+s32 testGame(void) {
+    SysWork *g = &sysWork;
+    s32 *state = &g->result;
+    switch (*state) {
+    case 0:
+        drawInit(0x100, 0);
+        optionData.roundTime = 4;
+        dbgRunGameMenu(0);
+        dbgRunGameMenu(1);
+        dbgRunPadMenu(0);
+        *state = 0;
+        gameWork.stage = dbgOptions.stage;
+        fightCreate(0);
+        chrCreate(0, dbgOptions.cpu[0], dbgOptions.type[0], dbgOptions.body[0], dbgOptions.chrFlags[0], dbgOptions.life[0], 0);
+        chrCreate(1, dbgOptions.cpu[1], dbgOptions.type[1], dbgOptions.body[1], dbgOptions.chrFlags[1], dbgOptions.life[1], 0);
+        chrCreate(2, dbgOptions.cpu[2], dbgOptions.type[2], dbgOptions.body[2], dbgOptions.chrFlags[2], dbgOptions.life[2], 0);
+        chrCreate(3, dbgOptions.cpu[3], dbgOptions.type[3], dbgOptions.body[3], dbgOptions.chrFlags[3], dbgOptions.life[3], 0);
+        gameApplyOptions(&optionData);
+        gameApplyDebugMenu(&dbgOptions);
+        fn_800C9A68();
+        testGameInit();
+        testFrameCount = 0;
+        sysWork.menuResult = 0;
+        pauseInit(1);
+        frameInit(0);
+        frameLoopBegin();
+        *state += 1;
+        testFrameStart();
+        break;
+    case 1: {
+        u32 *cnt;
+        frameWait();
+        frameRender();
+        *(cnt = &sysWork.padCount) = 0;
+        fn_800BBB48(0);
+        padUpdate();
+        if (pauseUpdate(&padAll) < 0) {
+            *state = -1;
+        }
+        taskRunLists(0, 5);
+        HSD_GObj_RunProcs();
+        taskRunLists(5, 0x19);
+        framePresent();
+        taskSendAll(8);
+        *cnt = HSD_PadGetRawQueueCount();
+        while (*cnt != 0) {
+            fn_800BBB48(0);
+            padUpdate();
+            if (pauseUpdate(&padAll) < 0) {
+                *state = -1;
+            }
+            taskRunLists(0, 5);
+            HSD_GObj_RunProcs();
+            taskRunLists(5, 0x19);
+            *cnt = *cnt - 1;
+        }
+        break;
+    }
+    case -1: {
+        GXColor clear = { 0, 0, 0, 0xFF };
+        s32 i;
+        setClearColor(clear);
+        taskSendAll(1);
+        taskRunAll();
+        frameLoopEnd();
+        frameExit();
+        pauseExit();
+        drawExit();
+        fn_800C9A6C();
+        i = 0x31;
+        do {
+            gobjFreeList(i);
+            i -= 1;
+        } while (i >= 0);
+        modelFreeAll();
+        assetFreeByFlags(0xFF, 0x10000);
+        padSetConfig(0);
+        sysWork.menuResult = 1;
+        break;
+    }
+    }
+    return sysWork.menuResult;
+}
+
+void testGameInit(void) {
+    s32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
+    HSD_GObj *h;
+    s32 *p;
+    h = GObj_Create(0x9000, 0x14, 0);
+    HSD_GObj_SetupProc(h, testZListProc, 0);
+    h = GObj_Create(0x9000, 0x14, 0x80);
+    HSD_GObj_SetupProc(h, testCamSelect, 0);
+    h = GObj_Create(0x8000, 0x1E, 0x80);
+    GObj_SetupGXLink(h, testDrawInterest, 0x14, 0xFF);
+    HSD_GObj_SetupProc(h, fn_800B1104, 0);
+    p = taskCreate(0xF, testBoneTask, 0x28);
+    *p = 0;
+    p = taskCreate(0xF, testFadeTask, 0x38);
+    *p = 0;
+    p = taskCreate(0xF, testBoneMenuTask, 0xA8);
+    *p = 0;
+}
+
+s32 testTxgViewer(void) {
+    s32 *st = &sysWork.result;
+    u32 *cnt;
+    s32 i;
+
+    switch (*st) {
+    case 0:
+        testFrameCount = 0;
+        sysWork.menuResult = 0;
+        drawInit(0x100, 0);
+        fn_800C9A68();
+        pauseInit(1);
+        frameInit(0);
+        frameLoopBegin();
+        *taskCreate(0xF, testTxgTask, 0x38) = 0;
+        testFrameStart();
+        *st = *st + 1;
+        break;
+    case 1:
+        cnt = &sysWork.padCount;
+        *cnt = 0;
+        testFrameWait();
+        sysCheckReset();
+        padUpdate();
+        if (pauseUpdate(&padAll) < 0) {
+            *st = -1;
+        }
+        taskRunLists(0, 5);
+        HSD_GObj_RunProcs();
+        taskRunLists(5, 0x19);
+        fn_800A5C18();
+        frameDraw();
+        *cnt = HSD_PadGetRawQueueCount();
+        while (*cnt != 0) {
+            padUpdate();
+            if (pauseUpdate(&padAll) < 0) {
+                *st = -1;
+            }
+            taskRunLists(0, 5);
+            HSD_GObj_RunProcs();
+            taskRunLists(5, 0x19);
+            *cnt = *cnt - 1;
+        }
+        break;
+    case -1:
+        taskSendAll(1);
+        taskRunAll();
+        frameLoopEnd();
+        frameExit();
+        pauseExit();
+        modelFreeAll();
+        assetFreeByFlags(0xFF, 0x10000);
+        drawExit();
+        fn_800C9A6C();
+        i = 0x31;
+        do {
+            gobjFreeList(i);
+        } while (--i >= 0);
+        sysWork.menuResult = 1;
+        break;
+    }
+    return sysWork.menuResult;
+}
+
+s32 testMemoryCard(void) {
+    s32 *st = &sysWork.result;
+    u32 *cnt;
+    s32 i;
+
+    switch (*st) {
+    case 0:
+        testFrameCount = 0;
+        sysWork.menuResult = 0;
+        drawInit(0x100, 0);
+        fn_800C9A68();
+        pauseInit(1);
+        frameInit(0);
+        frameLoopBegin();
+        *taskCreate(0xF, testCardTask, 0xA8) = 0;
+        testFrameStart();
+        *st = *st + 1;
+        break;
+    case 1:
+        cnt = &sysWork.padCount;
+        *cnt = 0;
+        testFrameWait();
+        sysCheckReset();
+        padUpdate();
+        if (pauseUpdate(&padAll) < 0) {
+            *st = -1;
+        }
+        taskRunLists(0, 5);
+        HSD_GObj_RunProcs();
+        taskRunLists(5, 0x19);
+        frameDraw();
+        *cnt = HSD_PadGetRawQueueCount();
+        while (*cnt != 0) {
+            padUpdate();
+            if (pauseUpdate(&padAll) < 0) {
+                *st = -1;
+            }
+            taskRunLists(0, 5);
+            HSD_GObj_RunProcs();
+            taskRunLists(5, 0x19);
+            *cnt = *cnt - 1;
+        }
+        break;
+    case -1:
+        taskSendAll(1);
+        taskRunAll();
+        frameLoopEnd();
+        frameExit();
+        pauseExit();
+        modelFreeAll();
+        assetFreeByFlags(0xFF, 0x10000);
+        drawExit();
+        fn_800C9A6C();
+        i = 0x31;
+        do {
+            gobjFreeList(i);
+        } while (--i >= 0);
+        sysWork.menuResult = 1;
+        break;
+    }
+    return sysWork.menuResult;
+}
+
+s32 testMovie(void) {
+    s32 *st = &sysWork.result;
+    s32 i;
+
+    switch (*st) {
+    case 0:
+        testFrameCount = 0;
+        sysWork.menuResult = 0;
+        drawInit(0x100, 0);
+        fn_800C9A68();
+        pauseInit(1);
+        frameInit(0);
+        frameLoopBegin();
+        *taskCreate(0x13, testMovieTask, 0x38) = 0;
+        testFrameStart();
+        OSCheckActiveThreads();
+        *st = *st + 1;
+        break;
+    case 1:
+        frameWait();
+        sysWork.padCount = 0;
+        padUpdate();
+        if (pauseUpdate(&padAll) < 0) {
+            *st = -1;
+        }
+        taskRunLists(0, 5);
+        HSD_GObj_RunProcs();
+        taskRunLists(5, 0x19);
+        frameDraw();
+        break;
+    case -1:
+        taskSendAll(1);
+        taskRunAll();
+        frameLoopEnd();
+        frameExit();
+        pauseExit();
+        modelFreeAll();
+        assetFreeByFlags(0xFF, 0x10000);
+        drawExit();
+        fn_800C9A6C();
+        i = 0x31;
+        do {
+            gobjFreeList(i);
+        } while (--i >= 0);
+        sysWork.menuResult = 1;
+        break;
+    }
+    return sysWork.menuResult;
+}
+
+static inline void quatCopy(Quaternion *dst, Quaternion *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+    dst->w = src->w;
+}
+
+/* Work of the face editor's task; starts like the other test menus (testMenuInit). */
+typedef struct PoseEditor {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s16 x;
+    /* 0x0A */ s16 y;
+    /* 0x0C */ u8 padC[4];
+    /* 0x10 */ s32 mode;
+    /* 0x14 */ u32 flags;
+    /* 0x18 */ s32 kind;
+    /* 0x1C */ s32 frame;
+    /* 0x20 */ s32 joint;
+    /* 0x24 */ u8 pad24[0x10];
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 loadNo;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ u8 pad44[0x10];
+    /* 0x54 */ s32 msgTime;
+    /* 0x58 */ u8 pad58[0xC];
+    /* 0x64 */ s32 moveTo;
+    /* 0x68 */ u8 pad68[8];
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ f32 motTime;
+    /* 0x78 */ f32 motFrame;
+    /* 0x7C */ f32 speed;
+    /* 0x80 */ f32 boneValue;
+    /* 0x84 */ JointPose *poses; /* 16 frames of 13 joints */
+    /* 0x88 */ JointPose *cur;
+} PoseEditor;
+
+void faceEditDraw(u8 *menu) {
+    PoseEditor *m = (PoseEditor *)menu;
+    Model *o = gameWork.chrs[0]->model;
+    ModelJoint *e;
+    s32 i;
+    f32 v[4];
+
+    dbgSetPos(m->x, m->y, 0);
+    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+    dbgPrintf("FACE EDIT\n\n");
+    if (m->flags & 1) {
+        switch (m->mode) {
+        case 0:
+            if (m->flags & 0x200) {
+                dbgPrintf("EDIT : %d  MOVE %d\n", m->frame, m->moveTo);
+                if (m->flags & 0x8000) {
+                    dbgPrintf("MOVE %d <-> %d\n", m->moveTo, m->frame);
+                } else if (m->flags & 0x4000) {
+                    dbgPrintf("TMP SAVE\n");
+                } else if (m->flags & 0x400) {
+                    dbgPrintf("BUFF SAVE\n");
+                } else if (m->flags & 0x1800) {
+                    dbgPrintf("MOT PLAY : %f(%f)\n", m->motTime, m->motFrame);
+                } else {
+                    dbgPrintf("MOT FRAME : %f ", m->motFrame);
+                    dbgPrintf("SPEED : %f\n", m->speed);
+                }
+                dbgPrintf("\n");
+                dbgPrintf("R1 + Y : MOVE EXEC\n");
+                dbgPrintf("   + A : MOVE NUM\n");
+                dbgPrintf(" Z + Y : TMP SAVE\n");
+                dbgPrintf("     Y : BUFF SAVE\n");
+                dbgPrintf("     A : PLAY\n");
+                dbgPrintf("     X : CONTINU PLAY\n");
+            } else {
+                if (m->kind == 0) {
+                    dbgPrintf("BONE : %d(%f)\n", m->joint + 0x5A, 10.0f * m->boneValue);
+                } else {
+                    dbgPrintf("BONE : %d(%f)\n", m->joint + 0x5A, m->boneValue);
+                }
+                e = &o->joints[m->joint + 0x5A];
+                if ((m->flags & 0x400) || m->msgTime != 0) {
+                    dbgDrawAxes(0, jobjGetMtx(e->jobj), 1.5f);
+                    if (m->msgTime != 0) {
+                        m->msgTime--;
+                    }
+                }
+                if (m->flags & 2) {
+                    switch (m->kind) {
+                    case 0:
+                        dbgPrintf("ROTAT\n");
+                        quatCopy((Quaternion *)&v, &e->quat);
+                        axisToRot(&sysWork.workVec[0].x, &e->quat.x);
+                        dbgPrintf("ROT X : %f\n", sysWork.workVec[0].x);
+                        dbgPrintf("ROT Y : %f\n", sysWork.workVec[0].y);
+                        dbgPrintf("ROT Z : %f\n", sysWork.workVec[0].w);
+                        break;
+                    case 1:
+                        dbgPrintf("TRANS\n");
+                        quatCopy((Quaternion *)&v, (Quaternion *) &e->translate);
+                        break;
+                    case 2:
+                        dbgPrintf("SCALE\n");
+                        quatCopy((Quaternion *)&v, (Quaternion *) &e->scale);
+                        break;
+                    }
+                    if (m->kind == 0) {
+                        dbgDrawAxes(0, jobjGetMtx(e->jobj), 1.5f);
+                    } else {
+                        dbgPrintf("X : %f\n", v[0]);
+                        dbgPrintf("Y : %f\n", v[1]);
+                        dbgPrintf("Z : %f\n", v[2]);
+                    }
+                } else {
+                    for (i = 0; i < 3; i++) {
+                        if (m->kind == i) {
+                            dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+                        } else {
+                            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                        }
+                        switch (i) {
+                        case 0: dbgPrintf("ROTAT\n"); break;
+                        case 1: dbgPrintf("TRANS\n"); break;
+                        case 2: dbgPrintf("SCALE\n"); break;
+                        }
+                    }
+                }
+                dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                dbgPrintf("\n");
+                if (m->flags & 2) {
+                    dbgPrintf("    DSP ");
+                } else {
+                    dbgPrintf("X : DSP ");
+                }
+                if (m->flags & 0x400) {
+                    dbgPrintf("LOCK\n");
+                } else {
+                    dbgPrintf("\n");
+                }
+                if (m->flags & 2) {
+                    dbgPrintf("    XYZ ");
+                } else {
+                    dbgPrintf("Y : XYZ ");
+                }
+                if (m->flags & 0x800) {
+                    dbgPrintf("LOCK\n");
+                } else {
+                    dbgPrintf("\n");
+                }
+            }
+            break;
+        case 1:
+            dbgPrintf("LOAD : %d\n", m->loadNo);
+            dbgPrintf("       ");
+            if (m->flags & 2) {
+                if (m->unk34 != 0) {
+                    if (sysWork.frame & 8) {
+                        dbgSetColor(0xFF, 0, 0, 0xFF);
+                    } else {
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                    }
+                    dbgPrintf("YES\n");
+                    dbgPrintf("FILE LOAD\n");
+                } else {
+                    if (sysWork.frame & 8) {
+                        dbgSetColor(0xFF, 0, 0, 0xFF);
+                    } else {
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                    }
+                    dbgPrintf("NO \n");
+                }
+            } else if (m->unk34 != 0) {
+                if (sysWork.frame & 8) {
+                    dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+                } else {
+                    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                }
+                dbgPrintf("YES\n");
+            } else {
+                if (sysWork.frame & 8) {
+                    dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+                } else {
+                    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                }
+                dbgPrintf("NO\n");
+            }
+            break;
+        case 2:
+            dbgPrintf("SAVE : ");
+            if (m->flags & 2) {
+                if (m->unk34 != 0) {
+                    if (sysWork.frame & 8) {
+                        dbgSetColor(0xFF, 0, 0, 0xFF);
+                    } else {
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                    }
+                    dbgPrintf("YES\n");
+                    dbgPrintf("FILE SAVE\n");
+                } else {
+                    if (sysWork.frame & 8) {
+                        dbgSetColor(0xFF, 0, 0, 0xFF);
+                    } else {
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                    }
+                    dbgPrintf("NO\n");
+                }
+            } else if (m->unk34 != 0) {
+                if (sysWork.frame & 8) {
+                    dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+                } else {
+                    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                }
+                dbgPrintf("YES\n");
+            } else {
+                if (sysWork.frame & 8) {
+                    dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+                } else {
+                    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                }
+                dbgPrintf("NO\n");
+            }
+            break;
+        }
+    } else {
+        for (i = 0; i < 4; i++) {
+            if (m->mode == i && (sysWork.frame & 8)) {
+                dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+            } else {
+                dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+            }
+            switch (i) {
+            case 0: dbgPrintf("EDIT\n"); break;
+            case 1: dbgPrintf("LOAD\n"); break;
+            case 2: dbgPrintf("SAVE\n"); break;
+            case 3: dbgPrintf("EXIT\n"); break;
+            }
+        }
+    }
+    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+    dbgSetPos(0, 0, 1);
+}
+
+/* Uses the work area by member; the byte view comes back after the function. */
+void faceEditUpdate(void *menu) {
+    PoseEditor *m = menu;
+    Chr *chr = gameWork.chrs[0];
+    JointPose *poses = m->poses;
+    Model *obj = chr->model;
+    JointPose tmp[13];
+    JointPose *file;
+    char path[0x100];
+    JointPose *out;
+    s32 costume;
+    s32 both;
+    int i, j;
+    f32 left;
+
+    switch (m->mode) {
+    case 0:
+        if (padToggleFlagOnPress(&m->flags, 0x40, 0x200) != 0) {
+            m->msgTime = 0;
+            m->flags &= ~0x3C00;
+            if (!(m->flags & 0x200)) {
+                for (i = 0; i < 13; i++) {
+                    poseToJoint(&obj->joints[i + 0x5A], &m->cur[i]);
+                }
+            }
+        }
+        if (m->flags & 0x200) {
+            if (!(padAll.held & 0xC10) && !(m->flags & 0xC400)) {
+                if (padAdjustWrapH(&m->frame, 1, 0x10) != 0) {
+                    m->motTime = 0.0f;
+                }
+            }
+            if (!(padAll.held & 0x20)) {
+                if (padToggleFlagOnPress(&m->flags, 0x400, 0x1000) != 0) {
+                    m->motTime = 0.0f;
+                }
+            }
+            if (m->flags & 0x8000) {
+                if (m->msgTime == 0 && poses != NULL) {
+                    for (i = 0; i < 13; i++) {
+                        poseCopy(&tmp[i], &poses[i + m->moveTo * 13]);
+                    }
+                    for (i = 0; i < 13; i++) {
+                        poseCopy(&poses[i + m->moveTo * 13], &poses[i + m->frame * 13]);
+                    }
+                    for (i = 0; i < 13; i++) {
+                        poseCopy(&poses[i + m->frame * 13], &tmp[i]);
+                    }
+                }
+                if (++m->msgTime > 20) {
+                    m->flags &= ~0x8000;
+                }
+            } else if (m->flags & 0x4000) {
+                if (m->msgTime == 0) {
+                    for (i = 0; i < 13; i++) {
+                        poseFromJoint(&m->cur[i], &obj->joints[i + 0x5A]);
+                    }
+                }
+                if (++m->msgTime > 20) {
+                    m->flags &= ~0x4000;
+                }
+            } else if (m->flags & 0x1C00) {
+                if (m->flags & 0x400) {
+                    if (m->msgTime == 0 && poses != NULL) {
+                        for (i = 0; i < 13; i++) {
+                            poses[i + m->frame * 13] = m->cur[i];
+                        }
+                    }
+                    if (++m->msgTime > 20) {
+                        m->flags &= ~0x400;
+                    }
+                } else if (m->motTime >= 0.0f) {
+                    if (boneCountUp(&m->motTime, m->motFrame, m->speed) != 0) {
+                        if (poses != NULL) {
+                            for (i = 0; i < 13; i++) {
+                                poseToJoint(&obj->joints[i + 0x5A], &poses[i + m->frame * 13]);
+                            }
+                        }
+                        m->motTime = -1.0f;
+                    } else {
+                        left = m->motFrame - m->motTime;
+                        if (poses != NULL) {
+                            for (i = 0; i < 13; i++) {
+                                poseBlendJoint((f32 *) (&obj->joints[i + 0x5A]), (f32 *) (&poses[i + m->frame * 13]), left);
+                            }
+                        }
+                    }
+                } else if (m->flags & 0x1000) {
+                    m->frame++;
+                    if (m->frame >= 16) {
+                        m->frame = 0;
+                    }
+                    m->motTime = 0.0f;
+                } else {
+                    m->flags &= ~0x800;
+                }
+            } else if (padAll.held & 0x20) {
+                if (padSetFlagOnPress(&m->flags, 0x800, 0x8000) != 0) {
+                    m->msgTime = 0;
+                }
+                if (padAll.pressed & 0x100) {
+                    m->moveTo = m->frame;
+                }
+            } else if (!(m->flags & 0x1000)) {
+                if (padSetFlagOnPress(&m->flags, 0x100, 0x800) != 0) {
+                    m->motTime = 0.0f;
+                }
+                if (padAll.held & 0x10) {
+                    if (!(m->flags & 0x800)) {
+                        if (padAll.repeat & 1) {
+                            m->motFrame -= 1.0f;
+                            if (m->motFrame <= 1.0f) {
+                                m->motFrame = 1.0f;
+                            }
+                        } else if (padAll.repeat & 2) {
+                            m->motFrame += 1.0f;
+                        }
+                        if (padAll.repeat & 8) {
+                            m->speed += 0.1f;
+                        } else if (padAll.repeat & 4) {
+                            m->speed -= 0.1f;
+                            if (m->speed <= 0.1f) {
+                                m->speed = 0.1f;
+                            }
+                        }
+                        if (padSetFlagOnPress(&m->flags, 0x800, 0x4000) != 0) {
+                            m->msgTime = 0;
+                        }
+                    }
+                } else if (padSetFlagOnPress(&m->flags, 0x800, 0x400) != 0) {
+                    m->msgTime = 0;
+                }
+            }
+            padClearFlagOnPress(&m->flags, 0x200, 1);
+        } else {
+            if (!(padAll.held & 0xC10)) {
+                if (padAdjustWrapH(&m->joint, 1, 13) != 0) {
+                    m->msgTime = 20;
+                }
+                both = 0;
+            } else if (m->flags & 0x800) {
+                both = 1;
+            } else {
+                both = 0;
+            }
+            if (m->flags & 2) {
+                ModelJoint *e = &obj->joints[m->joint + 0x5A];
+                if (!(padAll.held & 0xC10)) {
+                    if (padAll.repeat & 8) {
+                        m->boneValue += 0.01f;
+                    } else if (padAll.repeat & 4) {
+                        m->boneValue -= 0.01f;
+                    }
+                    if (m->boneValue < 0.01f) {
+                        m->boneValue = 0.01f;
+                    }
+                }
+                switch (m->kind) {
+                case 0:
+                    axisToRot(&sysWork.workVec[0].x, &e->quat.x);
+                    if (padAll.held & 0x400) {
+                        if (padAll.held & 1) {
+                            if (m->flags & 0x1000) {
+                                if (padAll.repeat & 1) {
+                                    sysWork.workVec[0].x += 10.0f * m->boneValue;
+                                }
+                                if (m->flags & 0x2000) {
+                                    if (sysWork.workVec[0].x >= 0.1f) {
+                                        if (testSavedRotY < 0.0f) {
+                                            sysWork.workVec[0].y = 180.0f + testSavedRotY;
+                                        } else {
+                                            sysWork.workVec[0].y = testSavedRotY - 180.0f;
+                                        }
+                                        m->flags &= ~0x2000;
+                                    }
+                                }
+                            } else {
+                                if (padAll.repeat & 1) {
+                                    sysWork.workVec[0].x -= 10.0f * m->boneValue;
+                                }
+                                if (sysWork.workVec[0].x < 0.0f) {
+                                    testSavedRotY = sysWork.workVec[0].y;
+                                    m->flags |= 0x3000;
+                                    sysWork.workVec[0].x = 0.0f;
+                                }
+                            }
+                        } else {
+                            if (padAll.repeat & 2) {
+                                sysWork.workVec[0].x += 10.0f * m->boneValue;
+                            }
+                            m->flags &= ~0x3000;
+                        }
+                        if (sysWork.workVec[0].x > 90.0f) {
+                            sysWork.workVec[0].x = 90.0f;
+                        }
+                    }
+                    if (padAll.held & 0x800) {
+                        if (padAll.repeat & 1) {
+                            sysWork.workVec[0].y -= 10.0f * m->boneValue;
+                        } else if (padAll.repeat & 2) {
+                            sysWork.workVec[0].y += 10.0f * m->boneValue;
+                        }
+                        if (sysWork.workVec[0].y <= -180.0f) {
+                            sysWork.workVec[0].y += 360.0f;
+                        }
+                        if (sysWork.workVec[0].y > 180.0f) {
+                            sysWork.workVec[0].y -= -360.0f;
+                        }
+                    }
+                    if (padAll.held & 0x10) {
+                        if (padAll.repeat & 1) {
+                            sysWork.workVec[0].w -= 10.0f * m->boneValue;
+                        } else if (padAll.repeat & 2) {
+                            sysWork.workVec[0].w += 10.0f * m->boneValue;
+                        }
+                        if (sysWork.workVec[0].w <= -180.0f) {
+                            sysWork.workVec[0].w += 360.0f;
+                        }
+                        if (sysWork.workVec[0].w > 180.0f) {
+                            sysWork.workVec[0].w -= -360.0f;
+                        }
+                    }
+                    rotToAxis(&e->quat.x, &sysWork.workVec[0].x);
+                    break;
+                case 1:
+                    if ((padAll.held & 0x400) || both != 0) {
+                        if (padAll.repeat & 1) {
+                            e->translate.x -= m->boneValue;
+                        } else if (padAll.repeat & 2) {
+                            e->translate.x += m->boneValue;
+                        }
+                    }
+                    if ((padAll.held & 0x800) || both != 0) {
+                        if (padAll.repeat & 1) {
+                            e->translate.y -= m->boneValue;
+                        } else if (padAll.repeat & 2) {
+                            e->translate.y += m->boneValue;
+                        }
+                    }
+                    if ((padAll.held & 0x10) || both != 0) {
+                        if (padAll.repeat & 1) {
+                            e->translate.z -= m->boneValue;
+                        } else if (padAll.repeat & 2) {
+                            e->translate.z += m->boneValue;
+                        }
+                    }
+                    break;
+                case 2:
+                    if ((padAll.held & 0x400) || both != 0) {
+                        if (padAll.repeat & 1) {
+                            e->scale.x -= m->boneValue;
+                        } else if (padAll.repeat & 2) {
+                            e->scale.x += m->boneValue;
+                        }
+                    }
+                    if ((padAll.held & 0x800) || both != 0) {
+                        if (padAll.repeat & 1) {
+                            e->scale.y -= m->boneValue;
+                        } else if (padAll.repeat & 2) {
+                            e->scale.y += m->boneValue;
+                        }
+                    }
+                    if ((padAll.held & 0x10) || both != 0) {
+                        if (padAll.repeat & 1) {
+                            e->scale.z -= m->boneValue;
+                        } else if (padAll.repeat & 2) {
+                            e->scale.z += m->boneValue;
+                        }
+                    }
+                    break;
+                }
+                padClearFlagOnPress(&m->flags, 0x200, 2);
+            } else {
+                padAdjustWrapV(&m->kind, 1, 3);
+                padToggleFlagOnPress(&m->flags, 0x400, 0x400);
+                padToggleFlagOnPress(&m->flags, 0x800, 0x800);
+                padToggleFlagOnPress(&m->flags, 0x100, 2);
+                padClearFlagOnPress(&m->flags, 0x200, 1);
+            }
+            for (i = 0; i < 13; i++) {
+                poseFromJoint(&m->cur[i], &obj->joints[i + 0x5A]);
+            }
+        }
+        break;
+    case 1:
+        if (m->flags & 2) {
+            if (m->unk34 != 0) {
+                if (chr->form != 0) {
+                    costume = 10;
+                } else {
+                    costume = 0;
+                }
+                switch (chr->type) {
+                case 0:
+                case 5:
+                default: sprintf(path, "edit/chr/cmn/face%01d%02d.bin", chr->body, costume); break;
+                case 1: sprintf(path, "edit/chr/ali/face%01d%02d.bin", chr->body, costume); break;
+                case 2: sprintf(path, "edit/chr/bak/face%01d%02d.bin", chr->body, costume); break;
+                case 3: sprintf(path, "edit/chr/bus/face%01d%02d.bin", chr->body, costume); break;
+                case 4: sprintf(path, "edit/chr/chr/face%01d%02d.bin", chr->body, costume); break;
+                case 6: sprintf(path, "edit/chr/gad/face%01d%02d.bin", chr->body, costume); break;
+                case 7: sprintf(path, "edit/chr/gan/face%01d%02d.bin", chr->body, costume); break;
+                case 8: sprintf(path, "edit/chr/jen/face%01d%02d.bin", chr->body, costume); break;
+                case 9: sprintf(path, "edit/chr/koh/face%01d%02d.bin", chr->body, costume); break;
+                case 10: sprintf(path, "edit/chr/lon/face%01d%02d.bin", chr->body, costume); break;
+                case 11: sprintf(path, "edit/chr/mar/face%01d%02d.bin", chr->body, costume); break;
+                case 12: sprintf(path, "edit/chr/she/face%01d%02d.bin", chr->body, costume); break;
+                case 13: sprintf(path, "edit/chr/stu/face%01d%02d.bin", chr->body, costume); break;
+                case 14: sprintf(path, "edit/chr/uli/face%01d%02d.bin", chr->body, costume); break;
+                case 15: sprintf(path, "edit/chr/ura/face%01d%02d.bin", chr->body, costume); break;
+                case 16: sprintf(path, "edit/chr/xio/face%01d%02d.bin", chr->body, costume); break;
+                case 17: sprintf(path, "edit/chr/yug/face%01d%02d.bin", chr->body, costume); break;
+                }
+                if (hostLoadFile(path, &file, NULL) == 0) {
+                    for (j = 0; j < 16; j++) {
+                        for (i = 0; i < 13; i++) {
+                            poses[i + j * 13] = file[i + j * 13];
+                        }
+                    }
+                    heapFree(&mainHeap, file);
+                }
+            } else {
+                m->flags &= ~1;
+            }
+            m->flags &= ~2;
+        } else {
+            padAdjustWrapH(&m->unk34, 1, 2);
+            if (chr->form != 0) {
+                m->loadNo = 10;
+            } else {
+                m->loadNo = 0;
+            }
+            padToggleFlagOnPress(&m->flags, 0x100, 2);
+            padClearFlagOnPress(&m->flags, 0x200, 1);
+        }
+        break;
+    case 2:
+        if (m->flags & 2) {
+            if (m->unk34 != 0) {
+                s32 costume;
+                char *buf;
+                char *line;
+                if (chr->form != 0) {
+                    costume = 10;
+                } else {
+                    costume = 0;
+                }
+                buf = heapAlloc(&mainHeap, 0xA000);
+                line = heapAlloc(&mainHeap, 0x100);
+                if (buf != NULL && line != NULL) {
+                    switch (chr->type) {
+                    case 0:
+                    case 5:
+                    default: sprintf(buf, "edit/chr/cmn/face%01d%02d.bin", chr->body, costume); break;
+                    case 1: sprintf(buf, "edit/chr/ali/face%01d%02d.bin", chr->body, costume); break;
+                    case 2: sprintf(buf, "edit/chr/bak/face%01d%02d.bin", chr->body, costume); break;
+                    case 3: sprintf(buf, "edit/chr/bus/face%01d%02d.bin", chr->body, costume); break;
+                    case 4: sprintf(buf, "edit/chr/chr/face%01d%02d.bin", chr->body, costume); break;
+                    case 6: sprintf(buf, "edit/chr/gad/face%01d%02d.bin", chr->body, costume); break;
+                    case 7: sprintf(buf, "edit/chr/gan/face%01d%02d.bin", chr->body, costume); break;
+                    case 8: sprintf(buf, "edit/chr/jen/face%01d%02d.bin", chr->body, costume); break;
+                    case 9: sprintf(buf, "edit/chr/koh/face%01d%02d.bin", chr->body, costume); break;
+                    case 10: sprintf(buf, "edit/chr/lon/face%01d%02d.bin", chr->body, costume); break;
+                    case 11: sprintf(buf, "edit/chr/mar/face%01d%02d.bin", chr->body, costume); break;
+                    case 12: sprintf(buf, "edit/chr/she/face%01d%02d.bin", chr->body, costume); break;
+                    case 13: sprintf(buf, "edit/chr/stu/face%01d%02d.bin", chr->body, costume); break;
+                    case 14: sprintf(buf, "edit/chr/uli/face%01d%02d.bin", chr->body, costume); break;
+                    case 15: sprintf(buf, "edit/chr/ura/face%01d%02d.bin", chr->body, costume); break;
+                    case 16: sprintf(buf, "edit/chr/xio/face%01d%02d.bin", chr->body, costume); break;
+                    case 17: sprintf(buf, "edit/chr/yug/face%01d%02d.bin", chr->body, costume); break;
+                    }
+                    if (hostSaveFile((u8 *) buf, NULL, 0, 0) == 0) {
+                        out = heapAlloc(&mainHeap, 0x2700);
+                        for (j = 0; j < 16; j++) {
+                            for (i = 0; i < 13; i++) {
+                                out[i + j * 13] = poses[i + j * 13];
+                            }
+                        }
+                        hostSaveFile(NULL, out, 0x2700, 1);
+                        hostSaveFile(NULL, NULL, 0, 4);
+                    }
+                    switch (chr->type) {
+                    case 0:
+                    case 5:
+                    default: sprintf(buf, "edit/chr/cmn/face%01d%02d.s", chr->body, costume); break;
+                    case 1: sprintf(buf, "edit/chr/ali/face%01d%02d.s", chr->body, costume); break;
+                    case 2: sprintf(buf, "edit/chr/bak/face%01d%02d.s", chr->body, costume); break;
+                    case 3: sprintf(buf, "edit/chr/bus/face%01d%02d.s", chr->body, costume); break;
+                    case 4: sprintf(buf, "edit/chr/chr/face%01d%02d.s", chr->body, costume); break;
+                    case 6: sprintf(buf, "edit/chr/gad/face%01d%02d.s", chr->body, costume); break;
+                    case 7: sprintf(buf, "edit/chr/gan/face%01d%02d.s", chr->body, costume); break;
+                    case 8: sprintf(buf, "edit/chr/jen/face%01d%02d.s", chr->body, costume); break;
+                    case 9: sprintf(buf, "edit/chr/koh/face%01d%02d.s", chr->body, costume); break;
+                    case 10: sprintf(buf, "edit/chr/lon/face%01d%02d.s", chr->body, costume); break;
+                    case 11: sprintf(buf, "edit/chr/mar/face%01d%02d.s", chr->body, costume); break;
+                    case 12: sprintf(buf, "edit/chr/she/face%01d%02d.s", chr->body, costume); break;
+                    case 13: sprintf(buf, "edit/chr/stu/face%01d%02d.s", chr->body, costume); break;
+                    case 14: sprintf(buf, "edit/chr/uli/face%01d%02d.s", chr->body, costume); break;
+                    case 15: sprintf(buf, "edit/chr/ura/face%01d%02d.s", chr->body, costume); break;
+                    case 16: sprintf(buf, "edit/chr/xio/face%01d%02d.s", chr->body, costume); break;
+                    case 17: sprintf(buf, "edit/chr/yug/face%01d%02d.s", chr->body, costume); break;
+                    }
+                    if (hostSaveFile((u8 *) buf, NULL, 0, 0) == 0) {
+                        sprintf(buf, "FACE_%01d%02d:\015\n", chr->body, costume);
+                        for (j = 0; j < 16; j++) {
+                            sprintf(line, "\011/* buff no : %d */\015\n", j);
+                            strcat(buf, line);
+                            for (i = 0; i < 13; i++) {
+                                sprintf(line, "\011face_rvec( %f,%f,%f,%f ); /* bone : %d */\015\n", i + 0x5A, poses[i + j * 13].quat.x, poses[i + j * 13].quat.y, poses[i + j * 13].quat.z, poses[i + j * 13].quat.w);
+                                strcat(buf, line);
+                                sprintf(line, "\011face_tvec( %f,%f,%f,%f );\015\n", poses[i + j * 13].translate.x, poses[i + j * 13].translate.y, poses[i + j * 13].translate.z, poses[i + j * 13].translate.w);
+                                strcat(buf, line);
+                                sprintf(line, "\011face_svec( %f,%f,%f,%f );\015\n", poses[i + j * 13].scale.x, poses[i + j * 13].scale.y, poses[i + j * 13].scale.z, poses[i + j * 13].scale.w);
+                                strcat(buf, line);
+                            }
+                        }
+                        hostSaveFile(NULL, buf, strlen(buf), 1);
+                        hostSaveFile(NULL, NULL, 0, 4);
+                    }
+                }
+                if (buf != NULL) {
+                    heapFree(&mainHeap, buf);
+                }
+                if (line != NULL) {
+                    heapFree(&mainHeap, line);
+                }
+            } else {
+                m->flags &= ~1;
+            }
+            m->flags &= ~2;
+        } else {
+            padAdjustWrapH(&m->unk34, 1, 2);
+            padToggleFlagOnPress(&m->flags, 0x100, 2);
+            padClearFlagOnPress(&m->flags, 0x200, 1);
+        }
+        break;
+    default:
+        m->mode = -1;
+        break;
+    }
+}
+
+
+s32 faceEditTask(void *menu, u32 msg) {
+    PoseEditor *m = menu;
+    Model *obj;
+    BoneSlot *bones;
+    int joint;
+    Model *initObj;
+    int i;
+    int frame;
+    Vec pos;
+
+    if (msg != 0) {
+        if (msg & 1) {
+            m->state = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (m->state) {
+    case 0:
+        if ((initObj = gameWork.chrs[0]->model) != NULL) {
+            m->cur = heapAlloc(&mainHeap, 0x270);
+            m->moveTo = 0xF;
+            m->motTime = 0.0f;
+            m->motFrame = 30.0f;
+            m->speed = 1.0f;
+            m->boneValue = 0.01f;
+            for (i = 0; i < 13; i++) {
+                poseFromJoint(&m->cur[i], &initObj->joints[i + 0x5A]);
+            }
+            m->state++;
+        }
+        break;
+    case 1:
+        if ((obj = gameWork.chrs[0]->model) != NULL) {
+            boneOptionsOr(1);
+            if (m->flags & 0x100) {
+                if (gameWork.fight != NULL && pauseState.active == 0) {
+                    if (!(m->flags & 1) && (padStates[0].pressed & 0x400)) {
+                        m->unk70 ^= 1;
+                    }
+                    if (gameWork.fight->camera != NULL) {
+                        if (gameWork.fight->camera->mode != 0x10) {
+                            sysWork.msgArgs[0] = 0;
+                            sysWork.msgArgs[1] = 0x10;
+                            taskSendAll(0x400);
+                        }
+                        if (!(m->flags & 1)) {
+                            testCamControl(gameWork.fight->camera, 1);
+                        } else {
+                            testCamControl(gameWork.fight->camera, 0x11);
+                        }
+                        if (!(m->unk70 & 1)) {
+                            mtxGetTrans(jobjGetMtx(obj->joints[6].jobj), &pos);
+                            testCamSetTarget(gameWork.fight->camera, &pos);
+                        }
+                    }
+                }
+                if (!(m->flags & 1)) {
+                    testMenuDraw(menu);
+                    if (padAdjustWrapV(&m->mode, 1, 4) != 0) {
+                        m->unk40 = 0;
+                        m->unk3C = 0;
+                        m->loadNo = 0;
+                        m->unk34 = 0;
+                        m->flags &= ~2;
+                    }
+                    if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
+                        m->flags &= ~0x3C00;
+                    }
+                    if (padClearFlagOnPress(&m->flags, 0x200, 1) != 0) {
+                        m->mode = -1;
+                    }
+                } else {
+                    faceEditUpdate(menu);
+                    testMenuDraw(menu);
+                }
+                if (m->mode == 0xFFFFFFFF) {
+                    m->flags &= ~0x100;
+                }
+            } else if (padAll.held & 0x10) {
+                if (padSetFlagOnPress(&m->flags, 0x800, 0x100) != 0) {
+                    bones = obj->bones;
+                    m->poses = bones[1].target;
+                    if (m->poses == NULL) {
+                        m->poses = heapAlloc(&mainHeap, 0x2700);
+                        for (frame = 0; frame < 16; frame++) {
+                            for (joint = 0; joint < 13; joint++) {
+                                poseFromJoint(&m->poses[frame * 13 + joint], &obj->joints[joint + 0x5A]);
+                            }
+                        }
+                        m->unk70 = 0x100;
+                        bones[1].target = m->poses;
+                    } else {
+                        m->unk70 = 0;
+                    }
+                    m->flags &= ~3;
+                    m->mode = 0;
+                }
+                if (padAll.pressed & 0x400) {
+                    if (m->flags & 0x100000) {
+                        m->flags &= ~0x100000;
+                        boneFlagsClear(obj, 1, 0x30000);
+                    } else {
+                        m->flags |= 0x100000;
+                        boneFlagsOr(obj, 1, 0x30000);
+                    }
+                }
+            }
+            if (m->flags & 0x100000) {
+                dbgPrintf("NO EYE0\n");
+            }
+        }
+        break;
+    case 0xF0:
+        fileSelectFree();
+        m->state = 0xF1;
+    case 0xF1:
+        if ((m->unk70 & 0x100) && m->poses != NULL) {
+            heapFree(&mainHeap, m->poses);
+        }
+        if (m->cur != NULL) {
+            heapFree(&mainHeap, m->cur);
+        }
+        taskDelete(menu);
+        break;
+    }
+    return 0;
+}
+
+s32 testFaceEdit(void) {
+    SysWork *g = &sysWork;
+    s32 *st = &g->result;
+    u32 *cnt;
+    s32 i;
+
+    switch (*st) {
+    case 0:
+        drawInit(0x100, 0);
+        optionData.roundTime = 4;
+        dbgRunGameMenu(0);
+        dbgRunGameMenu(1);
+        dbgRunPadMenu(0);
+        *st = 0;
+        gameWork.stage = dbgOptions.stage;
+        fightCreate(0);
+        chrCreate(0, 0, dbgOptions.type[0], dbgOptions.body[0], dbgOptions.chrFlags[0], dbgOptions.life[0], 1);
+        chrCreate(1, 0, dbgOptions.type[1], dbgOptions.body[1], dbgOptions.chrFlags[1], dbgOptions.life[1], 1);
+        gameApplyOptions(&optionData);
+        gameApplyDebugMenu(&dbgOptions);
+        fn_800C9A68();
+        testFaceEditInit();
+        testFrameCount = 0;
+        sysWork.menuResult = 0;
+        pauseInit(1);
+        frameInit(0);
+        frameLoopBegin();
+        boneSetWind(0.0f, 0.0f, 0.0f);
+        *st += 1;
+        testFrameStart();
+        break;
+    case 1:
+        testFrameWait();
+        sysCheckReset();
+        frameRender();
+        cnt = &sysWork.padCount;
+        *cnt = 0;
+        fn_800BBB48(1);
+        padUpdate();
+        if (pauseUpdate(&padAll) < 0) {
+            *st = -1;
+        }
+        taskRunLists(0, 5);
+        HSD_GObj_RunProcs();
+        taskRunLists(5, 0x19);
+        framePresent();
+        taskSendAll(8);
+        *cnt = HSD_PadGetRawQueueCount();
+        while (*cnt != 0) {
+            fn_800BBB48(1);
+            padUpdate();
+            if (pauseUpdate(&padAll) < 0) {
+                *st = -1;
+            }
+            taskRunLists(0, 5);
+            HSD_GObj_RunProcs();
+            taskRunLists(5, 0x19);
+            *cnt = *cnt - 1;
+        }
+        break;
+    case -1: {
+        GXColor clear = { 0, 0, 0, 0xFF };
+        setClearColor(clear);
+        taskSendAll(1);
+        taskRunAll();
+        frameLoopEnd();
+        frameExit();
+        pauseExit();
+        drawExit();
+        fn_800C9A6C();
+        i = 0x31;
+        do {
+            gobjFreeList(i);
+        } while (--i >= 0);
+        modelFreeAll();
+        assetFreeByFlags(0xFF, 0x10000);
+        padSetConfig(0);
+        sysWork.menuResult = 1;
+        break;
+    }
+    }
+    return sysWork.menuResult;
+}
+
+void testFaceEditInit(void) {
+    HSD_GObj *h;
+    s32 *p;
+    h = GObj_Create(0x9000, 0x14, 0);
+    HSD_GObj_SetupProc(h, testZListProc, 0);
+    h = GObj_Create(0x9000, 0x14, 0x80);
+    HSD_GObj_SetupProc(h, testCamSelect, 0);
+    h = GObj_Create(0x8000, 0x1E, 0x80);
+    GObj_SetupGXLink(h, testDrawInterest, 0x14, 0xFF);
+    HSD_GObj_SetupProc(h, fn_800B1104, 0);
+    p = taskCreate(0xF, faceEditTask, 0xA8);
+    p[1] = 0;
+    p[0] = 0;
+    testMenuInit((TestMenu *) p, faceEditDraw, 8, 0xF0);
+    p = taskCreate(0xF, testBoneMenuTask, 0xA8);
+    *p = 0;
+}
+
+s32 seqEditTask(s32 *state, u32 msg) {
+    Chr *g = gameWork.chrs[0];
+    EditWork *s = &editWork;
+    if (msg != 0) {
+        if (msg & 1) {
+            *state = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (*state) {
+    case 0:
+        if (g != 0) {
+            editOpen(seqEditBuffer, 0);
+            *state += 1;
+        case 1:
+            if (g != 0) {
+                editCheckAction();
+                editLeave(1);
+                if (pauseState.active != 0) {
+                    if (!(s->flags & 2)) {
+                        if ((padAll.held & 0x900) == 0x900) {
+                            if (padAll.pressed & 0x600) {
+                                fn_80026594();
+                            }
+                        } else if (padAll.held & 0x800) {
+                            if (s->flags & 0x81) {
+                                if (padAll.pressed & 0x200) {
+                                    editToggleFlags(0x10);
+                                    editClearFlags(0x20);
+                                } else if (padAll.pressed & 0x400) {
+                                    editToggleFlags(0x20);
+                                    editClearFlags(0x10);
+                                }
+                            }
+                        } else if (padAll.held & 0x100) {
+                            padAdjustWrapH(&seqEditIndex, 1, 0x100);
+                            if (padAll.pressed & 0x200) {
+                                editSelect(seqEditIndex);
+                            } else if (padAll.pressed & 0x400) {
+                                seqEditIndex = g->attack;
+                                editSelect(seqEditIndex);
+                            }
+                        } else if (padAll.pressed & 0x200) {
+                            *s->text = 0;
+                        } else if (padAll.pressed & 0x400) {
+                            editToggleFlags(0x80);
+                        }
+                    } else if ((s->flags & 0x80) && !(s->flags & 1) && (padAll.pressed & 0x800)) {
+                        s->flags &= ~0x40;
+                    }
+                }
+                dbgMoveTo(0x10, 0x40);
+                dbgPrintf("ATK NO:%x(%x) ANM_NO:%x ", seqEditIndex, s->attack, s->action);
+                if (s->flags & 0x10) {
+                    dbgPrintf("EDIT OFF ");
+                } else if (s->flags & 0x20) {
+                    dbgPrintf("EDIT DSP ");
+                } else if (s->flags & 1) {
+                    dbgPrintf("EDIT ON ");
+                }
+                if (s->flags & 0x80) {
+                    dbgPrintf("CAM ");
+                }
+                if (s->flags & 2) {
+                    dbgPrintf("SAVE ");
+                }
+                if (s->flags & 8) {
+                    dbgSetColor(0xFF, 0, 0, 0xFF);
+                    dbgPrintf("NO FILE SAVE ");
+                }
+                dbgPrintf("\n");
+                dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+                dbgPrintf("PLR_P ATK NO:%x ANM_NO:%x \n", g->attack, g->action);
+                editPrintText(0);
+                dbgMoveTo(0x10, 0x18);
+            }
+        }
+        break;
+    case 0xF0:
+        *state = 0xF1;
+    case 0xF1:
+        taskDelete(state);
+        break;
+    }
+    return 0;
+}
+
+s32 testSeqEdit(void) {
+    SysWork *g = &sysWork;
+    s32 *st = &g->result;
+    u32 *cnt;
+    s32 i;
+
+    switch (*st) {
+    case 0:
+        optionData.roundTime = 4;
+        dbgRunGameMenu(0);
+        dbgRunGameMenu(1);
+        dbgRunPadMenu(0);
+        *st = 0;
+        drawInit(0x100, 0);
+        gameWork.stage = dbgOptions.stage;
+        fightCreate(0);
+        chrCreate(0, 0, dbgOptions.type[0], dbgOptions.body[0], dbgOptions.chrFlags[0], dbgOptions.life[0], 0);
+        chrCreate(1, 0, dbgOptions.type[1], dbgOptions.body[1], dbgOptions.chrFlags[1], dbgOptions.life[1], 0);
+        gameApplyOptions(&optionData);
+        gameApplyDebugMenu(&dbgOptions);
+        fn_800C9A68();
+        testSeqEditInit();
+        testFrameCount = 0;
+        sysWork.menuResult = 0;
+        pauseInit(1);
+        frameInit(0);
+        frameLoopBegin();
+        boneSetWind(0.0f, 0.0f, 0.0f);
+        *st += 1;
+        testFrameStart();
+        break;
+    case 1:
+        testFrameWait();
+        sysCheckReset();
+        frameRender();
+        cnt = &sysWork.padCount;
+        *cnt = 0;
+        fn_800BBB48(1);
+        padUpdate();
+        if (pauseUpdate(&padAll) < 0) {
+            *st = -1;
+        }
+        taskRunLists(0, 5);
+        HSD_GObj_RunProcs();
+        taskRunLists(5, 0x19);
+        framePresent();
+        taskSendAll(8);
+        *cnt = HSD_PadGetRawQueueCount();
+        while (*cnt != 0) {
+            fn_800BBB48(1);
+            padUpdate();
+            if (pauseUpdate(&padAll) < 0) {
+                *st = -1;
+            }
+            taskRunLists(0, 5);
+            HSD_GObj_RunProcs();
+            taskRunLists(5, 0x19);
+            *cnt = *cnt - 1;
+        }
+        break;
+    case -1: {
+        GXColor clear = { 0, 0, 0, 0xFF };
+        setClearColor(clear);
+        editClear();
+        taskSendAll(1);
+        taskRunAll();
+        frameLoopEnd();
+        frameExit();
+        pauseExit();
+        drawExit();
+        fn_800C9A6C();
+        i = 0x31;
+        do {
+            gobjFreeList(i);
+        } while (--i >= 0);
+        modelFreeAll();
+        assetFreeByFlags(0xFF, 0x10000);
+        padSetConfig(0);
+        sysWork.menuResult = 1;
+        break;
+    }
+    }
+    return sysWork.menuResult;
+}
+
+void testSeqEditInit(void) {
+    HSD_GObj *h;
+    s32 *p;
+    h = GObj_Create(0x9000, 0x14, 0);
+    HSD_GObj_SetupProc(h, testZListProc, 0);
+    h = GObj_Create(0x9000, 0x14, 0x80);
+    HSD_GObj_SetupProc(h, testCamSelect, 0);
+    h = GObj_Create(0x8000, 0x1E, 0x80);
+    GObj_SetupGXLink(h, testDrawInterest, 0x14, 0xFF);
+    HSD_GObj_SetupProc(h, fn_800B1104, 0);
+    p = taskCreate(0xF, testBoneMenuTask, 0xA8);
+    *p = 0;
+    p = taskCreate(0xF, seqEditTask, 0x38);
+    *p = 0;
+}

@@ -1,93 +1,93 @@
-start	end	functions	unit	start_choices	earliest_start	latest_start	evidence
-0x80006680	0x80006718	3	auto/text_80006680.c	1	-	-	start of the game code
-0x80006718	0x8000709C	10	auto/text_80006718.c	-	-	-	data sections start again at a multiple of 8
-0x8000709C	0x80007778	11	auto/text_8000709C.c	7	fn_8000709C	fn_80007420	pool+padding
-0x80007778	0x800086DC	32	auto/text_80007778.c	-	-	-	data sections start again at a multiple of 8
-0x800086DC	0x8000984C	16	auto/text_800086DC.c	23	fn_80007D6C	fn_800086DC	pool
-0x8000984C	0x8000A300	12	auto/text_8000984C.c	7	fn_80009420	fn_80009A6C	pool+padding
-0x8000A300	0x8000B108	17	auto/text_8000A300.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x8000B108	0x8000B850	9	auto/text_8000B108.c	6	fn_8000AFAC	fn_8000B380	pool
-0x8000B850	0x8000C1BC	19	auto/text_8000B850.c	-	-	-	data sections start again at a multiple of 8
-0x8000C1BC	0x8000C85C	10	auto/text_8000C1BC.c	-	-	-	data sections start again at a multiple of 8
-0x8000C85C	0x8000D294	17	auto/text_8000C85C.c	-	-	-	data sections start again at a multiple of 8
-0x8000D294	0x8000DDBC	13	auto/text_8000D294.c	-	-	-	data sections start again at a multiple of 8
-0x8000DDBC	0x8000E92C	11	auto/text_8000DDBC.c	-	-	-	data sections start again at a multiple of 8
-0x8000E92C	0x8000EBC4	5	auto/text_8000E92C.c	9	fn_8000E25C	fn_8000E92C	pool+padding
-0x8000EBC4	0x80010120	23	auto/text_8000EBC4.c	14	fn_8000EBA0	fn_8000F478	pool+padding
-0x80010120	0x80013358	44	auto/text_80010120.c	25	fn_8000FCBC	fn_80010778	pool+padding
-0x80013358	0x80013C70	19	auto/text_80013358.c	4	fn_80013258	fn_80013358	pool+padding
-0x80013C70	0x80013F24	5	auto/text_80013C70.c	9	fn_800139F8	fn_80013C70	pool+padding
-0x80013F24	0x80016DE4	31	auto/text_80013F24.c	3	fn_80013EFC	fn_80014010	pool+padding
-0x80016DE4	0x80017E34	17	auto/text_80016DE4.c	3	fn_80016C24	fn_80016DE4	pool
-0x80017E34	0x8001A544	11	auto/text_80017E34.c	3	fn_80017C74	fn_80017E34	pool+padding
-0x8001A544	0x8001AD70	4	game/gl_tex.c	7	fn_8001A26C	fn_8001A908	pool
-0x8001AD70	0x8001BE98	22	game/gl_shad.c	6	fn_8001AD14	fn_8001AF94	pool+padding
-0x8001BE98	0x8001E430	32	auto/text_8001BE98.c	3	fn_8001BE00	fn_8001BF44	pool+padding
-0x8001E430	0x8001EADC	3	auto/text_8001E430.c	1	fn_8001E430	fn_8001E430	pool+padding
-0x8001EADC	0x80021D60	13	auto/text_8001EADC.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x80021D60	0x800225B0	9	auto/text_80021D60.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x800225B0	0x80022DCC	5	auto/text_800225B0.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x80022DCC	0x80022F58	5	auto/text_80022DCC.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x80022F58	0x80026218	50	auto/text_80022F58.c	17	fn_80022DCC	fn_80023EA4	pool+padding
-0x80026218	0x8002A980	23	auto/text_80026218.c	43	fn_80023F88	fn_800264A8	pool+padding
-0x8002A980	0x8002BAB4	12	auto/text_8002A980.c	3	fn_8002A8E4	fn_8002A980	pool+padding
-0x8002BAB4	0x8002E124	13	auto/text_8002BAB4.c	4	fn_8002BAB4	fn_8002BEEC	pool+padding
-0x8002E124	0x8002FD08	20	auto/text_8002E124.c	11	fn_8002CE14	fn_8002E280	pool+padding
-0x8002FD08	0x800315DC	14	auto/text_8002FD08.c	3	fn_8002FD08	fn_8002FEE0	pool+padding
-0x800315DC	0x80036294	31	auto/text_800315DC.c	11	fn_80030AFC	fn_800315DC	pool+padding
-0x80036294	0x80036D40	6	auto/text_80036294.c	5	fn_80036034	fn_80036294	pool+padding
-0x80036D40	0x800393D8	14	auto/text_80036D40.c	6	fn_80036B00	fn_80036F84	pool
-0x800393D8	0x8003A81C	15	auto/text_800393D8.c	1	fn_800393D8	fn_800393D8	pool
-0x8003A81C	0x8003B800	15	auto/text_8003A81C.c	-	-	-	data sections start again at a multiple of 8
-0x8003B800	0x8003CC08	11	auto/text_8003B800.c	7	fn_8003B440	fn_8003B9B0	pool+padding
-0x8003CC08	0x8003DD68	16	auto/text_8003CC08.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x8003DD68	0x800415EC	49	auto/text_8003DD68.c	6	fn_8003D8A4	fn_8003DD68	pool+padding
-0x800415EC	0x80041CD8	4	auto/text_800415EC.c	2	fn_800415E4	fn_800415EC	pool+padding
-0x80041CD8	0x80042844	3	auto/text_80041CD8.c	1	fn_80041CD8	fn_80041CD8	pool+padding
-0x80042844	0x80046AE8	27	auto/text_80042844.c	2	fn_80042280	fn_80042844	pool+padding
-0x80046AE8	0x80048C78	22	auto/text_80046AE8.c	1	fn_80046AE8	fn_80046AE8	pool+padding
-0x80048C78	0x8004A0F4	5	auto/text_80048C78.c	2	fn_80048BA8	fn_80048C78	pool+padding
-0x8004A0F4	0x8004A6F8	6	auto/text_8004A0F4.c	3	fn_8004A0F4	fn_8004A230	pool
-0x8004A6F8	0x8004FA64	20	auto/text_8004A6F8.c	2	fn_8004A6F8	fn_8004A748	pool
-0x8004FA64	0x80051E30	12	auto/text_8004FA64.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x80051E30	0x8005A654	32	auto/text_80051E30.c	2	fn_80051E30	fn_80051F1C	pool+padding
-0x8005A654	0x8005A7A4	6	auto/text_8005A654.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x8005A7A4	0x8005AD58	4	auto/text_8005A7A4.c	6	fn_8005A6E0	main	pool+padding
-0x8005AD58	0x8005C244	6	auto/text_8005AD58.c	4	fn_8005AB14	fn_8005AD58	pool+padding
-0x8005C244	0x8006BDA8	68	auto/text_8005C244.c	3	fn_8005BEE8	fn_8005C244	pool+padding
-0x8006BDA8	0x8006BEF8	6	auto/text_8006BDA8.c	-	-	-	data sections start again at a multiple of 8
-0x8006BEF8	0x8006D608	17	auto/text_8006BEF8.c	9	fn_8006B6AC	fn_8006BEF8	pool+padding
-0x8006D608	0x80072544	14	auto/text_8006D608.c	7	fn_8006CC18	fn_8006D608	pool+padding
-0x80072544	0x80076B40	16	auto/text_80072544.c	2	fn_8007253C	fn_80072544	pool+padding
-0x80076B40	0x80077A1C	2	auto/text_80076B40.c	3	fn_800768F8	fn_80076B40	pool+padding
-0x80077A1C	0x80078A50	3	auto/text_80077A1C.c	1	fn_80077A1C	fn_80077A1C	pool+padding
-0x80078A50	0x8007C6D4	14	auto/text_80078A50.c	2	fn_80078884	fn_80078A50	pool+padding
-0x8007C6D4	0x800813F0	5	auto/text_8007C6D4.c	10	fn_8007BD7C	fn_8007C6D4	pool+padding
-0x800813F0	0x800876F8	9	auto/text_800813F0.c	1	fn_800813F0	fn_800813F0	pool+padding
-0x800876F8	0x80087A28	3	auto/text_800876F8.c	2	fn_800876F8	fn_80087888	pool+padding
-0x80087A28	0x80089318	7	auto/text_80087A28.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x80089318	0x8008B190	4	auto/text_80089318.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x8008B190	0x8008DFB4	36	auto/text_8008B190.c	5	fn_8008AF5C	fn_8008B284	pool+padding
-0x8008DFB4	0x8008FAB4	30	auto/text_8008DFB4.c	7	fn_8008DFB4	fn_8008E4C8	pool+padding
-0x8008FAB4	0x80090D44	4	auto/text_8008FAB4.c	17	fn_8008F00C	fn_8008FD74	pool+padding
-0x800915B8	0x80096184	32	game/ochi_put.c	1	fn_800915B8	fn_800915B8	linked neighbour
-0x80096184	0x80096D34	2	auto/text_80096184.c	3	fn_80095E40	fn_80096314	pool
-0x80096D34	0x800A3C58	63	auto/text_80096D34.c	2	fn_80096D34	fn_80096D9C	pool
-0x800A3C58	0x800B083C	147	game/d_put.c	7	fn_800A3B80	fn_800A4460	pool+padding
-0x800B083C	0x800B3848	74	auto/text_800B083C.c	1	fn_800B083C	fn_800B083C	pool+assert
-0x800B3848	0x800BBB4C	50	auto/text_800B3848.c	18	fn_800B2EB4	fn_800B3848	pool+assert+padding
-0x800BBB4C	0x800BD7EC	18	auto/text_800BBB4C.c	15	fn_800BB9A0	fn_800BC2DC	pool+assert+padding
-0x800BD7EC	0x800C5380	70	game/mc_main.c	68	fn_800BD64C	fn_800C4480	pool+assert+padding
-0x800C5380	0x800C8E70	49	auto/text_800C5380.c	5	fn_800C5284	fn_800C5380	pool+assert+padding
-0x800C8E70	0x800C9390	5	auto/text_800C8E70.c	-	-	-	data sections start again at a multiple of 8
-0x800C9390	0x800C9A70	17	game/saho_par.c	19	fn_800C8E1C	fn_800C9828	pool+assert+padding
-0x800C9A70	0x800CA500	15	game/eft_main.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x800CA500	0x800D8B2C	27	auto/text_800CA500.c	6	fn_800CA500	fn_800CB28C	pool+assert+padding
-0x800D8B2C	0x800DB7BC	30	auto/text_800D8B2C.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x800DB7BC	0x800E4388	55	auto/text_800DB7BC.c	8	fn_800DB118	fn_800DB7BC	pool+assert+padding
-0x800E4388	0x800E7A18	17	auto/text_800E4388.c	3	fn_800E435C	fn_800E44B4	pool+assert+padding
-0x800E7A18	0x800E8D34	16	auto/text_800E7A18.c	7	fn_800E79A4	fn_800E7D4C	pool+assert+padding
-0x800E8D34	0x800E9068	3	auto/text_800E8D34.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x800E9068	0x800E9D28	8	game/hvqm_decode.c	26	fn_800E9068	fn_800EADC0	pool+padding
-0x800E9D28	0x800EB0AC	21	game/hvqm_player.c	1	hvqmAudioCheck	hvqmAudioCheck	the functions before it use only the decode thread's static variables, those from here on only the audio ones; hvqmDecodeInit, hvqmDecodeWake and hvqmDecodeStop are called, not expanded as they would be in one file
-0x800EB0AC	0x800EBEF4	11	game/exhvqm4read.c	1	fn_800EB0AC	fn_800EB0AC	assert+bss
+start	end	functions	unit	start_choices	earliest_start	latest_start	evidence	name
+0x80006680	0x80006718	3	game/sys_init.c	1	-	-	start of the game code	GUESS from the content; was auto/text_80006680.c
+0x80006718	0x8000709C	10	game/math_vec.c	-	-	-	data sections start again at a multiple of 8	GUESS from the content; was auto/text_80006718.c
+0x8000709C	0x80007778	11	game/frame.c	7	fn_8000709C	fn_80007420	pool+padding	GUESS from the content; was auto/text_8000709C.c
+0x80007778	0x800086DC	32	game/heap_task.c	-	-	-	data sections start again at a multiple of 8	GUESS from the content; was auto/text_80007778.c
+0x800086DC	0x8000984C	16	game/dbg_text.c	23	fn_80007D6C	fn_800086DC	pool	GUESS from the content; was auto/text_800086DC.c
+0x8000984C	0x8000A300	12	game/pad_input.c	7	fn_80009420	fn_80009A6C	pool+padding	GUESS from the content; was auto/text_8000984C.c
+0x8000A300	0x8000B108	17	game/dbg_menu.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_8000A300.c
+0x8000B108	0x8000B850	9	game/sys_reset.c	6	fn_8000AFAC	fn_8000B380	pool	GUESS from the content; was auto/text_8000B108.c
+0x8000B850	0x8000C1BC	19	game/file.c	-	-	-	data sections start again at a multiple of 8	GUESS from the content; was auto/text_8000B850.c
+0x8000C1BC	0x8000C85C	10	game/file_cache.c	-	-	-	data sections start again at a multiple of 8	GUESS from the content; was auto/text_8000C1BC.c
+0x8000C85C	0x8000D294	17	game/aram_file.c	-	-	-	data sections start again at a multiple of 8	GUESS from the content; was auto/text_8000C85C.c
+0x8000D294	0x8000DDBC	13	game/file_req.c	-	-	-	data sections start again at a multiple of 8	GUESS from the content; was auto/text_8000D294.c
+0x8000DDBC	0x8000E92C	11	game/pack.c	-	-	-	data sections start again at a multiple of 8	GUESS from the content; was auto/text_8000DDBC.c
+0x8000E92C	0x8000EBC4	5	game/disc_error.c	9	fn_8000E25C	fn_8000E92C	pool+padding	GUESS from the content; was auto/text_8000E92C.c
+0x8000EBC4	0x80010120	23	game/asset.c	14	fn_8000EBA0	fn_8000F478	pool+padding	GUESS from the content; was auto/text_8000EBC4.c
+0x80010120	0x80013358	44	game/model.c	25	fn_8000FCBC	fn_80010778	pool+padding	GUESS from the content; was auto/text_80010120.c
+0x80013358	0x80013C70	19	game/light_fog.c	4	fn_80013258	fn_80013358	pool+padding	GUESS from the content; was auto/text_80013358.c
+0x80013C70	0x80013F24	5	game/model_anim.c	9	fn_800139F8	fn_80013C70	pool+padding	GUESS from the content; was auto/text_80013C70.c
+0x80013F24	0x80016DE4	31	game/motion.c	3	fn_80013EFC	fn_80014010	pool+padding	GUESS from the content; was auto/text_80013F24.c
+0x80016DE4	0x80017E34	17	game/col_set.c	3	fn_80016C24	fn_80016DE4	pool	GUESS from the content; was auto/text_80016DE4.c
+0x80017E34	0x8001A544	11	game/col_test.c	3	fn_80017C74	fn_80017E34	pool+padding	GUESS from the content; was auto/text_80017E34.c
+0x8001A544	0x8001AD70	4	game/gl_tex.c	7	fn_8001A26C	fn_8001A908	pool	assert
+0x8001AD70	0x8001BE98	22	game/gl_shad.c	6	fn_8001AD14	fn_8001AF94	pool+padding	assert
+0x8001BE98	0x8001E430	32	game/chr_action.c	3	fn_8001BE00	fn_8001BF44	pool+padding	GUESS from the content; was auto/text_8001BE98.c
+0x8001E430	0x8001EADC	3	game/chr_form.c	1	fn_8001E430	fn_8001E430	pool+padding	GUESS from the content; was auto/text_8001E430.c
+0x8001EADC	0x80021D60	13	game/chr_guard.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_8001EADC.c
+0x80021D60	0x800225B0	9	game/save_data.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_80021D60.c
+0x800225B0	0x80022DCC	5	game/command.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_800225B0.c
+0x80022DCC	0x80022F58	5	game/cpu_create.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_80022DCC.c
+0x80022F58	0x80026218	50	game/game.c	17	fn_80022DCC	fn_80023EA4	pool+padding	GUESS from the content; was auto/text_80022F58.c
+0x80026218	0x8002A980	23	game/edit.c	43	fn_80023F88	fn_800264A8	pool+padding	GUESS from the content; was auto/text_80026218.c
+0x8002A980	0x8002BAB4	12	game/hit_effect.c	3	fn_8002A8E4	fn_8002A980	pool+padding	GUESS from the content; was auto/text_8002A980.c
+0x8002BAB4	0x8002E124	13	game/hud.c	4	fn_8002BAB4	fn_8002BEEC	pool+padding	GUESS from the content; was auto/text_8002BAB4.c
+0x8002E124	0x8002FD08	20	game/name_entry.c	11	fn_8002CE14	fn_8002E280	pool+padding	GUESS from the content; was auto/text_8002E124.c
+0x8002FD08	0x800315DC	14	game/fight.c	3	fn_8002FD08	fn_8002FEE0	pool+padding	GUESS from the content; was auto/text_8002FD08.c
+0x800315DC	0x80036294	31	game/hit.c	11	fn_80030AFC	fn_800315DC	pool+padding	GUESS from the content; was auto/text_800315DC.c
+0x80036294	0x80036D40	6	game/gauge.c	5	fn_80036034	fn_80036294	pool+padding	GUESS from the content; was auto/text_80036294.c
+0x80036D40	0x800393D8	14	game/dbg_game_menu.c	6	fn_80036B00	fn_80036F84	pool	GUESS from the content; was auto/text_80036D40.c
+0x800393D8	0x8003A81C	15	game/chr_move.c	1	fn_800393D8	fn_800393D8	pool	GUESS from the content; was auto/text_800393D8.c
+0x8003A81C	0x8003B800	15	game/player_input.c	-	-	-	data sections start again at a multiple of 8	GUESS from the content; was auto/text_8003A81C.c
+0x8003B800	0x8003CC08	11	game/player.c	7	fn_8003B440	fn_8003B9B0	pool+padding	GUESS from the content; was auto/text_8003B800.c
+0x8003CC08	0x8003DD68	16	game/chr.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_8003CC08.c
+0x8003DD68	0x800415EC	49	game/replay_ranking.c	6	fn_8003D8A4	fn_8003DD68	pool+padding	GUESS from the content; was auto/text_8003DD68.c
+0x800415EC	0x80041CD8	4	game/sp_attack.c	2	fn_800415E4	fn_800415EC	pool+padding	GUESS from the content; was auto/text_800415EC.c
+0x80041CD8	0x80042844	3	game/chr_throw.c	1	fn_80041CD8	fn_80041CD8	pool+padding	GUESS from the content; was auto/text_80041CD8.c
+0x80042844	0x80046AE8	27	game/fight_cam.c	2	fn_80042280	fn_80042844	pool+padding	GUESS from the content; was auto/text_80042844.c
+0x80046AE8	0x80048C78	22	game/stage.c	1	fn_80046AE8	fn_80046AE8	pool+padding	GUESS from the content; was auto/text_80046AE8.c
+0x80048C78	0x8004A0F4	5	game/stage_shard.c	2	fn_80048BA8	fn_80048C78	pool+padding	GUESS from the content; was auto/text_80048C78.c
+0x8004A0F4	0x8004A6F8	6	game/fight_light.c	3	fn_8004A0F4	fn_8004A230	pool	GUESS from the content; was auto/text_8004A0F4.c
+0x8004A6F8	0x8004FA64	20	game/pause_menu.c	2	fn_8004A6F8	fn_8004A748	pool	GUESS from the content; was auto/text_8004A6F8.c
+0x8004FA64	0x80051E30	12	game/dbg_select.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_8004FA64.c
+0x80051E30	0x8005A654	32	game/select.c	2	fn_80051E30	fn_80051F1C	pool+padding	GUESS from the content; was auto/text_80051E30.c
+0x8005A654	0x8005A7A4	6	game/how_to.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_8005A654.c
+0x8005A7A4	0x8005AD58	4	game/main.c	6	fn_8005A6E0	main	pool+padding	GUESS from the content; was auto/text_8005A7A4.c
+0x8005AD58	0x8005C244	6	game/boot.c	4	fn_8005AB14	fn_8005AD58	pool+padding	GUESS from the content; was auto/text_8005AD58.c
+0x8005C244	0x8006BDA8	68	game/title.c	3	fn_8005BEE8	fn_8005C244	pool+padding	GUESS from the content; was auto/text_8005C244.c
+0x8006BDA8	0x8006BEF8	6	game/rank_view.c	-	-	-	data sections start again at a multiple of 8	GUESS from the content; was auto/text_8006BDA8.c
+0x8006BEF8	0x8006D608	17	game/script.c	9	fn_8006B6AC	fn_8006BEF8	pool+padding	GUESS from the content; was auto/text_8006BEF8.c
+0x8006D608	0x80072544	14	game/scr_op_sys.c	7	fn_8006CC18	fn_8006D608	pool+padding	GUESS from the content; was auto/text_8006D608.c
+0x80072544	0x80076B40	16	game/scr_op_file.c	2	fn_8007253C	fn_80072544	pool+padding	GUESS from the content; was auto/text_80072544.c
+0x80076B40	0x80077A1C	2	game/scr_op_bone.c	3	fn_800768F8	fn_80076B40	pool+padding	GUESS from the content; was auto/text_80076B40.c
+0x80077A1C	0x80078A50	3	game/scr_op_effect.c	1	fn_80077A1C	fn_80077A1C	pool+padding	GUESS from the content; was auto/text_80077A1C.c
+0x80078A50	0x8007C6D4	14	game/scr_op_draw.c	2	fn_80078884	fn_80078A50	pool+padding	GUESS from the content; was auto/text_80078A50.c
+0x8007C6D4	0x800813F0	5	game/scr_op_fight.c	10	fn_8007BD7C	fn_8007C6D4	pool+padding	GUESS from the content; was auto/text_8007C6D4.c
+0x800813F0	0x800876F8	9	game/cpu.c	1	fn_800813F0	fn_800813F0	pool+padding	GUESS from the content; was auto/text_800813F0.c
+0x800876F8	0x80087A28	3	game/menu_test.c	2	fn_800876F8	fn_80087888	pool+padding	GUESS from the content; was auto/text_800876F8.c
+0x80087A28	0x80089318	7	game/draw_test.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_80087A28.c
+0x80089318	0x8008B190	4	game/obj2d.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_80089318.c
+0x8008B190	0x8008DFB4	36	game/versus_test.c	5	fn_8008AF5C	fn_8008B284	pool+padding	GUESS from the content; was auto/text_8008B190.c
+0x8008DFB4	0x8008FAB4	30	game/sound.c	7	fn_8008DFB4	fn_8008E4C8	pool+padding	GUESS from the content; was auto/text_8008DFB4.c
+0x8008FAB4	0x80090D44	4	game/sound_menu.c	17	fn_8008F00C	fn_8008FD74	pool+padding	GUESS from the content; was auto/text_8008FAB4.c
+0x800915B8	0x80096184	32	game/ochi_put.c	1	fn_800915B8	fn_800915B8	linked neighbour	assert
+0x80096184	0x80096D34	2	game/speed_test.c	3	fn_80095E40	fn_80096314	pool	GUESS from the content; was auto/text_80096184.c
+0x80096D34	0x800A3C58	63	game/test_modes.c	2	fn_80096D34	fn_80096D9C	pool	GUESS from the content; was auto/text_80096D34.c
+0x800A3C58	0x800B083C	147	game/d_put.c	7	fn_800A3B80	fn_800A4460	pool+padding	assert
+0x800B083C	0x800B3848	74	game/util.c	1	fn_800B083C	fn_800B083C	pool+assert	GUESS from the content; was auto/text_800B083C.c
+0x800B3848	0x800BBB4C	50	game/bone.c	18	fn_800B2EB4	fn_800B3848	pool+assert+padding	GUESS from the content; was auto/text_800B3848.c
+0x800BBB4C	0x800BD7EC	18	game/host_file.c	15	fn_800BB9A0	fn_800BC2DC	pool+assert+padding	GUESS from the content; was auto/text_800BBB4C.c
+0x800BD7EC	0x800C5380	70	game/mc_main.c	68	fn_800BD64C	fn_800C4480	pool+assert+padding	assert
+0x800C5380	0x800C8E70	49	game/fx_view.c	5	fn_800C5284	fn_800C5380	pool+assert+padding	GUESS from the content; was auto/text_800C5380.c
+0x800C8E70	0x800C9390	5	game/fx_control.c	-	-	-	data sections start again at a multiple of 8	GUESS from the content; was auto/text_800C8E70.c
+0x800C9390	0x800C9A70	17	game/saho_par.c	19	fn_800C8E1C	fn_800C9828	pool+assert+padding	assert
+0x800C9A70	0x800CA500	15	game/eft_main.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	assert
+0x800CA500	0x800D8B2C	27	game/fx_script.c	6	fn_800CA500	fn_800CB28C	pool+assert+padding	GUESS from the content; was auto/text_800CA500.c
+0x800D8B2C	0x800DB7BC	30	game/fx_ops.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_800D8B2C.c
+0x800DB7BC	0x800E4388	55	game/fx_trail.c	8	fn_800DB118	fn_800DB7BC	pool+assert+padding	GUESS from the content; was auto/text_800DB7BC.c
+0x800E4388	0x800E7A18	17	game/fx_bolt.c	3	fn_800E435C	fn_800E44B4	pool+assert+padding	GUESS from the content; was auto/text_800E4388.c
+0x800E7A18	0x800E8D34	16	game/movie_audio.c	7	fn_800E79A4	fn_800E7D4C	pool+assert+padding	GUESS from the content; was auto/text_800E7A18.c
+0x800E8D34	0x800E9068	3	game/movie_menu.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)	GUESS from the content; was auto/text_800E8D34.c
+0x800E9068	0x800E9D28	8	game/hvqm_decode.c	26	fn_800E9068	fn_800EADC0	pool+padding	GUESS from the content
+0x800E9D28	0x800EB0AC	21	game/hvqm_player.c	1	hvqmAudioCheck	hvqmAudioCheck	the functions before it use only the decode thread's static variables, those from here on only the audio ones; hvqmDecodeInit, hvqmDecodeWake and hvqmDecodeStop are called, not expanded as they would be in one file	GUESS from the content
+0x800EB0AC	0x800EBEF4	11	game/exhvqm4read.c	1	fn_800EB0AC	fn_800EB0AC	assert+bss	assert

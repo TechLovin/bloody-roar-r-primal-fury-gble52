@@ -1,9 +1,9 @@
 /* 0x800E9068-0x800E9D28. HVQM4 player: the decode thread. The file name is a GUESS. */
 #include "common.h"
-#include "auto/text_80006680.h"
-#include "auto/text_80007778.h"
-#include "auto/text_801710F0.h"
-#include "auto/text_80178410.h"
+#include "game/sys_init.h"
+#include "game/heap_task.h"
+#include "hvqm4/hvqm4_video.h"
+#include "hvqm4/hvqm4_audio.h"
 #include "game/exhvqm4read.h"
 #include "game/hvqm_decode.h"
 #include "game/hvqm_player.h"

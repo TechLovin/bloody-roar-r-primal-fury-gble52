@@ -1,6 +1,6 @@
 /* 0x8001A544-0x8001AD70. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_800086DC.h"
+#include "game/dbg_text.h"
 #include "game/gl_tex.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/debug.h"
