@@ -54,8 +54,8 @@ static inline void mtxGetPos(f32 (*mtx)[4], Vec *pos) {
 }
 
 
-f32 throwGetDistance(Chr *arg0, Chr *arg1) {
-    Chr *self = arg0;
+f32 throwGetDistance(Chr *chr, Chr *arg1) {
+    Chr *self = chr;
     f32 d1, d2;
     f32 a[3];
     f32 b[3];

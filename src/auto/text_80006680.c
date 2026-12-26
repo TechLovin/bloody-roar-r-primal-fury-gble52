@@ -22,9 +22,9 @@ void mainReset(void) {
     sysReset();
 }
 
-void sysHeapInit(s32 arg0) {
-    sysHeapStart = (s32) OSAllocFromArenaLo(arg0, 4);
-    heapInit(&mainHeap, (HeapBlk *) sysHeapStart, arg0);
+void sysHeapInit(s32 size) {
+    sysHeapStart = (s32) OSAllocFromArenaLo(size, 4);
+    heapInit(&mainHeap, (HeapBlk *) sysHeapStart, size);
     OSGetArenaLo();
     OSGetArenaHi();
 }

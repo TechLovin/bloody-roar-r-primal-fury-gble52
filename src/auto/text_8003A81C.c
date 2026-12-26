@@ -49,15 +49,15 @@ u16 inputMapButtons(u16 *arg0, s32 arg1) {
     return var_r0;
 }
 
-void inputClear(Chr *arg0) {
-    arg0->padPrev = 0;
-    arg0->padHeld = 0;
-    arg0->padPressed = 0;
-    arg0->padNew = 0;
-    arg0->padReleased = 0;
-    arg0->padRecent = 0;
-    arg0->padRepeat = 0;
-    arg0->padHolding = 0;
+void inputClear(Chr *chr) {
+    chr->padPrev = 0;
+    chr->padHeld = 0;
+    chr->padPressed = 0;
+    chr->padNew = 0;
+    chr->padReleased = 0;
+    chr->padRecent = 0;
+    chr->padRepeat = 0;
+    chr->padHolding = 0;
 }
 
 static inline void inputClearHistory(Chr *p) {
@@ -71,9 +71,9 @@ static inline void inputClearHistory(Chr *p) {
     }
 }
 
-void inputInit(Chr *arg0, s32 unused) {
-    ChrInput *t = &arg0->input;
-    s16 *h = (s16 *)&arg0->input;
+void inputInit(Chr *chr, s32 unused) {
+    ChrInput *t = &chr->input;
+    s16 *h = (s16 *)&chr->input;
     int i;
     /* needs h: padPrev to padHolding by name change one instruction */
     h[0x58] = 0;
@@ -90,13 +90,13 @@ void inputInit(Chr *arg0, s32 unused) {
     }
     t->idle = 0;
     t->count = 0;
-    inputClearHistory(arg0);
-    cmdClear(arg0);
-    cmdClearStates(arg0->comboStates);
-    chrClearSpAtk(arg0);
-    cmdResetStates(arg0->cmdStates);
-    chrClearThrow(arg0);
-    chrClearJpAtk(arg0);
+    inputClearHistory(chr);
+    cmdClear(chr);
+    cmdClearStates(chr->comboStates);
+    chrClearSpAtk(chr);
+    cmdResetStates(chr->cmdStates);
+    chrClearThrow(chr);
+    chrClearJpAtk(chr);
 }
 
 s32 inputCheckGuard(Chr *p, s32 arg1) {
@@ -130,36 +130,36 @@ void inputResetGuard(Chr *p) {
     }
 }
 
-void inputUpdateTimers(Chr *arg0, s32 unused) {
-    ChrInput *t = &arg0->input;
+void inputUpdateTimers(Chr *chr, s32 unused) {
+    ChrInput *t = &chr->input;
     u16 repeat = 0;
     u16 recent = 0;
     u16 held = 0;
     int i;
 
-    if (arg0->chrState & 0x10) {
-        arg0->padPressed = 0;
-        arg0->padReleased = 0;
-        arg0->padNew = 0;
-        arg0->padHeld = 0;
-        arg0->padPrev = 0;
-        arg0->padRepeat = 0;
-        arg0->padRecent = 0;
-        arg0->padHolding = 0;
+    if (chr->chrState & 0x10) {
+        chr->padPressed = 0;
+        chr->padReleased = 0;
+        chr->padNew = 0;
+        chr->padHeld = 0;
+        chr->padPrev = 0;
+        chr->padRepeat = 0;
+        chr->padRecent = 0;
+        chr->padHolding = 0;
         return;
     }
     for (i = 0; i < 16; i++) {
         int mask = 1 << i;
-        if (arg0->padPressed & mask) {
+        if (chr->padPressed & mask) {
             if (t->off[i] <= t->idle && t->off[i] < 12) {
                 repeat |= mask;
             }
             t->off[i] = 0;
             t->on[i] = 0;
         } else {
-            if (arg0->padHeld & mask) {
+            if (chr->padHeld & mask) {
                 t->on[i]++;
-                if (t->on[i] <= 16 && (arg0->padRepeat & mask)) {
+                if (t->on[i] <= 16 && (chr->padRepeat & mask)) {
                     repeat |= mask;
                 }
             } else {
@@ -177,15 +177,15 @@ void inputUpdateTimers(Chr *arg0, s32 unused) {
     if (t->count < 1000) {
         t->count++;
     }
-    inputCheckGuard(arg0, 0);
-    if (arg0->padPressed != 0) {
+    inputCheckGuard(chr, 0);
+    if (chr->padPressed != 0) {
         t->idle = 0;
     } else {
         t->idle++;
     }
-    arg0->padHolding = held;
-    arg0->padRecent = recent;
-    arg0->padRepeat = repeat;
+    chr->padHolding = held;
+    chr->padRecent = recent;
+    chr->padRepeat = repeat;
 }
 
 void inputUpdateHistory(Chr *obj, int unused) {
@@ -240,7 +240,7 @@ static inline void updatePad(Chr *p, s32 pad) {
     p->padPressed = p->padNew;
 }
 
-void inputUpdate(Chr *arg0, int arg1) {
+void inputUpdate(Chr *chr, int arg1) {
     s32 *temp_r4;
     s32 base;
     s32 angle;
@@ -252,19 +252,19 @@ void inputUpdate(Chr *arg0, int arg1) {
     front = 0;
     pad = 0;
     base = camGetAngleY(0);
-    if (!(arg0->chrState & 0x10)) {
+    if (!(chr->chrState & 0x10)) {
         pad = arg1;
-        if ((arg0->stateFlags & 0x40) || (arg0->moveSetFlags & 0x10)) {
-            angle = base + arg0->angle;
+        if ((chr->stateFlags & 0x40) || (chr->moveSetFlags & 0x10)) {
+            angle = base + chr->angle;
         } else {
-            angle = base + arg0->modelAngle;
+            angle = base + chr->modelAngle;
         }
         front = isAngleFront(angle);
-        if (arg0->effectFlags & 0x2000) {
+        if (chr->effectFlags & 0x2000) {
             front = !front;
         }
-        if (arg0->control == 0) {
-            pad = inputMapButtons(saveData.padMaps[arg0->index], arg1);
+        if (chr->control == 0) {
+            pad = inputMapButtons(saveData.padMaps[chr->index], arg1);
             if (front != 0) {
                 /* Mirror: swap the left and right bits. */
                 arg1 = pad & ~3;
@@ -276,15 +276,15 @@ void inputUpdate(Chr *arg0, int arg1) {
                 }
                 pad = arg1;
             }
-            if (!(arg0->moveSetFlags & 0x400000) && ((arg0->chrFlags & 1) || (pad & 0x80))) {
+            if (!(chr->moveSetFlags & 0x400000) && ((chr->chrFlags & 1) || (pad & 0x80))) {
                 pad |= 0x400;
             }
         }
     }
-    if ((arg0->chrFlags & 1) && (pad & 2)) {
+    if ((chr->chrFlags & 1) && (pad & 2)) {
         pad |= 0x80;
     }
-    flags = arg0->moveSetFlags;
+    flags = chr->moveSetFlags;
     if (flags & 0x80000000) {
         pad &= ~0x3A0F;
     }
@@ -294,21 +294,21 @@ void inputUpdate(Chr *arg0, int arg1) {
     if (front != 0) {
         pad |= 0x100;
     }
-    cur = replayInput(arg0->index, pad, 0);
-    temp_r4 = (s32 *) arg0->cpu;
+    cur = replayInput(chr->index, pad, 0);
+    temp_r4 = (s32 *) chr->cpu;
     if (temp_r4 != NULL && (*temp_r4 & 0x40000)) {
         *temp_r4 &= ~0x40000;
         cur &= ~0x3A7F;
     }
-    updatePad(arg0, cur);
+    updatePad(chr, cur);
 }
 
 void inputPrint(Chr *p, s32 unused) {
     dbgPrintf("%04x %04x %04x %04x %04x %04x\n", p->padHeld, p->padPressed, p->padReleased, p->padRecent, p->padRepeat, p->padHolding);
 }
 
-void inputPrintHistory(Chr *arg0, s32 unused) {
-    ChrInput *in = &arg0->input;
+void inputPrintHistory(Chr *chr, s32 unused) {
+    ChrInput *in = &chr->input;
     u8 buf2[8];
     u8 buf[8];
     s32 idx;
@@ -420,7 +420,7 @@ void playerInitSelection(Player *p, s32 unused) {
     }
 }
 
-void fn_8003B7E0(Player *arg0, s32 arg1) {
+void fn_8003B7E0(Player *player, s32 arg1) {
 
 }
 

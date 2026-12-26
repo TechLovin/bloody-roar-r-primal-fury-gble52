@@ -232,8 +232,8 @@ HSD_CObj *versusTestCamLoad(void) {
     return o;
 }
 
-void versusTestCamOrbit(HSD_CObj *arg0, DebugCam *cam, f32 dx, f32 dy);
-void versusTestCamTrack(HSD_CObj *arg0, DebugCam *cam, f32 dx, f32 dy);
+void versusTestCamOrbit(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy);
+void versusTestCamTrack(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy);
 void versusTestCamUpdate(HSD_GObj *gobj) {
     DebugCam *cam = gobj->user_data;
     HSD_CObj *a = gobj->hsd_obj;
@@ -282,7 +282,7 @@ void versusTestCamUpdate(HSD_GObj *gobj) {
     }
 }
 
-void versusTestCamOrbit(HSD_CObj *arg0, DebugCam *cam, f32 dx, f32 dy) {
+void versusTestCamOrbit(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
     Vec dir;
     Vec axis;
     Vec up = { 0.0f, 1.0f, 0.0f };
@@ -312,7 +312,7 @@ void versusTestCamOrbit(HSD_CObj *arg0, DebugCam *cam, f32 dx, f32 dy) {
     }
 }
 
-void versusTestCamTrack(HSD_CObj *arg0, DebugCam *cam, f32 dx, f32 dy) {
+void versusTestCamTrack(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
     void versusTestCamGetRight(DebugCam *, Vec *);
     void versusTestCamGetUp(DebugCam *, Vec *);
     Vec right;
@@ -345,7 +345,7 @@ void versusTestCamDolly(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
     }
 }
 
-void versusTestCamGetUp(DebugCam *cam, void *arg1) {
+void versusTestCamGetUp(DebugCam *cam, void *up) {
     f32 a[3];
     f32 b[3];
     f32 q[3];
@@ -363,7 +363,7 @@ void versusTestCamGetUp(DebugCam *cam, void *arg1) {
     }
     PSMTXRotAxisRad((f32 (*)[4]) m, (Vec *) a, -cam->roll);
     PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) b, (Vec *) q);
-    PSVECNormalize((Vec *) q, arg1);
+    PSVECNormalize((Vec *) q, up);
 }
 
 void versusTestCamGetRight(DebugCam *cam, void *arg1) {

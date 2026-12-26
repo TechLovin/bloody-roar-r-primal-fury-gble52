@@ -9,6 +9,6 @@ extern f32 *sinTable;
 
 void sysInitOS(void);
 void mainReset(void);
-void sysHeapInit(s32 arg0);
+void sysHeapInit(s32 size);
 
 #endif

@@ -768,22 +768,22 @@ DSError TRKTargetInterrupt(TRKEvent* event) {
     return error;
 }
 
-DSError TRKTargetAddStopInfo(TRKBuffer* arg0) {
+DSError TRKTargetAddStopInfo(TRKBuffer* buffer) {
     DSError error;
     s32 data;
 
-    error = TRKAppendBuffer1_ui32(arg0, gTRKCPUState.Default.PC);
+    error = TRKAppendBuffer1_ui32(buffer, gTRKCPUState.Default.PC);
 
     if (error == DS_NoError) {
         error = TRKTargetReadInstruction(&data, gTRKCPUState.Default.PC);
     }
 
     if (error == DS_NoError) {
-        error = TRKAppendBuffer1_ui32(arg0, data);
+        error = TRKAppendBuffer1_ui32(buffer, data);
     }
 
     if (error == DS_NoError) {
-        error = TRKAppendBuffer1_ui16(arg0, gTRKCPUState.Extended1.exceptionID & 0xFFFF);
+        error = TRKAppendBuffer1_ui16(buffer, gTRKCPUState.Extended1.exceptionID & 0xFFFF);
     }
 
     return error;
@@ -945,9 +945,9 @@ DSError TRKTargetSupportRequest(void) {
     return err;
 }
 
-DSError TRKTargetFlushCache(u8 arg0, u32 arg1, u32 arg2) {
-    if (arg1 < arg2) {
-        TRK_flush_cache(arg1, arg2 - arg1);
+DSError TRKTargetFlushCache(u8 arg0, u32 addr, u32 arg2) {
+    if (addr < arg2) {
+        TRK_flush_cache(addr, arg2 - addr);
         return DS_NoError;
     }
 

@@ -102,12 +102,12 @@ static inline void init_node(ColSet *p, ColSet *h, s32 *cnt) {
     p->flags = 0;
 }
 
-ColSet *colSetCreate(s32 arg0, ColList *arg1) {
+ColSet *colSetCreate(s32 arg0, ColList *cols) {
     ColSet *p;
     s32 i;
     p = (ColSet *) (heapAlloc(&mainHeap, arg0 * sizeof(ColShape) + sizeof(ColSet)));
     if (p == NULL) return NULL;
-    init_node(p, (ColSet *)arg1, &arg1->count);
+    init_node(p, (ColSet *)cols, &cols->count);
     p->count = arg0;
     p->shapes = (ColShape *)(p + 1);
     for (i = 0; i < p->count; i++) {
@@ -120,14 +120,14 @@ ColSet *colSetCreate(s32 arg0, ColList *arg1) {
     return p;
 }
 
-ColSet *colSetCreateIn(s32 arg0, ColList *arg1) {
+ColSet *colSetCreateIn(s32 arg0, ColList *cols) {
     ColSet *p;
     s32 i;
     p = (ColSet *) (heapAlloc(&mainHeap, arg0 * sizeof(ColShape) + sizeof(ColSet)));
     if (p == NULL) return NULL;
     p->unk20 = 0;
     p->unk28 = 0;
-    link_node(p, arg1->last, &arg1->count);
+    link_node(p, cols->last, &cols->count);
     p->nextHit = NULL;
     clear_v4((Vec4 *)p->unk10);
     p->unk2C = 0;
@@ -144,9 +144,9 @@ ColSet *colSetCreateIn(s32 arg0, ColList *arg1) {
     return p;
 }
 
-void colSetFree(ColSet *arg0, ColList *arg1) {
-    unlink_node(arg0, &arg1->count);
-    heapFree(&mainHeap, arg0);
+void colSetFree(ColSet *set, ColList *cols) {
+    unlink_node(set, &cols->count);
+    heapFree(&mainHeap, set);
 }
 
 void colSetEnable(ColSet *set, s32 mode) {

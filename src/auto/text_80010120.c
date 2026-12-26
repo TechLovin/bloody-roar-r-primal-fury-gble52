@@ -1160,8 +1160,8 @@ void modelFreeUserData(void *unused0) {
 
 }
 
-void modelSetGObjData(HSD_GObj *arg0, void *arg1) {
-    GObj_InitUserData(arg0, 1, modelFreeUserData, arg1);
+void modelSetGObjData(HSD_GObj *gobj, void *user_data) {
+    GObj_InitUserData(gobj, 1, modelFreeUserData, user_data);
 }
 
 void modelShowDObj(Model *model, s32 idx, s32 mode) {

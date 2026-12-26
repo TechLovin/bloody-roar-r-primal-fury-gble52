@@ -184,16 +184,16 @@ static inline void setVec4_800897FC(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[3] = w;
 }
 
-static inline void send_800897FC(Obj2d *arg0) {
+static inline void send_800897FC(Obj2d *obj) {
     gameWork.fight->msg = 0xE;
-    gameWork.fight->msgArg = arg0->number;
-    setVec4_800897FC(gameWork.fight->unk48, arg0->values[0], arg0->values[1], arg0->values[2], arg0->values[3]);
+    gameWork.fight->msgArg = obj->number;
+    setVec4_800897FC(gameWork.fight->unk48, obj->values[0], obj->values[1], obj->values[2], obj->values[3]);
     taskSendAll(0x100);
 }
 
 /* Where the current jump command leads: its operand is an offset into the script data. */
-static inline s32 *jumpTarget_800897FC(Obj2d *arg0) {
-    return (s32 *)(SCR_MAIN(arg0->script)->script.code + arg0->cmd[1]);
+static inline s32 *jumpTarget_800897FC(Obj2d *obj) {
+    return (s32 *)(SCR_MAIN(obj->script)->script.code + obj->cmd[1]);
 }
 
 /* Half the remaining frames. */
@@ -245,251 +245,251 @@ typedef struct TexCoord {
         } \
     }
 
-void obj2dUpdate(Obj2d *arg0) {
+void obj2dUpdate(Obj2d *obj) {
     s32 done = 0;
 
-    if (!(arg0->flags & 0x8000)) {
-        if (arg0->wait == 0) {
+    if (!(obj->flags & 0x8000)) {
+        if (obj->wait == 0) {
             while (done == 0) {
-                switch (arg0->cmd[0]) {
+                switch (obj->cmd[0]) {
                 case 1:
-                    arg0->wait = arg0->cmd[1];
-                    arg0->cmd += 2;
+                    obj->wait = obj->cmd[1];
+                    obj->cmd += 2;
                     done = 1;
                     break;
                 case 8:
-                    arg0->z = arg0->cmd[1];
-                    arg0->cmd += 2;
+                    obj->z = obj->cmd[1];
+                    obj->cmd += 2;
                     break;
                 case 2:
-                    arg0->posTime = arg0->cmd[1];
-                    arg0->destX = arg0->cmd[2];
-                    arg0->destY = arg0->cmd[3];
-                    if (arg0->posTime == 0) {
-                        arg0->x = arg0->destX;
-                        arg0->y = arg0->destY;
+                    obj->posTime = obj->cmd[1];
+                    obj->destX = obj->cmd[2];
+                    obj->destY = obj->cmd[3];
+                    if (obj->posTime == 0) {
+                        obj->x = obj->destX;
+                        obj->y = obj->destY;
                     } else {
-                        arg0->animFlags |= 2;
+                        obj->animFlags |= 2;
                     }
-                    arg0->cmd += 4;
+                    obj->cmd += 4;
                     break;
                 case 0x2000000:
-                    arg0->posTime = arg0->cmd[1];
-                    arg0->destX = arg0->cmd[2];
-                    arg0->destY = arg0->cmd[3];
-                    if (arg0->posTime == 0) {
-                        arg0->x = arg0->destX;
-                        arg0->y = arg0->destY;
+                    obj->posTime = obj->cmd[1];
+                    obj->destX = obj->cmd[2];
+                    obj->destY = obj->cmd[3];
+                    if (obj->posTime == 0) {
+                        obj->x = obj->destX;
+                        obj->y = obj->destY;
                     } else {
-                        arg0->animFlags |= 0x2000000;
+                        obj->animFlags |= 0x2000000;
                     }
-                    arg0->cmd += 4;
+                    obj->cmd += 4;
                     break;
                 case 0x1000:
-                    arg0->posTime = arg0->cmd[1];
-                    arg0->destPos3d[0] = ((f32 *)arg0->cmd)[2];
-                    arg0->destPos3d[1] = ((f32 *)arg0->cmd)[3];
-                    arg0->destPos3d[2] = ((f32 *)arg0->cmd)[4];
-                    if (arg0->posTime == 0) {
-                        arg0->pos3d[0] = arg0->destPos3d[0];
-                        arg0->pos3d[1] = arg0->destPos3d[1];
-                        arg0->pos3d[2] = arg0->destPos3d[2];
+                    obj->posTime = obj->cmd[1];
+                    obj->destPos3d[0] = ((f32 *)obj->cmd)[2];
+                    obj->destPos3d[1] = ((f32 *)obj->cmd)[3];
+                    obj->destPos3d[2] = ((f32 *)obj->cmd)[4];
+                    if (obj->posTime == 0) {
+                        obj->pos3d[0] = obj->destPos3d[0];
+                        obj->pos3d[1] = obj->destPos3d[1];
+                        obj->pos3d[2] = obj->destPos3d[2];
                     } else {
-                        arg0->animFlags |= 0x1000;
+                        obj->animFlags |= 0x1000;
                     }
-                    arg0->cmd += 5;
+                    obj->cmd += 5;
                     break;
                 case 0x4000:
-                    arg0->posTime = arg0->cmd[1];
-                    arg0->destValues[0] = ((f32 *)arg0->cmd)[2];
-                    arg0->destValues[1] = ((f32 *)arg0->cmd)[3];
-                    arg0->destValues[2] = ((f32 *)arg0->cmd)[4];
-                    arg0->destValues[3] = ((f32 *)arg0->cmd)[5];
-                    if (arg0->posTime == 0) {
-                        setVec4_800897FC(arg0->values, arg0->destValues[0], arg0->destValues[1], arg0->destValues[2], arg0->destValues[3]);
-                        send_800897FC(arg0);
+                    obj->posTime = obj->cmd[1];
+                    obj->destValues[0] = ((f32 *)obj->cmd)[2];
+                    obj->destValues[1] = ((f32 *)obj->cmd)[3];
+                    obj->destValues[2] = ((f32 *)obj->cmd)[4];
+                    obj->destValues[3] = ((f32 *)obj->cmd)[5];
+                    if (obj->posTime == 0) {
+                        setVec4_800897FC(obj->values, obj->destValues[0], obj->destValues[1], obj->destValues[2], obj->destValues[3]);
+                        send_800897FC(obj);
                     } else {
-                        arg0->animFlags |= 0x4000;
+                        obj->animFlags |= 0x4000;
                     }
-                    arg0->cmd += 6;
+                    obj->cmd += 6;
                     break;
                 case 4:
-                    arg0->colorTime = arg0->cmd[1];
-                    arg0->destColor = arg0->cmd[2];
-                    if (arg0->colorTime == 0) {
-                        arg0->color = arg0->destColor;
+                    obj->colorTime = obj->cmd[1];
+                    obj->destColor = obj->cmd[2];
+                    if (obj->colorTime == 0) {
+                        obj->color = obj->destColor;
                     } else {
-                        arg0->animFlags |= 4;
+                        obj->animFlags |= 4;
                     }
-                    arg0->cmd += 3;
+                    obj->cmd += 3;
                     break;
                 case 0x8000:
-                    arg0->colorTime = arg0->cmd[1];
-                    arg0->destColor = (arg0->color & ~0xFF) + (arg0->cmd[2] & 0xFF);
-                    if (arg0->colorTime == 0) {
-                        arg0->color = arg0->destColor;
+                    obj->colorTime = obj->cmd[1];
+                    obj->destColor = (obj->color & ~0xFF) + (obj->cmd[2] & 0xFF);
+                    if (obj->colorTime == 0) {
+                        obj->color = obj->destColor;
                     } else {
-                        arg0->animFlags |= 4;
+                        obj->animFlags |= 4;
                     }
-                    arg0->cmd += 3;
+                    obj->cmd += 3;
                     break;
                 case 0x400000:
-                    arg0->rotXTime = arg0->cmd[1];
-                    arg0->destRotX = ((f32 *)arg0->cmd)[2];
-                    if (arg0->rotXTime == 0) {
-                        arg0->rotX = arg0->destRotX;
+                    obj->rotXTime = obj->cmd[1];
+                    obj->destRotX = ((f32 *)obj->cmd)[2];
+                    if (obj->rotXTime == 0) {
+                        obj->rotX = obj->destRotX;
                     } else {
-                        arg0->animFlags |= 0x400000;
+                        obj->animFlags |= 0x400000;
                     }
-                    arg0->cmd += 3;
+                    obj->cmd += 3;
                     break;
                 case 0x800000:
-                    arg0->rotYTime = arg0->cmd[1];
-                    arg0->destRotY = ((f32 *)arg0->cmd)[2];
-                    if (arg0->rotYTime == 0) {
-                        arg0->rotY = arg0->destRotY;
+                    obj->rotYTime = obj->cmd[1];
+                    obj->destRotY = ((f32 *)obj->cmd)[2];
+                    if (obj->rotYTime == 0) {
+                        obj->rotY = obj->destRotY;
                     } else {
-                        arg0->animFlags |= 0x800000;
+                        obj->animFlags |= 0x800000;
                     }
-                    arg0->cmd += 3;
+                    obj->cmd += 3;
                     break;
                 case 0x1000000:
-                    arg0->rotZTime = arg0->cmd[1];
-                    arg0->destRotZ = ((f32 *)arg0->cmd)[2];
-                    if (arg0->rotZTime == 0) {
-                        arg0->rotZ = arg0->destRotZ;
+                    obj->rotZTime = obj->cmd[1];
+                    obj->destRotZ = ((f32 *)obj->cmd)[2];
+                    if (obj->rotZTime == 0) {
+                        obj->rotZ = obj->destRotZ;
                     } else {
-                        arg0->animFlags |= 0x1000000;
+                        obj->animFlags |= 0x1000000;
                     }
-                    arg0->cmd += 3;
+                    obj->cmd += 3;
                     break;
                 case 0x10:
-                    arg0->scaleTime = arg0->cmd[1];
-                    arg0->destScale = ((f32 *)arg0->cmd)[2];
-                    if (arg0->scaleTime == 0) {
-                        arg0->scale = arg0->destScale;
+                    obj->scaleTime = obj->cmd[1];
+                    obj->destScale = ((f32 *)obj->cmd)[2];
+                    if (obj->scaleTime == 0) {
+                        obj->scale = obj->destScale;
                     } else {
-                        arg0->animFlags |= 0x10;
+                        obj->animFlags |= 0x10;
                     }
-                    arg0->cmd += 3;
+                    obj->cmd += 3;
                     break;
                 case 0x20:
-                    arg0->sizeTime = arg0->cmd[1];
-                    arg0->destW = arg0->cmd[2];
-                    arg0->destH = arg0->cmd[3];
-                    arg0->destDepth = arg0->cmd[4];
-                    if (arg0->sizeTime == 0) {
-                        arg0->w = arg0->destW;
-                        arg0->h = arg0->destH;
-                        arg0->depth = arg0->destDepth;
+                    obj->sizeTime = obj->cmd[1];
+                    obj->destW = obj->cmd[2];
+                    obj->destH = obj->cmd[3];
+                    obj->destDepth = obj->cmd[4];
+                    if (obj->sizeTime == 0) {
+                        obj->w = obj->destW;
+                        obj->h = obj->destH;
+                        obj->depth = obj->destDepth;
                     } else {
-                        arg0->animFlags |= 0x20;
+                        obj->animFlags |= 0x20;
                     }
-                    arg0->cmd += 5;
+                    obj->cmd += 5;
                     break;
                 case 0x2000:
-                    arg0->sizeTime = arg0->cmd[1];
-                    arg0->destSize3d[0] = ((f32 *)arg0->cmd)[2];
-                    arg0->destSize3d[1] = ((f32 *)arg0->cmd)[3];
-                    if (arg0->sizeTime == 0) {
-                        arg0->size3d[0] = arg0->destSize3d[0];
-                        arg0->size3d[1] = arg0->destSize3d[1];
+                    obj->sizeTime = obj->cmd[1];
+                    obj->destSize3d[0] = ((f32 *)obj->cmd)[2];
+                    obj->destSize3d[1] = ((f32 *)obj->cmd)[3];
+                    if (obj->sizeTime == 0) {
+                        obj->size3d[0] = obj->destSize3d[0];
+                        obj->size3d[1] = obj->destSize3d[1];
                     } else {
-                        arg0->animFlags |= 0x2000;
+                        obj->animFlags |= 0x2000;
                     }
-                    arg0->cmd += 4;
+                    obj->cmd += 4;
                     break;
                 case 0x40:
-                    arg0->uvTime = arg0->cmd[1];
-                    arg0->destUv[0] = ((f32 *)arg0->cmd)[2];
-                    arg0->destUv[1] = ((f32 *)arg0->cmd)[3];
-                    arg0->destUv[2] = ((f32 *)arg0->cmd)[4];
-                    arg0->destUv[3] = ((f32 *)arg0->cmd)[5];
-                    arg0->destUv[4] = ((f32 *)arg0->cmd)[6];
-                    arg0->destUv[5] = ((f32 *)arg0->cmd)[7];
-                    arg0->destUv[6] = ((f32 *)arg0->cmd)[8];
-                    arg0->destUv[7] = ((f32 *)arg0->cmd)[9];
-                    if (arg0->uvTime == 0) {
-                        arg0->uv[0] = arg0->destUv[0];
-                        arg0->uv[1] = arg0->destUv[1];
-                        arg0->uv[2] = arg0->destUv[2];
-                        arg0->uv[3] = arg0->destUv[3];
-                        arg0->uv[4] = arg0->destUv[4];
-                        arg0->uv[5] = arg0->destUv[5];
-                        arg0->uv[6] = arg0->destUv[6];
-                        arg0->uv[7] = arg0->destUv[7];
+                    obj->uvTime = obj->cmd[1];
+                    obj->destUv[0] = ((f32 *)obj->cmd)[2];
+                    obj->destUv[1] = ((f32 *)obj->cmd)[3];
+                    obj->destUv[2] = ((f32 *)obj->cmd)[4];
+                    obj->destUv[3] = ((f32 *)obj->cmd)[5];
+                    obj->destUv[4] = ((f32 *)obj->cmd)[6];
+                    obj->destUv[5] = ((f32 *)obj->cmd)[7];
+                    obj->destUv[6] = ((f32 *)obj->cmd)[8];
+                    obj->destUv[7] = ((f32 *)obj->cmd)[9];
+                    if (obj->uvTime == 0) {
+                        obj->uv[0] = obj->destUv[0];
+                        obj->uv[1] = obj->destUv[1];
+                        obj->uv[2] = obj->destUv[2];
+                        obj->uv[3] = obj->destUv[3];
+                        obj->uv[4] = obj->destUv[4];
+                        obj->uv[5] = obj->destUv[5];
+                        obj->uv[6] = obj->destUv[6];
+                        obj->uv[7] = obj->destUv[7];
                     } else {
-                        arg0->animFlags |= 0x40;
+                        obj->animFlags |= 0x40;
                     }
-                    arg0->drawFlags |= 0x1000;
-                    arg0->cmd += 10;
+                    obj->drawFlags |= 0x1000;
+                    obj->cmd += 10;
                     break;
                 case 0x80:
-                    arg0->cmd++;
-                    arg0->text = (char *) arg0->cmd;
+                    obj->cmd++;
+                    obj->text = (char *) obj->cmd;
                     while (1) {
-                        if (!(*arg0->cmd & 0xFF) || !(*arg0->cmd & 0xFF00) || !(*arg0->cmd & 0xFF0000) || !(*arg0->cmd & 0xFF000000)) {
+                        if (!(*obj->cmd & 0xFF) || !(*obj->cmd & 0xFF00) || !(*obj->cmd & 0xFF0000) || !(*obj->cmd & 0xFF000000)) {
                             break;
                         }
-                        arg0->cmd++;
+                        obj->cmd++;
                     }
-                    arg0->cmd++;
+                    obj->cmd++;
                     break;
                 case 0x100:
-                    if (--arg0->loopCount <= 0) {
-                        arg0->cmd += 2;
+                    if (--obj->loopCount <= 0) {
+                        obj->cmd += 2;
                     } else {
-                        arg0->cmd = jumpTarget_800897FC(arg0);
+                        obj->cmd = jumpTarget_800897FC(obj);
                     }
                     break;
                 case 0x200:
-                    arg0->layer = arg0->cmd[1];
-                    arg0->cmd += 2;
+                    obj->layer = obj->cmd[1];
+                    obj->cmd += 2;
                     break;
                 case 0x400:
-                    arg0->tex = arg0->cmd[1];
-                    arg0->image = arg0->cmd[2];
-                    arg0->palette = arg0->cmd[3];
-                    arg0->cmd += 4;
+                    obj->tex = obj->cmd[1];
+                    obj->image = obj->cmd[2];
+                    obj->palette = obj->cmd[3];
+                    obj->cmd += 4;
                     break;
                 case 0x800:
-                    arg0->texFlags = arg0->cmd[1];
-                    arg0->cmd += 2;
+                    obj->texFlags = obj->cmd[1];
+                    obj->cmd += 2;
                     break;
                 case 0x10000:
-                    arg0->flags |= arg0->cmd[1];
-                    arg0->cmd += 2;
+                    obj->flags |= obj->cmd[1];
+                    obj->cmd += 2;
                     break;
                 case 0x20000:
-                    arg0->flags &= ~(u32) arg0->cmd[1];
-                    arg0->cmd += 2;
+                    obj->flags &= ~(u32) obj->cmd[1];
+                    obj->cmd += 2;
                     break;
                 case 0x40000:
-                    arg0->drawFlags |= arg0->cmd[1];
-                    arg0->cmd += 2;
+                    obj->drawFlags |= obj->cmd[1];
+                    obj->cmd += 2;
                     break;
                 case 0x80000:
-                    arg0->drawFlags &= ~arg0->cmd[1];
-                    arg0->cmd += 2;
+                    obj->drawFlags &= ~obj->cmd[1];
+                    obj->cmd += 2;
                     break;
                 case 0x100000:
-                    arg0->loopCount = arg0->cmd[1];
-                    arg0->cmd += 2;
+                    obj->loopCount = obj->cmd[1];
+                    obj->cmd += 2;
                     break;
                 case 0x200000:
-                    arg0->cmd = jumpTarget_800897FC(arg0);
+                    obj->cmd = jumpTarget_800897FC(obj);
                     break;
                 case 0x4000000:
-                    sndRequest(0x300, arg0->cmd[1], 0x7F00, arg0->cmd[2]);
-                    arg0->cmd += 3;
+                    sndRequest(0x300, obj->cmd[1], 0x7F00, obj->cmd[2]);
+                    obj->cmd += 3;
                     break;
                 case 0x40000000:
-                    arg0->flags |= 0x8000;
-                    arg0->cmd++;
+                    obj->flags |= 0x8000;
+                    obj->cmd++;
                     done = 1;
                     break;
                 case 0x80000000:
-                    arg0->state = 0xF0;
+                    obj->state = 0xF0;
                     done = 1;
                     break;
                 default:
@@ -498,69 +498,69 @@ void obj2dUpdate(Obj2d *arg0) {
                 }
             }
         } else {
-            arg0->wait--;
+            obj->wait--;
         }
     }
 
-    if (arg0->animFlags == 0) {
+    if (obj->animFlags == 0) {
         return;
     }
-    if (arg0->animDelay != 0) {
-        arg0->animDelay--;
+    if (obj->animDelay != 0) {
+        obj->animDelay--;
         return;
     }
-    if (arg0->animFlags & 2) {
+    if (obj->animFlags & 2) {
         s32 i;
-        s32 *v = &arg0->x;
+        s32 *v = &obj->x;
         for (i = 0; i < 2; i++) {
             s32 *cur = v;
             s32 *dst = v + 1;
-            STEP_800897FC(cur, dst, arg0->posTime);
+            STEP_800897FC(cur, dst, obj->posTime);
             v += 2;
         }
-        arg0->posTime--;
-        if (arg0->posTime <= 0) {
-            arg0->x = arg0->destX;
-            arg0->y = arg0->destY;
-            arg0->animFlags &= ~2;
+        obj->posTime--;
+        if (obj->posTime <= 0) {
+            obj->x = obj->destX;
+            obj->y = obj->destY;
+            obj->animFlags &= ~2;
         }
     }
-    if (arg0->animFlags & 0x2000000) {
+    if (obj->animFlags & 0x2000000) {
         s32 i;
-        s32 *v = &arg0->x;
+        s32 *v = &obj->x;
         for (i = 0; i < 2; i++) {
             s32 *cur = v;
             s32 *dst = v + 1;
-            stepHalf_800897FC(cur, dst, arg0->posTime);
+            stepHalf_800897FC(cur, dst, obj->posTime);
             v += 2;
         }
-        arg0->posTime--;
-        if (arg0->posTime <= 0) {
-            arg0->x = arg0->destX;
-            arg0->y = arg0->destY;
-            arg0->animFlags &= ~0x2000000;
+        obj->posTime--;
+        if (obj->posTime <= 0) {
+            obj->x = obj->destX;
+            obj->y = obj->destY;
+            obj->animFlags &= ~0x2000000;
         }
     }
-    if (arg0->animFlags & 0x1000) {
+    if (obj->animFlags & 0x1000) {
         s32 i;
-        f32 *v = arg0->pos3d;
+        f32 *v = obj->pos3d;
         for (i = 0; i < 3; i++) {
             f32 *cur = v;
             f32 *dst = v + 3;
             cur += i;
             dst += i;
-            STEP_TO(f32, cur, dst, arg0->posTime);
+            STEP_TO(f32, cur, dst, obj->posTime);
         }
-        arg0->posTime--;
-        if (arg0->posTime <= 0) {
-            arg0->pos3d[0] = arg0->destPos3d[0];
-            arg0->pos3d[1] = arg0->destPos3d[1];
-            arg0->pos3d[2] = arg0->destPos3d[2];
-            arg0->animFlags &= ~0x1000;
+        obj->posTime--;
+        if (obj->posTime <= 0) {
+            obj->pos3d[0] = obj->destPos3d[0];
+            obj->pos3d[1] = obj->destPos3d[1];
+            obj->pos3d[2] = obj->destPos3d[2];
+            obj->animFlags &= ~0x1000;
         }
     }
-    if (arg0->animFlags & 0x4000) {
-        f32 *v = arg0->values;
+    if (obj->animFlags & 0x4000) {
+        f32 *v = obj->values;
         f32 *cur;
         f32 *dst;
         s32 i;
@@ -569,123 +569,123 @@ void obj2dUpdate(Obj2d *arg0) {
             dst = v + 4;
             cur += i;
             dst += i;
-            STEP_TO(f32, cur, dst, arg0->posTime);
+            STEP_TO(f32, cur, dst, obj->posTime);
         }
-        arg0->posTime--;
-        if (arg0->posTime <= 0) {
-            setVec4_800897FC(arg0->values, arg0->destValues[0], arg0->destValues[1], arg0->destValues[2], arg0->destValues[3]);
-            arg0->animFlags &= ~0x4000;
+        obj->posTime--;
+        if (obj->posTime <= 0) {
+            setVec4_800897FC(obj->values, obj->destValues[0], obj->destValues[1], obj->destValues[2], obj->destValues[3]);
+            obj->animFlags &= ~0x4000;
         }
-        send_800897FC(arg0);
+        send_800897FC(obj);
     }
-    if (arg0->animFlags & 4) {
+    if (obj->animFlags & 4) {
         s32 i;
-        u8 *cur = (u8 *)&arg0->color;
-        u8 *dst = (u8 *)&arg0->destColor;
+        u8 *cur = (u8 *)&obj->color;
+        u8 *dst = (u8 *)&obj->destColor;
         for (i = 0; i < 4; i++) {
-            STEP_800897FC(&cur[i], &dst[i], arg0->colorTime);
+            STEP_800897FC(&cur[i], &dst[i], obj->colorTime);
         }
-        arg0->colorTime--;
-        if (arg0->colorTime <= 0) {
-            arg0->color = arg0->destColor;
-            arg0->animFlags &= ~4;
-        }
-    }
-    if (arg0->animFlags & 0x400000) {
-        f32 *cur = &arg0->rotX;
-        f32 *dst = &arg0->destRotX;
-        STEP_800897FC(cur, dst, arg0->rotXTime);
-        arg0->rotXTime--;
-        if (arg0->rotXTime <= 0) {
-            arg0->rotX = arg0->destRotX;
-            arg0->animFlags &= ~0x400000;
+        obj->colorTime--;
+        if (obj->colorTime <= 0) {
+            obj->color = obj->destColor;
+            obj->animFlags &= ~4;
         }
     }
-    if (arg0->animFlags & 0x800000) {
-        f32 *cur = &arg0->rotY;
-        f32 *dst = &arg0->destRotY;
-        STEP_800897FC(cur, dst, arg0->rotYTime);
-        arg0->rotYTime--;
-        if (arg0->rotYTime <= 0) {
-            arg0->rotY = arg0->destRotY;
-            arg0->animFlags &= ~0x800000;
+    if (obj->animFlags & 0x400000) {
+        f32 *cur = &obj->rotX;
+        f32 *dst = &obj->destRotX;
+        STEP_800897FC(cur, dst, obj->rotXTime);
+        obj->rotXTime--;
+        if (obj->rotXTime <= 0) {
+            obj->rotX = obj->destRotX;
+            obj->animFlags &= ~0x400000;
         }
     }
-    if (arg0->animFlags & 0x1000000) {
-        f32 *cur = &arg0->rotZ;
-        f32 *dst = &arg0->destRotZ;
-        STEP_800897FC(cur, dst, arg0->rotZTime);
-        arg0->rotZTime--;
-        if (arg0->rotZTime <= 0) {
-            arg0->rotZ = arg0->destRotZ;
-            arg0->animFlags &= ~0x1000000;
+    if (obj->animFlags & 0x800000) {
+        f32 *cur = &obj->rotY;
+        f32 *dst = &obj->destRotY;
+        STEP_800897FC(cur, dst, obj->rotYTime);
+        obj->rotYTime--;
+        if (obj->rotYTime <= 0) {
+            obj->rotY = obj->destRotY;
+            obj->animFlags &= ~0x800000;
         }
     }
-    if (arg0->animFlags & 0x10) {
-        f32 *cur = &arg0->scale;
-        f32 *dst = &arg0->destScale;
-        STEP_800897FC(cur, dst, arg0->scaleTime);
-        arg0->scaleTime--;
-        if (arg0->scaleTime <= 0) {
-            arg0->scale = arg0->destScale;
-            arg0->animFlags &= ~0x10;
+    if (obj->animFlags & 0x1000000) {
+        f32 *cur = &obj->rotZ;
+        f32 *dst = &obj->destRotZ;
+        STEP_800897FC(cur, dst, obj->rotZTime);
+        obj->rotZTime--;
+        if (obj->rotZTime <= 0) {
+            obj->rotZ = obj->destRotZ;
+            obj->animFlags &= ~0x1000000;
         }
     }
-    if (arg0->animFlags & 0x20) {
+    if (obj->animFlags & 0x10) {
+        f32 *cur = &obj->scale;
+        f32 *dst = &obj->destScale;
+        STEP_800897FC(cur, dst, obj->scaleTime);
+        obj->scaleTime--;
+        if (obj->scaleTime <= 0) {
+            obj->scale = obj->destScale;
+            obj->animFlags &= ~0x10;
+        }
+    }
+    if (obj->animFlags & 0x20) {
         s32 i;
-        s32 *v = &arg0->w;
+        s32 *v = &obj->w;
         for (i = 0; i < 3; i++) {
             s32 *cur = v;
             s32 *dst = v + 1;
-            STEP_800897FC(cur, dst, arg0->sizeTime);
+            STEP_800897FC(cur, dst, obj->sizeTime);
             v += 2;
         }
-        arg0->sizeTime--;
-        if (arg0->sizeTime <= 0) {
-            arg0->w = arg0->destW;
-            arg0->h = arg0->destH;
-            arg0->depth = arg0->destDepth;
-            arg0->animFlags &= ~0x20;
+        obj->sizeTime--;
+        if (obj->sizeTime <= 0) {
+            obj->w = obj->destW;
+            obj->h = obj->destH;
+            obj->depth = obj->destDepth;
+            obj->animFlags &= ~0x20;
         }
     }
-    if (arg0->animFlags & 0x2000) {
+    if (obj->animFlags & 0x2000) {
         s32 i;
-        f32 *v = arg0->size3d;
+        f32 *v = obj->size3d;
         for (i = 0; i < 2; i++) {
             f32 *cur = v;
             f32 *dst = v + 2;
             cur += i;
             dst += i;
-            STEP_TO(f32, cur, dst, arg0->sizeTime);
+            STEP_TO(f32, cur, dst, obj->sizeTime);
         }
-        arg0->sizeTime--;
-        if (arg0->sizeTime <= 0) {
-            arg0->size3d[0] = arg0->destSize3d[0];
-            arg0->size3d[1] = arg0->destSize3d[1];
-            arg0->animFlags &= ~0x2000;
+        obj->sizeTime--;
+        if (obj->sizeTime <= 0) {
+            obj->size3d[0] = obj->destSize3d[0];
+            obj->size3d[1] = obj->destSize3d[1];
+            obj->animFlags &= ~0x2000;
         }
     }
-    if (arg0->animFlags & 0x40) {
+    if (obj->animFlags & 0x40) {
         s32 i;
-        TexCoord *cur = (TexCoord *)arg0->uv;
-        TexCoord *dst = (TexCoord *)arg0->destUv;
+        TexCoord *cur = (TexCoord *)obj->uv;
+        TexCoord *dst = (TexCoord *)obj->destUv;
         for (i = 0; i < 4; i++) {
-            STEP_800897FC(&cur->u, &dst->u, arg0->uvTime);
-            STEP_800897FC(&cur->v, &dst->v, arg0->uvTime);
+            STEP_800897FC(&cur->u, &dst->u, obj->uvTime);
+            STEP_800897FC(&cur->v, &dst->v, obj->uvTime);
             cur++;
             dst++;
         }
-        arg0->uvTime--;
-        if (arg0->uvTime <= 0) {
-            arg0->uv[0] = arg0->destUv[0];
-            arg0->uv[1] = arg0->destUv[1];
-            arg0->uv[2] = arg0->destUv[2];
-            arg0->uv[3] = arg0->destUv[3];
-            arg0->uv[4] = arg0->destUv[4];
-            arg0->uv[5] = arg0->destUv[5];
-            arg0->uv[6] = arg0->destUv[6];
-            arg0->uv[7] = arg0->destUv[7];
-            arg0->animFlags &= ~0x40;
+        obj->uvTime--;
+        if (obj->uvTime <= 0) {
+            obj->uv[0] = obj->destUv[0];
+            obj->uv[1] = obj->destUv[1];
+            obj->uv[2] = obj->destUv[2];
+            obj->uv[3] = obj->destUv[3];
+            obj->uv[4] = obj->destUv[4];
+            obj->uv[5] = obj->destUv[5];
+            obj->uv[6] = obj->destUv[6];
+            obj->uv[7] = obj->destUv[7];
+            obj->animFlags &= ~0x40;
         }
     }
 }

@@ -278,9 +278,9 @@ s32 heapGetBlockSize(Heap *heap, s32 ptr) {
 }
 
 void poolInit(Pool *pool, u32 count, s32 blockSize);
-s32 poolCreate(s32 arg0, s32 arg1) {
-    Pool *r = (Pool *)heapAlloc(&mainHeap, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
-    poolInit(r, arg0, arg1);
+s32 poolCreate(s32 count, s32 blockSize) {
+    Pool *r = (Pool *)heapAlloc(&mainHeap, (((blockSize + 0x1F) & ~0x1F) + 4) * count + 0x10);
+    poolInit(r, count, blockSize);
     return (s32)r;
 }
 

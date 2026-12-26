@@ -70,7 +70,7 @@ void assetReportArchive(void *data);
 void assetReportScene(SceneData *scene);
 void assetReportMot(void *motion);
 void assetReportPtl(void *particle);
-void *assetAlloc(void *arg0, u32 arg1);
+void *assetAlloc(void *size, u32 arg1);
 void *assetLoadFile(void *arg0, u32 arg1);
 void assetFreeArchive(HSD_Archive *archive);
 HSD_Archive *assetParseArchive(s32 arg0, u32 arg1);

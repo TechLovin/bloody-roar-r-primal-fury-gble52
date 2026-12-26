@@ -535,7 +535,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
     return c;
 }
 
-u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
+u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *pc) {
     s32 *sp18;
     void **sp14;
     s32 r;
@@ -543,10 +543,10 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
     PsCmdFile *o;
     HSD_CObj *cobj;
     ParticleFiles *q;
-    switch ((*arg2 >> 16) & 0xFF) {
+    switch ((*pc >> 16) & 0xFF) {
     case 0:
-        arg2 = scrGetOperand(script, thread, &sp18, arg2);
-        t = assetLoad((s32) arg2, *sp18 | 4);
+        pc = scrGetOperand(script, thread, &sp18, pc);
+        t = assetLoad((s32) pc, *sp18 | 4);
         if (t == 0) {
             r = 0;
         } else {
@@ -555,22 +555,22 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
         thread->result = r;
         thread->cond = r;
         while (1) {
-            u32 v = *arg2;
+            u32 v = *pc;
             if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
-                arg2++;
+                pc++;
             } else {
                 break;
             }
         }
-        arg2++;
+        pc++;
         break;
     case 1:
-        arg2 = scrGetTwoOperands(script, thread, &sp18, (s32 **) &sp14, arg2);
+        pc = scrGetTwoOperands(script, thread, &sp18, (s32 **) &sp14, pc);
         q = (ParticleFiles *)*sp14;
         psInitDataBank(*sp18, q->ptl, q->txg, q->ref, 0);
         break;
     case 2:
-        arg2 = scrGetOperand(script, thread, &sp18, arg2);
+        pc = scrGetOperand(script, thread, &sp18, pc);
         q = (ParticleFiles *)*sp18;
         o = q->ptl;
         psInitDataBank(o->bank, o, q->txg, q->ref, 0);
@@ -578,10 +578,10 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
     case 3:
         psKillAllParticles();
         psKillAllGenerators();
-        arg2++;
+        pc++;
         break;
     case 4:
-        if (arg2[1] != 0) {
+        if (pc[1] != 0) {
             cobj = (HSD_CObj *) heapAlloc(&mainHeap, sizeof(HSD_CObj));
             memcpy(cobj, HSD_CObjGetCurrent(), sizeof(HSD_CObj));
             memset(cobj, 0, sizeof(HSD_Obj));
@@ -590,8 +590,8 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
         } else {
             psSetCamera(0);
         }
-        arg2 += 2;
+        pc += 2;
         break;
     }
-    return arg2;
+    return pc;
 }

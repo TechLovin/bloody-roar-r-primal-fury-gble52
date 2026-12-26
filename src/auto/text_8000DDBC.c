@@ -73,7 +73,7 @@ void packInit(s32 n) {
     }
 }
 
-s32 packLoad(void *arg0, s32 flags) {
+s32 packLoad(void *name, s32 flags) {
     char buf[0x100];
     char *dot;
     PackHeader *blk;
@@ -82,7 +82,7 @@ s32 packLoad(void *arg0, s32 flags) {
     s32 i;
     s32 s;
 
-    strcpy(buf, (const char *) arg0);
+    strcpy(buf, (const char *) name);
     dot = strchr(buf, 0x2E);
     if (dot != 0 && *dot == 0x2E) {
         *dot = 0;
@@ -128,7 +128,7 @@ s32 packLoad(void *arg0, s32 flags) {
         PackEntry *e = blk->entries + i;
         e->offset = e->offset + (s32) blk;
     }
-    s = (s32)arg0;
+    s = (s32)name;
     packTable[packCount].flags = flags;
     packTable[packCount].archive = blk;
     dst = packTable[packCount].name;

@@ -11,6 +11,6 @@ extern s32 chrAutoGuardCount;
 
 void chrSetForm(Chr *arg0, s32 arg1);
 void chrEndBeast(Chr *p, s32 a, s32 b);
-s32 chrCanAutoGuard(Chr *arg0);
+s32 chrCanAutoGuard(Chr *chr);
 
 #endif

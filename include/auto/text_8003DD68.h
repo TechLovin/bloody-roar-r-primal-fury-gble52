@@ -58,7 +58,7 @@ void opponentsInitSurvival(Player *a, s32 unused1);
 void opponentsInitTimeAttack(Player *a, s32 unused1);
 void opponentsInitOther(Player *a);
 void randShuffle(s16 *arg0, s32 arg1, s32 unused2);
-void opponentsInit(Player *arg0, s32 arg1);
+void opponentsInit(Player *player, s32 arg1);
 void opponentsSetCurrent(s32 arg0);
 int opponentsNext(s32 arg0);
 void cpuInitLevel(s32 unused0);
@@ -66,8 +66,8 @@ void cpuUpdateLevel(s32 arg0, s32 arg1);
 void cpuAddLevel(s32 arg0, s32 arg1);
 void cmdResetStates(CmdState *p);
 void chrClearSpAtk(Chr *a);
-void chrClearThrow(Chr *arg0);
-void chrClearJpAtk(Chr *arg0);
-void cmdSetList(Chr *arg0, s32 arg1);
+void chrClearThrow(Chr *chr);
+void chrClearJpAtk(Chr *chr);
+void cmdSetList(Chr *chr, s32 arg1);
 
 #endif

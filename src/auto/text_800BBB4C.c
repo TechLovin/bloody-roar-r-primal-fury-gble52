@@ -202,7 +202,7 @@ s32 hostUpdate(void) {
     return 1;
 }
 
-s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
+s32 hostLoadFile(char *path, void **arg1, u32 *arg2) {
     extern void hostPushEvent(s32); /* keeps MWCC from inlining it */
     s32 start;
     s32 fd;
@@ -226,11 +226,11 @@ s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
     if (bad != 0) {
         return -5;
     }
-    if (*arg0 == 0x2F) {
-        arg0++;
+    if (*path == 0x2F) {
+        path++;
     }
     start = OSGetTick();
-    fd = FIOFopen(arg0, 1);
+    fd = FIOFopen(path, 1);
     if ((u32)(fd + 0x10000) == 0xFFFF) {
         return -1;
     }
@@ -261,7 +261,7 @@ s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
     return 0;
 }
 
-s32 hostSaveFile(u8 *arg0, void *arg1, u32 arg2, s32 arg3) {
+s32 hostSaveFile(u8 *name, void *arg1, u32 size, s32 arg3) {
     extern void hostPushEvent(s32); /* keeps MWCC from inlining it */
     u32 sp18;
     u32 i;
@@ -287,10 +287,10 @@ s32 hostSaveFile(u8 *arg0, void *arg1, u32 arg2, s32 arg3) {
     }
     switch (arg3) {
     case 0:
-        if ((s32)*arg0 == 0x2F) {
-            arg0++;
+        if ((s32)*name == 0x2F) {
+            name++;
         }
-        hostFile = FIOFopen((char *) arg0, 0x203);
+        hostFile = FIOFopen((char *) name, 0x203);
         if ((u32)(hostFile + 0x10000) == 0xFFFF) {
             return -1;
         }
@@ -300,7 +300,7 @@ s32 hostSaveFile(u8 *arg0, void *arg1, u32 arg2, s32 arg3) {
         if ((u32)(hostFile + 0x10000) == 0xFFFF) {
             return -1;
         }
-        if (arg2 != FIOFwrite(hostFile, arg1, arg2)) {
+        if (size != FIOFwrite(hostFile, arg1, size)) {
             FIOFclose(hostFile);
             hostFile = -1;
             return -3;
@@ -310,16 +310,16 @@ s32 hostSaveFile(u8 *arg0, void *arg1, u32 arg2, s32 arg3) {
         if ((u32)(hostFile + 0x10000) == 0xFFFF) {
             return -1;
         }
-        if (arg2 > FIOGetAsyncBufferSize()) {
+        if (size > FIOGetAsyncBufferSize()) {
             return -3;
         }
-        if (FIOFwriteAsync(hostFile, arg1, arg2) == 1) {
+        if (FIOFwriteAsync(hostFile, arg1, size) == 1) {
             for (i = 0; FIOCheckAsyncDone((s32 *) &sp18) == 0; ) {
                 hostUpdate();
                 i++;
                 if (i > 0x10000000) break;
             }
-            if (sp18 != arg2) {
+            if (sp18 != size) {
                 FIOFclose(hostFile);
                 hostFile = -1;
                 return -3;
@@ -340,9 +340,9 @@ s32 hostSaveFile(u8 *arg0, void *arg1, u32 arg2, s32 arg3) {
     return 0;
 }
 
-HostDir *hostReadDir(char *arg0, char *arg1, s32 arg2);
-void hostFreeDir(DirNode *arg0);
-s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
+HostDir *hostReadDir(char *dir, char *ext, s32 arg2);
+void hostFreeDir(DirNode *node);
+s32 hostSelectFile(char *dst, s32 arg1, s32 arg2) {
     HostDir *node;
     FIOFindData *entries;
     HostDir *t;
@@ -414,8 +414,8 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
                     }
                 }
             } else {
-                strcpy(arg0, node->path);
-                strcat(arg0, entries[node->sel].name);
+                strcpy(dst, node->path);
+                strcat(dst, entries[node->sel].name);
                 if (!(arg2 & 0x10)) {
                     hostFreeDir((DirNode *) hostDirRoot);
                     hostForgetDir();
@@ -430,7 +430,7 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-HostDir *hostReadDir(char *arg0, char *arg1, s32 arg2) {
+HostDir *hostReadDir(char *dir, char *ext, s32 arg2) {
     char path[0x80];
     HostDir *node = NULL;
     FIOFindData *ents;
@@ -447,21 +447,21 @@ HostDir *hostReadDir(char *arg0, char *arg1, s32 arg2) {
             hostDirEntries = (FIOFindData *) heapAlloc(&mainHeap, 0x100 * sizeof(FIOFindData));
         }
     }
-    strcpy(path, arg0);
+    strcpy(path, dir);
     strcat(path, "*.*");
     if (FIOFindFirst(path, &hostDirEntries[n]) == 1) {
-        if (arg1 != NULL && !(hostDirEntries->stat.flags & 1)) {
+        if (ext != NULL && !(hostDirEntries->stat.flags & 1)) {
             dot = strrchr(hostDirEntries[n].name, '.');
-            if (dot != NULL && strcmp(dot + 1, arg1) == 0) {
+            if (dot != NULL && strcmp(dot + 1, ext) == 0) {
                 n++;
             }
         } else {
             n++;
         }
         while (FIOFindNext(&hostDirEntries[n]) == 1) {
-            if (arg1 != NULL && !(hostDirEntries[n].stat.flags & 1)) {
+            if (ext != NULL && !(hostDirEntries[n].stat.flags & 1)) {
                 dot = strrchr(hostDirEntries[n].name, '.');
-                if (dot != NULL && strcmp(dot + 1, arg1) == 0) {
+                if (dot != NULL && strcmp(dot + 1, ext) == 0) {
                     n++;
                 }
             } else {
@@ -478,7 +478,7 @@ HostDir *hostReadDir(char *arg0, char *arg1, s32 arg2) {
             node->entries = ents;
             node->count = n;
             node->sel = 0;
-            strcpy(node->path, arg0);
+            strcpy(node->path, dir);
             for (i = 0; i < n; i++) {
                 ents[i] = hostDirEntries[i];
             }
@@ -489,10 +489,10 @@ HostDir *hostReadDir(char *arg0, char *arg1, s32 arg2) {
                 if ((ents->stat.flags & 1) && strcmp(ents->name, ".") != 0
                     && strcmp(ents->name, "..") != 0) {
                     HostDir *child;
-                    strcpy(path, arg0);
+                    strcpy(path, dir);
                     strcat(path, ents->name);
                     strcat(path, "/");
-                    child = hostReadDir(path, arg1, 1);
+                    child = hostReadDir(path, ext, 1);
                     hostDirTail->next = child;
                     hostDirTail = child;
                 }
@@ -515,15 +515,15 @@ void hostForgetDir(void) {
     hostDirRoot = 0;
 }
 
-void hostFreeDir(DirNode *arg0) {
+void hostFreeDir(DirNode *node) {
     DirNode *n;
     if (hostDirEntries != 0) {
         heapFree(&mainHeap, (void *)hostDirEntries);
         hostDirEntries = 0;
     }
-    while (arg0 != NULL) {
-        n = arg0;
-        arg0 = arg0->next;
+    while (node != NULL) {
+        n = node;
+        node = node->next;
         if (n->entries != NULL) {
             heapFree(&mainHeap, n->entries);
         }
@@ -531,8 +531,8 @@ void hostFreeDir(DirNode *arg0) {
     }
 }
 
-MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2);
-void dvdFreeDir(DirNode *arg0);
+MenuNode *dvdReadDir(char *arg0, char *ext, s32 arg2);
+void dvdFreeDir(DirNode *node);
 s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     MenuNode *node;
     DvdEntry *entries;
@@ -622,7 +622,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     return 0;
 }
 
-MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
+MenuNode *dvdReadDir(char *arg0, char *ext, s32 arg2) {
     DVDDir dir;
     DVDDirEntry d;
     char sp18[0x80];
@@ -650,9 +650,9 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
         strcpy(dvdDirEntries[n].name, "..");
         n++;
         while (DVDReadDir(&dir, &d) == 1) {
-            if (d.isDir != 1 && arg1 != NULL) {
+            if (d.isDir != 1 && ext != NULL) {
                 dot = strrchr(d.name, 0x2E);
-                if (dot == NULL || strcmp(dot + 1, arg1) != 0) {
+                if (dot == NULL || strcmp(dot + 1, ext) != 0) {
                     continue;
                 }
             }
@@ -684,7 +684,7 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
                         strcpy(sp18, arg0);
                         strcat(sp18, ents->name);
                         strcat(sp18, "/");
-                        t = dvdReadDir(sp18, arg1, 1);
+                        t = dvdReadDir(sp18, ext, 1);
                         dvdDirTail->next = t;
                         dvdDirTail = t;
                     }
@@ -708,15 +708,15 @@ void dvdForgetDir(void) {
     dvdDirRoot = 0;
 }
 
-void dvdFreeDir(DirNode *arg0) {
+void dvdFreeDir(DirNode *node) {
     DirNode *n;
     if (dvdDirEntries != 0) {
         heapFree(&mainHeap, (void *)dvdDirEntries);
         dvdDirEntries = 0;
     }
-    while (arg0 != NULL) {
-        n = arg0;
-        arg0 = arg0->next;
+    while (node != NULL) {
+        n = node;
+        node = node->next;
         if (n->entries != NULL) {
             heapFree(&mainHeap, n->entries);
         }

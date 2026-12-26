@@ -213,47 +213,47 @@ void chrInitRound(Chr *p, s32 arg1) {
     p->chrState |= 4;
 }
 
-void chrUpdateInput(Chr *arg0, s32 unused1) {
+void chrUpdateInput(Chr *chr, s32 unused1) {
     Model *p;
     int i;
     for (i = 0; i < 4; i++) {
-        p = arg0->forms[i].model;
+        p = chr->forms[i].model;
         if (p != NULL) {
             p->flags |= 1;
         }
     }
-    moveUpdateTarget(arg0, 0);
-    inputUpdate(arg0, chrGetPadHeld(arg0, 0));
-    inputUpdateTimers(arg0, 0);
-    inputUpdateHistory(arg0, 0);
-    chrUpdateInputTimers(arg0, 0);
-    cmdUpdate(arg0, 0);
-    spAtkUpdate(arg0, 0);
-    chrCheckGround(arg0, 0);
-    arg0->chrState &= ~0x200;
+    moveUpdateTarget(chr, 0);
+    inputUpdate(chr, chrGetPadHeld(chr, 0));
+    inputUpdateTimers(chr, 0);
+    inputUpdateHistory(chr, 0);
+    chrUpdateInputTimers(chr, 0);
+    cmdUpdate(chr, 0);
+    spAtkUpdate(chr, 0);
+    chrCheckGround(chr, 0);
+    chr->chrState &= ~0x200;
 }
 
-void chrUpdateAction(Chr *arg0, s32 unused1) {
+void chrUpdateAction(Chr *chr, s32 unused1) {
     s32 temp_r31;
     s32 temp_r30;
 
-    temp_r30 = arg0->stateFlags;
-    chrCheckRingOut(arg0, 0);
-    throwUpdate(arg0, 0);
-    temp_r31 = lifeUpdate(arg0, 0);
-    moveUpdateTurn(arg0, 0);
-    chrUpdateEnemyFlags(arg0, 0);
-    chrDecideAction(arg0, 0);
-    chrPlayDamageVoice(arg0, temp_r30, temp_r31);
+    temp_r30 = chr->stateFlags;
+    chrCheckRingOut(chr, 0);
+    throwUpdate(chr, 0);
+    temp_r31 = lifeUpdate(chr, 0);
+    moveUpdateTurn(chr, 0);
+    chrUpdateEnemyFlags(chr, 0);
+    chrDecideAction(chr, 0);
+    chrPlayDamageVoice(chr, temp_r30, temp_r31);
 }
 
-void chrUpdateMotion(Chr *arg0, s32 unused1) {
-    chrUpdateTimers(arg0, 0);
-    gaugeAddMiss(arg0, 0);
-    moveUpdateSpeed(arg0, 0);
-    moveUpdateJump(arg0, 0);
-    moveApply(arg0, 0);
-    arg0->chrState &= ~0x400;
+void chrUpdateMotion(Chr *chr, s32 unused1) {
+    chrUpdateTimers(chr, 0);
+    gaugeAddMiss(chr, 0);
+    moveUpdateSpeed(chr, 0);
+    moveUpdateJump(chr, 0);
+    moveApply(chr, 0);
+    chr->chrState &= ~0x400;
 }
 
 void chrUpdateModel(Chr *p, s32 arg1) {
@@ -320,78 +320,78 @@ void fn_8003D618(s32 unused0, s32 unused1) {
 
 }
 
-void chrDebugPrint(Chr *arg0, s32 unused1) {
+void chrDebugPrint(Chr *chr, s32 unused1) {
     u32 v = 0;
-    if (arg0->index == 0) {
+    if (chr->index == 0) {
         v = dbgOptions.mess[0];
     }
-    if (arg0->index == 1) {
+    if (chr->index == 1) {
         v = dbgOptions.mess[1];
     }
     switch (v) {
     case 1:
-        if (arg0->index == 0) {
+        if (chr->index == 0) {
             fightPrint(gameWork.fight, 0);
         }
-        if (arg0->index == 1) {
+        if (chr->index == 1) {
             fightCamPrint(gameWork.fight->camera, 0);
         }
         break;
     case 2:
-        movePrintPos(arg0, 0);
+        movePrintPos(chr, 0);
         break;
     case 3:
-        inputPrint(arg0, 0);
-        inputPrintHistory(arg0, 0);
+        inputPrint(chr, 0);
+        inputPrintHistory(chr, 0);
         break;
     case 4:
-        movePrintSpeed(arg0, 0);
+        movePrintSpeed(chr, 0);
         break;
     case 5:
-        chrPrintSpAtk(arg0, 0);
-        chrPrintThrow(arg0, 0);
-        chrPrintJpAtk(arg0, 0);
+        chrPrintSpAtk(chr, 0);
+        chrPrintThrow(chr, 0);
+        chrPrintJpAtk(chr, 0);
         break;
     case 6:
-        cmdDebugPrint(arg0, 0);
+        cmdDebugPrint(chr, 0);
         break;
     case 7:
-        chrPrintFlags(arg0, 0);
-        chrPrintFlags(arg0, 1);
-        chrPrintFlags(arg0, 2);
-        chrPrintFlags(arg0, 3);
-        chrPrintFlags(arg0, 4);
-        chrPrintFlags(arg0, 5);
-        dbgPrintf("PLRF%x ", arg0->chrState);
-        motPrintFlags(arg0->motion);
+        chrPrintFlags(chr, 0);
+        chrPrintFlags(chr, 1);
+        chrPrintFlags(chr, 2);
+        chrPrintFlags(chr, 3);
+        chrPrintFlags(chr, 4);
+        chrPrintFlags(chr, 5);
+        dbgPrintf("PLRF%x ", chr->chrState);
+        motPrintFlags(chr->motion);
         break;
     case 8:
-        chrPrintAction(arg0, 0);
-        chrPrintTimers(arg0, 0);
-        dbgPrintf("flag%x id%d step%d mode%d cpu%x\n", arg0->chrState, arg0->index, arg0->step, arg0->mode, arg0->control);
-        dbgPrintf("plr_id%d type%d body%d beast%x lose%d\n", arg0->playerId, arg0->type, arg0->body, arg0->form, arg0->loseCount);
-        dbgPrintf("hflag%x weight%x mrate%x prate%x drate%x\n", arg0->formFlags, arg0->weight, arg0->motionRate, arg0->attackScale, arg0->damageScale);
+        chrPrintAction(chr, 0);
+        chrPrintTimers(chr, 0);
+        dbgPrintf("flag%x id%d step%d mode%d cpu%x\n", chr->chrState, chr->index, chr->step, chr->mode, chr->control);
+        dbgPrintf("plr_id%d type%d body%d beast%x lose%d\n", chr->playerId, chr->type, chr->body, chr->form, chr->loseCount);
+        dbgPrintf("hflag%x weight%x mrate%x prate%x drate%x\n", chr->formFlags, chr->weight, chr->motionRate, chr->attackScale, chr->damageScale);
         break;
     case 9:
-        chrPrintAttack(arg0, 0);
+        chrPrintAttack(chr, 0);
         break;
     case 10:
-        lifePrint(arg0, 0);
+        lifePrint(chr, 0);
         break;
     case 11:
-        chrPrintHit(arg0, 0);
+        chrPrintHit(chr, 0);
         break;
     case 12:
-        fn_80022EEC(arg0, 0);
+        fn_80022EEC(chr, 0);
         break;
     case 13:
-        motDebugPrint(arg0->motion);
+        motDebugPrint(chr->motion);
         break;
     case 14:
-        chrPrintCombo(arg0, 0);
+        chrPrintCombo(chr, 0);
         break;
     case 15:
-        movePrintMtx(arg0, 0);
+        movePrintMtx(chr, 0);
         break;
     case 16:
         break;
@@ -440,13 +440,13 @@ static inline s32 gameGetChrInline(s32 arg0) {
     return (s32) gameWork.chrs[arg0];
 }
 
-s32 chrFindOther(Chr *arg0, s32 arg1) {
+s32 chrFindOther(Chr *chr, s32 arg1) {
     s32 res = 0;
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
         Chr *p = gameWork.chrs[i];
-        if (p != NULL && arg0 != p && (p->chrState & 1)) {
+        if (p != NULL && chr != p && (p->chrState & 1)) {
             if (arg1 == 0 || ++cnt >= arg1) {
                 res = gameGetChrInline(i);
                 break;
@@ -456,13 +456,13 @@ s32 chrFindOther(Chr *arg0, s32 arg1) {
     return res;
 }
 
-s32 chrFindAttacker(Chr *arg0, s32 arg1) {
+s32 chrFindAttacker(Chr *chr, s32 arg1) {
     s32 res = 0;
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
         Chr *p = gameWork.chrs[i];
-        if (p != NULL && arg0 != p && (p->chrState & 1) && arg0 == p->enemy) {
+        if (p != NULL && chr != p && (p->chrState & 1) && chr == p->enemy) {
             if (arg1 == 0 || ++cnt >= arg1) {
                 res = gameGetChrInline(i);
                 break;
@@ -472,13 +472,13 @@ s32 chrFindAttacker(Chr *arg0, s32 arg1) {
     return res;
 }
 
-void chrSetEnemy(Chr *arg0, Chr *arg1) {
-    arg0->enemy = arg1;
+void chrSetEnemy(Chr *chr, Chr *arg1) {
+    chr->enemy = arg1;
     if (arg1 == NULL) {
-        arg0->enemyScript = NULL;
+        chr->enemyScript = NULL;
         return;
     }
-    arg0->enemyScript = arg1->script;
+    chr->enemyScript = arg1->script;
 }
 
 s32 chrCount(s32 unused) {

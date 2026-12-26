@@ -67,7 +67,7 @@ static inline void releaseFileReq(FileReq *item) {
     }
 }
 
-s32 poolCreate(s32 arg0, s32 arg1);
+s32 poolCreate(s32 count, s32 blockSize);
 
 s32 fileUpdate(s32 unused) {
     s32 ret = 0;

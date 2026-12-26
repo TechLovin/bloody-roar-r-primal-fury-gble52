@@ -49,11 +49,11 @@ void cmdClear(Chr *base) {
     }
 }
 
-void cmdSetScript(Chr *arg0, s32 arg1) {
-    arg0->cmdScript = (u32 *) arg1;
+void cmdSetScript(Chr *chr, s32 arg1) {
+    chr->cmdScript = (u32 *) arg1;
 }
 
-void cmdUpdate(Chr *arg0, int arg1) {
+void cmdUpdate(Chr *chr, int arg1) {
     u16 *p;
     s32 cur;
     s32 i;
@@ -63,7 +63,7 @@ void cmdUpdate(Chr *arg0, int arg1) {
     s16 value;
     u32 *script;
     s32 clear;
-    Chr *obj = arg0;
+    Chr *obj = chr;
     Script *vm;
     s32 n;
     s32 k;
@@ -250,14 +250,14 @@ void cmdUpdate(Chr *arg0, int arg1) {
     }
 }
 
-void cmdDebugPrint(Chr *arg0, s32 unused) {
+void cmdDebugPrint(Chr *chr, s32 unused) {
     s32 i;
-    dbgPrintf("COMBO(%02d,%02d)POWER(%3d)\n", arg0->comboStep + 1, arg0->comboCount + 1, arg0->comboPower);
-    dbgPrintf("SENKOU(%2d)", arg0->bufferedStep);
-    if (arg0->stateFlags & 0x40) {
+    dbgPrintf("COMBO(%02d,%02d)POWER(%3d)\n", chr->comboStep + 1, chr->comboCount + 1, chr->comboPower);
+    dbgPrintf("SENKOU(%2d)", chr->bufferedStep);
+    if (chr->stateFlags & 0x40) {
         dbgPrintf("(");
-        for (i = 0; i < arg0->comboCount; i++) {
-            dbgPrintf(" %02X", arg0->history[i]);
+        for (i = 0; i < chr->comboCount; i++) {
+            dbgPrintf(" %02X", chr->history[i]);
         }
         dbgPrintf(" )");
     }

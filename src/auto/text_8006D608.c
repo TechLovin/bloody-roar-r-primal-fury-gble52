@@ -755,114 +755,114 @@ u32 *scrOpChar(Script *script, ScrThread *thread, u32 *p) {
     return p;
 }
 
-u32 *scrOpShort(Script *script, ScrThread *thread, u32 *arg2) {
+u32 *scrOpShort(Script *script, ScrThread *thread, u32 *pc) {
     s32 *a;
     s32 *b;
     char buf[0x100];
     s32 n;
     s32 *spA;
-    switch ((*arg2 >> 16) & 0xFF) {
+    switch ((*pc >> 16) & 0xFF) {
     case 0:
-        arg2 = scrGetOperand(script, thread, &a, arg2);
+        pc = scrGetOperand(script, thread, &a, pc);
         n = sprintf(buf, "0x%x(%d) ", *(s16 *)a, *(s16 *)a);
         scrDebugPrint(script, (s32) buf);
         break;
     case 1:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(f32 *)a = *(s16 *)b;
         break;
     case 2:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = *(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 3:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         thread->cond = *(s16 *)a & *(s16 *)b;
         break;
     case 4:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = *(s16 *)a & ~*(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 5:
-        arg2 = scrGetOperand(script, thread, &a, arg2);
+        pc = scrGetOperand(script, thread, &a, pc);
         *(s16 *)a = *(s16 *)a + 1;
         thread->cond = *(s16 *)a;
         break;
     case 6:
-        arg2 = scrGetOperand(script, thread, &a, arg2);
+        pc = scrGetOperand(script, thread, &a, pc);
         *(s16 *)a = *(s16 *)a - 1;
         thread->cond = *(s16 *)a;
         break;
     case 7:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = *(s16 *)a + *(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 8:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a -= *(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 9:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = *(s16 *)a * *(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 10:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = *(s16 *)a / *(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 11:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = *(s16 *)a << *(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 12:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = *(s16 *)a >> *(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 13:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = *(s16 *)a & *(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 14:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = *(s16 *)a | *(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 15:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = *(s16 *)a ^ *(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 16:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = ~*(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 17:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         thread->cond = *(s16 *)a - *(s16 *)b;
         break;
     case 18:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = -*(s16 *)b;
         thread->cond = *(s16 *)a;
         break;
     case 19:
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         *(s16 *)a = (*(s16 *)b << 16) >> 16;
         thread->cond = *(s16 *)a;
         break;
     case 20: {
         s32 lo, v, r;
         s32 *hi;
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         lo = *(s16 *)b;
         v = *(s16 *)a;
         hi = thread->sp;
@@ -881,7 +881,7 @@ u32 *scrOpShort(Script *script, ScrThread *thread, u32 *arg2) {
     case 21: {
         s32 lo, r;
         s32 *hi;
-        arg2 = scrGetTwoOperands(script, thread, &a, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &a, &b, pc);
         hi = thread->sp;
         lo = *(s16 *)b;
         r = lo + (((*hi - lo) * (u16)HSD_Rand()) / 0x10000);
@@ -891,126 +891,126 @@ u32 *scrOpShort(Script *script, ScrThread *thread, u32 *arg2) {
         break;
     }
     case 22:
-        arg2 = scrGetTwoOperands(script, thread, &spA, &b, arg2);
+        pc = scrGetTwoOperands(script, thread, &spA, &b, pc);
         *spA = *(s16 *)b;
         thread->cond = *spA;
         break;
     }
-    return arg2;
+    return pc;
 }
 
-u32 *scrOpInt64(Script *script, ScrThread *thread, u32 *arg2) {
+u32 *scrOpInt64(Script *script, ScrThread *thread, u32 *pc) {
     s64 *a;
     s64 *b;
     char buf[0x100];
     s32 n;
 
-    switch ((*arg2 >> 16) & 0xFF) {
+    switch ((*pc >> 16) & 0xFF) {
     case 0:
-        arg2 = scrGetOperand(script, thread, (s32 **) &a, arg2);
+        pc = scrGetOperand(script, thread, (s32 **) &a, pc);
         n = sprintf(buf, "0x%x(%d) ", *a, *a);
         scrDebugPrint(script, (s32) buf);
         break;
     case 1:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *(f32 *)a = (s32)*b;
         break;
     case 2:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a = *b;
         thread->cond = *a ? 1 : 0;
         break;
     case 3:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         thread->cond = (*a & *b) ? 1 : 0;
         break;
     case 4:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a &= ~*b;
         thread->cond = *a ? 1 : 0;
         break;
     case 5:
-        arg2 = scrGetOperand(script, thread, (s32 **) &a, arg2);
+        pc = scrGetOperand(script, thread, (s32 **) &a, pc);
         *a += 1;
         thread->cond = *a;
         break;
     case 6:
-        arg2 = scrGetOperand(script, thread, (s32 **) &a, arg2);
+        pc = scrGetOperand(script, thread, (s32 **) &a, pc);
         *a -= 1;
         thread->cond = *a;
         break;
     case 7:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a += *b;
         thread->cond = *a;
         break;
     case 8:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a -= *b;
         thread->cond = *a;
         break;
     case 9:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a *= *b;
         thread->cond = *a;
         break;
     case 10:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a /= *b;
         thread->cond = *a;
         break;
     case 11:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a <<= *b;
         thread->cond = *a;
         break;
     case 12:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a >>= *b;
         thread->cond = *a;
         break;
     case 13:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a &= *b;
         thread->cond = *a;
         break;
     case 14:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a |= *b;
         thread->cond = *a;
         break;
     case 15:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a ^= *b;
         thread->cond = *a;
         break;
     case 16:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a = ~*b;
         thread->cond = *a;
         break;
     case 17:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         thread->cond = *a - *b;
         break;
     case 18:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         *a = -*b;
         thread->cond = *a;
         break;
     case 19:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         break;
     case 20:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         break;
     case 21:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
         break;
     case 22:
         break;
     }
-    return arg2;
+    return pc;
 }
 
 u32 *scrOpFloat(Script *script, ScrThread *thread, u32 *p) {

@@ -23,45 +23,45 @@
 #include "sysdolphin/baselib/random.h"
 #include "string.h"
 
-void *cpuCreate(Chr *arg0, s32 unused1) {
+void *cpuCreate(Chr *chr, s32 unused1) {
     f64 sp10[0x20];
     ScrTask *p;
 
-    if (arg0->mode != 0) {
+    if (chr->mode != 0) {
         return NULL;
     }
-    if (!(arg0->chrState & 4)) {
-        arg0->cpu = NULL;
-        assetMakePath((char *) sp10, 1, arg0->type, 0, 0xA, "");
+    if (!(chr->chrState & 4)) {
+        chr->cpu = NULL;
+        assetMakePath((char *) sp10, 1, chr->type, 0, 0xA, "");
         p = scrCreate((s32) sp10, 0xB, 0);
         if (p == NULL) {
             return p;
         }
-        p->script.threads[1].regs[0] = (s32)arg0;
-        arg0->cpu = (Cpu *) SCR_MAIN(&p->script)->script.globals;
-        arg0->cpu->seed = (s32)HSD_Rand() >> 8;
+        p->script.threads[1].regs[0] = (s32)chr;
+        chr->cpu = (Cpu *) SCR_MAIN(&p->script)->script.globals;
+        chr->cpu->seed = (s32)HSD_Rand() >> 8;
     }
-    if (arg0->control != 0) {
-        arg0->chrState |= 2;
+    if (chr->control != 0) {
+        chr->chrState |= 2;
     }
-    return arg0->cpu;
+    return chr->cpu;
 }
 
-s32 chrGetPadHeld(Chr *arg0, s32 arg1) {
-    Cpu *cpu = arg0->cpu;
+s32 chrGetPadHeld(Chr *chr, s32 arg1) {
+    Cpu *cpu = chr->cpu;
     if (cpu == NULL) {
-        return padStates[arg0->playerId].held;
+        return padStates[chr->playerId].held;
     }
-    if (arg0->control == 0) {
+    if (chr->control == 0) {
         return cpu->keys;
     }
-    if (arg0->chrState & 0x200000) {
+    if (chr->chrState & 0x200000) {
         return 0;
     }
     return cpu->keys;
 }
 
-void fn_80022EEC(Chr *arg0, s32 unused) {
+void fn_80022EEC(Chr *chr, s32 unused) {
 
 }
 

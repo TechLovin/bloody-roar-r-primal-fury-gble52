@@ -1478,12 +1478,12 @@ u32 *scrOpSnd(Script *script, ScrThread *thread, u32 *p) {
     return p;
 }
 
-u32 *scrOpDebugFile(Script *script, ScrThread *thread, u32 *arg2) {
+u32 *scrOpDebugFile(Script *script, ScrThread *thread, u32 *pc) {
     u32 sp14[64];
-    switch ((*arg2 >> 16) & 0xFF) {
+    switch ((*pc >> 16) & 0xFF) {
     case 0:
-        arg2++;
-        strcpy((char *) sp14, (const char *) arg2);
+        pc++;
+        strcpy((char *) sp14, (const char *) pc);
         {
             s32 *p = &SCR_MAIN(script)->unk30;
             if (*p < 0) {
@@ -1493,53 +1493,53 @@ u32 *scrOpDebugFile(Script *script, ScrThread *thread, u32 *arg2) {
             }
         }
         while (1) {
-            u32 v = *arg2;
+            u32 v = *pc;
             if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
-                arg2++;
+                pc++;
             } else {
                 break;
             }
         }
-        arg2++;
+        pc++;
         break;
     case 1:
-        arg2++;
+        pc++;
         *&SCR_MAIN(script)->unk30 = 0;
         break;
     case 2:
         break;
     }
-    return arg2;
+    return pc;
 }
 
-u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *arg2) {
+u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *pc) {
     s32 *sp18;
     s32 *sp14;
     s32 r;
-    switch ((*arg2 >> 16) & 0xFF) {
+    switch ((*pc >> 16) & 0xFF) {
     case 0:
-        arg2 = scrGetOperand(script, thread, &sp18, arg2);
-        r = txgLoad((s32) arg2, *sp18 | 8);
+        pc = scrGetOperand(script, thread, &sp18, pc);
+        r = txgLoad((s32) pc, *sp18 | 8);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         while (1) {
-            u32 v = *arg2;
+            u32 v = *pc;
             if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
-                arg2++;
+                pc++;
             } else {
                 break;
             }
         }
-        arg2++;
+        pc++;
         break;
     case 1:
-        arg2 = scrGetTwoOperands(script, thread, &sp18, &sp14, arg2);
+        pc = scrGetTwoOperands(script, thread, &sp18, &sp14, pc);
         r = txgLoad((s32) ((u32 *)*sp18), *sp14 | 8);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
     }
-    return arg2;
+    return pc;
 }
 
 u32 *scrOpDbg(Script *script, ScrThread *thread, u32 *p) {
@@ -1892,34 +1892,34 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
     return p;
 }
 
-u32 *scrOpCam(Script *script, ScrThread *thread, u32 *arg2) {
+u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc) {
     u32 *sp18;
     u32 *sp14;
     s32 r;
-    switch ((*arg2 >> 16) & 0xFF) {
+    switch ((*pc >> 16) & 0xFF) {
     case 0:
-        arg2 = scrGetOperand(script, thread, (void *)&sp18, arg2);
-        r = camLoad((u32)arg2, *sp18 | 1);
+        pc = scrGetOperand(script, thread, (void *)&sp18, pc);
+        r = camLoad((u32)pc, *sp18 | 1);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         while (1) {
-            u32 v = *arg2;
+            u32 v = *pc;
             if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
-                arg2++;
+                pc++;
             } else {
                 break;
             }
         }
-        arg2++;
+        pc++;
         break;
     case 1:
-        arg2 = scrGetTwoOperands(script, thread, (s32 **) &sp18, (s32 **) &sp14, arg2);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &sp18, (s32 **) &sp14, pc);
         r = camLoad(*sp18, *sp14 | 1);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
     case 2:
-        arg2 = scrGetOperand(script, thread, (void *)&sp18, arg2);
+        pc = scrGetOperand(script, thread, (void *)&sp18, pc);
         if (*sp18 == 0) {
             r = camFreeAll(*sp18);
             thread->result = (s32) r;
@@ -1931,7 +1931,7 @@ u32 *scrOpCam(Script *script, ScrThread *thread, u32 *arg2) {
         }
         break;
     }
-    return arg2;
+    return pc;
 }
 
 u32 *scrOpAnim(Script *script, ScrThread *thread, u32 *p) {

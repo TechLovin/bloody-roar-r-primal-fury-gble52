@@ -190,11 +190,11 @@ void HSD_PadRumbleInterpret(void) {
         }
     }
 }
-void HSD_PadRumbleInit(u16 arg0, HSD_PadRumbleListData *arg1) {
+void HSD_PadRumbleInit(u16 arg0, HSD_PadRumbleListData *list) {
     HSD_PadRumbleInfo *pool = &HSD_PadLibData.rumble_info;
     int i;
     pool->max_list = arg0;
-    pool->listdatap = arg1;
+    pool->listdatap = list;
     if (arg0 != 0) {
         for (i = 0; i < arg0 - 1; i++) {
             pool->listdatap[i].next = &pool->listdatap[i + 1];

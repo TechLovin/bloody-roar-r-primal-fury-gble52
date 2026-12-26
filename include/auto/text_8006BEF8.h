@@ -73,7 +73,7 @@ ScrTask *scrCreateFrom(s32 code, s32 offset, s32 list, s32 arg);
 ScrTask *scrCreateFromFirst(s32 code, s32 offset, s32 list, s32 arg);
 ScrTask *scrCreate(s32 path, s32 list, s32 arg);
 ScrTask *scrCreateFirst(s32 path, s32 list, s32 arg);
-void scrDebugPrint(Script *script, s32 arg1);
+void scrDebugPrint(Script *script, s32 fmt);
 void fn_8006CB4C(Script *unused0, s32 unused1);
 void fn_8006CB50(Script *unused0, s32 unused1);
 u32 *scrGetOperand(Script *script, ScrThread *thread, s32 **out, u32 *pc);

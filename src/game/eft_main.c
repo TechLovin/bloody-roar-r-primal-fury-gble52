@@ -44,7 +44,7 @@ s32 **fxAnimPool;
 s32 parFollowPool;
 s32 **fxHitPool;
 
-s32 poolCreate(s32 arg0, s32 arg1);
+s32 poolCreate(s32 count, s32 blockSize);
 void fxInit(void) {
     fxPoolInit();
     parInit(0x4B0, 0x78, 0x78);
@@ -139,22 +139,22 @@ void fn_800C9E48(void *unused0) {
 
 }
 
-void fxTexInitObj(void *arg0, TxgEntry *arg1, s32 arg2, s32 arg3) {
+void fxTexInitObj(void *obj, TxgEntry *entry, s32 arg2, s32 arg3) {
     char sp20[16];
-    u32 type = arg1->type;
+    u32 type = entry->type;
 
     switch (type) {
     case 8:
     case 9: {
-        u32 *p = &arg1->data[arg1->count];
+        u32 *p = &entry->data[entry->count];
         type = (type == 8) ? 0x10 : 0x100;
-        GXInitTlutObj((GXTlutObj *) sp20, (void *) p[arg3], arg1->tlutFormat, (u16)type);
+        GXInitTlutObj((GXTlutObj *) sp20, (void *) p[arg3], entry->tlutFormat, (u16)type);
         GXLoadTlut((GXTlutObj *) sp20, 0);
-        GXInitTexObjCI(arg0, (void *) arg1->data[arg2], (u16)arg1->width, (u16)arg1->height, arg1->type, 0, 0, 0, 0);
+        GXInitTexObjCI(obj, (void *) entry->data[arg2], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0, 0);
         break;
     }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj(arg0, (void *) arg1->data[arg2], (u16)arg1->width, (u16)arg1->height, arg1->type, 0, 0, 0);
+        GXInitTexObj(obj, (void *) entry->data[arg2], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0);
         break;
     default:
         __assert("eft_main.c", 0x140, "0");
@@ -162,29 +162,29 @@ void fxTexInitObj(void *arg0, TxgEntry *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fxTexLoad(TxgEntry *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void fxTexLoad(TxgEntry *entry, s32 arg1, s32 arg2, s32 id) {
     char sp40[16];
     char sp20[32];
-    u32 type = arg0->type;
+    u32 type = entry->type;
 
     switch (type) {
     case 8:
     case 9: {
-        u32 *p = &arg0->data[arg0->count];
+        u32 *p = &entry->data[entry->count];
         type = (type == 8) ? 0x10 : 0x100;
-        GXInitTlutObj((GXTlutObj *) sp40, (void *) p[arg2], arg0->tlutFormat, (u16)type);
+        GXInitTlutObj((GXTlutObj *) sp40, (void *) p[arg2], entry->tlutFormat, (u16)type);
         GXLoadTlut((GXTlutObj *) sp40, 0);
-        GXInitTexObjCI((GXTexObj *) sp20, (void *) arg0->data[arg1], (u16)arg0->width, (u16)arg0->height, arg0->type, 0, 0, 0, 0);
+        GXInitTexObjCI((GXTexObj *) sp20, (void *) entry->data[arg1], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0, 0);
         break;
     }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj((GXTexObj *) sp20, (void *) arg0->data[arg1], (u16)arg0->width, (u16)arg0->height, arg0->type, 0, 0, 0);
+        GXInitTexObj((GXTexObj *) sp20, (void *) entry->data[arg1], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0);
         break;
     default:
         __assert("eft_main.c", 0x16C, "0");
         break;
     }
-    GXLoadTexObj((GXTexObj *) sp20, arg3);
+    GXLoadTexObj((GXTexObj *) sp20, id);
 }
 
 void fxProject(Vec *out, HSD_CObj *cobj, Vec *pos) {

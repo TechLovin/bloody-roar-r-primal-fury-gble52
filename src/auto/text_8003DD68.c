@@ -1254,23 +1254,23 @@ void randShuffle(s16 *arg0, s32 arg1, s32 unused2) {
     }
 }
 
-void opponentsInit(Player *arg0, s32 arg1) {
+void opponentsInit(Player *player, s32 arg1) {
     GSt *g = &gameWork;
     u32 i;
     for (i = 0; i < 16; i++) {
-        arg0->opponents[i].flags = 0;
-        arg0->opponents[i].stage = 0;
-        arg0->opponents[i].chr = 0;
-        arg0->opponents[i].level = 0;
-        arg0->opponents[i].unkA = 0;
+        player->opponents[i].flags = 0;
+        player->opponents[i].stage = 0;
+        player->opponents[i].chr = 0;
+        player->opponents[i].level = 0;
+        player->opponents[i].unkA = 0;
     }
     switch (g->mode) {
-    case 2: opponentsInitArcade(arg0); break;
-    case 5: opponentsInitSurvival(arg0, arg1); break;
-    case 6: opponentsInitTimeAttack(arg0, arg1); break;
-    case 9: opponentsInitTeamBattle(arg0, arg1); break;
+    case 2: opponentsInitArcade(player); break;
+    case 5: opponentsInitSurvival(player, arg1); break;
+    case 6: opponentsInitTimeAttack(player, arg1); break;
+    case 9: opponentsInitTeamBattle(player, arg1); break;
     case 0: case 1: case 3: case 4: case 7: case 8: case 10: case 11: case 12: case 13:
-    default: opponentsInitOther(arg0); break;
+    default: opponentsInitOther(player); break;
     }
 }
 
@@ -1411,20 +1411,20 @@ void chrClearSpAtk(Chr *a) {
     }
 }
 
-void chrClearThrow(Chr *arg0) {
-    arg0->throwFlags = 0;
-    arg0->throwPriority = -1;
-    arg0->throwInputTime = 0;
-    arg0->throwIndex = -1;
+void chrClearThrow(Chr *chr) {
+    chr->throwFlags = 0;
+    chr->throwPriority = -1;
+    chr->throwInputTime = 0;
+    chr->throwIndex = -1;
 }
 
-void chrClearJpAtk(Chr *arg0) {
-    arg0->jpAtkFlags = 0;
-    arg0->jpAtkPriority = -1;
-    arg0->jpAtkTime = 0;
-    arg0->jpAtkDist = 0.0f;
+void chrClearJpAtk(Chr *chr) {
+    chr->jpAtkFlags = 0;
+    chr->jpAtkPriority = -1;
+    chr->jpAtkTime = 0;
+    chr->jpAtkDist = 0.0f;
 }
 
-void cmdSetList(Chr *arg0, s32 arg1) {
-    arg0->cmds = (struct CmdEntry *) arg1;
+void cmdSetList(Chr *chr, s32 arg1) {
+    chr->cmds = (struct CmdEntry *) arg1;
 }

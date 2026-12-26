@@ -118,7 +118,7 @@ static inline FxTrail *FxTrail_setBuffers(FxTrail *p, s32 items) {
     return p;
 }
 
-s32 fxTrailTask(FxTrail *arg0, u32 arg1);
+s32 fxTrailTask(FxTrail *trail, u32 arg1);
 FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps) {
     HSD_GObj *h;
     f32 z;
@@ -179,44 +179,44 @@ static void Trail_SplinePoint(Vec *prev, Vec *cur, Vec *pos, Vec *o, f32 t, f32 
 }
 
 void fxTrailAddPoint(FxTrail *a);
-s32 fxTrailTask(FxTrail *arg0, u32 arg1) {
+s32 fxTrailTask(FxTrail *trail, u32 arg1) {
     if (arg1 != 0) {
         u32 f;
         if (arg1 & 1) {
-            arg0->state = 0xF1;
+            trail->state = 0xF1;
             return 1;
         }
         if (arg1 & 0x800) {
-            f = arg0->flags;
+            f = trail->flags;
             if (!(f & 0x100) && sysWork.msg == 0x3E9) {
-                arg0->state = 0xF1;
+                trail->state = 0xF1;
                 taskReply();
                 return 1;
             }
             if ((f & 0x80) && (arg1 & 0x800) && sysWork.msgTarget == 0) {
                 if (sysWork.msg == 0x3F3) {
-                    arg0->flags |= 0x10000;
+                    trail->flags |= 0x10000;
                 }
                 if (sysWork.msg == 0x3F2) {
-                    arg0->flags &= ~0x10000;
+                    trail->flags &= ~0x10000;
                 }
             }
         }
         return 0;
     }
-    switch (arg0->state) {
+    switch (trail->state) {
     case 0:
     case 1:
         if (pauseState.active != 0) {
             return 0;
         }
-        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
-            arg0->state = 0xF0;
-            arg0->life = arg0->fadeTime;
+        if (!(trail->flags & 4) && trail->ownerModel != trail->owner->model) {
+            trail->state = 0xF0;
+            trail->life = trail->fadeTime;
         }
-        if ((arg0->flags & 8) && !(arg0->owner->actionFlags & 0xC0000000)) {
-            arg0->state = 0xF0;
-            arg0->life = arg0->fadeTime;
+        if ((trail->flags & 8) && !(trail->owner->actionFlags & 0xC0000000)) {
+            trail->state = 0xF0;
+            trail->life = trail->fadeTime;
         }
         break;
     case 0xF0:
@@ -225,40 +225,40 @@ s32 fxTrailTask(FxTrail *arg0, u32 arg1) {
         }
         break;
     }
-    switch (arg0->state) {
+    switch (trail->state) {
     case 0:
-        if (arg0->head == 0) {
-            PSMTXMultVec(arg0->mtx, &arg0->pos, &arg0->cur);
-            PSMTXMultVec(arg0->mtx, &arg0->pos, &arg0->prev);
-            arg0->head++;
+        if (trail->head == 0) {
+            PSMTXMultVec(trail->mtx, &trail->pos, &trail->cur);
+            PSMTXMultVec(trail->mtx, &trail->pos, &trail->prev);
+            trail->head++;
         }
-        arg0->prev.x = arg0->cur.x;
-        arg0->prev.y = arg0->cur.y;
-        arg0->prev.z = arg0->cur.z;
-        PSMTXMultVec(arg0->mtx, &arg0->pos, &arg0->cur);
-        if (--arg0->delay <= 0) {
-            arg0->head = 0;
-            arg0->state = 1;
+        trail->prev.x = trail->cur.x;
+        trail->prev.y = trail->cur.y;
+        trail->prev.z = trail->cur.z;
+        PSMTXMultVec(trail->mtx, &trail->pos, &trail->cur);
+        if (--trail->delay <= 0) {
+            trail->head = 0;
+            trail->state = 1;
         }
         break;
     case 1:
-        fxTrailAddPoint(arg0);
-        if (arg0->life > -1) {
-            arg0->life--;
+        fxTrailAddPoint(trail);
+        if (trail->life > -1) {
+            trail->life--;
         }
-        if (arg0->life == 0 || *arg0->stop != 0) {
-            arg0->state = 0xF0;
-            arg0->life = arg0->fadeTime;
+        if (trail->life == 0 || *trail->stop != 0) {
+            trail->state = 0xF0;
+            trail->life = trail->fadeTime;
         }
         break;
     case 0xF0:
-        arg0->alpha = (f32)arg0->life / (f32)arg0->fadeTime;
-        if (--arg0->life < 0) {
-            arg0->state = 0xF1;
+        trail->alpha = (f32)trail->life / (f32)trail->fadeTime;
+        if (--trail->life < 0) {
+            trail->state = 0xF1;
         }
         break;
     case 0xF1:
-        HSD_GObjFree(arg0->gobj);
+        HSD_GObjFree(trail->gobj);
         break;
     }
     return 0;
@@ -600,7 +600,7 @@ void fxTrailFree(void *data) {
     taskDelete(data);
 }
 
-s32 fxTrailMultiTask(FxTrailMulti *arg0, u32 arg1);
+s32 fxTrailMultiTask(FxTrailMulti *trail, u32 arg1);
 FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s32 points, s32 steps) {
     s32 off;
     HSD_GObj *temp;
@@ -656,41 +656,41 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
     return obj;
 }
 
-s32 fxTrailMultiTask(FxTrailMulti *arg0, u32 arg1) {
+s32 fxTrailMultiTask(FxTrailMulti *trail, u32 arg1) {
     FxTrailMultiItem *e;
     s32 i;
     s16 c;
     s16 m;
     if (arg1 != 0) {
         if (arg1 & 1) {
-            arg0->state = 0xF1;
+            trail->state = 0xF1;
             return 1;
         }
         if (arg1 & 0x800) {
             if (sysWork.msg == 0x3E9) {
-                arg0->state = 0xF1;
+                trail->state = 0xF1;
                 taskReply();
                 return 1;
             }
-            if (sysWork.msgTarget == arg0->owner->playerId + 1 && (u32)sysWork.msg == arg0->stopMsg) {
-                arg0->state = 0xEF;
+            if (sysWork.msgTarget == trail->owner->playerId + 1 && (u32)sysWork.msg == trail->stopMsg) {
+                trail->state = 0xEF;
                 taskReply();
                 return 1;
             }
         }
         return 0;
     }
-    switch (arg0->state) {
+    switch (trail->state) {
     case 0:
     case 1:
         if (pauseState.active != 0) {
             return 0;
         }
-        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
-            arg0->state = 0xEF;
+        if (!(trail->flags & 4) && trail->ownerModel != trail->owner->model) {
+            trail->state = 0xEF;
         }
-        if ((arg0->flags & 8) && !(arg0->owner->actionFlags & 0xC0000000)) {
-            arg0->state = 0xEF;
+        if ((trail->flags & 8) && !(trail->owner->actionFlags & 0xC0000000)) {
+            trail->state = 0xEF;
         }
         break;
     case 0xF0:
@@ -699,67 +699,67 @@ s32 fxTrailMultiTask(FxTrailMulti *arg0, u32 arg1) {
         }
         break;
     }
-    switch (arg0->state) {
+    switch (trail->state) {
     case 0:
-        if (arg0->head == 0) {
-            for (i = 0; i < arg0->count; i++) {
-                e = &arg0->items[i];
+        if (trail->head == 0) {
+            for (i = 0; i < trail->count; i++) {
+                e = &trail->items[i];
                 PSMTXMultVec(e->mtx, &e->pos, &e->cur);
                 PSMTXMultVec(e->mtx, &e->pos, &e->prev);
             }
-            arg0->head++;
+            trail->head++;
         }
-        for (i = 0; i < arg0->count; i++) {
-            e = &arg0->items[i];
+        for (i = 0; i < trail->count; i++) {
+            e = &trail->items[i];
             e->prev.x = e->cur.x;
             e->prev.y = e->cur.y;
             e->prev.z = e->cur.z;
             PSMTXMultVec(e->mtx, &e->pos, &e->cur);
         }
-        if (--arg0->delay <= 0) {
-            arg0->head = 0;
-            arg0->state = 1;
+        if (--trail->delay <= 0) {
+            trail->head = 0;
+            trail->state = 1;
         }
         break;
     case 1:
-        for (i = 0; i < arg0->count; i++) {
-            fxTrailMultiAddPoint(&arg0->items[i]);
+        for (i = 0; i < trail->count; i++) {
+            fxTrailMultiAddPoint(&trail->items[i]);
         }
-        arg0->head = (arg0->head + arg0->steps) % arg0->maxPoints;
-        m = arg0->maxPoints;
-        c = arg0->pointCount;
+        trail->head = (trail->head + trail->steps) % trail->maxPoints;
+        m = trail->maxPoints;
+        c = trail->pointCount;
         if (c < m) {
-            arg0->pointCount = (c + arg0->steps < m) ? (c + arg0->steps) : m;
+            trail->pointCount = (c + trail->steps < m) ? (c + trail->steps) : m;
         }
-        if (arg0->life > -1) {
-            arg0->life--;
+        if (trail->life > -1) {
+            trail->life--;
         }
-        if (arg0->life == 0) {
-            arg0->state = 0xEF;
+        if (trail->life == 0) {
+            trail->state = 0xEF;
         }
         break;
     case 0xEF:
-        arg0->state = 0xF0;
-        arg0->life = arg0->fadeTime;
-        arg0->stopMsg = 0;
+        trail->state = 0xF0;
+        trail->life = trail->fadeTime;
+        trail->stopMsg = 0;
         /* fallthrough */
     case 0xF0:
-        for (i = 0; i < arg0->count; i++) {
-            fxTrailMultiAddPoint(&arg0->items[i]);
+        for (i = 0; i < trail->count; i++) {
+            fxTrailMultiAddPoint(&trail->items[i]);
         }
-        arg0->head = (arg0->head + arg0->steps) % arg0->maxPoints;
-        m = arg0->maxPoints;
-        c = arg0->pointCount;
+        trail->head = (trail->head + trail->steps) % trail->maxPoints;
+        m = trail->maxPoints;
+        c = trail->pointCount;
         if (c < m) {
-            arg0->pointCount = (c + arg0->steps < m) ? (c + arg0->steps) : m;
+            trail->pointCount = (c + trail->steps < m) ? (c + trail->steps) : m;
         }
-        arg0->alpha = (f32)arg0->life / (f32)arg0->fadeTime;
-        if (--arg0->life < 0) {
-            arg0->state = 0xF1;
+        trail->alpha = (f32)trail->life / (f32)trail->fadeTime;
+        if (--trail->life < 0) {
+            trail->state = 0xF1;
         }
         break;
     case 0xF1:
-        HSD_GObjFree(arg0->gobj);
+        HSD_GObjFree(trail->gobj);
         break;
     }
     return 0;
@@ -1221,7 +1221,7 @@ void fxTrailClawAddPoint(FxTrailClaw *o) {
 static GXColor fxTrailClawAmbient = { 0, 0, 0, 0xFF };
 static GXColor fxTrailClawColor = { 0x80, 0x80, 0x80, 0xFF };
 
-void fxTrailClawSetupGX(s32 arg0, FxTrailClaw *ctx) {
+void fxTrailClawSetupGX(s32 map, FxTrailClaw *ctx) {
     s32 *arg1 = (s32 *)ctx;
     s32 sp18[12];
     u32 temp_r3;
@@ -1246,7 +1246,7 @@ void fxTrailClawSetupGX(s32 arg0, FxTrailClaw *ctx) {
     GXSetNumTexGens(1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     GXSetNumTevStages(1);
-    GXSetTevOrder(0, 0, arg0, 4);
+    GXSetTevOrder(0, 0, map, 4);
     if (*arg1 & 0x20) {
         GXSetTevColorOp(0, 1, 0, 0, 1, 0);
         GXSetTevAlphaOp(0, 1, 0, 0, 1, 0);
@@ -1353,7 +1353,7 @@ void fxTrailClawFree(void *data) {
     taskDelete(data);
 }
 
-s32 fxTrailGlowTask(FxTrailGlow *arg0, u32 arg1);
+s32 fxTrailGlowTask(FxTrailGlow *trail, u32 arg1);
 FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 steps) {
     FxTrailItem *n;
     HSD_GObj *h;
@@ -1410,29 +1410,29 @@ FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 s
 }
 
 void fxTrailGlowAddPoint(FxTrailGlow *a, FxTrailItem *b);
-s32 fxTrailGlowTask(FxTrailGlow *arg0, u32 arg1) {
+s32 fxTrailGlowTask(FxTrailGlow *trail, u32 arg1) {
     FxTrailNode *n;
 
     if (arg1 != 0) {
         if (arg1 & 1) {
-            arg0->state = 0xF1;
+            trail->state = 0xF1;
             return 1;
         }
         if (arg1 & 0x800) {
             SysWork *g = &sysWork;
             if (g->msg == 0x3E9) {
-                arg0->state = 0xF1;
+                trail->state = 0xF1;
                 return 1;
             }
-            if (g->msgTarget == arg0->targetNo && (u32)g->msg == arg0->stopMsg) {
-                arg0->state = 0xF1;
+            if (g->msgTarget == trail->targetNo && (u32)g->msg == trail->stopMsg) {
+                trail->state = 0xF1;
                 taskReply();
                 return 1;
             }
         }
         return 0;
     }
-    switch (arg0->state) {
+    switch (trail->state) {
     case 0xF0:
     case 0:
     case 1:
@@ -1440,53 +1440,53 @@ s32 fxTrailGlowTask(FxTrailGlow *arg0, u32 arg1) {
         if (pauseState.active != 0) {
             return 0;
         }
-        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
-            arg0->state = 0xEF;
+        if (!(trail->flags & 4) && trail->ownerModel != trail->owner->model) {
+            trail->state = 0xEF;
         }
         break;
     default:
         break;
     }
-    switch (arg0->state) {
+    switch (trail->state) {
     case 0:
-        for (n = arg0->list.next; (u32)n->item != 1; n = n->next) {
+        for (n = trail->list.next; (u32)n->item != 1; n = n->next) {
             FxTrailItem *it = n->item;
             PSMTXMultVec(it->mtx, &it->pos, &it->cur);
             PSMTXMultVec(it->mtx, &it->pos, &it->prev);
         }
-        arg0->state = 1;
+        trail->state = 1;
     case 1:
-        for (n = arg0->list.next; (u32)n->item != 1; n = n->next) {
+        for (n = trail->list.next; (u32)n->item != 1; n = n->next) {
             FxTrailItem *it = n->item;
             it->prev.x = it->cur.x;
             it->prev.y = it->cur.y;
             it->prev.z = it->cur.z;
             PSMTXMultVec(it->mtx, &it->pos, &it->cur);
         }
-        if (--arg0->delay <= 0) {
-            arg0->state = 2;
+        if (--trail->delay <= 0) {
+            trail->state = 2;
         }
         break;
     case 2:
-        for (n = arg0->list.next; (u32)n->item != 1; n = n->next) {
-            fxTrailGlowAddPoint(arg0, n->item);
+        for (n = trail->list.next; (u32)n->item != 1; n = n->next) {
+            fxTrailGlowAddPoint(trail, n->item);
         }
-        if (arg0->life > -1) {
-            if (--arg0->life < 0) {
-                arg0->state = 0xEF;
+        if (trail->life > -1) {
+            if (--trail->life < 0) {
+                trail->state = 0xEF;
             }
         }
         break;
     case 0xEF:
-        arg0->state = 0xF0;
-        arg0->life = arg0->fadeTime;
+        trail->state = 0xF0;
+        trail->life = trail->fadeTime;
         break;
     case 0xF0:
-        arg0->alpha = (f32)arg0->life / (f32)arg0->fadeTime;
-        if (--arg0->life < 0) {
-            arg0->state = 0xF1;
+        trail->alpha = (f32)trail->life / (f32)trail->fadeTime;
+        if (--trail->life < 0) {
+            trail->state = 0xF1;
     case 0xF1:
-            HSD_GObjFree(arg0->gobj);
+            HSD_GObjFree(trail->gobj);
         }
         break;
     }
@@ -1684,7 +1684,7 @@ void fxTrailGlowFree(void *data) {
     taskDelete(data);
 }
 
-s32 fxTrailBoltTask(FxTrailBolt *arg0, u32 arg1);
+s32 fxTrailBoltTask(FxTrailBolt *trail, u32 arg1);
 FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 points, s32 steps) {
     FxTrailItem *n;
     HSD_GObj *h;
@@ -1741,7 +1741,7 @@ FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 po
 }
 
 void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b);
-s32 fxTrailBoltTask(FxTrailBolt *arg0, u32 arg1) {
+s32 fxTrailBoltTask(FxTrailBolt *trail, u32 arg1) {
     FxTrailItem *it;
     f32 *py;
     f32 *pz;
@@ -1750,35 +1750,35 @@ s32 fxTrailBoltTask(FxTrailBolt *arg0, u32 arg1) {
 
     if (arg1 != 0) {
         if (arg1 & 1) {
-            arg0->state = 0xF1;
+            trail->state = 0xF1;
             return 1;
         }
         if (arg1 & 0x800) {
             SysWork *g = &sysWork;
             if (g->msg == 0x3E9) {
-                arg0->state = 0xF1;
+                trail->state = 0xF1;
                 return 1;
             }
-            if (g->msgTarget == arg0->targetNo && (u32)g->msg == arg0->stopMsg) {
+            if (g->msgTarget == trail->targetNo && (u32)g->msg == trail->stopMsg) {
                 taskReply();
-                arg0->state = 0xEF;
+                trail->state = 0xEF;
                 return 1;
             }
         }
         return 0;
     }
-    switch (arg0->state) {
+    switch (trail->state) {
     case 0:
     case 1:
     case 2:
         if (pauseState.active != 0) {
             return 0;
         }
-        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
-            arg0->state = 0xEF;
+        if (!(trail->flags & 4) && trail->ownerModel != trail->owner->model) {
+            trail->state = 0xEF;
         }
-        if ((arg0->flags & 8) && !(arg0->owner->actionFlags & 0xC0000000)) {
-            arg0->state = 0xEF;
+        if ((trail->flags & 8) && !(trail->owner->actionFlags & 0xC0000000)) {
+            trail->state = 0xEF;
         }
         break;
     case 0xF0:
@@ -1789,16 +1789,16 @@ s32 fxTrailBoltTask(FxTrailBolt *arg0, u32 arg1) {
     default:
         break;
     }
-    switch (arg0->state) {
+    switch (trail->state) {
     case 0:
-        for (n0 = arg0->list.next; (u32)(it = n0->item) != 1; n0 = n0->next) {
+        for (n0 = trail->list.next; (u32)(it = n0->item) != 1; n0 = n0->next) {
             PSMTXMultVec(it->mtx, &it->pos, &it->cur);
             it->count++;
             it->head++;
         }
-        arg0->state = 1;
+        trail->state = 1;
     case 1:
-        for (n1 = arg0->list.next; (u32)(it = n1->item) != 1; n1 = n1->next) {
+        for (n1 = trail->list.next; (u32)(it = n1->item) != 1; n1 = n1->next) {
             f32 *dst;
             py = &it->cur.y;
             pz = &it->cur.z;
@@ -1811,38 +1811,38 @@ s32 fxTrailBoltTask(FxTrailBolt *arg0, u32 arg1) {
             dst[1] = *py;
             dst[2] = *pz;
         }
-        if (--arg0->delay > 0) {
+        if (--trail->delay > 0) {
             break;
         }
-        arg0->state = 2;
+        trail->state = 2;
     case 2: {
         FxTrailItem *it2;
         FxTrailNode *n2;
-        for (n2 = arg0->list.next; (u32)(it2 = n2->item) != 1; n2 = n2->next) {
-            fxTrailBoltAddPoint(arg0, it2);
+        for (n2 = trail->list.next; (u32)(it2 = n2->item) != 1; n2 = n2->next) {
+            fxTrailBoltAddPoint(trail, it2);
             it2->prev.x = it2->cur.x;
             it2->prev.y = it2->cur.y;
             it2->prev.z = it2->cur.z;
             PSMTXMultVec(it2->mtx, &it2->pos, &it2->cur);
         }
-        if (arg0->life > -1) {
-            if (--arg0->life <= 0) {
-                arg0->state = 0xEF;
+        if (trail->life > -1) {
+            if (--trail->life <= 0) {
+                trail->state = 0xEF;
             }
         }
         break;
     }
     case 0xEF:
-        arg0->state = 0xF0;
-        arg0->life = arg0->fadeTime;
+        trail->state = 0xF0;
+        trail->life = trail->fadeTime;
     case 0xF0:
-        arg0->alpha = (f32)arg0->life / (f32)arg0->fadeTime;
-        if (--arg0->life < 0) {
-            arg0->state = 0xF1;
+        trail->alpha = (f32)trail->life / (f32)trail->fadeTime;
+        if (--trail->life < 0) {
+            trail->state = 0xF1;
         }
         break;
     case 0xF1:
-        HSD_GObjFree(arg0->gobj);
+        HSD_GObjFree(trail->gobj);
         break;
     }
     return 0;

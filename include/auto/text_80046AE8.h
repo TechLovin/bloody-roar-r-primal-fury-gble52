@@ -76,11 +76,11 @@ void stageUpdateWalls(Stage *stage, s32 arg1);
 s32 fn_80047FB8(Stage *stage, s32 arg1);
 s32 fn_80047FFC(s32 unused0);
 void fn_80048058(s32 unused0, s32 unused1);
-s32 stageCheckBehindFlag(Model *arg0, s32 arg1);
-s32 stageCheckBehind(Model *arg0, s32 arg1);
-s32 stageCheckAngleFlag(Model *arg0, s32 arg1, s32 arg2);
-s32 stageCheckAngle(Model *arg0, s32 arg1, s32 arg2);
-s32 stageCheckDir(Model *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 stageCheckBehindFlag(Model *model, s32 arg1);
+s32 stageCheckBehind(Model *model, s32 arg1);
+s32 stageCheckAngleFlag(Model *model, s32 arg1, s32 arg2);
+s32 stageCheckAngle(Model *model, s32 arg1, s32 arg2);
+s32 stageCheckDir(Model *model, s32 arg1, s32 arg2, s32 arg3);
 void stageCheckValues(Stage *stage, s32 unused1);
 
 #endif

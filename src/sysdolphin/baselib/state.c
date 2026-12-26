@@ -211,59 +211,59 @@ void HSD_SetMaterialShininess(f32 shininess) {
     stateMaterial.shininess = shininess;
 }
 
-void HSD_StateSetLineWidth(u8 arg0, s32 arg1) {
-    if (stateLineWidth != arg0 || stateLineTexOffset != arg1) {
-        GXSetLineWidth(arg0, arg1);
-        stateLineWidth = arg0;
-        stateLineTexOffset = arg1;
+void HSD_StateSetLineWidth(u8 width, s32 texOffsets) {
+    if (stateLineWidth != width || stateLineTexOffset != texOffsets) {
+        GXSetLineWidth(width, texOffsets);
+        stateLineWidth = width;
+        stateLineTexOffset = texOffsets;
     }
 }
 
-void HSD_StateSetCullMode(s32 arg0) {
-    if (stateCullMode != arg0) {
-        GXSetCullMode(arg0);
-        stateCullMode = arg0;
+void HSD_StateSetCullMode(s32 mode) {
+    if (stateCullMode != mode) {
+        GXSetCullMode(mode);
+        stateCullMode = mode;
     }
 }
 
-void HSD_StateSetBlendMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    if (((s32) stateBlendType != arg0) || ((s32) stateBlendSrc != arg1) || ((s32) stateBlendDst != arg2) || ((s32) stateBlendOp != arg3)) {
-        GXSetBlendMode(arg0, arg1, arg2, arg3);
-        stateBlendType = arg0;
-        stateBlendSrc = arg1;
-        stateBlendDst = arg2;
-        stateBlendOp = arg3;
+void HSD_StateSetBlendMode(s32 type, s32 src_factor, s32 dst_factor, s32 op) {
+    if (((s32) stateBlendType != type) || ((s32) stateBlendSrc != src_factor) || ((s32) stateBlendDst != dst_factor) || ((s32) stateBlendOp != op)) {
+        GXSetBlendMode(type, src_factor, dst_factor, op);
+        stateBlendType = type;
+        stateBlendSrc = src_factor;
+        stateBlendDst = dst_factor;
+        stateBlendOp = op;
     }
 }
 
-void HSD_StateSetZMode(s32 arg0, s32 arg1, s32 arg2) {
+void HSD_StateSetZMode(s32 arg0, s32 func, s32 arg2) {
     GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
     GXBool update = arg2 ? GX_TRUE : GX_FALSE;
 
-    if (((u8) stateZEnable != enable) || ((s32) stateZFunc != arg1) || ((u8) stateZUpdate != update)) {
-        GXSetZMode(enable, arg1, update);
+    if (((u8) stateZEnable != enable) || ((s32) stateZFunc != func) || ((u8) stateZUpdate != update)) {
+        GXSetZMode(enable, func, update);
         stateZEnable = enable;
-        stateZFunc = arg1;
+        stateZFunc = func;
         stateZUpdate = update;
     }
 }
 
-void HSD_StateSetPointSize(u8 arg0, s32 arg1) {
-    if (statePointSize != arg0 || statePointTexOffset != arg1) {
-        GXSetPointSize(arg0, arg1);
-        statePointSize = arg0;
-        statePointTexOffset = arg1;
+void HSD_StateSetPointSize(u8 pointSize, s32 texOffsets) {
+    if (statePointSize != pointSize || statePointTexOffset != texOffsets) {
+        GXSetPointSize(pointSize, texOffsets);
+        statePointSize = pointSize;
+        statePointTexOffset = texOffsets;
     }
 }
 
-void HSD_StateSetAlphaCompare(s32 arg0, u8 arg1, s32 arg2, s32 arg3, u8 arg4) {
-    if (((s32) stateAlphaComp0 != arg0) || ((u8) stateAlphaRef0 != arg1) || ((s32) stateAlphaOp != arg2) || ((s32) stateAlphaComp1 != arg3) || ((u8) stateAlphaRef1 != arg4)) {
-        GXSetAlphaCompare(arg0, arg1, arg2, arg3, arg4);
-        stateAlphaComp0 = arg0;
-        stateAlphaRef0 = arg1;
-        stateAlphaOp = arg2;
-        stateAlphaComp1 = arg3;
-        stateAlphaRef1 = arg4;
+void HSD_StateSetAlphaCompare(s32 comp0, u8 ref0, s32 op, s32 comp1, u8 ref1) {
+    if (((s32) stateAlphaComp0 != comp0) || ((u8) stateAlphaRef0 != ref0) || ((s32) stateAlphaOp != op) || ((s32) stateAlphaComp1 != comp1) || ((u8) stateAlphaRef1 != ref1)) {
+        GXSetAlphaCompare(comp0, ref0, op, comp1, ref1);
+        stateAlphaComp0 = comp0;
+        stateAlphaRef0 = ref0;
+        stateAlphaOp = op;
+        stateAlphaComp1 = comp1;
+        stateAlphaRef1 = ref1;
     }
 }
 
@@ -285,13 +285,13 @@ void HSD_StateSetAlphaUpdate(s32 arg0) {
     }
 }
 
-void HSD_StateSetDstAlpha(s32 arg0, u8 arg1) {
+void HSD_StateSetDstAlpha(s32 arg0, u8 alpha) {
     GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
 
-    if (((u8) stateDstAlphaEnable != enable) || ((u8) stateDstAlpha != arg1)) {
-        GXSetDstAlpha(enable, arg1);
+    if (((u8) stateDstAlphaEnable != enable) || ((u8) stateDstAlpha != alpha)) {
+        GXSetDstAlpha(enable, alpha);
         stateDstAlphaEnable = enable;
-        stateDstAlpha = arg1;
+        stateDstAlpha = alpha;
     }
 }
 

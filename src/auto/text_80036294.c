@@ -17,17 +17,17 @@ static char lbl_8017E4F0[72] = {
     0, 0,
 };
 
-void gaugeAdd(Chr *arg0, s32 arg1) {
+void gaugeAdd(Chr *chr, s32 arg1) {
     s32 cur;
     s32 v;
     s32 n;
     s32 m;
-    cur = arg0->beast;
+    cur = chr->beast;
     if (cur >= 0 && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
-        if (arg0->form / 16 == 3) {
+        if (chr->form / 16 == 3) {
             v = (s32)((f32)cur + (f32)arg1);
         } else {
-            n = arg0->hitCount + arg0->addedHits;
+            n = chr->hitCount + chr->addedHits;
             if (n > 1) {
                 m = n - 1;
                 if (m > 10) {
@@ -35,7 +35,7 @@ void gaugeAdd(Chr *arg0, s32 arg1) {
                 }
                 arg1 = (s32)((f32)arg1 * (1.0f + 0.125f * (f32)m));
             }
-            if (arg0->damage * 100 / arg0->maxLife > 0x50) {
+            if (chr->damage * 100 / chr->maxLife > 0x50) {
                 v = (s32)(3.0f * (f32)arg1 + (f32)cur);
             } else {
                 v = (s32)((f32)cur + (f32)arg1);
@@ -43,17 +43,17 @@ void gaugeAdd(Chr *arg0, s32 arg1) {
             if (cur < 0x1E00 && v >= 0x1E00) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
                 sysWork.msgArgs[0] = 0;
-                sysWork.msgPtrs[0] = (u8 *) arg0;
-                sysWork.msgPtrs[1] = modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
+                sysWork.msgPtrs[0] = (u8 *) chr;
+                sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, 5);
                 sysWork.msgTarget = 0;
                 sysWork.msg = 0xF;
                 taskSendList(0x10, 0x800, 1);
             }
-            if (arg0->beast < 0x3BFF && v >= 0x3BFF) {
+            if (chr->beast < 0x3BFF && v >= 0x3BFF) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
                 sysWork.msgArgs[0] = 1;
-                sysWork.msgPtrs[0] = (u8 *) arg0;
-                sysWork.msgPtrs[1] = modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
+                sysWork.msgPtrs[0] = (u8 *) chr;
+                sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, 5);
                 sysWork.msgTarget = 0;
                 sysWork.msg = 0xF;
                 taskSendList(0x10, 0x800, 1);
@@ -65,19 +65,19 @@ void gaugeAdd(Chr *arg0, s32 arg1) {
         if (v < 0) {
             v = 0;
         }
-        arg0->beast = v;
+        chr->beast = v;
     }
 }
 
 /* gaugeAdd's counterpart for negative amounts: no scaling, stops at -1 */
-static inline void drainGauge(Chr *arg0, s32 arg1) {
-    s32 cur = arg0->beast;
+static inline void drainGauge(Chr *chr, s32 arg1) {
+    s32 cur = chr->beast;
     if (cur >= 0 && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
         s32 v = (s32)((f32)cur + (f32)arg1);
         if ((s32)((f32)cur + (f32)arg1) < 0) {
             v = -1;
         }
-        arg0->beast = v;
+        chr->beast = v;
     }
 }
 
@@ -89,172 +89,172 @@ static inline s32 clampMax(s32 value, s32 max) {
     return result;
 }
 
-static inline s32 hasGauge(Chr *arg0) {
-    if (arg0->beast < 0) {
+static inline s32 hasGauge(Chr *chr) {
+    if (chr->beast < 0) {
         return 0;
     }
     return 1;
 }
 
-s32 lifeUpdate(Chr *arg0, s32 arg1) {
+s32 lifeUpdate(Chr *chr, s32 arg1) {
     s32 ret = 0;
 
-    if (arg0->damage >= 0 && !(arg0->moveSetFlags & 0x810000)) {
-        if (arg0->beast != -2) {
-            if (arg0->form / 16 != 3) {
-                if (arg0->pendingBeast < 0) {
-                    drainGauge(arg0, arg0->pendingBeast);
-                    arg0->pendingBeast = 0;
-                } else if (arg0->pendingBeast > 0) {
-                    gaugeAdd(arg0, arg0->pendingBeast);
-                    arg0->pendingBeast = 0;
+    if (chr->damage >= 0 && !(chr->moveSetFlags & 0x810000)) {
+        if (chr->beast != -2) {
+            if (chr->form / 16 != 3) {
+                if (chr->pendingBeast < 0) {
+                    drainGauge(chr, chr->pendingBeast);
+                    chr->pendingBeast = 0;
+                } else if (chr->pendingBeast > 0) {
+                    gaugeAdd(chr, chr->pendingBeast);
+                    chr->pendingBeast = 0;
                 }
-                if (!(arg0->form & 0xF0)) {
-                    if (hasGauge(arg0) && !(arg0->effectFlags & 0x8000)) {
-                        gaugeAdd(arg0, 1);
-                    } else if (!(arg0->actionFlags & 0x8000)) {
-                        arg0->beast = 0;
+                if (!(chr->form & 0xF0)) {
+                    if (hasGauge(chr) && !(chr->effectFlags & 0x8000)) {
+                        gaugeAdd(chr, 1);
+                    } else if (!(chr->actionFlags & 0x8000)) {
+                        chr->beast = 0;
                     }
                 }
-            } else if (sysWork.sysMode != 9 || !(arg0->chrFlags & 2)) {
-                if (!(arg0->actionFlags & 0x1000000)) {
-                    arg0->beast = arg0->beast - 0x15;
-                    if (arg0->beast < 0) {
-                        arg0->beast = -2;
+            } else if (sysWork.sysMode != 9 || !(chr->chrFlags & 2)) {
+                if (!(chr->actionFlags & 0x1000000)) {
+                    chr->beast = chr->beast - 0x15;
+                    if (chr->beast < 0) {
+                        chr->beast = -2;
                     }
                 }
                 if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x2000)) {
-                    arg0->beast = arg0->beast + 0x15;
+                    chr->beast = chr->beast + 0x15;
                 }
             }
         }
-        if (arg0->fixedDamage > arg0->shownDamage) {
-            arg0->shownDamage = arg0->shownDamage + 1;
+        if (chr->fixedDamage > chr->shownDamage) {
+            chr->shownDamage = chr->shownDamage + 1;
         }
-        if ((arg0->chrState & 1) && !(arg0->chrState & 8)) {
-            if ((arg0->form & 0xF0) && !(arg0->actionFlags & 0x10008000) && arg0->fixedDamage < arg0->damage) {
-                arg0->recoverCount = arg0->recoverCount + arg0->recoverRate;
-                if (arg0->recoverCount >= 0x100) {
-                    arg0->damage = arg0->damage - arg0->recoverCount / 256;
-                    if (arg0->fixedDamage > arg0->damage) {
-                        arg0->damage = arg0->fixedDamage;
+        if ((chr->chrState & 1) && !(chr->chrState & 8)) {
+            if ((chr->form & 0xF0) && !(chr->actionFlags & 0x10008000) && chr->fixedDamage < chr->damage) {
+                chr->recoverCount = chr->recoverCount + chr->recoverRate;
+                if (chr->recoverCount >= 0x100) {
+                    chr->damage = chr->damage - chr->recoverCount / 256;
+                    if (chr->fixedDamage > chr->damage) {
+                        chr->damage = chr->fixedDamage;
                     }
-                    arg0->recoverCount = (u8)arg0->recoverCount;
+                    chr->recoverCount = (u8)chr->recoverCount;
                 }
             }
-            if (arg0->pendingDamage != 0) {
+            if (chr->pendingDamage != 0) {
                 s32 *cheatsOn = &gameWork.cheatsOn;
                 if (*cheatsOn != 0 && (optionData.cheats & 0x80)) {
-                    arg0->pendingDamage = (s32)(0.75f * (f32)arg0->pendingDamage);
+                    chr->pendingDamage = (s32)(0.75f * (f32)chr->pendingDamage);
                 }
                 if (*cheatsOn != 0 && (optionData.cheats & 0x40)) {
-                    arg0->pendingDamage = (s32)(1.5f * (f32)arg0->pendingDamage);
+                    chr->pendingDamage = (s32)(1.5f * (f32)chr->pendingDamage);
                 }
             }
-            if (arg0->pendingDamage < 0) {
-                chrRumble(arg0, 0, 5);
-                arg0->damage = arg0->damage - arg0->pendingDamage;
-                arg0->fixedDamage = arg0->fixedDamage - (arg0->pendingDamage * 0x3C) / 100;
-                if (arg0->fixedDamage > arg0->maxLife) {
-                    arg0->fixedDamage = arg0->maxLife;
+            if (chr->pendingDamage < 0) {
+                chrRumble(chr, 0, 5);
+                chr->damage = chr->damage - chr->pendingDamage;
+                chr->fixedDamage = chr->fixedDamage - (chr->pendingDamage * 0x3C) / 100;
+                if (chr->fixedDamage > chr->maxLife) {
+                    chr->fixedDamage = chr->maxLife;
                 }
-                if (arg0->damage > arg0->maxLife) {
-                    arg0->damage = arg0->maxLife;
+                if (chr->damage > chr->maxLife) {
+                    chr->damage = chr->maxLife;
                 }
-                arg0->lastDamage = -arg0->pendingDamage;
-                arg0->pendingDamage = 0;
-            } else if (arg0->pendingDamage != 0) {
-                s32 power = arg0->pendingDamage * 4 + 0x40;
+                chr->lastDamage = -chr->pendingDamage;
+                chr->pendingDamage = 0;
+            } else if (chr->pendingDamage != 0) {
+                s32 power = chr->pendingDamage * 4 + 0x40;
                 power = clampMax(power, 0xFF);
-                chrRumble(arg0, 0, power / 10 + 10);
-                arg0->damage = arg0->damage + arg0->pendingDamage;
-                arg0->fixedDamage = arg0->fixedDamage + (arg0->pendingDamage * 0x3C) / 100;
-                if (arg0->fixedDamage > arg0->maxLife) {
-                    arg0->fixedDamage = arg0->maxLife;
+                chrRumble(chr, 0, power / 10 + 10);
+                chr->damage = chr->damage + chr->pendingDamage;
+                chr->fixedDamage = chr->fixedDamage + (chr->pendingDamage * 0x3C) / 100;
+                if (chr->fixedDamage > chr->maxLife) {
+                    chr->fixedDamage = chr->maxLife;
                 }
-                arg0->lastDamage = arg0->pendingDamage;
-                arg0->pendingDamage = 0;
+                chr->lastDamage = chr->pendingDamage;
+                chr->pendingDamage = 0;
             }
-            if ((arg0->form & 0xF0) && !(arg0->stateFlags & 0x60000000) && !(arg0->actionFlags & 0x10008000)) {
-                arg0->lastDamage = 0;
-                arg0->pendingDamage = 0;
+            if ((chr->form & 0xF0) && !(chr->stateFlags & 0x60000000) && !(chr->actionFlags & 0x10008000)) {
+                chr->lastDamage = 0;
+                chr->pendingDamage = 0;
             }
-            if (arg0->chrFlags & 2) {
-                if (arg0->damage > arg0->maxLife) {
-                    arg0->fixedDamage = arg0->shownDamage = arg0->damage = arg0->maxLife;
+            if (chr->chrFlags & 2) {
+                if (chr->damage > chr->maxLife) {
+                    chr->fixedDamage = chr->shownDamage = chr->damage = chr->maxLife;
                 }
-                if (arg0->damage == arg0->maxLife && (arg0->stateFlags & 0x10000000)) {
-                    arg0->fixedDamage = arg0->shownDamage = arg0->damage = 0;
+                if (chr->damage == chr->maxLife && (chr->stateFlags & 0x10000000)) {
+                    chr->fixedDamage = chr->shownDamage = chr->damage = 0;
                 }
-            } else if (arg0->damage > arg0->maxLife) {
-                chrRumble(arg0, 0, 0x78);
+            } else if (chr->damage > chr->maxLife) {
+                chrRumble(chr, 0, 0x78);
                 ret = 1;
-                arg0->stateFlags |= 0x200000;
-                arg0->chrState |= 0x10;
-                arg0->damage = -1;
-                arg0->fixedDamage = -1;
-                arg0->shownDamage = -1;
-                arg0->downTime = -1;
+                chr->stateFlags |= 0x200000;
+                chr->chrState |= 0x10;
+                chr->damage = -1;
+                chr->fixedDamage = -1;
+                chr->shownDamage = -1;
+                chr->downTime = -1;
             }
         }
     } else {
-        arg0->pendingDamage = 0;
+        chr->pendingDamage = 0;
     }
     return ret;
 }
 
-void gaugeAddMiss(Chr *arg0, s32 unused1) {
-    s32 flags = arg0->effectFlags;
-    if ((flags & 0x800) && !(arg0->form & 0xF0) && !(flags & 0x8000)) {
-        arg0->pendingBeast += (arg0->attackPower * 0x3C) / 8;
-        if (arg0->attack == 0x2D) {
-            arg0->pendingBeast += 0x1E0;
+void gaugeAddMiss(Chr *chr, s32 unused1) {
+    s32 flags = chr->effectFlags;
+    if ((flags & 0x800) && !(chr->form & 0xF0) && !(flags & 0x8000)) {
+        chr->pendingBeast += (chr->attackPower * 0x3C) / 8;
+        if (chr->attack == 0x2D) {
+            chr->pendingBeast += 0x1E0;
         }
     }
 }
 
-void gaugeSetMax(Chr *arg0, int arg1) {
+void gaugeSetMax(Chr *chr, int arg1) {
     s32 v;
     s32 add;
     s32 f;
-    if (arg0->damage < 0) return;
-    if (arg0->moveSetFlags & 0x810000) return;
-    f = arg0->chrState;
+    if (chr->damage < 0) return;
+    if (chr->moveSetFlags & 0x810000) return;
+    f = chr->chrState;
     if (!(f & 1)) return;
     if (f & 8) return;
-    v = arg0->beast;
+    v = chr->beast;
     if (v == 0x3BFF) return;
     if (v < 0) v = 0x3BFF; else v = 0x3BFF - v;
     add = (v * 0x32) / 15359 + 0x1E;
-    arg0->damage += add;
-    arg0->fixedDamage += (add * 0x3C) / 100;
-    if (arg0->fixedDamage > arg0->maxLife) {
-        arg0->fixedDamage = arg0->maxLife;
+    chr->damage += add;
+    chr->fixedDamage += (add * 0x3C) / 100;
+    if (chr->fixedDamage > chr->maxLife) {
+        chr->fixedDamage = chr->maxLife;
     }
-    if (arg0->damage > arg0->maxLife) {
-        arg0->damage = arg0->maxLife;
+    if (chr->damage > chr->maxLife) {
+        chr->damage = chr->maxLife;
     }
-    arg0->beast = 0x3BFF;
+    chr->beast = 0x3BFF;
 }
 
-void lifeRecover(Chr *arg0, s32 arg1) {
-    if (arg0->damage >= 0 && !(arg0->moveSetFlags & 0x810000)) {
-        s32 f = arg0->chrState;
+void lifeRecover(Chr *chr, s32 arg1) {
+    if (chr->damage >= 0 && !(chr->moveSetFlags & 0x810000)) {
+        s32 f = chr->chrState;
         if ((f & 1) && !(f & 8)) {
-            arg0->damage -= arg1;
-            arg0->fixedDamage -= arg1;
-            arg0->shownDamage -= arg1;
-            if (arg0->damage < 0) arg0->damage = 0;
-            if (arg0->fixedDamage < 0) arg0->fixedDamage = 0;
-            if (arg0->shownDamage < 0) arg0->shownDamage = 0;
+            chr->damage -= arg1;
+            chr->fixedDamage -= arg1;
+            chr->shownDamage -= arg1;
+            if (chr->damage < 0) chr->damage = 0;
+            if (chr->fixedDamage < 0) chr->fixedDamage = 0;
+            if (chr->shownDamage < 0) chr->shownDamage = 0;
         }
     }
 }
 
-void lifePrint(Chr *arg0, s32 unused) {
+void lifePrint(Chr *chr, s32 unused) {
     char *s = lbl_8017E4F0;
-    dbgPrintf(s, arg0->shownDamage, arg0->damage, arg0->fixedDamage, arg0->recoverRate, arg0->recoverCount);
+    dbgPrintf(s, chr->shownDamage, chr->damage, chr->fixedDamage, chr->recoverRate, chr->recoverCount);
     s += 0x20;
-    dbgPrintf(s, arg0->maxLife, arg0->pendingDamage, arg0->addedDamage, arg0->lastDamage);
-    dbgPrintf(lbl_8017E4F0 + 0x38, arg0->beast, arg0->pendingBeast);
+    dbgPrintf(s, chr->maxLife, chr->pendingDamage, chr->addedDamage, chr->lastDamage);
+    dbgPrintf(lbl_8017E4F0 + 0x38, chr->beast, chr->pendingBeast);
 }

@@ -43,9 +43,9 @@ s32 nameEntryShowLetter(NameEntry *entry, s32 arg1);
 s32 nameEntryFinish(NameEntry *entry);
 s32 nameEntryClose(NameEntry *entry);
 s32 roundInit(struct FightWork *a, s32 b);
-void fightInit(struct FightWork *arg0, s32 arg1);
+void fightInit(struct FightWork *fight, s32 arg1);
 void fightCreate(s32 unused0);
 void fightSend(s32 arg0);
-void fightPrint(struct FightWork *arg0, s32 unused);
+void fightPrint(struct FightWork *fight, s32 unused);
 
 #endif

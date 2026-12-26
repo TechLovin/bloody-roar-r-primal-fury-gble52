@@ -7,7 +7,7 @@
 #include "auto/text_8003B800.h"
 #include "auto/text_8003CC08.h"
 
-void chrUpdateGuardFlags(Chr *arg0);
+void chrUpdateGuardFlags(Chr *chr);
 s32 chrChooseAction(Chr *arg0, s32 arg1);
 
 #endif

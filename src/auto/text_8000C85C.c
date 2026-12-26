@@ -26,7 +26,7 @@ typedef struct AramFiles {
     /* 0x0C */ u32 **pool;
     /* 0x10 */ ListNode head;
 } AramFiles;
-s32 poolCreate(s32 arg0, s32 arg1);
+s32 poolCreate(s32 count, s32 blockSize);
 
 static AramFiles aramFiles;
 static char aramRequest[0x20];
@@ -121,19 +121,19 @@ s32 aramFileFree(AramFile *file) {
     return *head;
 }
 
-s32 aramFileLoad(s32 arg0, s32 arg1) {
+s32 aramFileLoad(s32 name, s32 flags) {
     s32 res;
     s32 blk;
     u32 r;
-    r = (u32)aramFileFind(arg0);
+    r = (u32)aramFileFind(name);
     if (r != 0) {
         return r;
     }
-    blk = fileLoadAlloc(arg0);
+    blk = fileLoadAlloc(name);
     if (blk == 0) {
         return 0;
     }
-    res = aramFileAdd((const char *) arg0, (void *) blk, heapGetBlockSize(&mainHeap, blk), arg1);
+    res = aramFileAdd((const char *) name, (void *) blk, heapGetBlockSize(&mainHeap, blk), flags);
     heapFree(&mainHeap, (void *) blk);
     return res;
 }
@@ -340,13 +340,13 @@ static inline void readAram(s32 offset, s32 dst, s32 size) {
     }
 }
 
-s32 aramFileReadSize(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
+s32 aramFileReadSize(s32 arg, s32 dst, s32 arg2, s32 size) {
     AramFile *e = lookupEntry((char *)arg);
     if (e == NULL) {
         return 0;
     }
-    readAram(e->offset + arg2, arg1, arg3);
-    return arg3;
+    readAram(e->offset + arg2, dst, size);
+    return size;
 }
 
 /* Copies size bytes from main memory to offset in the ARAM file area and waits for the transfer. */

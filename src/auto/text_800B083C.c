@@ -209,8 +209,8 @@ static f32 mtxAxisSwap[3][4] = {
     {1.0f, 0.0f, 0.0f, 0.0f},
 };
 
-void mtxSwapAxes(void *arg0, void *arg1) {
-    PSMTXConcat(arg0, mtxAxisSwap, arg1);
+void mtxSwapAxes(void *src, void *dst) {
+    PSMTXConcat(src, mtxAxisSwap, dst);
 }
 
 /* factor and its reciprocal for 1 to 8 decimals */
@@ -377,20 +377,20 @@ s32 jobjCountGet(s32 arg0) {
     }
 }
 
-HSD_JObj *jobjFindNth(HSD_JObj *arg0, u32 arg1, s32 arg2) {
-    if (arg0 == NULL || jobjFindNthResult != NULL) {
+HSD_JObj *jobjFindNth(HSD_JObj *jobj, u32 arg1, s32 arg2) {
+    if (jobj == NULL || jobjFindNthResult != NULL) {
         return jobjFindNthResult;
     }
     if (jobjFindNthResult == NULL && (u32)jobjCountJoints == arg1) {
-        jobjFindNthResult = arg0;
-        return arg0;
+        jobjFindNthResult = jobj;
+        return jobj;
     }
     jobjCountJoints += 1;
-    if ((arg0 = (arg0 == NULL) ? NULL : arg0->child) != NULL) {
+    if ((jobj = (jobj == NULL) ? NULL : jobj->child) != NULL) {
         jobjFindDepth += 1;
-        while (arg0 != NULL) {
-            jobjFindNth(arg0, arg1, arg2);
-            arg0 = (arg0 == NULL) ? NULL : arg0->next;
+        while (jobj != NULL) {
+            jobjFindNth(jobj, arg1, arg2);
+            jobj = (jobj == NULL) ? NULL : jobj->next;
         }
         jobjFindDepth -= 1;
     }
@@ -438,41 +438,41 @@ static inline void countDObjs(HSD_JObj *jobj) {
     }
 }
 
-void jobjCountTree(HSD_JObj *arg0, s32 arg1) {
+void jobjCountTree(HSD_JObj *jobj, s32 arg1) {
 
-    if (arg0 == NULL) return;
+    if (jobj == NULL) return;
     jobjCountJoints += 1;
     switch (arg1) {
     default:
-        reportRefCount(arg0);
+        reportRefCount(jobj);
         break;
     case 1:
-        if (ref_CNT(arg0) != 0) {
-            reportRefCount(arg0);
+        if (ref_CNT(jobj) != 0) {
+            reportRefCount(jobj);
         }
         break;
     case 2:
-        countDObjs(arg0);
+        countDObjs(jobj);
         break;
     case 3:
-        countDObjs(arg0);
+        countDObjs(jobj);
         break;
     case 0x10: {
         char buf[0x100] = "";
         s32 names;
-        countDObjs(arg0);
+        countDObjs(jobj);
         names = (s32) objFlagNames[0];
-        strcatFlagNames((s32) buf, (s32 *) names, HSD_JObjGetFlags(arg0));
+        strcatFlagNames((s32) buf, (s32 *) names, HSD_JObjGetFlags(jobj));
         break;
     }
     case 0xFF:
-        countMObjs(arg0);
+        countMObjs(jobj);
         break;
     }
-    if ((arg0 = HSD_JObjGetChild(arg0)) != NULL) {
+    if ((jobj = HSD_JObjGetChild(jobj)) != NULL) {
         jobjFindDepth += 1;
-        for (; arg0 != NULL; arg0 = HSD_JObjGetNext(arg0)) {
-            jobjCountTree(arg0, arg1);
+        for (; jobj != NULL; jobj = HSD_JObjGetNext(jobj)) {
+            jobjCountTree(jobj, arg1);
         }
         jobjFindDepth -= 1;
     }
@@ -488,26 +488,26 @@ s32 gobjFreeList(u8 arg0) {
     return n;
 }
 
-s32 gobjFreeByClass(u16 arg0) {
+s32 gobjFreeByClass(u16 classifier) {
     s32 n = 0;
     HSD_GObj *gobj;
-    while ((s32) (gobj = gobjFind(arg0)) != 0) {
+    while ((s32) (gobj = gobjFind(classifier)) != 0) {
         HSD_GObjFree(gobj);
         n++;
     }
     return n;
 }
 
-void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2) {
+void strcatFlagNames(s32 dst, s32 *arg1, u32 arg2) {
     u8 i;
     u8 first = 0;
     u8 bit = 1;
     for (i = 0; i < 0x20; i++) {
         if (arg2 & bit) {
             if (first) {
-                strcat((char *) arg0, "|");
+                strcat((char *) dst, "|");
             }
-            strcat((char *) arg0, (void *)arg1[i]);
+            strcat((char *) dst, (void *)arg1[i]);
             first = 1;
         }
         bit <<= 1;
@@ -1398,13 +1398,13 @@ u32 keyRecRead(KeyRec *rec) {
     return ret;
 }
 
-u32 inputMapMirror(Chr *s, Chr *arg1, s32 arg2) {
+u32 inputMapMirror(Chr *s, Chr *chr, s32 arg2) {
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 neg = 0;
     u32 ret = 0;
     s32 t = camGetAngleY(0);
     if (!(s->chrState & 0x10)) {
-        if ((((t + arg1->angle) << 16) >> 16) < 0) {
+        if ((((t + chr->angle) << 16) >> 16) < 0) {
             neg = 0;
         } else {
             neg = 1;

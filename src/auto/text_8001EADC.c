@@ -32,62 +32,62 @@ static s32 cmdRecent;
 static s32 cmdDirRepeat;
 static s32 cmdPressed;
 
-void chrUpdateGuardFlags(Chr *arg0) {
+void chrUpdateGuardFlags(Chr *chr) {
     if (gameWork.cheatsOn != 0) {
         if (optionData.cheats & 0x100) return;
     }
-    if (!(arg0->padHeld & 0x400)) return;
-    if (arg0->moveSetFlags & 0x01000000) return;
-    if (!(arg0->stateFlags & 0x1000)) return;
-    if (arg0->stateFlags & 0x400) return;
-    if (arg0->padHeld & 0x80) {
-        if ((arg0->chrFlags & 1) || (cmdDirHeld & 2)) {
-            arg0->stateFlags |= 2;
+    if (!(chr->padHeld & 0x400)) return;
+    if (chr->moveSetFlags & 0x01000000) return;
+    if (!(chr->stateFlags & 0x1000)) return;
+    if (chr->stateFlags & 0x400) return;
+    if (chr->padHeld & 0x80) {
+        if ((chr->chrFlags & 1) || (cmdDirHeld & 2)) {
+            chr->stateFlags |= 2;
         }
-        arg0->stateFlags |= 1;
+        chr->stateFlags |= 1;
         return;
     }
     if (!(cmdDirHeld & 1)) {
-        arg0->stateFlags |= 1;
+        chr->stateFlags |= 1;
     }
 }
 
-s32 chrChooseGuard(Chr *arg0) {
+s32 chrChooseGuard(Chr *chr) {
     s32 v;
     Chr *p;
     s32 *q;
     s32 r;
-    chrUpdateGuardFlags(arg0);
-    v = chrCanAutoGuard(arg0);
+    chrUpdateGuardFlags(chr);
+    v = chrCanAutoGuard(chr);
     if (v == 0) {
-        arg0->effectFlags &= ~0x20;
-        arg0->guardCount = 0;
-        if (arg0->enemy->effectFlags & 0x800) {
-            arg0->guardCount = arg0->guardCount + 1;
+        chr->effectFlags &= ~0x20;
+        chr->guardCount = 0;
+        if (chr->enemy->effectFlags & 0x800) {
+            chr->guardCount = chr->guardCount + 1;
         }
-        q = (s32 *)&arg0->enemy->attackActive;
+        q = (s32 *)&chr->enemy->attackActive;
         if (*q >= 0) {
             *q = -1;
         }
-        p = arg0->enemy;
+        p = chr->enemy;
         if (p->attackDir != 0) {
-            arg0->effectFlags |= 8;
+            chr->effectFlags |= 8;
         } else {
             r = p->attackAngle;
             if (__abs(r) <= 0x2AAA || __abs(r) >= 0x5555) {
-                arg0->effectFlags &= ~8;
+                chr->effectFlags &= ~8;
             }
         }
-        if (arg0->actionFlags & 0x800) {
-            if (!arg0->accelY) {
-                arg0->accelY = -0.048828125f;
+        if (chr->actionFlags & 0x800) {
+            if (!chr->accelY) {
+                chr->accelY = -0.048828125f;
             }
             v = 0x25;
         } else {
             v = 0x24;
         }
-        if (!(arg0->form & 0xF) && arg0->action != v) {
-            arg0->pendingBeast += 0x168;
+        if (!(chr->form & 0xF) && chr->action != v) {
+            chr->pendingBeast += 0x168;
         }
     }
     return v;
@@ -181,164 +181,164 @@ s32 chrChooseThrow(Chr *p, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseDamage(Chr *arg0, s32 arg1) {
-    if (!(arg0->stateFlags & 0x4000000)) {
+s32 chrChooseDamage(Chr *chr, s32 arg1) {
+    if (!(chr->stateFlags & 0x4000000)) {
         return -2;
     }
-    arg0->stateFlags &= ~0x4000000;
-    arg0->effectFlags &= 0xFFF7EFFF;
-    arg0->oldAction = -1;
-    fn_8002B078(arg0);
-    if (arg0->effectFlags & 0x8000) {
-        chrEndBeast(arg0, 0, 0);
+    chr->stateFlags &= ~0x4000000;
+    chr->effectFlags &= 0xFFF7EFFF;
+    chr->oldAction = -1;
+    fn_8002B078(chr);
+    if (chr->effectFlags & 0x8000) {
+        chrEndBeast(chr, 0, 0);
     } else {
-        chrClearSpAtk(arg0);
+        chrClearSpAtk(chr);
     }
-    fn_8001C1B8(arg0, -0x100, 0);
-    if (arg0->damageFlags & 0x200000) {
-        if (arg0->actionFlags & 0x20000) {
+    fn_8001C1B8(chr, -0x100, 0);
+    if (chr->damageFlags & 0x200000) {
+        if (chr->actionFlags & 0x20000) {
             chrNextAction = 0x69;
             return 0x69;
         }
-        if (arg0->actionFlags & 0x10000) {
+        if (chr->actionFlags & 0x10000) {
             chrNextAction = 0x6A;
             return 0x6A;
         }
     }
-    if (arg0->chrState & 0x10) {
-        arg0->stateFlags &= ~0x200000;
-        if (arg0->damageFlags & 0x800) {
-            arg0->damageFlags |= 0x80000;
-            hitSpeedUki(arg0->enemy, arg0);
-        } else if (arg0->damageFlags & 0x100) {
-            arg0->damageFlags |= 0x80000;
-            hitSpeedUki(arg0->enemy, arg0);
-        } else if (arg0->damageFlags & 0x2000) {
-            arg0->damageFlags |= 0x80000;
-            hitSpeedKoro(arg0->enemy, arg0);
-        } else if (arg0->damageFlags & 0x400) {
-            arg0->damageFlags |= 0x80000;
-            hitSpeedButt(arg0->enemy, arg0);
-        } else if (arg0->damageFlags & 0x4000) {
-            arg0->damageFlags |= 0x80000;
-            hitSpeedTata(arg0->enemy, arg0);
+    if (chr->chrState & 0x10) {
+        chr->stateFlags &= ~0x200000;
+        if (chr->damageFlags & 0x800) {
+            chr->damageFlags |= 0x80000;
+            hitSpeedUki(chr->enemy, chr);
+        } else if (chr->damageFlags & 0x100) {
+            chr->damageFlags |= 0x80000;
+            hitSpeedUki(chr->enemy, chr);
+        } else if (chr->damageFlags & 0x2000) {
+            chr->damageFlags |= 0x80000;
+            hitSpeedKoro(chr->enemy, chr);
+        } else if (chr->damageFlags & 0x400) {
+            chr->damageFlags |= 0x80000;
+            hitSpeedButt(chr->enemy, chr);
+        } else if (chr->damageFlags & 0x4000) {
+            chr->damageFlags |= 0x80000;
+            hitSpeedTata(chr->enemy, chr);
         } else {
-            if ((arg0->form & 0xF0)
-                && ((arg0->chrState & 0x4000) || gaugeExists(arg0) == 0 || (s32)arg0->form / 16 == 3)
+            if ((chr->form & 0xF0)
+                && ((chr->chrState & 0x4000) || gaugeExists(chr) == 0 || (s32)chr->form / 16 == 3)
                 && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
-                chrEndBeast(arg0, 0x10, 0);
+                chrEndBeast(chr, 0x10, 0);
             }
-            arg0->oldAction = -1;
+            chr->oldAction = -1;
             chrNextAction = 0x6C;
             return 0x6C;
         }
     }
-    if (((arg0->damageFlags & 0x200000) || ((arg0->damageFlags & 0x80000) && (arg0->damageFlags & 0x6D00)) || (arg0->damageFlags & 0x400))
-        && (arg0->form & 0xF0) && gaugeExists(arg0) == 0) {
-        chrEndBeast(arg0, 0, 0);
+    if (((chr->damageFlags & 0x200000) || ((chr->damageFlags & 0x80000) && (chr->damageFlags & 0x6D00)) || (chr->damageFlags & 0x400))
+        && (chr->form & 0xF0) && gaugeExists(chr) == 0) {
+        chrEndBeast(chr, 0, 0);
     }
-    if (arg0->damageFlags & 0x100000) {
+    if (chr->damageFlags & 0x100000) {
         chrNextAction = 0x6B;
         return 0x6B;
     }
-    if ((arg0->damageFlags & 3) == 2 && !(arg0->padHolding & 0x80)) {
+    if ((chr->damageFlags & 3) == 2 && !(chr->padHolding & 0x80)) {
         chrNextAction = 0x45;
-    } else if (arg0->actionFlags & 0x30) {
-        if (arg0->damageFlags & 0x10000) {
+    } else if (chr->actionFlags & 0x30) {
+        if (chr->damageFlags & 0x10000) {
             chrNextAction = 0x44;
-        } else if (arg0->damageFlags & 0x60000) {
+        } else if (chr->damageFlags & 0x60000) {
             chrNextAction = 0x43;
         }
-    } else if (arg0->damageFlags & 0x10000) {
+    } else if (chr->damageFlags & 0x10000) {
         chrNextAction = 0x42;
-    } else if (arg0->damageFlags & 0x20000) {
+    } else if (chr->damageFlags & 0x20000) {
         chrNextAction = 0x41;
-    } else if (arg0->damageFlags & 0x40000) {
+    } else if (chr->damageFlags & 0x40000) {
         chrNextAction = 0x40;
     }
-    if (arg0->damageFlags & 0x100) {
-        if (arg0->stateFlags & 0x100000) {
-            switch (arg0->damageFlags & 0xC) {
+    if (chr->damageFlags & 0x100) {
+        if (chr->stateFlags & 0x100000) {
+            switch (chr->damageFlags & 0xC) {
             case 8: chrNextAction = 0x59; break;
             case 4: chrNextAction = 0x58; break;
             }
         } else {
-            switch (arg0->damageFlags & 0xC) {
+            switch (chr->damageFlags & 0xC) {
             case 4: chrNextAction = 0x59; break;
             case 8: chrNextAction = 0x58; break;
             }
         }
     }
-    if (arg0->damageFlags & 0x200) {
-        switch ((s32)(arg0->damageFlags & 3)) {
+    if (chr->damageFlags & 0x200) {
+        switch ((s32)(chr->damageFlags & 3)) {
         case 2: chrNextAction = 0x53; break;
         default: chrNextAction = 0x4F; break;
         }
     }
-    if (arg0->damageFlags & 0x400) {
-        if (arg0->damageFlags & 0x80000) {
-            switch ((s32)(arg0->damageFlags & 3)) {
+    if (chr->damageFlags & 0x400) {
+        if (chr->damageFlags & 0x80000) {
+            switch ((s32)(chr->damageFlags & 3)) {
             case 2: chrNextAction = 0x51; break;
             default: chrNextAction = 0x50; break;
             }
         } else {
-            switch (arg0->damageFlags & 0xC) {
+            switch (chr->damageFlags & 0xC) {
             case 4: chrNextAction = 0x84; break;
             case 8: chrNextAction = 0x85; break;
             }
-            switch (arg0->damageFlags & 3) {
+            switch (chr->damageFlags & 3) {
             case 1: chrNextAction = 0x88; break;
             case 2: chrNextAction = 0x89; break;
             }
         }
     }
-    if (arg0->damageFlags & 0x800) {
-        if (arg0->damageFlags & 0x80000) {
+    if (chr->damageFlags & 0x800) {
+        if (chr->damageFlags & 0x80000) {
             chrNextAction = 0x5B;
         } else {
-            switch ((s32)(arg0->damageFlags & 3)) {
+            switch ((s32)(chr->damageFlags & 3)) {
             case 2: chrNextAction = 0x82; break;
             default: chrNextAction = 0x80; break;
             }
         }
     }
-    if (arg0->damageFlags & 0x1000) {
-        switch (arg0->damageFlags & 0xC) {
+    if (chr->damageFlags & 0x1000) {
+        switch (chr->damageFlags & 0xC) {
         case 4: chrNextAction = 0x5F; break;
         case 8: chrNextAction = 0x5E; break;
         }
-        if (arg0->stateFlags & 0x100000) {
+        if (chr->stateFlags & 0x100000) {
             chrNextAction = 0x53;
         }
     }
-    if (arg0->damageFlags & 0x2000) {
-        if (arg0->damageFlags & 0x80000) {
-            switch (arg0->damageFlags & 0xC) {
+    if (chr->damageFlags & 0x2000) {
+        if (chr->damageFlags & 0x80000) {
+            switch (chr->damageFlags & 0xC) {
             case 4: chrNextAction = 0x55; break;
             case 8: chrNextAction = 0x56; break;
             }
-            switch ((s32)(arg0->damageFlags & 3)) {
+            switch ((s32)(chr->damageFlags & 3)) {
             case 1: chrNextAction = 0x60; break;
             }
         } else {
-            switch (arg0->damageFlags & 0xC) {
+            switch (chr->damageFlags & 0xC) {
             case 4: chrNextAction = 0x87; break;
             case 8: chrNextAction = 0x86; break;
             }
-            switch (arg0->damageFlags & 3) {
+            switch (chr->damageFlags & 3) {
             case 1: chrNextAction = 0x8C; break;
             case 2: chrNextAction = 0x8D; break;
             }
         }
     }
-    if (arg0->damageFlags & 0x4000) {
-        if (arg0->damageFlags & 0x80000) {
-            switch ((s32)(arg0->damageFlags & 3)) {
+    if (chr->damageFlags & 0x4000) {
+        if (chr->damageFlags & 0x80000) {
+            switch ((s32)(chr->damageFlags & 3)) {
             case 2: chrNextAction = 0x57; break;
             default: chrNextAction = 0x54; break;
             }
         } else {
-            switch ((s32)(arg0->damageFlags & 3)) {
+            switch ((s32)(chr->damageFlags & 3)) {
             case 2: chrNextAction = 0x83; break;
             default: chrNextAction = 0x81; break;
             }
@@ -565,31 +565,31 @@ s32 chrChooseUki(Chr *p, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseGetUp(Chr *arg0, s32 arg1) {
+s32 chrChooseGetUp(Chr *chr, s32 arg1) {
     s32 var_r5;
-    if (arg0->actionFlags & 0x08000000) {
+    if (chr->actionFlags & 0x08000000) {
         return chrNextAction;
     }
-    arg0->stateFlags |= 0x8000;
-    if (arg0->downTime > 0) {
-        arg0->downTime = arg0->downTime - arg0->rate;
-        if (arg0->downTime < 0) {
-            arg0->downTime = 0;
+    chr->stateFlags |= 0x8000;
+    if (chr->downTime > 0) {
+        chr->downTime = chr->downTime - chr->rate;
+        if (chr->downTime < 0) {
+            chr->downTime = 0;
         }
-        if (arg0->padPressed & 0x7F) {
-            if (arg0->downTime != 0) {
-                arg0->downTime = arg0->downTime - arg0->rate;
+        if (chr->padPressed & 0x7F) {
+            if (chr->downTime != 0) {
+                chr->downTime = chr->downTime - chr->rate;
             }
-            if (arg0->downTime < 0) {
-                arg0->downTime = 0;
+            if (chr->downTime < 0) {
+                chr->downTime = 0;
             }
         }
-        if ((arg0->downTime < 0xF00) && (arg0->padRecent & 0x20)) {
-            arg0->effectFlags |= 0x10000;
+        if ((chr->downTime < 0xF00) && (chr->padRecent & 0x20)) {
+            chr->effectFlags |= 0x10000;
         }
-    } else if (arg0->downTime == 0) {
+    } else if (chr->downTime == 0) {
         var_r5 = cmdDirHeld;
-        if (arg0->padHeld & 0x100) {
+        if (chr->padHeld & 0x100) {
             var_r5 = cmdDirHeld & ~0xC;
             if (cmdDirHeld & 4) {
                 var_r5 |= 8;
@@ -598,8 +598,8 @@ s32 chrChooseGetUp(Chr *arg0, s32 arg1) {
                 var_r5 |= 4;
             }
         }
-        if (arg0->actionFlags & 0x20000) {
-            if (arg0->effectFlags & 0x10000) {
+        if (chr->actionFlags & 0x20000) {
+            if (chr->effectFlags & 0x10000) {
                 chrNextCommand = 0x1E;
             } else {
                 switch (var_r5) {
@@ -610,7 +610,7 @@ s32 chrChooseGetUp(Chr *arg0, s32 arg1) {
                 default: chrNextAction = 0x71; break;
                 }
             }
-        } else if (arg0->effectFlags & 0x10000) {
+        } else if (chr->effectFlags & 0x10000) {
             chrNextCommand = 0x1F;
         } else {
             switch (var_r5) {
@@ -625,17 +625,17 @@ s32 chrChooseGetUp(Chr *arg0, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseJump(Chr *arg0, s32 arg1) {
-    u32 f = arg0->actionFlags;
+s32 chrChooseJump(Chr *chr, s32 arg1) {
+    u32 f = chr->actionFlags;
     if (!(f & 0x40)) {
         switch (f & 0x2800) {
         case 0:
-            arg0->stateFlags |= 0x4000;
+            chr->stateFlags |= 0x4000;
             break;
         case 0x2000:
-            arg0->stateFlags |= 0x4000;
+            chr->stateFlags |= 0x4000;
             {
-                s32 r = chrChooseGuard(arg0);
+                s32 r = chrChooseGuard(chr);
                 if (r >= 0) return r;
             }
             break;
@@ -643,8 +643,8 @@ s32 chrChooseJump(Chr *arg0, s32 arg1) {
         case 0x2800:
             if (!(f & 0x4000)) {
                 s32 r;
-                arg0->stateFlags |= 0x4000;
-                r = chrChooseGuard(arg0);
+                chr->stateFlags |= 0x4000;
+                r = chrChooseGuard(chr);
                 if (r >= 0) return r;
             }
             break;
@@ -653,39 +653,39 @@ s32 chrChooseJump(Chr *arg0, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseSlant(Chr *arg0, s32 unused1) {
+s32 chrChooseSlant(Chr *chr, s32 unused1) {
     s32 r;
     u32 f;
     f32 z;
-    u32 *fp = (u32 *)&arg0->stateFlags;
+    u32 *fp = (u32 *)&chr->stateFlags;
     *fp |= 0x10000000;
     *fp |= 0x4000;
-    r = chrChooseGuard(arg0);
+    r = chrChooseGuard(chr);
     if (r >= 0) return r;
-    if (arg0->padPressed & 0x200) return 1;
-    f = arg0->padHeld;
+    if (chr->padPressed & 0x200) return 1;
+    f = chr->padHeld;
     if (!(f & 0x1800) && (!(f & 0x200) || !(f & 0x70))) return 1;
     if ((f & 0x200) && (f & 0x70) && !(cmdDirHeld & 0xC)) {
         chrNextAction = 0x39;
         return 0x39;
     }
-    arg0->damageDir = ((arg0->modelAngle + arg0->angleDiff) << 16) >> 16;
-    arg0->damageBrake = z = 0.0f;
-    arg0->damageSpeed = z;
-    if (cmdDirHeld & 3) arg0->damageSpeed = 0.15f;
-    if (cmdDirHeld & 2) arg0->damageDir += 0x8000;
-    if (cmdDirHeld & 0x100) arg0->damageDir += 0x8000;
-    r = arg0->action;
-    if (r == 0x1F && (arg0->padPressed & 0x1000)) return 0x1E;
-    if (r == 0x1E && (arg0->padPressed & 0x800)) return 0x1F;
+    chr->damageDir = ((chr->modelAngle + chr->angleDiff) << 16) >> 16;
+    chr->damageBrake = z = 0.0f;
+    chr->damageSpeed = z;
+    if (cmdDirHeld & 3) chr->damageSpeed = 0.15f;
+    if (cmdDirHeld & 2) chr->damageDir += 0x8000;
+    if (cmdDirHeld & 0x100) chr->damageDir += 0x8000;
+    r = chr->action;
+    if (r == 0x1F && (chr->padPressed & 0x1000)) return 0x1E;
+    if (r == 0x1E && (chr->padPressed & 0x800)) return 0x1F;
     return -2;
 }
 
-s32 chrChooseQuick(Chr *arg0, s32 arg1) {
+s32 chrChooseQuick(Chr *chr, s32 arg1) {
     s32 temp_r3;
     s32 temp_r4;
 
-    temp_r4 = arg0->actionFlags;
+    temp_r4 = chr->actionFlags;
     if (temp_r4 & 8) {
         if (temp_r4 & 2) {
             switch ((s32) cmdDirHeld) {           /* irregular */
@@ -704,19 +704,19 @@ s32 chrChooseQuick(Chr *arg0, s32 arg1) {
                 chrNextAction = 6;
                 break;
             }
-            if (arg0->stateFlags & 0x01000000) {
+            if (chr->stateFlags & 0x01000000) {
                 chrNextAction = 6;
             }
         }
-        arg0->stateFlags = (s32) (arg0->stateFlags | 0x4000);
+        chr->stateFlags = (s32) (chr->stateFlags | 0x4000);
     } else if ((s32) cmdDirHeld != 1) {
-        arg0->nextAction = 6;
+        chr->nextAction = 6;
     }
-    if (arg0->padPressed & 0x200) {
+    if (chr->padPressed & 0x200) {
         chrNextAction = 0x3C;
     }
-    if ((s32) arg0->action == 6) {
-        temp_r3 = chrChooseGuard(arg0);
+    if ((s32) chr->action == 6) {
+        temp_r3 = chrChooseGuard(chr);
         if (temp_r3 >= 0) {
             return temp_r3;
         }

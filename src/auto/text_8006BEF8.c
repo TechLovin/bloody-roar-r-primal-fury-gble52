@@ -334,10 +334,10 @@ void scrAlloc(Script *script, s32 threadCount, s32 globalCount, s32 stackSize) {
     memset(script->threads, 0, (script->threadCount * sizeof(ScrThread)) & ~3);
 }
 
-void scrDebugPrint(Script *script, s32 arg1) {
+void scrDebugPrint(Script *script, s32 fmt) {
     ScrMain *main = SCR_MAIN(script);
     if (main->unk30 <= 0 && (main->flags & 4)) {
-        dbgPrintf((const char *)arg1);
+        dbgPrintf((const char *)fmt);
     }
 }
 

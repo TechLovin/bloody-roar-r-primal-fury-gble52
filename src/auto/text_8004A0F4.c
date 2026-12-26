@@ -17,15 +17,15 @@
 
 void fightLightUpdate(FightWork *fight, s32 arg1);
 void fightLightInit(FightWork *fight, s32 unused1);
-void *fightLightCreate(struct FightWork *arg0, s32 arg1) {
+void *fightLightCreate(struct FightWork *fight, s32 arg1) {
     s32 *p = taskCreate(0xF, fightLightTask, 0xC);
     if (p == NULL) {
         return NULL;
     }
     p[0] = 0;
     p[1] = arg1;
-    p[2] = (s32)arg0;
-    fightLightInit(arg0, arg1);
+    p[2] = (s32)fight;
+    fightLightInit(fight, arg1);
     return p;
 }
 

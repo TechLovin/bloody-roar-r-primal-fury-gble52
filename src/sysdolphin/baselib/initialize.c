@@ -112,20 +112,20 @@ u32 *HSD_AllocateXFB(s32 arg0, GXRenderModeObj *mode) {
     return FrameBuffer;
 }
 
-u32 HSD_AllocateFifo(s32 arg0) {
+u32 HSD_AllocateFifo(s32 size) {
     u32 ret;
     u32 lo;
     u32 hi;
     lo = ((u32) OSGetArenaLo() + 0x1F) & ~0x1F;
     hi = (u32) OSGetArenaHi() & ~0x1F;
     if (lo == 0 && hi == 0) {
-        ret = (u32) OSAllocFromHeap(__OSCurrHeap, arg0);
+        ret = (u32) OSAllocFromHeap(__OSCurrHeap, size);
         if (ret == 0) {
             HSD_Panic("initialize.c", 0x128, "cannot allocate memory for gx fifo.\n");
         }
     } else {
         ret = lo;
-        lo += arg0;
+        lo += size;
         if (lo > (u32) OSGetArenaHi()) {
             HSD_Panic("initialize.c", 0x12F, "no space remains for gx fifo.\n");
         }

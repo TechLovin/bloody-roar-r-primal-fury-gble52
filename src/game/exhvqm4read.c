@@ -185,7 +185,7 @@ s32 hvqmReadGetStatus(void) {
     return -1;
 }
 
-s32 hvqmRead(u8 *arg0, s32 arg1) {
+s32 hvqmRead(u8 *dst, s32 arg1) {
     char *b = hvqmReadOSThread;
     MoviePlayer *p = hvqmWork;
     s32 left, n, off;
@@ -209,11 +209,11 @@ s32 hvqmRead(u8 *arg0, s32 arg1) {
     left = arg1;
     off = hvqmReadNext;
     while (1) {
-        n = hvqmReadCopy(arg0, off, left);
+        n = hvqmReadCopy(dst, off, left);
         if (n == 0) continue;
         left -= n;
         off += n;
-        arg0 += n;
+        dst += n;
         if (left <= 0) break;
     }
     off = hvqmReadNext;

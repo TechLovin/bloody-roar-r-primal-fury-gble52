@@ -348,7 +348,7 @@ void chrClearState(Chr *p, s32 unused1) {
     chrClearStatusFlags(p, 0);
 }
 
-void chrRumble(Chr *arg0, int arg1, int arg2) {
+void chrRumble(Chr *chr, int arg1, int arg2) {
     switch (replayState(-1)) {
     case 3:
     case 4:
@@ -358,8 +358,8 @@ void chrRumble(Chr *arg0, int arg1, int arg2) {
     default:
         break;
     }
-    if (arg0->control == 0) {
-        padRumblePlay(arg0->index, arg1, arg2);
+    if (chr->control == 0) {
+        padRumblePlay(chr->index, arg1, arg2);
     }
 }
 
@@ -397,9 +397,9 @@ void chrUpdateInputTimers(Chr *a, int unused) {
     }
 }
 
-void chrClearStatusFlags(Chr *arg0, s32 arg1) {
-    arg0->chrState &= 0xFFE07FFF;
-    arg0->stateFlags &= 0x7FF7FFFF;
+void chrClearStatusFlags(Chr *chr, s32 arg1) {
+    chr->chrState &= 0xFFE07FFF;
+    chr->stateFlags &= 0x7FF7FFFF;
 }
 
 

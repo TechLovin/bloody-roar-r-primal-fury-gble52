@@ -5,13 +5,13 @@
 #include <__gx.h>
 
 f32 cos(f32);
-void GXInitLightAttn(GXLightObj *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
-    ((f32 *) arg0)[4] = farg0;
-    ((f32 *) arg0)[5] = farg1;
-    ((f32 *) arg0)[6] = farg2;
-    ((f32 *) arg0)[7] = farg3;
-    ((f32 *) arg0)[8] = farg4;
-    ((f32 *) arg0)[9] = farg5;
+void GXInitLightAttn(GXLightObj *light, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
+    ((f32 *) light)[4] = farg0;
+    ((f32 *) light)[5] = farg1;
+    ((f32 *) light)[6] = farg2;
+    ((f32 *) light)[7] = farg3;
+    ((f32 *) light)[8] = farg4;
+    ((f32 *) light)[9] = farg5;
 }
 
 void GXInitLightSpot(GXLightObj *lt_obj, f32 t, GXSpotFn spot_func) {
@@ -93,16 +93,16 @@ void GXInitLightDistAttn(GXLightObj *lt_obj, f32 farg0, f32 farg1, GXDistAttnFn 
     ((f32 *)lt_obj)[9] = var_f4;
 }
 
-void GXInitLightPos(GXLightObj *arg0, f32 farg0, f32 farg1, f32 farg2) {
-    ((f32 *) arg0)[10] = farg0;
-    ((f32 *) arg0)[11] = farg1;
-    ((f32 *) arg0)[12] = farg2;
+void GXInitLightPos(GXLightObj *light, f32 farg0, f32 farg1, f32 farg2) {
+    ((f32 *) light)[10] = farg0;
+    ((f32 *) light)[11] = farg1;
+    ((f32 *) light)[12] = farg2;
 }
 
-void GXInitLightDir(GXLightObj *arg0, f32 farg0, f32 farg1, f32 farg2) {
-    ((f32 *) arg0)[13] = (f32) -farg0;
-    ((f32 *) arg0)[14] = (f32) -farg1;
-    ((f32 *) arg0)[15] = (f32) -farg2;
+void GXInitLightDir(GXLightObj *light, f32 farg0, f32 farg1, f32 farg2) {
+    ((f32 *) light)[13] = (f32) -farg0;
+    ((f32 *) light)[14] = (f32) -farg1;
+    ((f32 *) light)[15] = (f32) -farg2;
 }
 
 void GXInitLightColor(GXLightObj *lt_obj, GXColor color) {

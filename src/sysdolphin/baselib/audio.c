@@ -107,9 +107,9 @@ void audioStopAllSounds(void) {
     }
 }
 
-void audioSetVolume(s8 arg0, s32 arg1) {
+void audioSetVolume(s8 arg0, s32 volume) {
     audioVolume = arg0;
-    audioApplyVolume(arg1);
+    audioApplyVolume(volume);
 }
 
 

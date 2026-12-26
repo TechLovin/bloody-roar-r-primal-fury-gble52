@@ -362,7 +362,7 @@ void HSD_PadRenewCopyStatus(void) {
     }
 }
 
-void HSD_PadInit(u8 arg0, HSD_PadData *arg1, u16 arg2, HSD_PadRumbleListData *arg3) {
+void HSD_PadInit(u8 arg0, HSD_PadData *arg1, u16 arg2, HSD_PadRumbleListData *list) {
     static HSD_PadStatus statusDefault = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
     static PadLibData libDefault = {
         0, 0, 0, 0, 0, NULL, 45, 8, 0, 30, 0.0f, 0, 0, 127, 0, 0, 255, 0, 0, 255, 0, 127, 255, 255,
@@ -372,7 +372,7 @@ void HSD_PadInit(u8 arg0, HSD_PadData *arg1, u16 arg2, HSD_PadRumbleListData *ar
     *h = libDefault;
     h->qnum = arg0;
     h->queue = arg1;
-    HSD_PadRumbleInit(arg2, arg3);
+    HSD_PadRumbleInit(arg2, list);
     for (i = 0; i < 4; i++) {
         HSD_PadMasterStatus[i] = statusDefault;
         HSD_PadCopyStatus[i] = statusDefault;

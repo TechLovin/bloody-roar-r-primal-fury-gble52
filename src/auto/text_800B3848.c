@@ -1312,7 +1312,7 @@ void boneRunCommands(Model *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
     }
 }
 
-void boneSetVec(Model *model, s32 arg1, u32 arg2, f32 *arg3) {
+void boneSetVec(Model *model, s32 arg1, u32 arg2, f32 *rot) {
     BoneSlot *bones = model->bones;
     ModelJoint *joints = model->joints;
     BoneSlot *p;
@@ -1322,34 +1322,34 @@ void boneSetVec(Model *model, s32 arg1, u32 arg2, f32 *arg3) {
     q = &joints[arg1];
     switch (arg2) {
     case 0:
-        p->rot[0] = arg3[0];
-        p->rot[1] = arg3[1];
-        p->rot[2] = arg3[2];
-        p->rot[3] = arg3[3];
+        p->rot[0] = rot[0];
+        p->rot[1] = rot[1];
+        p->rot[2] = rot[2];
+        p->rot[3] = rot[3];
         break;
     case 1:
-        p->vel[0] = arg3[0];
-        p->vel[1] = arg3[1];
-        p->vel[2] = arg3[2];
-        p->vel[3] = arg3[3];
+        p->vel[0] = rot[0];
+        p->vel[1] = rot[1];
+        p->vel[2] = rot[2];
+        p->vel[3] = rot[3];
         break;
     case 2:
-        rotToAxis(p->rot, arg3);
-        p->rot[3] = arg3[3];
+        rotToAxis(p->rot, rot);
+        p->rot[3] = rot[3];
         break;
     case 3:
-        rotToAxis(p->vel, arg3);
-        p->vel[3] = arg3[3];
+        rotToAxis(p->vel, rot);
+        p->vel[3] = rot[3];
         break;
     case 8:
-        q->quat.x = arg3[0];
-        q->quat.y = arg3[1];
-        q->quat.z = arg3[2];
-        q->quat.w = arg3[3];
+        q->quat.x = rot[0];
+        q->quat.y = rot[1];
+        q->quat.z = rot[2];
+        q->quat.w = rot[3];
         break;
     case 9:
-        rotToAxis(&q->quat.x, arg3);
-        q->quat.w = arg3[3];
+        rotToAxis(&q->quat.x, rot);
+        q->quat.w = rot[3];
         break;
     }
 }
@@ -2477,7 +2477,7 @@ static inline void buildBoneMtx(ModelJoint *q, f32 *dir) {
     PSMTXConcat(sysWork.workMtx[2], m, mtx);
 }
 
-void boneSwing(u8 *arg0, BoneSlot *bones, ModelJoint *ents, s32 idx) {
+void boneSwing(u8 *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
     BoneSwing *cfg;
     s32 near;
     BoneSlot *p = &bones[idx];
@@ -2539,7 +2539,7 @@ void boneSwing(u8 *arg0, BoneSlot *bones, ModelJoint *ents, s32 idx) {
         }
         boneAddSpread(p, ents, idx, BONE_DIR);
         boneLimitToJoint(p, ents, idx);
-        bonePushOut((Model *) arg0, p, ents, BONE_DIR);
+        bonePushOut((Model *) model, p, ents, BONE_DIR);
         mtxMultVec(v, sysWork.workMtx[0], boneAxisX);
         if (p->flags & 0x100) {
             V3_B8CBC_scale((Vec *)v, 0.5f * cfg->unkC);
@@ -2745,7 +2745,7 @@ void boneEnableShapes(Model *model, s32 on) {
     }
 }
 
-void boneUpdate(Model *model, Chr *arg1) {
+void boneUpdate(Model *model, Chr *chr) {
     f32 *src = boneWindForce;
     f32 *p1;
     f32 *p2;
@@ -2756,10 +2756,10 @@ void boneUpdate(Model *model, Chr *arg1) {
     BoneSlot *c;
     s32 n;
     f32 v;
-    if (arg1 != NULL && chan != NULL) {
-        boneChr = arg1;
-        if (arg1 != NULL) {
-            boneGroundY = arg1->groundY;
+    if (chr != NULL && chan != NULL) {
+        boneChr = chr;
+        if (chr != NULL) {
+            boneGroundY = chr->groundY;
         } else {
             boneGroundY = 0.0f;
         }
@@ -2767,7 +2767,7 @@ void boneUpdate(Model *model, Chr *arg1) {
         if (r < 8) {
             p1 = src + 1;
             p2 = src + 2;
-            for (i = arg1->index * 4; i < (arg1->index + 1) * 4; i++) {
+            for (i = chr->index * 4; i < (chr->index + 1) * 4; i++) {
                 v = src[0];
                 if (v > 0.0f) {
                     boneWind[i].x = (src[0] * (f32)HSD_Rand()) / 65536.0f;
@@ -2799,7 +2799,7 @@ void boneUpdate(Model *model, Chr *arg1) {
         for (n = 0; n < model->count; n++) {
             if (c->flags & 1) {
                 if (r < 8 && (c->mode & 1)) {
-                    s32 wind = (s16)(arg1->index * 4 + ((s32)((u16)HSD_Rand() * 4) / 65536));
+                    s32 wind = (s16)(chr->index * 4 + ((s32)((u16)HSD_Rand() * 4) / 65536));
                     c->wind = wind;
                 }
                 boneUpdatePart(model, chan, s, n);

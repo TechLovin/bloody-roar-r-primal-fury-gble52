@@ -221,19 +221,19 @@ typedef struct Chr {
 void *chrCreateForPlayer(struct Player *player, s32 arg1);
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void chrInitRound(Chr *p, s32 arg1);
-void chrUpdateInput(Chr *arg0, s32 unused1);
-void chrUpdateAction(Chr *arg0, s32 unused1);
-void chrUpdateMotion(Chr *arg0, s32 unused1);
+void chrUpdateInput(Chr *chr, s32 unused1);
+void chrUpdateAction(Chr *chr, s32 unused1);
+void chrUpdateMotion(Chr *chr, s32 unused1);
 void chrUpdateModel(Chr *p, s32 arg1);
 void chrUpdateContact(Chr *a, s32 unused1);
 void fn_8003D618(s32 unused0, s32 unused1);
 
 
-void chrDebugPrint(Chr *arg0, s32 unused1);
+void chrDebugPrint(Chr *chr, s32 unused1);
 void chrFree(Chr *obj);
 s32 chrFindOther(Chr *a0, s32 arg1);
-s32 chrFindAttacker(Chr *arg0, s32 arg1);
-void chrSetEnemy(Chr *arg0, Chr *arg1);
+s32 chrFindAttacker(Chr *chr, s32 arg1);
+void chrSetEnemy(Chr *chr, Chr *arg1);
 s32 chrCount(s32 unused);
 
 #endif

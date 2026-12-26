@@ -19,7 +19,7 @@ void HSD_AudioFree(void *ptr);
 void audioInit(u8 voices, u8 music, u8 sfx, u32 aramSize);
 void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize);
 void audioStopSound(u16 arg0);
-void audioSetVolume(s8 arg0, s32 arg1);
+void audioSetVolume(s8 arg0, s32 volume);
 void audioApplyVolume(int arg);
 
 extern u8 audioVolume;

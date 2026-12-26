@@ -61,7 +61,7 @@ typedef struct BoneSlot {
     /* 0x7C */ s32 w7C[1];
 } BoneSlot;
 
-void boneSetVec(Model *model, s32 arg1, u32 arg2, f32 *arg3);
+void boneSetVec(Model *model, s32 arg1, u32 arg2, f32 *rot);
 void boneSetInt(Model *model, s32 i, s32 k, s32 v);
 void boneSetFloat(Model *model, s32 i, s32 k, f32 v);
 void boneSetShort(Model *model, s32 i, s32 k, s16 v);
@@ -92,7 +92,7 @@ void poseToJoint(ModelJoint *joint, JointPose *pose);
 void poseFromJoint(JointPose *pose, ModelJoint *joint);
 s32 boneCountUp(f32 *a, f32 f1, f32 f2);
 void poseBlendJoint(f32 *o, f32 *s, f32 t);
-void boneUpdate(Model *model, Chr *arg1);
+void boneUpdate(Model *model, Chr *chr);
 s32 boneCreateShapes(Model *model, ColSet **out, BoneShapeDef *src, u32 flags);
 void boneAlloc(Model *model);
 void boneFree(Model *model);

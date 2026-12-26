@@ -129,33 +129,33 @@ void mcInit(s32 arg0) {
     }
 }
 
-s32 mcProbe(s32 arg0) {
-    s32 r = CARDProbe(arg0);
+s32 mcProbe(s32 chan) {
+    s32 r = CARDProbe(chan);
     if (r == 1) {
-        mcSlotState[arg0] = 1;
-        mcErrors[arg0] = 0;
+        mcSlotState[chan] = 1;
+        mcErrors[chan] = 0;
     } else {
-        mcSlotState[arg0] = 0;
-        mcErrors[arg0] = 1;
+        mcSlotState[chan] = 0;
+        mcErrors[chan] = 1;
     }
     return r;
 }
 
-s32 mcProbeUpdate(s32 arg0) {
+s32 mcProbeUpdate(s32 chan) {
     s32 *temp_r31;
     s32 temp_r3;
 
-    temp_r3 = CARDProbe(arg0);
+    temp_r3 = CARDProbe(chan);
     if (temp_r3 == 1) {
-        mcSlotState[arg0] |= 1;
-        mcErrors[arg0] = 0;
+        mcSlotState[chan] |= 1;
+        mcErrors[chan] = 0;
     } else {
-        temp_r31 = &mcSlotState[arg0];
+        temp_r31 = &mcSlotState[chan];
         if (*temp_r31 & 2) {
-            mcUnmount(arg0);
+            mcUnmount(chan);
         }
         *temp_r31 = 0;
-        mcErrors[arg0] = 1;
+        mcErrors[chan] = 1;
     }
     return temp_r3;
 }
@@ -207,7 +207,7 @@ CARDStat *mcGetStat(s32 arg0) {
     return &mcStats[arg0];
 }
 
-s32 mcMount(s32 arg0) {
+s32 mcMount(s32 chan) {
     s32 var_r26;
     s32 var_r25;
     s32 var_r24;
@@ -215,12 +215,12 @@ s32 mcMount(s32 arg0) {
 
     var_r24 = 0x7FFFFFFF;
     var_r25 = 1;
-    if (mcWorkAreas[arg0] != 0U) {
+    if (mcWorkAreas[chan] != 0U) {
         do {
             if (var_r25 != 0) {
-                var_r26 = CARDMountAsync(arg0, (void *) mcWorkAreas[arg0], (CARDCallback) mcDetachCallbacks[arg0], 0);
+                var_r26 = CARDMountAsync(chan, (void *) mcWorkAreas[chan], (CARDCallback) mcDetachCallbacks[chan], 0);
             } else {
-                var_r26 = CARDGetResultCode(arg0);
+                var_r26 = CARDGetResultCode(chan);
             }
             var_r24 -= 1;
             switch (var_r26) {
@@ -231,164 +231,164 @@ s32 mcMount(s32 arg0) {
                     goto zero;
                 }
                 var_r24 = 0;
-                mcSlotState[arg0] |= 2;
-                mcQueryEncoding(arg0);
-                mcQuerySize(arg0, 1);
-                if (mcErrors[arg0] != 0) {
-                    mcErrors[arg0] = 8;
+                mcSlotState[chan] |= 2;
+                mcQueryEncoding(chan);
+                mcQuerySize(chan, 1);
+                if (mcErrors[chan] != 0) {
+                    mcErrors[chan] = 8;
                 } else {
-                    mcQuerySize(arg0, 0);
-                    temp_r0 = mcErrors[arg0];
+                    mcQuerySize(chan, 0);
+                    temp_r0 = mcErrors[chan];
                     if (temp_r0 != 0) {
                         if (temp_r0 == 4) {
-                            mcErrors[arg0] = 9;
+                            mcErrors[chan] = 9;
                         } else {
-                            mcErrors[arg0] = 0xA;
+                            mcErrors[chan] = 0xA;
                         }
                     } else {
 zero:
-                        mcErrors[arg0] = 0;
+                        mcErrors[chan] = 0;
                     }
                 }
                 break;
             case -6:
-                mcSlotState[arg0] |= 0x10;
+                mcSlotState[chan] |= 0x10;
             case -13:
                 var_r24 = 0;
-                mcSlotState[arg0] |= 2;
-                mcQuerySize(arg0, 0);
-                temp_r0 = mcErrors[arg0];
+                mcSlotState[chan] |= 2;
+                mcQuerySize(chan, 0);
+                temp_r0 = mcErrors[chan];
                 if (temp_r0 != 0) {
                     if (temp_r0 == 4) {
-                        mcErrors[arg0] = 0xB;
+                        mcErrors[chan] = 0xB;
                     } else {
-                        mcErrors[arg0] = 0xC;
+                        mcErrors[chan] = 0xC;
                     }
                 } else {
-                    mcErrors[arg0] = 1;
+                    mcErrors[chan] = 1;
                 }
                 break;
             case -1:
-                mcErrors[arg0] = 2;
+                mcErrors[chan] = 2;
                 break;
             case -5:
-                mcSlotState[arg0] |= 0x10;
+                mcSlotState[chan] |= 0x10;
             case -4:
             case -128:
             default:
                 var_r24 = 0;
-                mcSlotState[arg0] &= ~2;
-                mcErrors[arg0] = 1;
+                mcSlotState[chan] &= ~2;
+                mcErrors[chan] = 1;
                 break;
             }
         } while (var_r24 != 0);
     } else {
-        mcSlotState[arg0] &= ~2;
+        mcSlotState[chan] &= ~2;
         var_r26 = 0;
-        mcErrors[arg0] = 7;
+        mcErrors[chan] = 7;
     }
     return var_r26;
 }
 
-s32 mcQuerySize(s32 arg0, s32 arg1) {
+s32 mcQuerySize(s32 chan, s32 arg1) {
     s32 n = 0x7FFFFFFF;
     if (arg1 != 0) {
         do {
             n--;
-            switch (CARDGetMemSize(arg0, mcMemSizes + arg0)) {
+            switch (CARDGetMemSize(chan, mcMemSizes + chan)) {
             case 0:
-                mcErrors[arg0] = 0;
+                mcErrors[chan] = 0;
                 n = 0;
                 break;
             case -1:
-                mcErrors[arg0] = 2;
+                mcErrors[chan] = 2;
                 break;
             case -3:
             case -128:
             default:
-                mcErrors[arg0] = 3;
+                mcErrors[chan] = 3;
                 n = 0;
                 break;
             }
         } while (n != 0);
-        return mcMemSizes[arg0];
+        return mcMemSizes[chan];
     } else {
         do {
             n--;
-            switch (CARDGetSectorSize(arg0, mcSectorSizes + arg0)) {
+            switch (CARDGetSectorSize(chan, mcSectorSizes + chan)) {
             case 0:
                 n = 0;
-                if (mcSectorSizes[arg0] != 0x2000) {
-                    mcErrors[arg0] = 5;
+                if (mcSectorSizes[chan] != 0x2000) {
+                    mcErrors[chan] = 5;
                 } else {
-                    mcErrors[arg0] = 0;
+                    mcErrors[chan] = 0;
                 }
                 break;
             case -1:
-                mcErrors[arg0] = 2;
+                mcErrors[chan] = 2;
                 break;
             case -3:
             case -128:
             default:
-                mcErrors[arg0] = 4;
+                mcErrors[chan] = 4;
                 n = 0;
                 break;
             }
         } while (n != 0);
-        return mcSectorSizes[arg0];
+        return mcSectorSizes[chan];
     }
 }
 
-u16 mcQueryEncoding(s32 arg0) {
+u16 mcQueryEncoding(s32 chan) {
     s32 n = 0x7FFFFFFF;
 
     do {
         n--;
-        switch (CARDGetEncoding(arg0, mcEncodings + arg0)) {
+        switch (CARDGetEncoding(chan, mcEncodings + chan)) {
         case 0:
-            mcErrors[arg0] = 0;
+            mcErrors[chan] = 0;
             n = 0;
             break;
         case -1:
-            mcErrors[arg0] = 2;
+            mcErrors[chan] = 2;
             break;
         case -3:
         case -128:
         default:
-            mcEncodings[arg0] = 0xFFFF;
-            mcErrors[arg0] = 6;
+            mcEncodings[chan] = 0xFFFF;
+            mcErrors[chan] = 6;
             n = 0;
             break;
         }
     } while (n != 0);
-    return mcEncodings[arg0];
+    return mcEncodings[chan];
 }
 
-s32 mcUnmount(s32 arg0) {
+s32 mcUnmount(s32 chan) {
     s32 var_r28;
     s32 var_r3;
 
     var_r28 = 0x7FFFFFFF;
-    if (mcSlotState[arg0] & 4) {
-        mcClose(arg0);
+    if (mcSlotState[chan] & 4) {
+        mcClose(chan);
     }
     do {
         var_r28 -= 1;
-        var_r3 = CARDUnmount(arg0);
+        var_r3 = CARDUnmount(chan);
         switch (var_r3) {
         case 0:
         case -3:
             var_r28 = 0;
-            mcSlotState[arg0] &= ~2;
-            mcErrors[arg0] = 0;
+            mcSlotState[chan] &= ~2;
+            mcErrors[chan] = 0;
             break;
         case -1:
-            mcErrors[arg0] = 2;
+            mcErrors[chan] = 2;
             break;
         default:
         case -2:
         case -128:
-            mcErrors[arg0] = 1;
+            mcErrors[chan] = 1;
             var_r28 = 0;
             break;
         }
@@ -396,7 +396,7 @@ s32 mcUnmount(s32 arg0) {
     return var_r3;
 }
 
-s32 mcFormat(s32 arg0) {
+s32 mcFormat(s32 chan) {
     s32 t;
     s32 *temp_r30;
     s32 *temp_r29;
@@ -405,14 +405,14 @@ s32 mcFormat(s32 arg0) {
     s32 var_r26;
 
     var_r26 = 0x7FFFFFFF;
-    temp_r30 = &mcErrors[arg0];
-    temp_r29 = &mcSlotState[arg0];
+    temp_r30 = &mcErrors[chan];
+    temp_r29 = &mcSlotState[chan];
     var_r27 = 1;
     do {
         if (var_r27 != 0) {
-            var_r28 = CARDFormatAsync(arg0, 0);
+            var_r28 = CARDFormatAsync(chan, 0);
         } else {
-            var_r28 = CARDGetResultCode(arg0);
+            var_r28 = CARDGetResultCode(chan);
         }
         var_r26 -= 1;
         switch (var_r28) {
@@ -423,11 +423,11 @@ s32 mcFormat(s32 arg0) {
                 goto clear;
             }
             var_r26 = 0;
-            mcQuerySize(arg0, 1);
+            mcQuerySize(chan, 1);
             if (*temp_r30 != 0) {
                 *temp_r30 = 0xD;
             } else {
-                mcQuerySize(arg0, 0);
+                mcQuerySize(chan, 0);
                 t = *temp_r30;
                 if (t != 0) {
                     if (t == 4) {
@@ -458,7 +458,7 @@ clear:
     return var_r28;
 }
 
-void mcCheck(s32 arg0) {
+void mcCheck(s32 chan) {
     s32 *temp_r30;
     s32 *temp_r29;
     s32 var_r28;
@@ -466,14 +466,14 @@ void mcCheck(s32 arg0) {
     s32 var_r3;
 
     var_r27 = 0x7FFFFFFF;
-    temp_r30 = &mcErrors[arg0];
-    temp_r29 = &mcSlotState[arg0];
+    temp_r30 = &mcErrors[chan];
+    temp_r29 = &mcSlotState[chan];
     var_r28 = 1;
     do {
         if (var_r28 != 0) {
-            var_r3 = CARDCheckAsync(arg0, 0);
+            var_r3 = CARDCheckAsync(chan, 0);
         } else {
-            var_r3 = CARDGetResultCode(arg0);
+            var_r3 = CARDGetResultCode(chan);
         }
         var_r27 -= 1;
         switch (var_r3) {
@@ -502,37 +502,37 @@ void mcCheck(s32 arg0) {
     } while (var_r27 != 0);
 }
 
-s32 mcOpen(s32 arg0, s32 arg1) {
+s32 mcOpen(s32 chan, s32 fileName) {
     s32 retry = 0x7FFFFFFF;
     s32 result;
     s32 fileNo;
 
     do {
         retry -= 1;
-        result = CARDOpen(arg0, (char *) arg1, &mcFileInfos[arg0]);
+        result = CARDOpen(chan, (char *) fileName, &mcFileInfos[chan]);
         switch (result) {
         case -4:
-            mcErrors[arg0] = 0x10;
+            mcErrors[chan] = 0x10;
             retry = 0;
             break;
         case 0:
-            fileNo = mcFileInfos[arg0].fileNo;
-            mcFileNos[arg0] = fileNo;
-            mcSlotState[arg0] |= 4;
-            mcErrors[arg0] = 0;
+            fileNo = mcFileInfos[chan].fileNo;
+            mcFileNos[chan] = fileNo;
+            mcSlotState[chan] |= 4;
+            mcErrors[chan] = 0;
             retry = 0;
             break;
         case -1:
-            mcErrors[arg0] = 2;
+            mcErrors[chan] = 2;
             break;
         case -6:
-            mcSlotState[arg0] |= 0x10;
+            mcSlotState[chan] |= 0x10;
         default:
         case -2:
         case -10:
         case -13:
         case -128:
-            mcErrors[arg0] = 1;
+            mcErrors[chan] = 1;
             retry = 0;
             break;
         }
@@ -540,7 +540,7 @@ s32 mcOpen(s32 arg0, s32 arg1) {
     return result;
 }
 
-s32 mcCheckFree(s32 arg0, s32 arg1) {
+s32 mcCheckFree(s32 chan, s32 arg1) {
     u32 sp14;
     s32 sp10;
     s32 *temp_r31;
@@ -550,12 +550,12 @@ s32 mcCheckFree(s32 arg0, s32 arg1) {
     s32 result;
 
     var_r28 = 0x7FFFFFFF;
-    temp_r31 = &mcSlotState[arg0];
-    temp_r30 = &mcErrors[arg0];
+    temp_r31 = &mcSlotState[chan];
+    temp_r30 = &mcErrors[chan];
     lim = arg1 << 13;
     do {
         var_r28 -= 1;
-        result = CARDFreeBlocks(arg0, (s32 *) &sp14, &sp10);
+        result = CARDFreeBlocks(chan, (s32 *) &sp14, &sp10);
         switch (result) {
         case 0:
             var_r28 = 0;
@@ -585,7 +585,7 @@ s32 mcCheckFree(s32 arg0, s32 arg1) {
     return result;
 }
 
-s32 mcCreate(s32 arg0, s32 arg1, s32 arg2) {
+s32 mcCreate(s32 chan, s32 fileName, s32 arg2) {
     CARDFileInfo *temp_r30;
     u32 *temp_r29;
     s32 *temp_r28;
@@ -596,17 +596,17 @@ s32 mcCreate(s32 arg0, s32 arg1, s32 arg2) {
     s32 var_r3;
 
     var_r24 = 0x7FFFFFFF;
-    temp_r30 = &mcFileInfos[arg0];
-    temp_r29 = &mcSectorSizes[arg0];
-    temp_r28 = &mcFileNos[arg0];
-    temp_r27 = &mcSlotState[arg0];
-    temp_r26 = &mcErrors[arg0];
+    temp_r30 = &mcFileInfos[chan];
+    temp_r29 = &mcSectorSizes[chan];
+    temp_r28 = &mcFileNos[chan];
+    temp_r27 = &mcSlotState[chan];
+    temp_r26 = &mcErrors[chan];
     var_r25 = 1;
     do {
         if (var_r25 != 0) {
-            var_r3 = CARDCreateAsync(arg0, (const char *) arg1, arg2 * *temp_r29, temp_r30, 0);
+            var_r3 = CARDCreateAsync(chan, (const char *) fileName, arg2 * *temp_r29, temp_r30, 0);
         } else {
-            var_r3 = CARDGetResultCode(arg0);
+            var_r3 = CARDGetResultCode(chan);
         }
         var_r24 -= 1;
         switch (var_r3) {
@@ -682,20 +682,20 @@ s32 mcClose(s32 arg0) {
     return temp_r3;
 }
 
-void mcDelete(s32 arg0, char *name) {
+void mcDelete(s32 chan, char *name) {
     s32 *temp_r30;
     s32 var_r29;
     s32 var_r28;
     s32 var_r3;
 
     var_r28 = 0x7FFFFFFF;
-    temp_r30 = &mcErrors[arg0];
+    temp_r30 = &mcErrors[chan];
     var_r29 = 1;
     do {
         if (var_r29 != 0) {
-            var_r3 = CARDDeleteAsync(arg0, name, 0);
+            var_r3 = CARDDeleteAsync(chan, name, 0);
         } else {
-            var_r3 = CARDGetResultCode(arg0);
+            var_r3 = CARDGetResultCode(chan);
         }
         var_r28 -= 1;
         switch (var_r3) {
@@ -737,7 +737,7 @@ static inline void FillField2(u16 *f, s32 sh, s32 mask) {
     *f = bits;
 }
 
-s32 mcRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 mcRead(s32 chan, s32 buf, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_r30;
     char *ptr;
     s32 temp_r28;
@@ -751,22 +751,22 @@ s32 mcRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
     var_r24 = 0x7FFFFFFF;
     var_r25 = 1;
-    if (arg1 & 0x1F) {
-        mcErrors[arg0] = 0x14;
+    if (buf & 0x1F) {
+        mcErrors[chan] = 0x14;
         return 0;
     }
-    temp_r22 = arg2 * mcSectorSizes[arg0];
-    temp_r23 = arg3 * mcSectorSizes[arg0];
-    ptr = (char *) &mcFileInfos[arg0];
+    temp_r22 = arg2 * mcSectorSizes[chan];
+    temp_r23 = arg3 * mcSectorSizes[chan];
+    ptr = (char *) &mcFileInfos[chan];
     temp_r30 = arg4 & 1;
     temp_r28 = arg4 & 2;
-    temp_r27 = &mcErrors[arg0];
-    temp_r26 = &mcSlotState[arg0];
+    temp_r27 = &mcErrors[chan];
+    temp_r26 = &mcSlotState[chan];
     do {
         if ((temp_r30 != 0) || (var_r25 == 0)) {
-            var_r3 = CARDGetResultCode(arg0);
+            var_r3 = CARDGetResultCode(chan);
         } else {
-            var_r3 = CARDReadAsync((CARDFileInfo *) ptr, (void *) arg1, temp_r22, temp_r23, 0);
+            var_r3 = CARDReadAsync((CARDFileInfo *) ptr, (void *) buf, temp_r22, temp_r23, 0);
         }
         var_r24 -= 1;
         switch (var_r3) {
@@ -802,7 +802,7 @@ s32 mcRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return var_r3;
 }
 
-s32 mcWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 mcWrite(s32 chan, s32 buf, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_r30;
     char *ptr;
     s32 temp_r28;
@@ -816,22 +816,22 @@ s32 mcWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
     var_r24 = 0x7FFFFFFF;
     var_r25 = 1;
-    if (arg1 & 0x1F) {
-        mcErrors[arg0] = 0x14;
+    if (buf & 0x1F) {
+        mcErrors[chan] = 0x14;
         return 0;
     }
-    temp_r22 = arg2 * mcSectorSizes[arg0];
-    temp_r23 = arg3 * mcSectorSizes[arg0];
-    ptr = (char *) &mcFileInfos[arg0];
+    temp_r22 = arg2 * mcSectorSizes[chan];
+    temp_r23 = arg3 * mcSectorSizes[chan];
+    ptr = (char *) &mcFileInfos[chan];
     temp_r30 = arg4 & 1;
     temp_r28 = arg4 & 2;
-    temp_r27 = &mcErrors[arg0];
-    temp_r26 = &mcSlotState[arg0];
+    temp_r27 = &mcErrors[chan];
+    temp_r26 = &mcSlotState[chan];
     do {
         if ((temp_r30 != 0) || (var_r25 == 0)) {
-            var_r3 = CARDGetResultCode(arg0);
+            var_r3 = CARDGetResultCode(chan);
         } else {
-            var_r3 = CARDWriteAsync((struct CARDFileInfo *) ptr, (void *) arg1, temp_r22, temp_r23, 0);
+            var_r3 = CARDWriteAsync((struct CARDFileInfo *) ptr, (void *) buf, temp_r22, temp_r23, 0);
         }
         var_r24 -= 1;
         switch (var_r3) {
@@ -867,32 +867,32 @@ s32 mcWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return var_r3;
 }
 
-s32 mcReadStat(s32 arg0) {
+s32 mcReadStat(s32 chan) {
     s32 temp_r3;
     s32 var_r27;
 
     var_r27 = 0x7FFFFFFF;
-    if (!(mcSlotState[arg0] & 4) || mcFileNos[arg0] == -1) {
-        mcErrors[arg0] = 0x15;
+    if (!(mcSlotState[chan] & 4) || mcFileNos[chan] == -1) {
+        mcErrors[chan] = 0x15;
         return 0;
     }
     do {
         var_r27 -= 1;
-        temp_r3 = CARDGetStatus(arg0, mcFileNos[arg0], (CARDStat *) (&mcStats[arg0]));
+        temp_r3 = CARDGetStatus(chan, mcFileNos[chan], (CARDStat *) (&mcStats[chan]));
         switch (temp_r3) {
         case 0:
-            mcErrors[arg0] = 0;
+            mcErrors[chan] = 0;
             var_r27 = 0;
             break;
         case -1:
-            mcErrors[arg0] = 2;
+            mcErrors[chan] = 2;
             break;
         case -4:
         case -3:
         default:
         case -10:
         case -128:
-            mcErrors[arg0] = 1;
+            mcErrors[chan] = 1;
             var_r27 = 0;
             break;
         }
@@ -900,7 +900,7 @@ s32 mcReadStat(s32 arg0) {
     return temp_r3;
 }
 
-void mcWriteStat(s32 arg0) {
+void mcWriteStat(s32 chan) {
     s32 *temp_r29;
     s32 *temp_r28;
     s32 var_r27;
@@ -909,13 +909,13 @@ void mcWriteStat(s32 arg0) {
 
     var_r26 = 0x7FFFFFFF;
     var_r27 = 1;
-    temp_r29 = &mcFileNos[arg0];
-    temp_r28 = &mcErrors[arg0];
+    temp_r29 = &mcFileNos[chan];
+    temp_r28 = &mcErrors[chan];
     do {
         if (var_r27 != 0) {
-            var_r3 = CARDSetStatusAsync(arg0, *temp_r29, (CARDStat *) (&mcStats[arg0]), 0);
+            var_r3 = CARDSetStatusAsync(chan, *temp_r29, (CARDStat *) (&mcStats[chan]), 0);
         } else {
-            var_r3 = CARDGetResultCode(arg0);
+            var_r3 = CARDGetResultCode(chan);
         }
         var_r26 -= 1;
         switch (var_r3) {
@@ -1012,44 +1012,44 @@ void mcFillHeader(CARDStat *p, CardHeader *b, u32 flags, u8 *dst) {
     }
 }
 
-s32 mcBuildHeader(s32 arg0, CardHeader *arg1, u32 arg2, void *arg3, s32 arg4) {
+s32 mcBuildHeader(s32 arg0, CardHeader *header, u32 flags, void *dst, s32 arg4) {
     s32 var_r8;
 
-    if (arg2 == 0U) {
+    if (flags == 0U) {
         return 1;
     }
     var_r8 = 0x1C0;
-    if (arg1->banner != NULL) {
-        if (arg1->bannerTlut != NULL) {
+    if (header->banner != NULL) {
+        if (header->bannerTlut != NULL) {
             var_r8 = 0xFC0;
         } else {
             var_r8 = 0x19C0;
         }
     }
-    if (arg1->iconTlut != NULL) {
-        var_r8 = (arg1->iconCount << 10) + var_r8;
+    if (header->iconTlut != NULL) {
+        var_r8 = (header->iconCount << 10) + var_r8;
         var_r8 += 0x200;
     } else {
-        var_r8 += arg1->iconCount << 11;
+        var_r8 += header->iconCount << 11;
     }
     if (var_r8 > arg4) {
         return var_r8 - arg4;
     }
-    mcFillHeader(&mcStats[arg0], arg1, arg2, (u8 *)arg3);
+    mcFillHeader(&mcStats[arg0], header, flags, (u8 *)dst);
     return 0;
 }
 
-s32 mcGetFree(s32 arg0, s32 arg1, s32 arg2) {
+s32 mcGetFree(s32 chan, s32 byteNotUsed, s32 filesNotUsed) {
     s32 *temp_r31;
     s32 *temp_r30;
     s32 var_r29;
 
     var_r29 = 0x7FFFFFFF;
-    temp_r31 = &mcErrors[arg0];
-    temp_r30 = &mcSlotState[arg0];
+    temp_r31 = &mcErrors[chan];
+    temp_r30 = &mcSlotState[chan];
     do {
         var_r29 -= 1;
-        switch (CARDFreeBlocks(arg0, (s32 *) arg1, (s32 *) arg2)) {
+        switch (CARDFreeBlocks(chan, (s32 *) byteNotUsed, (s32 *) filesNotUsed)) {
         case 0:
             *temp_r31 = 0;
             var_r29 = 0;
@@ -1117,39 +1117,39 @@ u32 mcGetHeaderBlocks(s32 arg0) {
     return (u32) (var_r4 + 0x1FFF) >> 13;
 }
 
-s32 mcLoadIconsType(CardHeader *arg0, s32 arg1) {
+s32 mcLoadIconsType(CardHeader *header, s32 arg1) {
     u32 i;
     TEXDescriptor *r;
     s32 k = 2;
     s32 t;
     switch (arg1 & 3) {
     default:
-        arg0->banner = NULL;
-        arg0->bannerTlut = NULL;
+        header->banner = NULL;
+        header->bannerTlut = NULL;
         break;
     case 1:
         mcLoadTexture("/cmn/gamecube.tpl", 2);
         if (cardTextures[2] == NULL) return 0;
         r = TEXGet(cardTextures[k], 0);
         if (r == 0) return 0;
-        arg0->banner = r->textureHeader->data;
-        arg0->bannerTlut = NULL;
+        header->banner = r->textureHeader->data;
+        header->bannerTlut = NULL;
         break;
     case 2:
         mcLoadTexture("/cmn/bannerc.tpl", 2);
         if (cardTextures[2] == NULL) return 0;
         r = TEXGet(cardTextures[k], 0);
         if (r == 0) return 0;
-        arg0->banner = r->textureHeader->data;
-        arg0->bannerTlut = r->CLUTHeader->data;
+        header->banner = r->textureHeader->data;
+        header->bannerTlut = r->CLUTHeader->data;
         break;
     case 3:
         mcLoadTexture("/cmn/banner.tpl", 2);
         if (cardTextures[2] == NULL) return 0;
         r = TEXGet(cardTextures[k], 0);
         if (r == 0) return 0;
-        arg0->banner = r->textureHeader->data;
-        arg0->bannerTlut = NULL;
+        header->banner = r->textureHeader->data;
+        header->bannerTlut = NULL;
         break;
     }
     t = arg1 & 0xF0;
@@ -1158,60 +1158,60 @@ s32 mcLoadIconsType(CardHeader *arg0, s32 arg1) {
     default:
         mcLoadTexture("/cmn/testicon.tpl", 3);
         if (cardTextures[3] == NULL) return 0;
-        arg0->iconCount = 1;
+        header->iconCount = 1;
         r = TEXGet(cardTextures[arg1], 0);
         if (r == 0) return 0;
-        arg0->icons[0] = r->textureHeader->data;
-        arg0->iconTlut = NULL;
+        header->icons[0] = r->textureHeader->data;
+        header->iconTlut = NULL;
         return 3;
     case 16:
         mcLoadTexture("/cmn/icon.tpl", 3);
         if (cardTextures[3] == NULL) return 0;
-        arg0->iconCount = 8;
-        for (i = 0; i < arg0->iconCount; i++) {
+        header->iconCount = 8;
+        for (i = 0; i < header->iconCount; i++) {
             r = TEXGet(((TEXPalette *(*)[1])cardTextures)[arg1][0], i);
             if (r == 0) return 0;
-            arg0->icons[i] = r->textureHeader->data;
+            header->icons[i] = r->textureHeader->data;
         }
-        arg0->iconTlut = r->CLUTHeader->data;
+        header->iconTlut = r->CLUTHeader->data;
         return 0xAAAA;
     case 32:
         mcLoadTexture("/cmn/icon1.tpl", 3);
         if (cardTextures[3] == NULL) return 0;
-        arg0->iconCount = 4;
-        for (i = 0; i < arg0->iconCount; i++) {
+        header->iconCount = 4;
+        for (i = 0; i < header->iconCount; i++) {
             r = TEXGet(((TEXPalette *(*)[1])cardTextures)[arg1][0], i);
             if (r == 0) return 0;
-            arg0->icons[i] = r->textureHeader->data;
+            header->icons[i] = r->textureHeader->data;
         }
-        arg0->iconTlut = NULL;
+        header->iconTlut = NULL;
         return 0x100AA;
     }
 }
 
-s32 mcLoadIcons(CardHeader *arg0) {
+s32 mcLoadIcons(CardHeader *header) {
     s32 i;
     TEXDescriptor *r;
     s32 k = 0;
     s32 z = 0;
-    arg0->banner = (void *) z;
-    arg0->bannerTlut = (void *) z;
+    header->banner = (void *) z;
+    header->bannerTlut = (void *) z;
     mcLoadTexture("cmn/banner.tpl", k);
     if (cardTextures[0] == NULL) return 0;
     r = TEXGet(cardTextures[k], 0);
     if (r == NULL) return 0;
     k = 1;
-    arg0->banner = r->textureHeader->data;
-    arg0->bannerTlut = (void *) z;
+    header->banner = r->textureHeader->data;
+    header->bannerTlut = (void *) z;
     mcLoadTexture("cmn/icon.tpl", k);
     if (cardTextures[1] == NULL) return 0;
-    arg0->iconCount = 8;
-    for (i = 0; i < arg0->iconCount; i++) {
+    header->iconCount = 8;
+    for (i = 0; i < header->iconCount; i++) {
         r = TEXGet(cardTextures[k], i);
         if (r == NULL) return 0;
-        arg0->icons[i] = r->textureHeader->data;
+        header->icons[i] = r->textureHeader->data;
     }
-    arg0->iconTlut = r->CLUTHeader->data;
+    header->iconTlut = r->CLUTHeader->data;
     return 0x5555;
 }
 
@@ -1452,88 +1452,88 @@ int mcRunStartup(s32 arg0) {
     return 1;
 }
 
-s32 mcLoadTask(McTask *arg0, u32 arg1) {
+s32 mcLoadTask(McTask *mc, u32 arg1) {
     extern s32 mcIsAbsent(s32); /* keeps it from being inlined */
-    s32 *p = &arg0->result;
+    s32 *p = &mc->result;
     s32 r;
     CARDStat *q;
 
     if (arg1 != 0) {
         return 0;
     }
-    switch (arg0->state) {
+    switch (mc->state) {
     case 0:
         if (mcFlags.flags & 2) {
-            arg0->state = 0xF1;
+            mc->state = 0xF1;
             break;
         }
         mcBuffer = (void *) heapAlloc(&mainHeap, 0x2000);
         if (mcBuffer == 0) {
-            arg0->state = 0xF1;
+            mc->state = 0xF1;
             break;
         }
         memset(mcBuffer, 0xFF, 0x2000);
         mcInit(1);
         mcFlags.flags |= 3;
         mcFlags.flags &= ~0x14;
-        arg0->timer = 0;
-        arg0->state++;
+        mc->timer = 0;
+        mc->state++;
         break;
     case 1:
         mcDrawMessage(0, 0x1B, 8);
-        if (arg0->timer != 0) {
+        if (mc->timer != 0) {
             mcDrawMessage(0, 2, 0);
         } else {
             mcDrawMessage(0, 3, 0);
         }
         if (padAll.pressed & 0x40001) {
-            arg0->timer = 1;
+            mc->timer = 1;
         } else if (padAll.pressed & 0x80002) {
-            arg0->timer = 0;
+            mc->timer = 0;
         } else if (padAll.pressed & 0x100) {
-            if (arg0->timer != 0) {
-                arg0->timer = 0x1E;
-                arg0->state++;
+            if (mc->timer != 0) {
+                mc->timer = 0x1E;
+                mc->state++;
             } else {
-                arg0->state = 0xF0;
+                mc->state = 0xF0;
             }
         } else if (padAll.pressed & 0x200) {
-            if (arg0->timer != 0) {
-                arg0->timer = 0;
+            if (mc->timer != 0) {
+                mc->timer = 0;
             } else {
-                arg0->state = 0xF0;
+                mc->state = 0xF0;
             }
         }
         break;
     case 2:
-        if (--arg0->timer > 0) {
+        if (--mc->timer > 0) {
             mcDrawMessage(0, 0xE, 8);
             if (mcProbeFailed(0) != 0) {
                 break;
             }
-            arg0->timer = -1;
+            mc->timer = -1;
         }
         if (mcIsAbsent(0) != 0) {
-            arg0->timer = 0;
-            arg0->state = 0xC1;
+            mc->timer = 0;
+            mc->state = 0xC1;
             break;
         }
-        arg0->state++;
+        mc->state++;
     case 3:
         mcDrawMessage(0, 0xE, 8);
         r = mcMountMsg(0);
         *p = r;
         if (r != 0) {
-            arg0->timer = 0x78;
-            arg0->state = 0xD0;
+            mc->timer = 0x78;
+            mc->state = 0xD0;
         } else {
-            arg0->timer = 5;
-            arg0->state++;
+            mc->timer = 5;
+            mc->state++;
         }
         break;
     case 4:
-        if (--arg0->timer <= 0) {
-            arg0->state++;
+        if (--mc->timer <= 0) {
+            mc->state++;
             goto l5;
         }
         mcDrawMessage(0, 0xE, 8);
@@ -1542,24 +1542,24 @@ s32 mcLoadTask(McTask *arg0, u32 arg1) {
     l5:
         mcDrawMessage(0, 0xE, 8);
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
-            arg0->state = 0xC1;
+            mc->timer = 0;
+            mc->state = 0xC1;
         } else {
             r = mcCheckMsg(0);
             *p = r;
             if (r != 0) {
-                arg0->timer = 0x78;
-                arg0->state = 0xD0;
+                mc->timer = 0x78;
+                mc->state = 0xD0;
             } else {
-                arg0->state++;
+                mc->state++;
             }
         }
         break;
     case 6:
         mcDrawMessage(0, 0xE, 8);
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
-            arg0->state = 0xC1;
+            mc->timer = 0;
+            mc->state = 0xC1;
         } else {
             r = mcOpenMsg(0, cardFileName, 3);
             *p = r;
@@ -1567,33 +1567,33 @@ s32 mcLoadTask(McTask *arg0, u32 arg1) {
                 if (*p == 0x23) {
                     *p = 0x3D;
                 }
-                arg0->timer = 0x78;
-                arg0->state = 0xD0;
+                mc->timer = 0x78;
+                mc->state = 0xD0;
             } else {
-                arg0->state++;
+                mc->state++;
             }
         }
         break;
     case 7:
         mcDrawMessage(0, 0xE, 8);
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
-            arg0->state = 0xC1;
+            mc->timer = 0;
+            mc->state = 0xC1;
         } else {
             mcReadStat(0);
             if (mcGetError(0) != 0) {
                 *p = 0x1A;
-                arg0->timer = 0x3C;
-                arg0->state = 0xD0;
+                mc->timer = 0x3C;
+                mc->state = 0xD0;
             } else {
                 q = mcGetStat(0);
                 if (q->commentAddr == 0xFFFFFFFF) {
                     *p = 0x3F;
-                    arg0->timer = 0x78;
-                    arg0->state = 0xCE;
+                    mc->timer = 0x78;
+                    mc->state = 0xCE;
                 } else {
                     mcFlags.statTime = q->time;
-                    arg0->state++;
+                    mc->state++;
                 }
             }
         }
@@ -1601,34 +1601,34 @@ s32 mcLoadTask(McTask *arg0, u32 arg1) {
     case 8:
         mcDrawMessage(0, 0xE, 8);
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
-            arg0->state = 0xC1;
+            mc->timer = 0;
+            mc->state = 0xC1;
         } else {
-            arg0->state = 0x61;
+            mc->state = 0x61;
         }
         break;
     default:
-        if (arg0->state >= 0x61 && arg0->state < 0x71) {
-            r = mcStepLoad(arg0, arg0->state - 0x61, p, mcBuffer);
+        if (mc->state >= 0x61 && mc->state < 0x71) {
+            r = mcStepLoad(mc, mc->state - 0x61, p, mcBuffer);
             if (r != 0) {
-                arg0->state = r + 0xC0;
+                mc->state = r + 0xC0;
             }
-        } else if (arg0->state >= 0x81 && arg0->state < 0x91) {
-            r = mcStepFormat(arg0, arg0->state - 0x81, p);
+        } else if (mc->state >= 0x81 && mc->state < 0x91) {
+            r = mcStepFormat(mc, mc->state - 0x81, p);
             if (r != 0) {
                 if (r > 0) {
                     if (r == 1) {
-                        arg0->state = 0xC1;
+                        mc->state = 0xC1;
                     } else {
-                        arg0->state = 0xD0;
+                        mc->state = 0xD0;
                     }
                 } else {
-                    arg0->state = 1;
+                    mc->state = 1;
                 }
             }
-        } else if (arg0->state >= 0xC1 && arg0->state < 0xD1) {
-            if (mcStepLoadError(arg0, arg0->state - 0xC1, p) != 0) {
-                arg0->state = 1;
+        } else if (mc->state >= 0xC1 && mc->state < 0xD1) {
+            if (mcStepLoadError(mc, mc->state - 0xC1, p) != 0) {
+                mc->state = 1;
             }
         }
         break;
@@ -1643,9 +1643,9 @@ s32 mcLoadTask(McTask *arg0, u32 arg1) {
             heapFree(&mainHeap, mcBuffer);
             mcBuffer = 0;
         }
-        arg0->state = 0xF1;
+        mc->state = 0xF1;
     case 0xF1:
-        taskDelete(arg0);
+        taskDelete(mc);
         break;
     }
     return 0;
@@ -2260,7 +2260,7 @@ s32 mcStepFormat(McTask *s, u32 cmd, s32 *p) {
 }
 
 
-s32 mcStepLoad(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
+s32 mcStepLoad(McTask *mc, s32 arg1, s32 *arg2, u8 *arg3) {
     u32 a, b;
     s32 r;
     switch (arg1) {
@@ -2269,18 +2269,18 @@ s32 mcStepLoad(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcLoadBuffer = heapAlloc(&mainHeap, mcGetSectorSize(0));
         if ((u32)mcLoadBuffer != 0) {
             memset((void *)mcLoadBuffer, 0, mcGetSectorSize(0));
-            arg0->timer = 0x1E;
-            arg0->state++;
+            mc->timer = 0x1E;
+            mc->state++;
         } else {
             mcClose(0);
             mcUnmount(0);
             *arg2 = 0x42;
-            arg0->timer = 0x78;
+            mc->timer = 0x78;
             return 0x10;
         }
     case 1:
-        if (--arg0->timer <= 0) {
-            arg0->state++;
+        if (--mc->timer <= 0) {
+            mc->state++;
             goto c2;
         }
         mcDrawMessage(0, 0x17, 8);
@@ -2290,7 +2290,7 @@ s32 mcStepLoad(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
 c2:
         if (mcCheckRemoved(0) != 0) {
             heapFree(&mainHeap, (void *) mcLoadBuffer);
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x17, 8);
@@ -2300,15 +2300,15 @@ c2:
             heapFree(&mainHeap, (void *) mcLoadBuffer);
             mcClose(0);
             mcUnmount(0);
-            arg0->timer = 0x78;
+            mc->timer = 0x78;
             return 0x10;
         }
-        arg0->count = 0x258;
-        arg0->state++;
+        mc->count = 0x258;
+        mc->state++;
     case 3:
         if (mcCheckRemoved(0) != 0) {
             heapFree(&mainHeap, (void *) mcLoadBuffer);
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x17, 8);
@@ -2317,17 +2317,17 @@ c2:
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
-                if (--arg0->count > 0) break;
+                if (--mc->count > 0) break;
                 heapFree(&mainHeap, (void *) mcLoadBuffer);
                 mcClose(0);
                 mcUnmount(0);
-                arg0->timer = 0x78;
+                mc->timer = 0x78;
                 return 0x10;
             }
             heapFree(&mainHeap, (void *) mcLoadBuffer);
             mcClose(0);
             mcUnmount(0);
-            arg0->timer = 0x78;
+            mc->timer = 0x78;
             return 0x10;
         }
         memcpy(arg3, (void *)mcLoadBuffer, mcGetSectorSize(0));
@@ -2337,20 +2337,20 @@ c2:
         heapFree(&mainHeap, (void *) mcLoadBuffer);
         if (b != a) {
             *arg2 = 0x3F;
-            arg0->timer = 0x78;
+            mc->timer = 0x78;
             return 0xE;
         }
         mcClose(0);
         mcUnmount(0);
         saveDataApply(arg3);
         mcFlags.flags &= ~8;
-        arg0->timer = 0x3C;
-        arg0->state += 5;
+        mc->timer = 0x3C;
+        mc->state += 5;
         break;
     case 8:
         mcDrawMessage(0, 0x19, 8);
-        if (arg0->timer == 0 || --arg0->timer <= 0) {
-            arg0->state = 0xF0;
+        if (mc->timer == 0 || --mc->timer <= 0) {
+            mc->state = 0xF0;
         }
         break;
     }
@@ -2358,7 +2358,7 @@ c2:
 }
 
 
-s32 mcStepSave(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
+s32 mcStepSave(McTask *mc, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     switch (arg1) {
     case 0:
@@ -2373,21 +2373,21 @@ s32 mcStepSave(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             ((McSaveSector *) mcSaveBuffer)->checksum = mcChecksum((u8 *)mcSaveBuffer, mcGetSectorSize(0) - 4);
             DCStoreRange((void *)mcSaveBuffer, mcGetSectorSize(0));
             if (mcFlags.flags & 0x10) {
-                arg0->timer = 0xA;
+                mc->timer = 0xA;
             } else {
-                arg0->timer = 0x1E;
+                mc->timer = 0x1E;
             }
-            arg0->state++;
+            mc->state++;
         } else {
             mcClose(0);
             mcUnmount(0);
             *arg2 = 0x42;
-            arg0->timer = 0x78;
+            mc->timer = 0x78;
             return 0x10;
         }
     case 1:
-        if (--arg0->timer <= 0) {
-            arg0->state++;
+        if (--mc->timer <= 0) {
+            mc->state++;
             goto c2;
         }
         mcDrawMessage(0, 0x1C, 8);
@@ -2397,7 +2397,7 @@ s32 mcStepSave(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
 c2:
         if (mcCheckRemoved(0) != 0) {
             heapFree(&mainHeap, (void *) mcSaveBuffer);
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x1C, 8);
@@ -2407,15 +2407,15 @@ c2:
             heapFree(&mainHeap, (void *) mcSaveBuffer);
             mcClose(0);
             mcUnmount(0);
-            arg0->timer = 0x78;
+            mc->timer = 0x78;
             return 0x10;
         }
-        arg0->count = 0x258;
-        arg0->state++;
+        mc->count = 0x258;
+        mc->state++;
     case 3:
         if (mcCheckRemoved(0) != 0) {
             heapFree(&mainHeap, (void *) mcSaveBuffer);
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x1C, 8);
@@ -2424,17 +2424,17 @@ c2:
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
-                if (--arg0->count > 0) break;
+                if (--mc->count > 0) break;
                 heapFree(&mainHeap, (void *) mcSaveBuffer);
                 mcClose(0);
                 mcUnmount(0);
-                arg0->timer = 0x78;
+                mc->timer = 0x78;
                 return 0x10;
             }
             heapFree(&mainHeap, (void *) mcSaveBuffer);
             mcClose(0);
             mcUnmount(0);
-            arg0->timer = 0x78;
+            mc->timer = 0x78;
             return 0x10;
         }
         heapFree(&mainHeap, (void *) mcSaveBuffer);
@@ -2443,24 +2443,24 @@ c2:
         mcClose(0);
         mcUnmount(0);
         if (mcFlags.flags & 0x10) {
-            arg0->timer = 0xA;
+            mc->timer = 0xA;
         } else {
-            arg0->timer = 0x3C;
+            mc->timer = 0x3C;
         }
         saveDataClearDirty(0);
-        arg0->state += 5;
+        mc->state += 5;
         break;
     case 8:
         mcDrawMessage(0, 0x1E, 8);
-        if (arg0->timer == 0 || --arg0->timer <= 0) {
-            arg0->state = 0xF0;
+        if (mc->timer == 0 || --mc->timer <= 0) {
+            mc->state = 0xF0;
         }
         break;
     }
     return 0;
 }
 
-s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
+s32 mcStepSaveAll(McTask *mc, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     switch (arg1) {
     case 0:
@@ -2468,7 +2468,7 @@ s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcSaveAllBuffer = heapAlloc(&mainHeap, mcGetSectorSize(0) * 3);
@@ -2488,15 +2488,15 @@ s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 mcClose(0);
                 mcUnmount(0);
                 *arg2 = 0x42;
-                arg0->timer = 0x78;
+                mc->timer = 0x78;
                 return 0x10;
             }
-            arg0->state++;
+            mc->state++;
         } else {
             mcClose(0);
             mcUnmount(0);
             *arg2 = 0x42;
-            arg0->timer = 0x78;
+            mc->timer = 0x78;
             return 0x10;
         }
         break;
@@ -2505,7 +2505,7 @@ s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
             heapFree(&mainHeap, (void *) mcSaveAllBuffer);
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         r = mcSaveAllBuffer + mcGetSectorSize(0) * 2;
@@ -2521,16 +2521,16 @@ s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             heapFree(&mainHeap, (void *) mcSaveAllBuffer);
             mcClose(0);
             mcUnmount(0);
-            arg0->timer = 0x78;
+            mc->timer = 0x78;
             return 0x10;
         }
-        arg0->count = 0x258;
-        arg0->state++;
+        mc->count = 0x258;
+        mc->state++;
         break;
     case 2:
         if (mcCheckRemoved(0) != 0) {
             heapFree(&mainHeap, (void *) mcSaveAllBuffer);
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x1C, 8);
@@ -2539,28 +2539,28 @@ s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
-                if (--arg0->count > 0) break;
+                if (--mc->count > 0) break;
                 heapFree(&mainHeap, (void *) mcSaveAllBuffer);
                 mcClose(0);
                 mcUnmount(0);
-                arg0->timer = 0x78;
+                mc->timer = 0x78;
                 return 0x10;
             }
             heapFree(&mainHeap, (void *) mcSaveAllBuffer);
             mcClose(0);
             mcUnmount(0);
-            arg0->timer = 0x78;
+            mc->timer = 0x78;
             return 0x10;
         }
         heapFree(&mainHeap, (void *) mcSaveAllBuffer);
-        arg0->state++;
+        mc->state++;
         break;
     case 3:
-        if (arg0->noComment != 0) {
+        if (mc->noComment != 0) {
             mcDrawMessage(0, 0x1C, 8);
             mcDrawMessage(0, 0x15, 0);
             if (mcCheckRemoved(0) != 0) {
-                arg0->timer = 0;
+                mc->timer = 0;
                 return 1;
             }
             mcWriteStat(0);
@@ -2568,7 +2568,7 @@ s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 mcClose(0);
                 mcUnmount(0);
                 *arg2 = 0x42;
-                arg0->timer = 0x78;
+                mc->timer = 0x78;
                 return 0x10;
             }
             mcReadStat(0);
@@ -2576,8 +2576,8 @@ s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             mcClose(0);
             mcUnmount(0);
             saveDataClearDirty(0);
-            arg0->timer = 0x3C;
-            arg0->state += 5;
+            mc->timer = 0x3C;
+            mc->state += 5;
             break;
         }
         mcReadStat(0);
@@ -2585,19 +2585,19 @@ s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcClose(0);
         mcUnmount(0);
         saveDataClearDirty(0);
-        arg0->timer = 0x3C;
-        arg0->state += 5;
+        mc->timer = 0x3C;
+        mc->state += 5;
     case 8:
         mcDrawMessage(0, 0x1E, 8);
-        if (arg0->timer == 0 || --arg0->timer <= 0) {
-            arg0->state = 0xF0;
+        if (mc->timer == 0 || --mc->timer <= 0) {
+            mc->state = 0xF0;
         }
         break;
     }
     return 0;
 }
 
-s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
+s32 mcStepCreate(McTask *mc, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     u32 btn;
     switch (arg1) {
@@ -2605,78 +2605,78 @@ s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         sysWork.flags |= 4;
         mcDrawMessage(0, 0xE, 8);
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcCheckFree(0, 3);
         switch (mcGetError(0)) {
         case 0:
-            arg0->state++;
+            mc->state++;
             break;
         case 1:
         default:
             mcUnmount(0);
             *arg2 = 0x42;
-            arg0->state += 0xC;
+            mc->state += 0xC;
             break;
         case 0x11:
             mcUnmount(0);
             *arg2 = 0x38;
-            arg0->state += 0xC;
+            mc->state += 0xC;
             break;
         case 0x12:
             mcUnmount(0);
             *arg2 = 0x3A;
-            arg0->state += 0xC;
+            mc->state += 0xC;
             break;
         }
-        arg0->timer = 0;
+        mc->timer = 0;
         break;
     case 1:
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x24, 8);
-        if (arg0->timer != 0) {
+        if (mc->timer != 0) {
             mcDrawMessage(0, 2, 0);
         } else {
             mcDrawMessage(0, 3, 0);
         }
         btn = padAll.pressed;
         if (btn & 0x40001) {
-            arg0->timer = 1;
+            mc->timer = 1;
         } else if (btn & 0x80002) {
-            arg0->timer = 0;
+            mc->timer = 0;
         } else if (btn & 0x100) {
-            if (arg0->timer != 0) {
-                arg0->state++;
+            if (mc->timer != 0) {
+                mc->state++;
             } else {
                 mcUnmount(0);
-                arg0->state = 0xF0;
+                mc->state = 0xF0;
             }
         } else if (btn & 0x200) {
-            if (arg0->timer != 0) {
-                arg0->timer = 0;
+            if (mc->timer != 0) {
+                mc->timer = 0;
             } else {
                 mcUnmount(0);
-                arg0->state = 0xF0;
+                mc->state = 0xF0;
             }
         }
         break;
     case 2:
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
-        arg0->timer = 0x1E;
+        mc->timer = 0x1E;
         mcDrawMessage(0, 0x23, 8);
         mcDrawMessage(0, 0x15, 0);
-        arg0->state++;
+        mc->state++;
         break;
     case 3:
-        if (--arg0->timer <= 0) {
-            arg0->state++;
+        if (--mc->timer <= 0) {
+            mc->state++;
         } else {
             mcDrawMessage(0, 0x23, 8);
             mcDrawMessage(0, 0x15, 0);
@@ -2687,38 +2687,38 @@ s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcDrawMessage(0, 0x23, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         r = mcCreateMsg(0, cardFileName, 3);
         *arg2 = r;
         if (r != 0) {
             mcUnmount(0);
-            arg0->timer = 0;
-            arg0->state += 8;
+            mc->timer = 0;
+            mc->state += 8;
         } else {
-            arg0->state++;
+            mc->state++;
         }
         break;
     case 5:
         mcDrawMessage(0, 0x23, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcReadStat(0);
         if (mcGetError(0) != 0) {
-            arg0->state += 8;
+            mc->state += 8;
         } else {
-            arg0->state++;
+            mc->state++;
         }
         break;
     case 6:
         mcDrawMessage(0, 0x23, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcCreateBuffer = heapAlloc(&mainHeap, mcGetSectorSize(0) * 3);
@@ -2735,12 +2735,12 @@ s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             }
             if (*arg2 != 0) {
                 heapFree(&mainHeap, (void *) mcCreateBuffer);
-                arg0->state += 7;
+                mc->state += 7;
             } else {
-                arg0->state++;
+                mc->state++;
             }
         } else {
-            arg0->state += 7;
+            mc->state += 7;
         }
         break;
     case 7:
@@ -2748,7 +2748,7 @@ s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
             heapFree(&mainHeap, (void *) mcCreateBuffer);
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         r = mcCreateBuffer + mcGetSectorSize(0) * 2;
@@ -2762,16 +2762,16 @@ s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         *arg2 = mcWriteStart(0, mcCreateBuffer, 3, 0);
         if (mcGetError(0) != 0) {
             heapFree(&mainHeap, (void *) mcCreateBuffer);
-            arg0->state += 6;
+            mc->state += 6;
         } else {
-            arg0->count = 0x258;
-            arg0->state++;
+            mc->count = 0x258;
+            mc->state++;
         }
         break;
     case 8:
         if (mcCheckRemoved(0) != 0) {
             heapFree(&mainHeap, (void *) mcCreateBuffer);
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x1C, 8);
@@ -2780,41 +2780,41 @@ s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
-                if (--arg0->count > 0) break;
+                if (--mc->count > 0) break;
                 heapFree(&mainHeap, (void *) mcCreateBuffer);
-                arg0->state += 5;
+                mc->state += 5;
             } else {
                 heapFree(&mainHeap, (void *) mcCreateBuffer);
-                arg0->state += 5;
+                mc->state += 5;
             }
         } else {
             heapFree(&mainHeap, (void *) mcCreateBuffer);
-            arg0->state++;
+            mc->state++;
         }
         break;
     case 9:
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
+            mc->timer = 0;
             return 1;
         }
         mcWriteStat(0);
         if (mcGetError(0) != 0) {
-            arg0->state += 4;
+            mc->state += 4;
         } else {
             mcReadStat(0);
             mcFlags.statTime = mcGetStat(0)->time;
             mcClose(0);
             mcUnmount(0);
             saveDataClearDirty(0);
-            arg0->timer = 0x3C;
-            arg0->state++;
+            mc->timer = 0x3C;
+            mc->state++;
         }
         break;
     case 10:
         mcDrawMessage(0, 0x1E, 8);
-        if (arg0->timer == 0 || --arg0->timer <= 0) {
+        if (mc->timer == 0 || --mc->timer <= 0) {
             return -2;
         }
         break;
@@ -2825,8 +2825,8 @@ s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcDelete(0, cardFileName);
         mcUnmount(0);
         *arg2 = 0x42;
-        arg0->timer = 0;
-        arg0->state--;
+        mc->timer = 0;
+        mc->state--;
         break;
     case 11:
         break;
@@ -3011,30 +3011,30 @@ s32 mcStepStartupError(McTask *ctx, s32 arg1, s32 *cmd) {
     return 0;
 }
 
-s32 mcStepLoadError(McTask *arg0, s32 arg1, s32 *arg2) {
+s32 mcStepLoadError(McTask *mc, s32 arg1, s32 *arg2) {
     sysWork.flags &= 0xFFFFFFFB;
     switch (arg1) {
     case 0:
         if (mcProbeFailed(0) == 0) {
-            arg0->timer = 0x1E;
+            mc->timer = 0x1E;
             return -1;
         }
         *arg2 = 0x10;
-        arg0->timer = 0x78;
-        arg0->state += 0xE;
+        mc->timer = 0x78;
+        mc->state += 0xE;
         break;
     case 1:
         if (mcCheckRemoved(0) != 0) {
-            arg0->timer = 0;
-            arg0->state -= 1;
+            mc->timer = 0;
+            mc->state -= 1;
         } else {
-            arg0->timer = 0x78;
-            arg0->state += 0xE;
+            mc->timer = 0x78;
+            mc->state += 0xE;
         }
         break;
     case 13:
         if (mcProbeUpdateFailed(0) != 0) {
-            arg0->timer = 0x1E;
+            mc->timer = 0x1E;
             return -1;
         }
         mcDrawMessage(0, *arg2, 8);
@@ -3043,22 +3043,22 @@ s32 mcStepLoadError(McTask *arg0, s32 arg1, s32 *arg2) {
         if (padAll.pressed & 0x100) {
             mcDelete(0, cardFileName);
             mcUnmount(0);
-            arg0->state = 0xF0;
+            mc->state = 0xF0;
         }
         break;
     case 14:
         if (mcProbeFailed(0) == 0) {
-            arg0->timer = 0x1E;
+            mc->timer = 0x1E;
             return -1;
         }
         mcDrawMessage(0, *arg2, 8);
-        if (arg0->timer == 0 || --arg0->timer <= 0) {
-            arg0->state = 0xF0;
+        if (mc->timer == 0 || --mc->timer <= 0) {
+            mc->state = 0xF0;
         }
         break;
     case 15:
         if (mcProbeUpdateFailed(0) != 0) {
-            arg0->timer = 0x1E;
+            mc->timer = 0x1E;
             return -1;
         }
         mcDrawMessage(0, *arg2, 8);
@@ -3070,59 +3070,59 @@ s32 mcStepLoadError(McTask *arg0, s32 arg1, s32 *arg2) {
 call:
             mcDrawMessage(0, 0x40, 0);
         }
-        if (arg0->timer == 0 || --arg0->timer <= 0) {
-            arg0->state = 0xF0;
+        if (mc->timer == 0 || --mc->timer <= 0) {
+            mc->state = 0xF0;
         }
         break;
     }
     return 0;
 }
 
-s32 mcStepSaveError(McTask *arg0, s32 arg1, s32 *arg2) {
+s32 mcStepSaveError(McTask *mc, s32 arg1, s32 *arg2) {
     sysWork.flags &= 0xFFFFFFFB;
     switch (arg1) {
     case 0:
         if (mcProbeFailed(0) == 0) {
-            arg0->timer = 0x1E;
+            mc->timer = 0x1E;
             return -1;
         }
         *arg2 = 0x10;
-        arg0->timer = 0x78;
-        arg0->state += 0xE;
+        mc->timer = 0x78;
+        mc->state += 0xE;
         break;
     case 1:
         if (mcProbeUpdateFailed(0) != 0) {
-            arg0->timer = 0;
-            arg0->state -= 1;
+            mc->timer = 0;
+            mc->state -= 1;
             break;
         }
         switch (*arg2) {
         case 0x42:
-            arg0->timer = 0x78;
-            arg0->state += 0xE;
+            mc->timer = 0x78;
+            mc->state += 0xE;
             break;
         case 0x44:
             mcDrawMessage(0, *arg2, 8);
             mcDrawMessage(0, 0x33, 0);
-            if (arg0->timer != 0) {
+            if (mc->timer != 0) {
                 mcDrawMessage(0, 8, 0);
             } else {
                 mcDrawMessage(0, 9, 0);
             }
             if (padAll.pressed & 0x40001) {
-                arg0->timer = 1;
+                mc->timer = 1;
             } else if (padAll.pressed & 0x80002) {
-                arg0->timer = 0;
+                mc->timer = 0;
             } else if (padAll.pressed & 0x100) {
-                if (arg0->timer != 0) {
+                if (mc->timer != 0) {
                     return -2;
                 }
-                arg0->state = 0xF0;
+                mc->state = 0xF0;
             } else if (padAll.pressed & 0x200) {
-                if (arg0->timer != 0) {
-                    arg0->timer = 0;
+                if (mc->timer != 0) {
+                    mc->timer = 0;
                 } else {
-                    arg0->state = 0xF0;
+                    mc->state = 0xF0;
                 }
             }
             break;
@@ -3140,41 +3140,41 @@ s32 mcStepSaveError(McTask *arg0, s32 arg1, s32 *arg2) {
                 break;
             }
             mcDrawMessage(0, 0x33, 0);
-            if (arg0->timer != 0) {
+            if (mc->timer != 0) {
                 mcDrawMessage(0, 0xA, 0);
             } else {
                 mcDrawMessage(0, 0xB, 0);
             }
             if (padAll.pressed & 0x40001) {
-                arg0->timer = 1;
+                mc->timer = 1;
             } else if (padAll.pressed & 0x80002) {
-                arg0->timer = 0;
+                mc->timer = 0;
             } else if (padAll.pressed & 0x100) {
-                if (arg0->timer != 0) {
+                if (mc->timer != 0) {
                     return -2;
                 }
                 *arg2 = 0x40;
             } else if (padAll.pressed & 0x200) {
-                if (arg0->timer != 0) {
-                    arg0->timer = 0;
+                if (mc->timer != 0) {
+                    mc->timer = 0;
                 } else {
                     *arg2 = 0x40;
                 }
             }
             break;
         default:
-            arg0->timer = 0x78;
-            arg0->state += 0xE;
+            mc->timer = 0x78;
+            mc->state += 0xE;
             break;
         case 0x40:
-            arg0->timer = 0x78;
-            arg0->state += 0xE;
+            mc->timer = 0x78;
+            mc->state += 0xE;
             break;
         }
         break;
     case 13:
         if (mcProbeUpdateFailed(0) != 0) {
-            arg0->timer = 0x1E;
+            mc->timer = 0x1E;
             return -1;
         }
         mcDrawMessage(0, *arg2, 8);
@@ -3183,23 +3183,23 @@ s32 mcStepSaveError(McTask *arg0, s32 arg1, s32 *arg2) {
         if (padAll.pressed & 0x100) {
             mcDelete(0, cardFileName);
             mcUnmount(0);
-            arg0->state = 0xF0;
+            mc->state = 0xF0;
         }
         break;
     case 14:
         if (mcProbeFailed(0) == 0) {
-            arg0->timer = 0x1E;
+            mc->timer = 0x1E;
             return -1;
         }
         mcDrawMessage(0, *arg2, 8);
         mcDrawMessage(0, 0xC, 0);
         if (padAll.pressed & 0x100) {
-            arg0->state = 0xF0;
+            mc->state = 0xF0;
         }
         break;
     case 15:
         if (mcProbeUpdateFailed(0) != 0) {
-            arg0->timer = 0x1E;
+            mc->timer = 0x1E;
             return -1;
         }
         mcDrawMessage(0, *arg2, 8);
@@ -3213,7 +3213,7 @@ s32 mcStepSaveError(McTask *arg0, s32 arg1, s32 *arg2) {
         }
         mcDrawMessage(0, 0xC, 0);
         if (padAll.pressed & 0x100) {
-            arg0->state = 0xF0;
+            mc->state = 0xF0;
         }
         break;
     }

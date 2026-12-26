@@ -7,7 +7,7 @@ void fcacheInit(s32 arg0, s32 arg1);
 void fcacheClear(void);
 s32 fcacheAdd(s32 arg0);
 s32 fcacheGetCount(void);
-s32 fcacheFind(s32 arg0);
+s32 fcacheFind(s32 name);
 u32 fcacheGetLength(s32 arg0);
 void fileMode1Init(void);
 s32 fileMode1Load(s32 unused0, s32 unused1);

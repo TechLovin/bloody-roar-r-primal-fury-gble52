@@ -556,15 +556,15 @@ HSD_WObjDesc viewLightPos = { NULL, { 0.57f, 0.57f, 0.57f }, NULL };
 HSD_LObjDesc viewLightDesc = { NULL, NULL, 0xD, 0, { 255, 255, 255, 255 }, &viewLightPos, NULL, &viewLightShininess };
 HSD_LObjDesc viewAmbientDesc = { NULL, &viewLightDesc, 0, 0, { 255, 0, 0, 255 }, NULL, NULL, NULL };
 
-void viewLightCreate(void *arg0, s32 unused1, s32 unused2) {
+void viewLightCreate(void *file, s32 unused1, s32 unused2) {
     HSD_GObj *h2;
     HSD_GObj *h;
     s32 i;
     HSD_LObj *lobj;
     HSD_LObj *def;
-    if (arg0 != 0) {
+    if (file != 0) {
         for (i = 0;; i++) {
-            lobj = lightLoad(arg0, i, 0);
+            lobj = lightLoad(file, i, 0);
             if (lobj == NULL) break;
             h = GObj_Create(0x6000, 10, 0x80);
             gobjSetObj(h, gobjKindLObj, lobj);

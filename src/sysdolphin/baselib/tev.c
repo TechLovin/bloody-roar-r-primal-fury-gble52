@@ -148,10 +148,10 @@ mat_done:
     }
 }
 
-void HSD_StateSetNumChans(s32 arg0) {
-    if ((s32) stateNumChans != arg0) {
-        GXSetNumChans((u8) arg0);
-        stateNumChans = arg0;
+void HSD_StateSetNumChans(s32 nChans) {
+    if ((s32) stateNumChans != nChans) {
+        GXSetNumChans((u8) nChans);
+        stateNumChans = nChans;
     }
 }
 

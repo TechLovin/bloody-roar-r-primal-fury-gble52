@@ -61,67 +61,67 @@ void padRetraceCallback(s32 unused0) {
     HSD_PadRenewRawStatus();
 }
 
-void padSetDefaultConfig(PadConfig *arg0) {
-    if (arg0 == (PadConfig *) 1) {
-        arg0 = &padConfigGame;
+void padSetDefaultConfig(PadConfig *config) {
+    if (config == (PadConfig *) 1) {
+        config = &padConfigGame;
     }
-    if (arg0 == (PadConfig *) 2) {
-        arg0 = &padConfigMenu;
+    if (config == (PadConfig *) 2) {
+        config = &padConfigMenu;
     }
-    if (arg0 == (PadConfig *) 3) {
-        arg0 = &padConfig;
+    if (config == (PadConfig *) 3) {
+        config = &padConfig;
     }
-    padConfigDefault = arg0;
-    padSetConfig(arg0);
+    padConfigDefault = config;
+    padSetConfig(config);
 }
 
-PadConfig *padSetConfig(PadConfig *arg0) {
+PadConfig *padSetConfig(PadConfig *config) {
     PadConfig *prev = padConfigCur;
-    if (arg0 == NULL) {
-        arg0 = padConfigDefault;
+    if (config == NULL) {
+        config = padConfigDefault;
     }
-    if (arg0 == (PadConfig *) 1) {
-        arg0 = &padConfigGame;
+    if (config == (PadConfig *) 1) {
+        config = &padConfigGame;
     }
-    if (arg0 == (PadConfig *) 2) {
-        arg0 = &padConfigMenu;
+    if (config == (PadConfig *) 2) {
+        config = &padConfigMenu;
     }
-    if (arg0 == (PadConfig *) 3) {
-        arg0 = &padConfig;
+    if (config == (PadConfig *) 3) {
+        config = &padConfig;
     }
-    padConfigCur = arg0;
+    padConfigCur = config;
     {
-        s32 x = arg0->repeatStart;
-        s32 y = arg0->repeatInterval;
+        s32 x = config->repeatStart;
+        s32 y = config->repeatInterval;
         HSD_PadLibData.repeat_start = x;
         HSD_PadLibData.repeat_interval = y;
     }
     {
-        f32 f = arg0->adcAngle;
-        u8 c = arg0->adcType;
-        u8 d = arg0->adcTh;
+        f32 f = config->adcAngle;
+        u8 c = config->adcType;
+        u8 d = config->adcTh;
         HSD_PadLibData.adc_type = c;
         HSD_PadLibData.adc_th = d;
         HSD_PadLibData.adc_angle = f;
     }
     {
         u8 a, b, c, d;
-        d = arg0->stickMin; c = arg0->stickMax; b = arg0->stickShift; a = arg0->stickType;
+        d = config->stickMin; c = config->stickMax; b = config->stickShift; a = config->stickType;
         HSD_PadLibData.clamp_stickType = a;
         HSD_PadLibData.clamp_stickShift = b;
         HSD_PadLibData.clamp_stickMax = c;
         HSD_PadLibData.clamp_stickMin = d;
     }
-    HSD_PadLibData.scale_stick = arg0->scaleStick;
+    HSD_PadLibData.scale_stick = config->scaleStick;
     {
         u8 a, b, c;
-        c = arg0->triggerMin; b = arg0->triggerMax; a = arg0->triggerShift;
+        c = config->triggerMin; b = config->triggerMax; a = config->triggerShift;
         HSD_PadLibData.clamp_analogLRShift = a;
         HSD_PadLibData.clamp_analogLRMax = b;
         HSD_PadLibData.clamp_analogLRMin = c;
     }
-    HSD_PadLibData.scale_analogLR = arg0->scaleTrigger;
-    HSD_PadLibData.cross_dir = arg0->crossDir;
+    HSD_PadLibData.scale_analogLR = config->scaleTrigger;
+    HSD_PadLibData.cross_dir = config->crossDir;
     return prev;
 }
 

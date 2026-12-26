@@ -64,7 +64,7 @@ static s32 sndGroupCount;
 static s32 lbl_801FF644;
 static s32 sndBankGroup;
 
-s32 sndLoadGroup(s32 arg0, u16 arg1) {
+s32 sndLoadGroup(s32 arg0, u16 gid) {
     s32 a, b, c, d;
     SndGroup *node;
     s32 r27;
@@ -93,7 +93,7 @@ s32 sndLoadGroup(s32 arg0, u16 arg1) {
     if (d == 0) {
         return 0;
     }
-    r27 = sndPushGroup((void *) b, arg1, (void *) d, (void *) c, (void *) a);
+    r27 = sndPushGroup((void *) b, gid, (void *) d, (void *) c, (void *) a);
     heapFree(&mainHeap, (void *) d);
     node = HSD_AudioMalloc(sizeof(SndGroup));
     node->pool = a;

@@ -33,6 +33,6 @@ void HSD_PadRumbleRemoveAll(void);
 s32 HSD_PadRumbleAdd(u8 arg0, s32 id, s32 frame, u8 pri, void *list);
 void rumbleSetMax(u16 arg0);
 void HSD_PadRumbleInterpret(void);
-void HSD_PadRumbleInit(u16 arg0, HSD_PadRumbleListData *arg1);
+void HSD_PadRumbleInit(u16 arg0, HSD_PadRumbleListData *list);
 
 #endif

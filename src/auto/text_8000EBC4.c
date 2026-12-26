@@ -21,7 +21,7 @@ typedef struct AssetList {
 /* Debug reports are compiled out; their arguments are still evaluated. */
 #define SCENE_REPORT (void)
 
-s32 poolCreate(s32 arg0, s32 arg1);
+s32 poolCreate(s32 count, s32 blockSize);
 
 static AssetList assetList;
 
@@ -558,11 +558,11 @@ void assetReportMot(void *motion) {
 void assetReportPtl(void *particle) {
 }
 
-void *assetAlloc(void *arg0, u32 arg1) {
+void *assetAlloc(void *size, u32 arg1) {
     if (arg1 == 0U) {
-        heapAlloc(&mainHeap, (s32) arg0);
+        heapAlloc(&mainHeap, (s32) size);
     } else {
-        heapAllocEnd(&mainHeap, (s32) arg0);
+        heapAllocEnd(&mainHeap, (s32) size);
     }
 }
 

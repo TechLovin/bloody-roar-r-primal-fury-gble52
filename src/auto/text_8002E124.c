@@ -802,24 +802,24 @@ s32 roundInit(FightWork *a, s32 b) {
     return 0;
 }
 
-void fightInit(FightWork *arg0, s32 arg1) {
-    arg0->mode = 0;
-    arg0->step = 0;
-    arg0->result = 0;
-    arg0->stageNo = gameWork.fightNo;
-    arg0->round = 0;
-    arg0->setup = 0;
+void fightInit(FightWork *fight, s32 arg1) {
+    fight->mode = 0;
+    fight->step = 0;
+    fight->result = 0;
+    fight->stageNo = gameWork.fightNo;
+    fight->round = 0;
+    fight->setup = 0;
     if (gameWork.mode == 8 || gameWork.mode == 9) {
-        arg0->round = gameWork.round;
-        if (arg0->round < 0) {
-            arg0->setup = 3;
+        fight->round = gameWork.round;
+        if (fight->round < 0) {
+            fight->setup = 3;
         }
     }
-    roundInit(arg0, arg1);
-    arg0->stage = NULL;
-    arg0->camera = NULL;
-    arg0->blood = gameWork.blood;
-    fightLightCreate(arg0, arg1);
+    roundInit(fight, arg1);
+    fight->stage = NULL;
+    fight->camera = NULL;
+    fight->blood = gameWork.blood;
+    fightLightCreate(fight, arg1);
 }
 
 void fightCreate(s32 unused0) {
@@ -832,7 +832,7 @@ void fightSend(s32 arg0) {
     taskSendAll(0x4000);
 }
 
-void fightPrint(FightWork *arg0, s32 unused) {
-    dbgPrintf("flag%x mode%d step%d result%x time%d(%d:%02d)\n", arg0->flags, arg0->mode, arg0->step, arg0->result, arg0->timeLeft, arg0->timeLeft / 60, (arg0->timeLeft % 60) * 100 / 60);
-    dbgPrintf("stage%d round%d diffic%x wall%x\nsetup%d blood%x stg_p%x cam_p%x\n", arg0->stageNo, arg0->round, arg0->difficulty, arg0->walls, arg0->setup, arg0->blood, arg0->stage, arg0->camera);
+void fightPrint(FightWork *fight, s32 unused) {
+    dbgPrintf("flag%x mode%d step%d result%x time%d(%d:%02d)\n", fight->flags, fight->mode, fight->step, fight->result, fight->timeLeft, fight->timeLeft / 60, (fight->timeLeft % 60) * 100 / 60);
+    dbgPrintf("stage%d round%d diffic%x wall%x\nsetup%d blood%x stg_p%x cam_p%x\n", fight->stageNo, fight->round, fight->difficulty, fight->walls, fight->setup, fight->blood, fight->stage, fight->camera);
 }

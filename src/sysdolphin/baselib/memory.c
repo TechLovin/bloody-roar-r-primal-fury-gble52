@@ -4,17 +4,17 @@
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/memory.h"
 
-void HSD_Free(void *arg0) {
-    OSFreeToHeap(HSD_GetHeap(), arg0);
+void HSD_Free(void *ptr) {
+    OSFreeToHeap(HSD_GetHeap(), ptr);
 }
 
-s32 HSD_MemAlloc(s32 arg0) {
+s32 HSD_MemAlloc(s32 size) {
     s32 temp_r3;
 
-    if (arg0 <= 0) {
+    if (size <= 0) {
         return 0;
     }
-    temp_r3 = OSAllocFromHeap(HSD_GetHeap(), arg0);
+    temp_r3 = OSAllocFromHeap(HSD_GetHeap(), size);
     if (temp_r3 == 0) {
         __assert("memory.c", 0x34, "adr");
     }

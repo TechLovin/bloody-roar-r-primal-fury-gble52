@@ -94,7 +94,7 @@ void fxViewGridCreate(void);
 void fxViewGridDraw(HSD_GObj *unused0, u32 unused1);
 void fxViewToolsCreate(void);
 void fxViewFileCreate(void);
-void fxViewFileFree(void *arg0);
+void fxViewFileFree(void *ptr);
 void fxViewModelMenu(FileMenu *menu);
 void fxViewModelCreate(FileMenu *menu, s32 count, Vec *pos);
 void fxViewPrintMObj(HSD_MObj *mobj, s32 *cursor, s32 *line);
@@ -107,12 +107,12 @@ void fxViewModelFree(JointViewer *viewer);
 void fxViewTxgMenu(FileMenu *menu);
 void fn_800C89D4(void);
 void fn_800C89D8(HSD_GObj *unused0, u32 unused1);
-void fxViewTxgFree(void *arg0);
+void fxViewTxgFree(void *ptr);
 void fxViewParticleMenu(FileMenu *menu);
 void fxViewLoadParticles(void);
 void fxViewParticleCreate(void);
 void fxViewParticleUpdate(ParticleViewer *viewer);
 void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1);
-void fxViewParticleFree(void *arg0);
+void fxViewParticleFree(void *ptr);
 
 #endif

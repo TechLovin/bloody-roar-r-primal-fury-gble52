@@ -6,20 +6,20 @@
 #include "auto/text_8003CC08.h"
 
 
-void moveInit(Chr *arg0, s32 unused1);
-void moveApply(Chr *arg0, s32 unused1);
+void moveInit(Chr *chr, s32 unused1);
+void moveApply(Chr *chr, s32 unused1);
 void moveStoreDelta(); /* no parameter list: callers pass different arguments */
-void moveUpdatePos(Chr *arg0, s32 arg1);
-s32 moveAngleToDir(Chr *arg0, s32 arg1);
-s32 moveDirToAngle(Chr *arg0, s32 arg1);
+void moveUpdatePos(Chr *chr, s32 arg1);
+s32 moveAngleToDir(Chr *chr, s32 arg1);
+s32 moveDirToAngle(Chr *chr, s32 arg1);
 void moveUpdateTarget(Chr *self, int unused);
 void moveUpdateTurn(Chr *arg0, s32 arg1);
 void moveUpdateJump(); /* no parameter list: callers pass different arguments */
-void moveCheckLanding(Chr *arg0, s32 arg1);
-void moveUpdateSpeed(Chr *arg0, s32 unused1);
+void moveCheckLanding(Chr *chr, s32 arg1);
+void moveUpdateSpeed(Chr *chr, s32 unused1);
 void moveSnapToEnemy(); /* no parameter list: one caller passes an extra argument */
-void movePrintPos(Chr *arg0, s32 unused);
+void movePrintPos(Chr *chr, s32 unused);
 void movePrintSpeed(Chr *arg0, s32 unused);
-void movePrintMtx(Chr *arg0, s32 unused);
+void movePrintMtx(Chr *chr, s32 unused);
 
 #endif

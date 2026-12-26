@@ -136,13 +136,13 @@ s32 fcacheGetCount(void) {
     return fileCache.count;
 }
 
-s32 fcacheFind(s32 arg0) {
+s32 fcacheFind(s32 name) {
     s32 i;
     if (fileCache.enabled == 0) {
         return -2;
     }
     for (i = 0; i < fileCache.count; i++) {
-        if (strcmp((const char *) (fileCache.entries[i * 3]), (const char *) arg0) == 0) {
+        if (strcmp((const char *) (fileCache.entries[i * 3]), (const char *) name) == 0) {
             if ((u32)fileCache.entries[i * 3 + 2] != 0) {
                 return i;
             }
@@ -152,7 +152,7 @@ s32 fcacheFind(s32 arg0) {
     if (fileGetMode() == 1) {
         return -1;
     }
-    return fcacheAdd(arg0);
+    return fcacheAdd(name);
 }
 
 u32 fcacheGetLength(s32 arg0) {

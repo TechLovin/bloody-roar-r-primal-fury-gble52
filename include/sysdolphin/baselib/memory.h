@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-void HSD_Free(void *arg0);
-s32 HSD_MemAlloc(s32 arg0);
+void HSD_Free(void *ptr);
+s32 HSD_MemAlloc(s32 size);
 
 #endif

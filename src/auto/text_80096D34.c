@@ -787,7 +787,7 @@ void testLightFreeData(void *data) {
     heapFree(&mainHeap, data);
 }
 
-HSD_GObj *testLightCreate(u8 arg0, u32 arg1) {
+HSD_GObj *testLightCreate(u8 gx_link, u32 arg1) {
     HSD_WObjDesc sp64 = { NULL, { 100.0f, 100.0f, 100.0f }, NULL };
     f32 sp60 = 100.0f;
     HSD_LObjDesc sp44 = { NULL, NULL, 0xD, 0, { 0x80, 0x80, 0x80, 0xFF }, NULL, NULL, { NULL } };
@@ -807,7 +807,7 @@ HSD_GObj *testLightCreate(u8 arg0, u32 arg1) {
     pk->unk4 = 0;
     pk->unk6 = 0;
     GObj_InitUserData(h, 5, testLightFreeData, pk);
-    GObj_SetupGXLink(h, testLightGXProc, arg0, arg1 & 0xFF);
+    GObj_SetupGXLink(h, testLightGXProc, gx_link, arg1 & 0xFF);
     HSD_LObjAddAnimAll(lobj, 0);
     HSD_LObjReqAnimAll(lobj, 0.0f);
     switch ((arg1 >> 8) & 0xFF) {
@@ -850,7 +850,7 @@ static inline HSD_LightAnim **getLightAnims(LightSetDesc *desc) {
     return anims;
 }
 
-s32 testLightLoad(u8 arg0, s32 arg1, u32 arg2) {
+s32 testLightLoad(u8 gx_link, s32 arg1, u32 arg2) {
     LightSetDesc **p;
     HSD_GObj *w;
     HSD_LObj *lobj;
@@ -884,7 +884,7 @@ s32 testLightLoad(u8 arg0, s32 arg1, u32 arg2) {
         pk->unk4 = 0;
         pk->unk6 = 0;
         GObj_InitUserData(w, 5, testLightFreeData, pk);
-        GObj_SetupGXLink(w, testLightGXProc, arg0, 0x80);
+        GObj_SetupGXLink(w, testLightGXProc, gx_link, 0x80);
         desc = list[i];
         no = 1;
         if (desc->anims != NULL) {
@@ -1035,7 +1035,7 @@ static inline void mobj_addFlags(HSD_MObj *mobj, u32 flags) {
     HSD_MObjCompileTev(mobj);
 }
 
-void testModelLoad(u8 arg0, s32 arg1, u32 arg2) {
+void testModelLoad(u8 gx_link, s32 arg1, u32 arg2) {
     s32 sp20[2];
     s32 sp1C;
     TestModel *list;
@@ -1069,7 +1069,7 @@ void testModelLoad(u8 arg0, s32 arg1, u32 arg2) {
                 }
             }
         }
-        GObj_SetupGXLink(n29, HSD_GObj_JObjCallback, arg0, 0x80);
+        GObj_SetupGXLink(n29, HSD_GObj_JObjCallback, gx_link, 0x80);
         jobjCountPolygons(n28, sp20, &sp1C);
     }
 }
@@ -1418,96 +1418,96 @@ static f32 testBoneUnused[2][4] = { { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.
 static u8 testBoneAlpha1 = 0xFF;
 static u8 testBoneAlpha2 = 0xFF;
 
-s32 testBoneTask(TestBoneWork *arg0, u32 arg1) {
+s32 testBoneTask(TestBoneWork *work, u32 arg1) {
 
     if (arg1 != 0) {
         if (arg1 & 1) {
-            arg0->state = 0xF0;
+            work->state = 0xF0;
             return 1;
         }
         return 0;
     }
-    switch (arg0->state) {
+    switch (work->state) {
     case 0:
-        arg0->unk18[0] = 0;
-        arg0->unk18[1] = 0;
-        arg0->unk18[2] = 0;
-        arg0->unk18[3] = 0;
-        arg0->mode = 0;
-        arg0->joint = 5;
-        arg0->state++;
+        work->unk18[0] = 0;
+        work->unk18[1] = 0;
+        work->unk18[2] = 0;
+        work->unk18[3] = 0;
+        work->mode = 0;
+        work->joint = 5;
+        work->state++;
     case 1:
-        if ((arg0->chrA = gameWork.chrs[0]) == NULL) {
+        if ((work->chrA = gameWork.chrs[0]) == NULL) {
             break;
         }
-        arg0->modelCount = 2;
-        if (arg0->chrA->forms[0].model != NULL) {
-            if (arg0->chrA->forms[0].model->count != 0) {
-                MODEL_REPORT("%d %x\n", arg0->chrA->forms[0].model->count, arg0->chrA->forms[0].model->joints);
+        work->modelCount = 2;
+        if (work->chrA->forms[0].model != NULL) {
+            if (work->chrA->forms[0].model->count != 0) {
+                MODEL_REPORT("%d %x\n", work->chrA->forms[0].model->count, work->chrA->forms[0].model->joints);
             }
         } else {
-            arg0->modelCount--;
+            work->modelCount--;
         }
-        if (arg0->chrA->forms[1].model != NULL) {
-            if (arg0->chrA->forms[1].model->count != 0) {
-                MODEL_REPORT("%d %x\n", arg0->chrA->forms[1].model->count, arg0->chrA->forms[1].model->joints);
+        if (work->chrA->forms[1].model != NULL) {
+            if (work->chrA->forms[1].model->count != 0) {
+                MODEL_REPORT("%d %x\n", work->chrA->forms[1].model->count, work->chrA->forms[1].model->joints);
             }
         } else {
-            arg0->modelCount--;
+            work->modelCount--;
         }
-        if (arg0->modelCount < 2) {
+        if (work->modelCount < 2) {
             break;
         }
-        if ((arg0->chrB = gameWork.chrs[1]) != NULL) {
-            Model *model = arg0->chrA->forms[0].model;
-            Model *otherModel = arg0->chrB->forms[0].model;
+        if ((work->chrB = gameWork.chrs[1]) != NULL) {
+            Model *model = work->chrA->forms[0].model;
+            Model *otherModel = work->chrB->forms[0].model;
             BoneSlot *bone = &model->bones[6];
             ModelJoint *joint = &otherModel->joints[6];
             bone->target = joint->jobj;
-            arg0->state++;
+            work->state++;
         }
         break;
     case 2: {
         Model *model;
         ModelJoint *joints;
-        if ((model = arg0->chrA->model) == NULL) {
+        if ((model = work->chrA->model) == NULL) {
             break;
         }
         if ((padAll.held & 0x800) && (padAll.pressed & 0x200)) {
-            arg0->mode ^= 1;
+            work->mode ^= 1;
         }
-        if (pauseState.active != 0 && arg0->mode != 0) {
-            boneUpdate(model, arg0->chrA);
+        if (pauseState.active != 0 && work->mode != 0) {
+            boneUpdate(model, work->chrA);
         }
         if (model->count == 0) {
             break;
         }
         if (padAll.repeat & 1) {
-            arg0->joint--;
-            if (arg0->joint < 0) {
-                arg0->joint = model->count - 1;
+            work->joint--;
+            if (work->joint < 0) {
+                work->joint = model->count - 1;
             }
         } else if (padAll.repeat & 2) {
-            arg0->joint++;
+            work->joint++;
         }
-        if (arg0->joint >= model->count) {
-            arg0->joint = 0;
+        if (work->joint >= model->count) {
+            work->joint = 0;
         }
         joints = model->joints;
         if (joints != NULL) {
             HSD_JObj *jobj;
             void *handMtx;
-            if ((jobj = joints[arg0->joint].jobj) != NULL) {
+            if ((jobj = joints[work->joint].jobj) != NULL) {
                 BoneSlot *bones = model->bones;
                 void *mtx = jobjGetMtx(jobj);
                 MtxPtr envelopeMtx = jobj->envelopemtx;
                 dbgSetPos(0x10, 0xF0, 0);
                 jobjGetMtx(HSD_JObjGetChild(jobj));
-                if (envelopeMtx != NULL && bones[arg0->joint].parent != 0) {
+                if (envelopeMtx != NULL && bones[work->joint].parent != 0) {
                     dbgDrawAxes(NULL, mtx, 1.0f);
                     if (padAll.pressed & 0x10) {
-                        vec4Zero(bones[arg0->joint].vel);
-                        vec4Zero(bones[arg0->joint].rot);
+                        vec4Zero(bones[work->joint].vel);
+                        vec4Zero(bones[work->joint].rot);
                     }
                     if (testBoneFlags & 1) {
                         s32 i;
@@ -1554,9 +1554,9 @@ s32 testBoneTask(TestBoneWork *arg0, u32 arg1) {
                                 primAddDisc(&pos.x, colors, size, 3.2f, angle, 0x10, 0x10000000, 0, 0x616);
                             }
                         }
-                        if (arg0->chrB->model != NULL && arg0->chrB->model->count != 0) {
-                            ModelJoint *other = arg0->chrB->model->joints;
-                            if (other != NULL && other[arg0->joint].jobj != NULL && jobjGetMtx(other[arg0->joint].jobj) != NULL) {
+                        if (work->chrB->model != NULL && work->chrB->model->count != 0) {
+                            ModelJoint *other = work->chrB->model->joints;
+                            if (other != NULL && other[work->joint].jobj != NULL && jobjGetMtx(other[work->joint].jobj) != NULL) {
                                 colors[0] = testBoneAlpha1 | 0xFFFF0000;
                                 angle = 0.0f;
                                 for (i = 0; i < 17; i++) {
@@ -1590,7 +1590,7 @@ s32 testBoneTask(TestBoneWork *arg0, u32 arg1) {
                     }
                 }
                 dbgMoveTo(0x10, 0x178);
-                dbgPrintf("%d:Bone %d\n", arg0->mode, arg0->joint);
+                dbgPrintf("%d:Bone %d\n", work->mode, work->joint);
                 dbgSetPos(0, 0, 1);
             } else {
                 if (testScreenFx & 0x40000) {
@@ -1737,9 +1737,9 @@ s32 testBoneTask(TestBoneWork *arg0, u32 arg1) {
         break;
     }
     case 0xF0:
-        arg0->state = 0xF1;
+        work->state = 0xF1;
     case 0xF1:
-        taskDelete(arg0);
+        taskDelete(work);
         break;
     }
     return 0;
@@ -2844,79 +2844,79 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
     return 0;
 }
 
-s32 hitMarkTask(HitMark *arg0, u32 arg1) {
+s32 hitMarkTask(HitMark *mark, u32 arg1) {
     u32 buf[0x22];
     s32 i;
     u16 flags;
     s32 t;
     if (arg1 != 0) {
         if (arg1 & 1) {
-            arg0->state = 0xF0;
+            mark->state = 0xF0;
             return 1;
         }
         return 0;
     }
-    switch (arg0->state) {
+    switch (mark->state) {
     case 0:
-        arg0->timer = 0x1C;
-        arg0->fadeSpeed = 0x89;
-        arg0->alpha = 0xF00;
-        if (arg0->flags & 0x400) {
-            arg0->shrinkSpeed = arg0->radius / 14.0f;
+        mark->timer = 0x1C;
+        mark->fadeSpeed = 0x89;
+        mark->alpha = 0xF00;
+        if (mark->flags & 0x400) {
+            mark->shrinkSpeed = mark->radius / 14.0f;
         }
-        arg0->flashTime = 4;
-        arg0->state++;
+        mark->flashTime = 4;
+        mark->state++;
     case 1:
         flags = 0x600;
-        switch (arg0->flags & 0xF) {
+        switch (mark->flags & 0xF) {
         case 0: flags |= 0x17; break;
         case 1: flags |= 0x27; break;
         case 2: flags |= 0x37; break;
         case 3: flags |= 0x47; break;
         case 4: flags |= 0x7; break;
         }
-        switch (arg0->flags & 0xF0) {
+        switch (mark->flags & 0xF0) {
         case 0x00:
             buf[0] = -0x100;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 4) | 0xFFFFFF0F;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 4) | 0xFFFFFF0F;
             break;
         case 0x10:
             buf[0] = 0;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 4) | 0xF;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 4) | 0xF;
             break;
         case 0x20:
             buf[0] = -1;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 4) | 0xFFFFFF0F;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 4) | 0xFFFFFF0F;
             break;
         case 0x30:
             buf[0] = 0xFF;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 4) | 0xF;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 4) | 0xF;
             break;
         case 0x80:
             buf[0] = -0x100;
-            for (i = 1; i < 0x22; i++) buf[i] = ((arg0->alpha >> 8) * 0x11111100) | 0xFF;
+            for (i = 1; i < 0x22; i++) buf[i] = ((mark->alpha >> 8) * 0x11111100) | 0xFF;
             break;
         case 0x90:
             buf[0] = -1;
-            for (i = 1; i < 0x22; i++) buf[i] = ((arg0->alpha >> 8) * 0x11111100) | 0xFF;
+            for (i = 1; i < 0x22; i++) buf[i] = ((mark->alpha >> 8) * 0x11111100) | 0xFF;
             break;
         case 0xA0:
             buf[0] = -0x100;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 8) * 0x11111100;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 8) * 0x11111100;
             break;
         case 0xB0:
             buf[0] = -1;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 8) * 0x11111100;
+            for (i = 1; i < 0x22; i++) buf[i] = (mark->alpha >> 8) * 0x11111100;
             break;
         }
-        if (arg0->flags & 0x100) {
-            primAddDisc(arg0->pos, buf, arg0->uvScale, arg0->radius, 0.0f, 0x20, 0x20000000, 0, flags);
-        } else if (arg0->flags & 0x200) {
-            primAddDisc(arg0->pos, buf, arg0->uvScale, arg0->radius, 0.0f, 0x20, 0, 0, flags);
+        if (mark->flags & 0x100) {
+            primAddDisc(mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0x20000000, 0, flags);
+        } else if (mark->flags & 0x200) {
+            primAddDisc(mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0, 0, flags);
         } else {
-            primAddDisc(arg0->pos, buf, arg0->uvScale, arg0->radius, 0.0f, 0x20, 0x10000000, 0, flags);
+            primAddDisc(mark->pos, buf, mark->uvScale, mark->radius, 0.0f, 0x20, 0x10000000, 0, flags);
         }
-        if ((arg0->flags & 0x1000) && arg0->flashTime != 0) {
+        if ((mark->flags & 0x1000) && mark->flashTime != 0) {
             spriteBeginCentered(0, 0);
             spriteCurFlagsOr(0x46);
             spriteCurSetPos(0x140, 0xF0);
@@ -2925,19 +2925,19 @@ s32 hitMarkTask(HitMark *arg0, u32 arg1) {
             spriteCurClear();
         }
         if (pauseState.active == 0) {
-            if (arg0->flashTime != 0) {
-                arg0->flashTime--;
+            if (mark->flashTime != 0) {
+                mark->flashTime--;
             }
-            arg0->alpha -= arg0->fadeSpeed;
-            t = arg0->timer - 1;
-            arg0->timer = t;
+            mark->alpha -= mark->fadeSpeed;
+            t = mark->timer - 1;
+            mark->timer = t;
             if (t <= 0) {
-                arg0->state = 0xF0;
-            } else if (arg0->timer < 0xE) {
-                if (arg0->flags & 0x400) {
-                    arg0->radius -= arg0->shrinkSpeed;
+                mark->state = 0xF0;
+            } else if (mark->timer < 0xE) {
+                if (mark->flags & 0x400) {
+                    mark->radius -= mark->shrinkSpeed;
                 } else {
-                    arg0->radius *= 1.07f;
+                    mark->radius *= 1.07f;
                 }
             }
         } else {
@@ -2945,9 +2945,9 @@ s32 hitMarkTask(HitMark *arg0, u32 arg1) {
         }
         break;
     case 0xF0:
-        arg0->state = 0xF1;
+        mark->state = 0xF1;
     case 0xF1:
-        taskDelete(arg0);
+        taskDelete(mark);
         break;
     }
     return 0;
@@ -3303,7 +3303,7 @@ void testModelFreeData(void *data) {
     HSD_ObjFree(&testModelAllocData, p);
 }
 
-TestCam *testCamCallback(u8 arg0, HSD_GObj *arg1, HSD_CObj *cobj) {
+TestCam *testCamCallback(u8 arg0, HSD_GObj *gobj, HSD_CObj *cobj) {
     TestCam *cam;
     f32 z;
     switch (arg0) {
@@ -3335,8 +3335,8 @@ TestCam *testCamCallback(u8 arg0, HSD_GObj *arg1, HSD_CObj *cobj) {
             cam->yaw = z;
             cam->dist = 50.0f;
             cam->cobj = cobj;
-            if (arg1 != NULL) {
-                GObj_InitUserData(arg1, 0, testCamFreeData, cam);
+            if (gobj != NULL) {
+                GObj_InitUserData(gobj, 0, testCamFreeData, cam);
             }
         }
         break;
@@ -3344,7 +3344,7 @@ TestCam *testCamCallback(u8 arg0, HSD_GObj *arg1, HSD_CObj *cobj) {
     return cam;
 }
 
-TestMtx *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
+TestMtx *testMtxCallback(u8 arg0, HSD_GObj *gobj) {
     TestMtx *data;
     switch (arg0) {
     case 0:
@@ -3367,8 +3367,8 @@ TestMtx *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
             data->unkC[0] = data->unkC[1] = data->unkC[2] = 0.0f;
             mtxIdentity(data->unk18[0]);
             mtxIdentity(data->unk48[0]);
-            if (arg1 != NULL) {
-                GObj_InitUserData(arg1, 1, testMtxFreeData, data);
+            if (gobj != NULL) {
+                GObj_InitUserData(gobj, 1, testMtxFreeData, data);
             }
         }
         break;
@@ -3376,7 +3376,7 @@ TestMtx *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
     return data;
 }
 
-TestJoint *testJointCallback(u8 arg0, HSD_GObj *arg1) {
+TestJoint *testJointCallback(u8 arg0, HSD_GObj *gobj) {
     HSD_JObj *jobj;
     TestJoint *data;
     switch (arg0) {
@@ -3391,8 +3391,8 @@ TestJoint *testJointCallback(u8 arg0, HSD_GObj *arg1) {
             data->unk0 = 0;
             data->unk6 = 0;
             data->unk4 = 0;
-            if (arg1 != NULL) {
-                jobj = HSD_GObjGetHSDObj(arg1);
+            if (gobj != NULL) {
+                jobj = HSD_GObjGetHSDObj(gobj);
             }
             if (jobj != NULL) {
                 jobjCountReset();
@@ -3411,8 +3411,8 @@ TestJoint *testJointCallback(u8 arg0, HSD_GObj *arg1) {
             data->unk0 = 0;
             data->unk6 = 0;
             data->unk4 = 0;
-            if (arg1 != NULL) {
-                jobj = HSD_GObjGetHSDObj(arg1);
+            if (gobj != NULL) {
+                jobj = HSD_GObjGetHSDObj(gobj);
             }
             if (jobj != NULL) {
                 jobjCountReset();
@@ -3422,8 +3422,8 @@ TestJoint *testJointCallback(u8 arg0, HSD_GObj *arg1) {
             } else {
                 data->jobj = NULL;
             }
-            if (arg1 != NULL) {
-                GObj_InitUserData(arg1, 2, testJointFreeData, data);
+            if (gobj != NULL) {
+                GObj_InitUserData(gobj, 2, testJointFreeData, data);
             }
         }
         break;
@@ -3431,7 +3431,7 @@ TestJoint *testJointCallback(u8 arg0, HSD_GObj *arg1) {
     return data;
 }
 
-TestModel *testModelCallback(u8 arg0, HSD_GObj *arg1) {
+TestModel *testModelCallback(u8 arg0, HSD_GObj *gobj) {
     TestModel *data;
     switch (arg0) {
     case 0:
@@ -3441,15 +3441,15 @@ TestModel *testModelCallback(u8 arg0, HSD_GObj *arg1) {
     case 4:
         data = HSD_ObjAlloc(&testModelAllocData);
         if (data != NULL) {
-            testModelInitData(arg1, data);
+            testModelInitData(gobj, data);
         }
         break;
     case 5:
         data = HSD_ObjAlloc(&testModelAllocData);
         if (data != NULL) {
-            testModelInitData(arg1, data);
-            if (arg1 != NULL) {
-                GObj_InitUserData(arg1, 3, testModelFreeData, data);
+            testModelInitData(gobj, data);
+            if (gobj != NULL) {
+                GObj_InitUserData(gobj, 3, testModelFreeData, data);
             }
         }
         break;
@@ -4554,8 +4554,8 @@ void faceEditUpdate(void *arg0) {
 }
 
 
-s32 faceEditTask(void *arg0, u32 arg1) {
-    PoseEditor *m = arg0;
+s32 faceEditTask(void *menu, u32 arg1) {
+    PoseEditor *m = menu;
     Model *obj;
     BoneSlot *bones;
     int joint;
@@ -4612,7 +4612,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                     }
                 }
                 if (!(m->flags & 1)) {
-                    testMenuDraw(arg0);
+                    testMenuDraw(menu);
                     if (padAdjustWrapV(&m->mode, 1, 4) != 0) {
                         m->unk40 = 0;
                         m->unk3C = 0;
@@ -4627,8 +4627,8 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                         m->mode = -1;
                     }
                 } else {
-                    faceEditUpdate(arg0);
-                    testMenuDraw(arg0);
+                    faceEditUpdate(menu);
+                    testMenuDraw(menu);
                 }
                 if ((u32)m->mode == 0xFFFFFFFF) {
                     m->flags &= ~0x100;
@@ -4677,7 +4677,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
         if (m->cur != NULL) {
             heapFree(&mainHeap, (void *) ((s32)m->cur));
         }
-        taskDelete(arg0);
+        taskDelete(menu);
         break;
     }
     return 0;

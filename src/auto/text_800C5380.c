@@ -896,8 +896,8 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     DVDCloseDir(&dir);
 }
 
-void fxViewFileFree(void *arg0) {
-    heapFree(&mainHeap, arg0);
+void fxViewFileFree(void *ptr) {
+    heapFree(&mainHeap, ptr);
 }
 
 static u8 fxViewUnused[0x98]; /* GUESS: nothing left in the game uses these bytes */
@@ -975,7 +975,7 @@ void fxViewModelMenu(FileMenu *menu) {
     }
 }
 
-void fxViewModelUpdate(JointViewer *arg0);
+void fxViewModelUpdate(JointViewer *viewer);
 void fxViewModelCreate(FileMenu *menu, s32 count, Vec *pos) {
     Model *h;
     Model *o;
@@ -1019,10 +1019,10 @@ void fxViewModelCreate(FileMenu *menu, s32 count, Vec *pos) {
 
 static char fxViewTsrNames[4][12] = {"trans", "scale", "quaternion", "rotation"};
 
-/* v[arg0->cursor - 2], which compiles differently */
-#define SELECTED_VALUE (*(f32 *)((u8 *)v + arg0->cursor * 4 - 8))
+/* v[viewer->cursor - 2], which compiles differently */
+#define SELECTED_VALUE (*(f32 *)((u8 *)v + viewer->cursor * 4 - 8))
 
-void fxViewModelUpdate(JointViewer *arg0) {
+void fxViewModelUpdate(JointViewer *viewer) {
     static s32 modelDownPow = 4;
     static s32 modelUpPow = 4;
     extern f64 pow(f64, f64);
@@ -1036,29 +1036,29 @@ void fxViewModelUpdate(JointViewer *arg0) {
     s32 cursor;
 
     if (*fl & 0x200) {
-        fxViewRemoveControl(arg0->control);
+        fxViewRemoveControl(viewer->control);
         *fl &= ~0x200;
         return;
     }
     if (PAD0.analogL > 0.0f) {
-        arg0->y += 20.0 * pow(PAD0.analogL, modelDownPow);
+        viewer->y += 20.0 * pow(PAD0.analogL, modelDownPow);
     }
     if (PAD0.analogR > 0.0f) {
-        arg0->y -= 20.0 * pow(PAD0.analogR, modelUpPow);
+        viewer->y -= 20.0 * pow(PAD0.analogR, modelUpPow);
     }
     if (*fl & 8) {
-        arg0->cursor--;
+        viewer->cursor--;
     }
     if (*fl & 4) {
-        arg0->cursor++;
+        viewer->cursor++;
     }
-    cursor = arg0->cursor;
+    cursor = viewer->cursor;
     switch (cursor) {
     case 0:
-        idx = &arg0->joint;
+        idx = &viewer->joint;
         break;
     case 1:
-        idx = &arg0->kind;
+        idx = &viewer->kind;
         break;
     }
     if (cursor < 2) {
@@ -1071,12 +1071,12 @@ void fxViewModelUpdate(JointViewer *arg0) {
         if (*idx < 0) {
             *idx = 0;
         }
-        arg0->joint %= arg0->model->count;
-        arg0->kind %= 4;
+        viewer->joint %= viewer->model->count;
+        viewer->kind %= 4;
     }
-    if (arg0->model->count != 0) {
-        e = &arg0->model->joints[arg0->joint];
-        switch (arg0->kind) {
+    if (viewer->model->count != 0) {
+        e = &viewer->model->joints[viewer->joint];
+        switch (viewer->kind) {
         case 0:
             v = &e->translate.x;
             break;
@@ -1085,11 +1085,11 @@ void fxViewModelUpdate(JointViewer *arg0) {
             break;
         case 2:
         case 3:
-            v = arg0->rot;
+            v = viewer->rot;
             break;
         }
-        if (arg0->cursor >= 2 && arg0->cursor <= 5) {
-            switch (arg0->kind) {
+        if (viewer->cursor >= 2 && viewer->cursor <= 5) {
+            switch (viewer->kind) {
             case 0:
             case 1:
                 if (*fl & 1) {
@@ -1113,14 +1113,14 @@ void fxViewModelUpdate(JointViewer *arg0) {
                     f32 x = sn * sinTable[b & 0x3FFF];
                     f32 y = sinTable[(a + 0x1000) & 0x3FFF];
                     f32 z = sn * sinTable[(b + 0x1000) & 0x3FFF];
-                    arg0->axis[0] = x;
-                    arg0->axis[1] = y;
-                    arg0->axis[2] = z;
+                    viewer->axis[0] = x;
+                    viewer->axis[1] = y;
+                    viewer->axis[2] = z;
                 }
-                arg0->axis[3] = v[3];
-                e->quat.x = arg0->axis[0];
-                e->quat.y = arg0->axis[1];
-                e->quat.z = arg0->axis[2];
+                viewer->axis[3] = v[3];
+                e->quat.x = viewer->axis[0];
+                e->quat.y = viewer->axis[1];
+                e->quat.z = viewer->axis[2];
             case 3:
                 if (*fl & 1) {
                     SELECTED_VALUE -= 2.0f;
@@ -1128,10 +1128,10 @@ void fxViewModelUpdate(JointViewer *arg0) {
                 if (*fl & 2) {
                     SELECTED_VALUE += 2.0f;
                 }
-                e->rotate.x = 0.017453292f * arg0->rot[0];
-                e->rotate.y = 0.017453292f * arg0->rot[1];
-                e->rotate.z = 0.017453292f * arg0->rot[2];
-                e->rotateW = 0.017453292f * arg0->rot[3];
+                e->rotate.x = 0.017453292f * viewer->rot[0];
+                e->rotate.y = 0.017453292f * viewer->rot[1];
+                e->rotate.z = 0.017453292f * viewer->rot[2];
+                e->rotateW = 0.017453292f * viewer->rot[3];
                 break;
             }
             if ((*fl & 2) || (*fl & 1)) {
@@ -1144,28 +1144,28 @@ void fxViewModelUpdate(JointViewer *arg0) {
         }
     }
     if (*fl & 0x100) {
-        modelReqAnim(arg0->model, 0.0f);
+        modelReqAnim(viewer->model, 0.0f);
     }
     if (pauseState.active != 0) {
-        arg0->model->flags &= ~0x40;
+        viewer->model->flags &= ~0x40;
     } else {
-        arg0->model->flags |= 0x40;
+        viewer->model->flags |= 0x40;
     }
-    modelUpdate(arg0->model);
-    if (arg0->model->count == 0) {
-        dbgMoveTo(0x28, arg0->y + 0x24);
+    modelUpdate(viewer->model);
+    if (viewer->model->count == 0) {
+        dbgMoveTo(0x28, viewer->y + 0x24);
         dbgPrintf("TSR NONE \n");
         return;
     }
-    dbgMoveTo(0x14, arg0->y + (arg0->cursor + 3) * 0xC);
+    dbgMoveTo(0x14, viewer->y + (viewer->cursor + 3) * 0xC);
     dbgPrintf(">\n");
-    dbgMoveTo(0x28, arg0->y + 0x24);
-    dbgPrintf("TSR NO    %d \n", arg0->joint);
-    dbgPrintf("TSR KIND  %s \n", fxViewTsrNames[arg0->kind]);
-    dbgPrintf("   X  %f(%8f) \n", v[0], arg0->axis[0], e->rotate.x);
-    dbgPrintf("   Y  %f(%8f) \n", v[1], arg0->axis[1], e->rotate.y);
-    dbgPrintf("   Z  %f(%8f) \n", v[2], arg0->axis[1], e->rotate.z);
-    dbgPrintf("   W  %f(%8f) \n", v[3], arg0->axis[2], e->rotateW);
+    dbgMoveTo(0x28, viewer->y + 0x24);
+    dbgPrintf("TSR NO    %d \n", viewer->joint);
+    dbgPrintf("TSR KIND  %s \n", fxViewTsrNames[viewer->kind]);
+    dbgPrintf("   X  %f(%8f) \n", v[0], viewer->axis[0], e->rotate.x);
+    dbgPrintf("   Y  %f(%8f) \n", v[1], viewer->axis[1], e->rotate.y);
+    dbgPrintf("   Z  %f(%8f) \n", v[2], viewer->axis[1], e->rotate.z);
+    dbgPrintf("   W  %f(%8f) \n", v[3], viewer->axis[2], e->rotateW);
     jobj = e->jobj;
     cnt = 6;
     dbgPrintf("-- TSR --\n");
@@ -1197,7 +1197,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
         cnt++;
         if (jobj->aobj != NULL) {
             dbgPrintf("-- JOBJ ");
-            fxViewEditAObj(jobj->aobj, &arg0->cursor, &cnt);
+            fxViewEditAObj(jobj->aobj, &viewer->cursor, &cnt);
         }
     }
     dobj = e->dobj;
@@ -1216,7 +1216,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
         cnt++;
         if (dobj->mobj != NULL) {
             dbgPrintf("-- DOBJ ");
-            fxViewPrintMObj(dobj->mobj, &arg0->cursor, &cnt);
+            fxViewPrintMObj(dobj->mobj, &viewer->cursor, &cnt);
         }
         dobj = dobj->next;
     }
@@ -1540,8 +1540,8 @@ void fn_800C89D8(HSD_GObj *unused0, u32 unused1) {
 
 }
 
-void fxViewTxgFree(void *arg0) {
-    heapFree(&mainHeap, arg0);
+void fxViewTxgFree(void *ptr) {
+    heapFree(&mainHeap, ptr);
 }
 
 void fxViewParticleMenu(FileMenu *menu) {
@@ -1751,8 +1751,8 @@ void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1) {
     psDispParticles(0xFFFF);
 }
 
-void fxViewParticleFree(void *arg0) {
-    heapFree(&mainHeap, arg0);
+void fxViewParticleFree(void *ptr) {
+    heapFree(&mainHeap, ptr);
 }
 
 /* From here on: not in the game, but their strings are; GUESS: names and code */

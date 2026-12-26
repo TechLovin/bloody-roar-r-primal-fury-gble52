@@ -291,18 +291,18 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
     return 0;
 }
 
-int selectFindSlot(SelectWork *arg0, int arg1) {
+int selectFindSlot(SelectWork *work, int arg1) {
     int i;
     if (arg1 == 5) {
         return 5;
     }
     for (i = 0; i < 18; i++) {
-        if (arg1 == arg0->chars[i]) {
+        if (arg1 == work->chars[i]) {
             return i;
         }
     }
     for (i = 0; i < 18; i++) {
-        if (!(arg0->chars[i] & 0x1000)) {
+        if (!(work->chars[i] & 0x1000)) {
             return i;
         }
     }
@@ -1580,15 +1580,15 @@ static HSD_LObjDesc selectAmbientLight = {
     NULL, &selectLight6, 0x4, 0, { 95, 20, 95, 0 }, NULL, NULL, NULL,
 };
 
-void selectLightCreate(void *arg0, s32 unused1, s32 unused2) {
+void selectLightCreate(void *file, s32 unused1, s32 unused2) {
     HSD_GObj *h2;
     HSD_GObj *h;
     s32 i;
     HSD_LObj *lobj;
     HSD_LObj *def;
-    if (arg0 != 0) {
+    if (file != 0) {
         for (i = 0;; i++) {
-            lobj = lightLoad(arg0, i, 0);
+            lobj = lightLoad(file, i, 0);
             if (lobj == NULL) break;
             h = GObj_Create(0x6000, 10, 0x80);
             gobjSetObj(h, gobjKindLObj, lobj);
@@ -3085,47 +3085,47 @@ s32 selectMoveOption(SelectWork *unused0, SelectView *view, s32 unused2) {
     return 0;
 }
 
-s32 selectSlideStage(SelectWork *arg0, SelectView *arg1, s32 arg2) {
+s32 selectSlideStage(SelectWork *work, SelectView *view, s32 arg2) {
     int sp1C[2] = { 1, 2 };
     int sp14[2] = { 0x140, -0x140 };
     Obj2d* a;
     Obj2d* b;
 
-    if (arg1->flags & 0x2000) {
+    if (view->flags & 0x2000) {
         sp1C[0] = 2;
         sp1C[1] = 1;
-        arg1->flags &= ~0x2000;
+        view->flags &= ~0x2000;
     } else {
-        arg1->flags |= 0x2000;
+        view->flags |= 0x2000;
     }
     if (arg2 == 1) {
         sp14[0] = -0x140;
         sp14[1] = 0x140;
     }
-    a = arg1->stageName;
+    a = view->stageName;
     a->color = 0;
     a->destColor = -1;
-    a->text = selectStageNames[arg0->stage];
+    a->text = selectStageNames[work->stage];
     a->colorTime = 0x14;
     a->animFlags |= 4;
-    a = arg1->stagePics[sp1C[0]];
+    a = view->stagePics[sp1C[0]];
     a->x = 0x1400000;
     a->y = 0xA00000;
     a->destX = (sp14[0] + 0x140) << 16;
     a->destY = 0xA00000;
     a->posTime = 0x14;
     a->animFlags |= 0x2000000;
-    b = arg1->stagePics[sp1C[1]];
+    b = view->stagePics[sp1C[1]];
     b->tex = 4;
-    b->image = selectStagePics[arg0->stage];
-    b->palette = selectStagePics[arg0->stage];
+    b->image = selectStagePics[work->stage];
+    b->palette = selectStagePics[work->stage];
     b->x = (sp14[1] + 0x140) << 16;
     b->y = 0xA00000;
     b->destX = 0x1400000;
     b->destY = 0xA00000;
     b->posTime = 0x14;
     b->animFlags |= 0x2000000;
-    arg1->wait[0] = 0x14;
+    view->wait[0] = 0x14;
     sysWork.msgArgs[0] = 6;
     taskSendAll(0x40000);
     return 0;

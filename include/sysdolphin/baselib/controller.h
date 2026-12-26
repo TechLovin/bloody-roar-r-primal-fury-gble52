@@ -86,6 +86,6 @@ void HSD_PadRenewRawStatus(void);
 void HSD_PadFlushQueue(s32 arg0);
 void HSD_PadRenewMasterStatus(void);
 void HSD_PadRenewCopyStatus(void);
-void HSD_PadInit(u8 arg0, HSD_PadData *arg1, u16 arg2, HSD_PadRumbleListData *arg3);
+void HSD_PadInit(u8 arg0, HSD_PadData *arg1, u16 arg2, HSD_PadRumbleListData *list);
 
 #endif

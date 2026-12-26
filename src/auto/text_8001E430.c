@@ -170,27 +170,27 @@ void chrEndBeast(Chr *p, s32 a, s32 b) {
     }
 }
 
-s32 chrCanAutoGuard(Chr *arg0) {
+s32 chrCanAutoGuard(Chr *chr) {
     s32 r;
     Chr *p;
     s32 v;
-    if (arg0->stateFlags & 0x02000000) {
+    if (chr->stateFlags & 0x02000000) {
         return -1;
     }
-    if (!(arg0->actionFlags & 0x400000) && ((arg0->actionFlags & 0x10000000) || (arg0->stateFlags & 0x40000000))) {
+    if (!(chr->actionFlags & 0x400000) && ((chr->actionFlags & 0x10000000) || (chr->stateFlags & 0x40000000))) {
         return -1;
     }
     chrAutoGuardCount++;
-    r = inputCheckGuard(arg0, 0);
+    r = inputCheckGuard(chr, 0);
     if (r != 0) {
-        p = arg0->enemy;
+        p = chr->enemy;
         if ((p->actionFlags & 0x80000000) &&
             (v = p->attackDelay) >= 0 &&
             v < dbgOptions.escapeTime * p->rate &&
             p->attackAfter <= 0 &&
-            (arg0->enemyDist < 35.0 || (p->attackFlags & 0x02000000))) {
-            if (!(arg0->actionFlags & 0x400000) && r != 2) {
-                inputResetGuard(arg0);
+            (chr->enemyDist < 35.0 || (p->attackFlags & 0x02000000))) {
+            if (!(chr->actionFlags & 0x400000) && r != 2) {
+                inputResetGuard(chr);
                 return -1;
             }
             if (p->attackPower == 0) {
@@ -198,7 +198,7 @@ s32 chrCanAutoGuard(Chr *arg0) {
             }
             return 0;
         }
-        inputResetGuard(arg0);
+        inputResetGuard(chr);
     }
     return -1;
 }

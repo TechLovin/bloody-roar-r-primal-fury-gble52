@@ -134,7 +134,7 @@ void jobjShiftPos(HSD_JObj *jobj, void *unused1, s32 unused2);
 void modelShiftJoints(Model *model);
 void modelGXProc(HSD_GObj *gobj, u32 pass);
 void modelFreeUserData(void *unused0);
-void modelSetGObjData(HSD_GObj *arg0, void *arg1);
+void modelSetGObjData(HSD_GObj *gobj, void *user_data);
 void modelShowDObj(Model *model, s32 idx, s32 mode);
 void jobjShowOtherDObjs(HSD_JObj *jobj, void *unused1, s32 unused2);
 void modelShowOtherDObjs(Model *model, s32 idx, s32 mode);

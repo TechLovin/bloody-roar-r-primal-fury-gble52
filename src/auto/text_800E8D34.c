@@ -68,7 +68,7 @@ s32 movieMenuRun(s32 unused0) {
 }
 
 
-s32 movieMenuProc(MovieMenu *arg0, u16 arg1);
+s32 movieMenuProc(MovieMenu *menu, u16 arg1);
 
 s32 movieMenuUpdate(MovieMenu *menu, u32 msg) {
     if (msg != 0) {
@@ -99,7 +99,7 @@ s32 movieMenuUpdate(MovieMenu *menu, u32 msg) {
     return 0;
 }
 
-s32 movieMenuProc(MovieMenu *arg0, u16 arg1) {
+s32 movieMenuProc(MovieMenu *menu, u16 arg1) {
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     switch (arg1) {
     case 0x100:
@@ -108,20 +108,20 @@ s32 movieMenuProc(MovieMenu *arg0, u16 arg1) {
     case 0x1FF:
         break;
     case 1:
-        menuAdjustValue(&arg0->id, 0, 0x63, 1);
+        menuAdjustValue(&menu->id, 0, 0x63, 1);
         if (padAll.pressed & 0x100) {
-            moviePlay(arg0->id, 0, 1);
+            moviePlay(menu->id, 0, 1);
         }
         if (padAll.pressed & 0x400) {
-            sndRequest(0x203, arg0->id, 0, 0);
-            sndRequest(0x200, arg0->id, 0, 0);
+            sndRequest(0x203, menu->id, 0, 0);
+            sndRequest(0x200, menu->id, 0, 0);
         }
         if (padAll.pressed & 0x800) {
             bgmStop();
         }
         break;
     case 0x101:
-        dbgPrintf("NO %d\n", arg0->id);
+        dbgPrintf("NO %d\n", menu->id);
         break;
     default:
         return 1;

@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-s32 sndLoadGroup(s32 arg0, u16 arg1);
+s32 sndLoadGroup(s32 arg0, u16 gid);
 void seSetModelSounds(s32 arg0);
 s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 sndLoadCommonBanks(s32 unused0, s32 unused1);

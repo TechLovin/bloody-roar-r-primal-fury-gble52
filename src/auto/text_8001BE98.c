@@ -27,23 +27,23 @@
 static Chr *chrTrailLastChr;
 static u32 chrTrailLastType;
 
-void chrDecideAction(Chr *arg0, s32 unused1) {
+void chrDecideAction(Chr *chr, s32 unused1) {
     struct S { u8 pad[0x124]; u32 flags; u8 pad2[0x21C - 0x128]; s32 val; };
     s32 temp_r31;
     s32 temp_r3;
 
     chrAutoGuardCount = 0;
-    temp_r31 = chrChooseAction(arg0, 0);
-    if (chrAutoGuardCount == 0 && inputCheckGuard(arg0, 0) != 0) {
-        inputResetGuard(arg0);
+    temp_r31 = chrChooseAction(chr, 0);
+    if (chrAutoGuardCount == 0 && inputCheckGuard(chr, 0) != 0) {
+        inputResetGuard(chr);
     }
     temp_r3 = temp_r31 & 0x3FFF;
-    if (temp_r31 >= 0 && arg0->action != temp_r3) {
-        arg0->action = temp_r3;
+    if (temp_r31 >= 0 && chr->action != temp_r3) {
+        chr->action = temp_r3;
         if (temp_r31 & 0x8000) {
-            arg0->stateFlags |= 0x40;
+            chr->stateFlags |= 0x40;
         } else {
-            arg0->stateFlags &= ~0x40;
+            chr->stateFlags &= ~0x40;
         }
     }
 }
@@ -96,11 +96,11 @@ s32 chrStartAction(Chr *o) {
     return 0;
 }
 
-void chrClearMotionRate(Chr *arg0, s32 unused1) {
+void chrClearMotionRate(Chr *chr, s32 unused1) {
     f32 z = 0.0f;
-    arg0->rateFrom = z;
-    arg0->rateTo = z;
-    arg0->rateScale = z;
+    chr->rateFrom = z;
+    chr->rateTo = z;
+    chr->rateScale = z;
 }
 
 void chrSetMotionRate(Chr *o, s32 arg1, f32 farg0, f32 farg1) {
@@ -119,10 +119,10 @@ void chrSetMotionRateAdd(Chr *o, s32 arg1, f32 farg0, f32 farg1) {
     }
 }
 
-void fn_8001C1B8(Chr *arg0, s32 arg1, s32 arg2) {
+void fn_8001C1B8(Chr *chr, s32 arg1, s32 arg2) {
     FightWork **p = &gameWork.fight;
     (*p)->msg = 0x14;
-    (*p)->msgArg = arg0->index;
+    (*p)->msgArg = chr->index;
     (*p)->unk3C = arg1;
     (*p)->unk40 = arg2;
     taskSendAll(0x100);
@@ -136,16 +136,16 @@ s32 fn_8001C210(Chr *o) {
     return (*p)->msg;
 }
 
-void chrSetReversalDelay(Chr *arg0, s32 arg1) {
-    arg0->reversalDelay = (s32) (arg1 << 8);
+void chrSetReversalDelay(Chr *chr, s32 arg1) {
+    chr->reversalDelay = (s32) (arg1 << 8);
 }
 
-void chrSetReversalTime(Chr *arg0, s32 arg1) {
+void chrSetReversalTime(Chr *chr, s32 arg1) {
     if (arg1 < 0) {
-        arg0->reversalTime = -1;
+        chr->reversalTime = -1;
         return;
     }
-    arg0->reversalTime = (s32) (arg1 << 8);
+    chr->reversalTime = (s32) (arg1 << 8);
 }
 
 /* Seconds to the nearest frame. */
@@ -186,20 +186,20 @@ void chrSyncMotionToEnemy(Chr *chr, s32 arg1) {
     }
 }
 
-void chrSetRate(Chr *arg0, s32 arg1) {
+void chrSetRate(Chr *chr, s32 arg1) {
     s32 temp_r5;
     s32 var_r6;
 
-    temp_r5 = arg0->actionFlags;
+    temp_r5 = chr->actionFlags;
     var_r6 = 0x100;
-    if ((temp_r5 & 0x80000000) && !(temp_r5 & 0x40000000) && ((s32) arg0->action != 0xBE)) {
-        var_r6 = arg0->motionRate;
+    if ((temp_r5 & 0x80000000) && !(temp_r5 & 0x40000000) && ((s32) chr->action != 0xBE)) {
+        var_r6 = chr->motionRate;
     }
     if (arg1 != 0) {
         var_r6 = arg1;
     }
-    arg0->rate = var_r6;
-    SCR_MAIN(&arg0->script->script)->speed = var_r6;
+    chr->rate = var_r6;
+    SCR_MAIN(&chr->script->script)->speed = var_r6;
 }
 
 void chrUpdateTimers(Chr *p, s32 unused1) {
@@ -390,11 +390,11 @@ void chrSetAttackTime(Chr *o, s32 a, s32 b, s32 c) {
     o->attackVoiceTime = o->attackDelay;
 }
 
-void chrClearTrail(Chr *arg0) {
-    arg0->trailKind = -1;
-    arg0->trailStart = -1;
-    arg0->trailEnd = -1;
-    arg0->trailLength = -1;
+void chrClearTrail(Chr *chr) {
+    chr->trailKind = -1;
+    chr->trailStart = -1;
+    chr->trailEnd = -1;
+    chr->trailLength = -1;
 }
 
 void chrMakeTrail(Chr *a, s32 b, s32 c) {
@@ -524,30 +524,30 @@ void chrPlayDamageVoice(Chr *p, s32 arg1, s32 arg2) {
     }
 }
 
-s32 fn_8001D07C(Chr *arg0) {
+s32 fn_8001D07C(Chr *chr) {
     s32 temp_r4;
 
-    temp_r4 = arg0->form;
+    temp_r4 = chr->form;
     if (!(temp_r4 & 0xF)) {
-        return arg0->voices[8];
+        return chr->voices[8];
     }
     if ((s32) (temp_r4 / 16) == 3) {
-        return arg0->voices[10];
+        return chr->voices[10];
     }
-    return arg0->voices[9];
+    return chr->voices[9];
 }
 
-s32 fn_8001D0BC(Chr *arg0) {
+s32 fn_8001D0BC(Chr *chr) {
     s32 temp_r4;
 
-    temp_r4 = arg0->form;
+    temp_r4 = chr->form;
     if (!(temp_r4 & 0xF)) {
-        return arg0->voices[8];
+        return chr->voices[8];
     }
     if ((s32) (temp_r4 / 16) == 3) {
-        return arg0->voices[10];
+        return chr->voices[10];
     }
-    return arg0->voices[9];
+    return chr->voices[9];
 }
 
 void chrPlayHyperVoice(Chr *o) {
@@ -604,20 +604,20 @@ s32 chrMapVoice(Chr *p, s32 arg1) {
     return arg1;
 }
 
-void chrPrintAction(Chr *arg0, s32 unused) {
-    dbgPrintf("RATE%03x NO%03x (O%03x,N%03x,T%03x)\n", arg0->rate, arg0->action, arg0->oldAction, arg0->nextAction, arg0->throwAction);
+void chrPrintAction(Chr *chr, s32 unused) {
+    dbgPrintf("RATE%03x NO%03x (O%03x,N%03x,T%03x)\n", chr->rate, chr->action, chr->oldAction, chr->nextAction, chr->throwAction);
 }
 
-void chrPrintAttack(Chr *arg0, s32 unused) {
-    dbgPrintf("ATK(%03x,%03x) FLAG%d\n", arg0->attack, arg0->unk234, arg0->attackActive);
-    dbgPrintf("CNT%03x TIME%03x DELAY%03x END%03x\n", arg0->attackTime, arg0->attackEnd, arg0->attackDelay, arg0->attackAfter);
-    dbgPrintf("DIR%03x POW%03x ANG%03x DMG%03x\n", arg0->attackDir, arg0->attackPower, arg0->attackAngle, arg0->attackStun);
-    dbgPrintf("REV%03x,%03x\n", arg0->reversalDelay, arg0->reversalTime);
+void chrPrintAttack(Chr *chr, s32 unused) {
+    dbgPrintf("ATK(%03x,%03x) FLAG%d\n", chr->attack, chr->unk234, chr->attackActive);
+    dbgPrintf("CNT%03x TIME%03x DELAY%03x END%03x\n", chr->attackTime, chr->attackEnd, chr->attackDelay, chr->attackAfter);
+    dbgPrintf("DIR%03x POW%03x ANG%03x DMG%03x\n", chr->attackDir, chr->attackPower, chr->attackAngle, chr->attackStun);
+    dbgPrintf("REV%03x,%03x\n", chr->reversalDelay, chr->reversalTime);
 }
 
-void chrPrintTimers(Chr *arg0, s32 unused) {
-    dbgPrintf("GURD%03x DOWN%03x DMG%03x UKEMI%03x CAN%03x\n", arg0->guardTime, arg0->downTime, arg0->damageTime, arg0->ukemiTime, arg0->cancelTime);
-    dbgPrintf("GET%03x LEV%03x THROW%03x ETC%03x ACT%03x\n", arg0->getTime, arg0->leverTime, arg0->throwTime, arg0->etcTime, arg0->actionTime);
+void chrPrintTimers(Chr *chr, s32 unused) {
+    dbgPrintf("GURD%03x DOWN%03x DMG%03x UKEMI%03x CAN%03x\n", chr->guardTime, chr->downTime, chr->damageTime, chr->ukemiTime, chr->cancelTime);
+    dbgPrintf("GET%03x LEV%03x THROW%03x ETC%03x ACT%03x\n", chr->getTime, chr->leverTime, chr->throwTime, chr->etcTime, chr->actionTime);
 }
 
 /* Names of the bits in the flag words at 0x120-0x134, lowest bit first. */
@@ -667,13 +667,13 @@ s32 chrGetAttackFlagName(s32 arg0) {
     return (s32)kfNames[arg0];
 }
 
-void chrPrintFlags(Chr *arg0, s32 arg1) {
+void chrPrintFlags(Chr *chr, s32 arg1) {
     s32 i;
     u32 bits;
     switch (arg1) {
     case 0:
         dbgPrintf("AF");
-        bits = arg0->actionFlags;
+        bits = chr->actionFlags;
         for (i = 0; i < 0x20; i++) {
             if (bits & 1) dbgPrintf(" %s", afNames[i]);
             bits >>= 1;
@@ -682,7 +682,7 @@ void chrPrintFlags(Chr *arg0, s32 arg1) {
         break;
     case 1:
         dbgPrintf("PF");
-        bits = arg0->stateFlags;
+        bits = chr->stateFlags;
         for (i = 0; i < 0x20; i++) {
             if (bits & 1) dbgPrintf(" %s", pfNames[i]);
             bits >>= 1;
@@ -691,7 +691,7 @@ void chrPrintFlags(Chr *arg0, s32 arg1) {
         break;
     case 2:
         dbgPrintf("NF");
-        bits = arg0->moveSetFlags;
+        bits = chr->moveSetFlags;
         for (i = 0; i < 0x20; i++) {
             if (bits & 1) dbgPrintf(" %s", nfNames[i]);
             bits >>= 1;
@@ -700,7 +700,7 @@ void chrPrintFlags(Chr *arg0, s32 arg1) {
         break;
     case 3:
         dbgPrintf("KF");
-        bits = arg0->attackFlags;
+        bits = chr->attackFlags;
         for (i = 0; i < 0x20; i++) {
             if (bits & 1) dbgPrintf(" %s", kfNames[i]);
             bits >>= 1;
@@ -709,7 +709,7 @@ void chrPrintFlags(Chr *arg0, s32 arg1) {
         break;
     case 4:
         dbgPrintf("DF");
-        bits = arg0->damageFlags;
+        bits = chr->damageFlags;
         for (i = 0; i < 0x20; i++) {
             if (bits & 1) dbgPrintf(" %s", dfNames[i]);
             bits >>= 1;
@@ -718,7 +718,7 @@ void chrPrintFlags(Chr *arg0, s32 arg1) {
         break;
     case 5:
         dbgPrintf("EF");
-        bits = arg0->effectFlags;
+        bits = chr->effectFlags;
         for (i = 0; i < 0x20; i++) {
             if (bits & 1) dbgPrintf(" %s", efNames[i]);
             bits >>= 1;
@@ -1027,9 +1027,9 @@ s32 chrTakeCommand(Chr *p) {
     return -1;
 }
 
-s32 chrStartHyper(Chr *arg0, int arg1) {
+s32 chrStartHyper(Chr *chr, int arg1) {
     Chr *q;
-    if (arg0->chrState & 0x10) {
+    if (chr->chrState & 0x10) {
         return 0;
     }
     if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x800)) {
@@ -1038,7 +1038,7 @@ s32 chrStartHyper(Chr *arg0, int arg1) {
     if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x1000)) {
         return 0;
     }
-    q = arg0->enemy;
+    q = chr->enemy;
     if (q->moveSetFlags & 0x100) {
         return 0;
     }
@@ -1048,26 +1048,26 @@ s32 chrStartHyper(Chr *arg0, int arg1) {
     if (q->throwFlags & 0x8000) {
         return 0;
     }
-    if (arg0->effectFlags & 0x800000) {
+    if (chr->effectFlags & 0x800000) {
         return 0;
     }
-    if (arg0->moveSetFlags & 0x10000) {
+    if (chr->moveSetFlags & 0x10000) {
         return 0;
     }
     if (arg1 == 0) {
-        if (!(arg0->padRecent & 0x2000)) {
-            if (!(arg0->padHeld & 0x200) || !(arg0->padRecent & 0x40) || !(arg0->padHeld & 0x30)) {
+        if (!(chr->padRecent & 0x2000)) {
+            if (!(chr->padHeld & 0x200) || !(chr->padRecent & 0x40) || !(chr->padHeld & 0x30)) {
                 return 0;
             }
         }
-        if (arg0->formFlags & 8) {
+        if (chr->formFlags & 8) {
             return 0;
         }
     }
-    chrRumble(arg0, 0, 0x3C);
-    gaugeSetMax(arg0, 0);
-    arg0->formFlags = 8;
-    chrPlayHyperVoice(arg0);
+    chrRumble(chr, 0, 0x3C);
+    gaugeSetMax(chr, 0);
+    chr->formFlags = 8;
+    chrPlayHyperVoice(chr);
     return 1;
 }
 

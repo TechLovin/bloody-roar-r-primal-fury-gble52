@@ -57,23 +57,23 @@ s32 fileGetMode(void) {
     return fileAccessMode;
 }
 
-s32 F_Load(s32 arg0, s32 arg1) {
+s32 F_Load(s32 name, s32 dst) {
     extern s32 dvdFileLoad(s32, s32);
     void *entry;
 
-    entry = (void *) packLoadFile((const char *) arg0, (void *) arg1);
+    entry = (void *) packLoadFile((const char *) name, (void *) dst);
     if (entry != NULL) {
         return (s32)entry;
     }
-    entry = (void *) aramFileRead((char *) arg0, arg1);
+    entry = (void *) aramFileRead((char *) name, dst);
     if (entry != NULL) {
         return (s32)entry;
     }
     switch (fileAccessMode) {
     case 0:
-        return dvdFileLoad(arg0, arg1);
+        return dvdFileLoad(name, dst);
     case 1:
-        return fileMode1Load(arg0, arg1);
+        return fileMode1Load(name, dst);
     default:
         dbgPanic("F_Load: file mode error\n");
         return 0;
@@ -95,16 +95,16 @@ s32 dvdFileLoad(s32 arg0, s32 arg1) {
     return temp_r31;
 }
 
-s32 F_LoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 F_LoadSize(s32 name, s32 arg1, s32 arg2, s32 arg3) {
     u32 temp_r3;
 
-    temp_r3 = aramFileReadSize(arg0, arg1, arg2, arg3);
+    temp_r3 = aramFileReadSize(name, arg1, arg2, arg3);
     if (temp_r3 != 0U) {
         return temp_r3;
     }
     switch (fileAccessMode) {
     case 0:
-        return dvdFileLoadSize(arg0, arg1, arg2, arg3);
+        return dvdFileLoadSize(name, arg1, arg2, arg3);
     case 1:
     case 2:
     default:
@@ -113,7 +113,7 @@ s32 F_LoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-s32 dvdFileLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 dvdFileLoadSize(s32 arg0, s32 addr, s32 offset, s32 arg3) {
     u8 sp18[0x40];
     s32 temp_r31;
     s32 name = arg0;
@@ -122,7 +122,7 @@ s32 dvdFileLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         dbgPanic("\"%s\" file not found\n", name);
     }
     temp_r31 = (arg3 + 0x1F) & 0xFFFFFFE0;
-    DVDReadPrio((DVDFileInfo *) sp18, (void *) arg1, temp_r31, arg2, 2);
+    DVDReadPrio((DVDFileInfo *) sp18, (void *) addr, temp_r31, offset, 2);
     DVDClose((DVDFileInfo *) sp18);
     return temp_r31;
 }
@@ -195,75 +195,75 @@ s32 fileLoadAudioAlloc(s32 arg0) {
     return buf;
 }
 
-s32 F_IsFile(s32 arg0) {
+s32 F_IsFile(s32 name) {
     s32 temp_r3;
 
-    if (arg0 == 0) {
+    if (name == 0) {
         return 0;
     }
-    temp_r3 = fcacheFind(arg0);
+    temp_r3 = fcacheFind(name);
     if (temp_r3 >= 0) {
         return 0;
     }
     if (temp_r3 == -1) {
         return -1;
     }
-    if (packIsFile((const char *) arg0) == 0) {
+    if (packIsFile((const char *) name) == 0) {
         return 0;
     }
-    if (aramFileIsFile((char *) arg0) == 0) {
+    if (aramFileIsFile((char *) name) == 0) {
         return 0;
     }
     switch (fileAccessMode) {
     case 0:
-        return dvdFileIsFile(arg0);
+        return dvdFileIsFile(name);
     case 1:
-        return fileMode1IsFile(arg0);
+        return fileMode1IsFile(name);
     default:
         dbgPanic("F_IsFile: file mode error\n");
         return 0;
     }
 }
 
-s32 dvdFileIsFile(s32 arg0) {
-    if (DVDConvertPathToEntrynum((const char *) arg0) < 0) {
+s32 dvdFileIsFile(s32 name) {
+    if (DVDConvertPathToEntrynum((const char *) name) < 0) {
         return 1;
     }
     return 0;
 }
 
-s32 F_GetLength(s32 arg0) {
+s32 F_GetLength(s32 name) {
     u32 r;
-    s32 t = fcacheFind(arg0);
+    s32 t = fcacheFind(name);
     if (t >= 0) {
         return fcacheGetLength(t);
     }
     if (t == -1) {
         return 0;
     }
-    r = packGetLength((const char *) arg0);
+    r = packGetLength((const char *) name);
     if (r != 0) {
         return r;
     }
-    r = aramFileGetLength((char *) arg0);
+    r = aramFileGetLength((char *) name);
     if (r != 0) {
         return r;
     }
     switch (fileAccessMode) {
     case 0:
-        return dvdFileGetLength(arg0);
+        return dvdFileGetLength(name);
     case 1:
-        return fileMode1GetLength(arg0);
+        return fileMode1GetLength(name);
     default:
         dbgPanic("F_GetLength: file mode error\n");
         return 0;
     }
 }
 
-u32 dvdFileGetLength(s32 arg0) {
+u32 dvdFileGetLength(s32 name) {
     DVDFileInfo info;
     u32 size;
-    s32 h = DVDConvertPathToEntrynum((const char *) arg0);
+    s32 h = DVDConvertPathToEntrynum((const char *) name);
     if (h < 0) {
         return 0;
     }
@@ -279,13 +279,13 @@ s32 osHeapGetCount(void) {
     return osHeapBlockCount;
 }
 
-s32 osHeapAlloc(s32 arg0) {
-    s32 r = (s32) (OSAllocFromHeap(HSD_GetHeap(), arg0));
+s32 osHeapAlloc(s32 size) {
+    s32 r = (s32) (OSAllocFromHeap(HSD_GetHeap(), size));
     osHeapBlockCount++;
     return r;
 }
 
-void osHeapRelease(void *arg0) {
+void osHeapRelease(void *ptr) {
     osHeapBlockCount -= 1;
-    OSFreeToHeap(HSD_GetHeap(), arg0);
+    OSFreeToHeap(HSD_GetHeap(), ptr);
 }

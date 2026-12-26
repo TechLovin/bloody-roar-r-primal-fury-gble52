@@ -14,25 +14,25 @@
 #include "auto/text_800B083C.h"
 #include "sysdolphin/baselib/random.h"
 
-s32 fightCheckRound(FightWork *arg0, s32 unused1) {
+s32 fightCheckRound(FightWork *fight, s32 unused1) {
     s32 r = -1;
-    switch (arg0->step) {
+    switch (fight->step) {
     case 0:
     case 1:
     case 2:
         break;
     case 3:
     case 4:
-        r = fightCheckRoundEnd(arg0, 0);
+        r = fightCheckRoundEnd(fight, 0);
         if (r >= 0) {
             return r;
         }
         break;
     case 5:
-        fightKoReplay(arg0, 0);
+        fightKoReplay(fight, 0);
         break;
     case 6:
-        fightCheckRoundEnd(arg0, 1);
+        fightCheckRoundEnd(fight, 1);
         break;
     case 7:
     case 8:
@@ -45,9 +45,9 @@ s32 fightCheckRound(FightWork *arg0, s32 unused1) {
     return r;
 }
 
-s32 fn_8002FD90(FightWork *arg0, Chr *arg1) {
+s32 fn_8002FD90(FightWork *fight, Chr *chr) {
     fn_8003FFA8(0);
-    if (arg0->flags & 0x1800) {
+    if (fight->flags & 0x1800) {
         fn_8003FFA8(-1);
         return;
     }
@@ -55,25 +55,25 @@ s32 fn_8002FD90(FightWork *arg0, Chr *arg1) {
         fn_8003FFA8(-1);
         return;
     }
-    if (arg1->stateFlags & 8) {
-        if (arg1->enemy->actionFlags & 0x04000000) {
+    if (chr->stateFlags & 8) {
+        if (chr->enemy->actionFlags & 0x04000000) {
             fn_8003FFA8(1);
         }
-        if ((arg1->stateFlags & 0x40) && !(arg1->effectFlags & 0x02000000) && arg1->bufferedStep < 0) {
-            if (arg1->form & 0xF0) {
+        if ((chr->stateFlags & 0x40) && !(chr->effectFlags & 0x02000000) && chr->bufferedStep < 0) {
+            if (chr->form & 0xF0) {
                 fn_8003FFA8(0x101);
             } else {
                 fn_8003FFA8(1);
             }
         }
-        if (arg1->attackFlags & 0x2000) {
-            if (arg1->form & 0xF0) {
+        if (chr->attackFlags & 0x2000) {
+            if (chr->form & 0xF0) {
                 fn_8003FFA8(0x201);
             } else {
                 fn_8003FFA8(1);
             }
-            if ((arg1->stateFlags & 0x40) && !(arg1->effectFlags & 0x02000000) && arg1->bufferedStep < 0) {
-                if (arg1->form & 0xF0) {
+            if ((chr->stateFlags & 0x40) && !(chr->effectFlags & 0x02000000) && chr->bufferedStep < 0) {
+                if (chr->form & 0xF0) {
                     fn_8003FFA8(0x301);
                 } else {
                     fn_8003FFA8(1);
@@ -84,7 +84,7 @@ s32 fn_8002FD90(FightWork *arg0, Chr *arg1) {
     fn_8003FFA8(-1);
 }
 
-void fightKoReplay(FightWork *arg0, s32 unused1) {
+void fightKoReplay(FightWork *fight, s32 unused1) {
     ReplayCtrl *s;
     Chr *p1;
     Chr *p2;
@@ -117,16 +117,16 @@ void fightKoReplay(FightWork *arg0, s32 unused1) {
         break;
     case 3:
         if (!(p1->chrState & 0x18) && !(p2->chrState & 0x18) && !(p1->formFlags & 8) && !(p2->formFlags & 8)) {
-            if (arg0->timeLeft != 0) {
-                arg0->timeLeft = arg0->timeLeft - 1;
-                if (arg0->timeLeft < -1) {
-                    arg0->timeLeft = -1;
+            if (fight->timeLeft != 0) {
+                fight->timeLeft = fight->timeLeft - 1;
+                if (fight->timeLeft < -1) {
+                    fight->timeLeft = -1;
                 }
             }
         }
         if (s->koTime == 0) {
-            arg0->msg = 0x12;
-            arg0->msgArg = -1;
+            fight->msg = 0x12;
+            fight->msgArg = -1;
             taskSendAll(0x100);
             sysWork.msgArgs[0] = 0;
             sysWork.msgArgs[1] = 3;
@@ -137,7 +137,7 @@ void fightKoReplay(FightWork *arg0, s32 unused1) {
             sysWork.msgArgs[0] = 4;
             sysWork.msgArgs[1] = 0x600;
             taskSendAll(0x400);
-            if (arg0->flags & 0x200) {
+            if (fight->flags & 0x200) {
                 sysWork.msgArgs[1] = 0x8490;
             } else {
                 sysWork.msgArgs[1] = 0x8290;
@@ -147,8 +147,8 @@ void fightKoReplay(FightWork *arg0, s32 unused1) {
             sysWork.msgArgs[0] = 8;
             sysWork.msgFloats[0] = 1.0f;
             taskSendAll(0x400);
-            arg0->msg = 0x13;
-            arg0->msgArg = -1;
+            fight->msg = 0x13;
+            fight->msgArg = -1;
             taskSendAll(0x100);
             replayStart(1, 0);
         }
@@ -176,10 +176,10 @@ void fightKoReplay(FightWork *arg0, s32 unused1) {
         break;
     case 4:
         if (!(p1->chrState & 0x18) && !(p2->chrState & 0x18) && !(p1->formFlags & 8) && !(p2->formFlags & 8)) {
-            if (arg0->timeLeft != 0) {
-                arg0->timeLeft = arg0->timeLeft - 1;
-                if (arg0->timeLeft < -1) {
-                    arg0->timeLeft = -1;
+            if (fight->timeLeft != 0) {
+                fight->timeLeft = fight->timeLeft - 1;
+                if (fight->timeLeft < -1) {
+                    fight->timeLeft = -1;
                 }
             }
         }
@@ -190,7 +190,7 @@ void fightKoReplay(FightWork *arg0, s32 unused1) {
             sysWork.msgArgs[0] = 4;
             sysWork.msgArgs[1] = 0x600;
             taskSendAll(0x400);
-            if (arg0->flags & 0x200) {
+            if (fight->flags & 0x200) {
                 sysWork.msgArgs[1] = 0x8290;
             } else {
                 sysWork.msgArgs[1] = 0x8490;
@@ -200,8 +200,8 @@ void fightKoReplay(FightWork *arg0, s32 unused1) {
             sysWork.msgArgs[0] = 8;
             sysWork.msgFloats[0] = 0.85f;
             taskSendAll(0x400);
-            arg0->msg = 0x13;
-            arg0->msgArg = -1;
+            fight->msg = 0x13;
+            fight->msgArg = -1;
             taskSendAll(0x100);
             replayRestart(1, 0);
         }
@@ -403,14 +403,14 @@ s32 fightCheckRoundEnd(FightWork *p, s32 arg1) {
     return var_r29;
 }
 
-s32 fightJudge(FightWork *arg0, s32 unused1) {
+s32 fightJudge(FightWork *fight, s32 unused1) {
     GSt *g = &gameWork;
     Chr *p1 = g->chrs[0];
     Chr *p2 = g->chrs[1];
     Player *a = p1->player;
     Player *b = p2->player;
-    if (arg0->round < 0) {
-        s32 f = arg0->flags;
+    if (fight->round < 0) {
+        s32 f = fight->flags;
         if (f & 0x80000) {
             if (HSD_Rand() & 0x100) {
                 p1->loseCount++;
@@ -439,11 +439,11 @@ s32 fightJudge(FightWork *arg0, s32 unused1) {
     return 0;
 }
 
-void cpuAdjustLevel(FightWork *arg0, s32 unused1) {
+void cpuAdjustLevel(FightWork *fight, s32 unused1) {
     s32 temp_r3;
     s32 var_r4;
 
-    temp_r3 = arg0->flags;
+    temp_r3 = fight->flags;
     if (temp_r3 & 0x30000) {
         var_r4 = 0;
         if ((temp_r3 & 0x10000) && (temp_r3 & 0x200)) {
@@ -484,76 +484,76 @@ void cpuAdjustLevel(FightWork *arg0, s32 unused1) {
     }
 }
 
-void fightKeepState(FightWork *arg0, Chr *arg1, s32 unused2) {
+void fightKeepState(FightWork *fight, Chr *chr, s32 unused2) {
     GSt *g = &gameWork;
     s32 n;
     Player *p;
     s16 v;
-    p = &g->players[arg1->index];
-    n = arg0->timeLeft;
+    p = &g->players[chr->index];
+    n = fight->timeLeft;
     if (gameWork.mode != 5 && gameWork.mode != 8 && gameWork.mode != 9) {
         return;
     }
     if (n < 0) {
         n = 0;
     }
-    p->keptDamage = arg1->damage;
+    p->keptDamage = chr->damage;
     v = p->keptDamage;
-    if (v >= arg1->maxLife || v < 0) {
-        p->keptDamage = arg1->maxLife - 1;
+    if (v >= chr->maxLife || v < 0) {
+        p->keptDamage = chr->maxLife - 1;
     }
     if (n > 0xE10 || n < 0) {
         n = 0xE10;
     }
-    p->keptDamage = p->keptDamage - arg1->maxLife * n / 3600 / 2;
+    p->keptDamage = p->keptDamage - chr->maxLife * n / 3600 / 2;
     if (p->keptDamage < 0) {
         p->keptDamage = 0;
     }
-    if (arg1->form / 16 == 3 || (arg1->effectFlags & 0x8000)) {
+    if (chr->form / 16 == 3 || (chr->effectFlags & 0x8000)) {
         p->keptForm = 0;
         p->keptBeast = 0;
         return;
     }
-    p->keptForm = arg1->form;
-    p->keptBeast = arg1->beast;
+    p->keptForm = chr->form;
+    p->keptBeast = chr->beast;
 }
 
-s32 fightScoreRound(FightWork *arg0, s32 arg1) {
+s32 fightScoreRound(FightWork *fight, s32 arg1) {
     Chr *a;
     Chr *b;
     a = gameWork.chrs[0];
     b = gameWork.chrs[1];
-    if (arg0->flags & 0x200) {
+    if (fight->flags & 0x200) {
         b->loseCount += 1;
         if (a->damage == 0) {
-            arg0->flags |= 0x2000;
+            fight->flags |= 0x2000;
         }
         if (b->chrState & 0x20) {
-            arg0->flags |= 0x1000;
+            fight->flags |= 0x1000;
         }
     }
-    if (arg0->flags & 0x400) {
+    if (fight->flags & 0x400) {
         a->loseCount += 1;
         if (b->damage == 0) {
-            arg0->flags |= 0x2000;
+            fight->flags |= 0x2000;
         }
         if (a->chrState & 0x20) {
-            arg0->flags |= 0x1000;
+            fight->flags |= 0x1000;
         }
     }
-    cpuAdjustLevel(arg0, arg1);
+    cpuAdjustLevel(fight, arg1);
     return 0;
 }
 
-s32 fightCancelTime(FightWork *arg0, s32 unused1) {
+s32 fightCancelTime(FightWork *fight, s32 unused1) {
     Chr *a = gameWork.chrs[0];
     Chr *b = gameWork.chrs[1];
-    if (arg0->flags & 0x20) {
+    if (fight->flags & 0x20) {
         Player *p = a->player;
         p->totalTime = p->totalTime - p->fightTime;
         p->fightTime = 0;
     }
-    if (arg0->flags & 0x40) {
+    if (fight->flags & 0x40) {
         Player *p = b->player;
         p->totalTime = p->totalTime - p->fightTime;
         p->fightTime = 0;
@@ -562,49 +562,49 @@ s32 fightCancelTime(FightWork *arg0, s32 unused1) {
     return 0;
 }
 
-s32 fightNextRound(FightWork *arg0, s32 unused1) {
+s32 fightNextRound(FightWork *fight, s32 unused1) {
     Chr *a = gameWork.chrs[0];
     Chr *b = gameWork.chrs[1];
-    if (arg0->round >= 0) {
-        arg0->round = arg0->round + 1;
+    if (fight->round >= 0) {
+        fight->round = fight->round + 1;
     }
-    gameWork.round = arg0->round;
+    gameWork.round = fight->round;
     if (gameWork.mode == 8 || gameWork.mode == 9) {
         Player *x = &gameWork.players[0];
         Player *y = &gameWork.players[1];
-        if (arg0->round >= 0) {
+        if (fight->round >= 0) {
             x->loseCount = a->loseCount;
             y->loseCount = b->loseCount;
         }
     }
-    if (arg0->round < 0) {
-        arg0->setup = 3;
+    if (fight->round < 0) {
+        fight->setup = 3;
     } else {
-        arg0->setup = 2;
+        fight->setup = 2;
     }
-    arg0->step = 1;
+    fight->step = 1;
     return 0;
 }
 
-void fightRecordWin(FightWork *arg0, Player *arg1, Chr *arg2, Chr *arg3, s32 arg4) {
+void fightRecordWin(FightWork *fight, Player *player, Chr *chr, Chr *arg3, s32 arg4) {
     s32 temp_r3;
 
     if (gameWork.mode != 7) {
         if (opponentIsSpecial() != 0) {
-            arg1->totalTime = arg1->totalTime - arg1->fightTime;
+            player->totalTime = player->totalTime - player->fightTime;
         }
-        arg1->fightTime = 0;
+        player->fightTime = 0;
         if (arg4 == 0) {
-            arg1->winStreak = arg1->winStreak + 1;
-            temp_r3 = arg1->winStreak;
-            if (temp_r3 > arg1->bestStreak) {
-                arg1->bestStreak = temp_r3;
+            player->winStreak = player->winStreak + 1;
+            temp_r3 = player->winStreak;
+            if (temp_r3 > player->bestStreak) {
+                player->bestStreak = temp_r3;
             }
         } else {
-            if (arg2->loseCount == 0) {
-                arg1->straightWins = arg1->straightWins + 1;
+            if (chr->loseCount == 0) {
+                player->straightWins = player->straightWins + 1;
             }
-            arg1->cpuWins = arg1->cpuWins + 1;
+            player->cpuWins = player->cpuWins + 1;
             if (gameWork.mode == 2 && arg3->type == 7) {
                 gameWork.f688 |= 2;
             }
@@ -619,12 +619,12 @@ void fightRecordWin(FightWork *arg0, Player *arg1, Chr *arg2, Chr *arg3, s32 arg
             }
         }
         {
-            s32 temp_r5 = arg1->wins;
-            arg1->wins = temp_r5 + 1;
+            s32 temp_r5 = player->wins;
+            player->wins = temp_r5 + 1;
         }
-        recordAddWin(arg1, arg4);
-        gameSetWinner(arg1, 1);
-        if (!(arg0->flags & 0x40000)) {
+        recordAddWin(player, arg4);
+        gameSetWinner(player, 1);
+        if (!(fight->flags & 0x40000)) {
             opponentsNext(0);
             return;
         }
@@ -632,30 +632,30 @@ void fightRecordWin(FightWork *arg0, Player *arg1, Chr *arg2, Chr *arg3, s32 arg
     }
 }
 
-void fightRecordLoss(FightWork *a, Player *arg1, Chr *b, s32 arg3) {
+void fightRecordLoss(FightWork *a, Player *player, Chr *b, s32 arg3) {
     s32 *st = &gameWork.mode;
     if (*st != 7) {
         if (opponentIsSpecial() != 0) {
-            arg1->totalTime = arg1->totalTime - arg1->fightTime;
+            player->totalTime = player->totalTime - player->fightTime;
         }
-        arg1->fightTime = 0;
+        player->fightTime = 0;
         if (arg3 == 0) {
             if (*st == 2) {
-                playerLose(arg1, 0);
+                playerLose(player, 0);
             }
-            arg1->winStreak = 0;
+            player->winStreak = 0;
         } else if (*st == 2 || *st == 6 || *st == 9) {
             if (opponentIsSpecial() != 0) {
                 opponentsNext(0);
             } else {
-                playerLose(arg1, 0);
+                playerLose(player, 0);
             }
         }
-        recordAddLoss(arg1, arg3);
+        recordAddLoss(player, arg3);
     }
 }
 
-s32 fightEnd(FightWork *arg0) {
+s32 fightEnd(FightWork *fight) {
     s32 sp8[2];
     s32 flag;
     Chr *a = gameWork.chrs[0];
@@ -664,13 +664,13 @@ s32 fightEnd(FightWork *arg0) {
     Player *eb = b->player;
     s32 av, bv, t;
 
-    if (arg0->flags & 0x200) {
-        fightKeepState(arg0, a, 0);
+    if (fight->flags & 0x200) {
+        fightKeepState(fight, a, 0);
     }
-    if (arg0->flags & 0x400) {
-        fightKeepState(arg0, b, 0);
+    if (fight->flags & 0x400) {
+        fightKeepState(fight, b, 0);
     }
-    if (arg0->flags & 0x40000) {
+    if (fight->flags & 0x40000) {
         flag = 0;
     } else {
         flag = 1;
@@ -681,7 +681,7 @@ s32 fightEnd(FightWork *arg0) {
         bv = b->loseCount;
         if (bv <= av) {
             if (av <= bv) {
-                arg0->round = -1;
+                fight->round = -1;
                 goto end;
             }
             goto second;
@@ -690,34 +690,34 @@ s32 fightEnd(FightWork *arg0) {
     }
     if (b->loseCount >= t) {
 first:
-        arg0->flags |= 0x4000;
-        if (arg0->flags & 0x20) {
-            fightRecordWin(arg0, ea, a, b, flag);
+        fight->flags |= 0x4000;
+        if (fight->flags & 0x20) {
+            fightRecordWin(fight, ea, a, b, flag);
         }
-        if (arg0->flags & 0x40) {
-            fightRecordLoss(arg0, eb, b, flag);
+        if (fight->flags & 0x40) {
+            fightRecordLoss(fight, eb, b, flag);
         }
-        arg0->step = 9;
+        fight->step = 9;
         return 1;
     }
     if (av >= t) {
 second:
-        arg0->flags |= 0x8000;
-        if (arg0->flags & 0x40) {
-            fightRecordWin(arg0, eb, b, a, flag);
+        fight->flags |= 0x8000;
+        if (fight->flags & 0x40) {
+            fightRecordWin(fight, eb, b, a, flag);
         }
-        if (arg0->flags & 0x20) {
-            fightRecordLoss(arg0, ea, a, flag);
+        if (fight->flags & 0x20) {
+            fightRecordLoss(fight, ea, a, flag);
         }
-        arg0->step = 9;
+        fight->step = 9;
         return 1;
     }
 end:
-    arg0->step = 8;
+    fight->step = 8;
     return 0;
 }
 
-s32 fightLoserLeaves(FightWork *arg0, s32 arg1) {
+s32 fightLoserLeaves(FightWork *fight, s32 arg1) {
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 r;
     Player *a, *b;
@@ -731,10 +731,10 @@ s32 fightLoserLeaves(FightWork *arg0, s32 arg1) {
         return 0;
     }
     gameCheckContinue(0);
-    if (!(arg0->flags & 0x40000)) {
+    if (!(fight->flags & 0x40000)) {
         switch (arg1) {
         case 0:
-            if (arg0->flags & 0x40) {
+            if (fight->flags & 0x40) {
                 if (gameWork.mode != 2 && gameWork.mode != 6 && gameWork.mode != 9) {
                     playerLose(b, 0);
                 }
@@ -742,7 +742,7 @@ s32 fightLoserLeaves(FightWork *arg0, s32 arg1) {
             }
             break;
         case 1:
-            if (arg0->flags & 0x20) {
+            if (fight->flags & 0x20) {
                 if (gameWork.mode != 2 && gameWork.mode != 6 && gameWork.mode != 9) {
                     playerLose(a, 0);
                 }
@@ -751,7 +751,7 @@ s32 fightLoserLeaves(FightWork *arg0, s32 arg1) {
             break;
         }
     }
-    if (arg0->flags & 0x30000) {
+    if (fight->flags & 0x30000) {
         return r;
     }
     return 0;

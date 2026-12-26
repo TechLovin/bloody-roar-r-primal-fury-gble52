@@ -244,7 +244,7 @@ u16 OSGetFontEncode(void) {
 }
 
 s32 __OSReadROM(s32, s32, s32);
-void ReadROM(s32 arg0, s32 arg1, s32 arg2) {
+void ReadROM(s32 buffer, s32 arg1, s32 offset) {
     s32 n;
     while (arg1 > 0) {
         if (arg1 <= 0x100) {
@@ -253,10 +253,10 @@ void ReadROM(s32 arg0, s32 arg1, s32 arg2) {
             n = 0x100;
         }
         arg1 -= n;
-        while (__OSReadROM(arg0, n, arg2) == 0) {
+        while (__OSReadROM(buffer, n, offset) == 0) {
         }
-        arg2 += n;
-        arg0 += n;
+        offset += n;
+        buffer += n;
     }
 }
 

@@ -82,7 +82,7 @@ s32 selectUpdate(SelectWork *work, SelectView *view, s32 arg2);
 s32 selectDrawHelp(SelectWork *work, SelectView *view, s32 unused2);
 void selectCamCreate(void);
 void selectCamFree(void);
-void selectLightCreate(void *arg0, s32 unused1, s32 unused2);
+void selectLightCreate(void *file, s32 unused1, s32 unused2);
 void selectLightFree(void);
 void selectClearWork(SelectView *view);
 void selectInitIcons(SelectWork *work);
@@ -91,7 +91,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot);
 s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot);
 s32 selectOpenOptions(SelectWork *obj, SelectView *par, s32 unused2);
 s32 selectMoveOption(SelectWork *unused0, SelectView *view, s32 unused2);
-s32 selectSlideStage(SelectWork *arg0, SelectView *arg1, s32 arg2);
+s32 selectSlideStage(SelectWork *work, SelectView *view, s32 arg2);
 s32 selectAnimHidden(); /* no parameter list: its caller passes a third argument */
 
 #endif

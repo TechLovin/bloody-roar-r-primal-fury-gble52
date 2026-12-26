@@ -200,14 +200,14 @@ void spAtkUpdate(Chr *p, int arg1) {
     }
 }
 
-void chrPrintSpAtk(Chr *arg0, s32 unused1) {
-    dbgPrintf("SPATK(%04X,%02X,%d)\n", arg0->spAtkFlags, arg0->spAtkPriority, arg0->spAtkTime);
+void chrPrintSpAtk(Chr *chr, s32 unused1) {
+    dbgPrintf("SPATK(%04X,%02X,%d)\n", chr->spAtkFlags, chr->spAtkPriority, chr->spAtkTime);
 }
 
-void chrPrintJpAtk(Chr *arg0, s32 unused1) {
-    dbgPrintf("JPATK(%04X,%02X,%d)\n", arg0->jpAtkFlags, arg0->jpAtkPriority, arg0->jpAtkTime);
+void chrPrintJpAtk(Chr *chr, s32 unused1) {
+    dbgPrintf("JPATK(%04X,%02X,%d)\n", chr->jpAtkFlags, chr->jpAtkPriority, chr->jpAtkTime);
 }
 
-void chrPrintThrow(Chr *arg0, s32 unused1) {
-    dbgPrintf("THROW(%04X,%02X,%d) CNT%x\n", arg0->throwFlags, arg0->throwPriority, arg0->throwInputTime, arg0->throwTime);
+void chrPrintThrow(Chr *chr, s32 unused1) {
+    dbgPrintf("THROW(%04X,%02X,%d) CNT%x\n", chr->throwFlags, chr->throwPriority, chr->throwInputTime, chr->throwTime);
 }

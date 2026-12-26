@@ -68,12 +68,12 @@ void parLoad(void *ptl, void *txg, void *ref) {
     }
 }
 
-void parInit(s32 arg0, s32 arg1, s32 arg2) {
+void parInit(s32 arg0, s32 arg1, s32 num) {
     s32 parTask(); /* keeps it from being inlined */
     parActive = 1;
     psInit(arg0);
     psInitGenerators(arg1);
-    psInitAppSRT(arg2, sizeof(HSD_psAppSRT));
+    psInitAppSRT(num, sizeof(HSD_psAppSRT));
     psSetCallbackTable(parCallbackTable);
     HSD_JObjSetSPtclCallback(psStartGeneratorJObjDelayed);
     HSD_JObjSetDPtclCallback(psStartGeneratorJObj);
@@ -118,10 +118,10 @@ void parKillRange(u32 lo, u32 hi) {
     }
 }
 
-s32 parTask(ParTask *arg0, u32 arg1) {
+s32 parTask(ParTask *task, u32 arg1) {
     if (arg1 != 0) {
         if (arg1 & 1) {
-            arg0->state = 0xF0;
+            task->state = 0xF0;
             return 1;
         }
         if ((arg1 & 0x800) && sysWork.msg == 0x3E9) {
@@ -130,9 +130,9 @@ s32 parTask(ParTask *arg0, u32 arg1) {
         }
         return 0;
     }
-    switch (arg0->state) {
+    switch (task->state) {
     case 0:
-        arg0->state = 1;
+        task->state = 1;
     case 1:
         if (pauseState.active != 0) {
             return 0;
@@ -142,7 +142,7 @@ s32 parTask(ParTask *arg0, u32 arg1) {
         break;
     case 0xF0:
     case 0xF1:
-        parTaskFree(arg0);
+        parTaskFree(task);
         break;
     }
     return 0;
