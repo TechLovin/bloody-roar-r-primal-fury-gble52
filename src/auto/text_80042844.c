@@ -1333,10 +1333,10 @@ s32 camGetAngleY(s32 unused) {
     return -mathAtan2(mtx[2][0], mtx[2][2]);
 }
 
-f32 stageGetFighterDepth(FightCam *cam) {
+f32 stageGetFighterDepth(FightCam *cam, s32 unused1) {
     f32 a[3];
     f32 b[3];
-    f32 pad[12]; /* needs 48 more bytes of frame here; cause unknown */
+    f32 pad[11]; /* needs 44 more bytes of frame here; cause unknown */
     HSD_GObj *r;
     HSD_CObj *t30;
     Chr *o1;

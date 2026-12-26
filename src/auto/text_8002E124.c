@@ -314,27 +314,27 @@ s32 nameEntryDrawHelp(s32 unused0, s32 unused1) {
     textPutPos(0x60, 0x1AE);
     textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(-0x7F01);
-    textPutStringPtr((u32)"ENTER:");
+    textPutStringPtr("ENTER:");
     textPutPos(0xC8, 0x1AE);
     textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(0x40FF40FF);
-    textPutStringPtr((u32)"A");
+    textPutStringPtr("A");
     textPutPos(0xE0, 0x1B2);
     textPutSizeDepth(0xC, 0xC, 0);
     textPutColor(0x40FF40FF);
-    textPutStringPtr((u32)"BUTTON");
+    textPutStringPtr("BUTTON");
     textPutPos(0x148, 0x1AE);
     textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(-0x7F01);
-    textPutStringPtr((u32)"CANCEL:");
+    textPutStringPtr("CANCEL:");
     textPutPos(0x1C0, 0x1AE);
     textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(0xFF4040FF);
-    textPutStringPtr((u32)"B");
+    textPutStringPtr("B");
     textPutPos(0x1D8, 0x1B2);
     textPutSizeDepth(0xC, 0xC, 0);
     textPutColor(0xFF4040FF);
-    textPutStringPtr((u32)"BUTTON");
+    textPutStringPtr("BUTTON");
     return 0;
 }
 

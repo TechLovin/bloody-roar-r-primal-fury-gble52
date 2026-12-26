@@ -1545,9 +1545,10 @@ void textPutEnd(void) {
     }
 }
 
-void textPutStringPtr(u32 str) {
+void textPutStringPtr(char *text) {
     u8 *q;
     s32 i;
+    u32 str = (u32) text;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x81;

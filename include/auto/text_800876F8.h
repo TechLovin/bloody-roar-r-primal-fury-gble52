@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-s32 menuTestRun(); /* no parameter list: the caller passes an argument */
+s32 menuTestRun(s32 unused0);
 void menuTestOpen(u32 item);
 void menuTestClose(s32 item);
 

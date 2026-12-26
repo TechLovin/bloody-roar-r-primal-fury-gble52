@@ -1760,7 +1760,7 @@ void editAttackFlagsPrint(s32 *src, u32 mask, u32 op, u32 *entry) {
     }
 }
 
-void fxSendClear(void) {
+void fxSendClear(Chr *unused0) {
     sysWork.msg = 0x3E9;
     taskSendAll(0x800);
 }

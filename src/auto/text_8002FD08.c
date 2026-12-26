@@ -105,12 +105,10 @@ void fightKoReplay(FightWork *fight, s32 unused1) {
     case 2:
         s->koTime = s->koTime + 1;
         if (s->koTime >= 10) {
-            s32 t;
             fadeSetFlags(1);
             s->koTime = 0;
-            t = s->koStep;
-            s->koStep = t + 1;
-            fxSendClear(0, t);
+            s->koStep++;
+            fxSendClear(0);
             sysWork.msgArgs[0] = 0x1A;
             taskSendAll(0x1000);
         }
@@ -165,12 +163,10 @@ void fightKoReplay(FightWork *fight, s32 unused1) {
         {
             s->koTime++;
             if (replayState(-1) == 4 || s->koTime > 0x2D) {
-                s32 u;
                 fadeSetFlags(1);
                 s->koTime = 0;
-                u = s->koStep;
-                s->koStep = u + 1;
-                fxSendClear(0, u);
+                s->koStep++;
+                fxSendClear(0);
             }
         }
         break;
@@ -655,8 +651,7 @@ void fightRecordLoss(FightWork *a, Player *player, Chr *b, s32 vsCpu) {
     }
 }
 
-s32 fightEnd(FightWork *fight) {
-    s32 sp8[2];
+s32 fightEnd(FightWork *fight, s32 unused1) {
     s32 flag;
     Chr *a = gameWork.chrs[0];
     Chr *b = gameWork.chrs[1];

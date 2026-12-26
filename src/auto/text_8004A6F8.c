@@ -755,21 +755,21 @@ s32 pauseQuitTask(PauseQuit *p, u32 msg) {
         textPutColor(-1);
         textPutSize(0x12, 0x12);
         textPutPos(0x125, 0x60);
-        textPutStringPtr((u32)"QUIT\n");
+        textPutStringPtr("QUIT\n");
         col = 0xA0A0A0FF;
         if (p->sel == 0) {
             col = 0xFF8020FF;
         }
         textPutColor(col);
         textPutPos(0x113, 0x76);
-        textPutStringPtr((u32)"YES   \n");
+        textPutStringPtr("YES   \n");
         col = 0xA0A0A0FF;
         if (p->sel != 0) {
             col = 0xFF8020FF;
         }
         textPutColor(col);
         textPutPos(0x113, 0x76);
-        textPutStringPtr((u32)"    NO\n");
+        textPutStringPtr("    NO\n");
         textPutFlagsAnd(-3);
         if (p->pad->repeat & 0xC0003) {
             sndRequest(0x300, 8, 0x7F00, 0);
@@ -1295,16 +1295,16 @@ decide:
         if (sysWork.frame & 2) {      \
             textPutColor(-1);                    \
         }                                       \
-        textPutStringPtr((u32)"<");        \
+        textPutStringPtr("<");        \
         textPutColor(color);                     \
         textPutSize(0x12, 0x12);                \
         trainingArrowAnim++;                         \
     } else {                                    \
         textPutX(x);                         \
         if (selected) {                         \
-            textPutStringPtr((u32)"<");    \
+            textPutStringPtr("<");    \
         } else {                                \
-            textPutStringPtr((u32)" ");    \
+            textPutStringPtr(" ");    \
         }                                       \
     }
 
@@ -1315,14 +1315,14 @@ decide:
         if (sysWork.frame & 2) {      \
             textPutColor(-1);                    \
         }                                       \
-        textPutStringPtr((u32)">\n");        \
+        textPutStringPtr(">\n");        \
         textPutColor(color);                     \
         textPutSize(0x12, 0x12);                \
         trainingArrowAnim--;                         \
     } else if (selected) {                      \
-        textPutStringPtr((u32)">\n");        \
+        textPutStringPtr(">\n");        \
     } else {                                    \
-        textPutStringPtr((u32)" \n");        \
+        textPutStringPtr(" \n");        \
     }
 
 /* moves to where the value text is centered between the arrows */
@@ -1491,7 +1491,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
             textPutMoveX(-3);
             break;
         }
-        textPutStringPtr((u32) trainingActionNames[a->action]);
+        textPutStringPtr((char *) trainingActionNames[a->action]);
         textPutSize(0x12, 0x12);
         textPutX(9.0f + ((f32)(s16)x + size[0] - 18.0f));
         DRAW_RIGHT_ARROW();
@@ -1511,7 +1511,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingOnOffNames[a->quickRecovery], 0x12);
-        textPutStringPtr((u32) trainingOnOffNames[a->quickRecovery]);
+        textPutStringPtr((char *) trainingOnOffNames[a->quickRecovery]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
@@ -1530,11 +1530,11 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         if (a->airRecovery > 1) {
             CENTER_VALUE(trainingAirNames[a->airRecovery], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr((u32) trainingAirNames[a->airRecovery]);
+            textPutStringPtr((char *) trainingAirNames[a->airRecovery]);
             textPutSize(0x12, 0x12);
         } else {
             CENTER_VALUE(trainingAirNames[a->airRecovery], 0x12);
-            textPutStringPtr((u32) trainingAirNames[a->airRecovery]);
+            textPutStringPtr((char *) trainingAirNames[a->airRecovery]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
@@ -1552,7 +1552,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingCounterNames[a->counterHit], 0x12);
-        textPutStringPtr((u32) trainingCounterNames[a->counterHit]);
+        textPutStringPtr((char *) trainingCounterNames[a->counterHit]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
@@ -1569,7 +1569,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingBeastNames[a->beastorize], 0x12);
-        textPutStringPtr((u32) trainingBeastNames[a->beastorize]);
+        textPutStringPtr((char *) trainingBeastNames[a->beastorize]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
@@ -1588,11 +1588,11 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         if (a->evadeThrows > 1) {
             CENTER_VALUE(trainingEvadeNames[a->evadeThrows], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr((u32) trainingEvadeNames[a->evadeThrows]);
+            textPutStringPtr((char *) trainingEvadeNames[a->evadeThrows]);
             textPutSize(0x12, 0x12);
         } else {
             CENTER_VALUE(trainingEvadeNames[a->evadeThrows], 0x12);
-            textPutStringPtr((u32) trainingEvadeNames[a->evadeThrows]);
+            textPutStringPtr((char *) trainingEvadeNames[a->evadeThrows]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
@@ -1610,7 +1610,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingOnOffNames[a->risingAttack], 0x12);
-        textPutStringPtr((u32) trainingOnOffNames[a->risingAttack]);
+        textPutStringPtr((char *) trainingOnOffNames[a->risingAttack]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
@@ -1632,11 +1632,11 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         if (a->gaugeRecovery == 3) {
             CENTER_VALUE(trainingGaugeNames[a->gaugeRecovery], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr((u32) trainingGaugeNames[a->gaugeRecovery]);
+            textPutStringPtr((char *) trainingGaugeNames[a->gaugeRecovery]);
             textPutSize(0x12, 0x12);
         } else {
             CENTER_VALUE(trainingGaugeNames[a->gaugeRecovery], 0x12);
-            textPutStringPtr((u32) trainingGaugeNames[a->gaugeRecovery]);
+            textPutStringPtr((char *) trainingGaugeNames[a->gaugeRecovery]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
@@ -1651,11 +1651,11 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         if (a->block == 1) {
             CENTER_VALUE(trainingBlockNames[a->block], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr((u32) trainingBlockNames[a->block]);
+            textPutStringPtr((char *) trainingBlockNames[a->block]);
             textPutSize(0x12, 0x12);
         } else {
             CENTER_VALUE(trainingBlockNames[a->block], 0x12);
-            textPutStringPtr((u32) trainingBlockNames[a->block]);
+            textPutStringPtr((char *) trainingBlockNames[a->block]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
@@ -1669,7 +1669,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         DRAW_LABEL(trainingLabelWidth, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingOnOffNames[a->allDisplay], 0x12);
-        textPutStringPtr((u32) trainingOnOffNames[a->allDisplay]);
+        textPutStringPtr((char *) trainingOnOffNames[a->allDisplay]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
@@ -1682,7 +1682,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         DRAW_LABEL(trainingLabelWidth, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingOnOffNames[a->inputDisplay], 0x12);
-        textPutStringPtr((u32) trainingOnOffNames[a->inputDisplay]);
+        textPutStringPtr((char *) trainingOnOffNames[a->inputDisplay]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;

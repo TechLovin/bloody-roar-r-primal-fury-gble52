@@ -28,7 +28,7 @@ s32 aramFileIsFile(char *name);
 u32 aramFileGetLength(char *name);
 u32 aramFileRead(char *name, s32 dst);
 s32 aramFileReadSize(s32 arg, s32 dst, s32 offset, s32 size);
-void aramFileCompact(); /* no parameter list: callers pass different arguments */
+void aramFileCompact(s32 unused0);
 void aramFileReport(s32 listFiles);
 
 #endif

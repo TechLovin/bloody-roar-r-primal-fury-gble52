@@ -215,8 +215,7 @@ void sndReverbOff(void) {
     sndChorusLevel = 0;
 }
 
-void sndReverbSetMode(s32 mode, s32 reverbLevel, s32 chorusLevel) {
-    f32 t;
+void sndReverbSetMode(s32 mode, s32 reverbLevel, s32 chorusLevel, s32 unused3) {
     switch (mode) {
     case 0:
     default:
@@ -232,32 +231,28 @@ void sndReverbSetMode(s32 mode, s32 reverbLevel, s32 chorusLevel) {
         sndReverb.mix = 1.0f;
         break;
     case 2:
-        t = 0.5f;
-        sndReverb.time = t;
+        sndReverb.time = 0.5f;
         sndReverb.preDelay = 0.01f;
-        sndReverb.damping = t;
-        t = 1.0f;
-        sndReverb.coloration = t;
+        sndReverb.damping = 0.5f;
+        sndReverb.coloration = 1.0f;
         sndReverb.crosstalk = 0.55f;
-        sndReverb.mix = t;
+        sndReverb.mix = 1.0f;
         break;
     case 3:
-        t = 1.0f;
-        sndReverb.time = t;
+        sndReverb.time = 1.0f;
         sndReverb.preDelay = 0.025f;
-        sndReverb.damping = t;
-        sndReverb.coloration = t;
+        sndReverb.damping = 1.0f;
+        sndReverb.coloration = 1.0f;
         sndReverb.crosstalk = 0.0f;
         sndReverb.mix = 0.7f;
         break;
     case 4:
-        t = 1.0f;
-        sndReverb.time = t;
+        sndReverb.time = 1.0f;
         sndReverb.preDelay = 0.01f;
         sndReverb.damping = 0.5f;
         sndReverb.coloration = 0.4f;
         sndReverb.crosstalk = 0.45f;
-        sndReverb.mix = t;
+        sndReverb.mix = 1.0f;
         break;
     }
     sndDelay.delay[0] = 0xAA;

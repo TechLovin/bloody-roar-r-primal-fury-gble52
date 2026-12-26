@@ -3178,7 +3178,7 @@ s32 selectAnimRandom(SelectWork *obj, SelectView *par) {
 
 static s32 selectHiddenTimers[2];
 static const u8 selectHiddenPics[5] = { 0x15, 0x16, 0x17, 0x18, 0x19 };
-s32 selectAnimHidden(SelectWork *unused0, SelectView *view) {
+s32 selectAnimHidden(SelectWork *unused0, SelectView *view, s32 unused2) {
     s32 mask[2] = { 0x4000000, 0x8000000 };
     s32 i;
     Options *options = &optionData;
@@ -3220,8 +3220,7 @@ s32 selectAnimHidden(SelectWork *unused0, SelectView *view) {
                 break;
             }
             case 2: {
-                Obj2d *o = view->icons[i][18];
-                if (!(o->animFlags & 4)) {
+                if (!(view->icons[i][18]->animFlags & 4)) {
                     selectHiddenTimers[i] = 10;
                     view->hiddenState[i] = 3;
                 }

@@ -27,11 +27,10 @@
 
 static u8 lbl_801AC8F0[24];
 
-s32 menuTestRun() {
+s32 menuTestRun(s32 unused0) {
     SysWork *g;
     u32 *cnt;
     s32 *res;
-    s32 neg;
 
     assetReport(0);
     fn_800C9A68();
@@ -47,12 +46,11 @@ s32 menuTestRun() {
     cnt = &g->padCount;
     while (*res >= 0) {
         *cnt = HSD_PadGetRawQueueCount();
-        neg = -1;
         while (*cnt != 0) {
             padUpdate();
             if (pauseUpdate(&padAll) < 0) {
                 taskSendAll(1);
-                *res = neg;
+                *res = -1;
             }
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();

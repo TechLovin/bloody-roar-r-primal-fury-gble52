@@ -47,7 +47,7 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
     switch ((*p >> 16) & 0xFF) {
     case 0:
         p++;
-        textPutStringPtr((u32)p);
+        textPutStringPtr((char *) p);
         for (;;) {
             if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {
                 break;
@@ -212,7 +212,7 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
         if ((u32)*a != 0) {
             textPutNumber(q[7], q[8]);
         } else {
-            textPutStringPtr((u32)&q[7]);
+            textPutStringPtr((char *) &q[7]);
         }
         textPutFlagsAnd(~q[6]);
         p++;

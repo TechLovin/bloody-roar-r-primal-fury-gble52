@@ -916,13 +916,13 @@ s32 gameGetContinueCount(s32 unused0) {
     return -1;
 }
 
-void gameCheckContinue(void) {
+void gameCheckContinue(s32 unused0) {
     GSt *g = &gameWork;
     Player *e;
     Player *e2;
     s32 i;
     s32 n;
-    s32 tmp[4];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     e = e2 = &g->players[0];
     switch (gameWork.mode) {
     case 0: case 1: case 3: case 4: case 5: case 7: case 8:

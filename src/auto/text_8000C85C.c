@@ -367,11 +367,7 @@ static inline void readAramReq(char *req, s32 offset, s32 dst, s32 size) {
     }
 }
 
-static inline ListNode *getEntries(AramFiles *files) {
-    return files->head.next;
-}
-
-void aramFileCompact(void) {
+void aramFileCompact(s32 unused0) {
     u32 min;
     ListNode *p;
     AramFile *best;
@@ -385,7 +381,7 @@ void aramFileCompact(void) {
     while (1) {
         best = NULL;
         min = aramFileAreaSize;
-        for (p = getEntries(files); p->item != LIST_END; p = p->next) {
+        for (p = files->head.next; p->item != LIST_END; p = p->next) {
             if (!(((AramFile *) p->item)->flags & 0x80000000) && ((AramFile *) p->item)->offset < min) {
                 best = p->item;
                 min = ((AramFile *) p->item)->offset;
@@ -404,7 +400,7 @@ void aramFileCompact(void) {
             heapFree(&mainHeap, buf);
         }
     }
-    for (p = getEntries(files); p->item != LIST_END; p = p->next) {
+    for (p = files->head.next; p->item != LIST_END; p = p->next) {
         ((AramFile *) p->item)->flags &= 0x7FFFFFFF;
     }
 }

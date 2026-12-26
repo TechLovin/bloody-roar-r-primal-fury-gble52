@@ -18,7 +18,7 @@ typedef struct MovieReadBlock {
 void hvqmReadDone(s32 result);
 void *hvqmReadThread(void *unused);
 s32 hvqmReadGetStatus(void);
-s32 hvqmRead(); /* no parameter list: callers pass different arguments */
+s32 hvqmRead(void *dst, s32 size);
 s32 hvqmReadStop(OSThread *thread);
 OSThread *hvqmReadStart(MoviePlayer *player, char *name, s32 blockSize, s32 blockCount);
 void hvqmReadInit(void);

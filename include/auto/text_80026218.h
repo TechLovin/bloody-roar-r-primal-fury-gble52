@@ -31,7 +31,7 @@ void editSe(Script *script, ScrThread *thread, u32 *entry);
 void editZan(Script *script, ScrThread *thread, u32 *entry);
 void editAttackFlags(Script *script, ScrThread *thread, u32 *entry);
 void editAttackFlagsPrint(s32 *src, u32 mask, u32 op, u32 *entry);
-void fxSendClear(); /* no parameter list: callers pass different arguments */
+void fxSendClear(Chr *unused0);
 void fxSendBeastEnd(Chr *chr, s32 unused1);
 
 extern s32 editFoundIndex;

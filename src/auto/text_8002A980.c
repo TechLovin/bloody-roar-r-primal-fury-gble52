@@ -22,22 +22,18 @@ static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
     dst[2] = *z;
 }
 
-void hitEffectGuard(Chr *chr, f32 *pos, s32 damageDir, s32 attackAngle) {
+void hitEffectGuard(Chr *chr, f32 *pos, s32 damageDir, s32 attackAngle, s32 unused4) {
     FightWork *fight;
     LightSlot *slot;
     HSD_LObj *lobj;
-    s32 zero;
-    f32 one;
-    f32 two;
     if (!(chr->enemy->moveSetFlags & 0x40)) {
         sysWork.workVec[0].x = pos[0];
         sysWork.workVec[0].y = pos[1];
         sysWork.workVec[0].z = pos[2];
         vecFromLatLong(&sysWork.workVec[1].x, attackAngle - 0x4000, damageDir + 0x4000);
         sysWork.msgFloats[0] = -60.0f;
-        zero = 0;
-        sysWork.msgPtrs[0] = (void *) zero;
-        sysWork.msgTarget = zero;
+        sysWork.msgPtrs[0] = NULL;
+        sysWork.msgTarget = 0;
         sysWork.msg = 2;
         taskSendList(0x10, 0x800, 1);
         fight = gameWork.fight;
@@ -46,12 +42,12 @@ void hitEffectGuard(Chr *chr, f32 *pos, s32 damageDir, s32 attackAngle) {
         HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
         slot = fightLightSet(fight, lobj, 0, 0);
         slot->flags = 1;
-        slot->x6 = zero;
+        slot->x6 = 0;
         slot->blend = 1.0f;
         slot->speed = -0.05f;
-        slot->to[0] = one = 0.8f;
+        slot->to[0] = 0.8f;
         slot->to[1] = 0.2f;
-        slot->to[2] = one;
+        slot->to[2] = 0.8f;
         slot->from[0] = 0.0f;
         slot->from[1] = 0.0f;
         slot->from[2] = 0.0f;
@@ -455,8 +451,7 @@ void chrTrailGlow(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 un
     }
 }
 
-void chrTrailParticle(Chr *chr, s32 joint, s32 delay, s32 life) {
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
+void chrTrailParticle(Chr *chr, s32 joint, s32 delay, s32 life, s32 unused4, s32 unused5) {
     ChrTrailParticle *e;
     FxTrailParticle *r;
     Vec *p;

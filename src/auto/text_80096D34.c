@@ -3575,11 +3575,10 @@ void testNormalInit(void) {
 
 s32 testGame(void) {
     static const GXColor clear = { 0, 0, 0, 0xFF };
-    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
+    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     s32 *state = &sysWork.result;
     switch (*state) {
     case 0: {
-        s32 t;
         drawInit(0x100, 0);
         optionData.roundTime = 4;
         dbgRunGameMenu(0);
@@ -3601,9 +3600,8 @@ s32 testGame(void) {
         pauseInit(1);
         frameInit(0);
         frameLoopBegin();
-        t = *state;
-        *state = t + 1;
-        testFrameStart(t);
+        (*state)++;
+        testFrameStart();
         break;
     }
     case 1: {
@@ -4670,11 +4668,11 @@ s32 faceEditTask(void *menu, u32 msg) {
 
 s32 testFaceEdit(void) {
     static const GXColor clear = { 0, 0, 0, 0xFF };
-    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
+    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     SysWork *g = &sysWork;
     s32 *st = &g->result;
     u32 *cnt;
-    s32 i, t;
+    s32 i;
 
     switch (*st) {
     case 0:
@@ -4698,9 +4696,8 @@ s32 testFaceEdit(void) {
         frameInit(0);
         frameLoopBegin();
         boneSetWind(0.0f, 0.0f, 0.0f);
-        t = *st;
-        *st = t + 1;
-        testFrameStart(t);
+        (*st)++;
+        testFrameStart();
         break;
     case 1:
         testFrameWait();
@@ -4861,11 +4858,11 @@ s32 seqEditTask(s32 *state, u32 msg) {
 
 s32 testSeqEdit(void) {
     static const GXColor clear = { 0, 0, 0, 0xFF };
-    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
+    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     SysWork *g = &sysWork;
     s32 *st = &g->result;
     u32 *cnt;
-    s32 i, t;
+    s32 i;
 
     switch (*st) {
     case 0:
@@ -4889,9 +4886,8 @@ s32 testSeqEdit(void) {
         frameInit(0);
         frameLoopBegin();
         boneSetWind(0.0f, 0.0f, 0.0f);
-        t = *st;
-        *st = t + 1;
-        testFrameStart(t);
+        (*st)++;
+        testFrameStart();
         break;
     case 1:
         testFrameWait();

@@ -76,14 +76,13 @@ u32 reloadMT(void) {
     return s1 ^ (s1 >> 18);
 }
 
-void viewSpeedTest(void) {
+void viewSpeedTest(s32 unused0) {
     s32 i;
     f32 sum;
     u32 start;
     s32 j; /* also the sums of the integer tests */
     volatile f32 v;
     s16 s;
-    s32 pad; /* needs 4 more bytes of frame below s: s and v sit 4 too low without it */
 
     sum = 0.0f;
     start = OSTicksToMicroseconds(OSGetTick());

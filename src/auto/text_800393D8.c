@@ -46,9 +46,8 @@ void moveApply(Chr *chr, s32 unused1) {
     modelRotate(chr->model, chr->turnDelta);
 }
 
-void moveStoreDelta(Chr *chr) {
+void moveStoreDelta(Chr *chr, s32 unused1) {
     f32 v[3];
-    f32 a;
     modelGetPos(chr->model, v);
     chr->lastMove[0] = v[0] - chr->pos[0];
     chr->lastMove[1] = v[1] - chr->pos[1];
@@ -265,7 +264,7 @@ static inline f32 tbl_cos(s32 angle) {
     return sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
-void moveUpdateJump(Chr *chr) {
+void moveUpdateJump(Chr *chr, s32 unused1) {
     f32 r;
     f32 a;
     f32 b;
@@ -279,8 +278,8 @@ void moveUpdateJump(Chr *chr) {
     if (!(d < 0.05) || !(d > -0.05) || b != 0.0f || a != 0.0f) {
         if (!(chr->moveSetFlags & 0x2000) && (a != 0.0f || b != 0.0f)) {
             angle = chr->jumpDir + (chr->angle + chr->turnDelta);
-            chr->move[0] += chr->jumpSpeed * -tbl_sin(angle);
-            chr->move[2] += chr->jumpSpeed * tbl_cos(angle);
+            chr->move[0] += chr->jumpSpeed * -sinTable[((angle + 2) >> 2) & 0x3FFF];
+            chr->move[2] += chr->jumpSpeed * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
             chr->moveFlags |= 1;
             if (chr->jumpSpeed > 0.0f) {
                 chr->jumpSpeed += chr->jumpAccel;
@@ -381,10 +380,10 @@ void moveUpdateSpeed(Chr *chr, s32 unused1) {
     }
 }
 
-void moveSnapToEnemy(Chr *chr) {
+void moveSnapToEnemy(Chr *chr, s32 unused1) {
     f32 v[3];
     f32 w[4];
-    f32 t[3];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     MtxPtr mtx;
     s32 f;
     if (chr->effectFlags & 0x60000) {

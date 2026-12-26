@@ -82,6 +82,6 @@ void fightCamGetTargetMtx(f32 *out, Chr *a, s32 ia, s32 ib, s32 flag);
 HSD_CObj *mirrorCamInit(void);
 HSD_CObj *camGetCObj(s32 unused);
 s32 camGetAngleY(s32 unused);
-f32 stageGetFighterDepth(); /* no parameter list: callers pass different arguments */
+f32 stageGetFighterDepth(FightCam *cam, s32 unused1);
 
 #endif

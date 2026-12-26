@@ -1164,7 +1164,7 @@ void boneRunCommands(Model *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
             Mtx m2;
             f32 s;
             if ((cmd->flags & 0x80) && !(p->flags & 0x200000)) {
-                mtxMultVecSR(w, q->mtx[0], &g[4]);
+                mtxMultVecSR(w, q->mtx, &g[4]);
                 axisToRot(w, w);
                 p->rot[2] = w[0];
                 p->rot[3] = w[1];

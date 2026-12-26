@@ -14,7 +14,7 @@ s32 fightCancelTime(struct FightWork *fight, s32 unused1);
 s32 fightNextRound(struct FightWork *fight, s32 unused1);
 void fightRecordWin(struct FightWork *fight, struct Player *player, struct Chr *chr, struct Chr *loser, s32 vsCpu);
 void fightRecordLoss(struct FightWork *a, struct Player *player, struct Chr *b, s32 vsCpu);
-s32 fightEnd(); /* no parameter list: callers pass different arguments */
+s32 fightEnd(FightWork *fight, s32 unused1);
 s32 fightLoserLeaves(struct FightWork *fight, s32 winner);
 
 #endif

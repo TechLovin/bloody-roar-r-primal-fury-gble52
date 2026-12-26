@@ -251,19 +251,19 @@ void mtxMultVec(f32 *out, MtxPtr m, f32 *v) {
     PSMTXMultVec(m, (Vec *) v, (Vec *) out);
 }
 
-void mtxMultVecSR(f32 *out, f32 *m, f32 *v) {
-    f32 t[12];
+void mtxMultVecSR(f32 *out, MtxPtr m, f32 *v) {
+    Mtx t;
     if (0.0f == absBits(v[2]) + (absBits(v[0]) + absBits(v[1]))) {
         out[0] = 0.0f;
         out[1] = 0.0f;
         out[2] = 0.0f;
         return;
     }
-    t[0] = m[0]; t[4] = m[4]; t[8] = m[8];
-    t[1] = m[1]; t[5] = m[5]; t[9] = m[9];
-    t[2] = m[2]; t[6] = m[6]; t[10] = m[10];
-    t[11] = 0.0f; t[7] = 0.0f; t[3] = 0.0f;
-    PSMTXMultVec((f32 (*)[4]) t, (Vec *) v, (Vec *) out);
+    t[0][0] = m[0][0]; t[1][0] = m[1][0]; t[2][0] = m[2][0];
+    t[0][1] = m[0][1]; t[1][1] = m[1][1]; t[2][1] = m[2][1];
+    t[0][2] = m[0][2]; t[1][2] = m[1][2]; t[2][2] = m[2][2];
+    t[2][3] = 0.0f; t[1][3] = 0.0f; t[0][3] = 0.0f;
+    PSMTXMultVec(t, (Vec *) v, (Vec *) out);
 }
 
 s32 vecNormalize(f32 *dst, f32 *src, u8 axis) {

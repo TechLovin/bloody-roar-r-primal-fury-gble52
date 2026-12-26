@@ -190,7 +190,7 @@ s32 gameCountPlayers(s32 withContinue);
 s32 gameCountActive(s32 unused);
 s32 gameCountContinue(s32 unused);
 s32 gameGetContinueCount(s32 unused0);
-void gameCheckContinue(); /* no parameter list: callers pass different arguments */
+void gameCheckContinue(s32 unused0);
 s32 gameCountJoined(s32 unused0);
 void gameSetWinner(Player *player, s32 force);
 s32 gameSkipPressed(s32 allowA);

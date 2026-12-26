@@ -117,21 +117,19 @@ s32 colSphereSphere(ColShape *a, ColShape *b, f32 *out) {
     if (!(a->flags & 0x10000)) {
         ra = a->radius;
     } else {
-        f32 x = a->radius;
-        t[0] = x;
+        t[0] = a->radius;
         t[1] = 0.0f;
         t[2] = 0.0f;
-        mtxMultVecSR(t, a->mtx, t, x);
+        mtxMultVecSR(t, a->mtx, t);
         ra = PSVECMag((Vec *) t);
     }
     if (!(b->flags & 0x10000)) {
         ra = ra + b->radius;
     } else {
-        f32 x = b->radius;
-        u[0] = x;
+        u[0] = b->radius;
         u[1] = 0.0f;
         u[2] = 0.0f;
-        mtxMultVecSR(u, b->mtx, u, x);
+        mtxMultVecSR(u, b->mtx, u);
         ra = ra + PSVECMag((Vec *) u);
     }
     out[0] = va[0] - vb[0];
@@ -161,12 +159,11 @@ s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
     if (!(a->flags & 0x10000)) {
         r29 = a->radius;
     } else {
-        f32 x = a->radius;
-        w[0] = x;
+        w[0] = a->radius;
         w[1] = 0.0f;
         w[2] = 0.0f;
         w[3] = 0.0f;
-        mtxMultVecSR(w, a->mtx, w, x);
+        mtxMultVecSR(w, a->mtx, w);
         r29 = PSVECMag((Vec *) w);
     }
     flags = b->flags;
@@ -368,12 +365,11 @@ s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
     if (!(a->flags & 0x10000)) {
         r30 = a->radius;
     } else {
-        f32 x = a->radius;
-        w[0] = x;
+        w[0] = a->radius;
         w[1] = 0.0f;
         w[2] = 0.0f;
         w[3] = 0.0f;
-        mtxMultVecSR(w, a->mtx, w, x);
+        mtxMultVecSR(w, a->mtx, w);
         r30 = PSVECMag((Vec *) w);
     }
     flags = b->flags;

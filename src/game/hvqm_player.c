@@ -213,9 +213,9 @@ void hvqmDecodeThread(void) {
         OSReceiveMessage((OSMessageQueue *) (b + 0x2310), (OSMessage *) &sp, 1);
         switch (sp) {
         case 4: {
-            u16 t = p->decodeLoopNo;
-            p->decodeLoopNo = t + 1;
-            hvqmRead(&p->header, sizeof(MovieHeader), t);
+            u16 loopNo = p->decodeLoopNo;
+            p->decodeLoopNo = loopNo + 1;
+            hvqmRead(&p->header, sizeof(MovieHeader));
             p->blockFrameNo = 0;
             p->blocksDone = 0;
             p->videoFramesDone = 0;

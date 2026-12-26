@@ -196,7 +196,7 @@ void textFlagsAnd(u32 mask);
 void textFlagsOr(u32 flags);
 void textSetFont(u8 font);
 void textPutEnd(void);
-void textPutStringPtr(); /* no parameter list: callers pass different arguments */
+void textPutStringPtr(char *text);
 void textPutString(const char *text);
 void textPutNumber(s32 value, s32 format);
 void textPutSizeDepth(u8 width, u8 height, s8 depth);

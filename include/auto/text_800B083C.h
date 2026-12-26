@@ -101,7 +101,7 @@ void mtxCopyTrans(MtxPtr src, MtxPtr dst);
 void mtxSwapAxes(void *src, void *dst);
 f32 truncDecimals(u32 decimals, f32 value);
 void mtxMultVec(f32 *out, MtxPtr m, f32 *v);
-void mtxMultVecSR(); /* no parameter list: callers pass different arguments */
+void mtxMultVecSR(f32 *out, MtxPtr m, f32 *v);
 s32 vecNormalize(f32 *dst, f32 *src, u8 axis);
 f32 vecGetYawDeg(Vec *v);
 void vecDirToAngleDeg(f32 *angle, f32 *dir);
@@ -157,6 +157,6 @@ HSD_LObj *objListLoadLObj(HSD_LObjDesc *desc);
 void lightDescSet(HSD_LObjDesc *desc, HSD_LObjDesc *next, HSD_WObjDesc *position, HSD_LightAttn *attn);
 s32 objListLoadJObj(HSD_Joint *joint);
 u8 testFrameWait(void);
-void testFrameStart(); /* no parameter list: callers pass different arguments */
+void testFrameStart(void);
 
 #endif

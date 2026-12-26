@@ -4,6 +4,6 @@
 #include "common.h"
 
 u32 reloadMT(void);
-void viewSpeedTest(); /* no parameter list: callers pass different arguments */
+void viewSpeedTest(s32 unused0);
 
 #endif

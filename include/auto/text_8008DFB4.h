@@ -9,7 +9,7 @@ s32 sndSystemInit(s32 unused0, s32 bgmVolume, s32 seVolume, s32 skipAram);
 s32 sndLoadCommonBanks(s32 unused0, s32 unused1);
 void sndReverbInit(void);
 void sndReverbOff(void);
-void sndReverbSetMode(); /* no parameter list: callers pass different arguments */
+void sndReverbSetMode(s32 mode, s32 reverbLevel, s32 chorusLevel, s32 unused3);
 int bgmSetVolume(int v);
 int seSetVolume(int v);
 void sndSetStereo(s32 stereo);

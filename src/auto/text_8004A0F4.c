@@ -72,7 +72,7 @@ void fightLightInit(FightWork *fight, s32 unused1) {
     }
 }
 
-s32 lightUpdateBlend(arg0, slot) void *arg0; LightSlot *slot; {
+s32 lightUpdateBlend(FightWork *unused0, LightSlot *slot, s32 unused2) {
     if (!(slot->flags & 1)) {
         return 0;
     }

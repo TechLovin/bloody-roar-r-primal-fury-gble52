@@ -184,49 +184,44 @@ s32 lightHideAll(s32 unused) {
     return i;
 }
 
-static inline HSD_LObj *lightNew(u32 flags, GXColor *color) {
-    HSD_LObj *lobj = HSD_LObjAlloc();
-    HSD_LObjSetFlags(lobj, flags);
-    HSD_LObjSetColor(lobj, *color);
-    return lobj;
-}
-
 HSD_LObj *lightCreateAmbient(s32 unused0, s32 unused1) {
-    extern void HSD_LObjSetColor(HSD_LObj *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
-    GXColor copy;
     HSD_LObj *lobj;
 
     lobj = HSD_LObjAlloc();
     HSD_LObjSetFlags(lobj, 0);
-    HSD_LObjSetColor(lobj, (copy = color, &copy));
+    HSD_LObjSetColor(lobj, color);
     return lobj;
 }
 
-HSD_LObj *lightCreateInfinite(void) {
+HSD_LObj *lightCreateInfinite(s32 unused0, s32 unused1) {
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     HSD_LObj *lobj;
 
-    lobj = lightNew(5, &color);
+    lobj = HSD_LObjAlloc();
+    HSD_LObjSetFlags(lobj, 5);
+    HSD_LObjSetColor(lobj, color);
     HSD_LObjSetPosition(lobj, &pos);
     return lobj;
 }
 
-HSD_LObj *lightCreatePoint(void) {
+HSD_LObj *lightCreatePoint(s32 unused0, s32 unused1) {
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     f32 ref_br = 0.0f;
     f32 ref_dist = 100.0f;
     Vec pos = { 0.0f, 0.0f, 0.0f };
     HSD_LObj *lobj;
 
-    lobj = lightNew(6, &color);
+    lobj = HSD_LObjAlloc();
+    HSD_LObjSetFlags(lobj, 6);
+    HSD_LObjSetColor(lobj, color);
     HSD_LObjSetPosition(lobj, &pos);
     HSD_LObjSetDistAttn(lobj, ref_dist, ref_br, GX_DA_OFF);
     return lobj;
 }
 
-HSD_LObj *lightCreateSpot(void) {
+HSD_LObj *lightCreateSpot(s32 unused0, s32 unused1) {
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     f32 cutoff = 90.0f;
     f32 ref_br = 0.0f;
@@ -235,7 +230,9 @@ HSD_LObj *lightCreateSpot(void) {
     Vec interest = { 1.0f, 1.0f, 1.0f };
     HSD_LObj *lobj;
 
-    lobj = lightNew(7, &color);
+    lobj = HSD_LObjAlloc();
+    HSD_LObjSetFlags(lobj, 7);
+    HSD_LObjSetColor(lobj, color);
     HSD_LObjSetPosition(lobj, &pos);
     HSD_LObjSetInterest(lobj, &interest);
     HSD_LObjSetDistAttn(lobj, ref_dist, ref_br, GX_DA_OFF);

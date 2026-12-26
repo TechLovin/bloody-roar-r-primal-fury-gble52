@@ -14,9 +14,9 @@ void lightGXProc(HSD_GObj *gobj, u32 pass);
 s32 lightShowAll(s32 unused);
 s32 lightHideAll(s32 unused);
 HSD_LObj *lightCreateAmbient(s32 unused0, s32 unused1);
-HSD_LObj *lightCreateInfinite(); /* no parameter list: callers pass different arguments */
-HSD_LObj *lightCreatePoint(); /* no parameter list: callers pass different arguments */
-HSD_LObj *lightCreateSpot(); /* no parameter list: callers pass different arguments */
+HSD_LObj *lightCreateInfinite(s32 unused0, s32 unused1);
+HSD_LObj *lightCreatePoint(s32 unused0, s32 unused1);
+HSD_LObj *lightCreateSpot(s32 unused0, s32 unused1);
 HSD_Fog *fogCreate(void *model, s32 unused1);
 HSD_Fog *fogLoad(void *file, s32 flags);
 s32 fn_80013AC4(HSD_RObj *unused);
