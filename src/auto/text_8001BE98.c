@@ -104,7 +104,7 @@ void chrSetMotionRate(Chr *o, s32 frames, f32 from, f32 to) {
     if (!(o->stateFlags & 0x10)) {
         o->rateFrom = from;
         o->rateTo = to;
-        o->rateScale = (o->rateTo - o->rateFrom) / ((f32)frames / 60.0f);
+        o->rateScale = (o->rateTo - o->rateFrom) / (frames / 60.0f);
     }
 }
 
@@ -112,7 +112,7 @@ void chrSetMotionRateAdd(Chr *o, s32 frames, f32 from, f32 to) {
     if (!(o->stateFlags & 0x10)) {
         o->rateFrom = from;
         o->rateTo = to;
-        o->rateScale = (o->rateTo - o->rateFrom) / ((f32)frames / 60.0f + (o->rateTo - o->rateFrom));
+        o->rateScale = (o->rateTo - o->rateFrom) / (frames / 60.0f + (o->rateTo - o->rateFrom));
     }
 }
 
@@ -134,7 +134,7 @@ s32 fn_8001C210(Chr *o) {
 }
 
 void chrSetReversalDelay(Chr *chr, s32 frames) {
-    chr->reversalDelay = (s32) (frames << 8);
+    chr->reversalDelay = frames << 8;
 }
 
 void chrSetReversalTime(Chr *chr, s32 frames) {
@@ -142,7 +142,7 @@ void chrSetReversalTime(Chr *chr, s32 frames) {
         chr->reversalTime = -1;
         return;
     }
-    chr->reversalTime = (s32) (frames << 8);
+    chr->reversalTime = frames << 8;
 }
 
 /* Seconds to the nearest frame. */
@@ -179,7 +179,7 @@ void chrSyncMotionToEnemy(Chr *chr, s32 extraFrames) {
         frames += enemy->reversalDelay + extraFrames;
         chr->rateFrom = anim->time;
         chr->rateTo = anim->data->end;
-        chr->rateScale = (chr->rateTo - chr->rateFrom) / ((f32)frames / 60.0f);
+        chr->rateScale = (chr->rateTo - chr->rateFrom) / (frames / 60.0f);
     }
 }
 
@@ -189,7 +189,7 @@ void chrSetRate(Chr *chr, s32 forcedRate) {
 
     flags = chr->actionFlags;
     rate = 0x100;
-    if ((flags & 0x80000000) && !(flags & 0x40000000) && ((s32) chr->action != 0xBE)) {
+    if ((flags & 0x80000000) && !(flags & 0x40000000) && (chr->action != 0xBE)) {
         rate = chr->motionRate;
     }
     if (forcedRate != 0) {
@@ -207,13 +207,13 @@ void chrUpdateTimers(Chr *p, s32 unused1) {
     if (f[0x46] != 0.0f) {
         f32 *r = (f32 *) p->motion;
         if (r[3] >= f[0x44] - 0.0001f && r[3] <= f[0x45]) {
-            r[4] = r[4] * f[0x46];
+            r[4] *= f[0x46];
         }
     }
-    p->actionTime = p->actionTime + p->rate;
-    p->attackTime = p->attackTime + p->rate;
+    p->actionTime += p->rate;
+    p->attackTime += p->rate;
     if (p->attackDelay > 0) {
-        p->attackDelay = p->attackDelay - p->rate;
+        p->attackDelay -= p->rate;
         if (p->attackDelay < p->rate) {
             Chr *o;
             p->attackDelay = 0;
@@ -229,7 +229,7 @@ void chrUpdateTimers(Chr *p, s32 unused1) {
         }
     }
     if (p->attackEnd > 0) {
-        p->attackEnd = p->attackEnd - p->rate;
+        p->attackEnd -= p->rate;
         if (p->attackEnd <= 0) {
             p->attackEnd = 0;
             p->attackActive = -1;
@@ -237,7 +237,7 @@ void chrUpdateTimers(Chr *p, s32 unused1) {
     }
     if (p->attackDelay == 0 && p->attackEnd == 0) {
         if (p->attackAfter >= 0) {
-            p->attackAfter = p->attackAfter + p->rate;
+            p->attackAfter += p->rate;
         }
     }
     if (p->getTime > 0) {
@@ -258,7 +258,7 @@ void chrUpdateTimers(Chr *p, s32 unused1) {
     }
     if (p->leverTime > 0) {
         if (p->padPressed & 0x27F) {
-            p->leverTime = p->leverTime - p->rate * 2;
+            p->leverTime -= p->rate * 2;
         }
         if ((p->leverTime = p->leverTime - p->rate) <= 0) {
             p->leverTime = 0;
@@ -302,8 +302,8 @@ void chrSetAttackPower(Chr *p, s32 mode, s32 a, s32 b) {
         break;
     case 1:
     case 2:
-        p->attackPower = p->attackPower + a;
-        p->attackStun = p->attackStun + b;
+        p->attackPower += a;
+        p->attackStun += b;
         break;
     case 3:
         if (p->effectFlags & 0x100) {
@@ -315,7 +315,7 @@ void chrSetAttackPower(Chr *p, s32 mode, s32 a, s32 b) {
         p->attackStun = b;
         break;
     }
-    p->comboPower = p->comboPower + a;
+    p->comboPower += a;
     if (p->attackFlags & 0x10000000) {
         p->enemy->damageVoice = 0x10B;
     } else {
@@ -406,7 +406,7 @@ void chrMakeTrail(Chr *a, s32 b, s32 c) {
     switch (a->trailKind) {
     case -1:
         /* the original has a body here that generates no code; its contents are unknown */
-        (void)a->trailKind;
+        a->trailKind;
         break;
     case 6:
         switch (b) {
@@ -527,7 +527,7 @@ s32 fn_8001D07C(Chr *chr) {
     if (!(form & 0xF)) {
         return chr->voices[8];
     }
-    if ((s32) (form / 16) == 3) {
+    if ((form / 16) == 3) {
         return chr->voices[10];
     }
     return chr->voices[9];
@@ -540,7 +540,7 @@ s32 fn_8001D0BC(Chr *chr) {
     if (!(form & 0xF)) {
         return chr->voices[8];
     }
-    if ((s32) (form / 16) == 3) {
+    if ((form / 16) == 3) {
         return chr->voices[10];
     }
     return chr->voices[9];
@@ -918,8 +918,8 @@ void chrPrintCombo(Chr *chr, s32 unused) {
                 }
             }
             comboCount[id].wait = 0;
-            comboHits[id][n].power = (s16)chr->attackPower;
-            comboHits[id][n].stun = (s16)chr->attackStun;
+            comboHits[id][n].power = chr->attackPower;
+            comboHits[id][n].stun = chr->attackStun;
             comboFlags[id][n] = chr->attackFlags;
         }
         dbgPrintf("  H  J  K Pw(  ) NG(BG) DM CT\n");

@@ -37,7 +37,7 @@ void fileInit(s32 mode) {
 }
 
 void F_SetMode(s32 mode) {
-    fileAccessMode = (s16)mode;
+    fileAccessMode = mode;
     switch (fileAccessMode) {
     case 0:
         break;

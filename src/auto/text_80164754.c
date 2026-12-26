@@ -45,9 +45,9 @@ void perfGraphRemove(u32 func) {
         if (func == d[0]) {
             HSD_Free(d);
             if (prev != NULL) {
-                prev->next = (HSD_SList *)HSD_SListRemove(n);
+                prev->next = HSD_SListRemove(n);
             } else {
-                perfGraphs = (HSD_SList *)HSD_SListRemove(n);
+                perfGraphs = HSD_SListRemove(n);
             }
             return;
         }
@@ -77,7 +77,7 @@ static inline s32 TextLength801648A8(void *t) {
         return 0;
     }
     n = 0;
-    len = strlen((char *)b + 8);
+    len = strlen(b + 8);
     for (i = n; i < len; i++) {
         if (b[i + 8] != '\\') {
             n++;
@@ -123,7 +123,7 @@ void perfGraphDraw(void) {
                     }
                 }
                 perfGraphSetup(6, 10.0f, 10.0f);
-                perfGraphDrawString((s8 *)t->u.text, white, (f32)(col * 10), 10.0f * y);
+                perfGraphDrawString((s8 *)t->u.text, white, col * 10, 10.0f * y);
                 col = n + col;
                 col += 2;
                 break;
@@ -131,7 +131,7 @@ void perfGraphDraw(void) {
             case 2: {
                 f32 f;
                 if (col != 0) {
-                    y = y - 0.5;
+                    y -= 0.5;
                     if (perfGraphBackColor.a != 0) {
                         DrawRectangle(perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                     }
@@ -149,7 +149,7 @@ void perfGraphDraw(void) {
                     s32 i;
                     s32 cnt;
                     if (col != 0) {
-                        y = y - 0.5;
+                        y -= 0.5;
                         if (perfGraphBackColor.a != 0) {
                             DrawRectangle(perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                         }
@@ -158,10 +158,10 @@ void perfGraphDraw(void) {
                     yy = 10.0f * y + 2.0f;
                     x = 0.0f;
                     for (i = 0; (cnt = t->u.bar[i].cnt) > 0; i++) {
-                        f32 scale = 600.0f / (f32)sum;
+                        f32 scale = 600.0f / sum;
                         x0 = x;
-                        x += scale * (f32)cnt;
-                        perfGraphDrawScale(t->u.bar[i].col, x0, yy, x, yy, (f32)t->u.bar[i].cnt);
+                        x += scale * cnt;
+                        perfGraphDrawScale(t->u.bar[i].col, x0, yy, x, yy, t->u.bar[i].cnt);
                     }
                     col = 0x3C;
                 }

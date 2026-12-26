@@ -140,7 +140,7 @@ void *dbgInitMemGraph(void) {
     }
     mem = hsdGetMemReport();
     osHeapFree = OSCheckHeap(HSD_GetHeap());
-    total = (u32)(mem[0] + 0xFFFFF) >> 20;
+    total = (mem[0] + 0xFFFFF) >> 20;
     if (total == 0) {
         return 0;
     }
@@ -152,28 +152,28 @@ void *dbgInitMemGraph(void) {
     p88 = &ip[0x22];
     ip[0] = (s32)p88;
     ip[0x23] = 2;
-    frac = (f32)(mem[1] + 0x80000) / 1048576.0f / total;
+    frac = (mem[1] + 0x80000) / 1048576.0f / total;
     sum = frac;
     if (sum > 1.0f) {
         sum = 1.0f;
     }
     fp[0x24] = sum;
     ip[0x25] = *(s32 *)&color;
-    frac = (f32)mem[2] / 1048576.0f / total;
+    frac = mem[2] / 1048576.0f / total;
     sum += frac;
     if (sum > 1.0f) {
         sum = 1.0f;
     }
     fp[0x26] = sum;
     ip[0x27] = *(s32 *) &memGraphColorXfb;
-    frac = (f32)mem[3] / 1048576.0f / total;
+    frac = mem[3] / 1048576.0f / total;
     sum += frac;
     if (sum > 1.0f) {
         sum = 1.0f;
     }
     fp[0x28] = sum;
     ip[0x29] = *(s32 *) &memGraphColorFifo;
-    frac = (f32)(mem[4] - osHeapFree) / 1048576.0f / total;
+    frac = (mem[4] - osHeapFree) / 1048576.0f / total;
     sum += frac;
     if (sum > 1.0f) {
         sum = 1.0f;
@@ -254,7 +254,7 @@ void dbgPrintTime(s32 hours, s32 minutes, s32 seconds) {
 
 s32 randGet(void) {
     randState = (randState * 0x41C64E6D) + 0x3039;
-    return ((u32) randState >> 0x10U) & 0x7FFF;
+    return (randState >> 0x10U) & 0x7FFF;
 }
 
 void randSeed(s32 seed) {
@@ -266,5 +266,5 @@ void randSeed(s32 seed) {
     }
     randState = state;
     srand(state);
-    *(s32 *)hsdRandSeedPtr = state;
+    *hsdRandSeedPtr = state;
 }

@@ -280,7 +280,7 @@ void assetCopyName(void *dst, const char *s) {
     if (len > 15) {
         s = &s[len - 15];
     }
-    strcpy(dst, (const char *) s);
+    strcpy(dst, s);
 }
 
 s32 assetCompareName(const char *entryName, const char *name) {
@@ -289,7 +289,7 @@ s32 assetCompareName(const char *entryName, const char *name) {
     if (len > 15) {
         tail = &tail[len - 15];
     }
-    return strcmp(entryName, (void *)tail);
+    return strcmp(entryName, tail);
 }
 
 s32 assetGetType(u8 *name) {
@@ -344,7 +344,7 @@ static inline Asset *findEntry(const char *name) {
 
 static inline void setExtension(char *path, const char *name, char *newExt) {
     char *ext;
-    strcpy(path, (const char *) name);
+    strcpy(path, name);
     ext = strchr(path, '.');
     if (ext != NULL && *ext == '.') {
         *ext = 0;
@@ -391,7 +391,7 @@ void *assetLoad(s32 name, s32 flags) {
         if (data == NULL) {
             return NULL;
         }
-        scene = (SceneData *) HSD_ArchiveGetPublicAddress(data, "scene_data");
+        scene = HSD_ArchiveGetPublicAddress(data, "scene_data");
         if (scene == NULL) {
             assetFreeArchive(data);
             return NULL;
@@ -468,7 +468,7 @@ void *assetLoad(s32 name, s32 flags) {
         }
         ent = assetNew(path);
         ent->textures = (u32)data;
-        txgRelocate((void *)ent->textures, 0);
+        txgRelocate(ent->textures, 0);
         ent->flags = flags;
     }
     if (flags & 0x10) {
@@ -534,7 +534,7 @@ void assetReport(s32 detailed) {
             assetReportMot((void *)e->motion);
         }
         if (detailed != 0 && e->particles != NULL) {
-            assetReportPtl((void *)e->particles);
+            assetReportPtl(e->particles);
         }
         n = n->next;
     }
@@ -547,7 +547,7 @@ static inline void reportSceneList(void *objects) {
     void **list = objects;
     void **obj;
     for (obj = list; *list != NULL; obj++, list++) {
-        SCENE_REPORT("%x\n", *(u32 *)*obj);
+        SCENE_REPORT("%x\n", **obj);
     }
 }
 

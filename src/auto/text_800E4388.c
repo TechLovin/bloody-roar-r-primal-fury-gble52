@@ -68,7 +68,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param);
 
 /* Random value between lo and hi. */
 static inline f32 randRange_E4C50(f32 hi, f32 lo) {
-    return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
+    return lo + ((hi - lo) * (s32)HSD_Rand()) / 65536.0f;
 }
 
 /* Random value between hi * ratio and hi. */
@@ -78,7 +78,7 @@ static inline f32 randScaled_E4C50(f32 hi, f32 ratio) {
 
 /* Random value from 0 up to 1. */
 static inline f32 randf_E4C50(void) {
-    return (f32)(s32)HSD_Rand() / 65536.0f;
+    return (s32)HSD_Rand() / 65536.0f;
 }
 
 static inline void vecAdd_E4C50(Vec *a, Vec *b, Vec *out) {
@@ -186,10 +186,10 @@ static inline void walkNodes_E5F70(FxSpark *owner, ListNode **it, u8 *buf) {
         n->active = 1;
         n->state = 0;
         n->owner = owner;
-        buf = assignNodeArray_E5F70(owner, (void **)&n->dists, buf, sizeof(f32));
-        buf = assignNodeArray_E5F70(owner, (void **)&n->angles, buf, sizeof(f32));
-        buf = assignNodeArray_E5F70(owner, (void **)&n->radii, buf, sizeof(f32));
-        buf = assignNodeArray_E5F70(owner, (void **)&n->joints, buf, sizeof(s16));
+        buf = assignNodeArray_E5F70(owner, &n->dists, buf, sizeof(f32));
+        buf = assignNodeArray_E5F70(owner, &n->angles, buf, sizeof(f32));
+        buf = assignNodeArray_E5F70(owner, &n->radii, buf, sizeof(f32));
+        buf = assignNodeArray_E5F70(owner, &n->joints, buf, sizeof(s16));
         n->angles[0] = randRange_E4C50(180.0f, -180.0f);
         n->alpha = 1.0f;
         n->maxPoints = owner->maxPoints;
@@ -248,7 +248,7 @@ static inline f32 texLength_E53D0(f32 len) {
 /* Random angle within the owner's spread, to either side. */
 static inline void randSpread_E4C50(FxBolt *owner, f32 *ang) {
     f32 range = owner->bendAngle;
-    *ang = -range + (range - -range) * (f32)(s32)HSD_Rand() / 65536.0f;
+    *ang = -range + (range - -range) * (s32)HSD_Rand() / 65536.0f;
 }
 
 /* Unlink a bolt and all of its points and free them. */
@@ -346,9 +346,9 @@ s32 fxBoltTask(FxBolt *fx, u32 msg) {
             fx->pos.x = m[0][3];
             fx->pos.y = m[1][3];
             fx->pos.z = m[2][3];
-            fx->pos.x = fx->pos.x + fx->posOffset.x;
-            fx->pos.y = fx->pos.y + fx->posOffset.y;
-            fx->pos.z = fx->pos.z + fx->posOffset.z;
+            fx->pos.x += fx->posOffset.x;
+            fx->pos.y += fx->posOffset.y;
+            fx->pos.z += fx->posOffset.z;
         }
         if (fx->flags & 0x400000) {
             fx->dir.x = 0.0f;
@@ -364,9 +364,9 @@ s32 fxBoltTask(FxBolt *fx, u32 msg) {
             fx->pos.x = m[0][3];
             fx->pos.y = m[1][3];
             fx->pos.z = m[2][3];
-            fx->pos.x = fx->pos.x + fx->posOffset.x;
-            fx->pos.y = fx->pos.y + fx->posOffset.y;
-            fx->pos.z = fx->pos.z + fx->posOffset.z;
+            fx->pos.x += fx->posOffset.x;
+            fx->pos.y += fx->posOffset.y;
+            fx->pos.z += fx->posOffset.z;
         }
         if (fx->flags & 0x100000) {
             PSMTXMultVecSR(fx->dirMtx, &fx->dirOffset, &fx->dir);
@@ -565,7 +565,7 @@ void fxBoltUpdateBranch(void *branch) {
             FxBoltPoint *from;
             FxBoltPoint *to;
             randSpread_E4C50(owner, &ang);
-            vecFromPolar(&dir, (s32)(182.04445f * ang), (s32)(182.04445f * randRange_E4C50(180.0f, -180.0f)));
+            vecFromPolar(&dir, 182.04445f * ang, 182.04445f * randRange_E4C50(180.0f, -180.0f));
             PSMTXMultVecSR(bolt->mtx, (Vec *) &dir, (Vec *) &v);
             vecNormalize_E4C50(&v, &dir);
             vecScale_E4C50(&dir, &v, randScaled_E4C50(param->length, 0.5f));
@@ -577,7 +577,7 @@ void fxBoltUpdateBranch(void *branch) {
             }
             if (++param->count >= param->maxPoints) {
                 bolt->state = 0xF0;
-                bolt->fade = bolt->alpha / (f32)owner->fadeTime;
+                bolt->fade = bolt->alpha / owner->fadeTime;
                 return;
             }
             prev = pt;
@@ -728,8 +728,8 @@ void fxBoltDraw(FxBoltBranch *bolt, Vec *dir) {
         GXColor4u8(0, 0, 0, alpha);
         GXTexCoord2f32(s0, 1.0f);
         s0 = s1 - s0;
-        s1 = s1 - s0;
-        s0 = s0 + s1;
+        s1 -= s0;
+        s0 += s1;
         prev = cur;
         cur = cur->next;
     }
@@ -823,7 +823,7 @@ s32 fxSparkTask(FxSpark *this, u32 msg) {
         }
         if (msg & 0x800) {
             SysWork *g = &sysWork;
-            if ((s32)g->msg == 0x3E9) {
+            if (g->msg == 0x3E9) {
                 this->state = 0xF1;
                 taskReply();
                 return 1;
@@ -859,7 +859,7 @@ s32 fxSparkTask(FxSpark *this, u32 msg) {
             }
             max = this->maxSpeed;
             min = max / 2.0f;
-            it->speed = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
+            it->speed = min + ((max - min) * (s32)HSD_Rand()) / 65536.0f;
         }
         this->state = 1;
         break;
@@ -881,7 +881,7 @@ s32 fxSparkTask(FxSpark *this, u32 msg) {
                         idle->state = 0;
                         max = this->maxSpeed;
                         min = max / 2.0f;
-                        idle->speed = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
+                        idle->speed = min + ((max - min) * (s32)HSD_Rand()) / 65536.0f;
                         idle->dist = 0.0f;
                         idle->joint = 0;
                         idle->rest = 0.0f;
@@ -891,7 +891,7 @@ s32 fxSparkTask(FxSpark *this, u32 msg) {
                         *idle->joints = 0;
                         *idle->dists = 0.0f;
                         *idle->radii = 0.0f;
-                        *idle->angles = -180.0f + (360.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
+                        *idle->angles = -180.0f + (360.0f * (s32)HSD_Rand()) / 65536.0f;
                         break;
                     }
                 }
@@ -958,9 +958,9 @@ void fxSparkInitPath(FxSpark *fx) {
     p = (u8 *)heapAlloc(&mainHeap, sz);
     memset(p, 0, sz);
     fx->buf = p;
-    p = assignArray_E5F70((void **)&fx->mtxs, p, fx->jointCount, sizeof(s32));
-    p = assignArray_E5F70((void **)&fx->radii, p, fx->jointCount, sizeof(f32));
-    p = assignArray_E5F70((void **)&fx->lengths, p, fx->jointCount, sizeof(f32));
+    p = assignArray_E5F70(&fx->mtxs, p, fx->jointCount, sizeof(s32));
+    p = assignArray_E5F70(&fx->radii, p, fx->jointCount, sizeof(f32));
+    p = assignArray_E5F70(&fx->lengths, p, fx->jointCount, sizeof(f32));
     it = fx->list.next;
     walkNodes_E5F70(fx, &it, p);
     if (fx->owner->formFlags & 1) {
@@ -1003,7 +1003,7 @@ void fxSparkMove(FxSpark *fx, FxSparkItem *item) {
         } else {
             max = item->speed;
             min = max / 2.0f;
-            step = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
+            step = min + ((max - min) * (s32)HSD_Rand()) / 65536.0f;
         }
         total = step;
         moved = 0.0f;
@@ -1030,7 +1030,7 @@ void fxSparkMove(FxSpark *fx, FxSparkItem *item) {
         } else {
             max = fx->pointDist;
             min = max / 2.0f;
-            lim = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
+            lim = min + ((max - min) * (s32)HSD_Rand()) / 65536.0f;
         }
         rem = lim;
         while (acc > lim) {
@@ -1080,9 +1080,9 @@ void fxSparkMove(FxSpark *fx, FxSparkItem *item) {
             } else {
                 max = fx->jitter;
                 min = max / 2.0f;
-                item->radii[idx] += -min + ((max + min) * (f32)(s32)HSD_Rand()) / 65536.0f;
+                item->radii[idx] += -min + ((max + min) * (s32)HSD_Rand()) / 65536.0f;
                 max = 1.0 + 80.0 / item->radii[idx];
-                item->angles[idx] = item->angles[prev] + (-max + ((max + max) * (f32)(s32)HSD_Rand()) / 65536.0f);
+                item->angles[idx] = item->angles[prev] + (-max + ((max + max) * (s32)HSD_Rand()) / 65536.0f);
             }
             acc -= lim;
         }
@@ -1221,7 +1221,7 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
     PSMTXIdentity(mtx);
     width = 2.0f * obj->width;
     alpha = 255.0f * obj->alpha * seg->alpha;
-    half = (f32)(seg->count - 1) / 2.0f;
+    half = (seg->count - 1) / 2.0f;
 
     node = seg->joints[cur];
     mtxGetPos_E61FC(obj->mtxs[node][0], (Vec *)&pos);
@@ -1232,7 +1232,7 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
     mtxGetAxisY_E6E2C(obj->mtxs[node][0], (Vec *)&left);
     vecCross_E53D0((Vec *)&axis, (Vec *)&left, (Vec *)&right);
     mtxSetAxes_E6E2C(mtx, (Vec *)&left, (Vec *)&axis, (Vec *)&right);
-    vecFromPolar((Vec *) left, 0x4000, (s32)(182.04445f * seg->angles[cur]));
+    vecFromPolar((Vec *) left, 0x4000, 182.04445f * seg->angles[cur]);
     PSMTXMultVecSR(mtx, (Vec *) left, (Vec *) right);
     vecNormalize_E4C50((Vec *)&right, (Vec *)&left);
     vecScale_E4C50((Vec *)&left, (Vec *)&right, seg->radii[cur]);
@@ -1255,7 +1255,7 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
             vecCross_E53D0((Vec *)&axis, (Vec *)&left, (Vec *)&right);
             mtxSetAxes_E6E2C(mtx, (Vec *)&left, (Vec *)&axis, (Vec *)&right);
         }
-        vecFromPolar((Vec *) left, 0x4000, (s32)(182.04445f * seg->angles[next]));
+        vecFromPolar((Vec *) left, 0x4000, 182.04445f * seg->angles[next]);
         PSMTXMultVecSR(mtx, (Vec *) left, (Vec *) right);
         vecNormalize_E4C50((Vec *)&right, (Vec *)&left);
         vecScale_E4C50((Vec *)&left, (Vec *)&right, seg->radii[next]);
@@ -1278,7 +1278,7 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
         vecScale_E4C50((Vec *)&normal, (Vec *)&right, -obj->width);
         vecAdd_E4C50((Vec *)&left, (Vec *)&prevPt, (Vec *)&left);
         vecAdd_E4C50((Vec *)&right, (Vec *)&prevPt, (Vec *)&right);
-        a = alpha * clamp01_E6E2C((f32)i / half);
+        a = alpha * clamp01_E6E2C(i / half);
         GXPosition3s16(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
         GXColor4u8(0, 0, 0, a);
         GXTexCoord2f32(s0, 0.0f);
@@ -1286,8 +1286,8 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
         GXColor4u8(0, 0, 0, a);
         GXTexCoord2f32(s0, 1.0f);
         s0 = s1 - s0;
-        s1 = s1 - s0;
-        s0 = s0 + s1;
+        s1 -= s0;
+        s0 += s1;
     }
     vecScale_E4C50((Vec *)&normal, (Vec *)&left, obj->width);
     vecScale_E4C50((Vec *)&normal, (Vec *)&right, -obj->width);

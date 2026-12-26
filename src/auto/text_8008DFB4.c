@@ -280,7 +280,7 @@ int bgmSetVolume(int v) {
         v = optionData.bgmVolume;
     }
     v = (((v * 0x64) / 100) * 0x78) / 100;
-    DTKSetVolume((u8)v, (u8)v);
+    DTKSetVolume(v, v);
 }
 
 int seSetVolume(int v) {
@@ -415,7 +415,7 @@ s32 sndBankLoad(s32 bankNo, s32 kind, s32 unused2) {
     if (result == 0) {
         return -1;
     }
-    if (sndLoadGroup((s32) &name, (u16) sndBankGroup) == 0) {
+    if (sndLoadGroup((s32) &name, sndBankGroup) == 0) {
         return 0;
     }
     sndBankCount += 1;
@@ -443,7 +443,7 @@ s32 sndBankUnload(void) {
         return 1;
     }
     r = sndUnloadGroup();
-    sndBankCount = sndBankCount - 1;
+    sndBankCount--;
     return r;
 }
 
@@ -452,10 +452,10 @@ s32 bgmPlay(u32 track) {
     char pad[4]; /* needs 4 more bytes of frame here; cause unknown */
     char *name = NULL;
 
-    if ((u32)DTKGetState() == 3U) {
+    if (DTKGetState() == 3U) {
         return 0;
     }
-    if ((u32)DTKGetState() != 0U) {
+    if (DTKGetState() != 0U) {
         DTKFlushTracks(0);
         return 0;
     }
@@ -491,7 +491,7 @@ s32 bgmPlay(u32 track) {
     }
     if (name != NULL) {
         sprintf(buf, "audio/bgm/%s.trk", name);
-        DTKQueueTrack((char *) ((s32)buf), &bgmTrackInfo, 0, 0);
+        DTKQueueTrack(buf, &bgmTrackInfo, 0, 0);
         if (bgmRepeat == 0) {
             DTKSetRepeatMode(0);
         } else {
@@ -535,7 +535,7 @@ s32 sePlay(s32 se, s32 effect) {
     key += base;
     switch (effect) {
     case 0:
-        id = sndFXStartPara((u16)key, 0xFF, 0x40, 0, 2, 0x5B, sndReverbLevel, 0x5D, 0);
+        id = sndFXStartPara(key, 0xFF, 0x40, 0, 2, 0x5B, sndReverbLevel, 0x5D, 0);
         if (audioFreeSounds != NULL || (seFreeFinished(), audioFreeSounds != NULL)) {
             t = audioFreeSounds;
             audioFreeSounds = t->next;
@@ -546,7 +546,7 @@ s32 sePlay(s32 se, s32 effect) {
         }
         break;
     case 1:
-        id = sndFXStartPara((u16)key, 0xFF, 0x40, 0, 2, 0x5B, sndReverbLevel, 0x5D, sndChorusLevel);
+        id = sndFXStartPara(key, 0xFF, 0x40, 0, 2, 0x5B, sndReverbLevel, 0x5D, sndChorusLevel);
         if (audioFreeSounds != NULL || (seFreeFinished(), audioFreeSounds != NULL)) {
             t = audioFreeSounds;
             audioFreeSounds = t->next;
@@ -557,7 +557,7 @@ s32 sePlay(s32 se, s32 effect) {
         }
         break;
     case 2:
-        id = sndFXStartPara((u16)key, 0xFF, 0x40, 0, 2, 0x5B, sndReverbLevel, 0x5D, 0);
+        id = sndFXStartPara(key, 0xFF, 0x40, 0, 2, 0x5B, sndReverbLevel, 0x5D, 0);
         if (audioFreeSounds != NULL || (seFreeFinished(), audioFreeSounds != NULL)) {
             t = audioFreeSounds;
             audioFreeSounds = t->next;
@@ -568,7 +568,7 @@ s32 sePlay(s32 se, s32 effect) {
         }
         break;
     case 3:
-        id = sndFXStartPara((u16)key, 0xFF, 0x40, 0, 2, 0x5B, 0, 0x5D, sndChorusLevel);
+        id = sndFXStartPara(key, 0xFF, 0x40, 0, 2, 0x5B, 0, 0x5D, sndChorusLevel);
         if (audioFreeSounds != NULL || (seFreeFinished(), audioFreeSounds != NULL)) {
             t = audioFreeSounds;
             audioFreeSounds = t->next;

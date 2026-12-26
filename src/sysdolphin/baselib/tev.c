@@ -149,8 +149,8 @@ mat_done:
 }
 
 void HSD_StateSetNumChans(s32 nChans) {
-    if ((s32) stateNumChans != nChans) {
-        GXSetNumChans((u8) nChans);
+    if (stateNumChans != nChans) {
+        GXSetNumChans(nChans);
         stateNumChans = nChans;
     }
 }
@@ -168,7 +168,7 @@ void HSD_SetupChannelAll(HSD_Chan *ch) {
     }
     max = (u8)max;
     if (stateNumChans != max) {
-        GXSetNumChans((u8)max);
+        GXSetNumChans(max);
         stateNumChans = max;
     }
 }
@@ -181,7 +181,7 @@ void HSD_StateRegisterTexGen(s32 unused0) {
 }
 
 void HSD_StateSetNumTexGens(void) {
-    GXSetNumTexGens((u8)stateNumTexGens);
+    GXSetNumTexGens(stateNumTexGens);
     stateNumTexGens = 0;
 }
 
@@ -200,7 +200,7 @@ s32 HSD_StateAssignTev(void) {
 }
 
 void HSD_StateSetNumTevStages(void) {
-    GXSetNumTevStages((u8)stateNumTevStages);
+    GXSetNumTevStages(stateNumTevStages);
     stateNumTevStages = 0;
 }
 
@@ -233,7 +233,7 @@ void HSD_SetupTevStageAll(HSD_TevDesc *desc) {
         p = p->next;
     }
     stateNumTevStages = max;
-    GXSetNumTevStages((u8)stateNumTevStages);
+    GXSetNumTevStages(stateNumTevStages);
     stateNumTevStages = 0;
 }
 

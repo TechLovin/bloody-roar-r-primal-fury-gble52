@@ -807,7 +807,7 @@ static inline void JObjReparent(HSD_JObj *jobj, HSD_JObj *parent) {
             }
             prev->next = next;
         }
-        RecalcParentTrspBits((HSD_JObj *)jobj->parent);
+        RecalcParentTrspBits(jobj->parent);
         jobj->parent = NULL;
     }
     jobj->next = NULL;

@@ -52,7 +52,7 @@ void dbgMenuInit(DbgMenu *menu, void *drawItem, s8 itemCount) {
 void dbgMenuRun(DbgMenu *o) {
     switch (o->state) {
     case 0:
-        o->state = o->state + 1;
+        o->state++;
     case 1:
         if (o->locked == 0) {
             dbgMenuMove(o);
@@ -96,7 +96,7 @@ void dbgMenuMove(DbgMenu *o) {
             if (o->cursor >= o->itemCount) {
                 o->cursor = 1;
             } else {
-                o->cursor = o->cursor + 1;
+                o->cursor++;
             }
         }
         if (in->repeat & 0x10008) {
@@ -104,7 +104,7 @@ void dbgMenuMove(DbgMenu *o) {
             if (o->cursor == 1) {
                 o->cursor = o->itemCount;
             } else {
-                o->cursor = o->cursor - 1;
+                o->cursor--;
             }
         }
         break;
@@ -114,7 +114,7 @@ void dbgMenuMove(DbgMenu *o) {
             if (o->cursor >= o->itemCount) {
                 o->cursor = 1;
             } else {
-                o->cursor = o->cursor + 1;
+                o->cursor++;
             }
         }
         if (in->repeat & 0x10000) {
@@ -122,7 +122,7 @@ void dbgMenuMove(DbgMenu *o) {
             if (o->cursor == 1) {
                 o->cursor = o->itemCount;
             } else {
-                o->cursor = o->cursor - 1;
+                o->cursor--;
             }
         }
         break;
@@ -132,7 +132,7 @@ void dbgMenuMove(DbgMenu *o) {
             if (o->cursor >= o->itemCount) {
                 o->cursor = 1;
             } else {
-                o->cursor = o->cursor + 1;
+                o->cursor++;
             }
         }
         if (in->repeat & 0x40001) {
@@ -140,7 +140,7 @@ void dbgMenuMove(DbgMenu *o) {
             if (o->cursor == 1) {
                 o->cursor = o->itemCount;
             } else {
-                o->cursor = o->cursor - 1;
+                o->cursor--;
             }
         }
         break;

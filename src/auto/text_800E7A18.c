@@ -73,8 +73,8 @@ void movieAudioInit(void) {
     ints = OSDisableInterrupts();
     movieOldDMACallback = AIRegisterDMACallback(movieAudioDMACallback);
     OSRestoreInterrupts(ints);
-    movieBufferLeft = (s32) heapAlloc(&mainHeap, 0x9600);
-    movieBufferRight = (s32) heapAlloc(&mainHeap, 0x9600);
+    movieBufferLeft = heapAlloc(&mainHeap, 0x9600);
+    movieBufferRight = heapAlloc(&mainHeap, 0x9600);
     memset((void *) movieBufferLeft, 0, 0x9600);
     memset((void *) movieBufferRight, 0, 0x9600);
     if (optionData.stereo != 0) { v1 = 0; v2 = 0x7F; } else { v1 = 0x40; v2 = 0x40; }
@@ -258,7 +258,7 @@ s32 moviePlay(s32 id, s32 control, s32 flags) {
     fn_800EAD6C();
     hvqmResume();
     {
-        f32 t = (((f32)movieVolume / 100.0f) * (f32)optionData.bgmVolume) / 100.0f;
+        f32 t = ((movieVolume / 100.0f) * optionData.bgmVolume) / 100.0f;
         hvqmSetVolume(t, t);
     }
     movieFlags = 0;
@@ -436,13 +436,13 @@ s32 movieDrawTask(MovieTask *task, u32 msg) {
     switch (task->state) {
     case 0:
         task->shown = 0;
-        task->state = task->state + 1;
+        task->state++;
         break;
     case 1:
         r = hvqmGetState();
         if (r != 2 && r != 5 && (movieFlags & 0x100)) {
             if (pauseState.active == 0) {
-                task->shown = task->shown + 1;
+                task->shown++;
             }
             spriteBeginCentered(0, 0);
             spriteCurFlagsOr(6);
@@ -518,7 +518,7 @@ s32 moviePlayTask(void *task, s32 msg) {
         movieAudioInit();
         hvqmResume();
         {
-            f32 t = (((f32)movieVolume / 100.0f) * (f32)optionData.bgmVolume) / 100.0f;
+            f32 t = ((movieVolume / 100.0f) * optionData.bgmVolume) / 100.0f;
             hvqmSetVolume(t, t);
         }
         p->wait = base[p->movie].frameMax;

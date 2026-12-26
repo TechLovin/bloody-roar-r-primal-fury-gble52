@@ -409,8 +409,8 @@ void chrFree(Chr *obj) {
     }
     for (i = 0; i < 4; i++) {
         if (obj->forms[i].model != 0) {
-            boneFree((Model *) obj->forms[i].model);
-            modelFreeTree((Model *) obj->forms[i].model);
+            boneFree(obj->forms[i].model);
+            modelFreeTree(obj->forms[i].model);
         }
         if (obj->forms[i].motion != 0) {
             heapFree(&mainHeap, obj->forms[i].motion);

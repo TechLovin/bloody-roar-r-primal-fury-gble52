@@ -143,7 +143,7 @@ void perfGraphSetup(u8 lineWidth, f32 glyphW, f32 glyphH) {
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) viewMtx);
-    GXLoadPosMtxImm((f32 (*)[4]) ((s32)viewMtx), 0);
+    GXLoadPosMtxImm((f32 (*)[4]) (viewMtx), 0);
     HSD_StateSetLineWidth(perfLineWidth, 5);
     HSD_StateSetPointSize((perfLineWidth & 0x7F) << 1, 5);
     HSD_SetupRenderMode(0x68000002);
@@ -170,7 +170,7 @@ static inline int hexnib(u8 c) {
 s32 perfGraphDrawString(s8 *str, GXColor col, f32 x, f32 y) {
     int i;
     if (str == NULL) {
-        return (s32)x;
+        return x;
     }
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
@@ -188,7 +188,7 @@ s32 perfGraphDrawString(s8 *str, GXColor col, f32 x, f32 y) {
             }
         }
     }
-    return (s32)x;
+    return x;
 }
 
 void perfGraphDrawBar(StatKey *p, f32 x0, f32 y0, f32 x1, f32 y1) {

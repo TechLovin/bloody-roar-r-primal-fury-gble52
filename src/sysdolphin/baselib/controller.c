@@ -44,10 +44,10 @@ void HSD_PadRenewRawStatus(void) {
                 n->stat[2].button = prev->stat[2].button | n->stat[2].button;
                 n->stat[3].button = prev->stat[3].button | n->stat[3].button;
             } else {
-                cur.stat[0].button = cur.stat[0].button | n->stat[0].button;
-                cur.stat[1].button = cur.stat[1].button | n->stat[1].button;
-                cur.stat[2].button = cur.stat[2].button | n->stat[2].button;
-                cur.stat[3].button = cur.stat[3].button | n->stat[3].button;
+                cur.stat[0].button |= n->stat[0].button;
+                cur.stat[1].button |= n->stat[1].button;
+                cur.stat[2].button |= n->stat[2].button;
+                cur.stat[3].button |= n->stat[3].button;
             }
             break;
         }
@@ -58,7 +58,7 @@ void HSD_PadRenewRawStatus(void) {
             goto skip;
         }
     } else {
-        h->qcount = h->qcount + 1;
+        h->qcount++;
     }
     *prev = cur;
     h->qwrite = (h->qwrite + 1) % h->qnum;
@@ -102,7 +102,7 @@ void HSD_PadFlushQueue(s32 mode) {
             for (i = 0; i < 4; i++) {
                 dst[i].button = src[i].button | dst[i].button;
             }
-            p->qcount = p->qcount - 1;
+            p->qcount--;
         }
         break;
     case 1:
@@ -141,7 +141,7 @@ void HSD_PadClampCheck1(u8 *value, u8 shift, u8 min, u8 max) {
 }
 
 void HSD_PadClampCheck3(s8 *x, s8 *y, u8 shift, s8 min, s8 max) {
-    f32 r = sqrtf((f32)*x * (f32)*x + (f32)*y * (f32)*y);
+    f32 r = sqrtf(*x * (f32)*x + *y * (f32)*y);
     if (r < min) {
         *x = *y = 0;
         return;
@@ -149,11 +149,11 @@ void HSD_PadClampCheck3(s8 *x, s8 *y, u8 shift, s8 min, s8 max) {
     if (r > max) {
         *x = (f32)*x * max / r;
         *y = (f32)*y * max / r;
-        r = sqrtf((f32)*x * (f32)*x + (f32)*y * (f32)*y);
+        r = sqrtf(*x * (f32)*x + *y * (f32)*y);
     }
     if (shift == 1 && r > 1e-10f) {
-        *x = *x - (f32)*x * min / r;
-        *y = *y - (f32)*y * min / r;
+        *x -= (f32)*x * min / r;
+        *y -= (f32)*y * min / r;
     }
 }
 
@@ -162,10 +162,10 @@ void HSD_PadADConvertCheck1(u32 *button, s8 stickX, s8 stickY, s32 up, s32 down,
     f32 len;
     f32 angle;
     f32 t;
-    len = sqrtf((f32) stickX * (f32) stickX + (f32) stickY * (f32) stickY);
+    len = sqrtf(stickX * (f32) stickX + stickY * (f32) stickY);
     angle = atan2f(stickY, stickX);
     t = 0.5f * g->adc_angle;
-    if (!(len < (f32) g->adc_th)) {
+    if (!(len < g->adc_th)) {
         if (angle < -2.356194490192345 + t) {
             *button |= left;
         }

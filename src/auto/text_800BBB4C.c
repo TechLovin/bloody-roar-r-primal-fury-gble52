@@ -254,7 +254,7 @@ s32 hostLoadFile(char *path, void **out, u32 *outSize) {
     }
     FIOFclose(fd);
     /* the loading speed; nothing uses it, and the linker drops the constant of the conversion */
-    (void)((f32)size / ((f32)(OSGetTick() - start) / (f32)(*(u32 *)0x800000F8 >> 2)));
+    (size / ((OSGetTick() - start) / (f32)(*(u32 *)0x800000F8 >> 2)));
     if (outSize != 0) {
         *outSize = size;
     }
@@ -350,7 +350,7 @@ s32 hostSelectFile(char *dst, s32 ext, s32 flags) {
     char *c;
     char buf[0x100];
     if (hostDirRoot == NULL && !(flags & 1)) {
-        hostDirRoot = hostReadDir((char *) (""), (char *) ext, 0);
+        hostDirRoot = hostReadDir("", (char *) ext, 0);
     }
     node = hostDirRoot;
     y = 0x1C;
@@ -518,7 +518,7 @@ void hostForgetDir(void) {
 void hostFreeDir(DirNode *node) {
     DirNode *n;
     if (hostDirEntries != 0) {
-        heapFree(&mainHeap, (void *)hostDirEntries);
+        heapFree(&mainHeap, hostDirEntries);
         hostDirEntries = 0;
     }
     while (node != NULL) {
@@ -542,7 +542,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     char buf[0x100];
 
     if (dvdDirRoot == NULL && !(flags & 1)) {
-        dvdDirRoot = dvdReadDir((char *) (""), (char *) unused, 0);
+        dvdDirRoot = dvdReadDir("", (char *) unused, 0);
     }
     node = dvdDirRoot;
     y = 0x1c;
@@ -583,7 +583,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                     if (strcmp(entries[node->sel].name, "..") == 0) {
                         if (node != dvdDirRoot) {
                         up:
-                            strcpy(buf, (const char *) node->path);
+                            strcpy(buf, node->path);
                             c = strrchr(buf, 0x2f);
                             *c = 0;
                             c = strrchr(buf, 0x2f);
@@ -597,7 +597,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                             }
                         }
                     } else {
-                        strcpy(buf, (const char *) node->path);
+                        strcpy(buf, node->path);
                         strcat(buf, entries[node->sel].name);
                         strcat(buf, "/");
                         t = dvdDirRoot;
@@ -606,7 +606,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                     }
                 }
             } else {
-                strcpy(out, (const char *) node->path);
+                strcpy(out, node->path);
                 strcat(out, entries[node->sel].name);
                 if (!(flags & 0x10)) {
                     dvdFreeDir((DirNode *) dvdDirRoot);
@@ -711,7 +711,7 @@ void dvdForgetDir(void) {
 void dvdFreeDir(DirNode *node) {
     DirNode *n;
     if (dvdDirEntries != 0) {
-        heapFree(&mainHeap, (void *)dvdDirEntries);
+        heapFree(&mainHeap, dvdDirEntries);
         dvdDirEntries = 0;
     }
     while (node != NULL) {
@@ -728,7 +728,7 @@ void fileSelectFree(void) {
     DirNode *a = (DirNode *) dvdDirRoot;
     DirNode *n;
     if (dvdDirEntries != 0) {
-        heapFree(&mainHeap, (void *)dvdDirEntries);
+        heapFree(&mainHeap, dvdDirEntries);
         dvdDirEntries = 0;
     }
     while (a != NULL) {
@@ -742,7 +742,7 @@ void fileSelectFree(void) {
     dvdDirRoot = NULL;
     a = (DirNode *) hostDirRoot;
     if (hostDirEntries != 0) {
-        heapFree(&mainHeap, (void *)hostDirEntries);
+        heapFree(&mainHeap, hostDirEntries);
         hostDirEntries = 0;
     }
     while (a != NULL) {

@@ -143,12 +143,12 @@ void dbgTextExit(void) {
 }
 
 void dbgMoveTo(s32 x, s32 y) {
-    dbgText.cursorX = (f32) x;
-    dbgText.cursorY = (f32) y;
+    dbgText.cursorX = x;
+    dbgText.cursorY = y;
 }
 
 void dbgSetY(s32 y) {
-    dbgText.cursorY = (f32) y;
+    dbgText.cursorY = y;
 }
 
 void dbgSetPos(s32 x, s32 y, s32 restore) {
@@ -184,8 +184,8 @@ s32 dbgPrintf(const char *fmt, ...) {
     e = dbgText.next;
     e->next = NULL;
     e->kind = 0;
-    e->x = (s32)dbgText.cursorX;
-    e->y = (s32)dbgText.cursorY;
+    e->x = dbgText.cursorX;
+    e->y = dbgText.cursorY;
     e->color.r = dbgText.red;
     e->color.g = dbgText.green;
     e->color.b = dbgText.blue;
@@ -213,8 +213,8 @@ s32 dbgPrintfColor(s32 color, const char *fmt, ...) {
     e = dbgText.next;
     e->next = NULL;
     e->kind = 0;
-    e->x = (s32)dbgText.cursorX;
-    e->y = (s32)dbgText.cursorY;
+    e->x = dbgText.cursorX;
+    e->y = dbgText.cursorY;
     *(s32 *)&e->color = color;
     e->charWidth = dbgText.charWidth;
     e->charHeight = dbgText.charHeight;
@@ -239,8 +239,8 @@ s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...) {
     e = dbgText.next;
     e->next = NULL;
     e->kind = 0;
-    e->x = (s32)dbgText.cursorX;
-    e->y = (s32)dbgText.cursorY;
+    e->x = dbgText.cursorX;
+    e->y = dbgText.cursorY;
     e->color.r = dbgText.red;
     e->color.g = dbgText.green;
     e->color.b = dbgText.blue;
@@ -268,8 +268,8 @@ s32 dbgPrintfColorSize(s32 color, const char *fmt, f32 x, f32 y, ...) {
     e = dbgText.next;
     e->next = NULL;
     e->kind = 0;
-    e->x = (s32)dbgText.cursorX;
-    e->y = (s32)dbgText.cursorY;
+    e->x = dbgText.cursorX;
+    e->y = dbgText.cursorY;
     *(s32 *)&e->color = color;
     e->charWidth = x;
     e->charHeight = y;
@@ -294,11 +294,11 @@ void dbgTextDraw(void) {
         for (; p != 0; p = p->next) {
             switch (p->kind) {
             case 0:
-                if (k != (f32)p->x) {
-                    dbgText.cursorX = dbgText.marginX = (f32)p->x;
+                if (k != p->x) {
+                    dbgText.cursorX = dbgText.marginX = p->x;
                 }
-                if (k != (f32)p->y) {
-                    dbgText.cursorY = (f32)p->y;
+                if (k != p->y) {
+                    dbgText.cursorY = p->y;
                 }
                 dbgSetupGX();
                 dbgDrawString(p->text, p->color, p);
@@ -392,7 +392,7 @@ s32 dbgDrawString(char *str, GXColor col, DbgTextEntry *e) {
     DbgText *o = &dbgText;
     int i;
     if (str == 0) {
-        return (s32)o->cursorX;
+        return o->cursorX;
     }
     for (i = 0; str[i] != 0; i++) {
         switch (str[i]) {
@@ -440,5 +440,5 @@ s32 dbgDrawString(char *str, GXColor col, DbgTextEntry *e) {
             break;
         }
     }
-    return (s32)o->cursorX;
+    return o->cursorX;
 }

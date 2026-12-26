@@ -62,12 +62,12 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
     case 2:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         t = thread->sp;
-        textPutSizeDepth((u8)*a, (u8)*b, (s8)*t);
+        textPutSizeDepth(*a, *b, *t);
         thread->sp += 1;
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        textPutSize((u8)*a, (u8)*b);
+        textPutSize(*a, *b);
         break;
     case 4:
         p = scrGetOperand(script, thread, &a, p);
@@ -91,21 +91,21 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
     case 7:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         t = thread->sp;
-        textPutRGB((u8)*a, (u8)*b, (u8)*t);
+        textPutRGB(*a, *b, *t);
         thread->sp += 1;
         break;
     case 8:
         p = scrGetOperand(script, thread, &a, p);
-        textPutAlpha((u8)*a);
+        textPutAlpha(*a);
         break;
     case 9:
         p = scrGetOperand(script, thread, &a, p);
-        textPutFont((u8)*a);
+        textPutFont(*a);
         break;
     case 10:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         t = thread->sp;
-        textPutFontTex((u8)*a, (u8)*b, (u8)*t);
+        textPutFontTex(*a, *b, *t);
         thread->sp += 1;
         break;
     case 11:
@@ -127,7 +127,7 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 15:
         p = scrGetOperand(script, thread, &a, p);
-        textPutRenderMode((u8)*a);
+        textPutRenderMode(*a);
         break;
     case 16:
         p = scrGetOperand(script, thread, &a, p);
@@ -148,7 +148,7 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
     case 20:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         t = thread->sp;
-        textPutCamViewport((s16)*a, (s16)*b, (s16)t[1], (s16)t[0]);
+        textPutCamViewport(*a, *b, t[1], t[0]);
         thread->sp += 2;
         break;
     case 21:
@@ -172,13 +172,13 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
     case 25:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         t = thread->sp;
-        textPutViewport((s16)*a, (s16)*b, (s16)t[1], (s16)t[0]);
+        textPutViewport(*a, *b, t[1], t[0]);
         thread->sp += 2;
         break;
     case 26:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         t = thread->sp;
-        textPutScissor((s16)*a, (s16)*b, (s16)t[1], (s16)t[0]);
+        textPutScissor(*a, *b, t[1], t[0]);
         thread->sp += 2;
         break;
     case 27:
@@ -192,7 +192,7 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
     case 29:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         t = thread->sp;
-        textPutSprite((u16)*a, (s16)*b, (s16)t[4], t[3], (s16)t[2], (s16)t[1], t[0]);
+        textPutSprite(*a, *b, t[4], t[3], t[2], t[1], t[0]);
         thread->sp += 5;
         break;
     case 30: {
@@ -205,7 +205,7 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
         } else {
             textPutPos((u16)q[0], (u16)q[1]);
         }
-        textPutSizeDepth((u8)q[2], (u8)q[3], (s8)q[4]);
+        textPutSizeDepth(q[2], q[3], q[4]);
         textPutColor(q[5]);
         textPutFlagsOr(q[6]);
         if ((u32)*a != 0) {
@@ -252,11 +252,11 @@ u32 *scrOpSprite(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, p);
-        spriteBegin((u16)a[0], b[0]);
+        spriteBegin(a[0], b[0]);
         break;
     case 1:
         p = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, p);
-        spriteBeginCentered((u16)a[0], b[0]);
+        spriteBeginCentered(a[0], b[0]);
         break;
     case 2:
         p = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, p);
@@ -282,15 +282,15 @@ u32 *scrOpSprite(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 7:
         p = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, p);
-        spriteCurSetPos((s16)a[0], (s16)b[0]);
+        spriteCurSetPos(a[0], b[0]);
         break;
     case 8:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
-        spriteCurSetZ((s16)a[0]);
+        spriteCurSetZ(a[0]);
         break;
     case 9:
         p = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, p);
-        spriteCurSetSize((s16)a[0], (s16)b[0]);
+        spriteCurSetSize(a[0], b[0]);
         break;
     case 10:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
@@ -299,12 +299,12 @@ u32 *scrOpSprite(Script *script, ScrThread *thread, u32 *p) {
     case 11:
         p = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, p);
         t = (u32 *)thread->sp;
-        spriteCurSetRGB((u8)a[0], (u8)b[0], (u8)t[0]);
+        spriteCurSetRGB(a[0], b[0], t[0]);
         thread->sp += 1;
         break;
     case 12:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
-        spriteCurSetAlpha((u8)a[0]);
+        spriteCurSetAlpha(a[0]);
         break;
     case 13:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
@@ -408,7 +408,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, p);
-        switch ((s32)*b) {
+        switch (*b) {
         case 0:
             if (scrPrimPos != NULL) {
                 heapFree(&mainHeap, scrPrimPos);
@@ -427,7 +427,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 1:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
-        switch ((s32)*a) {
+        switch (*a) {
         case 0:
             if (scrPrimPos != NULL) {
                 heapFree(&mainHeap, scrPrimPos);
@@ -444,7 +444,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 2:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
-        switch ((s32)*a) {
+        switch (*a) {
         case 0:
             scrPrimPos = NULL;
             break;
@@ -569,7 +569,7 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
     case 28:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
         t = a;
-        primFree((void *) t);
+        primFree(t);
         break;
     case 29:
         primClear();
@@ -856,7 +856,7 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->result = thread->cond = (u32)*a % (u32)*b;
+        thread->result = thread->cond = *a % (u32)*b;
         break;
     case 4:
         q = scrGetTwoOperands(script, thread, &a, &b, p);
@@ -1277,7 +1277,7 @@ u32 *scrOpGame(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 20:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = dbgSelectInit((SelectWork *) *a, *b);
+        r = dbgSelectInit(*a, *b);
         thread->result = r;
         thread->cond = r;
         break;

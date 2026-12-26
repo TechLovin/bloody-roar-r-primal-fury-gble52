@@ -206,7 +206,7 @@ void optionsInit(Options *options) {
     options->unk5A = 0;
     inputResetConfig(0);
     rankingInit(0);
-    options->stereo = (s16)OSGetSoundMode();
+    options->stereo = OSGetSoundMode();
     switch (options->stereo) {
     case 0:
         options->stereo = 0;

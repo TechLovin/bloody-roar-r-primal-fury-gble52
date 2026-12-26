@@ -128,7 +128,7 @@ void jointInit(ModelJoint *joint, s32 unused1) {
     PSMTXIdentity(joint->mtx);
     V4Copy_800160D4((Quaternion *)&joint->translate, (Quaternion *)&motRestValues[0]);
     V4Copy_800160D4((Quaternion *)&joint->scale, (Quaternion *)&motRestValues[4]);
-    V4Copy_800160D4((Quaternion *)&joint->quat, (Quaternion *)&motRestValues[8]);
+    V4Copy_800160D4(&joint->quat, (Quaternion *)&motRestValues[8]);
     V4Copy_800160D4((Quaternion *)&joint->rotate, (Quaternion *)&motRestValues[12]);
 }
 

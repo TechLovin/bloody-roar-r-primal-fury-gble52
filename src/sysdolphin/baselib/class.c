@@ -114,7 +114,7 @@ char *GetMemoryEntry(s32 idx) {
             classMemoryTable = p;
             i = (old * 4) & 0xFFFFFFE0;
             hsdFreeMemPiece(tbl, i);
-            node = (u32 *)classMemoryTable[((u32)(i + 0x1F) >> 5) - 1];
+            node = classMemoryTable[((u32)(i + 0x1F) >> 5) - 1];
             node[1] += 1;
         }
     }
@@ -165,7 +165,7 @@ void *hsdAllocMemPiece(int size) {
     }
     if (a->head != 0) {
         q = a->head;
-        a->head = (void **)*q;
+        a->head = *q;
         a->free_cnt -= 1;
         return q;
     }
@@ -176,7 +176,7 @@ void *hsdAllocMemPiece(int size) {
                 return 0;
             }
             q = b->head;
-            b->head = (void **)*b->head;
+            b->head = *b->head;
             b->free_cnt -= 1;
             b->used -= 1;
             e = (void **)((char *)q + a->size);
@@ -216,7 +216,7 @@ void hsdFreeMemPiece(void *mem, int size) {
         p = (int *)GetMemoryEntry((size + 31) / 32 - 1);
         *(int *)mem = p[3];
         p[3] = (int)mem;
-        p[2] = p[2] + 1;
+        p[2]++;
     }
 }
 

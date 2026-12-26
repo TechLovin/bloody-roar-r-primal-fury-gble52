@@ -171,7 +171,7 @@ void HSD_VICopyEFB2XFBPtr(HSD_VIStatus *vi, void *buffer, s32 rpass) {
     case 0:
         GXSetCopyClamp(3);
         GXSetDispCopySrc(0, 0, rmode->fbWidth, rmode->efbHeight);
-        n_xfb_lines = GXSetDispCopyYScale((f32) rmode->xfbHeight / (f32) rmode->efbHeight);
+        n_xfb_lines = GXSetDispCopyYScale(rmode->xfbHeight / (f32) rmode->efbHeight);
         GXSetDispCopyDst(rmode->fbWidth, n_xfb_lines);
         GXCopyDisp(buffer, 1);
         break;

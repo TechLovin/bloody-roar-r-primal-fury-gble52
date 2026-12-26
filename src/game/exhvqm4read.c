@@ -125,7 +125,7 @@ void *hvqmReadThread(void *unused) {
             break;
         case 5:
             r26 = 0;
-            p->readLoopNo = p->readLoopNo + 1;
+            p->readLoopNo++;
             r28 = hvqmReadLength;
             r27 = (hvqmReadLength + 0x1F) & ~0x1F;
             OSSendMessage((OSMessageQueue *) (b + 0x1310), 0, 1);

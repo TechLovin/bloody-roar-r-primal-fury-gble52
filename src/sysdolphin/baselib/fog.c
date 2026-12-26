@@ -49,7 +49,7 @@ void HSD_FogSet(HSD_Fog *fog) {
 
         GXGetViewportv(vp);
         if (flags & 1) {
-            center = vp[0] + vp[2] * (f32)((adj == NULL ? -1 : adj->center) + 320) / 640.0f;
+            center = vp[0] + vp[2] * ((adj == NULL ? -1 : adj->center) + 320) / 640.0f;
         } else {
             center = vp[0] + vp[2] / 2.0f;
         }
@@ -202,16 +202,16 @@ void FogUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
             fog->end = val->fv;
             break;
         case 5:
-            fog->color.r = (s32) (255.0f * val->fv);
+            fog->color.r = 255.0f * val->fv;
             break;
         case 6:
-            fog->color.g = (s32) (255.0f * val->fv);
+            fog->color.g = 255.0f * val->fv;
             break;
         case 7:
-            fog->color.b = (s32) (255.0f * val->fv);
+            fog->color.b = 255.0f * val->fv;
             break;
         case 8:
-            fog->color.a = (s32) (255.0f * val->fv);
+            fog->color.a = 255.0f * val->fv;
             break;
         case 20:
             HSD_FogAdjSetCenter(fog != NULL ? fog->fog_adj : NULL, val->fv);

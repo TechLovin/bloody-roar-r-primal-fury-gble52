@@ -133,7 +133,7 @@ s16 pauseDebugUpdate(void *work, PadInput *b) {
     case 0:
         a->result = 0;
         a->pad = -1;
-        dbgMenuInit(&a->menu, (void *)pauseDebugItem, 6);
+        dbgMenuInit(&a->menu, pauseDebugItem, 6);
         a->menu.moveKind = 1;
         a->menu.arg = a;
         a->step++;
@@ -272,7 +272,7 @@ s32 pauseScreenTask(ScreenMenu *p, u32 msg) {
     switch (p->step) {
     case 0:
         p->result = 0;
-        dbgMenuInit(&p->menu, (void *) ((s32)pauseScreenItem), 6);
+        dbgMenuInit(&p->menu, pauseScreenItem, 6);
         p->menu.moveKind = 1;
         p->menu.arg = p;
         p->resolution = videoConfig.resolution;
@@ -281,7 +281,7 @@ s32 pauseScreenTask(ScreenMenu *p, u32 msg) {
         p->zList = videoConfig.zList;
         p->zSort = videoConfig.zSort;
         p->snapshot = 0;
-        p->step = p->step + 1;
+        p->step++;
         break;
     case 1:
         if (padAll.pressed & 0x1000) {
@@ -292,7 +292,7 @@ s32 pauseScreenTask(ScreenMenu *p, u32 msg) {
         dbgMenuRun(&p->menu);
         break;
     case 0xF0:
-        p->step = p->step + 1;
+        p->step++;
     case 0xF1: {
         p->step = -1;
         sysWork.menuResult = p->result;
@@ -467,7 +467,7 @@ s32 pauseGameTask(GameMenu *p, u32 msg) {
     switch (p->step) {
     case 0:
         p->result = 0;
-        dbgMenuInit(&p->menu, (void *) ((s32)pauseGameItem), 0xD);
+        dbgMenuInit(&p->menu, (void *) pauseGameItem, 0xD);
         p->menu.moveKind = 1;
         p->menu.arg = p;
         p->stage = dbgOptions.stageDisp;
@@ -481,7 +481,7 @@ s32 pauseGameTask(GameMenu *p, u32 msg) {
         p->cpu = (*flags & DBG_CPU) ? 1 : 0;
         p->fog = (*flags & DBG_FOG) ? 1 : 0;
         p->player = 0;
-        p->step = p->step + 1;
+        p->step++;
         break;
     case 1:
         if (padAll.pressed & 0x1000) {
@@ -492,7 +492,7 @@ s32 pauseGameTask(GameMenu *p, u32 msg) {
         dbgMenuRun(&p->menu);
         break;
     case 0xF0:
-        p->step = p->step + 1;
+        p->step++;
     case 0xF1: {
         p->step = -1;
         sysWork.menuResult = p->result;
@@ -695,7 +695,7 @@ s32 pausePadConfigTask(PausePadConfig *p, u32 msg) {
         return 0;
     }
     if (p->timer != 0) {
-        p->timer = p->timer - 1;
+        p->timer--;
         return 0;
     }
     switch (p->state) {
@@ -714,7 +714,7 @@ s32 pausePadConfigTask(PausePadConfig *p, u32 msg) {
         }
         break;
     case 0xF0:
-        p->state = p->state + 1;
+        p->state++;
     case 0xF1:
         p->state = -1;
         if (p->menu != NULL) {
@@ -818,7 +818,7 @@ s16 pauseMenuUpdate(PauseMenu *a, PadInput *b) {
     switch (a->step) {
     case 0:
         a->result = 0;
-        dbgMenuInit(menu, (void *) ((s32)pauseMenuItem), 3);
+        dbgMenuInit(menu, (void *) pauseMenuItem, 3);
         a->menu.cursorKind = 0xFF;
         a->menu.moveKind = 0;
         a->menu.arg = a;
@@ -1027,7 +1027,7 @@ s16 trainingMenuUpdate(TrainingMenu *a0, PadInput *a1)
     switch (a0->step) {
     case 0:
         a0->result = 0;
-        dbgMenuInit(menu, (void *) ((s32)trainingMenuItem), 0xF);
+        dbgMenuInit(menu, trainingMenuItem, 0xF);
         a0->menu.cursorKind = 0xFF;
         a0->menu.moveKind = 0;
         a0->menu.arg = a0;
@@ -1323,12 +1323,12 @@ decide:
 
 /* moves to where the value text is centered between the arrows */
 #define CENTER_VALUE(str, w)                                            \
-    textMeasureString((char *)(str), (w), 0x12, 0, 0, size);                  \
+    textMeasureString(str, (w), 0x12, 0, 0, size);                  \
     textPutX((144.0f - size[0]) / 2.0f + (18.0f + trainingValueX));
 
 #define MOVE_TO_RIGHT_ARROW()                                   \
     textMeasureString(blank, 0x12, 0x12, 0, 0, size);                 \
-    textPutX((f32)(s16)trainingValueX + size[0] - 18.0f);
+    textPutX((s16)trainingValueX + size[0] - 18.0f);
 
 #define DRAW_LABEL(x, w)                        \
     textPutSize((w), 0x12);                     \
@@ -1487,9 +1487,9 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
             textPutMoveX(-3);
             break;
         }
-        textPutStringPtr((char *) trainingActionNames[a->action]);
+        textPutStringPtr(trainingActionNames[a->action]);
         textPutSize(0x12, 0x12);
-        textPutX(9.0f + ((f32)(s16)x + size[0] - 18.0f));
+        textPutX(9.0f + ((s16)x + size[0] - 18.0f));
         DRAW_RIGHT_ARROW();
         break;
     case 3:
@@ -1507,7 +1507,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingOnOffNames[a->quickRecovery], 0x12);
-        textPutStringPtr((char *) trainingOnOffNames[a->quickRecovery]);
+        textPutStringPtr(trainingOnOffNames[a->quickRecovery]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
@@ -1526,11 +1526,11 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         if (a->airRecovery > 1) {
             CENTER_VALUE(trainingAirNames[a->airRecovery], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr((char *) trainingAirNames[a->airRecovery]);
+            textPutStringPtr(trainingAirNames[a->airRecovery]);
             textPutSize(0x12, 0x12);
         } else {
             CENTER_VALUE(trainingAirNames[a->airRecovery], 0x12);
-            textPutStringPtr((char *) trainingAirNames[a->airRecovery]);
+            textPutStringPtr(trainingAirNames[a->airRecovery]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
@@ -1548,7 +1548,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingCounterNames[a->counterHit], 0x12);
-        textPutStringPtr((char *) trainingCounterNames[a->counterHit]);
+        textPutStringPtr(trainingCounterNames[a->counterHit]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
@@ -1565,7 +1565,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingBeastNames[a->beastorize], 0x12);
-        textPutStringPtr((char *) trainingBeastNames[a->beastorize]);
+        textPutStringPtr(trainingBeastNames[a->beastorize]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
@@ -1584,11 +1584,11 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         if (a->evadeThrows > 1) {
             CENTER_VALUE(trainingEvadeNames[a->evadeThrows], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr((char *) trainingEvadeNames[a->evadeThrows]);
+            textPutStringPtr(trainingEvadeNames[a->evadeThrows]);
             textPutSize(0x12, 0x12);
         } else {
             CENTER_VALUE(trainingEvadeNames[a->evadeThrows], 0x12);
-            textPutStringPtr((char *) trainingEvadeNames[a->evadeThrows]);
+            textPutStringPtr(trainingEvadeNames[a->evadeThrows]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
@@ -1606,7 +1606,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingOnOffNames[a->risingAttack], 0x12);
-        textPutStringPtr((char *) trainingOnOffNames[a->risingAttack]);
+        textPutStringPtr(trainingOnOffNames[a->risingAttack]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
@@ -1628,11 +1628,11 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         if (a->gaugeRecovery == 3) {
             CENTER_VALUE(trainingGaugeNames[a->gaugeRecovery], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr((char *) trainingGaugeNames[a->gaugeRecovery]);
+            textPutStringPtr(trainingGaugeNames[a->gaugeRecovery]);
             textPutSize(0x12, 0x12);
         } else {
             CENTER_VALUE(trainingGaugeNames[a->gaugeRecovery], 0x12);
-            textPutStringPtr((char *) trainingGaugeNames[a->gaugeRecovery]);
+            textPutStringPtr(trainingGaugeNames[a->gaugeRecovery]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
@@ -1647,11 +1647,11 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         if (a->block == 1) {
             CENTER_VALUE(trainingBlockNames[a->block], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr((char *) trainingBlockNames[a->block]);
+            textPutStringPtr(trainingBlockNames[a->block]);
             textPutSize(0x12, 0x12);
         } else {
             CENTER_VALUE(trainingBlockNames[a->block], 0x12);
-            textPutStringPtr((char *) trainingBlockNames[a->block]);
+            textPutStringPtr(trainingBlockNames[a->block]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
@@ -1665,7 +1665,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         DRAW_LABEL(trainingLabelWidth, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingOnOffNames[a->allDisplay], 0x12);
-        textPutStringPtr((char *) trainingOnOffNames[a->allDisplay]);
+        textPutStringPtr(trainingOnOffNames[a->allDisplay]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
@@ -1678,7 +1678,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 item) {
         DRAW_LABEL(trainingLabelWidth, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         CENTER_VALUE(trainingOnOffNames[a->inputDisplay], 0x12);
-        textPutStringPtr((char *) trainingOnOffNames[a->inputDisplay]);
+        textPutStringPtr(trainingOnOffNames[a->inputDisplay]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;

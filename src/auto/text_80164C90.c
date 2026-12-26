@@ -54,7 +54,7 @@ void perfUpdateMax(void) {
 void perfSetGraph(s32 frames, s32 showText, s32 showPeak) {
     lbl_801FF3F0 = frames;
     lbl_801FF3F4 = showText;
-    if (((s32) perfPeakOn == 0) && (showPeak != 0)) {
+    if ((perfPeakOn == 0) && (showPeak != 0)) {
         perfPeakCPU = 0.0f;
         perfPeakDraw = 0.0f;
         perfPeakTotal = 0.0f;
@@ -98,21 +98,21 @@ void *perfGetGraph(void) {
         perfGraphItems[0].next = &perfGraphItems[1];
 
         perfGraphItems[1].type = 2;
-        perfGraphItems[1].u.key[0].t = perfCurTotal / (f32)cnt;
+        perfGraphItems[1].u.key[0].t = perfCurTotal / cnt;
         perfGraphItems[1].u.key[0].col = lbl_801FF404;
-        perfGraphItems[1].u.key[1].t = (f32)(s32)(0.9999f + perfCurTotal) / (f32)cnt;
+        perfGraphItems[1].u.key[1].t = (s32)(0.9999f + perfCurTotal) / (f32)cnt;
         perfGraphItems[1].u.key[1].col = lbl_801FF408;
         perfGraphItems[1].u.key[2].t = -1.0f;
         perfGraphItems[1].next = &perfGraphItems[2];
 
         perfGraphItems[2].type = 2;
-        perfGraphItems[2].u.key[0].t = perfCurDraw / (f32)cnt;
+        perfGraphItems[2].u.key[0].t = perfCurDraw / cnt;
         perfGraphItems[2].u.key[0].col = lbl_801FF3F8;
         perfGraphItems[2].u.key[1].t = -1.0f;
         perfGraphItems[2].next = &perfGraphItems[3];
 
         perfGraphItems[3].type = 2;
-        perfGraphItems[3].u.key[0].t = perfCurCPU / (f32)cnt;
+        perfGraphItems[3].u.key[0].t = perfCurCPU / cnt;
         perfGraphItems[3].u.key[0].col = lbl_801FF400;
         perfGraphItems[3].u.key[1].t = -1.0f;
         perfGraphItems[3].next = &perfGraphItems[4];

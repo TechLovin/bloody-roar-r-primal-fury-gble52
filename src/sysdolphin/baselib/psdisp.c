@@ -198,7 +198,7 @@ static inline void setPointSize(u8 size) {
 
 static inline void getVtxColor(HSD_Particle *p, GXColor *color) {
     GXColor env;
-    switch ((s32) (p->kind & 0x80000080)) {
+    switch (p->kind & 0x80000080) {
     case 0:
     case 0x80000000:
         getColorPrimEnv(p, color, &env);
@@ -1103,7 +1103,7 @@ void psDispParticles(int linkMask, unsigned int pass) {
                 psBlendMode = -1;
                 GXSetZCompLoc(0);
 
-                HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) viewMtx);
+                HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), viewMtx);
                 PSMTXInverse(viewMtx, viewInv);
                 GXGetProjectionv(projection);
                 if (0.0f == projection[0]) {

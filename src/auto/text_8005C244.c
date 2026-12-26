@@ -23,7 +23,7 @@
 
 
 
-#define RT ((s32 *)menuWork)
+#define RT (menuWork)
 
 #define SLIDE_OUT_DOWN(e) do { (e)->destY = ((e)->h * 4 + 0x1e0) << 16; (e)->posTime = 20; (e)->animFlags |= 0x2000000; } while (0)
 
@@ -317,10 +317,10 @@ s32 titleUpdateLogo(TitleWork *work, s32 unused1) {
 
 s32 titleUpdateStart(TitleWork *p, s32 unused1) {
     if (p->wait != 0) {
-        p->wait = p->wait - 1;
+        p->wait--;
         return 1;
     }
-    p->idle = p->idle + 1;
+    p->idle++;
     if (padAll.pressed & 0x1000) {
         sndRequest(0x303, -1, 0x7F00, 0);
         sndRequest(0x300, 6, 0x7F00, 0);
@@ -945,7 +945,7 @@ s32 menuSetValues(TitleWork *a, PadPage *b, s32 page, s32 player) {
     int i;
     s32 sel[13];
 
-    switch ((u32)page) {
+    switch (page) {
     case 0:
         items = a->menu.mainItems;
         for (i = 0; i < 7; i++) {
@@ -1387,9 +1387,9 @@ s32 menuSetLabels(TitleWork *work, PadPage *b, s32 c, s32 d)
                 o->color = -0x100;
                 o->destColor = -1;
                 o->text = page2Labels[b->cursor[d]][v][i];
-                if (gameWork.mode == 0 && (s32)b->cursor[d] == 12) {
+                if (gameWork.mode == 0 && b->cursor[d] == 12) {
                     o->text = page2Labels[b->cursor[d]][1][i];
-                } else if (gameWork.mode == 4 && (s32)b->cursor[d] == 12) {
+                } else if (gameWork.mode == 4 && b->cursor[d] == 12) {
                     o->text = page2Labels[b->cursor[d]][2][i];
                 }
                 o->colorTime = 0x14;
@@ -1595,7 +1595,7 @@ s32 menuSetArrows(TitleWork *work, PadPage *padPage, s32 mode, s32 val, s32 idx)
         break;
     case 3:
         left->destW = left->w;
-        left->w = left->w * 2;
+        left->w *= 2;
         left->destH = left->h;
         left->color = -1;
         left->destColor = 0xff8020ff;
@@ -1606,7 +1606,7 @@ s32 menuSetArrows(TitleWork *work, PadPage *padPage, s32 mode, s32 val, s32 idx)
         break;
     case 4:
         right->destW = right->w;
-        right->w = right->w * 2;
+        right->w *= 2;
         right->destH = right->h;
         right->color = -1;
         right->destColor = 0xff8020ff;
@@ -2611,7 +2611,7 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
     if (p->moveWait == 0) {
         if (padAll.repeat & 0x10008) {
             do {
-                p->cursor = p->cursor - 1;
+                p->cursor--;
                 if (p->cursor < 1) p->cursor = 9;
             } while (p->cursor == 5);
             menuHighlightItem(work, 0, (void *) slide);
@@ -2629,7 +2629,7 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
             }
         } else if (padAll.repeat & 0x20004) {
             do {
-                p->cursor = p->cursor + 1;
+                p->cursor++;
                 if (p->cursor > 9) p->cursor = 1;
             } while (p->cursor == 5);
             menuHighlightItem(work, 0, (void *) slide);
@@ -2655,7 +2655,7 @@ s32 optionsUpdateAudio(TitleWork *work, s32 slide) {
             }
         }
     } else {
-        p->moveWait = p->moveWait - 1;
+        p->moveWait--;
     }
     if (padAll.pressed & 0x200) {
         Obj2d *q;

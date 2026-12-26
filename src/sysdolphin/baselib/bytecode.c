@@ -36,7 +36,7 @@ static inline f32 bc_fmodf(f32 m, f32 x) {
         return x;
     }
     i = x / m;
-    return x - m * (f32) i;
+    return x - m * i;
 }
 
 f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
@@ -266,7 +266,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             HSD_ASSERT2(0x213);
             d = stack->data.d;
             stack = (ByteCodeStack *) HSD_SListRemove((HSD_SList *) stack);
-            stack->data.d = stack->data.d + d;
+            stack->data.d += d;
             break;
         }
         case 0x1D: {
@@ -274,7 +274,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             HSD_ASSERT2(0x218);
             d = stack->data.d;
             stack = (ByteCodeStack *) HSD_SListRemove((HSD_SList *) stack);
-            stack->data.d = stack->data.d - d;
+            stack->data.d -= d;
             break;
         }
         case 0x1E: {
@@ -282,7 +282,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             HSD_ASSERT2(0x21D);
             d = stack->data.d;
             stack = (ByteCodeStack *) HSD_SListRemove((HSD_SList *) stack);
-            stack->data.d = stack->data.d * d;
+            stack->data.d *= d;
             break;
         }
         case 0x1F: {
@@ -290,7 +290,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             HSD_ASSERT2(0x222);
             d = stack->data.d;
             stack = (ByteCodeStack *) HSD_SListRemove((HSD_SList *) stack);
-            stack->data.d = stack->data.d / d;
+            stack->data.d /= d;
             break;
         }
         case 0x20: {
@@ -464,7 +464,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             HSD_ASSERT2(0x29F);
             d = stack->data.d;
             stack = (ByteCodeStack *) HSD_SListRemove((HSD_SList *) stack);
-            stack->data.d = stack->data.d & d;
+            stack->data.d &= d;
             break;
         }
         case 0x3A: {
@@ -472,7 +472,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             HSD_ASSERT2(0x2A4);
             d = stack->data.d;
             stack = (ByteCodeStack *) HSD_SListRemove((HSD_SList *) stack);
-            stack->data.d = stack->data.d | d;
+            stack->data.d |= d;
             break;
         }
         case 0x3B: {
@@ -480,7 +480,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             HSD_ASSERT2(0x2A9);
             d = stack->data.d;
             stack = (ByteCodeStack *) HSD_SListRemove((HSD_SList *) stack);
-            stack->data.d = stack->data.d ^ d;
+            stack->data.d ^= d;
             break;
         }
         case 0x27:

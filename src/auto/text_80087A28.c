@@ -299,7 +299,7 @@ s32 sndTestTask(s32 *task, u32 msg) {
         task[3] = packLoad("fpack/chr/yug1000.fpk", 0);
         if (task[3] >= 0) {
             task[1] = sndBankLoad(0x11, 2, 0);
-            task[2] = task[2] + 1;
+            task[2]++;
             packClose(task[3]);
             task[0] = 2;
         }
@@ -314,7 +314,7 @@ s32 sndTestTask(s32 *task, u32 msg) {
     case 0xF0:
         while (task[2] != 0) {
             sndBankUnload();
-            task[2] = task[2] - 1;
+            task[2]--;
         }
         task[0] = 0xF1;
         break;
@@ -365,7 +365,7 @@ s32 messageTestUnlockTask(s32 *task, u32 msg) {
         if (padAll.pressed & 0x200) {
             task[2] = task[2] <= 0 ? 0x28 : task[2] - 1;
         }
-        switch ((u32)task[2]) {
+        switch (task[2]) {
         case 0: task[3] = 0; str = "\202f\202`\202m\202d\202r\202g\202`\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
         case 1: task[3] = 1; str = "You've unlocked GANESHA and\nthe INDIAN PALACE stage!\n"; break;
         case 2: task[3] = 0; str = "\202b\202q\202n\202m\202n\202r\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
@@ -413,18 +413,18 @@ s32 messageTestUnlockTask(s32 *task, u32 msg) {
         textPutSize(0x18, 0x18);
         textPutPos(0x10, 0x96);
         if (str != NULL) {
-            textPutString((const char *) str);
+            textPutString(str);
         }
         if (task[3] == 0) {
             textPutSize(0x18, 0x18);
             textPutPos(0x10, 0x12C);
-            textPutString((const char *) ("\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B\n"));
+            textPutString("\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B\n");
             textPutFlagsAnd(-4);
             textPutFlagsAnd(-0x31);
         } else {
             textPutSize(0x18, 0x18);
             textPutPos(0x10, 0x12C);
-            textPutString((const char *) ("Press the A Button.\n"));
+            textPutString("Press the A Button.\n");
             textPutFlagsAnd(-4);
             textPutFlagsAnd(-0x31);
         }
@@ -471,7 +471,7 @@ s32 messageTestCardTask(s32 *task, u32 msg) {
             saved = sysWork.language;
             sysWork.language = 1;
         }
-        switch ((u32)task[2]) {
+        switch (task[2]) {
         case 0x0: case 0x1: mcDrawMessage(0, 0, 8); break;
         case 0x2: case 0x3: mcDrawMessage(0, 1, 8); break;
         case 0x4: case 0x5: mcDrawMessage(0, 2, 8); break;

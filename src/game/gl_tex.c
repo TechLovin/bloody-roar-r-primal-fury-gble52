@@ -152,7 +152,7 @@ void texDrawPreview(Txg *table, s32 no, s32 img, s32 pal, s32 unused4) {
     GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
     GXSetTevColorIn(0, 0xF, 2, 8, 0xF);
     GXSetTevAlphaIn(0, 7, 6, 4, 7);
-    GXSetTevColor(1, *(GXColor *) &tex_color);
+    GXSetTevColor(1, *&tex_color);
     GXSetZMode(1, 7, 0);
     PSMTXIdentity(tmtx);
     GXLoadTexMtxImm(tmtx, 0x1E, 1);

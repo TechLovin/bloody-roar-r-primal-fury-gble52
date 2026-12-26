@@ -25,7 +25,7 @@ void gaugeAdd(Chr *chr, s32 amount) {
     cur = chr->beast;
     if (cur >= 0 && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
         if (chr->form / 16 == 3) {
-            v = (s32)((f32)cur + (f32)amount);
+            v = cur + (f32)amount;
         } else {
             n = chr->hitCount + chr->addedHits;
             if (n > 1) {
@@ -33,17 +33,17 @@ void gaugeAdd(Chr *chr, s32 amount) {
                 if (m > 10) {
                     m = 10;
                 }
-                amount = (s32)((f32)amount * (1.0f + 0.125f * (f32)m));
+                amount = amount * (1.0f + 0.125f * m);
             }
             if (chr->damage * 100 / chr->maxLife > 0x50) {
-                v = (s32)(3.0f * (f32)amount + (f32)cur);
+                v = 3.0f * amount + cur;
             } else {
-                v = (s32)((f32)cur + (f32)amount);
+                v = cur + (f32)amount;
             }
             if (cur < 0x1E00 && v >= 0x1E00) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
                 sysWork.msgArgs[0] = 0;
-                sysWork.msgPtrs[0] = (u8 *) chr;
+                sysWork.msgPtrs[0] = chr;
                 sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, 5);
                 sysWork.msgTarget = 0;
                 sysWork.msg = 0xF;
@@ -52,7 +52,7 @@ void gaugeAdd(Chr *chr, s32 amount) {
             if (chr->beast < 0x3BFF && v >= 0x3BFF) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
                 sysWork.msgArgs[0] = 1;
-                sysWork.msgPtrs[0] = (u8 *) chr;
+                sysWork.msgPtrs[0] = chr;
                 sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, 5);
                 sysWork.msgTarget = 0;
                 sysWork.msg = 0xF;
@@ -73,8 +73,8 @@ void gaugeAdd(Chr *chr, s32 amount) {
 static inline void drainGauge(Chr *chr, s32 amount) {
     s32 cur = chr->beast;
     if (cur >= 0 && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
-        s32 v = (s32)((f32)cur + (f32)amount);
-        if ((s32)((f32)cur + (f32)amount) < 0) {
+        s32 v = cur + (f32)amount;
+        if ((s32)(cur + (f32)amount) < 0) {
             v = -1;
         }
         chr->beast = v;
@@ -118,24 +118,24 @@ s32 lifeUpdate(Chr *chr, s32 unused1) {
                 }
             } else if (sysWork.sysMode != 9 || !(chr->chrFlags & 2)) {
                 if (!(chr->actionFlags & 0x1000000)) {
-                    chr->beast = chr->beast - 0x15;
+                    chr->beast -= 0x15;
                     if (chr->beast < 0) {
                         chr->beast = -2;
                     }
                 }
                 if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x2000)) {
-                    chr->beast = chr->beast + 0x15;
+                    chr->beast += 0x15;
                 }
             }
         }
         if (chr->fixedDamage > chr->shownDamage) {
-            chr->shownDamage = chr->shownDamage + 1;
+            chr->shownDamage++;
         }
         if ((chr->chrState & 1) && !(chr->chrState & 8)) {
             if ((chr->form & 0xF0) && !(chr->actionFlags & 0x10008000) && chr->fixedDamage < chr->damage) {
-                chr->recoverCount = chr->recoverCount + chr->recoverRate;
+                chr->recoverCount += chr->recoverRate;
                 if (chr->recoverCount >= 0x100) {
-                    chr->damage = chr->damage - chr->recoverCount / 256;
+                    chr->damage -= chr->recoverCount / 256;
                     if (chr->fixedDamage > chr->damage) {
                         chr->damage = chr->fixedDamage;
                     }
@@ -145,16 +145,16 @@ s32 lifeUpdate(Chr *chr, s32 unused1) {
             if (chr->pendingDamage != 0) {
                 s32 *cheatsOn = &gameWork.cheatsOn;
                 if (*cheatsOn != 0 && (optionData.cheats & 0x80)) {
-                    chr->pendingDamage = (s32)(0.75f * (f32)chr->pendingDamage);
+                    chr->pendingDamage = 0.75f * chr->pendingDamage;
                 }
                 if (*cheatsOn != 0 && (optionData.cheats & 0x40)) {
-                    chr->pendingDamage = (s32)(1.5f * (f32)chr->pendingDamage);
+                    chr->pendingDamage = 1.5f * chr->pendingDamage;
                 }
             }
             if (chr->pendingDamage < 0) {
                 chrRumble(chr, 0, 5);
-                chr->damage = chr->damage - chr->pendingDamage;
-                chr->fixedDamage = chr->fixedDamage - (chr->pendingDamage * 0x3C) / 100;
+                chr->damage -= chr->pendingDamage;
+                chr->fixedDamage -= (chr->pendingDamage * 0x3C) / 100;
                 if (chr->fixedDamage > chr->maxLife) {
                     chr->fixedDamage = chr->maxLife;
                 }
@@ -167,8 +167,8 @@ s32 lifeUpdate(Chr *chr, s32 unused1) {
                 s32 power = chr->pendingDamage * 4 + 0x40;
                 power = clampMax(power, 0xFF);
                 chrRumble(chr, 0, power / 10 + 10);
-                chr->damage = chr->damage + chr->pendingDamage;
-                chr->fixedDamage = chr->fixedDamage + (chr->pendingDamage * 0x3C) / 100;
+                chr->damage += chr->pendingDamage;
+                chr->fixedDamage += (chr->pendingDamage * 0x3C) / 100;
                 if (chr->fixedDamage > chr->maxLife) {
                     chr->fixedDamage = chr->maxLife;
                 }

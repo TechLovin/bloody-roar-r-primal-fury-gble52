@@ -183,7 +183,7 @@ f32 splArcLengthGetParameter(HSD_Spline *s, f32 x) {
         }
         break;
     }
-    return (t + (f32)i) / ((f32)s->numcv - 1.0f);
+    return (t + i) / (s->numcv - 1.0f);
 }
 
 void splArcLengthPoint(Vec *out, HSD_Spline *spline, f32 s) {

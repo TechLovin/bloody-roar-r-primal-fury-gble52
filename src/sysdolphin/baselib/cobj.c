@@ -107,8 +107,8 @@ s32 setupNormalCamera(HSD_CObj *cobj) {
     Mtx44 mtx;
     f32 sx, sy, top, left, w;
 
-    sx = (f32) rmode->fbWidth / (f32) rmode->viWidth;
-    sy = (f32) rmode->efbHeight / (f32) rmode->viHeight;
+    sx = rmode->fbWidth / (f32) rmode->viWidth;
+    sy = rmode->efbHeight / (f32) rmode->viHeight;
     {
         f32 h, right, bottom;
         left = cobj->viewport.left * sx;
@@ -125,10 +125,10 @@ s32 setupNormalCamera(HSD_CObj *cobj) {
     }
     {
         f32 h, right, bottom;
-        left = (f32) cobj->scissor.left * sx;
-        top = (f32) cobj->scissor.top * sy;
-        right = (f32) cobj->scissor.right * sx;
-        bottom = (f32) cobj->scissor.bottom * sy;
+        left = cobj->scissor.left * sx;
+        top = cobj->scissor.top * sy;
+        right = cobj->scissor.right * sx;
+        bottom = cobj->scissor.bottom * sy;
         w = right - left;
         h = bottom - top;
         GXSetScissor(left, top, w, h);
@@ -144,20 +144,20 @@ s32 setupTopHalfCamera(HSD_CObj *cobj) {
     f32 top, left, w, right, bottom, h, t, scale;
     GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;
 
-    if (cobj->viewport.top >= (f32) rmode->efbHeight) {
+    if (cobj->viewport.top >= rmode->efbHeight) {
         return 0;
     }
     left = cobj->viewport.left;
     right = cobj->viewport.right;
     top = cobj->viewport.top;
-    bottom = (cobj->viewport.bottom < (f32) rmode->efbHeight) ? cobj->viewport.bottom : (f32) rmode->efbHeight;
+    bottom = (cobj->viewport.bottom < rmode->efbHeight) ? cobj->viewport.bottom : rmode->efbHeight;
     w = right - left;
     h = bottom - top;
     GXSetScissor(left, top, w, h);
     top = cobj->viewport.top;
     left = cobj->viewport.left;
     right = cobj->viewport.right;
-    bottom = (cobj->viewport.bottom < (f32) rmode->efbHeight) ? cobj->viewport.bottom : (f32) rmode->efbHeight;
+    bottom = (cobj->viewport.bottom < rmode->efbHeight) ? cobj->viewport.bottom : rmode->efbHeight;
     w = right - left;
     h = bottom - top;
     t = h / (cobj->viewport.bottom - top);
@@ -195,7 +195,7 @@ s32 setupBottomHalfCamera(HSD_CObj *cobj) {
     GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;
     u32 start = rmode->efbHeight - 8;
 
-    if (cobj->viewport.bottom < (f32) start) {
+    if (cobj->viewport.bottom < start) {
         return 0;
     }
     left = cobj->scissor.left;
@@ -207,8 +207,8 @@ s32 setupBottomHalfCamera(HSD_CObj *cobj) {
     GXSetScissor(left, top, w, h);
     left = cobj->viewport.left;
     right = cobj->viewport.right;
-    top = ((cobj->viewport.top > (f32) start) ? cobj->viewport.top : (f32) start) - (f32) start;
-    bottom = cobj->viewport.bottom - (f32) start;
+    top = ((cobj->viewport.top > start) ? cobj->viewport.top : start) - start;
+    bottom = cobj->viewport.bottom - start;
     w = right - left;
     h = bottom - top;
     t = h / (cobj->viewport.bottom - cobj->viewport.top);

@@ -240,7 +240,7 @@ void cmdUpdate(Chr *chr, int unused1) {
         }
         if (best >= 0) {
             if (!(obj->stateFlags & 0x40) && obj->bufferedStep < 0) {
-                obj->comboPower = (s16)obj->attackPower;
+                obj->comboPower = obj->attackPower;
             }
             obj->history[obj->comboCount] = best;
             obj->values[obj->comboCount] = value;

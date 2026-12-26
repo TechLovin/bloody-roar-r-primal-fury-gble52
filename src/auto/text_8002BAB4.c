@@ -30,7 +30,7 @@
     } while (0)
 
 
-#define BE_SC(n, d) ((f32)(n) * (100.0f / (f32)(d) / 100.0f))
+#define BE_SC(n, d) ((n) * (100.0f / (d) / 100.0f))
 
 static char *trainingLabels[2][5] = {
     {
@@ -130,7 +130,7 @@ static inline void hudUpdate(Hud *self, Chr *A, Chr *B, HudCombo *p, u32 flag)
     s32 hp = B->hitCount + B->addedHits;
     if (A->pendingDamage > 0) {
         p->damage = A->pendingDamage;
-        p->totalDamage = p->totalDamage + A->pendingDamage;
+        p->totalDamage += A->pendingDamage;
         p->showTime = 60;
     }
     if (A->stateFlags & 0x20000000) {
@@ -414,7 +414,7 @@ void hudUpdateBeast(Hud *hud) {
 
         if (!(hud->flags & 0x10)) {
             if (A->form != 0) {
-                t = (1.0f / 15359.0f) * (f32)A->beast;
+                t = (1.0f / 15359.0f) * A->beast;
                 x = 1.2f * (100.0f * t);
                 bar->uv[0] = bar->uv[6] = 1.0f - t;
                 bar->w = x;
@@ -442,7 +442,7 @@ void hudUpdateBeast(Hud *hud) {
                         hud->flags &= ~3;
                     }
                 } else if (A->beast < 0x3BFF) {
-                    t = (1.0f / 7679.0f) * (f32)(A->beast - 0x1E00);
+                    t = (1.0f / 7679.0f) * (A->beast - 0x1E00);
                     x = 1.2f * (100.0f * t);
                     bar->uv[0] = bar->uv[6] = 1.0f - t;
                     bar->w = x;
@@ -488,7 +488,7 @@ void hudUpdateBeast(Hud *hud) {
 
         if (!(hud->flags & 0x400)) {
             if (A->form != 0) {
-                t = (1.0f / 15359.0f) * (f32)A->beast;
+                t = (1.0f / 15359.0f) * A->beast;
                 x = -1.2f * (100.0f * t);
                 bar->uv[0] = bar->uv[6] = 1.0 - t;
                 bar->w = x;
@@ -516,7 +516,7 @@ void hudUpdateBeast(Hud *hud) {
                         hud->flags &= ~0xC0;
                     }
                 } else if (A->beast < 0x3BFF) {
-                    t = (1.0f / 7679.0f) * (f32)(A->beast - 0x1E00);
+                    t = (1.0f / 7679.0f) * (A->beast - 0x1E00);
                     x = -1.2f * (100.0f * t);
                     bar->uv[0] = bar->uv[6] = 1.0 - t;
                     bar->w = x;
@@ -642,7 +642,7 @@ void keyLogPush(HudLog *log, s32 keys) {
         return;
     }
     log->keys[log->keyCount] = keys;
-    log->keyCount = log->keyCount + 1;
+    log->keyCount++;
 }
 
 void keyLogDraw(HudLog *log) {
@@ -747,7 +747,7 @@ void attackLogPush(HudLog *log, s32 heights) {
         return;
     }
     log->attacks[log->attackCount] = heights;
-    log->attackCount = log->attackCount + 1;
+    log->attackCount++;
 }
 
 void attackLogDraw(HudLog *log) {

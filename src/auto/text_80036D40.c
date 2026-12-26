@@ -242,7 +242,7 @@ s32 dbgRunGameMenu(s32 page) {
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            sysWork.padCount = sysWork.padCount - 1;
+            sysWork.padCount--;
         }
         frameDraw();
     }
@@ -260,9 +260,9 @@ s32 dbgGameMenu(DbgGameMenu *p, u32 msg) {
     case 0:
         p->result = 0;
         if (p->page == 0) {
-            dbgMenuInit(menu, (void *) ((s32)dbgGameMenu0), 0xC);
+            dbgMenuInit(menu, dbgGameMenu0, 0xC);
         } else {
-            dbgMenuInit(menu, (void *) ((s32)dbgGameMenu1), 0x10);
+            dbgMenuInit(menu, dbgGameMenu1, 0x10);
         }
         p->sides[0].type = dbgOptions.type[0];
         p->sides[0].body = dbgOptions.body[0];
@@ -302,10 +302,10 @@ s32 dbgGameMenu(DbgGameMenu *p, u32 msg) {
         p->hyperCancel = dbgOptions.hyperCancel;
         p->teamSize = optionData.teamSize;
         p->rumble = optionData.rumble[0];
-        p->stageMax = (s16) gameWork.opponentCount;
+        p->stageMax = gameWork.opponentCount;
         p->debug = dbgOptions.debug;
         optionData.pauseOn = 1;
-        p->state = p->state + 1;
+        p->state++;
         break;
     case 1:
         if (p->page == 0) {
@@ -359,7 +359,7 @@ s32 dbgGameMenu(DbgGameMenu *p, u32 msg) {
             gameApplyOptions(&optionData);
             gameApplyDebugMenu(&dbgOptions);
         }
-        p->state = p->state + 1;
+        p->state++;
     case 0xF1:
         p->state = -1;
         sysWork.menuResult = p->result;
@@ -597,7 +597,7 @@ s32 dbgRunViewerMenu(s32 page) {
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            sysWork.padCount = sysWork.padCount - 1;
+            sysWork.padCount--;
         }
         frameDraw();
     }
@@ -616,13 +616,13 @@ s32 dbgViewerMenu(DbgViewerMenu *p, u32 msg) {
         p->result = 0;
         switch (p->page) {
         case 0:
-            dbgMenuInit(menu, (void *) ((s32)dbgViewerMenuItem), 4);
+            dbgMenuInit(menu, dbgViewerMenuItem, 4);
             break;
         case 1:
-            dbgMenuInit(menu, (void *) ((s32)dbgViewerMenuItem), 5);
+            dbgMenuInit(menu, (void *) dbgViewerMenuItem, 5);
             break;
         case 2:
-            dbgMenuInit(menu, (void *) ((s32)dbgViewerMenuItem), 4);
+            dbgMenuInit(menu, (void *) dbgViewerMenuItem, 4);
             break;
         }
         p->dir = dbgOptions.viewDir;
@@ -630,7 +630,7 @@ s32 dbgViewerMenu(DbgViewerMenu *p, u32 msg) {
         p->no = dbgOptions.viewNo;
         p->body = dbgOptions.viewBody;
         p->motionType = dbgOptions.viewMotionType;
-        p->state = p->state + 1;
+        p->state++;
         break;
     case 1:
         dbgMenuRun(menu);
@@ -648,7 +648,7 @@ s32 dbgViewerMenu(DbgViewerMenu *p, u32 msg) {
             dbgOptions.viewBody = p->body;
             dbgOptions.viewMotionType = p->motionType;
         }
-        p->state = p->state + 1;
+        p->state++;
     case 0xF1:
         p->state = -1;
         sysWork.menuResult = p->result;
@@ -773,7 +773,7 @@ s32 dbgRunPadMenu(s32 page) {
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            sysWork.padCount = sysWork.padCount - 1;
+            sysWork.padCount--;
         }
         frameDraw();
     }
@@ -791,7 +791,7 @@ s32 dbgPadMenu(DbgPadMenu *p, u32 msg) {
     switch (p->state) {
     case 0:
         p->result = 0;
-        dbgMenuInit(menu, (void *) ((s32)dbgPadMenuItem), 0xF);
+        dbgMenuInit(menu, (void *) dbgPadMenuItem, 0xF);
         p->repeatStart = padConfig.repeatStart;
         p->repeatInterval = padConfig.repeatInterval;
         p->adcType = padConfig.adcType;
@@ -800,9 +800,9 @@ s32 dbgPadMenu(DbgPadMenu *p, u32 msg) {
         p->adcAngle = (f > 0.0f) ? (s32)(f + 0.5f) : (s32)(f - 0.5f);
         p->stickType = padConfig.stickType;
         p->stickShift = padConfig.stickShift;
-        p->stickMax = (s8)padConfig.stickMax;
-        p->stickMin = (s8)padConfig.stickMin;
-        p->stickScale = (s8)padConfig.scaleStick;
+        p->stickMax = padConfig.stickMax;
+        p->stickMin = padConfig.stickMin;
+        p->stickScale = padConfig.scaleStick;
         p->unk3C = padConfig.unk15;
         p->unk3E = padConfig.unk16;
         p->unk40 = padConfig.unk17;

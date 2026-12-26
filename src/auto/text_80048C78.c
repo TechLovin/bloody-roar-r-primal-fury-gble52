@@ -77,14 +77,14 @@ static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
     case 0:
     case 1:
     case 2:
-        work->vel[n].x = -(f32)(-0.2 + (0.4 * (s32)HSD_Rand()) / 65536.0);
-        work->vel[n].y = -((-0.1 / 30.0) * len + (f32)(-0.7000000000000001 + ((-0.5 - -0.7000000000000001) * (s32)HSD_Rand()) / 65536.0));
-        work->vel[n].z = -((0.2 / 30.0) * len + (f32)(0.4 + (0.6 * (s32)HSD_Rand()) / 65536.0));
+        work->vel[n].x = -(f32)(-0.2 + (0.4 * HSD_Rand()) / 65536.0);
+        work->vel[n].y = -((-0.1 / 30.0) * len + (f32)(-0.7000000000000001 + ((-0.5 - -0.7000000000000001) * HSD_Rand()) / 65536.0));
+        work->vel[n].z = -((0.2 / 30.0) * len + (f32)(0.4 + (0.6 * HSD_Rand()) / 65536.0));
         break;
     case 3:
-        work->vel[n].x = -(f32)(-0.5 + (s32)HSD_Rand() / 65536.0);
-        work->vel[n].y = -((-0.5 / 30.0) * len + (f32)(-1.0 + (0.5 * (s32)HSD_Rand()) / 65536.0));
-        work->vel[n].z = -((0.5 / 30.0) * len + (f32)(0.5 + (4.5 * (s32)HSD_Rand()) / 65536.0));
+        work->vel[n].x = -(f32)(-0.5 + HSD_Rand() / 65536.0);
+        work->vel[n].y = -((-0.5 / 30.0) * len + (f32)(-1.0 + (0.5 * HSD_Rand()) / 65536.0));
+        work->vel[n].z = -((0.5 / 30.0) * len + (f32)(0.5 + (4.5 * HSD_Rand()) / 65536.0));
         break;
     }
 }
@@ -123,7 +123,7 @@ s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type) {
         link = gobjKindJObj;
         gobjSetObj(model->gobj, link, model->jobj);
         GObj_SetupGXLink(model->gobj, modelGXProc, 0x14, 0x80);
-        modelSetGObjData((void *)model->gobj, model);
+        modelSetGObjData(model->gobj, model);
     }
     work->state = 0;
     work->kind = 0;
@@ -183,8 +183,8 @@ s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type) {
             len = limitShardDist(len);
             initShardVel(work, n, type, len);
             work->gravity[n] = -(0.05 + (0.5 / 30.0) * (30.0 - len));
-            work->rotX[n] = 2.0f + (3.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
-            work->rotZ[n] = 2.0f + (3.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
+            work->rotX[n] = 2.0f + (3.0f * (s32)HSD_Rand()) / 65536.0f;
+            work->rotZ[n] = 2.0f + (3.0f * (s32)HSD_Rand()) / 65536.0f;
             if (HSD_Rand() & 1) {
                 work->rotX[n] = -work->rotX[n];
             }
@@ -304,7 +304,7 @@ s32 shardTask(ShardWork *work, u32 msg) {
                             psSetUserFunc(e, parUserFuncs[1]);
                             game->msgTarget = 0;
                             game->msg = 0x16;
-                            game->msgPtrs[1] = (u8 *) bone->mtx;
+                            game->msgPtrs[1] = bone->mtx;
                             game->msgArgs[1] = 3;
                             game->msgFloats[2] = 1.4f;
                             taskSendList(0x10, 0x800, 1);
@@ -396,7 +396,7 @@ s32 stageBreakCreate(Stage *stage, Model *model, f32 *pos) {
         t->timer = 0x1E0;
         return -1;
     }
-    work = (ShardWork *)taskCreate(6, (void *)stageBreakTask, 0xD68);
+    work = (ShardWork *)taskCreate(6, stageBreakTask, 0xD68);
     if (work == NULL) {
         return 0;
     }
@@ -462,8 +462,8 @@ s32 stageBreakCreate(Stage *stage, Model *model, f32 *pos) {
             part->rotate.x = 0.0f;
             part->rotate.y = 0.0f;
             part->rotate.z = 0.0f;
-            work->rotX[n] = 0.1f + (1.9f * (f32)(s32)HSD_Rand()) / 65536.0f;
-            work->rotZ[n] = 0.1f + (1.9f * (f32)(s32)HSD_Rand()) / 65536.0f;
+            work->rotX[n] = 0.1f + (1.9f * (s32)HSD_Rand()) / 65536.0f;
+            work->rotZ[n] = 0.1f + (1.9f * (s32)HSD_Rand()) / 65536.0f;
             if (HSD_Rand() & 1) {
                 work->rotX[n] = -work->rotX[n];
             }

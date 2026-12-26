@@ -167,13 +167,13 @@ void fightCamDolly(FightCam *cam, f32 unused1, f32 amount) {
 }
 
 static inline void camGetDir(FightCam *cam, Vec *dir) {
-    PSVECSubtract((Vec *) ((s32)&cam->at), (Vec *) &cam->eye, (Vec *) dir);
+    PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, (Vec *) dir);
     PSVECNormalize((Vec *) dir, (Vec *) dir);
 }
 
 static inline f32 camGetDistance(FightCam *cam) {
     Vec d;
-    PSVECSubtract((Vec *) ((s32)&cam->at), (Vec *) &cam->eye, (Vec *) &d);
+    PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, (Vec *) &d);
     return PSVECMag((Vec *) &d);
 }
 
@@ -188,11 +188,11 @@ static inline void camGetRight(FightCam *cam, Vec *right) {
 
 /* Field of view in radians. */
 static inline f32 camGetFovRad(FightCam *cam) {
-    return 0.017453292f * (0.0054931640625f * (f32)(cam->fov / 2));
+    return 0.017453292f * (0.0054931640625f * (cam->fov / 2));
 }
 
 static s32 camDegToAngle(f32 deg) {
-    return (s32)(182.04444885253906f * deg);
+    return 182.04444885253906f * deg;
 }
 
 /* Widen the field of view by deg degrees, within limits. */
@@ -222,7 +222,7 @@ void fightCamPan(FightCam *cam, f32 x, f32 y) {
         camGetRight(cam, &right);
         fightCamGetUp(cam, &up);
         dist = camGetDistance(cam);
-        scale = 0.03f * (2.0f * (dist * tanf(0.017453292f * (0.0054931640625f * (f32)(cam->fov / 2)) / 2.0f)));
+        scale = 0.03f * (2.0f * (dist * tanf(0.017453292f * (0.0054931640625f * (cam->fov / 2)) / 2.0f)));
         PSVECScale((Vec *) &right, (Vec *) &right, scale * -x);
         PSVECScale((Vec *) &up, (Vec *) &up, scale * y);
         PSVECAdd((Vec *) &cam->at, (Vec *) &right, (Vec *) &cam->at);
@@ -240,7 +240,7 @@ static inline void camDolly(FightCam *cam, f32 amount) {
         camGetDir(cam, &dir);
         dist = camGetDistance(cam);
         PSVECScale((Vec *) &dir, (Vec *) &dir, dist * (1.0f - 0.1f * amount));
-        PSVECSubtract((Vec *) ((s32)&cam->at), (Vec *) &dir, (Vec *) &cam->eye);
+        PSVECSubtract((Vec *) &cam->at, (Vec *) &dir, (Vec *) &cam->eye);
     }
 }
 
@@ -353,43 +353,43 @@ void fightCamInterp(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
     }
     switch (mode) {
     case 0:
-        u = (f32)(t1 - t) / (f32)(t1 - t0);
+        u = (t1 - t) / (f32)(t1 - t0);
         camVecLerp((Vec *)out, (Vec *)a, (Vec *)b, u);
         return;
     case -1:
-        u = (f32)(t1 - t) / (f32)(t1 - t0);
-        u = u * u;
+        u = (t1 - t) / (f32)(t1 - t0);
+        u *= u;
         camVecLerp((Vec *)out, (Vec *)a, (Vec *)b, u);
         return;
     case -2:
-        u = (f32)(t1 - t) / (f32)(t1 - t0);
-        u = u * u;
-        u = u * u;
+        u = (t1 - t) / (f32)(t1 - t0);
+        u *= u;
+        u *= u;
         camVecLerp((Vec *)out, (Vec *)a, (Vec *)b, u);
         return;
     case -3:
-        u = (f32)(t1 - t) / (f32)(t1 - t0);
-        u = u * u;
-        u = u * u;
-        u = u * u;
+        u = (t1 - t) / (f32)(t1 - t0);
+        u *= u;
+        u *= u;
+        u *= u;
         camVecLerp((Vec *)out, (Vec *)a, (Vec *)b, u);
         return;
     case -4:
-        u = 1.0 - (f32)(t1 - t) / (f32)(t1 - t0);
-        u = u * u;
+        u = 1.0 - (t1 - t) / (f32)(t1 - t0);
+        u *= u;
         camVecLerp((Vec *)out, (Vec *)a, (Vec *)b, u);
         return;
     case -5:
-        u = 1.0 - (f32)(t1 - t) / (f32)(t1 - t0);
-        u = u * u;
-        u = u * u;
+        u = 1.0 - (t1 - t) / (f32)(t1 - t0);
+        u *= u;
+        u *= u;
         camVecLerp((Vec *)out, (Vec *)a, (Vec *)b, u);
         return;
     case -6:
-        u = 1.0 - (f32)(t1 - t) / (f32)(t1 - t0);
-        u = u * u;
-        u = u * u;
-        u = u * u;
+        u = 1.0 - (t1 - t) / (f32)(t1 - t0);
+        u *= u;
+        u *= u;
+        u *= u;
         camVecLerp((Vec *)out, (Vec *)a, (Vec *)b, u);
         return;
     }
@@ -398,7 +398,7 @@ void fightCamInterp(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
     camVecScale((Vec *)delta, (Vec *)delta, 0.5f);
     camVecAdd((Vec *)mid, (Vec *)b, (Vec *)a);
     camVecScale((Vec *)mid, (Vec *)mid, 0.5f);
-    camVecScale((Vec *)v, (Vec *)delta, 1.0f / (f32)(mode * ((t1 - t0) / 2 * 2 - mode)));
+    camVecScale((Vec *)v, (Vec *)delta, 1.0f / (mode * ((t1 - t0) / 2 * 2 - mode)));
     if (t < t0 + mode) {
         camVecScaleInt((Vec *)out, (Vec *)v, (t - t0) * (t - t0));
         camVecAdd((Vec *)out, (Vec *)out, (Vec *)a);
@@ -421,7 +421,7 @@ void fightCamUpdateScript(FightCam *cam, s32 unused1) {
     if (cam->moveFlags & 1) {
         if (cam->moveFlags & 0x800) {
             cam->moveFlags &= ~0x800;
-            vecFromAnglesScaled(&cam->work.x, (s32)(182.04445f * cam->eyeFromAngle.y), (s32)(182.04445f * cam->eyeFromAngle.x), cam->eyeFromAngle.z);
+            vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->eyeFromAngle.y, 182.04445f * cam->eyeFromAngle.x, cam->eyeFromAngle.z);
             if (cam->moveFlags & 8) {
                 PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->eyeFrom);
             } else {
@@ -431,7 +431,7 @@ void fightCamUpdateScript(FightCam *cam, s32 unused1) {
             }
         }
         if (cam->moveFlags & 4) {
-            vecFromAnglesScaled(&cam->work.x, (s32)(182.04445f * cam->eyeToAngle.y), (s32)(182.04445f * cam->eyeToAngle.x), cam->eyeToAngle.z);
+            vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->eyeToAngle.y, 182.04445f * cam->eyeToAngle.x, cam->eyeToAngle.z);
             if (cam->moveFlags & 8) {
                 PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->eyeTo);
             } else {
@@ -443,7 +443,7 @@ void fightCamUpdateScript(FightCam *cam, s32 unused1) {
         if (cam->moveFlags & 2) {
             fightCamInterp(&cam->eye.x, &cam->eyeFrom.x, &cam->eyeTo.x, cam->eyeBegin, cam->eyeEnd, cam->eyeCurve, cam->eyeTime);
             if (cam->eyeTime < cam->eyeEnd) {
-                cam->eyeTime = cam->eyeTime + 1;
+                cam->eyeTime++;
             } else {
                 cam->moveFlags &= ~2;
             }
@@ -456,7 +456,7 @@ void fightCamUpdateScript(FightCam *cam, s32 unused1) {
     if (cam->moveFlags & 0x10) {
         if (cam->moveFlags & 0x1000) {
             cam->moveFlags &= ~0x1000;
-            vecFromAnglesScaled(&cam->work.x, (s32)(182.04445f * cam->atFromAngle.y), (s32)(182.04445f * cam->atFromAngle.x), cam->atFromAngle.z);
+            vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->atFromAngle.y, 182.04445f * cam->atFromAngle.x, cam->atFromAngle.z);
             if (cam->moveFlags & 0x80) {
                 PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->atFrom);
             } else {
@@ -466,7 +466,7 @@ void fightCamUpdateScript(FightCam *cam, s32 unused1) {
             }
         }
         if (cam->moveFlags & 0x40) {
-            vecFromAnglesScaled(&cam->work.x, (s32)(182.04445f * cam->atToAngle.y), (s32)(182.04445f * cam->atToAngle.x), cam->atToAngle.z);
+            vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->atToAngle.y, 182.04445f * cam->atToAngle.x, cam->atToAngle.z);
             if (cam->moveFlags & 0x80) {
                 PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->atTo);
             } else {
@@ -478,7 +478,7 @@ void fightCamUpdateScript(FightCam *cam, s32 unused1) {
         if (cam->moveFlags & 0x20) {
             fightCamInterp(&cam->at.x, &cam->atFrom.x, &cam->atTo.x, cam->atBegin, cam->atEnd, cam->atCurve, cam->atTime);
             if (cam->atTime < cam->atEnd) {
-                cam->atTime = cam->atTime + 1;
+                cam->atTime++;
             } else {
                 cam->moveFlags &= ~0x20;
             }
@@ -1062,9 +1062,9 @@ void fightCamApplyAll(FightCam *cam, HSD_CObj *cobj) {
     HSD_CObjSetupViewingMtx(cobj);
     if (cam->shakeTimer == 0) {
         cam->shakeTimer = cam->shakeDelay;
-        cam->shake.x = cam->shake.x * (s = -0.8f);
-        cam->shake.y = cam->shake.y * s;
-        cam->shake.z = cam->shake.z * s;
+        cam->shake.x *= (s = -0.8f);
+        cam->shake.y *= s;
+        cam->shake.z *= s;
         cobj->view_mtx[0][3] += cam->shake.x;
         cobj->view_mtx[1][3] += cam->shake.y;
         cobj->view_mtx[2][3] += cam->shake.z;

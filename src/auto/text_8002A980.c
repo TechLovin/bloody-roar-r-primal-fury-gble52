@@ -73,15 +73,15 @@ void hitEffectCreate(Chr *chr, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 
         vecFromLatLong(dir, attackAngle - 0x4000, damageDir + 0x4000);
         if (chr->enemy->attackFlags & 0x20000) {
             sysWork.msgFloats[0] = -56.0f;
-            v = 1.2f * (f32)power;
+            v = 1.2f * power;
             v = v < 20.0f ? 20.0f : (v > 34.0f ? 34.0f : v);
-            sysWork.msgArgs[0] = (s32)v;
+            sysWork.msgArgs[0] = v;
             sysWork.msgPtrs[0] = NULL;
             sysWork.msgTarget = 0;
             sysWork.msg = 5;
             taskSendList(0x10, 0x800, 1);
         } else {
-            sysWork.msgFloats[0] = -(1.5f * (f32)power + 10.0f);
+            sysWork.msgFloats[0] = -(1.5f * power + 10.0f);
             sysWork.msgArgs[0] = power;
             sysWork.msgPtrs[0] = NULL;
             sysWork.msgTarget = 0;
@@ -255,8 +255,8 @@ void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32
         }
         r->width = 2.0f;
         r->taper = 0.0f;
-        r->delay = (s16)delay;
-        r->life = (s16)life;
+        r->delay = delay;
+        r->life = life;
         r->fadeTime = fadeTime;
     }
     bolt = fxTrailBoltCreate(9, txgLoad((s32)"chr/cmn/1100", 0), chr, 3, 0x10, 2);
@@ -268,8 +268,8 @@ void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32
         bolt->image = 0;
         bolt->texStart = 0.5f;
         bolt->unk20 = 0.0f;
-        bolt->delay = (s16)delay;
-        bolt->life = (s16)life;
+        bolt->delay = delay;
+        bolt->life = life;
         bolt->fadeTime = fadeTime;
         bolt->width = 0.84f;
         bolt->segLength = 1.8f;
@@ -350,8 +350,8 @@ void chrTrailBolt(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 un
         r->image = chrTrailImages[chr->type];
         r->texStart = 0.5f;
         r->unk20 = 0.0f;
-        r->delay = (s16)delay;
-        r->life = (s16)life;
+        r->delay = delay;
+        r->life = life;
         r->fadeTime = fadeTime;
         r->width = 0.64f;
         r->segLength = 2.0f;
@@ -403,8 +403,8 @@ void chrTrailPlain(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 u
         r->edgeColor.a = 0;
         r->width = 1.8f;
         r->taper = 0.0f;
-        r->delay = (s16)delay;
-        r->life = (s16)life;
+        r->delay = delay;
+        r->life = life;
         r->fadeTime = fadeTime;
     }
 }
@@ -417,8 +417,8 @@ void chrTrailGlow(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 un
         f32 *f;
         FxTrailItem *e;
         FxTrailNode *n;
-        r->delay = (s16)delay;
-        r->life = (s16)life;
+        r->delay = delay;
+        r->life = life;
         r->fadeTime = fadeTime;
         r->width = 1.4f;
         r->taper = 0.6f;

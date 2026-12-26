@@ -44,9 +44,9 @@ static inline f32 debugCam_getFovRad(DebugCam *cam) {
 }
 
 void versusTestInit(void) {
-    texIdSet((s32)txgLoad((s32) "game/0010.txg", 0x800), 0x6A);
-    texIdSet((s32)txgLoad((s32) "game/0070.txg", 0x800), 0x6B);
-    texIdSet((s32)txgLoad((s32) "game/0080.txg", 0x800), 0x69);
+    texIdSet(txgLoad((s32) "game/0010.txg", 0x800), 0x6A);
+    texIdSet(txgLoad((s32) "game/0070.txg", 0x800), 0x6B);
+    texIdSet(txgLoad((s32) "game/0080.txg", 0x800), 0x69);
     versusTestCamCreate();
     versusTestGridCreate();
     versusTestCreate();
@@ -465,7 +465,7 @@ void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
         lim = 100.0f;
         nlim = -lim;
         for (i = -10; i < 11; i++) {
-            x = 10.0f * (f32)i;
+            x = 10.0f * i;
             PV_80091CEC(x, 0.0f, nlim, 0x7F, 0x7F, 0x7F, 0xFF)
             PV_80091CEC(x, 0.0f, lim, 0x7F, 0x7F, 0x7F, 0xFF)
             PV_80091CEC(nlim, 0.0f, x, 0x7F, 0x7F, 0x7F, 0xFF)

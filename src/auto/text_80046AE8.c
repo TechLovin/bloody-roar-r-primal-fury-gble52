@@ -636,7 +636,7 @@ s32 fn_80047FB8(Stage *stage, s32 amount) {
         return;
     }
     if (!(flags & 0x2000)) {
-        stage->breakCount = stage->breakCount + amount;
+        stage->breakCount += amount;
     }
     if (stage->breakCount >= 0x7D0) {
         stage->flags |= 0x20;

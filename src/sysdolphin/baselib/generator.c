@@ -25,7 +25,7 @@ void (*psMtxCallback)(HSD_Generator *, Mtx); /* called for generators of an unkn
 
 u16 psGetNewIDNum(void) {
     psNextID += 1;
-    if ((u16) psNextID < 0x100U) {
+    if (psNextID < 0x100U) {
         psNextID = 0x100;
     }
     return psNextID;

@@ -38,7 +38,7 @@ void HSD_GObj_RunProcs(void) {
     if (gobjProcStamp > 2) {
         gobjProcStamp = 0;
     }
-    for (i = 0; i <= (s32)HSD_GObjLibInitData.gproc_pri_max; i++) {
+    for (i = 0; i <= HSD_GObjLibInitData.gproc_pri_max; i++) {
         gobjProcPriority = i;
         for (proc = gobjProcHeads[i]; proc != NULL; proc = gobjProcNext) {
             gobjProcNext = proc->next;

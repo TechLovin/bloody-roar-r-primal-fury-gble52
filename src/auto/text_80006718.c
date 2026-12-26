@@ -16,9 +16,9 @@ f32 *sinTable;
 static inline s32 atan_idx(f32 r) {
     f32 t = 2048.0f * r;
     if (t > 0.0f) {
-        return (s32)(0.5f + t);
+        return 0.5f + t;
     }
-    return (s32)(t - 0.5f);
+    return t - 0.5f;
 }
 
 static inline s32 atan_tbl(f32 r) {
@@ -44,10 +44,10 @@ void mathInitTables(void) {
     sinTable = (f32 *) heapAlloc(&mainHeap, 0x10000);
     atanTable = (s16 *) heapAlloc(&mainHeap, 0x1002);
     for (i = 0; i < 0x4000; i++) {
-        sinTable[i] = sin(0.017453292f * (360.0f * (f32)i / 16384.0f));
+        sinTable[i] = sin(0.017453292f * (360.0f * i / 16384.0f));
     }
     for (i = 0; i < 0x800; i++) {
-        atanTable[i] = (s16)(10430.378f * atan((f32)i / 2048.0f));
+        atanTable[i] = 10430.378f * atan(i / 2048.0f);
     }
     atanTable[0x800] = 0x2000;
 }
@@ -137,15 +137,15 @@ static f32 angle_toDegrees(f32 angle) {
 }
 
 void axisToEuler(f32 *euler, f32 *axis) {
-    euler[2] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(axis[1], axis[0]);
-    euler[1] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(-axis[2], sqrtf(axis[1] * axis[1] + axis[0] * axis[0]));
+    euler[2] = 0.017453292f * 0.0054931640625f * mathAtan2(axis[1], axis[0]);
+    euler[1] = 0.017453292f * 0.0054931640625f * mathAtan2(-axis[2], sqrtf(axis[1] * axis[1] + axis[0] * axis[0]));
     euler[0] = 0.017453292f * axis[3];
 }
 
 void mathAxisToRot(f32 *rot, f32 *axis) {
     f32 y = axis[1];
-    rot[1] = 0.0054931640625f * (f32) mathAtan2(axis[2], y);
-    rot[0] = 0.0054931640625f * (f32) mathAtan2(sqrtf(y * y + axis[2] * axis[2]), axis[0]);
+    rot[1] = 0.0054931640625f * mathAtan2(axis[2], y);
+    rot[0] = 0.0054931640625f * mathAtan2(sqrtf(y * y + axis[2] * axis[2]), axis[0]);
     rot[2] = 0.0f;
     rot[3] = axis[3];
 }

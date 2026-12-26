@@ -253,10 +253,10 @@ void heapDrawMap(Heap *heap, s32 x0, s32 y) {
             u32 w = n->size / unit;
             u32 x;
             GXBegin(0xA8, 0, 2);
-            x = x0 + ((u32)((char *)n - base) / unit);
-            GXPosition2f32((f32)x, (f32)y);
+            x = x0 + (((char *)n - base) / unit);
+            GXPosition2f32(x, y);
             GXColor4u8(0xFF, 0xFF, 0, 0xFF);
-            GXPosition2f32((f32)(w + x), (f32)y);
+            GXPosition2f32(w + x, y);
             GXColor4u8(0xFF, 0xFF, 0, 0xFF);
         }
         n = n->next;
@@ -271,7 +271,7 @@ s32 fn_80007D6C(Heap *heap, void *ptr, s32 unused2) {
 }
 
 s32 heapGetBlockSize(Heap *heap, s32 ptr) {
-    if ((u32) ptr == 0U) {
+    if (ptr == 0U) {
         return 0;
     }
     return ((HeapBlk *) ptr - 2)->size - 0x20;
@@ -367,7 +367,7 @@ void *taskCreateFromPool(s32 list, void *func, void **pool) {
     task->func = func;
     task->pool = NULL;
     task->pool = pool;
-    return (s32 *) (task + 1);
+    return task + 1;
 }
 
 static inline void taskInsert(Task *prev, Task *task, Task *next) {

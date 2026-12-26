@@ -146,7 +146,7 @@ s32 rankingFind(Player *player, s32 kind) {
         end = rankingCount + end;
         e = saveData.arcadeRanking;
         for (; i < end; i++) {
-            if ((u32)player->totalTime <= (u32)e[i].time) return i;
+            if (player->totalTime <= (u32)e[i].time) return i;
         }
         break;
     case 1:
@@ -170,7 +170,7 @@ s32 rankingFind(Player *player, s32 kind) {
         end = rankingCount + rankingFirst;
         e = saveData.timeRanking;
         for (; i < end; i++) {
-            if ((u32)player->totalTime <= (u32)e[i].time) return i;
+            if (player->totalTime <= (u32)e[i].time) return i;
         }
         break;
     }
@@ -286,24 +286,24 @@ void replayFree(s32 unused0) {
     ctrl->state = 0;
     for (i = 0; i < 5; i++) {
         ReplayEntry *entry = &replayData[i];
-        if ((u32)entry->stageScript != 0) heapFree(&mainHeap, entry->stageScript);
-        if ((u32)entry->walls != 0) heapFree(&mainHeap, entry->walls);
-        if ((u32)entry->chunks != 0) heapFree(&mainHeap, entry->chunks);
-        if ((u32)entry->stageHitSetA != 0) heapFree(&mainHeap, entry->stageHitSetA);
-        if ((u32)entry->stageHitSetB != 0) heapFree(&mainHeap, entry->stageHitSetB);
+        if (entry->stageScript != 0) heapFree(&mainHeap, entry->stageScript);
+        if (entry->walls != 0) heapFree(&mainHeap, entry->walls);
+        if (entry->chunks != 0) heapFree(&mainHeap, entry->chunks);
+        if (entry->stageHitSetA != 0) heapFree(&mainHeap, entry->stageHitSetA);
+        if (entry->stageHitSetB != 0) heapFree(&mainHeap, entry->stageHitSetB);
         for (j = 0; j < 2; j++) {
-            if ((u32)entry->sides[j].script != 0) heapFree(&mainHeap, entry->sides[j].script);
-            if ((u32)entry->sides[j].hitSet != 0) heapFree(&mainHeap, entry->sides[j].hitSet);
-            if ((u32)entry->sides[j].unk3C != 0) heapFree(&mainHeap, entry->sides[j].unk3C);
-            if ((u32)entry->sides[j].unk40 != 0) heapFree(&mainHeap, entry->sides[j].unk40);
+            if (entry->sides[j].script != 0) heapFree(&mainHeap, entry->sides[j].script);
+            if (entry->sides[j].hitSet != 0) heapFree(&mainHeap, entry->sides[j].hitSet);
+            if (entry->sides[j].unk3C != 0) heapFree(&mainHeap, entry->sides[j].unk3C);
+            if (entry->sides[j].unk40 != 0) heapFree(&mainHeap, entry->sides[j].unk40);
             for (k = 0; k < 3; k++) {
-                if ((u32)entry->sides[j].models[k] != 0) heapFree(&mainHeap, entry->sides[j].models[k]);
-                if ((u32)entry->sides[j].motions[k] != 0) heapFree(&mainHeap, entry->sides[j].motions[k]);
+                if (entry->sides[j].models[k] != 0) heapFree(&mainHeap, entry->sides[j].models[k]);
+                if (entry->sides[j].motions[k] != 0) heapFree(&mainHeap, entry->sides[j].motions[k]);
             }
         }
     }
-    heapFree(&mainHeap, (void *) ((s32) replayBuffers[0]));
-    heapFree(&mainHeap, (void *) ((s32) replayBuffers[1]));
+    heapFree(&mainHeap, replayBuffers[0]);
+    heapFree(&mainHeap, (void *) (replayBuffers[1]));
 }
 
 s32 fn_8003E648(s32 unused0) {
@@ -705,32 +705,32 @@ void replayUpdate(s32 unused0) {
         if (p->saveTime == 0) {
             replaySaveState(p->entry, p->pos, 0, 0);
             p->saveTime = 0x14;
-            p->entry = p->entry + 1;
+            p->entry++;
             if (p->entry >= 3) {
                 p->entry = 0;
             }
         } else {
-            p->saveTime = p->saveTime - 1;
+            p->saveTime--;
         }
-        p->pos = p->pos + 1;
+        p->pos++;
         break;
     case 2:
-        p->pos = p->pos + 1;
+        p->pos++;
         break;
     case 3:
     case 4:
     case 5:
-        p->pos = p->pos + 1;
+        p->pos++;
         break;
     case 6:
         replaySaveState(p->entry, p->pos, 0, 1);
         p->saveTime = 0x168;
-        p->entry = p->entry + 1;
+        p->entry++;
         if (p->entry >= 3) {
             p->entry = 0;
         }
         p->state = 1;
-        p->pos = p->pos + 1;
+        p->pos++;
         break;
     }
 }
@@ -1245,7 +1245,7 @@ void randShuffle(s16 *list, s32 count, s32 unused2) {
     s16 *p = list;
     s32 i;
     for (i = 0; i < count - 1; i++) {
-        s32 r = i + (((s32)HSD_Rand() >> 8) % (count - i));
+        s32 r = i + ((HSD_Rand() >> 8) % (count - i));
         s16 t = *p;
         s16 *q = list + r;
         *p = *q;
@@ -1289,7 +1289,7 @@ void opponentsSetCurrent(s32 unused0) {
     g->opponent = &p->opponents[cur];
     g->stage = g->opponent->stage;
     g->cpuChr = g->opponent->chr;
-    gameFixOpponent((s32) unused0);
+    gameFixOpponent(unused0);
 }
 
 int opponentsNext(s32 unused0) {

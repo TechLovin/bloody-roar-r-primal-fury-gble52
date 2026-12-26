@@ -29,9 +29,9 @@
 /* Script operands: 8.8 position, 1.15 speed, 1.7 ratio. */
 #define SCR_HI(w) ((s16)((w) >> 16))
 #define SCR_LO(w) ((s16)(w))
-#define SCR_POS(v) (0.1 * (100.0f * ((f32)(v) / 256.0f)))
-#define SCR_SPEED(v) (0.1 * (100.0f * ((f32)(v) / 32768.0f)))
-#define TO_FIXED(v) ((s32)(10.0 * (1.0 / 0.1f) * (v)))
+#define SCR_POS(v) (0.1 * (100.0f * ((v) / 256.0f)))
+#define SCR_SPEED(v) (0.1 * (100.0f * ((v) / 32768.0f)))
+#define TO_FIXED(v) (10.0 * (1.0 / 0.1f) * (v))
 
 /* Colors of an effect: the first point, then the rest of the trail. */
 u32 scrDiscColors[18];
@@ -118,20 +118,20 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
     switch ((u8)(cmd >> 16)) {
     case 0:
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        scrSetResult(thread, chrStartAction((Chr *) *obj, *arg));
+        scrSetResult(thread, chrStartAction(*obj, *arg));
         break;
     case 1:
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        cmdClear(*(Chr **) obj);
+        cmdClear(*obj);
         break;
     case 2:
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrClearSpAtk(*(Chr **) obj);
+        chrClearSpAtk(*obj);
         break;
     case 3:
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrClearThrow(*(Chr **) obj);
-        chrClearJpAtk(*(Chr **) obj);
+        chrClearThrow(*obj);
+        chrClearJpAtk(*obj);
         break;
     case 4: {
         f32 pos[4];
@@ -140,7 +140,7 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
         op = (s8)(*p >> 8);
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
         scrSetHeightPos(pos, SCR_LO(q[0]));
-        chrMakeTrail(*(Chr **) obj, hitAddShape(*(Chr **) obj, op, SCR_HI(q[0]), pos), q[1]);
+        chrMakeTrail(*obj, hitAddShape(*obj, op, SCR_HI(q[0]), pos), q[1]);
         p = q + 2;
         break;
     }
@@ -149,13 +149,13 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
         editAtkPow(owner, thread, (FrameCmd *) p);
         op = (s8)(*p >> 8);
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetAttackPower(*(Chr **) obj, op, SCR_HI(q[0]), SCR_LO(q[0]));
+        chrSetAttackPower(*obj, op, SCR_HI(q[0]), SCR_LO(q[0]));
         p = q + 1;
         break;
     }
     case 6: {
         u32 *q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetAttackAngle(*(Chr **) obj, SCR_HI(q[0]), -SCR_LO(q[0]));
+        chrSetAttackAngle(*obj, SCR_HI(q[0]), -SCR_LO(q[0]));
         p = q + 1;
         break;
     }
@@ -164,8 +164,8 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
         editAtkTime(owner, thread, p);
         op = (s8)(*p >> 8);
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetAttackTime(*(Chr **) obj, op, SCR_HI(q[0]), SCR_LO(q[0]));
-        chrClearTrail(*(Chr **) obj);
+        chrSetAttackTime(*obj, op, SCR_HI(q[0]), SCR_LO(q[0]));
+        chrClearTrail(*obj);
         p = q + 1;
         break;
     }
@@ -179,48 +179,48 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
     case 9:
         op = (s8)(cmd >> 8);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrEndBeast(*(Chr **) obj, op, 1);
+        chrEndBeast(*obj, op, 1);
         break;
     case 10:
         op = (s8)(cmd >> 8);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrRequestForm(*(Chr **) obj, op);
+        chrRequestForm(*obj, op);
         break;
     case 11:
         op = (s8)(cmd >> 8);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSyncMotionToEnemy(*(Chr **) obj, op);
+        chrSyncMotionToEnemy(*obj, op);
         break;
     case 12: {
         u32 *q;
         editReversal(owner, thread, p);
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetReversalDelay(*(Chr **) obj, SCR_HI(q[0]));
-        chrSetReversalTime(*(Chr **) obj, SCR_LO(q[0]));
+        chrSetReversalDelay(*obj, SCR_HI(q[0]));
+        chrSetReversalTime(*obj, SCR_LO(q[0]));
         p = q + 1;
         break;
     }
     case 13:
         op = scrGetSignedArg(cmd);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetReversalDelay(*(Chr **) obj, op);
+        chrSetReversalDelay(*obj, op);
         break;
     case 14:
         op = scrGetSignedArg(cmd);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetReversalTime(*(Chr **) obj, op);
+        chrSetReversalTime(*obj, op);
         break;
     case 15: {
         Chr *chr;
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chr = *(Chr **) obj;
+        chr = *obj;
         SCR_MAIN(owner)->flags |= 0x10;
         SCR_MAIN(&chr->script->script)->script.code = chr->enemy->script->script.code;
         break;
     }
     case 16:
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        fxSendClear(*(Chr **) obj);
+        fxSendClear(*obj);
         break;
     case 17: {
         f32 pos[4];
@@ -234,13 +234,13 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
         pos[1] = SCR_POS(SCR_HI(q[1]));
         pos[2] = SCR_POS(SCR_LO(q[1]));
         pos[3] = scrGetHeight(SCR_HI(q[2]));
-        chrMakeTrail(*(Chr **) obj, hitAddShape(*(Chr **) obj, op, id, pos), q[3]);
+        chrMakeTrail(*obj, hitAddShape(*obj, op, id, pos), q[3]);
         p = q + 4;
         break;
     }
     case 18:
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        chrSetRate(*(Chr **) obj, *arg);
+        chrSetRate(*obj, *arg);
         break;
     case 19: {
         f32 pos[4];
@@ -248,18 +248,18 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
         op = scrGetSignedArg(cmd);
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
         scrSetHeightPos(pos, SCR_LO(q[0]));
-        chrMakeTrail(*(Chr **) obj, hitAddShape2(*(Chr **) obj, op, SCR_HI(q[0]), pos, SCR_HI(q[2]), *(f32 *)&q[3]), q[1]);
+        chrMakeTrail(*obj, hitAddShape2(*obj, op, SCR_HI(q[0]), pos, SCR_HI(q[2]), *(f32 *)&q[3]), q[1]);
         p = q + 4;
         break;
     }
     case 20:
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        lbl_801FF5E8 = (u32)(*(Chr **) obj);
+        lbl_801FF5E8 = (u32)(*obj);
         break;
     case 21: {
         int i;
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        scrDiscColors[0] = (u32)(*(Chr **) obj);
+        scrDiscColors[0] = (u32)(*obj);
         for (i = 0; i < 17; i++) {
             scrDiscColors[i + 1] = *arg;
         }
@@ -282,8 +282,8 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
         f32(*mtx)[4];
         f32 pos[3];
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chr = *(Chr **) obj;
-        flags = lbl_801FF5E8 | (u16)(q[0] >> 16);
+        chr = *obj;
+        flags = lbl_801FF5E8 | (q[0] >> 16);
         joint = chr->model->joints[SCR_LO(q[0])].jobj;
         mtx = joint->mtx;
         pos[0] = mtx[0][3];
@@ -321,7 +321,7 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
     case 24: {
         Chr *chr;
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        chr = *(Chr **) obj;
+        chr = *obj;
         scrSetResult(thread, 0);
         if (*arg < 0) {
             if (chr->chrState & 4) {
@@ -342,7 +342,7 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
         Chr *chr;
         s32 n;
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        chr = *(Chr **) obj;
+        chr = *obj;
         n = __abs(*arg);
         if (n >= 0x200) {
             chr->chrState &= ~0xC00;
@@ -356,7 +356,7 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
     case 26: {
         Chr *chr;
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        chr = *(Chr **) obj;
+        chr = *obj;
         chr->control = *arg;
         sysWork.msgArgs[0] = 0;
         sysWork.msgArgs[1] = chr->control;
@@ -366,14 +366,14 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
     }
     case 27: {
         u32 *q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        gaugeAdd(*(Chr **) obj, SCR_HI(q[0]));
+        gaugeAdd(*obj, SCR_HI(q[0]));
         p = q + 1;
         break;
     }
     case 28:
         op = scrGetSignedArg(cmd);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        scrSetResult(thread, hitHasJoint(*(Chr **) obj, op));
+        scrSetResult(thread, hitHasJoint(*obj, op));
         break;
     }
     return p;
@@ -425,7 +425,7 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         FightCam *cam;
         p = scrGetOperand(script, thread, &a, p);
         cam = (FightCam *)*a;
-        vecFromAnglesScaled(&cam->work.x, (s32)(182.04445f * cam->eyeToAngle.y), (s32)(182.04445f * cam->eyeToAngle.x), cam->eyeToAngle.z);
+        vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->eyeToAngle.y, 182.04445f * cam->eyeToAngle.x, cam->eyeToAngle.z);
         if (cam->moveFlags & 8) {
             PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->work);
         } else {
@@ -438,7 +438,7 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
     case 8:
         p = scrGetOperand(script, thread, &a, p);
         cam = (FightCam *)*a;
-        vecFromAnglesScaled(&cam->work.x, (s32)(182.04445f * cam->atToAngle.y), (s32)(182.04445f * cam->atToAngle.x), cam->atToAngle.z);
+        vecFromAnglesScaled(&cam->work.x, 182.04445f * cam->atToAngle.y, 182.04445f * cam->atToAngle.x, cam->atToAngle.z);
         if (cam->moveFlags & 0x80) {
             PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->work);
         } else {

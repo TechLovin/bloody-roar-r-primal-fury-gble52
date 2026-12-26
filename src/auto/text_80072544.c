@@ -48,26 +48,26 @@ u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *p) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
         r = heapAlloc(&mainHeap, *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 1:
         p = scrGetOperand(script, thread, &a, p);
         r = (s32) heapAllocEnd(&mainHeap, *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 2:
         p = scrGetOperand(script, thread, &a, p);
         r = heapAlloc(&mainHeap, heapGetLargestFree(&mainHeap));
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = (s32) heapRealloc(&mainHeap, (void *) *a, *b);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 4:
         p = scrGetOperand(script, thread, &a, p);
@@ -90,8 +90,8 @@ u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *p) {
     case 7:
         p = scrGetOperand(script, thread, &a, p);
         r = fn_80007D6C(&mainHeap, (void *) *a, (s32) p);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         for (;; p++) {
             if ((*p & 0xFF000000) == 0 || (*p & 0xFF0000) == 0 || (*p & 0xFF00) == 0 || (*p & 0xFF) == 0) {
                 break;
@@ -101,9 +101,9 @@ u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 8:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fn_80007D6C(&mainHeap, (void *) *a, (s32) ((u32 *)*b));
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        r = fn_80007D6C(&mainHeap, (void *) *a, *b);
+        thread->result = r;
+        thread->cond = r;
         break;
     case 9:
         heapReport(&mainHeap);
@@ -124,8 +124,8 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
         r = F_Load((s32)p, *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -138,8 +138,8 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
     case 1:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = fn_8000BB90((s32)p, *a, *b);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -151,9 +151,9 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 2:
         r = fileLoadAlloc((s32)p);
-        thread->result = (s32) r;
+        thread->result = r;
         p++;
-        thread->cond = (s32) r;
+        thread->cond = r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -165,9 +165,9 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 3:
         r = fileLoadAllocEnd((s32)p);
-        thread->result = (s32) r;
+        thread->result = r;
         p++;
-        thread->cond = (s32) r;
+        thread->cond = r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -179,9 +179,9 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 4:
         r = F_IsFile((s32)p);
-        thread->result = (s32) r;
+        thread->result = r;
         p++;
-        thread->cond = (s32) r;
+        thread->cond = r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -194,34 +194,34 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
     case 5:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = F_Load(*b, *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 6:
         q = thread->sp;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = fn_8000BB90(*q, *a, *b);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         thread->sp += 1;
         break;
     case 7:
         p = scrGetOperand(script, thread, &a, p);
         r = fileLoadAlloc(*a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 8:
         p = scrGetOperand(script, thread, &a, p);
         r = fileLoadAllocEnd(*a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 9:
         p = scrGetOperand(script, thread, &a, p);
         r = F_IsFile(*a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 10:
         q = thread->sp;
@@ -248,14 +248,14 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
     case 13:
         p = scrGetOperand(script, thread, &a, p);
         r = aramFileSetCacheFlags(*a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 14:
         p = scrGetOperand(script, thread, &a, p);
-        r = packOpen((void *) ((s32)p), *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        r = packOpen(p, *a);
+        thread->result = r;
+        thread->cond = r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -268,14 +268,14 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
     case 15:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = packOpen((void *) *a, *b);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 16:
         p = scrGetOperand(script, thread, &a, p);
         r = packClose(*a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 17:
         q = thread->sp;
@@ -285,9 +285,9 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 18:
         r = fileReqGetCount();
-        thread->result = (s32) r;
+        thread->result = r;
         p++;
-        thread->cond = (s32) r;
+        thread->cond = r;
         break;
     case 19:
         fileReqFreeAll();
@@ -296,8 +296,8 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
     case 20:
         p = scrGetOperand(script, thread, &a, p);
         r = fileReqLoadAram((s32)p, *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -310,8 +310,8 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
     case 21:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = fileReqLoadAram(*a, *b);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     }
     return p;
@@ -351,7 +351,7 @@ u32 *scrOpGObj(Script *script, ScrThread *thread, u32 *p) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
         w = *p;
-        r = GObj_Create(*a, (s16)(w >> 16), (s16)w);
+        r = GObj_Create(*a, (s16)(w >> 16), w);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         p++;
@@ -359,7 +359,7 @@ u32 *scrOpGObj(Script *script, ScrThread *thread, u32 *p) {
     case 1:
         p = scrGetOperand(script, thread, &a, p);
         w = *p;
-        r = gobjCreateFirst(*a, (s16)(w >> 16), (s16)w);
+        r = gobjCreateFirst(*a, (s16)(w >> 16), w);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         p++;
@@ -399,13 +399,13 @@ u32 *scrOpGObj(Script *script, ScrThread *thread, u32 *p) {
     case 9:
         p = scrGetOperand(script, thread, &a, p);
         w = *p;
-        GObj_SetupGXLinkMax((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, (s16)(w >> 16)), (s16)w);
+        GObj_SetupGXLinkMax((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, (s16)(w >> 16)), w);
         p++;
         break;
     case 10:
         p = scrGetOperand(script, thread, &a, p);
         w = *p;
-        GObj_SetupGXLinkMaxSorted((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, (s16)(w >> 16)), (s16)w);
+        GObj_SetupGXLinkMaxSorted((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, (s16)(w >> 16)), w);
         p++;
         break;
     case 11:
@@ -461,13 +461,13 @@ u32 *scrOpGObj(Script *script, ScrThread *thread, u32 *p) {
     case 21:
         p = scrGetOperand(script, thread, &a, p);
         w = *p;
-        gobjMoveGXLink((HSD_GObj *) *a, (s16)(w >> 16), (s16)w);
+        gobjMoveGXLink((HSD_GObj *) *a, (s16)(w >> 16), w);
         p++;
         break;
     case 22:
         p = scrGetOperand(script, thread, &a, p);
         w = *p;
-        gobjMoveGXLinkFirst((HSD_GObj *) *a, (s16)(w >> 16), (s16)w);
+        gobjMoveGXLinkFirst((HSD_GObj *) *a, (s16)(w >> 16), w);
         p++;
         break;
     case 23:
@@ -502,8 +502,8 @@ u32 *scrOpAsset(Script *script, ScrThread *thread, u32 *p) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
         r = (s32)assetLoad((s32) p, *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -516,8 +516,8 @@ u32 *scrOpAsset(Script *script, ScrThread *thread, u32 *p) {
     case 1:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = (s32)assetLoad(*a, *b);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 2:
         assetFreeByFlags(0xFF, 0x10000);
@@ -526,8 +526,8 @@ u32 *scrOpAsset(Script *script, ScrThread *thread, u32 *p) {
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = assetFreeByName((s32) p, *a, *b);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -540,28 +540,28 @@ u32 *scrOpAsset(Script *script, ScrThread *thread, u32 *p) {
     case 4:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         q = thread->sp;
-        r = assetFreeByName((s32) ((u32 *)*a), *b, *q);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        r = assetFreeByName(*a, *b, *q);
+        thread->result = r;
+        thread->cond = r;
         thread->sp += 1;
         break;
     case 5:
         p = scrGetOperand(script, thread, &a, p);
         r = assetFree((Asset *) *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 6:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = assetFreeByFlags(*a, *b);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 7:
         p = scrGetOperand(script, thread, &a, p);
         r = assetSetDefaultFlags(*a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     }
     return p;
@@ -906,7 +906,7 @@ u32 *scrOpMot(Script *script, ScrThread *thread, u32 *p) {
         f32 time;
         p = scrGetTwoOperands(script, task, &a, &b, p);
         anim = (Motion *)*a;
-        time = (f32)(u32)*b / 60.0f;
+        time = (u32)*b / 60.0f;
         if (!(anim->flags & 2)) {
             if (anim->timeStep >= 0.0f) {
                 if (anim->time + anim->timeStep < time - 0.0001f) {
@@ -922,7 +922,7 @@ u32 *scrOpMot(Script *script, ScrThread *thread, u32 *p) {
     }
     case 13:
         p = scrGetTwoOperands(script, task, &a, &b, p);
-        ((Motion *)*a)->blendEnd = (f32)(u32)*b / 60.0f;
+        ((Motion *)*a)->blendEnd = (u32)*b / 60.0f;
         break;
     case 14:
         p = scrGetTwoOperands(script, task, &a, &b, p);
@@ -1064,7 +1064,7 @@ static inline void *getIdentityMtx(void) {
         s32 joint_; \
         MODEL_JOINT_INDEX(joint_, model, number); \
         if (joint_ >= 0) { \
-            dst = (u8 *) (model)->joints[joint_].jobj->mtx; \
+            dst = (model)->joints[joint_].jobj->mtx; \
         } \
     } \
 }
@@ -1387,8 +1387,8 @@ u32 *scrOpPause(Script *script, ScrThread *thread, u32 *p) {
     case 2:
         p = scrGetOperand(script, thread, &a, p);
         r = pauseUpdate((PadInput *) *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 3:
         p = scrGetOperand(script, thread, &a, p);
@@ -1407,8 +1407,8 @@ u32 *scrOpPause(Script *script, ScrThread *thread, u32 *p) {
     case 11:
         p = scrGetOperand(script, thread, &a, p);
         r = (s32) padSetConfig((PadConfig *) *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     }
     return p;
@@ -1440,26 +1440,26 @@ u32 *scrOpSnd(Script *script, ScrThread *thread, u32 *p) {
     case 7:
         p = scrGetOperand(script, thread, &a, p);
         r = bgmRequestStage(*a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 8:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = sndBankLoad(*a, *b, 0);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 9:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = sndBankLoad(*a, *b + 2, 0);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 10:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = sndRequest(0x303, *a, 0x7f00, *b);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 11:
         p += 1;
@@ -1519,8 +1519,8 @@ u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *pc) {
     case 0:
         pc = scrGetOperand(script, thread, &sp18, pc);
         r = txgLoad((s32) pc, *sp18 | 8);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         while (1) {
             u32 v = *pc;
             if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
@@ -1533,9 +1533,9 @@ u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *pc) {
         break;
     case 1:
         pc = scrGetTwoOperands(script, thread, &sp18, &flags, pc);
-        r = txgLoad((s32) ((u32 *)*sp18), *flags | 8);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        r = txgLoad((s32) (*sp18), *flags | 8);
+        thread->result = r;
+        thread->cond = r;
         break;
     }
     return pc;
@@ -1729,8 +1729,8 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
         r = (s32)fogLoad(p, *a | 1);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         for (;;) {
             if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {
                 break;
@@ -1742,27 +1742,27 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
     case 1:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = (s32)fogLoad((void *)*a, *b | 1);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 2:
         p = scrGetOperand(script, thread, &a, p);
         r = *a;
         if ((u32)r == 0) {
             r = fogFreeAll();
-            thread->result = (s32) r;
-            thread->cond = (s32) r;
+            thread->result = r;
+            thread->cond = r;
         } else {
             r = fn_80013AC4((HSD_RObj *) r);
-            thread->result = (s32) r;
-            thread->cond = (s32) r;
+            thread->result = r;
+            thread->cond = r;
         }
         break;
     case 20:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = (s32)lightLoad(p, *a, *b | 1);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         for (;;) {
             if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {
                 break;
@@ -1775,8 +1775,8 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         t = thread->sp;
         r = (s32)lightLoad((void *)*a, *b, *t | 1);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         thread->sp += 1;
         break;
     case 22:
@@ -1784,12 +1784,12 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
         r = *a;
         if ((u32)r == 0) {
             r = lightFreeAll();
-            thread->result = (s32) r;
-            thread->cond = (s32) r;
+            thread->result = r;
+            thread->cond = r;
         } else {
             r = fn_80013564((HSD_RObj *) r);
-            thread->result = (s32) r;
-            thread->cond = (s32) r;
+            thread->result = r;
+            thread->cond = r;
         }
         break;
     case 23:
@@ -1797,39 +1797,39 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
         w = *a;
         lobj = lightCreateAmbient(0, 0);
         r = (s32)fightLightSet((FightWork *)w, lobj, *b, 0);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 24:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         w = *a;
         lobj = lightCreateInfinite(0, 0);
         r = (s32)fightLightSet((FightWork *)w, lobj, *b, 0);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 25:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         w = *a;
         lobj = lightCreatePoint(0, 0);
         r = (s32)fightLightSet((FightWork *)w, lobj, *b, 0);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 26:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         w = *a;
         lobj = lightCreateSpot(0, 0);
         r = (s32)fightLightSet((FightWork *)w, lobj, *b, 0);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 27:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         w = *a;
         r = (s32)fightLightSet((FightWork *)w, NULL, *b, 0);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 28:
         p = scrGetOperand(script, thread, &a, p);
@@ -1856,8 +1856,8 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
     case 42:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         r = (s32)lightGetNth(*a, *b);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 43:
         p = scrGetOperand(script, thread, &a, p);
@@ -1899,8 +1899,8 @@ u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc) {
     case 0:
         pc = scrGetOperand(script, thread, (void *)&sp18, pc);
         r = camLoad((u32)pc, *sp18 | 1);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         while (1) {
             u32 v = *pc;
             if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
@@ -1914,19 +1914,19 @@ u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc) {
     case 1:
         pc = scrGetTwoOperands(script, thread, (s32 **) &sp18, (s32 **) &flags, pc);
         r = camLoad(*sp18, *flags | 1);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 2:
         pc = scrGetOperand(script, thread, (void *)&sp18, pc);
         if (*sp18 == 0) {
             r = camFreeAll();
-            thread->result = (s32) r;
-            thread->cond = (s32) r;
+            thread->result = r;
+            thread->cond = r;
         } else {
             r = fn_80013258(*sp18);
-            thread->result = (s32) r;
-            thread->cond = (s32) r;
+            thread->result = r;
+            thread->cond = r;
         }
         break;
     }
@@ -1944,15 +1944,15 @@ u32 *scrOpAnim(Script *script, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         q = thread->sp;
         r = modelAddAnim((Model *) *a, *b, *q);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         thread->sp += 1;
         break;
     case 1:
         p = scrGetOperand(script, thread, &a, p);
         r = modelCountAnims((Model *) *a);
-        thread->result = (s32) r;
-        thread->cond = (s32) r;
+        thread->result = r;
+        thread->cond = r;
         break;
     case 2:
         p = scrGetTwoOperands(script, thread, &a, (s32 **) &c, p);

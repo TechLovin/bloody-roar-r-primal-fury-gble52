@@ -82,13 +82,13 @@ void viewDrawTexture(HSD_TObj *obj) {
     char tex[0x20];
     f32 tmtx[3][4];
 
-    put_vtx[0][0] = (f32)obj->imagedesc->width / 20.0f;
-    put_vtx[0][1] = (f32)obj->imagedesc->height / 10.0f;
-    put_vtx[1][0] = -((f32)obj->imagedesc->width / 20.0f);
-    put_vtx[1][1] = (f32)obj->imagedesc->height / 10.0f;
-    put_vtx[2][0] = -((f32)obj->imagedesc->width / 20.0f);
+    put_vtx[0][0] = obj->imagedesc->width / 20.0f;
+    put_vtx[0][1] = obj->imagedesc->height / 10.0f;
+    put_vtx[1][0] = -(obj->imagedesc->width / 20.0f);
+    put_vtx[1][1] = obj->imagedesc->height / 10.0f;
+    put_vtx[2][0] = -(obj->imagedesc->width / 20.0f);
     put_vtx[2][1] = 0.0f;
-    put_vtx[3][0] = (f32)obj->imagedesc->width / 20.0f;
+    put_vtx[3][0] = obj->imagedesc->width / 20.0f;
     put_vtx[3][1] = 0.0f;
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), vmtx);
     GXLoadPosMtxImm(vmtx, 0);
@@ -598,7 +598,7 @@ void viewModelUpdate(HSD_GObj *gobj) {
         b->speedY += -0.025;
         f = b->speedY + HSD_JObjGetTranslationY(a);
         if (f < 0.0f) {
-            f = f - b->speedY;
+            f -= b->speedY;
             b->speedY *= -1.0f;
         }
         HSD_JObjSetTranslateY(a, f);
@@ -673,15 +673,15 @@ void viewModelLoad(void *path, s32 modelNo, s32 motionSource) {
             if (*c == '.') *c = 0;
             strcat(name, ".");
             strcat(name, "mot");
-            q = (u32 *)assetLoad((s32)name, 0x800);
+            q = assetLoad((s32)name, 0x800);
             if (q != NULL) motSetBank(w->motions, 4, 0, (MotBank *)((Asset *) q)->motion);
             break;
         }
         case 1:
             assetMakePath(name, 3, dbgOptions.viewMotionType, 0, 0, ".mot");
-            q = (u32 *)assetLoad((s32)name, 0x800);
+            q = assetLoad((s32)name, 0x800);
             if (q != NULL) motSetBank(w->motions, 4, 0, (MotBank *)((Asset *) q)->motion);
-            q = (u32 *)assetLoad((s32)"chr/cmn/0000.mot", 0x800);
+            q = assetLoad((s32)"chr/cmn/0000.mot", 0x800);
             if (q != NULL) motSetBank(w->motions, 4, 1, (MotBank *)((Asset *) q)->motion);
             break;
         }
@@ -935,9 +935,9 @@ s32 viewMenuModel(ViewMenu *menu, u16 itemNo) {
             if (padAll.pressed & 0x800) {
                 if (jobj != NULL) {
                     if (jobj->flags & 0x10) {
-                        HSD_JObjClearFlagsAll((HSD_JObj *) jobj, 0x10);
+                        HSD_JObjClearFlagsAll(jobj, 0x10);
                     } else {
-                        HSD_JObjSetFlagsAll((HSD_JObj *) jobj, 0x10);
+                        HSD_JObjSetFlagsAll(jobj, 0x10);
                     }
                 }
             }
@@ -1060,7 +1060,7 @@ s32 viewMenuModel(ViewMenu *menu, u16 itemNo) {
                 angle = modelGetAngle(model);
                 dbgPrintf("POS");
                 printVec(pos);
-                dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * (f32)angle);
+                dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * angle);
                 menu->jobj = obj;
                 menu->target = obj;
             } else {
@@ -1154,10 +1154,10 @@ void viewMenuUpdate(HSD_GObj *gobj) {
         case 1:
         case 2:
             if (padStates[0].pressed & 8) {
-                menu->page = menu->page - 1;
+                menu->page--;
             }
             if (padStates[0].pressed & 4) {
-                menu->page = menu->page + 1;
+                menu->page++;
             }
             if (menu->page < 0) {
                 menu->page = 5;
@@ -1225,7 +1225,7 @@ void viewMenuUpdate(HSD_GObj *gobj) {
                 dbgPrintf("<FREE MOVE>\n");
                 dbgPrintf("POS");
                 dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", pos[0], pos[1], pos[2]);
-                dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * (f32)n);
+                dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * n);
             }
         }
         break;
@@ -1447,7 +1447,7 @@ s32 viewMenuMotion(ViewMenu *menu, u16 item) {
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->speed, -0x3e7, 0x3e7, 1) != 0) {
             q = o->gobj->user_data;
             if (q->motions != NULL) {
-                q->motions->timeStep = ((1.0f / 60.0f) * (f32)menu->speed) / 100.0f;
+                q->motions->timeStep = ((1.0f / 60.0f) * menu->speed) / 100.0f;
             }
         }
         break;

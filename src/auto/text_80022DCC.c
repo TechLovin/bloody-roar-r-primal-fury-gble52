@@ -39,7 +39,7 @@ void *cpuCreate(Chr *chr, s32 unused1) {
         }
         p->script.threads[1].regs[0] = (s32)chr;
         chr->cpu = (Cpu *) SCR_MAIN(&p->script)->script.globals;
-        chr->cpu->seed = (s32)HSD_Rand() >> 8;
+        chr->cpu->seed = HSD_Rand() >> 8;
     }
     if (chr->control != 0) {
         chr->chrState |= 2;

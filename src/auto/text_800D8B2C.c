@@ -157,7 +157,7 @@ s32 *fxSendPosDir(s32 unused, Chr *chr, s32 *args) {
                 -((((chr->modelAngle + chr->angleDiff + chr->attackDir) << 16) >> 16) - 0x4000));
     sysWork.msgArgs[0] = args[1];
     sysWork.msgArgs[1] = args[2];
-    sysWork.msgFloats[0] = -(1.5f * (f32)(u32)args[1] + 10.0f);
+    sysWork.msgFloats[0] = -(1.5f * (u32)args[1] + 10.0f);
     taskSendList(0x10, 0x800, 1);
     if (dbgOptions.flags & DBG_MOJI) {
         s32 st;
@@ -235,7 +235,7 @@ s32 *fxSendJointAlpha(s32 unused, Chr *chr, s32 *args) {
     g->msgArgs[1] = args[2];
     g->msgArgs[2] = args[3];
     g->msgArgs[3] = args[4];
-    g->msgFloats[0] = (f32)(u8)args[1] / 255.0f;
+    g->msgFloats[0] = (u8)args[1] / 255.0f;
     g->msgFloats[1] = *(f32 *)&args[5];
     switch (args[2]) {
     case 0:
@@ -292,7 +292,7 @@ s32 *fxStartSpark(s32 unused, Chr *chr, s32 *args) {
         }
         {
             s32 look = ((FxSparkArgs *)p)->look;
-            r->image = (s32)boltImages[look];
+            r->image = boltImages[look];
             r->texStart = boltTexStarts[look];
             r->texSpeed = boltTexSpeeds[look];
         }
@@ -542,8 +542,8 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *args) {
     s32 d;
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (kind) {
-        case 0: p = p + 0x11; break;
-        case 1: p = p + 0x12; break;
+        case 0: p += 0x11; break;
+        case 1: p += 0x12; break;
         }
         return p;
     }
@@ -553,7 +553,7 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *args) {
         MtxPtr c = modelGetMappedJointMtx(chr->motion, chr->model, p[1]);
         if (chr->motion->flags & 4) {
             d = p[3] * 16;
-            d = d + (0x8000 - d) * 2;
+            d += (0x8000 - d) * 2;
         } else {
             d = p[3] * 16;
         }
@@ -593,8 +593,8 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *args) {
         e->param.branchRate = *(f32 *)&p[10];
     }
     switch (kind) {
-    case 0: p = p + 11; break;
-    case 1: p = p + 12; break;
+    case 0: p += 11; break;
+    case 1: p += 12; break;
     }
     return p;
 }
@@ -640,7 +640,7 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args) {
             s32 ang = i * step;
             s32 idx;
             mtxGetPos(b, (Vec4 *)v);
-            s = ((f32 *)p)[3] + (((f32 *)p)[4] - ((f32 *)p)[3]) * (f32)(s32)HSD_Rand() / 65536.0f;
+            s = ((f32 *)p)[3] + (((f32 *)p)[4] - ((f32 *)p)[3]) * (s32)HSD_Rand() / 65536.0f;
             idx = angleToIndex(ang);
             v[0] += s * sinTable[(idx + 0x1000) & 0x3FFF];
             v[1] = chr->groundY;
@@ -731,7 +731,7 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *args) {
         TrailBoltDef *base = e;
         TrailBoltItemDef *q = e->items;
         s32 look = e->kind;
-        r->image = (s32)boltImages[look];
+        r->image = boltImages[look];
         r->texStart = boltTexStarts[look];
         r->unk20 = boltTexSpeeds[look];
         r->delay = e->delay;
@@ -785,7 +785,7 @@ s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
         o->pos.z = mtx[2][3];
         vecFromPolar(&o->vel, -(attacker->attackAngle + 0x8000), -((((attacker->attackDir + (attacker->modelAngle + attacker->angleDiff)) << 16) >> 16) - 0x4000));
         p++;
-        o->random = -(1.5f * (f32)attacker->attackPower + 10.0f);
+        o->random = -(1.5f * attacker->attackPower + 10.0f);
         o->random *= 1.8f;
         break;
     case 1:
@@ -823,7 +823,7 @@ s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
         vecFromPolarX(&o->vel, -(p[1] * 16 - 0x8000), p[2] * 16 + 0x4000);
         o->random = -*(f32 *)&p[3];
         o->random *= 1.8f;
-        o->genLife = (u16)(u32)p[4];
+        o->genLife = (u32)p[4];
         p += 5;
         break;
     }
@@ -905,7 +905,7 @@ s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
     if (dbgOptions.flags & DBG_MOJI) {
         if (flag == 0) {
             q = psStartGenerator(0, 5, 0);
-            q->random = -(1.5f * (f32)v + 10.0f);
+            q->random = -(1.5f * v + 10.0f);
             q->pos.x = ((Vec *) &sysWork.workVec[0])->x;
             q->pos.y = ((Vec *) &sysWork.workVec[0])->y;
             q->pos.z = ((Vec *) &sysWork.workVec[0])->z;
@@ -914,7 +914,7 @@ s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
             q->vel.z = ((Vec *) &sysWork.workVec[1])->z;
         } else {
             q = psStartGenerator(0, 0, 2);
-            q->random = -(8.0f + (f32)v);
+            q->random = -(8.0f + v);
             q->random *= 1.8f;
             q->pos.x = ((Vec *) &sysWork.workVec[0])->x;
             q->pos.y = ((Vec *) &sysWork.workVec[0])->y;
@@ -923,7 +923,7 @@ s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
             q->vel.y = ((Vec *) &sysWork.workVec[1])->y;
             q->vel.z = ((Vec *) &sysWork.workVec[1])->z;
             q = psStartGenerator(0, 0, 3);
-            q->random = -(1.5f * (f32)v + 10.0f);
+            q->random = -(1.5f * v + 10.0f);
             q->random *= 1.2f;
             q->pos.x = ((Vec *) &sysWork.workVec[0])->x;
             q->pos.y = ((Vec *) &sysWork.workVec[0])->y;
@@ -1068,7 +1068,7 @@ u32 *fxStartGenerator(int unused, Chr *chr, u32 *args) {
         if (type % 3 == 1) {
             Vec dir;
             MtxPtr m = modelGetMappedJointMtx(chr->motion, chr->model, p[7]);
-            vecFromPolarX(&dir, -((s32)p[8] * 16 - 0x8000), (s32)p[9] * 16 + 0x4000);
+            vecFromPolarX(&dir, -(p[8] * 16 - 0x8000), p[9] * 16 + 0x4000);
             PSMTXMultVecSR(m, &dir, &gen->vel);
         }
         if (type >= 9) {
@@ -1249,8 +1249,8 @@ s32 *fxStartTrailParticle(s32 unused, Chr *chr, s32 *args) {
 
     if ((dbgOptions.flags & (DBG_EFFECT | DBG_MOJI)) != (DBG_EFFECT | DBG_MOJI)) {
         switch (kind) {
-        case 0: p = p + 8; break;
-        case 1: p = p + 11; break;
+        case 0: p += 8; break;
+        case 1: p += 11; break;
         }
         return p;
     }
@@ -1273,8 +1273,8 @@ s32 *fxStartTrailParticle(s32 unused, Chr *chr, s32 *args) {
         }
     }
     switch (kind) {
-    case 0: p = p + 8; break;
-    case 1: p = p + 11; break;
+    case 0: p += 8; break;
+    case 1: p += 11; break;
     }
     return p;
 }

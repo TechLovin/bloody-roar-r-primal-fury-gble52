@@ -59,7 +59,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         break;
     case 2:
         p = scrGetOperand(vm, thread, &a, p);
-        boneStartSwing((Model *) *a, (BoneSwing *) scrGetData(vm, p[1]), p[0], 1);
+        boneStartSwing((Model *) *a, scrGetData(vm, p[1]), p[0], 1);
         p += 2;
         break;
     case 3:
@@ -84,7 +84,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        boneCreateShapes(model, &model->boneHits[0], (BoneShapeDef *) scrGetData(vm, p[0]), flags | 0x4000);
+        boneCreateShapes(model, &model->boneHits[0], scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
     case 9:
@@ -99,7 +99,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        boneCreateShapes(model, &model->boneHits[1], (BoneShapeDef *) scrGetData(vm, p[0]), flags | 0x4000);
+        boneCreateShapes(model, &model->boneHits[1], scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
     case 10:
@@ -136,7 +136,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
     case 11:
         p = scrGetOperand(vm, thread, &a, p);
         mat = &((Model *)*a)->bones[p[0]];
-        mat->target = (void *) scrGetData(vm, p[1]);
+        mat->target = scrGetData(vm, p[1]);
         mat->h5C[6] = 0;
         mat->rot[0] = -1.0f;
         mat->rot[1] = 30.0f;
@@ -234,13 +234,13 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
     case 41:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        boneSetVec((Model *) *a, p[0], arg, (f32 *) scrGetData(vm, p[1]));
+        boneSetVec((Model *) *a, p[0], arg, scrGetData(vm, p[1]));
         p += 2;
         break;
     case 42:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        boneSetShort((Model *) *a, (s16)(p[0] >> 16), arg, (s16)p[0]);
+        boneSetShort((Model *) *a, (s16)(p[0] >> 16), arg, p[0]);
         p += 1;
         break;
     case 43:
@@ -421,7 +421,7 @@ u32 *scrOpFade(Script *vm, ScrThread *thread, u32 *p) {
     case 0xE1: {
         f32 dmg;
         s32 n;
-        if ((s8)(s8)(w >> 8)) {
+        if ((s8)(w >> 8)) {
             dmg = other->lastDamage;
         } else {
             dmg = self->lastDamage;

@@ -99,7 +99,7 @@ void mtxIdentity(f32 *p) {
 }
 
 void mtxGetAxis(MtxPtr m, u8 axis, Vec *out) {
-    switch ((s32) axis) {
+    switch (axis) {
     case 'x':
     case 'X':
         out->x = m[0][0];
@@ -234,9 +234,9 @@ f32 truncDecimals(u32 decimals, f32 value) {
         if (i > 7U) {
             i = 7;
         }
-        res = (f32) (s32) (value * truncScales[i][0]) * truncScales[i][1];
+        res = (s32) (value * truncScales[i][0]) * truncScales[i][1];
     } else {
-        res = (f32) (s32) value;
+        res = (s32) value;
     }
     return res;
 }
@@ -304,13 +304,13 @@ s32 vecNormalize(f32 *dst, f32 *src, u8 axis) {
 }
 
 f32 vecGetYawDeg(Vec *v) {
-    return 0.0054931640625f * (f32) mathAtan2(v->x, -v->z);
+    return 0.0054931640625f * mathAtan2(v->x, -v->z);
 }
 
 void vecDirToAngleDeg(f32 *angle, f32 *dir) {
     f32 y = dir[1];
-    angle[1] = 0.0054931640625f * (f32) mathAtan2(dir[2], y);
-    angle[0] = 0.0054931640625f * (f32) mathAtan2(dir[0], sqrtf(y * y + dir[2] * dir[2]));
+    angle[1] = 0.0054931640625f * mathAtan2(dir[2], y);
+    angle[0] = 0.0054931640625f * mathAtan2(dir[0], sqrtf(y * y + dir[2] * dir[2]));
     angle[2] = 0.0f;
     angle[3] = dir[3];
 }
@@ -381,7 +381,7 @@ HSD_JObj *jobjFindNth(HSD_JObj *jobj, u32 index, s32 unused2) {
     if (jobj == NULL || jobjFindNthResult != NULL) {
         return jobjFindNthResult;
     }
-    if (jobjFindNthResult == NULL && (u32)jobjCountJoints == index) {
+    if (jobjFindNthResult == NULL && jobjCountJoints == index) {
         jobjFindNthResult = jobj;
         return jobj;
     }
@@ -740,7 +740,7 @@ u16 fadeGetHold(void) {
 
 void fadeRun(void) {
     if (fadeCur != NULL) {
-        taskRun((s32 *) fadeCur);
+        taskRun(fadeCur);
     }
 }
 
@@ -1014,10 +1014,10 @@ s32 testTxgTask(TexTest *obj, u32 taskMsg) {
         }
         if (tex != NULL) {
             info = (TxgEntry *) texIdGetTexture(*no, *idx);
-            s0 = (f32)uv->x / (f32)info->width;
-            t0 = (f32)uv->y / (f32)info->height;
-            s1 = (f32)(uv->x + size->x) / (f32)info->width;
-            t1 = (f32)(uv->y + size->y) / (f32)info->height;
+            s0 = uv->x / (f32)info->width;
+            t0 = uv->y / (f32)info->height;
+            s1 = (uv->x + size->x) / (f32)info->width;
+            t1 = (uv->y + size->y) / (f32)info->height;
             st[0] = s0;
             st[1] = t0;
             st[2] = s1;

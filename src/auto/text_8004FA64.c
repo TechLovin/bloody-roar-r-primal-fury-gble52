@@ -165,7 +165,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     case 0xF1:
         viewCamFree();
         viewLightFree();
-        heapFree(&mainHeap, (void *) ((s32)gameWork.fight));
+        heapFree(&mainHeap, gameWork.fight);
         taskDelete(self);
         break;
     }
@@ -384,7 +384,7 @@ s32 dbgSelectDecide(SelectWork *obj, s32 idx, s32 color) {
         sndRequest(0x300, dbgSelectVoices[id], 0x7F00, 5);
     }
     if ((obj->chars[obj->cursor[idx]] & 0xFF) == 0) {
-        target = ((obj->charCount - 1) * (s32)(u16) HSD_Rand()) / 65536 + 1;
+        target = ((obj->charCount - 1) * (u16) HSD_Rand()) / 65536 + 1;
         id = 0;
         cnt = 0;
         i = 0;
@@ -457,7 +457,7 @@ s32 dbgSelectDecide(SelectWork *obj, s32 idx, s32 color) {
 
 s32 dbgSelectPlayer(SelectWork *obj, s32 idx, s32 unused) {
     s32 i = idx;
-    if ((s32)obj->playerFlags[idx] == 0) {
+    if (obj->playerFlags[idx] == 0) {
         return -1;
     }
     obj->playerFlags[idx] &= ~0x20;
@@ -509,7 +509,7 @@ s32 dbgSelectDecideStage(SelectWork *obj) {
     }
     dbgSelectStage = -1;
     if ((u8)obj->stages[obj->stage] == 0) {
-        target = ((obj->stageCount - 1) * (s32)(u16) HSD_Rand()) / 65536;
+        target = ((obj->stageCount - 1) * (u16) HSD_Rand()) / 65536;
         dbgSelectStage = 0;
         n = obj->stageCount;
         tbl = obj->stages;
@@ -533,7 +533,7 @@ s32 dbgSelectDecideStage(SelectWork *obj) {
         dbgSelectStage = gameWork.stage;
     }
     sndRequest(0x300, 1, 0x7F00, 0);
-    obj->stageDecided = obj->stageDecided + 1;
+    obj->stageDecided++;
     return 1;
 }
 
@@ -627,7 +627,7 @@ void textPrintf(u32 a, u32 b, s32 c, s32 fmt, ...) {
     struct { char b[0x100]; } buf;
     struct { va_list ap; } v;
     va_start(v.ap, fmt);
-    vsprintf(buf.b, (const char *) fmt, *(va_list *) &v.ap);
+    vsprintf(buf.b, (const char *) fmt, *&v.ap);
     textPutColor(c);
     textPutSize(a, b);
     textPutFlagsOr(1);

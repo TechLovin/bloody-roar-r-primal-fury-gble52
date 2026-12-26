@@ -397,15 +397,15 @@ void axisToMtxSRT(f32 *m, f32 *v, f32 *scale, f32 *pos, u32 unused) {
         m[10] = c;
     }
     if (scale != NULL) {
-        m[0] = m[0] * scale[0];
-        m[4] = m[4] * scale[0];
-        m[8] = m[8] * scale[0];
-        m[1] = m[1] * scale[1];
-        m[5] = m[5] * scale[1];
-        m[9] = m[9] * scale[1];
-        m[2] = m[2] * scale[2];
-        m[6] = m[6] * scale[2];
-        m[10] = m[10] * scale[2];
+        m[0] *= scale[0];
+        m[4] *= scale[0];
+        m[8] *= scale[0];
+        m[1] *= scale[1];
+        m[5] *= scale[1];
+        m[9] *= scale[1];
+        m[2] *= scale[2];
+        m[6] *= scale[2];
+        m[10] *= scale[2];
     }
     m[3] = pos[0];
     m[7] = pos[1];

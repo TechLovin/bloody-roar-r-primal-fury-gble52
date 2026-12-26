@@ -168,7 +168,7 @@ void hvqmDecodeAudio(MoviePlayer *movie, u16 first, s32 size) {
     s32 rem;
     s32 i;
 
-    hvqmRead((u8 *)movie->readBuf, size);
+    hvqmRead(movie->readBuf, size);
     samples = *movie->readBuf;
     data = movie->readBuf + 1;
     while (hvqmAudioHasRoom(movie, samples) == 0) {
@@ -305,7 +305,7 @@ OSThread *hvqmDecodeStart(MoviePlayer *p, u32 n) {
         p->flags |= 8;
     }
     total = ROUND_UP_32(n * sizeof(MovieFrame)) + ROUND_UP_32(n * sizeof(MovieFrame *));
-    c = ROUND_UP_32((s32)(p->width * p->height) / 2 * 3);
+    c = ROUND_UP_32((p->width * p->height) / 2 * 3);
     total += c * n;
     if (p->header.maxVideoFrameSize > p->header.maxAudioFrameSize) {
         d = ROUND_UP_32(p->header.maxVideoFrameSize);
@@ -630,7 +630,7 @@ void hvqmRetrace(void) {
         if (hvqmAudioPlayingQueue != NULL) {
             r->audioFrameNo = hvqmAudioPlayingQueue->frameNo;
             if (hvqmAudioPlayingQueue->bytesLeft >= AIGetDMABytesLeft()) {
-                r->audioFrameNo = r->audioFrameNo + 1;
+                r->audioFrameNo++;
             }
         }
         r->lastTime = r->time;
@@ -766,8 +766,8 @@ void hvqmSetVolume(f32 left, f32 right) {
     } else if (right > 2.0f) {
         right = 2.0f;
     }
-    hvqmVolumeLeft = (s16)(256.0f * left + 0.5f);
-    hvqmVolumeRight = (s16)(256.0f * right + 0.5f);
+    hvqmVolumeLeft = 256.0f * left + 0.5f;
+    hvqmVolumeRight = 256.0f * right + 0.5f;
 }
 
 s32 hvqmClose(void) {

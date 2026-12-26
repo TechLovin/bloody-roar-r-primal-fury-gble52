@@ -291,7 +291,7 @@ void playerDrawTime(Player *p, s32 x, s32 y, s32 unused3) {
         hund = t % 60 * 100 / 60;
         total = t / 60;
         secs = total % 60;
-        total = total / 60;
+        total /= 60;
         mins = total;
         if (total == 0) {
             sprintf(buf, "             %2d\"%02d", secs, hund);
@@ -485,10 +485,10 @@ void playerContinue(Player *p, s32 unused1) {
         p->wins = 0;
         p->fightCount = 0;
         p->straightWins = 0;
-        p->continueCount = p->continueCount + 1;
+        p->continueCount++;
         p->totalTime = 0;
         p->fightTime = 0;
-        p->creditCount = p->creditCount + 1;
+        p->creditCount++;
         p->totalTime = t;
         gameGotoSelect(p->index, 0);
         if (gameCountPlayers(1) < 2) {

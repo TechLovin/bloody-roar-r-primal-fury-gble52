@@ -102,7 +102,7 @@ s32 fcacheAdd(s32 name) {
         if ((u32)fileCache.entries[i * 3 + 2] == 0) {
             return -1;
         }
-        fileCache.entries[i * 3 + 4] = fileCache.entries[i * 3 + 1] + (((u32)fileCache.entries[i * 3 + 2] + 0x7FF) & 0xFFFFF800);
+        fileCache.entries[i * 3 + 4] = fileCache.entries[i * 3 + 1] + ((fileCache.entries[i * 3 + 2] + 0x7FF) & 0xFFFFF800);
         break;
     case 1:
         break;
@@ -117,7 +117,7 @@ s32 fcacheAdd(s32 name) {
         strcpy((void *)fileCache.nameEnd, (const char *) name);
         len = strlen((char *)name) + 1;
         end = fileCache.nameEnd + len;
-        if ((u32)(end - fileCache.nameBuf) >= (u32)fileCache.nameBufSize) {
+        if ((end - fileCache.nameBuf) >= (u32)fileCache.nameBufSize) {
             fcacheClear();
             return -2;
         }

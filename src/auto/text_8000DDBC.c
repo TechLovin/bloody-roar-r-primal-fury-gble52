@@ -82,7 +82,7 @@ s32 packLoad(void *name, s32 flags) {
     s32 i;
     s32 s;
 
-    strcpy(buf, (const char *) name);
+    strcpy(buf, name);
     dot = strchr(buf, 0x2E);
     if (dot != 0 && *dot == 0x2E) {
         *dot = 0;
@@ -93,25 +93,25 @@ s32 packLoad(void *name, s32 flags) {
     }
     switch (flags & 0xF) {
     case 0:
-        blk = (PackHeader *) fileLoadOSAlloc((s32)buf);
+        blk = (PackHeader *) fileLoadOSAlloc(buf);
         break;
     case 1:
         blk = (PackHeader *) fileLoadAlloc((s32)buf);
         break;
     case 2:
-        blk = (PackHeader *) fileReqLoadOSAlloc((s32)buf);
+        blk = (PackHeader *) fileReqLoadOSAlloc(buf);
         if ((s32)blk == -1) {
             return -1;
         }
         break;
     case 3:
-        blk = (PackHeader *) fileReqLoadAlloc((s32)buf);
+        blk = (PackHeader *) fileReqLoadAlloc(buf);
         if ((s32)blk == -1) {
             return -1;
         }
         break;
     case 4:
-        blk = (PackHeader *) fileReqLoadAllocEnd((s32)buf);
+        blk = (PackHeader *) fileReqLoadAllocEnd(buf);
         if ((s32)blk == -1) {
             return -1;
         }
@@ -159,7 +159,7 @@ s32 packOpen(void *name, s32 flags) {
     s32 size;
     char *dot;
 
-    strcpy(buf, (const char *) name);
+    strcpy(buf, name);
     dot = strchr(buf, 0x2E);
     if (dot != 0 && *dot == 0x2E) {
         *dot = 0;
@@ -168,7 +168,7 @@ s32 packOpen(void *name, s32 flags) {
     if (packCount + 1 > packMax) {
         *(s32 *)1 = 0;
     }
-    if ((s32)F_GetLength((int)name) == 0) {
+    if (F_GetLength((int)name) == 0) {
         return 0;
     }
     blk = (PackHeader *) heapAlloc(&mainHeap, 0x20);
@@ -183,7 +183,7 @@ s32 packOpen(void *name, s32 flags) {
         mem = (PackHeader *) heapAlloc(&mainHeap, size);
         break;
     case 4:
-        mem = (PackHeader *) heapAllocEnd(&mainHeap, size);
+        mem = heapAllocEnd(&mainHeap, size);
         break;
     default:
         *(s32 *)1 = 0;
@@ -242,7 +242,7 @@ s32 packClose(s32 handle) {
     if (packCount <= 0) {
         *(s32 *)1 = 0;
     }
-    packCount = packCount - 1;
+    packCount--;
     packFree(handle - 1);
     return 0;
 }
@@ -279,7 +279,7 @@ static inline s32 compareEntryName(PackEntry *e, s32 name) {
         name = len + name;
         name -= 15;
     }
-    return strcmp((const char *) ((s32)e), (const char *) name);
+    return strcmp((const char *) e, (const char *) name);
 }
 
 PackEntry *packFindFile(const char *name)

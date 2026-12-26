@@ -19,7 +19,7 @@ HSD_GObj *gobjFindInLink(u16 classifier, u8 p_link) {
 HSD_GObj *gobjFind(u16 classifier) {
     s32 i;
     HSD_GObj *gobj;
-    for (i = 0; i <= (s32)HSD_GObjLibInitData.p_link_max; i++) {
+    for (i = 0; i <= HSD_GObjLibInitData.p_link_max; i++) {
         gobj = gobjPLinkHeads[(u8)i];
         while (gobj != NULL) {
             if (gobj->classifier == classifier) {

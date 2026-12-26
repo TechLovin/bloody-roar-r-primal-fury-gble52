@@ -122,7 +122,7 @@ f32 aobjFmod(f32 x, f32 m) {
         return x;
     }
     i = x / m;
-    return x - m * (f32)i;
+    return x - m * i;
 }
 
 static inline void HSD_AObjSetFlags(HSD_AObj *aobj, u32 flags) {
@@ -203,18 +203,18 @@ void HSD_AObjFree(HSD_AObj *aobj) {
 
 void callbackForeachFunc(void *a, void *b, s32 c, HSD_ForeachAnimFunc fn, s32 idx, s32 args) {
     switch (idx) {
-    case 0: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
-    case 1: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
-    case 2: ((void (*)(void *, s32, s32))fn)(a, *(s32 *)args, c); break;
-    case 3: ((void (*)(void *, void *, s32))fn)(a, *(void **)args, c); break;
-    case 4: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
-    case 8: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
-    case 5: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
-    case 6: ((void (*)(void *, void *, s32))fn)(a, b, *(s32 *)args); break;
-    case 7: ((void (*)(void *, void *, s32))fn)(a, b, *(s32 *)args); break;
-    case 9: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
-    case 10: ((void (*)(void *, void *, s32, s32))fn)(a, b, c, *(s32 *)args); break;
-    case 11: ((void (*)(void *, void *, s32, s32))fn)(a, b, c, *(s32 *)args); break;
+    case 0: (fn)(a, b, c); break;
+    case 1: (fn)(a, b, c, *(f32 *)args); break;
+    case 2: (fn)(a, *(s32 *)args, c); break;
+    case 3: (fn)(a, *(void **)args, c); break;
+    case 4: (fn)(a, b, c); break;
+    case 8: (fn)(a, b, c); break;
+    case 5: (fn)(a, b, c, *(f32 *)args); break;
+    case 6: (fn)(a, b, *(s32 *)args); break;
+    case 7: (fn)(a, b, *(s32 *)args); break;
+    case 9: (fn)(a, b, c, *(f32 *)args); break;
+    case 10: (fn)(a, b, c, *(s32 *)args); break;
+    case 11: (fn)(a, b, c, *(s32 *)args); break;
     }
 }
 

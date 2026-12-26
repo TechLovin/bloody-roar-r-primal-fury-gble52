@@ -106,7 +106,7 @@ s32 aramFileFree(AramFile *file) {
         return 0;
     }
     link = (u32 *) file - 1;
-    files->count = files->count - 1;
+    files->count--;
     head = (u32 *) file->node.next;
     file->flags = 0;
     file->name[0] = 0;
@@ -247,7 +247,7 @@ static inline s32 compareEntryName(char *entryName, s32 name) {
         name = len + name;
         name -= 0xF;
     }
-    return strcmp((const char *) ((s32)entryName), (const char *) name);
+    return strcmp((const char *) entryName, (const char *) name);
 }
 
 AramFile *aramFileFind(s32 name) {
@@ -279,7 +279,7 @@ static inline AramFile *findEntry(char *name) {
             tail = len + tail;
             tail -= 0xF;
         }
-        if (strcmp((const char *) ((s32)entryName), (const char *) tail) == 0) {
+        if (strcmp((const char *) entryName, (const char *) tail) == 0) {
             return e;
         }
     }

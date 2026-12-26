@@ -91,10 +91,10 @@ void chrSetForm(Chr *self, s32 formId) {
     self->attackScale = form->attackScale;
     self->damageScale = form->damageScale;
     if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x80)) {
-        self->motionRate = (s32)(1.5 * form->motionRate);
+        self->motionRate = 1.5 * form->motionRate;
     }
     if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x40) && self->motionRate > 1) {
-        self->motionRate = (s32)(0.75 * form->motionRate);
+        self->motionRate = 0.75 * form->motionRate;
     }
     if (!(self->form & 0xF)) {
         form = &self->forms[0];

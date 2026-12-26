@@ -60,11 +60,11 @@ static inline void V3_394_sub(Vec *r, Vec *a, Vec *b) { r->x = a->x - b->x; r->y
 static f32 sqrtf_80039694(f32 x) {
     volatile f32 y;
     if (x > 0.0f) {
-        f64 guess = __frsqrte((f64) x);
+        f64 guess = __frsqrte(x);
         guess = 0.5 * guess * (3.0 - guess * guess * x);
         guess = 0.5 * guess * (3.0 - guess * guess * x);
         guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32) (x * guess);
+        y = x * guess;
         return y;
     }
     return x;
@@ -107,7 +107,7 @@ void moveUpdatePos(Chr *chr, s32 unused1) {
     v[0] = stageGetCenterMtx(0)[0][3];
     v[1] = stageGetGroundY(0);
     v[2] = stageGetCenterMtx(0)[2][3];
-    modelGetPos(chr->model, (f32 *)chr->pos);
+    modelGetPos(chr->model, chr->pos);
     chr->modelAngle = modelGetAngle(chr->model);
     chr->angle = moveAngleToDir(chr, chr->modelAngle);
     V3_394_sub((Vec *)d, (Vec *)chr->pos, (Vec *)v);
@@ -352,7 +352,7 @@ void moveUpdateSpeed(Chr *chr, s32 unused1) {
         p[0x7B] = t * -sinTable[k & 0x3FFF] + p[0x7B];
         p[0x7D] = p[0x6D] * sinTable[(k + 0x1000) & 0x3FFF] + p[0x7D];
         chr->moveFlags |= 1;
-        p[0x6D] = p[0x6D] + p[0x6E];
+        p[0x6D] += p[0x6E];
         p[0x6D] = (p[0x6D] < -100.0) ? -100.0 : (p[0x6D] > 100.0) ? 100.0 : p[0x6D];
         if (p[0x6D] < 0.0f) {
             p[0x6E] = 0.0f;
@@ -363,7 +363,7 @@ void moveUpdateSpeed(Chr *chr, s32 unused1) {
         p[0x7B] = t * -sinTable[k & 0x3FFF] + p[0x7B];
         p[0x7D] = p[0x6D] * sinTable[(k + 0x1000) & 0x3FFF] + p[0x7D];
         chr->moveFlags |= 1;
-        p[0x6D] = p[0x6D] + p[0x6E];
+        p[0x6D] += p[0x6E];
         p[0x6D] = (p[0x6D] < -100.0) ? -100.0 : (p[0x6D] > 100.0) ? 100.0 : p[0x6D];
         if (p[0x6D] > 0.0f) {
             p[0x6E] = 0.0f;
@@ -375,7 +375,7 @@ void moveUpdateSpeed(Chr *chr, s32 unused1) {
         p[0x7B] = t * -sinTable[((chr->damageDir + 2) >> 2) & 0x3FFF] + p[0x7B];
         p[0x7D] = p[0x75] * sinTable[(((chr->damageDir + 2) >> 2) + 0x1000) & 0x3FFF] + p[0x7D];
         chr->moveFlags |= 1;
-        p[0x75] = p[0x75] * p[0x76];
+        p[0x75] *= p[0x76];
         p[0x75] = (p[0x75] < -100.0) ? -100.0 : (p[0x75] > 100.0) ? 100.0 : p[0x75];
     }
 }

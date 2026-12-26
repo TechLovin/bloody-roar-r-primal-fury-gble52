@@ -32,9 +32,9 @@
 
 
 static inline void vec_scaleXYZ(f32 *x, f32 *y, f32 *z, f32 scale) {
-    *x = *x * scale;
-    *y = *y * scale;
-    *z = *z * scale;
+    *x *= scale;
+    *y *= scale;
+    *z *= scale;
 }
 
 static inline void vec_copy(f32 *dst, f32 *src) {
@@ -109,8 +109,8 @@ void hitSpeedUki(Chr *a, Chr *b) {
     if ((a->form & 0xF0) && (a->attackFlags & 0x480000)) {
         b->speedY = 320.0f * b->speedY / 256.0f;
     }
-    b->speedY = (4800.0f * b->speedY) / (f32)(b->weight + 0xFA0);
-    b->jumpSpeed = (4800.0f * b->jumpSpeed) / (f32)(b->weight + 0xFA0);
+    b->speedY = (4800.0f * b->speedY) / (b->weight + 0xFA0);
+    b->jumpSpeed = (4800.0f * b->jumpSpeed) / (b->weight + 0xFA0);
 }
 
 void hitSpeedKoro(Chr *a, Chr *b) {
@@ -124,7 +124,7 @@ void hitSpeedKoro(Chr *a, Chr *b) {
     b->accelY = -0.048828125f;
     idx = (idx + 2) >> 2;
     b->speedY = 0.625 * -sinTable[(idx + 0x1000) & 0x3FFF];
-    b->speedY = (4800.0f * b->speedY) / (f32)(b->weight + 0xFA0);
+    b->speedY = (4800.0f * b->speedY) / (b->weight + 0xFA0);
     b->jumpSpeed = 0.0f;
 }
 
@@ -139,10 +139,10 @@ void hitSpeedButt(Chr *a, Chr *b) {
     b->speedY = 1.25 * -sinTable[(u16)(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
     b->jumpSpeed = 2.5 * -sinTable[(u16)((angle + 2) >> 2) & 0x3FFF];
     if (a->form & 0xF0) {
-        b->jumpSpeed = b->jumpSpeed - 2.5;
+        b->jumpSpeed -= 2.5;
     }
-    b->speedY = (4800.0f * b->speedY) / (f32)(b->weight + 0xFA0);
-    b->jumpSpeed = (4800.0f * b->jumpSpeed) / (f32)(b->weight + 0xFA0);
+    b->speedY = (4800.0f * b->speedY) / (b->weight + 0xFA0);
+    b->jumpSpeed = (4800.0f * b->jumpSpeed) / (b->weight + 0xFA0);
 }
 
 void hitSpeedTata(Chr *a, Chr *b) {
@@ -156,8 +156,8 @@ void hitSpeedTata(Chr *a, Chr *b) {
     idx = (angle + 2) >> 2;
     b->speedY = 1.25 * -sinTable[(idx + 0x1000) & 0x3FFF];
     b->jumpSpeed = 1.25 * -sinTable[idx & 0x3FFF];
-    b->speedY = (4800.0f * b->speedY) / (f32)(b->weight + 0xFA0);
-    b->jumpSpeed = (4800.0f * b->jumpSpeed) / (f32)(b->weight + 0xFA0);
+    b->speedY = (4800.0f * b->speedY) / (b->weight + 0xFA0);
+    b->jumpSpeed = (4800.0f * b->jumpSpeed) / (b->weight + 0xFA0);
 }
 
 s32 hitGetDirection(Chr *chr, Chr *target) {
@@ -599,7 +599,7 @@ s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, f32 *hitPos) {
             a->attackActive = -2;
         }
         if (a->hitCount > 0) {
-            damage = damage / 4;
+            damage /= 4;
         } else {
             damage = damage * 3 / 4;
         }
@@ -710,7 +710,7 @@ s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, f32 *hitPos) {
         } else {
             a->comboDecay = a->attackPower;
         }
-        b->damageSpeed = 0.1 * (100.0f * ((f32)(power * 0x60 + 0x800) / 32768.0f));
+        b->damageSpeed = 0.1 * (100.0f * ((power * 0x60 + 0x800) / 32768.0f));
         guard = 0x24000000;
         damage = damage * a->attackScale / 256;
         if (a->formFlags & 0x10000) {
@@ -924,7 +924,7 @@ s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, f32 *hitPos) {
         } else {
             a->hitCount = 1;
         }
-        b->damageSpeed = 0.1 * (100.0f * ((f32)(power * 0x60 + 0x800) / 32768.0f));
+        b->damageSpeed = 0.1 * (100.0f * ((power * 0x60 + 0x800) / 32768.0f));
         if (attack & 0x20000) {
             fightCamShake(power * 3 / 2, 4);
         }
@@ -963,7 +963,7 @@ s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, f32 *hitPos) {
         if (b->actionFlags & 0x800) {
             b->speedY = 0.205078125f;
             b->accelY = -0.068359375f;
-            b->speedY = 1000.0f * b->speedY / (f32)b->weight;
+            b->speedY = 1000.0f * b->speedY / b->weight;
             if (a->form & 0xF0) {
                 b->speedY = 3.0f * b->speedY / 2.0f;
             }
@@ -1004,7 +1004,7 @@ s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, f32 *hitPos) {
         if (b->damageSpeed < 0.0f) {
             b->damageSpeed = 0.0f;
         }
-        b->damageSpeed = 500.0f * b->damageSpeed / (f32)b->weight;
+        b->damageSpeed = 500.0f * b->damageSpeed / b->weight;
         if (b->damageSpeed > 7.5) {
             b->damageSpeed = 7.5f;
         }
@@ -1034,7 +1034,7 @@ s32 hitApplyOffset(Chr *chr, Chr *target, s32 scale, s32 hit, f32 *unused4) {
     chr->damageFlags |= 0x40000000;
     chr->attackActive = -1;
     chrRumble(chr, 0, 0x1E);
-    f = (f32)((temp << 7) + 0x500);
+    f = (temp << 7) + 0x500;
     target->damageSpeed = 0.1 * (100.0f * (f / 32768.0f));
     if (0.0f != target->damageSpeed) {
         target->damageBrake = 0.8125f;
@@ -1043,7 +1043,7 @@ s32 hitApplyOffset(Chr *chr, Chr *target, s32 scale, s32 hit, f32 *unused4) {
         if (target->damageSpeed < 0.0f) {
             target->damageSpeed = 0.0f;
         }
-        target->damageSpeed = (500.0f * target->damageSpeed) / (f32)target->weight;
+        target->damageSpeed = (500.0f * target->damageSpeed) / target->weight;
         if (target->damageSpeed > 7.5) {
             target->damageSpeed = 7.5f;
         }
@@ -1594,7 +1594,7 @@ s32 wallPushRingOut(Chr *p) {
             continue;
         }
         colSumPush(&lists[1]);
-        hitFlags = (u32 *) info->msgPtrs[1];
+        hitFlags = info->msgPtrs[1];
         if (!(p->chrState & 0x400000)) {
             if (*hitFlags & 4) {
                 p->chrState |= 0x400000;
@@ -1617,8 +1617,8 @@ s32 wallPushRingOut(Chr *p) {
                 if ((q->form & 0xF0) && (q->attackFlags & 0x480000)) {
                     p->speedY = 320.0f * p->speedY / 256.0f;
                 }
-                p->speedY = (4800.0f * p->speedY) / (f32)(p->weight + 0xFA0);
-                p->jumpSpeed = (4800.0f * p->jumpSpeed) / (f32)(p->weight + 0xFA0);
+                p->speedY = (4800.0f * p->speedY) / (p->weight + 0xFA0);
+                p->jumpSpeed = (4800.0f * p->jumpSpeed) / (p->weight + 0xFA0);
                 sndRequest(0x300, 0x11B, 0x7F00, 5);
                 sndRequest(0x300, 0x40B, 0x7F00, 1);
                 sndRequest(0x303, 0x40B, 0x7F00, 0x3C);
@@ -1812,17 +1812,17 @@ void chrDrawCollision(Chr *chr, s32 unused1) {
             }
             mtxSwapAxes((chr->model)->joints[0].jobj->mtx, rootMtx);
             dbgDrawTriangle(0, rootMtx, (void *)0xFF0000C8, 5.0f, 1.0f);
-            a = (f32)(chr->modelAngle + chr->attackDir);
+            a = chr->modelAngle + chr->attackDir;
             a /= 182.04f;
             PSMTXRotRad(yawMtx, 0x79, 0.017453292f * truncDecimals(2, -a));
-            PSMTXRotRad(attackMtx, 0x78, 0.017453292f * truncDecimals(2, (f32)(0x4000 - chr->attackAngle) / 182.04f));
+            PSMTXRotRad(attackMtx, 0x78, 0.017453292f * truncDecimals(2, (0x4000 - chr->attackAngle) / 182.04f));
             PSMTXConcat(yawMtx, attackMtx, attackMtx);
             mtxCopyTrans(rootMtx, yawMtx);
             mtxCopyTrans(rootMtx, attackMtx);
             dbgDrawQuad(0, yawMtx, (void *)0xFF00C8, 6.0f, 0.01f);
             {
-                f32 x = (f32)(0.1 * (f32)chr->attackPower + 5.0);
-                f32 y = (f32)(0.1 * (f32)chr->attackStun + 5.0);
+                f32 x = 0.1 * (f32)chr->attackPower + 5.0;
+                f32 y = 0.1 * (f32)chr->attackStun + 5.0;
                 dbgDrawTriangle(0, attackMtx, (void *)0xFF00C8, x, 1.0f);
                 dbgDrawTriangle(0, attackMtx, (void *)0xFFC8, y, 0.5f);
             }
@@ -1906,7 +1906,7 @@ s32 gaugeIsReady(Chr *chr, s32 unused1) {
 }
 
 s32 gaugeExists(Chr *chr) {
-    if ((s32) chr->beast < 0) {
+    if (chr->beast < 0) {
         return 0;
     }
     return 1;

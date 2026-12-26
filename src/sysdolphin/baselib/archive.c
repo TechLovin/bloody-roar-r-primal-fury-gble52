@@ -121,7 +121,7 @@ HSD_Archive *archiveLoadFile(const char *name) {
     u32 length;
 
     OSReport("Trying to open file %s\n", name);
-    if (!DVDOpen((char *) name, (DVDFileInfo *) fi)) {
+    if (!DVDOpen(name, (DVDFileInfo *) fi)) {
         OSReport("Cannot open file.\n");
         return NULL;
     }

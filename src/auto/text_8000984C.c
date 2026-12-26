@@ -388,16 +388,16 @@ void padRumblePlay(s32 a, s32 b, s32 unused2) {
     if (optionData.rumble[a] != 0) {
         switch (b) {
         case 0:
-            HSD_PadRumbleAdd((u8)a, 0, (s32) u, 0, padRumbleLong);
+            HSD_PadRumbleAdd(a, 0, u, 0, padRumbleLong);
             break;
         case 1:
-            HSD_PadRumbleAdd((u8)a, (s32) 1, (s32) u, 0, padRumble4);
+            HSD_PadRumbleAdd(a, 1, u, 0, padRumble4);
             break;
         case 2:
-            HSD_PadRumbleAdd((u8)a, (s32) 2, (s32) u, 0, padRumble8);
+            HSD_PadRumbleAdd(a, 2, u, 0, padRumble8);
             break;
         case 3:
-            HSD_PadRumbleAdd((u8)a, (s32) 3, (s32) u, 0, padRumble10);
+            HSD_PadRumbleAdd(a, 3, u, 0, padRumble10);
             break;
         }
     }

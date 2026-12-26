@@ -222,7 +222,7 @@ void colSetLink(ColSet *a, ColList *b) {
     a->prev = (ColSet *)b;
     a->next = b->first;
     b->first = a;
-    b->count = b->count + 1;
+    b->count++;
     a->nextHit = NULL;
     z = 0.0f;
     a->unk10[0] = z;
@@ -333,7 +333,7 @@ f32 colFindDeepest(ColList *list) {
     s32 i;
     ColSet *a = list->hits;
     ColShape *b;
-    ColShape **out = (ColShape **) &g->msgPtrs[1];
+    ColShape **out = &g->msgPtrs[1];
     *out = NULL;
     for (; a != NULL; a = a->nextHit) {
         b = a->shapes;
@@ -391,7 +391,7 @@ f32 colSumPush(ColList *list) {
 }
 
 f32 colProjectPoint(f32 *point, ColList *list) {
-    Vec4 *dst = (Vec4 *) &sysWork.workVec[0];
+    Vec4 *dst = &sysWork.workVec[0];
     Vec4 *src = (Vec4 *)&point;
     f32 ret;
     s32 i;
@@ -415,7 +415,7 @@ f32 colProjectPoint(f32 *point, ColList *list) {
 
 f32 colFindNearest(f32 *point, ColList *list) {
     SysWork *g = &sysWork;
-    ColShape **ps = (ColShape **) &g->msgPtrs[1];
+    ColShape **ps = &g->msgPtrs[1];
     s32 *pi = &g->msgArgs[0];
     f32 best = 100000.0f;
     f32 v[3];
@@ -430,7 +430,7 @@ f32 colFindNearest(f32 *point, ColList *list) {
         for (i = 0; i < n->count; i++, s++) {
             if ((s->flags & 3) == 0 && 0.0f != s->depth) {
                 if (s->flags & 0xF0) {
-                    d = PSVECDistance((Vec *) &point, (Vec *) (s->pos));
+                    d = PSVECDistance((Vec *) &point, (Vec *) s->pos);
                 } else {
                     f32 *q = s->mtx[0];
                     set_v3(v, q[3], q[7], q[11]);
@@ -458,7 +458,7 @@ static inline void get_trans(f32 *v, f32 *m) {
 
 f32 colFindGround(f32 *point, ColList *list, f32 maxY) {
     SysWork *g = &sysWork;
-    ColShape **ps = (ColShape **) &g->msgPtrs[1];
+    ColShape **ps = &g->msgPtrs[1];
     s32 *pi = &g->msgArgs[0];
     f32 best = 100000.0f;
     f32 v1[3];

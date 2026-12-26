@@ -640,9 +640,9 @@ static inline s32 GetAotBasis(SeqWork *ctx, u8 *buf, s32 *acc, u8 *base, s32 str
     high = 31 - cntlzw(lo);
     *acc += decodeHuff(&ctx->scales[idx]);
     if (v & 0x8000) {
-        return (*acc + ((v >> 13) & 3)) * -(s32)hvqm4DivTable[high - low];
+        return (*acc + ((v >> 13) & 3)) * -hvqm4DivTable[high - low];
     } else {
-        return (*acc + ((v >> 13) & 3)) * (s32)hvqm4DivTable[high - low];
+        return (*acc + ((v >> 13) & 3)) * hvqm4DivTable[high - low];
     }
 }
 
@@ -885,39 +885,39 @@ void _MotionComp_01(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
 void _MotionComp_10(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
     u32 t, m;
     t = src[1] + 1;
-    dst[0] = (u32)(src[0] + t) >> 1;
+    dst[0] = (src[0] + t) >> 1;
     m = src[2];
-    dst[1] = (u32)(m + t) >> 1;
+    dst[1] = (m + t) >> 1;
     t = src[3] + 1;
-    dst[2] = (u32)(m + t) >> 1;
-    dst[3] = (u32)(src[4] + t) >> 1;
+    dst[2] = (m + t) >> 1;
+    dst[3] = (src[4] + t) >> 1;
     src += srcStride;
     dst += dstStride;
     t = src[1] + 1;
-    dst[0] = (u32)(src[0] + t) >> 1;
+    dst[0] = (src[0] + t) >> 1;
     m = src[2];
-    dst[1] = (u32)(m + t) >> 1;
+    dst[1] = (m + t) >> 1;
     t = src[3] + 1;
-    dst[2] = (u32)(m + t) >> 1;
-    dst[3] = (u32)(src[4] + t) >> 1;
+    dst[2] = (m + t) >> 1;
+    dst[3] = (src[4] + t) >> 1;
     src += srcStride;
     dst += dstStride;
     t = src[1] + 1;
-    dst[0] = (u32)(src[0] + t) >> 1;
+    dst[0] = (src[0] + t) >> 1;
     m = src[2];
-    dst[1] = (u32)(m + t) >> 1;
+    dst[1] = (m + t) >> 1;
     t = src[3] + 1;
-    dst[2] = (u32)(m + t) >> 1;
-    dst[3] = (u32)(src[4] + t) >> 1;
+    dst[2] = (m + t) >> 1;
+    dst[3] = (src[4] + t) >> 1;
     src += srcStride;
     dst += dstStride;
     t = src[1] + 1;
-    dst[0] = (u32)(src[0] + t) >> 1;
+    dst[0] = (src[0] + t) >> 1;
     m = src[2];
-    dst[1] = (u32)(m + t) >> 1;
+    dst[1] = (m + t) >> 1;
     t = src[3] + 1;
-    dst[2] = (u32)(m + t) >> 1;
-    dst[3] = (u32)(src[4] + t) >> 1;
+    dst[2] = (m + t) >> 1;
+    dst[3] = (src[4] + t) >> 1;
 }
 
 void _MotionComp_11(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
@@ -1334,7 +1334,7 @@ s32 GetMCAotBasis(SeqWork *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx
         src = base + (x + row);
         flag = 0x1000;
     }
-    if (!((u16)v & flag)) {
+    if (!(v & flag)) {
         NEST_ROW0(1) src += step;
         NEST_ROW(4, 1) src += step;
         NEST_ROW(8, 1) src += step;
@@ -1369,9 +1369,9 @@ s32 GetMCAotBasis(SeqWork *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx
     *acc += dc;
     code = v;
     if (v & 0x8000) {
-        return (*acc + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
+        return (*acc + ((code >> 13) & 3)) * -hvqm4DivTable[b - a];
     } else {
-        return (*acc + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b - a];
+        return (*acc + ((code >> 13) & 3)) * hvqm4DivTable[b - a];
     }
 }
 

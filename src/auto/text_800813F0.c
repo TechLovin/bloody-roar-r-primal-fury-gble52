@@ -485,7 +485,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
     }
     case 0x35:
         if (e->keyTime == 0) {
-            e->keyTime = (s16)((((gameWork.fight->difficulty >> 4) * (lcgNext(e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
+            e->keyTime = (((gameWork.fight->difficulty >> 4) * (lcgNext(e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4;
         }
         if (--e->keyTime <= 0) {
             e->keyTime = 0;

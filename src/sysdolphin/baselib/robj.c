@@ -193,7 +193,7 @@ s32 HSD_RObjGetGlobalPosition(HSD_RObj *robj, s32 id, Vec *pos) {
         }
     }
     if (n != 0) {
-        f32 s = 1.0f / (f32) n;
+        f32 s = 1.0f / n;
         pos->x = s * sum.x;
         pos->y = s * sum.y;
         pos->z = s * sum.z;
@@ -436,7 +436,7 @@ HSD_RObj *HSD_RObjLoadDesc(HSD_RObjDesc *desc) {
         robj = HSD_RObjAlloc();
         robj->next = HSD_RObjLoadDesc(desc->next);
         robj->flags = desc->flags;
-        switch ((s32) robj->flags & ROBJ_TYPE) {
+        switch (robj->flags & ROBJ_TYPE) {
         case ROBJ_TYPE_LIMIT:
             subtype = robj->flags & ROBJ_SUBTYPE;
             switch (subtype) {
@@ -523,7 +523,7 @@ void expEvaluate(HSD_Exp *exp, u32 type, void *obj, HSD_ObjUpdateFunc update_fun
     HSD_JObj *jobj;
     HSD_Rvalue *rvalue;
     f32 *args;
-    if (exp->nb_args == (u32) -1) {
+    if (exp->nb_args == -1) {
         q = exp->rvalue;
         nb_args = 0;
         for (; q != NULL; q = q->next) {
@@ -549,7 +549,7 @@ void expEvaluate(HSD_Exp *exp, u32 type, void *obj, HSD_ObjUpdateFunc update_fun
             __assert("robj.c", 0x424, "jobj");
         }
         HSD_JObjSetupMatrix(rvalue->jobj);
-        for (bit = 1; bit != 0 && (u32) bit <= rvalue->flags; bit <<= 1) {
+        for (bit = 1; bit != 0 && bit <= rvalue->flags; bit <<= 1) {
             switch (rvalue->flags & bit) {
             case 0x1: *args = 57.29578f * jobj->rotate.x; args++; break;
             case 0x2: *args = 57.29578f * jobj->rotate.y; args++; break;

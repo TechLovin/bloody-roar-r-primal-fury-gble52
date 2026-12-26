@@ -100,7 +100,7 @@ FxControl *fxViewAddControl(s32 flags, char *name, void *arg, FxControlFunc upda
     ListNode *n;
     s32 count;
     HSD_GObj *gobj;
-    if ((u32)strlen(name) >= 0x20) {
+    if (strlen(name) >= 0x20) {
         return NULL;
     }
     gobj = gobjFindInLink(0xB, 0xA);

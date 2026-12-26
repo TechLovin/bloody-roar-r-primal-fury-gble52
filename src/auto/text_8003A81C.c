@@ -107,7 +107,7 @@ s32 inputCheckGuard(Chr *p, s32 unused1) {
         t = p->padHeld;
         if (((t & 0xF) == 0 || (t & 0xC)) && (p->padRecent & 0x200)) {
             r = 1;
-            if (in->count >= (u32)dbgOptions.escapeKey) {
+            if (in->count >= dbgOptions.escapeKey) {
                 r = 2;
             }
         }
@@ -115,7 +115,7 @@ s32 inputCheckGuard(Chr *p, s32 unused1) {
     t = p->padHeld;
     if (((t & 0xF) == 0 || (t & 8)) && (p->padRecent & 0x200)) {
         r = 1;
-        if (in->count >= (u32)dbgOptions.escapeKey) {
+        if (in->count >= dbgOptions.escapeKey) {
             r = 2;
         }
     }

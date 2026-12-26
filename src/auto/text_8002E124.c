@@ -235,8 +235,8 @@ s32 nameEntryInput(NameEntry *entry, s32 unused1) {
             in = pad->repeat;
             if (in & 0x40001) {
                 sndRequest(0x300, 0, 0x7F00, 0);
-                entry->firstSlot = entry->firstSlot - 1;
-                entry->start = entry->start - 1;
+                entry->firstSlot--;
+                entry->start--;
                 if (entry->firstSlot < 0) {
                     entry->firstSlot = 0x16;
                 }
@@ -246,8 +246,8 @@ s32 nameEntryInput(NameEntry *entry, s32 unused1) {
                 nameEntryMoveLetters(entry, 1);
             } else if (in & 0x80002) {
                 sndRequest(0x300, 0, 0x7F00, 0);
-                entry->firstSlot = entry->firstSlot + 1;
-                entry->start = entry->start + 1;
+                entry->firstSlot++;
+                entry->start++;
                 if (entry->firstSlot > 0x16) {
                     entry->firstSlot = 0;
                 }
@@ -257,7 +257,7 @@ s32 nameEntryInput(NameEntry *entry, s32 unused1) {
                 nameEntryMoveLetters(entry, 0);
             }
         } else {
-            entry->moveWait = entry->moveWait - 1;
+            entry->moveWait--;
         }
     }
     pad = padStates;
@@ -266,7 +266,7 @@ s32 nameEntryInput(NameEntry *entry, s32 unused1) {
     if (in & 0x100) {
         if (entry->position < 4) {
             sndRequest(0x300, 1, 0x7F00, 0);
-            entry->position = entry->position + 1;
+            entry->position++;
             if (nameEntryPutLetter(entry, unused1) != 0) {
                 res = 1;
             } else {
@@ -277,7 +277,7 @@ s32 nameEntryInput(NameEntry *entry, s32 unused1) {
     } else if (in & 0x200) {
         if (entry->position > 0) {
             sndRequest(0x300, 3, 0x7F00, 0);
-            entry->position = entry->position - 1;
+            entry->position--;
             nameEntryShowLetter(entry, 0);
         }
         if (entry->flags & 4) {
@@ -290,18 +290,18 @@ s32 nameEntryInput(NameEntry *entry, s32 unused1) {
 s32 nameEntryUpdate(NameEntry *entry, s32 unused1) {
     s32 r = 1;
     if (entry->wait != 0) {
-        entry->wait = entry->wait - 1;
+        entry->wait--;
         return 1;
     }
     switch (entry->state) {
     case 0:
         if (nameEntryInput(entry, unused1) != 0) {
-            entry->state = entry->state + 1;
+            entry->state++;
         }
         break;
     case 1:
         nameEntryClose(entry);
-        entry->state = entry->state + 1;
+        entry->state++;
         break;
     case 2:
         r = 0;

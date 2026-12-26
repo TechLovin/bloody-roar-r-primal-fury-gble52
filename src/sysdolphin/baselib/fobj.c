@@ -44,7 +44,7 @@ void HSD_FObjReqAnimAll(HSD_FObj *fobj, f32 frame) {
         while (fobj != NULL) {
             if (fobj != NULL) {
                 fobj->ad = fobj->ad_head;
-                fobj->time = (f32) fobj->startframe + frame;
+                fobj->time = fobj->startframe + frame;
                 fobj->op = 0;
                 fobj->op_intrp = 0;
                 fobj->flags &= ~0x40;
@@ -96,18 +96,18 @@ f32 parseFloat(u8 **p, u8 mode) {
         break;
     case 0x20:
         q = *p;
-        n = (s32)((((s8)q[1]) << 8) | q[0]);
+        n = (((s8)q[1]) << 8) | q[0];
         *p = q + 2;
         break;
     case 0x40:
         q = *p;
-        n = (s32)((q[1] << 8) | q[0]);
+        n = (q[1] << 8) | q[0];
         *p = q + 2;
         break;
     default:
         return 0.0f;
     }
-    return n / (f32)d;
+    return n / d;
 }
 s32 parsePackInfo(u8 **cursor) {
     s32 count;
@@ -155,13 +155,13 @@ void FObjUpdateAnim(HSD_FObj *fobj, void *obj, HSD_ObjUpdateFunc update_func) {
         }
         return;
     case 1:
-        val.fv = (fobj->time >= (f32) fobj->fterm) ? fobj->p1 : fobj->p0;
+        val.fv = (fobj->time >= fobj->fterm) ? fobj->p1 : fobj->p0;
         break;
     case 2:
         if (fobj->flags & 0x20) {
             fobj->flags &= ~0x20;
             if (fobj->fterm != 0) {
-                fobj->d0 = (fobj->p1 - fobj->p0) / (f32) fobj->fterm;
+                fobj->d0 = (fobj->p1 - fobj->p0) / fobj->fterm;
             } else {
                 fobj->d0 = 0.0f;
                 fobj->p0 = fobj->p1;
@@ -195,7 +195,7 @@ static u32 FObjLoadWait(HSD_FObj *fobj) {
     u8 data;
 
     HSD_ASSERT("fobj.c", 0x16C, st == FOBJ_LOAD_WAIT);
-    if ((u32)(fobj->ad - fobj->ad_head) >= fobj->length) {
+    if ((fobj->ad - fobj->ad_head) >= fobj->length) {
         return 6;
     }
     wait = 0;
@@ -250,7 +250,7 @@ static inline u32 FObjAnimKEY(HSD_FObj *fobj) {
 static inline u32 FObjLoadData(HSD_FObj *fobj) {
     u32 st;
 
-    if ((u32)(fobj->ad - fobj->ad_head) >= fobj->length) {
+    if ((fobj->ad - fobj->ad_head) >= fobj->length) {
         return 6;
     }
     fobj->op_intrp = fobj->op;
@@ -350,7 +350,7 @@ HSD_FObj *HSD_FObjLoadDesc(HSD_FObjDesc *desc) {
     if (desc != NULL) {
         fobj = HSD_FObjAlloc();
         fobj->next = HSD_FObjLoadDesc(desc->next);
-        fobj->startframe = (s16)desc->startframe;
+        fobj->startframe = desc->startframe;
         fobj->obj_type = desc->obj_type;
         fobj->frac_value = desc->frac_value;
         fobj->frac_slope = desc->frac_slope;

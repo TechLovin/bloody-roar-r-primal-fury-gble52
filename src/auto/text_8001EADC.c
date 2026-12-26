@@ -63,9 +63,9 @@ s32 chrChooseGuard(Chr *chr) {
         chr->effectFlags &= ~0x20;
         chr->guardCount = 0;
         if (chr->enemy->effectFlags & 0x800) {
-            chr->guardCount = chr->guardCount + 1;
+            chr->guardCount++;
         }
-        q = (s32 *)&chr->enemy->attackActive;
+        q = &chr->enemy->attackActive;
         if (*q >= 0) {
             *q = -1;
         }
@@ -224,7 +224,7 @@ s32 chrChooseDamage(Chr *chr, s32 unused1) {
             hitSpeedTata(chr->enemy, chr);
         } else {
             if ((chr->form & 0xF0)
-                && ((chr->chrState & 0x4000) || gaugeExists(chr) == 0 || (s32)chr->form / 16 == 3)
+                && ((chr->chrState & 0x4000) || gaugeExists(chr) == 0 || chr->form / 16 == 3)
                 && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
                 chrEndBeast(chr, 0x10, 0);
             }
@@ -270,14 +270,14 @@ s32 chrChooseDamage(Chr *chr, s32 unused1) {
         }
     }
     if (chr->damageFlags & 0x200) {
-        switch ((s32)(chr->damageFlags & 3)) {
+        switch (chr->damageFlags & 3) {
         case 2: chrNextAction = 0x53; break;
         default: chrNextAction = 0x4F; break;
         }
     }
     if (chr->damageFlags & 0x400) {
         if (chr->damageFlags & 0x80000) {
-            switch ((s32)(chr->damageFlags & 3)) {
+            switch (chr->damageFlags & 3) {
             case 2: chrNextAction = 0x51; break;
             default: chrNextAction = 0x50; break;
             }
@@ -296,7 +296,7 @@ s32 chrChooseDamage(Chr *chr, s32 unused1) {
         if (chr->damageFlags & 0x80000) {
             chrNextAction = 0x5B;
         } else {
-            switch ((s32)(chr->damageFlags & 3)) {
+            switch (chr->damageFlags & 3) {
             case 2: chrNextAction = 0x82; break;
             default: chrNextAction = 0x80; break;
             }
@@ -317,7 +317,7 @@ s32 chrChooseDamage(Chr *chr, s32 unused1) {
             case 4: chrNextAction = 0x55; break;
             case 8: chrNextAction = 0x56; break;
             }
-            switch ((s32)(chr->damageFlags & 3)) {
+            switch (chr->damageFlags & 3) {
             case 1: chrNextAction = 0x60; break;
             }
         } else {
@@ -333,12 +333,12 @@ s32 chrChooseDamage(Chr *chr, s32 unused1) {
     }
     if (chr->damageFlags & 0x4000) {
         if (chr->damageFlags & 0x80000) {
-            switch ((s32)(chr->damageFlags & 3)) {
+            switch (chr->damageFlags & 3) {
             case 2: chrNextAction = 0x57; break;
             default: chrNextAction = 0x54; break;
             }
         } else {
-            switch ((s32)(chr->damageFlags & 3)) {
+            switch (chr->damageFlags & 3) {
             case 2: chrNextAction = 0x83; break;
             default: chrNextAction = 0x81; break;
             }
@@ -493,7 +493,7 @@ s32 chrChooseUki(Chr *p, s32 unused1) {
         }
     }
     if (p->ukemiTime > 0) {
-        p->ukemiTime = p->ukemiTime - p->rate;
+        p->ukemiTime -= p->rate;
         if (p->ukemiTime < 0) {
             p->ukemiTime = 0;
         }
@@ -572,13 +572,13 @@ s32 chrChooseGetUp(Chr *chr, s32 unused1) {
     }
     chr->stateFlags |= 0x8000;
     if (chr->downTime > 0) {
-        chr->downTime = chr->downTime - chr->rate;
+        chr->downTime -= chr->rate;
         if (chr->downTime < 0) {
             chr->downTime = 0;
         }
         if (chr->padPressed & 0x7F) {
             if (chr->downTime != 0) {
-                chr->downTime = chr->downTime - chr->rate;
+                chr->downTime -= chr->rate;
             }
             if (chr->downTime < 0) {
                 chr->downTime = 0;
@@ -657,7 +657,7 @@ s32 chrChooseSlant(Chr *chr, s32 unused1) {
     s32 r;
     u32 f;
     f32 z;
-    u32 *fp = (u32 *)&chr->stateFlags;
+    u32 *fp = &chr->stateFlags;
     *fp |= 0x10000000;
     *fp |= 0x4000;
     r = chrChooseGuard(chr);
@@ -688,7 +688,7 @@ s32 chrChooseQuick(Chr *chr, s32 unused1) {
     flags = chr->actionFlags;
     if (flags & 8) {
         if (flags & 2) {
-            switch ((s32) cmdDirHeld) {           /* irregular */
+            switch (cmdDirHeld) {           /* irregular */
             case 1:
                 break;
             case 4:
@@ -708,14 +708,14 @@ s32 chrChooseQuick(Chr *chr, s32 unused1) {
                 chrNextAction = 6;
             }
         }
-        chr->stateFlags = (s32) (chr->stateFlags | 0x4000);
-    } else if ((s32) cmdDirHeld != 1) {
+        chr->stateFlags = chr->stateFlags | 0x4000;
+    } else if (cmdDirHeld != 1) {
         chr->nextAction = 6;
     }
     if (chr->padPressed & 0x200) {
         chrNextAction = 0x3C;
     }
-    if ((s32) chr->action == 6) {
+    if (chr->action == 6) {
         guardAction = chrChooseGuard(chr);
         if (guardAction >= 0) {
             return guardAction;
@@ -952,7 +952,7 @@ int chrChooseAttack(Chr *p, int unused1) {
                 }
             }
         }
-        if (p->comboStep != p->comboCount && p->attackAfter > 0 && p->attackAfter >= ((s16 *)p->values)[p->comboStep]) {
+        if (p->comboStep != p->comboCount && p->attackAfter > 0 && p->attackAfter >= (p->values)[p->comboStep]) {
             if (leaveStance3(p)) {
                 return -2;
             }
@@ -1011,7 +1011,7 @@ int chrChooseAttack(Chr *p, int unused1) {
                     p->jpAtkPriority = -1;
                 }
             }
-            switch ((s32)(p->actionFlags & 0x2800)) {
+            switch (p->actionFlags & 0x2800) {
             case 0:
                 break;
             case 0x2000:

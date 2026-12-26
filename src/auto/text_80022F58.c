@@ -1368,12 +1368,12 @@ void gameUpdate(s32 unused0) {
         gameNextState(0);
     }
     recordAddTime(g->phase);
-    g->f20 = g->f20 + 1;
+    g->f20++;
     v = g->phase;
     switch (v) {
     case 0: case 1: case 2: case 3:
     case 4: case 5: case 6: case 7:
-        g->f1C = g->f1C + 1;
+        g->f1C++;
         break;
     }
 }

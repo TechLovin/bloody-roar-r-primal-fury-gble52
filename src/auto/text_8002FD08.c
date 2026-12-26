@@ -100,10 +100,10 @@ void fightKoReplay(FightWork *fight, s32 unused1) {
         s->koPos = s->pos;
         s->koTime = 0;
         replayPause(0);
-        s->koStep = s->koStep + 1;
+        s->koStep++;
         break;
     case 2:
-        s->koTime = s->koTime + 1;
+        s->koTime++;
         if (s->koTime >= 10) {
             fadeSetFlags(1);
             s->koTime = 0;
@@ -116,7 +116,7 @@ void fightKoReplay(FightWork *fight, s32 unused1) {
     case 3:
         if (!(p1->chrState & 0x18) && !(p2->chrState & 0x18) && !(p1->formFlags & 8) && !(p2->formFlags & 8)) {
             if (fight->timeLeft != 0) {
-                fight->timeLeft = fight->timeLeft - 1;
+                fight->timeLeft--;
                 if (fight->timeLeft < -1) {
                     fight->timeLeft = -1;
                 }
@@ -173,7 +173,7 @@ void fightKoReplay(FightWork *fight, s32 unused1) {
     case 4:
         if (!(p1->chrState & 0x18) && !(p2->chrState & 0x18) && !(p1->formFlags & 8) && !(p2->formFlags & 8)) {
             if (fight->timeLeft != 0) {
-                fight->timeLeft = fight->timeLeft - 1;
+                fight->timeLeft--;
                 if (fight->timeLeft < -1) {
                     fight->timeLeft = -1;
                 }
@@ -201,7 +201,7 @@ void fightKoReplay(FightWork *fight, s32 unused1) {
             taskSendAll(0x100);
             replayRestart(1, 0);
         }
-        s->koTime = s->koTime + 1;
+        s->koTime++;
         if (s->koTime <= 0x2D) {
             if (s->koPos == s->pos) {
                 switch (s->koStep >> 8) {
@@ -237,7 +237,7 @@ void fightKoReplay(FightWork *fight, s32 unused1) {
                     break;
                 }
                 s->koTime = 0;
-                s->koStep = s->koStep + 1;
+                s->koStep++;
                 sndRequest(0x300, 0x128, 0x7F00, 0);
                 pauseHold(0x1E);
             }
@@ -325,7 +325,7 @@ s32 fightCheckRoundEnd(FightWork *p, s32 roundOver) {
                 g->chrState = t | 8;
             }
             if (g->chrState & 1) {
-                h->chrState = h->chrState | 8;
+                h->chrState |= 8;
             }
         }
         return -1;
@@ -341,16 +341,16 @@ s32 fightCheckRoundEnd(FightWork *p, s32 roundOver) {
         }
     }
     st = gameWork.mode;
-    if (st == 2 || (u32)(st - 5) <= 1U || st == 9) {
+    if (st == 2 || (st - 5) <= 1U || st == 9) {
         t = p->flags;
         if ((t & 0x20) && !(t & 0x40)) {
-            r27->fightTime = r27->fightTime + 1;
-            r27->totalTime = r27->totalTime + 1;
+            r27->fightTime++;
+            r27->totalTime++;
         }
         t = p->flags;
         if ((t & 0x40) && !(t & 0x20)) {
-            r26->fightTime = r26->fightTime + 1;
-            r26->totalTime = r26->totalTime + 1;
+            r26->fightTime++;
+            r26->totalTime++;
         }
     }
     if ((g->attackFlags & 1) || (h->attackFlags & 1)) {
@@ -369,8 +369,8 @@ s32 fightCheckRoundEnd(FightWork *p, s32 roundOver) {
         }
         {
             f32 f2, f0;
-            f2 = (f32)(g->maxLife - g->damage) / (f32)g->maxLife;
-            f0 = (f32)(h->maxLife - h->damage) / (f32)h->maxLife;
+            f2 = (g->maxLife - g->damage) / (f32)g->maxLife;
+            f0 = (h->maxLife - h->damage) / (f32)h->maxLife;
             p->flags |= 0x800;
             if (f2 == f0) {
                 p->flags |= 0x80;
@@ -501,7 +501,7 @@ void fightKeepState(FightWork *fight, Chr *chr, s32 unused2) {
     if (n > 0xE10 || n < 0) {
         n = 0xE10;
     }
-    p->keptDamage = p->keptDamage - chr->maxLife * n / 3600 / 2;
+    p->keptDamage -= chr->maxLife * n / 3600 / 2;
     if (p->keptDamage < 0) {
         p->keptDamage = 0;
     }
@@ -546,12 +546,12 @@ s32 fightCancelTime(FightWork *fight, s32 unused1) {
     Chr *b = gameWork.chrs[1];
     if (fight->flags & 0x20) {
         Player *p = a->player;
-        p->totalTime = p->totalTime - p->fightTime;
+        p->totalTime -= p->fightTime;
         p->fightTime = 0;
     }
     if (fight->flags & 0x40) {
         Player *p = b->player;
-        p->totalTime = p->totalTime - p->fightTime;
+        p->totalTime -= p->fightTime;
         p->fightTime = 0;
     }
     gameCheckContinue(0);
@@ -562,7 +562,7 @@ s32 fightNextRound(FightWork *fight, s32 unused1) {
     Chr *a = gameWork.chrs[0];
     Chr *b = gameWork.chrs[1];
     if (fight->round >= 0) {
-        fight->round = fight->round + 1;
+        fight->round++;
     }
     gameWork.round = fight->round;
     if (gameWork.mode == 8 || gameWork.mode == 9) {
@@ -587,24 +587,24 @@ void fightRecordWin(FightWork *fight, Player *player, Chr *chr, Chr *loser, s32 
 
     if (gameWork.mode != 7) {
         if (opponentIsSpecial() != 0) {
-            player->totalTime = player->totalTime - player->fightTime;
+            player->totalTime -= player->fightTime;
         }
         player->fightTime = 0;
         if (vsCpu == 0) {
-            player->winStreak = player->winStreak + 1;
+            player->winStreak++;
             streak = player->winStreak;
             if (streak > player->bestStreak) {
                 player->bestStreak = streak;
             }
         } else {
             if (chr->loseCount == 0) {
-                player->straightWins = player->straightWins + 1;
+                player->straightWins++;
             }
-            player->cpuWins = player->cpuWins + 1;
+            player->cpuWins++;
             if (gameWork.mode == 2 && loser->type == 7) {
                 gameWork.f688 |= 2;
             }
-            if ((gameWork.mode == 2 || (u32)(gameWork.mode - 5) <= 1U) && loser->type == 4) {
+            if ((gameWork.mode == 2 || (gameWork.mode - 5) <= 1U) && loser->type == 4) {
                 gameWork.f688 |= 4;
             }
             if (gameWork.mode == 2 && loser->type == 9) {
@@ -632,7 +632,7 @@ void fightRecordLoss(FightWork *a, Player *player, Chr *b, s32 vsCpu) {
     s32 *st = &gameWork.mode;
     if (*st != 7) {
         if (opponentIsSpecial() != 0) {
-            player->totalTime = player->totalTime - player->fightTime;
+            player->totalTime -= player->fightTime;
         }
         player->fightTime = 0;
         if (vsCpu == 0) {

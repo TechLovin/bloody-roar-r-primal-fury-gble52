@@ -148,13 +148,13 @@ void fxTexInitObj(void *obj, TxgEntry *entry, s32 image, s32 palette) {
     case 9: {
         u32 *p = &entry->data[entry->count];
         type = (type == 8) ? 0x10 : 0x100;
-        GXInitTlutObj((GXTlutObj *) tlutObj, (void *) p[palette], entry->tlutFormat, (u16)type);
+        GXInitTlutObj((GXTlutObj *) tlutObj, (void *) p[palette], entry->tlutFormat, type);
         GXLoadTlut((GXTlutObj *) tlutObj, 0);
-        GXInitTexObjCI(obj, (void *) entry->data[image], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0, 0);
+        GXInitTexObjCI(obj, (void *) entry->data[image], entry->width, entry->height, entry->type, 0, 0, 0, 0);
         break;
     }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj(obj, (void *) entry->data[image], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0);
+        GXInitTexObj(obj, (void *) entry->data[image], entry->width, entry->height, entry->type, 0, 0, 0);
         break;
     default:
         __assert("eft_main.c", 0x140, "0");
@@ -172,13 +172,13 @@ void fxTexLoad(TxgEntry *entry, s32 image, s32 palette, s32 id) {
     case 9: {
         u32 *p = &entry->data[entry->count];
         type = (type == 8) ? 0x10 : 0x100;
-        GXInitTlutObj((GXTlutObj *) tlutObj, (void *) p[palette], entry->tlutFormat, (u16)type);
+        GXInitTlutObj((GXTlutObj *) tlutObj, (void *) p[palette], entry->tlutFormat, type);
         GXLoadTlut((GXTlutObj *) tlutObj, 0);
-        GXInitTexObjCI((GXTexObj *) texObj, (void *) entry->data[image], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0, 0);
+        GXInitTexObjCI((GXTexObj *) texObj, (void *) entry->data[image], entry->width, entry->height, entry->type, 0, 0, 0, 0);
         break;
     }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj((GXTexObj *) texObj, (void *) entry->data[image], (u16)entry->width, (u16)entry->height, entry->type, 0, 0, 0);
+        GXInitTexObj((GXTexObj *) texObj, (void *) entry->data[image], entry->width, entry->height, entry->type, 0, 0, 0);
         break;
     default:
         __assert("eft_main.c", 0x16C, "0");
@@ -294,7 +294,7 @@ s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 tolerance) {
     if (peekedZ[1] < __cvt_fp2unsigned(t)) {
         b = peekedZ[1] - a;
         m = b >> 31;
-        if ((u32)((m ^ b) - m) > tolerance) {
+        if (((m ^ b) - m) > tolerance) {
             return 1;
         }
     }

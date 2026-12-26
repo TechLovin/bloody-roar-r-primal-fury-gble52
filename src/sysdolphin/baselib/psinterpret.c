@@ -1168,7 +1168,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     range = psReadBuffer.f;
                     steps = *list++;
                     if (steps != 0) {
-                        angle += range * (f32) (s32) ((steps + 1) * HSD_Randf()) / steps;
+                        angle += range * (s32) ((steps + 1) * HSD_Randf()) / steps;
                     } else {
                         angle += range * HSD_Randf();
                     }
@@ -1259,7 +1259,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
     if (pp->kind & 0x8000) {
         s32 no = (pp->kind & 0x7000) >> 12;
         if (psPointJObjs[no] == NULL) {
-            HSD_JObj *jobj = (HSD_JObj *) HSD_JObjAlloc();
+            HSD_JObj *jobj = HSD_JObjAlloc();
             if (jobj != NULL) {
                 psSetPointJObj(no + 1, jobj);
                 HSD_JObjUnref(jobj);

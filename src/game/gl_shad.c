@@ -45,8 +45,8 @@ static inline u32 getLightType(HSD_LObj *light) {
 }
 
 static inline int getLuminance(HSD_LObj *light) {
-    f32 t = 0.114f * (f32)light->color.b + (0.299f * (f32)light->color.r + 0.587f * (f32)light->color.g);
-    s32 v = (s32)t;
+    f32 t = 0.114f * light->color.b + (0.299f * light->color.r + 0.587f * light->color.g);
+    s32 v = t;
     if ((s32)t > 0xFF) {
         v = 0xFF;
     }

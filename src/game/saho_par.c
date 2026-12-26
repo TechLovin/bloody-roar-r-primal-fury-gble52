@@ -171,7 +171,7 @@ void parKillGame(void) {
 }
 
 void parTaskFree(void *data) {
-    if ((s32) parActive != 0) {
+    if (parActive != 0) {
         taskDelete(data);
         parActive = 0;
     }
@@ -179,7 +179,7 @@ void parTaskFree(void *data) {
 
 s32 parFollowInit(HSD_Particle *pp) {
     void **pool = (void **) parFollowPool;
-    void **head = (void **)*pool;
+    void **head = *pool;
     ParFollow *follow;
     if (head == NULL) {
         follow = NULL;
@@ -291,7 +291,7 @@ static inline void mtxGetPos(f32 (*mtx)[4], Vec *pos) {
 
 s32 parFollow(HSD_Particle *pp) {
     ParFollow *follow = pp->userdata;
-    f32 t = (f32) pp->life / (f32) follow->life;
+    f32 t = pp->life / (f32) follow->life;
     Vec cur;
     Vec d;
 

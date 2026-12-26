@@ -227,7 +227,7 @@ void HSD_StateSetCullMode(s32 mode) {
 }
 
 void HSD_StateSetBlendMode(s32 type, s32 src_factor, s32 dst_factor, s32 op) {
-    if (((s32) stateBlendType != type) || ((s32) stateBlendSrc != src_factor) || ((s32) stateBlendDst != dst_factor) || ((s32) stateBlendOp != op)) {
+    if ((stateBlendType != type) || (stateBlendSrc != src_factor) || (stateBlendDst != dst_factor) || (stateBlendOp != op)) {
         GXSetBlendMode(type, src_factor, dst_factor, op);
         stateBlendType = type;
         stateBlendSrc = src_factor;
@@ -240,7 +240,7 @@ void HSD_StateSetZMode(s32 on, s32 func, s32 write) {
     GXBool enable = on ? GX_TRUE : GX_FALSE;
     GXBool update = write ? GX_TRUE : GX_FALSE;
 
-    if (((u8) stateZEnable != enable) || ((s32) stateZFunc != func) || ((u8) stateZUpdate != update)) {
+    if ((stateZEnable != enable) || (stateZFunc != func) || (stateZUpdate != update)) {
         GXSetZMode(enable, func, update);
         stateZEnable = enable;
         stateZFunc = func;
@@ -257,7 +257,7 @@ void HSD_StateSetPointSize(u8 pointSize, s32 texOffsets) {
 }
 
 void HSD_StateSetAlphaCompare(s32 comp0, u8 ref0, s32 op, s32 comp1, u8 ref1) {
-    if (((s32) stateAlphaComp0 != comp0) || ((u8) stateAlphaRef0 != ref0) || ((s32) stateAlphaOp != op) || ((s32) stateAlphaComp1 != comp1) || ((u8) stateAlphaRef1 != ref1)) {
+    if ((stateAlphaComp0 != comp0) || (stateAlphaRef0 != ref0) || (stateAlphaOp != op) || (stateAlphaComp1 != comp1) || (stateAlphaRef1 != ref1)) {
         GXSetAlphaCompare(comp0, ref0, op, comp1, ref1);
         stateAlphaComp0 = comp0;
         stateAlphaRef0 = ref0;
@@ -288,7 +288,7 @@ void HSD_StateSetAlphaUpdate(s32 on) {
 void HSD_StateSetDstAlpha(s32 on, u8 alpha) {
     GXBool enable = on ? GX_TRUE : GX_FALSE;
 
-    if (((u8) stateDstAlphaEnable != enable) || ((u8) stateDstAlpha != alpha)) {
+    if ((stateDstAlphaEnable != enable) || (stateDstAlpha != alpha)) {
         GXSetDstAlpha(enable, alpha);
         stateDstAlphaEnable = enable;
         stateDstAlpha = alpha;

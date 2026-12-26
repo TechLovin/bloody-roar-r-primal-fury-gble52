@@ -492,23 +492,23 @@ void get_shape_vertex_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f
     switch (type) {
     case 0:
         for (i = 0; i < 3; i++) {
-            out[i] = (f32)src[i] / (f32)scale;
+            out[i] = src[i] / (f32)scale;
         }
         break;
     case 1:
-        out[0] = (f32)((s8 *)src)[0] / (f32)scale;
-        out[1] = (f32)((s8 *)src)[1] / (f32)scale;
-        out[2] = (f32)((s8 *)src)[2] / (f32)scale;
+        out[0] = ((s8 *)src)[0] / (f32)scale;
+        out[1] = ((s8 *)src)[1] / (f32)scale;
+        out[2] = ((s8 *)src)[2] / (f32)scale;
         break;
     case 2:
-        out[0] = (f32)((u16 *)src)[0] / (f32)scale;
-        out[1] = (f32)((u16 *)src)[1] / (f32)scale;
-        out[2] = (f32)((u16 *)src)[2] / (f32)scale;
+        out[0] = ((u16 *)src)[0] / (f32)scale;
+        out[1] = ((u16 *)src)[1] / (f32)scale;
+        out[2] = ((u16 *)src)[2] / (f32)scale;
         break;
     case 3:
-        out[0] = (f32)((s16 *)src)[0] / (f32)scale;
-        out[1] = (f32)((s16 *)src)[1] / (f32)scale;
-        out[2] = (f32)((s16 *)src)[2] / (f32)scale;
+        out[0] = ((s16 *)src)[0] / (f32)scale;
+        out[1] = ((s16 *)src)[1] / (f32)scale;
+        out[2] = ((s16 *)src)[2] / (f32)scale;
         break;
     default:
         HSD_Panic("pobj.c", 0x463, "unexpected vertex type.\n");
@@ -538,23 +538,23 @@ void get_shape_normal_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f
     switch (shape_set->normal_desc->comp_type) {
     case 0:
         for (i = 0; i < 3; i++) {
-            out[i] = (f32)src[i] / (f32)scale;
+            out[i] = src[i] / (f32)scale;
         }
         break;
     case 1:
-        out[0] = (f32)((s8 *)src)[0] / (f32)scale;
-        out[1] = (f32)((s8 *)src)[1] / (f32)scale;
-        out[2] = (f32)((s8 *)src)[2] / (f32)scale;
+        out[0] = ((s8 *)src)[0] / (f32)scale;
+        out[1] = ((s8 *)src)[1] / (f32)scale;
+        out[2] = ((s8 *)src)[2] / (f32)scale;
         break;
     case 2:
-        out[0] = (f32)((u16 *)src)[0] / (f32)scale;
-        out[1] = (f32)((u16 *)src)[1] / (f32)scale;
-        out[2] = (f32)((u16 *)src)[2] / (f32)scale;
+        out[0] = ((u16 *)src)[0] / (f32)scale;
+        out[1] = ((u16 *)src)[1] / (f32)scale;
+        out[2] = ((u16 *)src)[2] / (f32)scale;
         break;
     case 3:
-        out[0] = (f32)((s16 *)src)[0] / (f32)scale;
-        out[1] = (f32)((s16 *)src)[1] / (f32)scale;
-        out[2] = (f32)((s16 *)src)[2] / (f32)scale;
+        out[0] = ((s16 *)src)[0] / (f32)scale;
+        out[1] = ((s16 *)src)[1] / (f32)scale;
+        out[2] = ((s16 *)src)[2] / (f32)scale;
         break;
     default:
         HSD_Panic("pobj.c", 0x4A2, "unexpected normal type.");
@@ -593,22 +593,22 @@ void get_shape_nbt_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f32 
     switch (type) {
     case 0:
         for (i = 0; i < 9; i++) {
-            out[i] = (f32)((u8 *)src)[i] / (f32)scale;
+            out[i] = ((u8 *)src)[i] / (f32)scale;
         }
         break;
     case 1:
         for (i = 0; i < 9; i++) {
-            out[i] = (f32)((s8 *)src)[i] / (f32)scale;
+            out[i] = ((s8 *)src)[i] / (f32)scale;
         }
         break;
     case 2:
         for (i = 0; i < 9; i++) {
-            out[i] = (f32)((u16 *)src)[i] / (f32)scale;
+            out[i] = ((u16 *)src)[i] / (f32)scale;
         }
         break;
     case 3:
         for (i = 0; i < 9; i++) {
-            out[i] = (f32)((s16 *)src)[i] / (f32)scale;
+            out[i] = ((s16 *)src)[i] / (f32)scale;
         }
         break;
     default:
@@ -735,7 +735,7 @@ void drawShapeAnim(HSD_PObj *pobj) {
         pobjShapePositionsMax = 0x7D0;
         pobjShapePositions = (f32 *)HSD_MemAlloc(pobjShapePositionsMax * 0xC);
     }
-    if (pobjShapePositionsMax < (u32)shape_set->nb_vertex_index) {
+    if (pobjShapePositionsMax < shape_set->nb_vertex_index) {
         __assert("pobj.c", 0x569, "vertex_buffer_size >= shape_set->nb_vertex_index");
     }
     if (shape_set->normal_desc != NULL && pobjShapeNormalsMax == 0) {
@@ -744,12 +744,12 @@ void drawShapeAnim(HSD_PObj *pobj) {
     }
     if (shape_set->normal_desc != NULL) {
         if (shape_set->normal_desc->attr == GX_VA_NRM) {
-            if (pobjShapeNormalsMax < (u32)shape_set->nb_normal_index) {
+            if (pobjShapeNormalsMax < shape_set->nb_normal_index) {
                 __assert("pobj.c", 0x572, "normal_buffer_size >= shape_set->nb_normal_index");
             }
             mode = 0;
         } else {
-            if (pobjShapeNormalsMax < (u32)(shape_set->nb_normal_index * 3)) {
+            if (pobjShapeNormalsMax < (shape_set->nb_normal_index * 3)) {
                 __assert("pobj.c", 0x575, "normal_buffer_size >= shape_set->nb_normal_index * 3");
             }
             mode = 1;
@@ -758,7 +758,7 @@ void drawShapeAnim(HSD_PObj *pobj) {
     if (shape_set->flags & 1) {
         f32 fr;
         i = IMIN(IPOS(shape_set->blend.bl), shape_set->nb_shape - 1);
-        fr = FCLAMP(shape_set->blend.bl - (f32)i);
+        fr = FCLAMP(shape_set->blend.bl - i);
         for (k = 0; k < shape_set->nb_vertex_index; k++) {
             f32 p[3], q[3];
             get_shape_vertex_xyz(shape_set, i, k, p);

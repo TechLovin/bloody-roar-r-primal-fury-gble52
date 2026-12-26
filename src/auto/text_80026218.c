@@ -20,7 +20,7 @@ static inline s32 chk80029284(EditWork *s, u32 *in10) {
     s32 r;
     if (!(*in10 & 0x200) || s->wait != 0) {
         if (s->wait != 0) {
-            s->wait = s->wait - 1;
+            s->wait--;
         }
         r = 1;
     } else {
@@ -73,7 +73,7 @@ static inline s32 stateFindEntry(EditWork *s, u32 *entry) {
     if (editFoundIndex >= 0 && (s->flags & 2)) {
         s->flags |= 4;
         for (i = 0; i < s->keyCount; i++) {
-            if ((u32)editWork.keys[i] == (u32)entry) {
+            if (editWork.keys[i] == (u32)entry) {
                 return i + 1;
             }
         }
@@ -182,14 +182,14 @@ s32 editAddKey(u32 key) {
     s32 i, j, n;
     editWaitFrames();
     for (i = 0; i < editWork.keyCount; i++) {
-        if ((u32)editWork.keys[i] == key) return i;
+        if (editWork.keys[i] == key) return i;
     }
     s->keyCount++;
     s->keys[i] = key;
     v = s->keys[i];
     n = s->keyCount - 1;
     for (i = 0; i < n; i++) {
-        if ((u32)s->keys[i] > v) {
+        if (s->keys[i] > v) {
             for (j = n; j > i; j--) {
                 s->keys[j] = s->keys[j - 1];
             }
@@ -243,7 +243,7 @@ void editPrintText(s32 clear) {
         u8 c;
         s32 n;
         dbgSetCharSize(9.0f, 12.0f);
-        n = (u32)strlen((char *)s->text) >> 8;
+        n = strlen((char *)s->text) >> 8;
         i = 0;
         while (i < n) {
             c = s->text[i * 0x100 + 0x100];
@@ -295,12 +295,12 @@ void editLeave(s32 reset) {
 /* 8.8 fixed point to hundredths, rounded */
 static inline s32 roundToInt(f32 x) {
     if (x > 0.0f) {
-        return (s32)(0.5f + x);
+        return 0.5f + x;
     }
-    return (s32)(x - 0.5f);
+    return x - 0.5f;
 }
 
-#define fixedToPercent(v) roundToInt(100.0f * (f32)(s16)(v) / 256.0f)
+#define fixedToPercent(v) roundToInt(100.0f * (s16)(v) / 256.0f)
 
 static inline u8 *editEntryBase(u32 *entry) {
     return (u8 *)&editWork + editAddKey((u32)entry);
@@ -311,7 +311,7 @@ static inline s32 getAtkTouchLcm(u32 *entry) {
 }
 
 static inline u32 packAtkTouch(s32 a, s32 b) {
-    return ((u16)a << 16) | (u16)((b << 8) / 100);
+    return (a << 16) | (u16)((b << 8) / 100);
 }
 
 static inline void editAppendText(char *buf) {
@@ -330,7 +330,7 @@ static inline s32 editFindEntry(u32 *entry) {
     if (editFoundIndex >= 0 && (s->flags & 2)) {
         s->flags |= 4;
         for (i = 0; i < s->keyCount; i++) {
-            if ((u32)s->keys[i] == (u32)entry) {
+            if (s->keys[i] == (u32)entry) {
                 return i + 1;
             }
         }
@@ -356,9 +356,9 @@ static inline void copyValues5(s32 *dst, s32 *src) {
 }
 
 static inline void packValues5(u32 *entry, s32 *v) {
-    entry[1] = ((u16)v[0] << 16) | (u16)((v[1] << 8) / 100);
+    entry[1] = (v[0] << 16) | (u16)((v[1] << 8) / 100);
     entry[2] = ((u16)((v[2] << 8) / 100) << 16) | (u16)((v[3] << 8) / 100);
-    entry[3] = (u16)((v[4] << 8) / 100) << 16;
+    entry[3] = ((v[4] << 8) / 100) << 16;
 }
 
 void editAtkTouch(Script *script, ScrThread *unused1, u32 *entry) {
@@ -1367,14 +1367,14 @@ void editBra(Script *script, ScrThread *thread, u32 *entry) {
     s = &editWork;
     if (stateIsPlayerSelected(s, p)) {
         t = (s8)(entry[0] >> 8);
-        if ((u32)p->form & 0xF) {
+        if (p->form & 0xF) {
             a = 1;
             strcpy(nameA, "BEAST");
         } else {
             a = 0;
             strcpy(nameA, "HUMAN");
         }
-        if ((u32)p->enemy->form & 0xF) {
+        if (p->enemy->form & 0xF) {
             b = 1;
             strcpy(nameB, "BEAST");
         } else {
@@ -1567,12 +1567,12 @@ void editAttackFlagsPrint(s32 *src, u32 mask, u32 op, u32 *entry) {
         for (i = 0, n = 0; i < 32; i++) {
             if ((mask >> i) & 1) {
                 if (n != 0) {
-                    strcat((char *) buf, "|");
+                    strcat(buf, "|");
                 }
                 if (n != 0 && n % 8 == 0) {
-                    strcat((char *) buf, "\n          ");
+                    strcat(buf, "\n          ");
                 }
-                strcat((char *) buf, (char *)chrGetAttackFlagName(i));
+                strcat(buf, (char *)chrGetAttackFlagName(i));
                 n++;
             }
         }
@@ -1603,10 +1603,10 @@ void editAttackFlagsPrint(s32 *src, u32 mask, u32 op, u32 *entry) {
         for (i = 0, n = 0; i < 32; i++) {
             if ((mask >> i) & 1) {
                 if (n != 0) {
-                    strcat((char *) buf, "|");
+                    strcat(buf, "|");
                 }
-                strcat((char *) buf, "KF_");
-                strcat((char *) buf, (char *)chrGetAttackFlagName(i));
+                strcat(buf, "KF_");
+                strcat(buf, (char *)chrGetAttackFlagName(i));
                 n++;
             }
         }
@@ -1665,12 +1665,12 @@ void editAttackFlagsPrint(s32 *src, u32 mask, u32 op, u32 *entry) {
                 for (i = 0, n = 0; i < 32; i++) {
                     if ((mask >> i) & 1) {
                         if (n != 0) {
-                            strcat((char *) buf, "|");
+                            strcat(buf, "|");
                         }
                         if (n != 0 && n % 8 == 0) {
-                            strcat((char *) buf, "\n          ");
+                            strcat(buf, "\n          ");
                         }
-                        strcat((char *) buf, (char *)chrGetAttackFlagName(i));
+                        strcat(buf, (char *)chrGetAttackFlagName(i));
                         n++;
                     }
                 }
@@ -1681,12 +1681,12 @@ void editAttackFlagsPrint(s32 *src, u32 mask, u32 op, u32 *entry) {
                 for (i = 0, n = 0; i < 32; i++) {
                     if ((orig >> i) & 1) {
                         if (n != 0) {
-                            strcat((char *) origBuf, "|");
+                            strcat(origBuf, "|");
                         }
                         if (n != 0 && n % 8 == 0) {
-                            strcat((char *) origBuf, "\n          ");
+                            strcat(origBuf, "\n          ");
                         }
-                        strcat((char *) origBuf, (char *)chrGetAttackFlagName(i));
+                        strcat(origBuf, (char *)chrGetAttackFlagName(i));
                         n++;
                     }
                 }

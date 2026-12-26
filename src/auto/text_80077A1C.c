@@ -496,7 +496,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
         Chr *obj;
         s32 time;
         c = scrGetOperand(script, thread, &p58, c);
-        obj = (Chr *) *(u8 **)p58;
+        obj = (Chr *) *p58;
         if (obj != NULL) {
             sysWork.msgTarget = obj->playerId + 1;
         } else {
@@ -565,7 +565,7 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *pc) {
         break;
     case 1:
         pc = scrGetTwoOperands(script, thread, &sp18, (s32 **) &files, pc);
-        q = (ParticleFiles *)*files;
+        q = *files;
         psInitDataBank(*sp18, q->ptl, q->txg, q->ref, 0);
         break;
     case 2:

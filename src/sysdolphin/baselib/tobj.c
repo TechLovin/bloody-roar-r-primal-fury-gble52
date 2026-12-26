@@ -93,14 +93,14 @@ void TObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     case 1: {
         int n;
         if (tobj->imagetbl == NULL) __assert("tobj.c", 0x115, "tobj->imagetbl");
-        n = (int) val->fv;
+        n = val->fv;
         if (tobj->imagetbl[(int) val->fv] != NULL) {
             tobj->imagedesc = tobj->imagetbl[n];
         }
         break;
     }
     case 10:
-        if (tobj->tluttbl != NULL) tobj->tlut_no = (s32) val->fv;
+        if (tobj->tluttbl != NULL) tobj->tlut_no = val->fv;
         break;
     case 9:
         tobj->blending = val->fv;
@@ -119,7 +119,7 @@ void TObjUpdateFunc(void *obj, s32 type, HSD_ObjData *val) {
     case 11:
         if (tobj->lod != NULL) tobj->lod->LODBias = val->fv;
         break;
-#define TEV_COLOR(n, field) case n: if (tobj->tev != NULL) tobj->tev->field = (s32) (255.0f * val->fv); break;
+#define TEV_COLOR(n, field) case n: if (tobj->tev != NULL) tobj->tev->field = 255.0f * val->fv; break;
     TEV_COLOR(12, konst.r) TEV_COLOR(13, konst.g) TEV_COLOR(14, konst.b) TEV_COLOR(15, konst.a)
     TEV_COLOR(16, tev0.r) TEV_COLOR(17, tev0.g) TEV_COLOR(18, tev0.b) TEV_COLOR(19, tev0.a)
     TEV_COLOR(20, tev1.r) TEV_COLOR(21, tev1.g) TEV_COLOR(22, tev1.b) TEV_COLOR(23, tev1.a)
@@ -246,14 +246,14 @@ void MakeTextureMtx(HSD_TObj *tobj) {
     int ok = 0;
     if (tobj->repeat_s != 0 && tobj->repeat_t != 0) ok = 1;
     if (ok == 0) __assert("tobj.c", 0x258, "tobj->repeat_s && tobj->repeat_t");
-    if (fabsf(tobj->scale.x) < 1e-10f) scale.x = 0.0f; else scale.x = (float) tobj->repeat_s / tobj->scale.x;
-    if (fabsf(tobj->scale.y) < 1e-10f) scale.y = 0.0f; else scale.y = (float) tobj->repeat_t / tobj->scale.y;
+    if (fabsf(tobj->scale.x) < 1e-10f) scale.x = 0.0f; else scale.x = tobj->repeat_s / tobj->scale.x;
+    if (fabsf(tobj->scale.y) < 1e-10f) scale.y = 0.0f; else scale.y = tobj->repeat_t / tobj->scale.y;
     scale.z = tobj->scale.z;
     rot.x = tobj->rotate.x;
     rot.y = tobj->rotate.y;
     rot.z = -tobj->rotate.z;
     trans.x = -tobj->translate.x;
-    offset = (tobj->wrap_t == GX_MIRROR) ? 1.0f / ((float) tobj->repeat_t / tobj->scale.y) : 0.0f;
+    offset = (tobj->wrap_t == GX_MIRROR) ? 1.0f / (tobj->repeat_t / tobj->scale.y) : 0.0f;
     trans.y = -(tobj->translate.y + offset);
     trans.z = tobj->translate.z;
     PSMTXTrans(tobj->mtx, trans.x, trans.y, trans.z);

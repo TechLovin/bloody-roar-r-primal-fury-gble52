@@ -131,7 +131,7 @@ s32 fxTrailTask(FxTrail *trail, u32 msg);
 FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps) {
     HSD_GObj *h;
     f32 z;
-    FxTrail *p = (FxTrail *)taskCreateFromPool(0x10, fxTrailTask, fxTrailTaskPool);
+    FxTrail *p = taskCreateFromPool(0x10, fxTrailTask, fxTrailTaskPool);
     if (p == NULL) {
         return NULL;
     }
@@ -260,7 +260,7 @@ s32 fxTrailTask(FxTrail *trail, u32 msg) {
         }
         break;
     case 0xF0:
-        trail->alpha = (f32)trail->life / (f32)trail->fadeTime;
+        trail->alpha = trail->life / (f32)trail->fadeTime;
         if (--trail->life < 0) {
             trail->state = 0xF1;
         }
@@ -624,7 +624,7 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
     FxTrailMulti *obj;
     s32 step;
 
-    obj = (FxTrailMulti *)taskCreateFromPool(0x10, fxTrailMultiTask, fxTrailMultiTaskPool);
+    obj = taskCreateFromPool(0x10, fxTrailMultiTask, fxTrailMultiTaskPool);
     if (obj == NULL) {
         return NULL;
     }
@@ -680,7 +680,7 @@ s32 fxTrailMultiTask(FxTrailMulti *trail, u32 msg) {
                 taskReply();
                 return 1;
             }
-            if (sysWork.msgTarget == trail->owner->playerId + 1 && (u32)sysWork.msg == trail->stopMsg) {
+            if (sysWork.msgTarget == trail->owner->playerId + 1 && sysWork.msg == trail->stopMsg) {
                 trail->state = 0xEF;
                 taskReply();
                 return 1;
@@ -761,7 +761,7 @@ s32 fxTrailMultiTask(FxTrailMulti *trail, u32 msg) {
         if (c < m) {
             trail->pointCount = (c + trail->steps < m) ? (c + trail->steps) : m;
         }
-        trail->alpha = (f32)trail->life / (f32)trail->fadeTime;
+        trail->alpha = trail->life / (f32)trail->fadeTime;
         if (--trail->life < 0) {
             trail->state = 0xF1;
         }
@@ -930,12 +930,12 @@ void fxTrailMultiDraw(FxTrailMulti *o) {
         idx = start;
         GXBegin(0x98, 0, o->pointCount * 2);
         for (j = 0; j < o->pointCount; j++) {
-            t = 1.0 - (f32)j / (f32)(o->pointCount - 1);
+            t = 1.0 - j / (f32)(o->pointCount - 1);
             t *= 1.0f - o->taper;
             Trail_VecLerp(&base->points[idx], &n0->points[idx], t, pp0);
             Trail_VecLerp(&base->points[idx], &n1->points[idx], t, pp1);
-            a0 = o->alpha * (n0->color.a * ((f32)j / (f32)(o->pointCount - 1)));
-            a1 = o->alpha * (n1->color.a * ((f32)j / (f32)(o->pointCount - 1)));
+            a0 = o->alpha * (n0->color.a * (j / (f32)(o->pointCount - 1)));
+            a1 = o->alpha * (n1->color.a * (j / (f32)(o->pointCount - 1)));
             GXPosition3f32(p0.x, p0.y, p0.z);
             GXColor4u8(n0->color.r, n0->color.g, n0->color.b, a0);
             GXPosition3f32(p1.x, p1.y, p1.z);
@@ -987,13 +987,13 @@ void fxTrailMultiDrawScreen(FxTrailMulti *o) {
         idx = start;
         GXBegin(0x98, 0, o->pointCount * 2);
         for (j = 0; j < o->pointCount; j++) {
-            t = 1.0 - (f32)j / (f32)(o->pointCount - 1);
+            t = 1.0 - j / (f32)(o->pointCount - 1);
             t *= 1.0f - o->taper;
             Trail_VecLerp(&base->points[idx], &n0->points[idx], t, pp0);
             Trail_VecLerp(&base->points[idx], &n1->points[idx], t, pp1);
             if (o->flags & 0x20000) {
-                a0 = o->alpha * (n0->color.a * ((f32)j / (f32)(o->pointCount - 1)));
-                a1 = o->alpha * (n1->color.a * ((f32)j / (f32)(o->pointCount - 1)));
+                a0 = o->alpha * (n0->color.a * (j / (f32)(o->pointCount - 1)));
+                a1 = o->alpha * (n1->color.a * (j / (f32)(o->pointCount - 1)));
             } else {
                 a0 = n0->color.a * o->alpha;
                 a1 = n1->color.a * o->alpha;
@@ -1029,7 +1029,7 @@ FxTrailClaw *fxTrailClawCreate(s32 tex, Chr *owner, MtxPtr mtx, s32 count, s32 p
     FxTrailClaw *o;
     s32 i;
 
-    o = (FxTrailClaw *)taskCreateFromPool(0x10, fxTrailClawTask, fxTrailClawTaskPool);
+    o = taskCreateFromPool(0x10, fxTrailClawTask, fxTrailClawTaskPool);
     if (o == 0) {
         return 0;
     }
@@ -1150,7 +1150,7 @@ s32 fxTrailClawTask(FxTrailClaw *o, u32 flags) {
         }
         break;
     case 0xF0:
-        o->alpha = (f32)o->life / (f32)o->fadeTime;
+        o->alpha = o->life / (f32)o->fadeTime;
         if (--o->life < 0) {
             o->state = 0xF1;
         }
@@ -1310,8 +1310,8 @@ void fxTrailClawDraw(FxTrailClaw *ctx) {
     for (i = 0; i < ctx->count; i++) {
         idx = ctx->items[i].count == ctx->max ? (ctx->items[i].head + 1) % ctx->max : 1;
         for (j = 0; j < ctx->items[i].count - 2; j++) {
-            u8 alpha0 = ctx->alpha * (200.0f * ((f32)j / (f32)(ctx->items[i].count - 2)));
-            u8 alpha1 = ctx->alpha * (200.0f * ((f32)(j + 1) / (f32)(ctx->items[i].count - 2)));
+            u8 alpha0 = ctx->alpha * (200.0f * (j / (f32)(ctx->items[i].count - 2)));
+            u8 alpha1 = ctx->alpha * (200.0f * ((j + 1) / (f32)(ctx->items[i].count - 2)));
 
             GXBegin(0x98, 0, 4);
             GXPosition3f32(ctx->items[i].points[idx].x, ctx->items[i].points[idx].y, ctx->items[i].points[idx].z);
@@ -1358,7 +1358,7 @@ void fxTrailClawFree(void *data) {
 
 s32 fxTrailGlowTask(FxTrailGlow *trail, u32 msg);
 static inline void Trail_InitList(FxTrailNode *list) {
-    list->item = (FxTrailItem *) LIST_END;
+    list->item = LIST_END;
     list->prev = list;
     list->next = list;
 }
@@ -1388,7 +1388,7 @@ FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 s
     FxTrailGlow *p;
     FxTrailItem *next;
     s32 i;
-    p = (FxTrailGlow *)taskCreateFromPool(0x10, fxTrailGlowTask, fxTrailGlowTaskPool);
+    p = taskCreateFromPool(0x10, fxTrailGlowTask, fxTrailGlowTaskPool);
     if (p == NULL) {
         return NULL;
     }
@@ -1441,7 +1441,7 @@ s32 fxTrailGlowTask(FxTrailGlow *trail, u32 msg) {
                 trail->state = 0xF1;
                 return 1;
             }
-            if (g->msgTarget == trail->targetNo && (u32)g->msg == trail->stopMsg) {
+            if (g->msgTarget == trail->targetNo && g->msg == trail->stopMsg) {
                 trail->state = 0xF1;
                 taskReply();
                 return 1;
@@ -1499,7 +1499,7 @@ s32 fxTrailGlowTask(FxTrailGlow *trail, u32 msg) {
         trail->life = trail->fadeTime;
         break;
     case 0xF0:
-        trail->alpha = (f32)trail->life / (f32)trail->fadeTime;
+        trail->alpha = trail->life / (f32)trail->fadeTime;
         if (--trail->life < 0) {
             trail->state = 0xF1;
     case 0xF1:
@@ -1673,8 +1673,8 @@ void fxTrailGlowDraw(FxTrailGlow *a, FxTrailItem *b, Vec *up) {
         GXColor4u8(0, 0, 0, alpha);
         GXTexCoord2f32(s0, 1.0f);
         s0 = s1 - s0;
-        s1 = s1 - s0;
-        s0 = s0 + s1;
+        s1 -= s0;
+        s0 += s1;
     }
     GXSetTevOrder(0, 0, 0, 4);
     GXBegin(0x98, 0, 4);
@@ -1713,7 +1713,7 @@ FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 po
     FxTrailBolt *p;
     FxTrailItem *next;
     s32 i;
-    p = (FxTrailBolt *)taskCreateFromPool(0x10, fxTrailBoltTask, fxTrailBoltTaskPool);
+    p = taskCreateFromPool(0x10, fxTrailBoltTask, fxTrailBoltTaskPool);
     if (p == NULL) {
         return NULL;
     }
@@ -1774,7 +1774,7 @@ s32 fxTrailBoltTask(FxTrailBolt *trail, u32 msg) {
                 trail->state = 0xF1;
                 return 1;
             }
-            if (g->msgTarget == trail->targetNo && (u32)g->msg == trail->stopMsg) {
+            if (g->msgTarget == trail->targetNo && g->msg == trail->stopMsg) {
                 taskReply();
                 trail->state = 0xEF;
                 return 1;
@@ -1851,7 +1851,7 @@ s32 fxTrailBoltTask(FxTrailBolt *trail, u32 msg) {
         trail->state = 0xF0;
         trail->life = trail->fadeTime;
     case 0xF0:
-        trail->alpha = (f32)trail->life / (f32)trail->fadeTime;
+        trail->alpha = trail->life / (f32)trail->fadeTime;
         if (--trail->life < 0) {
             trail->state = 0xF1;
         }
@@ -1865,7 +1865,7 @@ s32 fxTrailBoltTask(FxTrailBolt *trail, u32 msg) {
 
 /* Random value between lo and hi. */
 static inline f32 Trail_RandRange(f32 hi, f32 lo) {
-    return lo + (hi - lo) * (s32)HSD_Rand() / 65536.0f;
+    return lo + (hi - lo) * HSD_Rand() / 65536.0f;
 }
 
 void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b) {
@@ -1911,18 +1911,18 @@ void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b) {
                 Trail_VecNormalize((Vec *)&d, (Vec *)&dir);
                 mtxFromYAxis(m, dir);
             }
-            vecFromPolarDeg((Vec *) d, 90.0f, -180.0f + 360.0f * (s32)HSD_Rand() / 65536.0f);
+            vecFromPolarDeg((Vec *) d, 90.0f, -180.0f + 360.0f * HSD_Rand() / 65536.0f);
             PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) d, (Vec *) d);
             Trail_VecNormalize((Vec *)&d, (Vec *)&d);
             Trail_VecScale((Vec *)&dir, (Vec *)&v, seg);
             r = a->jitter;
-            Trail_VecScale((Vec *)&d, (Vec *)&d, -r + (r + r) * (s32)HSD_Rand() / 65536.0f);
+            Trail_VecScale((Vec *)&d, (Vec *)&d, -r + (r + r) * HSD_Rand() / 65536.0f);
             len -= seg;
             Trail_VecAdd((Vec *)&v, (Vec *)&d, (Vec *)&w);
             Trail_VecAdd((Vec *)&w, (Vec *)&last, &b->points[idx]);
             Trail_VecCopy(&b->points[idx], (Vec *)&last);
             seg = a->segLength;
-            seg = seg / 2 + (seg - seg / 2) * (s32)HSD_Rand() / 65536.0f;
+            seg = seg / 2 + (seg - seg / 2) * HSD_Rand() / 65536.0f;
             idx = (idx + 1) % a->max;
             if (b->count < a->max) {
                 b->count++;
@@ -2076,7 +2076,7 @@ void fxTrailBoltDraw(FxTrailBolt *obj, FxTrailItem *trail, Vec *dir) {
             s1 = 0.4f * Ribbon_TexLength(len);
             s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
         }
-        alpha = obj->alpha * (255.0f * ((f32)i / (f32)(trail->count - 1)));
+        alpha = obj->alpha * (255.0f * (i / (f32)(trail->count - 1)));
         GXPosition3s16(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
         GXColor4u8(0, 0, 0, alpha);
         GXTexCoord2f32(s0, 0.0f);
@@ -2084,8 +2084,8 @@ void fxTrailBoltDraw(FxTrailBolt *obj, FxTrailItem *trail, Vec *dir) {
         GXColor4u8(0, 0, 0, alpha);
         GXTexCoord2f32(s0, 1.0f);
         s0 = s1 - s0;
-        s1 = s1 - s0;
-        s0 = s0 + s1;
+        s1 -= s0;
+        s0 += s1;
     }
     Trail_VecScale(&normal, pl, obj->width);
     Trail_VecScale(&normal, pr, -obj->width);
@@ -2301,7 +2301,7 @@ FxFlare *fxFlareCreate(Txg *tex, int flags, int count) {
     FxFlare *flare;
     FxFlarePart *part;
 
-    flare = (FxFlare *)taskCreate(0x10, (void *)fxFlareTask, sizeof(FxFlare));
+    flare = (FxFlare *)taskCreate(0x10, fxFlareTask, sizeof(FxFlare));
     if (flare == NULL) {
         return NULL;
     }
@@ -2413,8 +2413,8 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
         }
         cx = (cobj->viewport.left + cobj->viewport.right) / 2.0f;
         cy = (cobj->viewport.top + cobj->viewport.bottom) / 2.0f;
-        ax = __abs((s32)(e2->screenPos.x - cx));
-        ay = __abs((s32)(e2->screenPos.y - cy));
+        ax = __abs(e2->screenPos.x - cx);
+        ay = __abs(e2->screenPos.y - cy);
         if (0.75f * ax > ay) {
             d = cx - (30.0f + cobj->viewport.left);
             len = ax;
@@ -2495,7 +2495,7 @@ f32 fxFlareGetVisible(FxFlare *flare, Vec *pos, HSD_CObj *cobj) {
     v.z = 0.0f;
     len = PSVECMag(&v);
     GXPeekZ(x, y, &z);
-    if (z < ref && __abs((s32)(z - ref)) > 1000) {
+    if (z < ref && __abs(z - ref) > 1000) {
         res -= 0.1f;
     }
     r = len / 2.0f;
@@ -2509,7 +2509,7 @@ f32 fxFlareGetVisible(FxFlare *flare, Vec *pos, HSD_CObj *cobj) {
             res -= 0.075f;
         } else {
             GXPeekZ(px, py, &z);
-            if (z < ref && __abs((s32)(z - ref)) > 1000) {
+            if (z < ref && __abs(z - ref) > 1000) {
                 res -= 0.075f;
             }
         }
@@ -2524,7 +2524,7 @@ f32 fxFlareGetVisible(FxFlare *flare, Vec *pos, HSD_CObj *cobj) {
             res -= 0.075f;
         } else {
             GXPeekZ(px, py, &z);
-            if (z < ref && __abs((s32)(z - ref)) > 1000) {
+            if (z < ref && __abs(z - ref) > 1000) {
                 res -= 0.075f;
             }
         }

@@ -255,7 +255,7 @@ HSD_Particle *psGenerateParticle0(HSD_Particle *prev, s32 linkNo, s32 bank, s32 
     pp->rotate = pp->rotateTarget = 0.0f;
     pp->gen = gp;
     if (gp != NULL) {
-        gp->numChild = gp->numChild + 1;
+        gp->numChild++;
     }
     pp->pJObjOfs = 0;
     pp->matColRemain = 0;

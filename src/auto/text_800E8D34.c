@@ -49,7 +49,7 @@ s32 movieMenuRun(s32 unused0) {
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            sysWork.padCount = sysWork.padCount - 1;
+            sysWork.padCount--;
         }
         frameWait();
         fileUpdate(0);
@@ -78,9 +78,9 @@ s32 movieMenuUpdate(MovieMenu *menu, u32 msg) {
     case 0:
         menu->result = 0;
         bgmStop();
-        dbgMenuInit(&menu->menu, (void *) movieMenuProc, 1);
+        dbgMenuInit(&menu->menu, movieMenuProc, 1);
         menu->id = 0;
-        menu->state = menu->state + 1;
+        menu->state++;
         break;
     case 1:
         if (padAll.pressed & 0x1000) {
