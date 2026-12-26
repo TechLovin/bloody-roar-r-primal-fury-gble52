@@ -165,7 +165,8 @@ static inline void createScreenCObj(void) {
     HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
     p = setVec3(&v, 0.0f, 0.0f, 5000.0f);
     HSD_CObjSetEyePosition(o, p);
-    HSD_CObjSetInterest(o, setVec3(p, 0.0f, 0.0f, 0.0f));
+    p = setVec3(&v, 0.0f, 0.0f, 0.0f);
+    HSD_CObjSetInterest(o, p);
     HSD_CObjSetRoll(o, 0.0f);
     HSD_CObjSetNear(o, 1.0f);
     HSD_CObjSetFar(o, 10000.0f);
@@ -173,8 +174,7 @@ static inline void createScreenCObj(void) {
     dbgScreenCObj = o;
 }
 
-void frameInit(void) {
-
+void frameInit(s32 unused0) {
     createScreenCObj();
     perfSetGraph(2, 1, 0);
     perfGraphAdd((u32) &dbgInitMemGraph);

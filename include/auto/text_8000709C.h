@@ -9,7 +9,7 @@ s32 frameWait(void);
 void frameRender(void);
 void framePresent(void);
 void frameDraw(void);
-void frameInit(); /* no parameter list: callers pass different arguments */
+void frameInit(s32 unused0);
 void frameExit(void);
 void fn_80007624(s32 unused0);
 void frameDrawScene(s32 hideFlags);
