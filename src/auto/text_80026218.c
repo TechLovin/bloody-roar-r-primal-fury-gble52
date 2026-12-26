@@ -1535,12 +1535,14 @@ void editAttackFlags(Script *script, ScrThread *thread, u32 *arg2) {
     s32 *src;
     Chr *p = SCR_MAIN(script)->chr;
     EditWork *s = &editWork;
+    s32 *target;
     s32 op;
 
     if (stateIsPlayerSelected(s, p)) {
         scrGetTwoOperands(script, thread, &dst, &src, arg2);
         op = (u8)(*arg2 >> 16);
-        if (dst == (s32 *) &p->attackFlags) {
+        /* GUESS: target is set here: compared directly, or set before the if, dst gets the register of op */
+        if ((target = dst) == (s32 *) &p->attackFlags) {
             editAttackFlagsPrint(src, *src, op, arg2);
         }
     }

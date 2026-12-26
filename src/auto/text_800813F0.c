@@ -100,18 +100,22 @@ static inline s32 cpuGetInputBits(Chr *p) {
 
 /* Runs one word of a CPU opponent's script; returns the next one, or NULL to wait for the next frame. */
 u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
-    u32 op = *p;
     Cpu *e = (Cpu *)ctx->globals;
+    u32 op;
+    u32 bits;
+    int n;
     Chr *me = SCR_MAIN(ctx)->chr;
     Chr *you = me->enemy;
     KeyRec *buf = &e->keyRec;
     s32 *val;
     s32 *arg;
-    u32 bits;
-    int n;
     int bonus;
 
-    switch (SEQ_OP(op)) {
+    /* needs the cast to itself: it gives e a second value, which gets its register before op (145 words
+     * differ without it). GUESS: the original had something else here with that effect */
+    e = (Cpu *)e;
+    /* op is set here: a statement of its own gives it a register before e */
+    switch (SEQ_OP(op = *p)) {
     /* branches: on the last result, at random, by level */
     case 0x00: {
         u32 *old = p;
@@ -143,7 +147,8 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         int i;
         int sum;
         int r;
-        n = seqGetArg(op);
+        n = op >> 8; /* seqGetArg(op) in one expression gives n another register */
+        n &= 0xFF;
         p++;
         for (i = 0, sum = 0; i < n; i++) {
             sum += SEQ_ARG(p[i * 2]) * 10;
@@ -182,7 +187,8 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         int sum;
         u32 w;
         int i;
-        n = seqGetArg(op);
+        n = op >> 8;
+        n &= 0xFF;
         p++;
         for (i = 0, sum = 0; i < n; i++) {
             w = p[i * 2];
@@ -238,7 +244,8 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         int i;
         int sum;
         int r;
-        n = seqGetArg(op);
+        n = op >> 8;
+        n &= 0xFF;
         p++;
         for (i = 0, sum = 0; i < n; i++) {
             sum += SEQ_ARG(p[i * 2]) * 10;
@@ -280,7 +287,8 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         int sum;
         u32 w;
         int i;
-        n = seqGetArg(op);
+        n = op >> 8;
+        n &= 0xFF;
         p++;
         for (i = 0, sum = 0; i < n; i++) {
             w = p[i * 2];
