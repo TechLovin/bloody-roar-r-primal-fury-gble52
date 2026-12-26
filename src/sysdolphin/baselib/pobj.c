@@ -283,7 +283,7 @@ void pobjCountPolygons(HSD_PObj *pobj, s32 *vertices, s32 *polygons) {
                 vtx_size += 2;
                 break;
             case 1:
-                if ((u32)(attr - 0xB) <= 1) {
+                if (attr == 11 || attr == 12) {
                     switch (desc->comp_type) {
                     case 0:
                     case 3:

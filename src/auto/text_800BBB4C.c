@@ -234,7 +234,7 @@ s32 hostLoadFile(char *path, void **out, u32 *outSize) {
     }
     start = OSGetTick();
     fd = FIOFopen(path, 1);
-    if ((u32)(fd + 0x10000) == 0xFFFF) {
+    if (fd == 0xFFFFFFFF) {
         return -1;
     }
     if (FIOFstat(fd, &info) == 0) {
@@ -257,7 +257,7 @@ s32 hostLoadFile(char *path, void **out, u32 *outSize) {
     }
     FIOFclose(fd);
     /* the loading speed; nothing uses it, and the linker drops the constant of the conversion */
-    (size / ((OSGetTick() - start) / (f32)(*(u32 *)0x800000F8 >> 2)));
+    (size / ((OSGetTick() - start) / (f32)(OS_TIMER_CLOCK)));
     if (outSize != 0) {
         *outSize = size;
     }
@@ -293,13 +293,13 @@ s32 hostSaveFile(u8 *name, void *buf, u32 size, s32 step) {
             name++;
         }
         hostFile = FIOFopen((char *) name, 0x203);
-        if ((u32)(hostFile + 0x10000) == 0xFFFF) {
+        if (hostFile == 0xFFFFFFFF) {
             return -1;
         }
         break;
     case 1:
     case 2:
-        if ((u32)(hostFile + 0x10000) == 0xFFFF) {
+        if (hostFile == 0xFFFFFFFF) {
             return -1;
         }
         if (size != FIOFwrite(hostFile, buf, size)) {
@@ -309,7 +309,7 @@ s32 hostSaveFile(u8 *name, void *buf, u32 size, s32 step) {
         }
         break;
     case 3:
-        if ((u32)(hostFile + 0x10000) == 0xFFFF) {
+        if (hostFile == 0xFFFFFFFF) {
             return -1;
         }
         if (size > FIOGetAsyncBufferSize()) {
@@ -333,7 +333,7 @@ s32 hostSaveFile(u8 *name, void *buf, u32 size, s32 step) {
         }
         break;
     case 4:
-        if ((u32)(hostFile + 0x10000) == 0xFFFF) {
+        if (hostFile == 0xFFFFFFFF) {
             return -1;
         }
         FIOFclose(hostFile);

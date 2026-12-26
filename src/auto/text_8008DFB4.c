@@ -284,7 +284,7 @@ int seSetVolume(int v) {
         v = optionData.seVolume;
     }
     v = (((v * 0x64) / 100) * 0x7A) / 100;
-    audioSetVolume((u8)v, 0);
+    audioSetVolume(v, 0);
 }
 
 void sndSetStereo(s32 stereo) {

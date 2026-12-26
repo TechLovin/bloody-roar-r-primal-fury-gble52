@@ -112,7 +112,7 @@ void psInitDataBankLocate(PsCmdFile *file, s32 *tex, s32 *forms) {
                     *e += (u32)tex;
                 }
             }
-            if ((u32) ents[i]->fmt == 8 || (u32) ents[i]->fmt - 9 <= 1) {
+            if ((u32) ents[i]->fmt == GX_TF_C4 || (u32) ents[i]->fmt - GX_TF_C8 <= 1) { /* GX_TF_C4, C8 and C14X2; as three comparisons it does not match */
                 if (ents[i]->palnum & 1) {
                     j = ents[i]->num;
                     palette = (u32) ents[i]->texTable[j];

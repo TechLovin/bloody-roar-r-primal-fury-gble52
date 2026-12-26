@@ -6,9 +6,6 @@
 #include "dolphin/ar.h"
 #include "dolphin/os.h"
 
-s32 sndFXKeyOff(s32);
-s32 sndFXCheck(s32);
-
 s32 hsdAudioHeap = -1;
 AudioSound *audioSounds;
 AudioSound *audioFreeSounds;
@@ -30,13 +27,6 @@ void HSD_AudioFree(void *ptr) {
 void audioInit(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     audioInitSub(voices, music, sfx, aramSize);
 }
-
-/* As in musyx/musyx.h. */
-typedef struct SND_HOOKS {
-    void *(*malloc)(u32 size);
-    void (*free)(void *ptr);
-} SND_HOOKS;
-extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize);
 
 void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     SND_HOOKS hooks = { HSD_AudioMalloc, HSD_AudioFree };
@@ -66,7 +56,7 @@ void audioStopSound(u32 key) {
     while (n != NULL) {
         AudioSound *next = n->next;
         if (n->key == (u16) key) {
-            if ((u32)(sndFXCheck(n->id) + 0x10000) == 0xffff) {
+            if (sndFXCheck(n->id) == SND_ID_ERROR) {
                 AudioSound **pp = &audioSounds->next;
                 while (*pp != NULL) {
                     if (*pp == n) {
@@ -89,7 +79,7 @@ void audioStopAllSounds(void) {
     AudioSound *n = audioSounds->next;
     while (n != NULL) {
         AudioSound *next = n->next;
-        if ((u32)(sndFXCheck(n->id) + 0x10000) == 0xffff) {
+        if (sndFXCheck(n->id) == SND_ID_ERROR) {
             AudioSound **pp = &audioSounds->next;
             while (*pp != NULL) {
                 if (*pp == n) {
@@ -107,7 +97,7 @@ void audioStopAllSounds(void) {
     }
 }
 
-void audioSetVolume(s8 level, s32 time) {
+void audioSetVolume(u8 level, u16 time) {
     audioVolume = level;
     audioApplyVolume(time);
 }
@@ -116,6 +106,6 @@ void audioSetVolume(s8 level, s32 time) {
 static f32 audioVolumeScale = 1.0f;
 u8 audioVolume = 127;
 
-void audioApplyVolume(int time) {
-    sndMasterVolume((int)(audioVolume * audioVolumeScale), time, 0, 1);
+void audioApplyVolume(u16 time) {
+    sndMasterVolume(audioVolume * audioVolumeScale, time, 0, 1);
 }

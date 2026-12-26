@@ -580,7 +580,7 @@ void expEvaluate(HSD_Exp *exp, u32 type, void *obj, HSD_ObjUpdateFunc update_fun
     } else {
         val.fv = exp->func(robjExpArgs);
     }
-    if (type - 1 <= 2) {
+    if (type == 1 || type == 2 || type == 3) {
         val.fv = 0.017453292f * val.fv;
     }
     update_func(obj, type, &val);

@@ -18,21 +18,18 @@ void HSD_PerfSetStartTime(void) {
 }
 
 void HSD_PerfSetCPUTime(void) {
-    extern float __cvt_sll_flt(long long);
     long long t = OSGetTime();
-    perfStat.cpu_time = __cvt_sll_flt(t - perfStartTime) / ((*(unsigned int *)0x800000F8 / 4) / 60);
+    perfStat.cpu_time = (f32) (t - perfStartTime) / (OS_TIMER_CLOCK / 60);
 }
 
 void HSD_PerfSetDrawTime(void) {
-    extern float __cvt_sll_flt(long long);
     long long t = OSGetTime();
-    perfStat.draw_time = __cvt_sll_flt(t - perfStartTime) / ((*(unsigned int *)0x800000F8 / 4) / 60);
+    perfStat.draw_time = (f32) (t - perfStartTime) / (OS_TIMER_CLOCK / 60);
 }
 
 void HSD_PerfSetTotalTime(void) {
-    extern float __cvt_sll_flt(long long);
     long long t = OSGetTime();
-    perfStat.total_time = __cvt_sll_flt(t - perfStartTime) / ((*(unsigned int *)0x800000F8 / 4) / 60);
+    perfStat.total_time = (f32) (t - perfStartTime) / (OS_TIMER_CLOCK / 60);
 }
 
 void HSD_PerfCountEnvelopeBlending(int n) {

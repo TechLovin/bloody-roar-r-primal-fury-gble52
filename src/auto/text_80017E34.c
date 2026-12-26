@@ -928,7 +928,7 @@ void txgRelocate(Txg *tbl, s32 unused1) {
             tbl->entries[i]->data[j] += (u32)tbl;
         }
         e = tbl->entries[i];
-        if (e->type == 8 || e->type - 9 <= 1) {
+        if (e->type == GX_TF_C4 || e->type - GX_TF_C8 <= 1) { /* GX_TF_C4, C8 and C14X2; as three comparisons it does not match */
             if (e->flags & 1) {
                 e->data[e->count] += (u32)tbl;
             } else if (e->paletteCount != 0) {

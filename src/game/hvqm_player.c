@@ -338,7 +338,7 @@ s32 hvqmUpdate(u8 *frameBuffer) {
     p = hvqmWork;
     if (p != NULL) {
         if (!(p->flags & 8)) {
-            v = ((p->time - p->startTime) * 8 / (*(u32 *)0x800000F8 / 4 / 125000) + p->header.usecPerFrame / 2) / p->header.usecPerFrame;
+            v = (OSTicksToMicroseconds(p->time - p->startTime) + p->header.usecPerFrame / 2) / p->header.usecPerFrame;
         } else {
             v = p->audioFrameNo;
         }

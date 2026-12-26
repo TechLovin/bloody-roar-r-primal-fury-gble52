@@ -729,7 +729,7 @@ s32 roundInit(FightWork *a, s32 b) {
     s32 *p68c;
     s32 m;
     s32 s0, s1;
-    if (*st == 2 || *st == 9 || (u32)(*st - 5) <= 2) {
+    if (*st == 2 || *st == 9 || *st == 5 || *st == 6 || *st == 7) {
         cpuUpdateLevel(0, a->round);
     }
     p68c = &gameWork.cheatsOn;

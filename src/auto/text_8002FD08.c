@@ -341,7 +341,7 @@ s32 fightCheckRoundEnd(FightWork *p, s32 roundOver) {
         }
     }
     st = gameWork.mode;
-    if (st == 2 || (st - 5) <= 1U || st == 9) {
+    if (st == 2 || st == 5 || st == 6 || st == 9) {
         t = p->flags;
         if ((t & 0x20) && !(t & 0x40)) {
             r27->fightTime++;
@@ -604,7 +604,7 @@ void fightRecordWin(FightWork *fight, Player *player, Chr *chr, Chr *loser, s32 
             if (gameWork.mode == 2 && loser->type == 7) {
                 gameWork.unlockFlags |= 2;
             }
-            if ((gameWork.mode == 2 || (gameWork.mode - 5) <= 1U) && loser->type == 4) {
+            if ((gameWork.mode == 2 || gameWork.mode == 5 || gameWork.mode == 6) && loser->type == 4) {
                 gameWork.unlockFlags |= 4;
             }
             if (gameWork.mode == 2 && loser->type == 9) {
