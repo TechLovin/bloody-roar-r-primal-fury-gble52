@@ -76,7 +76,7 @@ void modelUpdateShadows(Model *model, s32 unused1) {
     }
 }
 
-HSD_LObj *lightGetNth(s32 arg0) {
+HSD_LObj *lightGetNth(s32 arg0, s32 unused1) {
     s32 i;
     s32 cnt = -1;
     HSD_LObj *s;

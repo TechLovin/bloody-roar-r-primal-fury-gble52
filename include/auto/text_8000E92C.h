@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-u32 discErrorCheck(s32 arg0);
+s32 discErrorCheck(s32 arg0);
 void discErrorDraw(void);
 void discErrorBegin(void);
 void discErrorPrint(s32 arg0, s32 arg1);

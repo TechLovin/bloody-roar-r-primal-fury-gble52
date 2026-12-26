@@ -113,8 +113,6 @@ static inline void Pool_AddNode(PoolHead *h, PoolNode *n) {
     h->a10 = n;
 }
 
-typedef union { u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
-extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 static inline void Trail_VecLerp(Vec *b, Vec *a, f32 t, Vec *o) {
     o->x = t * (b->x - a->x) + a->x;
@@ -2742,17 +2740,17 @@ void fxSpriteGXProc(HSD_GObj *gobj, u32 pass) {
             Trail_VecScale(pup, pup, size);
         }
         GXPosition3f32(pos.x - right.x + up.x, pos.y - right.y + up.y, pos.z - right.z + up.z);
-        GXWGFifoF.f32 = 0.0f;
-        GXWGFifoF.f32 = 0.0f;
+        GXWGFifo.f32 = 0.0f;
+        GXWGFifo.f32 = 0.0f;
         GXPosition3f32(pos.x + right.x + up.x, pos.y + right.y + up.y, pos.z + right.z + up.z);
-        GXWGFifoF.f32 = 1.0f;
-        GXWGFifoF.f32 = 0.0f;
+        GXWGFifo.f32 = 1.0f;
+        GXWGFifo.f32 = 0.0f;
         GXPosition3f32(pos.x - right.x - up.x, pos.y - right.y - up.y, pos.z - right.z - up.z);
-        GXWGFifoF.f32 = 0.0f;
-        GXWGFifoF.f32 = 1.0f;
+        GXWGFifo.f32 = 0.0f;
+        GXWGFifo.f32 = 1.0f;
         GXPosition3f32(pos.x + right.x - up.x, pos.y + right.y - up.y, pos.z + right.z - up.z);
-        GXWGFifoF.f32 = 1.0f;
-        GXWGFifoF.f32 = 1.0f;
+        GXWGFifo.f32 = 1.0f;
+        GXWGFifo.f32 = 1.0f;
         HSD_StateInvalidate(-1);
     }
 }

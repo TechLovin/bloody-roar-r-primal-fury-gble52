@@ -692,7 +692,6 @@ void obj2dUpdate(Obj2d *arg0) {
 
 void obj2dDraw(void *p) {
     Obj2d *arg0 = p;
-    extern void spriteCurSetRot(f32, s32);
     switch (arg0->flags & 0x7F) {
     case 1:
         textPutPos(arg0->x >> 16, arg0->y >> 16);
@@ -734,7 +733,7 @@ void obj2dDraw(void *p) {
         spriteCurClear();
         break;
     case 0x40:
-        primAddSprite(arg0->primFlags, arg0->pos3d, arg0->size3d, arg0->color, arg0->primTex, arg0->primImage, arg0->uv, arg0->drawFlags, arg0->rotZ);
+        primAddSprite(arg0->primFlags, arg0->pos3d, arg0->size3d, arg0->color, arg0->primTex, arg0->primImage, arg0->uv, arg0->rotZ, arg0->drawFlags);
         break;
     }
 }

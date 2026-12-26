@@ -20,8 +20,8 @@
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
 
-extern s32 shardTask();
-typedef struct {
+s32 shardTask(struct ShardWork *work, u32 arg1);
+typedef struct ShardWork {
     s32 state;
     s32 unk4;
     s32 flags;

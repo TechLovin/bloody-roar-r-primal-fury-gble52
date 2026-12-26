@@ -56,6 +56,7 @@ typedef struct Pool9100 {
 } Pool9100;
 typedef Pool9100 *(*CreateArchiveFn)(char *, void *);
 
+void *archiveLoadFile(const char *name);
 s32 HSD_ArchiveParse(RelocFile *f, u8 *data, u32 size);
 s32 HSD_ArchiveGetPublicAddress(PoolB *arg0, s32 arg1);
 s32 HSD_ArchiveGetExtern(PoolA *arg0, s32 arg1);

@@ -26,6 +26,8 @@
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "string.h"
+#include "sysdolphin/baselib/random.h"
+#include "auto/text_800E4388.h"
 
 static inline s32 *fl_pop(s32 **head) {
     s32 *n = *head;
@@ -148,7 +150,6 @@ static FxOp fxScriptOps[18] = {
 #undef memcpy
 
 u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern void *taskCreateFromPool(s32, void *, s32);
     Model *trees[8];
     FxOwner *obj;
     s32 i;
@@ -170,7 +171,7 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         trees[i]->flags &= ~1;
     }
     list = fxTaskPool;
-    obj = taskCreateFromPool(arg4, fxTask, list);
+    obj = (void *) taskCreateFromPool(arg4, (s32) fxTask, (AllocNode **) list);
     if (obj == 0) {
         fx_release_trees(trees, arg3);
         return 0;
@@ -217,13 +218,12 @@ fail:
 }
 
 u8 *fxCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void *taskCreateFromPool(s32, void *, s32);
     s32 i;
     FxOwner *obj;
 
     if (arg1 > 8) return 0;
     if (arg2 > 8) return 0;
-    obj = taskCreateFromPool(arg3, (void *)fxTask, fxTaskPool);
+    obj = (void *) taskCreateFromPool(arg3, (s32) ((void *)fxTask), (AllocNode **) fxTaskPool);
     if (obj == 0) return 0;
     memset(obj, 0, 0x70);
     for (i = 0; i < arg1 + 1; i++) {
@@ -1148,7 +1148,6 @@ u32 *fxOpInt(void *unused, u8 *a1, u32 *p) {
 }
 
 u32 *fxOpShort(void *unused, u8 *a1, u32 *p) {
-    extern u16 HSD_Rand();
     s16 *x;
     s16 *y;
     s16 *z;
@@ -1235,7 +1234,7 @@ u32 *fxOpShort(void *unused, u8 *a1, u32 *p) {
         p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         p = fxGetOperand((s32 *)a1, (s32 **)&w, p);
         lo = *y;
-        r = (s16)(lo + ((*w - lo) * HSD_Rand()) / 65536);
+        r = (s16)(lo + ((*w - lo) * (u16) HSD_Rand()) / 65536);
         *x = r;
         *(s32 *)(a1 + 0x58) = r;
         break;
@@ -4521,7 +4520,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
 }
 
 u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
-    extern f32 colFindDeepest();
+    extern f32 colFindDeepest(ColList *); /* called without the second argument, which it ignores */
     D8HitObj *obj = (D8HitObj *)arg0;
     s32 *a;
     s32 *b;
@@ -4672,7 +4671,6 @@ static f32 boltTexStarts[8] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f }
 static f32 boltTexSpeeds[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
-    extern D8Bolt *fxBoltCreate(s32, s32 *, s32, u8 *, u32);
     s32 *a;
     s32 *b;
     HSD_CObj *cam;
@@ -4763,7 +4761,7 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         tex = txgLoad((s32) ("chr/cmn/1100"), 0);
         jobj = obj->slots[*a]->model->joints[arg2[0]].jobj;
-        e = fxBoltCreate(0x420001, NULL, tex, jobj + 0x44, 0);
+        e = (D8Bolt *) fxBoltCreate(0x420001, NULL, tex, (u32) (jobj + 0x44), 0);
         if (e != NULL) {
             e->unk14 = boltImages[arg2[1]];
             e->width = boltTexStarts[arg2[1]];

@@ -940,8 +940,6 @@ typedef struct TexInfo {
 
 
 s32 testTxgTask(TexTest *obj, u32 arg1) {
-    extern u32 *texIdFind(u16);
-    extern void spriteCurSetTex(u8, u8, u8);
     u16 *no = &obj->no;
     s16 *idx = &obj->idx;
     s16 *pal = &obj->pal;
@@ -988,7 +986,7 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
         obj->state++;
         break;
     case 1:
-        tex = texIdFind(*no);
+        tex = (u32 *) texIdFind(*no);
         dbgSetPos(0x10, 0x158, 0);
         if (!(padAll.held & 0x10)) {
             dbgPrintf("TEX_ID %x:GROUP %d:TEX %d:TLUT %d:", *no, *idx, *pal, *lod);
@@ -1267,12 +1265,12 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
             if (padAll.repeat & 0x200) {
                 do {
                     (*no)--;
-                } while (texIdFind(*no) == NULL);
+                } while ((u32 *) texIdFind(*no) == NULL);
             }
             if (padAll.repeat & 0x400) {
                 do {
                     (*no)++;
-                } while (texIdFind(*no) == NULL);
+                } while ((u32 *) texIdFind(*no) == NULL);
             }
         }
         break;

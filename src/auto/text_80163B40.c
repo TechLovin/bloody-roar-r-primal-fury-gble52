@@ -6,8 +6,6 @@
 #include "sysdolphin/baselib/state.h"
 #include "dolphin/gx.h"
 
-typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
-extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 static u8 perfFont[47][13] = {
     { 0x00, 0x60, 0x60, 0x66, 0x66, 0x06, 0x06, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00 },
@@ -63,15 +61,15 @@ static f32 perfGlyphH = 12.0f;
 static u8 perfLineWidth = 12;
 
 static inline void GXColor4u8_163(u8 r, u8 g, u8 b, u8 a) {
-    GXWGFifoF.u8 = r;
-    GXWGFifoF.u8 = g;
-    GXWGFifoF.u8 = b;
-    GXWGFifoF.u8 = a;
+    GXWGFifo.u8 = r;
+    GXWGFifo.u8 = g;
+    GXWGFifo.u8 = b;
+    GXWGFifo.u8 = a;
 }
 
 static inline void GXPosition2f32_163(f32 x, f32 y) {
-    GXWGFifoF.f32 = x;
-    GXWGFifoF.f32 = y;
+    GXWGFifo.f32 = x;
+    GXWGFifo.f32 = y;
 }
 
 /* glyph points are packed as x << 4 | y on a grid of 0.11 character cells */

@@ -709,7 +709,6 @@ void fn_80048058(s32 unused0, s32 unused1) {
 }
 
 s32 stageCheckBehindFlag(Model *arg0, s32 arg1) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     f32 buf[16];
     s32 var_r31;
     char *p;
@@ -720,7 +719,7 @@ s32 stageCheckBehindFlag(Model *arg0, s32 arg1) {
     }
     eobj_setup_matrix(arg0->joints[arg1].jobj);
     p = (char *) arg0->joints[arg1].jobj->mtx;
-    PSMTXConcat(stageCamCObj->view_mtx, p, &buf[3]);
+    PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) p, (MtxPtr) &buf[3]);
     if (buf[14] >= 0.0f) {
         var_r31 = 1;
     }
@@ -733,7 +732,6 @@ s32 stageCheckBehindFlag(Model *arg0, s32 arg1) {
 }
 
 s32 stageCheckBehind(Model *arg0, s32 arg1) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     f32 buf[16];
     s32 var_r30;
     HSD_JObj *o;
@@ -749,7 +747,7 @@ s32 stageCheckBehind(Model *arg0, s32 arg1) {
         }
     }
     p = (char *) arg0->joints[arg1].jobj->mtx;
-    PSMTXConcat(stageCamCObj->view_mtx, p, &buf[3]);
+    PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) p, (MtxPtr) &buf[3]);
     if (buf[14] >= 0.0f) {
         var_r30 = 1;
     }
@@ -806,7 +804,6 @@ static inline s32 angle_diff(s32 a, s32 b) {
 }
 
 s32 stageCheckAngleFlag(Model *arg0, s32 arg1, s32 arg2) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
@@ -820,7 +817,7 @@ s32 stageCheckAngleFlag(Model *arg0, s32 arg1, s32 arg2) {
     }
     eobj_setup_matrix(arg0->joints[arg1].jobj);
     mtx = getObjMtx(arg0->joints[arg1].jobj);
-    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
+    PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) mtx, m);
     if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
@@ -846,7 +843,6 @@ s32 stageCheckAngleFlag(Model *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 stageCheckAngle(Model *arg0, s32 arg1, s32 arg2) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
@@ -860,7 +856,7 @@ s32 stageCheckAngle(Model *arg0, s32 arg1, s32 arg2) {
     }
     eobj_setup_matrix(arg0->joints[arg1].jobj);
     mtx = getObjMtx(arg0->joints[arg1].jobj);
-    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
+    PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) mtx, m);
     if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
@@ -909,7 +905,6 @@ s32 stageCheckDir(Model *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 s32 stageCheckWall(Model *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     f32 m[3][4];
     f32 limit;
     f32 pos[3];
@@ -927,7 +922,7 @@ s32 stageCheckWall(Model *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     eobj_setup_matrix(arg0->joints[arg1].jobj);
     mtx = getObjMtx(arg0->joints[arg1].jobj);
-    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
+    PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) mtx, m);
     if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
@@ -972,7 +967,7 @@ s32 stageCheckWall(Model *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return var_r29;
 }
 
-void stageCheckValues(Obj48BA8 *obj) {
+void stageCheckValues(Obj48BA8 *obj, s32 unused1) {
     s32 i;
     for (i = 0; i < obj->count38; i++) {
         STAGE_REPORT(obj->ents3C[i].flags);

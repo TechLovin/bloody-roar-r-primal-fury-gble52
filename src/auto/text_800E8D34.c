@@ -59,8 +59,11 @@ s32 movieMenuRun(s32 unused0) {
     return sysWork.result;
 }
 
+typedef struct Arg800E8F4C { u8 pad[0x24]; s16 id; } Arg800E8F4C;
+
+s32 movieMenuProc(Arg800E8F4C *arg0, u16 arg1);
+
 s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
-    extern void movieMenuProc(void);
     if (arg1 != 0) {
         return 0;
     }
@@ -68,7 +71,7 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
         bgmStop();
-        dbgMenuInit((DbgMenu *) arg0, (void *) ((s32)movieMenuProc), 1);
+        dbgMenuInit((DbgMenu *) arg0, (void *) movieMenuProc, 1);
         *(s16 *)(arg0 + 0x24) = 0;
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
@@ -88,8 +91,6 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
     }
     return 0;
 }
-
-typedef struct Arg800E8F4C { u8 pad[0x24]; s16 id; } Arg800E8F4C;
 
 #pragma push
 #pragma inline_depth(1000)

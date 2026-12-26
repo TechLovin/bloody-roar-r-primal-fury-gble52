@@ -39,26 +39,26 @@ void gameInit(s32 arg0) {
     }
 }
 
-void gameSetLife(Options *options, s32 arg1, s32 arg2) {
+void gameSetLife(Options *options) {
     GSt *g = &gameWork;
+    s32 life;
     switch (options->life) {
-    case 0: arg2 = 0x7D; break;
-    case 1: arg2 = 0x73; break;
-    case 2: arg2 = 0x69; break;
-    case 3: arg2 = 0x64; break;
-    case 4: arg2 = 0x5F; break;
-    case 5: arg2 = 0x5A; break;
-    case 6: arg2 = 0x55; break;
-    case 7: arg2 = 0x50; break;
+    case 0: life = 0x7D; break;
+    case 1: life = 0x73; break;
+    case 2: life = 0x69; break;
+    case 3: life = 0x64; break;
+    case 4: life = 0x5F; break;
+    case 5: life = 0x5A; break;
+    case 6: life = 0x55; break;
+    case 7: life = 0x50; break;
     }
-    g->cpuLife = arg2;
-    g->players[0].life = arg2;
-    g->players[1].life = arg2;
-    g->players[2].life = arg2;
-    g->players[3].life = arg2;
+    g->cpuLife = life;
+    g->players[0].life = life;
+    g->players[1].life = life;
+    g->players[2].life = life;
+    g->players[3].life = life;
 }
 
-extern void gameSetLife();
 void gameApplyOptions(Options *options) {
     gameWork.roundTime = options->roundTime;
     gameWork.winsNeeded = options->winsNeeded;

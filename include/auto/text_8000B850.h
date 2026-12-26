@@ -13,10 +13,11 @@ s32 fileLoadAlloc(); /* no parameter list: callers pass different arguments */
 s32 fileLoadAllocEnd(); /* no parameter list: callers pass different arguments */
 s32 fileLoadAudioAlloc(s32 arg0);
 s32 F_IsFile(s32 arg0);
-s32 dvdFileIsFile(s32 unused0);
+s32 dvdFileIsFile(s32 arg0);
 s32 F_GetLength(s32 arg0);
 u32 dvdFileGetLength(s32 arg0);
 s32 osHeapGetCount(void);
+s32 osHeapAlloc(s32 arg0);
 void osHeapRelease(void *arg0);
 
 #endif

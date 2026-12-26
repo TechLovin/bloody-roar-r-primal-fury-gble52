@@ -626,7 +626,6 @@ s32 chrChooseGetUp(Chr *arg0, s32 arg1) {
 }
 
 s32 chrChooseJump(Chr *arg0, s32 arg1) {
-    extern s32 chrChooseGuard();
     u32 f = arg0->actionFlags;
     if (!(f & 0x40)) {
         switch (f & 0x2800) {
@@ -636,7 +635,7 @@ s32 chrChooseJump(Chr *arg0, s32 arg1) {
         case 0x2000:
             arg0->stateFlags |= 0x4000;
             {
-                s32 r = chrChooseGuard();
+                s32 r = chrChooseGuard(arg0);
                 if (r >= 0) return r;
             }
             break;
@@ -645,7 +644,7 @@ s32 chrChooseJump(Chr *arg0, s32 arg1) {
             if (!(f & 0x4000)) {
                 s32 r;
                 arg0->stateFlags |= 0x4000;
-                r = chrChooseGuard();
+                r = chrChooseGuard(arg0);
                 if (r >= 0) return r;
             }
             break;
@@ -654,15 +653,14 @@ s32 chrChooseJump(Chr *arg0, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseSlant(Chr *arg0) {
-    extern s32 chrChooseGuard();
+s32 chrChooseSlant(Chr *arg0, s32 unused1) {
     s32 r;
     u32 f;
     f32 z;
     u32 *fp = (u32 *)&arg0->stateFlags;
     *fp |= 0x10000000;
     *fp |= 0x4000;
-    r = chrChooseGuard();
+    r = chrChooseGuard(arg0);
     if (r >= 0) return r;
     if (arg0->padPressed & 0x200) return 1;
     f = arg0->padHeld;
@@ -684,7 +682,6 @@ s32 chrChooseSlant(Chr *arg0) {
 }
 
 s32 chrChooseQuick(Chr *arg0, s32 arg1) {
-    s32 chrChooseGuard();
     s32 temp_r3;
     s32 temp_r4;
 
@@ -719,7 +716,7 @@ s32 chrChooseQuick(Chr *arg0, s32 arg1) {
         chrNextAction = 0x3C;
     }
     if ((s32) arg0->action == 6) {
-        temp_r3 = chrChooseGuard();
+        temp_r3 = chrChooseGuard(arg0);
         if (temp_r3 >= 0) {
             return temp_r3;
         }
@@ -1200,7 +1197,6 @@ static inline s32 getNextAction(void) {
 }
 
 s32 chrChooseAction(Chr *p, s32 arg1) {
-    extern s32 chrChooseSlant();
     s32 r;
     u32 f;
 

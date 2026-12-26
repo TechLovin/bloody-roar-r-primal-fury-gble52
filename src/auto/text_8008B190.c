@@ -22,14 +22,12 @@
 #include "string.h"
 
 
-typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
-extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 static s32 versusTestGridFrame;
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
-    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
-    GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
+    GXWGFifo.f32 = x; GXWGFifo.f32 = y; GXWGFifo.f32 = z; \
+    GXWGFifo.u8 = r; GXWGFifo.u8 = g; GXWGFifo.u8 = b; GXWGFifo.u8 = a;
 
 static inline void vecScale_8008C154(f32 *v, f32 s) {
     v[0] *= s;
@@ -881,7 +879,7 @@ void versusTestDrawChr(s32 arg0) {
         b[1] = (y + pos[i][1]) - dy[i];
         b[2] = z + pos[i][2];
         color = (i == 0) ? -1 : 0x808080FF;
-        primAddSprite(0x61, b, a, color, 0x6A, 0, 0, 0x214, 0.0f);
+        primAddSprite(0x61, b, a, color, 0x6A, 0, 0, 0.0f, 0x214);
     }
 }
 
@@ -920,7 +918,7 @@ void versusTestDrawChrMirror(s32 arg0) {
         b[1] = (y + pos[i][1]) - dy[i];
         b[2] = z + pos[i][2];
         color = (i == 0) ? -1 : 0x808080FF;
-        primAddSprite(0x61, b, a, color, 0x6A, 0, 0, 0x214, 0.0f);
+        primAddSprite(0x61, b, a, color, 0x6A, 0, 0, 0.0f, 0x214);
     }
 }
 
@@ -940,7 +938,7 @@ void versusTestDrawName(s32 arg0) {
         b[0] = versusTestName1W;
         b[1] = versusTestName1H;
     }
-    primAddSprite(0x61, a, b, -1, 0x6A, 0x10000, 0, 0x214, 0.0f);
+    primAddSprite(0x61, a, b, -1, 0x6A, 0x10000, 0, 0.0f, 0x214);
 }
 
 void versusTestDrawNameMirror(s32 arg0) {
@@ -959,7 +957,7 @@ void versusTestDrawNameMirror(s32 arg0) {
         b[0] = versusTestName1W;
         b[1] = versusTestName1H;
     }
-    primAddSprite(0x61, a, b, -1, 0x6A, 0x11010, 0, 0x214, 0.0f);
+    primAddSprite(0x61, a, b, -1, 0x6A, 0x11010, 0, 0.0f, 0x214);
 }
 
 void versusTestDrawPlate(s32 arg0) {
@@ -978,7 +976,7 @@ void versusTestDrawPlate(s32 arg0) {
         b[0] = versusTestPlate1W;
         b[1] = versusTestPlate1H;
     }
-    primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0x214, 0.0f);
+    primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0.0f, 0x214);
 }
 
 void versusTestDrawPlateMirror(s32 arg0) {
@@ -997,7 +995,7 @@ void versusTestDrawPlateMirror(s32 arg0) {
         b[0] = -versusTestPlate1W;
         b[1] = versusTestPlate1H;
     }
-    primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0x214, 0.0f);
+    primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0.0f, 0x214);
 }
 
 void versusTestDrawStage(void) {
@@ -1041,7 +1039,7 @@ void versusTestDrawBack(s32 arg0) {
     work->unk214[2] += 0.2f;
     for (i = 0; i < 4; i++) {
         spriteBeginCentered(0x69, 3);
-        spriteCurSetTex((u8)a[i][0], (u8)a[i][1], 0);
+        spriteCurSetTex(a[i][0], a[i][1], 0);
         spriteCurSetPos(0xA0, 0x78);
         spriteCurSetSize(b[i][0], b[i][0]);
         spriteCurSetColor(0xFF000080);
@@ -1052,7 +1050,7 @@ void versusTestDrawBack(s32 arg0) {
     }
     for (j = 0; j < 4; j++) {
         spriteBeginCentered(0x69, 4);
-        spriteCurSetTex((u8)a[j][0], (u8)a[j][1], 0);
+        spriteCurSetTex(a[j][0], a[j][1], 0);
         spriteCurSetPos(0x280, 0x1E0);
         spriteCurSetSize(b[j][0], b[j][0]);
         spriteCurSetColor(0x808080);

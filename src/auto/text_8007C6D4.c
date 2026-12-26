@@ -310,10 +310,10 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
         }
         switch (flags & 0xF00) {
         case 0:
-            primAddDisc(pos, colors, NULL, 16, 0, 0, op, 0.1 * *(f32 *)&q[1], 0.0f);
+            primAddDisc(pos, colors, NULL, 0.1 * *(f32 *)&q[1], 0.0f, 16, 0, 0, op);
             break;
         case 0x100:
-            primAddDisc(pos, colors, scrDiscSize, 16, 0x10000000, 0, op | 0x400, 0.1 * *(f32 *)&q[1], 0.0f);
+            primAddDisc(pos, colors, scrDiscSize, 0.1 * *(f32 *)&q[1], 0.0f, 16, 0x10000000, 0, op | 0x400);
             break;
         }
         p = q + 2;
@@ -381,7 +381,6 @@ u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
-    extern s32 fightCamInit();
     s32 *a;
     s32 *b;
     f32 v1[4];
@@ -394,7 +393,7 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fightCamInit(*a, *b);
+        r = fightCamInit((s32 *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;
@@ -575,7 +574,6 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
-    extern void stageCheckValues(s32, s32);
     s32 *a;
     s32 *b;
     f32 pad3;
@@ -598,7 +596,7 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        stageCheckValues(*a, *b);
+        stageCheckValues((Obj48BA8 *) *a, *b);
         break;
     case 4: {
         u32 n = (u8)(*p >> 8);

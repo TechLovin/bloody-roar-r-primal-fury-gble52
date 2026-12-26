@@ -120,7 +120,7 @@ const s32 nameSpecial[3] = { 7, 20, 3 };
 /* letter n places after start on the wheel of 0x2D letters */
 #define WHEEL_LETTER(start, n) ((start) + (n) > 0x2C ? (start) + (n) - 0x2D : (start) + (n))
 
-s32 nameEntryScroll(ResultCtx *arg0) {
+s32 nameEntryScroll(ResultCtx *arg0, s32 unused1) {
     Obj2d *o;
     s32 idx;
     s32 i;
@@ -216,7 +216,6 @@ s32 nameEntryScroll(ResultCtx *arg0) {
 }
 
 s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1);
-extern s32 nameEntryScroll();
 s32 nameEntryPutLetter(u8 *arg0, s32 arg1) {
     s32 t = *(s32 *)(arg0 + 0xD8);
     s32 w = t + 0x10;
@@ -252,7 +251,7 @@ s32 nameEntryInput(u8 *arg0, s32 arg1) {
 
     idx = nameEntryCur->index;
     if (flags & 3) {
-        nameEntryScroll(arg0, arg1);
+        nameEntryScroll((ResultCtx *) arg0, arg1);
         return 0;
     }
     if (!(flags & 4)) {

@@ -28,6 +28,6 @@ s32 stageCheckBehind(Model *arg0, s32 arg1);
 s32 stageCheckAngleFlag(Model *arg0, s32 arg1, s32 arg2);
 s32 stageCheckAngle(Model *arg0, s32 arg1, s32 arg2);
 s32 stageCheckDir(Model *arg0, s32 arg1, s32 arg2, s32 arg3);
-void stageCheckValues(Obj48BA8 *obj);
+void stageCheckValues(Obj48BA8 *obj, s32 unused1);
 
 #endif

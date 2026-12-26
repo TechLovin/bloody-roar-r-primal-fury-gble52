@@ -75,8 +75,6 @@ static inline Node98 *Node98_GetNext(Node98 *node) {
 /* debug report, compiled out in this build: only the arguments are evaluated */
 #define MODEL_REPORT (void)
 
-typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
-extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 /* Descriptors for the debug cube (0x80189460) and the ground grid (0x8018968C). */
 typedef struct { s8 x, y, z; } S8Vtx;
@@ -368,13 +366,13 @@ static u16 testPrimSize = 0x80;
 
 
 static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
-    GXWGFifoF.f32 = x;
-    GXWGFifoF.f32 = y;
-    GXWGFifoF.f32 = z;
+    GXWGFifo.f32 = x;
+    GXWGFifo.f32 = y;
+    GXWGFifo.f32 = z;
 }
 
 static inline void GXColor1u32_(u32 c) {
-    GXWGFifoF.u32 = c;
+    GXWGFifo.u32 = c;
 }
 
 typedef struct CardFileEntry { char name[0x20]; u32 size; u8 unk24[0x48]; } CardFileEntry;
@@ -892,9 +890,9 @@ s32 testLightLoad(u8 arg0, s32 arg1, u32 arg2) {
 /* Sends the cube's vertex indices from i on: position, normal and colour share one index. */
 static inline void cubeSendIndices(s32 i) {
     for (; i < 14; i++) {
-        GXWGFifoF.u8 = i;
-        GXWGFifoF.u8 = i;
-        GXWGFifoF.u8 = i;
+        GXWGFifo.u8 = i;
+        GXWGFifo.u8 = i;
+        GXWGFifo.u8 = i;
     }
 }
 
@@ -926,17 +924,17 @@ void testGridSendLines(void) {
     for (i = 0; i < 0x65; i++) {
         GXBegin(0xB0, 0, 0x65);
         for (j = 0; j < 0x65; j++) {
-            GXWGFifoF.u16 = i * 0x65 + j;
-            GXWGFifoF.u16 = i * 0x65 + j;
-            GXWGFifoF.u16 = i * 0x65 + j;
+            GXWGFifo.u16 = i * 0x65 + j;
+            GXWGFifo.u16 = i * 0x65 + j;
+            GXWGFifo.u16 = i * 0x65 + j;
         }
     }
     for (i = 0; i < 0x65; i++) {
         GXBegin(0xB0, 0, 0x65);
         for (j = 0; j < 0x65; j++) {
-            GXWGFifoF.u16 = i + j * 0x65;
-            GXWGFifoF.u16 = i + j * 0x65;
-            GXWGFifoF.u16 = i + j * 0x65;
+            GXWGFifo.u16 = i + j * 0x65;
+            GXWGFifo.u16 = i + j * 0x65;
+            GXWGFifo.u16 = i + j * 0x65;
         }
     }
 }
@@ -1165,29 +1163,29 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
             GridVtx pos = { 0.0f, 16.0f, 0.0f };
             f32 size[2] = { 32.0f, 32.0f };
             f32 uv[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
-            primAddSprite(1, (f32 *) &pos, size, -0x40, 0x10000000, testPrimImage << 8, NULL, 0x636, 0.0f);
+            primAddSprite(1, (f32 *) &pos, size, -0x40, 0x10000000, testPrimImage << 8, NULL, 0.0f, 0x636);
             uv[0][1] += testPrimScroll;
             uv[1][1] += testPrimScroll;
             uv[2][1] += testPrimScroll;
             uv[3][1] += testPrimScroll;
-            primAddSprite(0x71, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x10000, uv[0], 0x236, 0.0f);
+            primAddSprite(0x71, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x10000, uv[0], 0.0f, 0x236);
             uv[0][0] += testPrimScroll;
             uv[1][0] += testPrimScroll;
             uv[2][0] += testPrimScroll;
             uv[3][0] += testPrimScroll;
             pos.x = 64.0f;
-            primAddSprite(0x31, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x20000, uv[0], 0x236, 0.0f);
+            primAddSprite(0x31, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x20000, uv[0], 0.0f, 0x236);
             pos.x = -64.0f;
-            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, (f32)(testPrimFrame * 8 % 360), 0x236);
             pos.z += 64.0f;
-            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, (f32)(testPrimFrame * 8 % 360), 0x236);
             pos.z += 64.0f;
-            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, (f32)(testPrimFrame * 8 % 360), 0x236);
             pos.z += 64.0f;
-            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, (f32)(testPrimFrame * 8 % 360), 0x236);
             pos.z = 0.0f;
             pos.x = 128.0f;
-            primAddSprite(0x29, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x50000, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(0x29, (f32 *) &pos, size, -0xC0, 0x9010, (testPrimImage << 8) | 0x50000, NULL, (f32)(testPrimFrame * 8 % 360), 0x236);
         }
         if (pauseState.active == 0) {
             testPrimScroll += 0.01f;
@@ -1326,9 +1324,9 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
         spriteCurSetZ(-0x2710);
         {
             f32 t = 75.0f;
-            spriteCurSetRot(0x200, t);
+            spriteCurSetRot(t, 0x200);
         }
-        spriteCurSetRot(0x800, (f32)(testTextFrame * 2));
+        spriteCurSetRot((f32)(testTextFrame * 2), 0x800);
         spriteCurClear();
         if (pauseState.active == 0) {
             testTextDiscPos.x += 0.4f * padStates[0].stickX;
@@ -1337,7 +1335,7 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
         sp10[0] = 0.9f;
         sp10[1] = 0.9f;
         primFlagsOr(1);
-        primAddDisc((f32 *) &testTextDiscPos, (u32 *) (-1), sp10, 0x20, 0x10000000, 0, 0x700, 16.0f, 0.0f);
+        primAddDisc((f32 *) &testTextDiscPos, (u32 *) (-1), sp10, 16.0f, 0.0f, 0x20, 0x10000000, 0, 0x700);
         primFlagsAnd(-2);
         if (padAll.held & 0x10) {
             if (padAll.pressed & 4) {
@@ -1504,7 +1502,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                             for (i = 3; i < 21; i++) {
                                 if (getJointObj(joints, i) != NULL) {
                                     mtxGetTrans(jobjGetMtx(getJointObj(joints, i)), &pos);
-                                    primAddDisc(&pos.x, colors, NULL, 0x10, 0, 0, 0x226, 3.2f, angle);
+                                    primAddDisc(&pos.x, colors, NULL, 3.2f, angle, 0x10, 0, 0, 0x226);
                                 }
                             }
                         }
@@ -1527,7 +1525,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                         for (i = 3; i < 21; i++) {
                             if (getJointObj(joints, i) != NULL) {
                                 mtxGetTrans(jobjGetMtx(getJointObj(joints, i)), &pos);
-                                primAddDisc(&pos.x, colors, size, 0x10, 0x10000000, 0, 0x616, 3.2f, angle);
+                                primAddDisc(&pos.x, colors, size, 3.2f, angle, 0x10, 0x10000000, 0, 0x616);
                             }
                         }
                         if (arg0->chrB->model != NULL && arg0->chrB->model->count != 0) {
@@ -1550,7 +1548,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                                 for (i = 3; i < 21; i++) {
                                     if (getJointObj(other, i) != NULL) {
                                         mtxGetTrans(jobjGetMtx(getJointObj(other, i)), &pos);
-                                        primAddDisc(&pos.x, colors, size, 0x10, 0x20000000, 0, 0x626, 3.2f, angle);
+                                        primAddDisc(&pos.x, colors, size, 3.2f, angle, 0x10, 0x20000000, 0, 0x626);
                                     }
                                 }
                             }
@@ -2411,6 +2409,7 @@ static inline void CardMenu_SelectMode(CardMenu *m) {
 }
 
 s32 testCardTask(CardMenu *m, u32 arg1) {
+    /* both return nothing, but this test reads a result */
     extern s32 mcDelete(s32, char *);
     extern s32 mcWriteStat(s32);
     s32 size;

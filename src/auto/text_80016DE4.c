@@ -330,7 +330,7 @@ void colListDraw(s32 kinds, s32 skip, s32 color, ColList *list) {
     }
 }
 
-f32 colFindDeepest(ColList *list, Chr *unused) {
+f32 colFindDeepest(ColList *list, Chr *unused1) {
     f32 best = -1.0f;
     SysWork *g = &sysWork;
     s32 i;

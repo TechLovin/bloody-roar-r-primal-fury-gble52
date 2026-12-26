@@ -229,7 +229,7 @@ static inline void waitMovieFile(char *name) {
 
 /* Plays a movie; returns 1 if the player skipped it. */
 s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 discErrorCheck();
+    extern s32 discErrorCheck(); /* takes the status, but with it the registers change */
     s32 flip;
     s32 drops;
     s32 started;
@@ -682,8 +682,7 @@ s32 movieGetFlags(void) {
 }
 
 void movieCheckDiscError(void) {
-    s32 discErrorCheck();
-    if (movieGetState() != 0 && (hvqmReadGetStatus(), discErrorCheck() != 0) && (sysWork.flags & 0x10)) {
+    if (movieGetState() != 0 && discErrorCheck(hvqmReadGetStatus()) != 0 && (sysWork.flags & 0x10)) {
         if (hvqmGetState() == 0) {
             hvqmPause();
             return;

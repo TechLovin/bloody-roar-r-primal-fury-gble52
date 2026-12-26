@@ -169,13 +169,13 @@ s32 fileLoadAllocEnd(s32 arg0) {
 }
 
 s32 fileLoadOSAlloc(s32 arg0) {
-    extern s32 osHeapAlloc();
     s32 buf;
+    s32 size = F_GetLength(arg0);
 
-    if (F_GetLength(arg0) == 0) {
+    if (size == 0) {
         return 0;
     }
-    buf = osHeapAlloc();
+    buf = osHeapAlloc(size);
     if (buf == 0) {
         return 0;
     }
@@ -227,9 +227,8 @@ s32 F_IsFile(s32 arg0) {
     }
 }
 
-s32 dvdFileIsFile(s32 unused0) {
-    s32 DVDConvertPathToEntrynum();
-    if (DVDConvertPathToEntrynum() < 0) {
+s32 dvdFileIsFile(s32 arg0) {
+    if (DVDConvertPathToEntrynum((const char *) arg0) < 0) {
         return 1;
     }
     return 0;
@@ -267,10 +266,9 @@ s32 F_GetLength(s32 arg0) {
 #pragma pop
 
 u32 dvdFileGetLength(s32 arg0) {
-    extern s32 DVDConvertPathToEntrynum(); /* used differently here than in its header */
     FileInfoTmp info;
     u32 size;
-    s32 h = DVDConvertPathToEntrynum();
+    s32 h = DVDConvertPathToEntrynum((const char *) arg0);
     if (h < 0) {
         return 0;
     }

@@ -25,6 +25,7 @@
 #include "dolphin/vi.h"
 #include "math.h"
 #include "string.h"
+#include "dolphin/gx/GXTexture.h"
 
 typedef struct { u32 count; void *ent[1]; } SprGroup;
 typedef struct { u8 pad0[0xC]; s32 w; s32 h; } SprFrame;
@@ -244,18 +245,16 @@ static inline void EffVecCopy(f32 *dst, f32 *src) {
     dst[2] = src[2];
 }
 
-typedef union { s8 s8; u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
-extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 static inline void GXPosition2s16_(s16 x, s16 y) {
-    GXWGFifoF.s16 = x;
-    GXWGFifoF.s16 = y;
+    GXWGFifo.s16 = x;
+    GXWGFifo.s16 = y;
 }
 
 static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
-    GXWGFifoF.f32 = x;
-    GXWGFifoF.f32 = y;
-    GXWGFifoF.f32 = z;
+    GXWGFifo.f32 = x;
+    GXWGFifo.f32 = y;
+    GXWGFifo.f32 = z;
 }
 
 
@@ -298,25 +297,25 @@ static inline void projectPoint(void *mtx, f32 x, f32 y, f32 z, f32 *sx, f32 *sy
 }
 
 static inline void GXColor1u32_(const u32 clr) {
-    GXWGFifoF.u32 = clr;
+    GXWGFifo.u32 = clr;
 }
 
 static inline void GXPosition2s8_(const s8 x, const s8 y) {
-    GXWGFifoF.s8 = x;
-    GXWGFifoF.s8 = y;
+    GXWGFifo.s8 = x;
+    GXWGFifo.s8 = y;
 }
 
 static inline void GXTexCoord2s8_(const s8 s, const s8 t) {
-    GXWGFifoF.s8 = s;
-    GXWGFifoF.s8 = t;
+    GXWGFifo.s8 = s;
+    GXWGFifo.s8 = t;
 }
 
 
 
 
 static inline void GXTexCoord2u8_(const u8 s, const u8 t) {
-    GXWGFifoF.u8 = s;
-    GXWGFifoF.u8 = t;
+    GXWGFifo.u8 = s;
+    GXWGFifo.u8 = t;
 }
 
 
@@ -330,8 +329,8 @@ static inline void drawQuad(S8Vec2 *pos, u32 *color, U8Vec2 *uv) {
 }
 
 static inline void GXTexCoord2f32_(f32 s, f32 t) {
-    GXWGFifoF.f32 = s;
-    GXWGFifoF.f32 = t;
+    GXWGFifo.f32 = s;
+    GXWGFifo.f32 = t;
 }
 
 static inline void setVtxDescList(s32 *list) {
@@ -688,7 +687,7 @@ void texSetIndirect(s32 arg0) {
     f32 ind[2][3];
     f32 tmp[3][4];
 
-    GXInitTexObj(&texRippleTexObj, (void *) texRippleData, 0x40, 0x3C, 3, 0, 0, 0);
+    GXInitTexObj(&texRippleTexObj, texRippleData, 0x40, 0x3C, 3, 0, 0, 0);
     GXInitTexObjLOD(&texRippleTexObj, 1, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
     GXLoadTexObj(&texRippleTexObj, 1);
     texMakeRipple(texRippleParams[0].value, texRipplePhase, texRippleParams[2].value, texRippleParams[3].value, texRippleParams[5].value);
@@ -735,9 +734,7 @@ void texSetIndirect(s32 arg0) {
 
 void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     typedef struct O { u32 n; s32 type; u32 tlutFormat; u32 c; u32 d; u16 cnt; u16 pad; s32 tbl[1]; } O;
-    extern s32 movieGetFrame(void);
     extern void GXInitTexObj(void *, s32, u16, u16, s32, s32, s32, s32);
-    extern void GXInitTexObjLOD(void *, s32, s32, s32, s32, s32, f32, f32, f32);
     static s16 texSizes[8] = { 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400 };
     u8 sp64[0xC];
     u8 sp44[0x20];
@@ -812,9 +809,9 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             break;
         }
         if (arg1 & 0x40) {
-            GXInitTexObjLOD(sp44, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+            GXInitTexObjLOD((GXTexObj *) sp44, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         } else {
-            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+            GXInitTexObjLOD((GXTexObj *) sp44, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         }
         GXLoadTexObj((GXTexObj *) sp44, 0);
         GXSetNumTevStages(1);
@@ -832,7 +829,7 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(arg1);
             GXInitTexObj(sp44, drawScreenCopy(0xB), 0x280, 0x1E0, 4, 0, 0, 0);
-            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+            GXInitTexObjLOD((GXTexObj *) sp44, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj((GXTexObj *) sp44, 0);
             return;
         case 0x20:
@@ -843,7 +840,7 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(arg1);
             GXInitTexObj(sp44, drawScreenCopy(0xC), 0x280, 0x1E0, 0, 0, 0, 0);
-            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+            GXInitTexObjLOD((GXTexObj *) sp44, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj((GXTexObj *) sp44, 0);
             return;
         case 0x30:
@@ -853,21 +850,21 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(arg1);
-            GXInitTexObj(sp44, movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
-            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+            GXInitTexObj(sp44, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) sp44, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj((GXTexObj *) sp44, 0);
             texSetIndirect(1);
             return;
         case 0x40:
             texSetTevYuv();
-            GXInitTexObj(sp44, movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
-            GXInitTexObj(sp44, movieGetFrame(), movieGetWidth(), movieGetHeight(), 1, 0, 0, 0);
-            GXInitTexObjLOD(sp44, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+            GXInitTexObj(sp44, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
+            GXInitTexObj(sp44, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 1, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) sp44, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj((GXTexObj *) sp44, 1);
             c = (u16)((s32)movieGetHeight() / 2);
             b = (u16)((s32)movieGetWidth() / 2);
-            GXInitTexObj(sp24, movieGetFrame() + movieGetWidth() * movieGetHeight(), b, c, 3, 0, 0, 0);
-            GXInitTexObjLOD(sp24, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+            GXInitTexObj(sp24, (s32) movieGetFrame() + movieGetWidth() * movieGetHeight(), b, c, 3, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) sp24, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj((GXTexObj *) sp24, 0);
             return;
         }
@@ -1238,7 +1235,7 @@ void spriteBeginCentered(u16 arg0, s32 arg1) {
     }
 }
 
-void spriteCurSetTex(s8 a, s8 b, s8 c) {
+void spriteCurSetTex(u8 a, u8 b, u8 c) {
     Sprite *p = spriteCur;
     if (p != NULL) {
         p->idx = a;
@@ -1330,7 +1327,7 @@ void spriteCurSetRotZ(f32 farg0) {
     }
 }
 
-void spriteCurSetRot(s32 arg0, f32 farg0) {
+void spriteCurSetRot(f32 farg0, s32 arg0) {
     if (spriteCur != NULL) {
         spriteCur->flags |= arg0;
     }
@@ -3274,7 +3271,7 @@ void primAppend(void *arg0) {
     }
 }
 
-void primAddLine(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
+u32 primAddLine(f32 *p, f32 *q, s32 arg2, s32 arg3, u8 arg4, u16 arg5) {
     u8 *r = (u8 *)primAlloc(1);
     if (r != 0) {
         *(f32 *)(r + 8) = p[0];
@@ -3286,7 +3283,7 @@ void primAddLine(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
         *(s32 *)(r + 0x20) = arg2;
         *(s32 *)(r + 0x24) = arg3;
         r[7] = arg4;
-        *(s16 *)(r + 4) = arg5 & 0xFFFFFCFF;
+        *(s16 *)(r + 4) = arg5 & ~0x300;
         if (primCur != NULL && r != NULL) {
             if (primCur->flags & 1) {
                 if (primCur->head1 != 0) {
@@ -3348,7 +3345,7 @@ u32 primAddLineStrip(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     }
 }
 
-EffSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, u16 arg7, f32 scale) {
+EffSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, f32 scale, u16 arg7) {
     EffSprite *node;
     u32 i;
     u32 n;
@@ -3389,7 +3386,7 @@ EffSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5,
     return node;
 }
 
-void primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags) {
+u32 primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags) {
     EffMesh *o;
     u32 i;
     o = primAlloc(4);
@@ -3543,7 +3540,7 @@ u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u
     }
 }
 
-void primAddCircle(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
+u32 primAddCircle(f32 *p, s32 arg1, f32 a, u8 arg2, u8 arg3, u16 arg4) {
     u8 *r = (u8 *)primAlloc(6);
     if (r != 0) {
         *(f32 *)(r + 8) = p[0];
@@ -3578,7 +3575,7 @@ void primAddCircle(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
     }
 }
 
-void primAddDisc(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5, u16 flags, f32 f1, f32 f2) {
+u32 primAddDisc(f32 *pos, u32 *dataA, f32 *dataB, f32 f1, f32 f2, u8 count, u32 arg4, s32 arg5, u16 flags) {
     EffNode *node;
     u32 i;
     u32 n;
@@ -3667,12 +3664,12 @@ void primDrawLineStrip(u8 *arg0, s32 arg1, u8 arg2) {
         GXPosition3f32_(v[0], v[1], v[2]);
         v += 3;
         if (!(*(u16 *)(arg0 + 4) & 0x100)) {
-            GXWGFifoF.u32 = *c++;
+            GXWGFifo.u32 = *c++;
         } else {
-            GXWGFifoF.u32 = (u32)c;
+            GXWGFifo.u32 = (u32)c;
         }
-        GXWGFifoF.f32 = 0.0f;
-        GXWGFifoF.f32 = 0.0f;
+        GXWGFifo.f32 = 0.0f;
+        GXWGFifo.f32 = 0.0f;
     }
 }
 
@@ -3969,9 +3966,9 @@ void primDrawDisc(u8 *arg0, void *arg1) {
             GXPosition3f32_(0.0f, 0.0f, 0.0f);
         }
         if (!(*(u16 *)(arg0 + 4) & 0x100)) {
-            GXWGFifoF.u32 = *c++;
+            GXWGFifo.u32 = *c++;
         } else {
-            GXWGFifoF.u32 = (u32)c;
+            GXWGFifo.u32 = (u32)c;
         }
         if (*(u16 *)(arg0 + 4) & 0x400) {
             if (i != 0) {
@@ -4443,8 +4440,6 @@ s32 romFontFree(void) {
 }
 
 void textRomSetup(u8 *arg0, s32 arg1) {
-    extern void GXInitTexObj(void *, s32, u16, u16, u16, s32, s32, s32); /* used differently here than in its header */
-    extern void GXInitTexObjLOD(void *, s32, s32, s32, s32, s32, f32, f32, f32); /* used differently here than in its header */
     u8 sp40[0x20];
     u8 sp10[0x30];
 
@@ -4453,8 +4448,8 @@ void textRomSetup(u8 *arg0, s32 arg1) {
         PSMTXIdentity((f32 (*)[4]) &sp10);
         GXLoadTexMtxImm((f32 (*)[4]) &sp10, 0x1E, 1);
         GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-        GXInitTexObj(&sp40, (s32) arg0, *(u16 *)(romFontData + 0x10), *(u16 *)(romFontData + 0x12), *(u16 *)(romFontData + 0x18), 0, 0, 0);
-        GXInitTexObjLOD(&sp40, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+        GXInitTexObj((GXTexObj *) &sp40, arg0, *(u16 *)(romFontData + 0x10), *(u16 *)(romFontData + 0x12), *(u16 *)(romFontData + 0x18), 0, 0, 0);
+        GXInitTexObjLOD((GXTexObj *) &sp40, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         GXLoadTexObj((GXTexObj *) &sp40, 0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0, 0, 4);
@@ -4468,8 +4463,6 @@ void textRomSetup(u8 *arg0, s32 arg1) {
 }
 
 void textRomSetTexture(u32 arg0, s32 arg1) {
-    extern void GXInitTexObj(void *, s32, u16, u16, u16, s32, s32, s32); /* used differently here than in its header */
-    extern void GXInitTexObjLOD(void *, s32, s32, s32, s32, s32, f32, f32, f32); /* used differently here than in its header */
     u8 sp40[0x20];
     u8 sp10[0x30];
 
@@ -4480,8 +4473,8 @@ void textRomSetTexture(u32 arg0, s32 arg1) {
             PSMTXIdentity((f32 (*)[4]) &sp10);
             GXLoadTexMtxImm((f32 (*)[4]) &sp10, 0x1E, 1);
             GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-            GXInitTexObj(&sp40, arg0, *(u16 *)(romFontData + 0x1E), *(u16 *)(romFontData + 0x20), *(u16 *)(romFontData + 0x18), 0, 0, 0);
-            GXInitTexObjLOD(&sp40, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+            GXInitTexObj((GXTexObj *) &sp40, (void *) arg0, *(u16 *)(romFontData + 0x1E), *(u16 *)(romFontData + 0x20), *(u16 *)(romFontData + 0x18), 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *) &sp40, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj((GXTexObj *) &sp40, 0);
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
@@ -4578,14 +4571,14 @@ void textDrawRomString(TextObj *ctx, u8 *s, HSD_CObj *cobj) {
                     int i;
                     for (i = 0; i < 4; i++, fullUv++) {
                         GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
-                        GXWGFifoF.u32 = glyph->color;
+                        GXWGFifo.u32 = glyph->color;
                         GXTexCoord2s8_(fullUv->x, fullUv->y);
                     }
                 } else {
                     int i;
                     for (i = 0; i < 4; i++) {
                         GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
-                        GXWGFifoF.u32 = glyph->color;
+                        GXWGFifo.u32 = glyph->color;
                         GXTexCoord2s8_(tex[i].x, tex[i].y);
                     }
                 }

@@ -17,8 +17,8 @@
 
 
 void fightLightUpdate(LightSet *set, s32 arg1);
+void fightLightInit(LightSet *set, s32 unused1);
 void *fightLightCreate(u8 *arg0, s32 arg1) {
-    extern void fightLightInit();
     s32 *p = taskCreate(0xF, fightLightTask, 0xC);
     if (p == NULL) {
         return NULL;
@@ -26,7 +26,7 @@ void *fightLightCreate(u8 *arg0, s32 arg1) {
     p[0] = 0;
     p[1] = arg1;
     p[2] = (s32)arg0;
-    fightLightInit(arg0, arg1);
+    fightLightInit((LightSet *) arg0, arg1);
     return p;
 }
 
@@ -55,7 +55,7 @@ s32 fightLightTask(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-void fightLightInit(LightSet *set) {
+void fightLightInit(LightSet *set, s32 unused1) {
     s32 i;
     for (i = 0; i < 4; i++) {
         LightSlot *slot;

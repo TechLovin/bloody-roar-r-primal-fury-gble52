@@ -25,6 +25,7 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "string.h"
+#include "sysdolphin/baselib/random.h"
 
 static s32 selectChrs[4];
 static s32 selectColors[4];
@@ -602,7 +603,6 @@ static inline s32 getCharaId(SelectWork *obj, s32 idx) {
 }
 
 s32 selectDecide(SelectWork *obj, SelectView *par, s32 slot, s32 color) {
-    extern u16 HSD_Rand();
     s32 idx, i, j, v;
     s32 sp[2] = { 0x10000, 0x20000 };
     u32 random = 0;
@@ -612,7 +612,7 @@ s32 selectDecide(SelectWork *obj, SelectView *par, s32 slot, s32 color) {
         random = 1;
         do {
             do {
-                idx = ((obj->charCount - 2) * HSD_Rand()) / 65536 + 1;
+                idx = ((obj->charCount - 2) * (u16) HSD_Rand()) / 65536 + 1;
                 v = obj->chars[idx];
             } while ((v & 0xFF) == 0 || (v & 0xFF) == 0x12 || (v & 0x1000));
         } while (isTeamPick(obj, slot, idx));
@@ -860,7 +860,6 @@ end:
 }
 
 s32 selectDecideStage(SelectWork *work) {
-    extern u16 HSD_Rand();
     s32 *tbl = work->stages;
     s32 idx;
     u32 v;
@@ -873,7 +872,7 @@ s32 selectDecideStage(SelectWork *work) {
         selectStage = 0;
         do {
             do {
-                idx = ((work->stageCount - 2) * HSD_Rand()) / 65536 + 1;
+                idx = ((work->stageCount - 2) * (u16) HSD_Rand()) / 65536 + 1;
                 v = work->stages[idx];
             } while ((u8)v == 0);
         } while (v & 0x1000);
@@ -1277,8 +1276,6 @@ end:
     return 0;
 }
 
-extern s32 selectChrs[];
-extern s32 selectColors[];
 s32 selectAnimRandom();
 
 static inline s32 checkAbort55BD0(SelectWork *work, SelectView *view) {
@@ -3138,11 +3135,10 @@ s32 selectSlideStage(SelectWork *arg0, SelectView *arg1, s32 arg2) {
 }
 
 s32 selectAnimRandom(SelectWork *obj, SelectView *par) {
-    extern u16 HSD_Rand();
 
     if (par->flags & 0x10) {
         s32 cnt, i, target;
-        target = ((obj->charCount - 1) * (s32)HSD_Rand()) / 65536 + 1;
+        target = ((obj->charCount - 1) * (s32)(u16) HSD_Rand()) / 65536 + 1;
         cnt = 0;
         i = 0;
         for (;;) {
@@ -3161,7 +3157,7 @@ s32 selectAnimRandom(SelectWork *obj, SelectView *par) {
     }
     if (par->flags & 0x20) {
         s32 target, cnt, i;
-        target = ((obj->charCount - 1) * (s32)HSD_Rand()) / 65536 + 1;
+        target = ((obj->charCount - 1) * (s32)(u16) HSD_Rand()) / 65536 + 1;
         cnt = 0;
         i = 0;
         for (;;) {

@@ -391,7 +391,6 @@ static inline f32 sqrtf_80010778(f32 x) {
 }
 
 void axisToMtxSRT(f32 *m, f32 *v, f32 *scale, f32 *pos, u32 unused) {
-    extern void PSMTXConcat(void *, void *, void *);
     f32 rot[3][4];
     f32 inv, a, b, e, t, s, c;
     s32 i;
@@ -424,7 +423,7 @@ void axisToMtxSRT(f32 *m, f32 *v, f32 *scale, f32 *pos, u32 unused) {
             rot[2][0] = 0.0f;
             rot[2][1] = s;
             rot[2][2] = c;
-            PSMTXConcat(m, rot, m);
+            PSMTXConcat((MtxPtr) m, rot, (MtxPtr) m);
         }
     } else {
         i = ((s32)(182.04444885253906f * v[3]) + 2) >> 2;

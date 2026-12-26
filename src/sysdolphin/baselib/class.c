@@ -14,7 +14,6 @@ typedef struct PoolHdr {
     void **head;
     struct PoolHdr *next;
 } PoolHdr;
-extern s32 *tbl;
 
 HSD_ClassInfo hsdClass = { { _hsdClassInfoInit } };
 

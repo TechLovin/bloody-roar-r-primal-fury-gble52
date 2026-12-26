@@ -35,7 +35,7 @@ typedef struct CamTarget {
     u32 *flags;
 } CamTarget;
 
-void fightCamInit(s32 *p);
+s32 fightCamInit(s32 *p, s32 unused1);
 void fn_80042910(); /* no parameter list: callers pass different arguments */
 void fightCamFindTargets(); /* no parameter list: callers pass different arguments */
 void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1);

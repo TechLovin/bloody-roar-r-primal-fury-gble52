@@ -25,6 +25,7 @@
 #include "sysdolphin/baselib/video.h"
 #include "stdio.h"
 #include "string.h"
+#include "sysdolphin/baselib/random.h"
 
 #include <dolphin/gx.h>
 
@@ -371,7 +372,6 @@ static inline s32 SelectFindCursor(SelectWork *obj, s32 id) {
 }
 
 s32 dbgSelectDecide(SelectWork *obj, s32 idx, s32 color) {
-    extern u16 HSD_Rand();
     s32 id = -1;
     s32 i, cnt, target;
     s32 chr;
@@ -391,7 +391,7 @@ s32 dbgSelectDecide(SelectWork *obj, s32 idx, s32 color) {
         sndRequest(0x300, dbgSelectVoices[id], 0x7F00, 5);
     }
     if ((obj->chars[obj->cursor[idx]] & 0xFF) == 0) {
-        target = ((obj->charCount - 1) * (s32)HSD_Rand()) / 65536 + 1;
+        target = ((obj->charCount - 1) * (s32)(u16) HSD_Rand()) / 65536 + 1;
         id = 0;
         cnt = 0;
         i = 0;
@@ -506,7 +506,6 @@ s32 dbgSelectPlayer(SelectWork *obj, s32 idx, s32 unused) {
 }
 
 s32 dbgSelectDecideStage(SelectWork *obj) {
-    extern u16 HSD_Rand();
     s32 n;
     s32 *tbl;
     s32 i, cnt, target;
@@ -517,7 +516,7 @@ s32 dbgSelectDecideStage(SelectWork *obj) {
     }
     dbgSelectStage = -1;
     if ((u8)obj->stages[obj->stage] == 0) {
-        target = ((obj->stageCount - 1) * (s32)HSD_Rand()) / 65536;
+        target = ((obj->stageCount - 1) * (s32)(u16) HSD_Rand()) / 65536;
         dbgSelectStage = 0;
         n = obj->stageCount;
         tbl = obj->stages;
@@ -632,11 +631,10 @@ s32 dbgSelectUpdate(SelectWork *obj, s32 arg1) {
 }
 
 void textPrintf(u32 a, u32 b, s32 c, s32 fmt, ...) {
-    extern void vsprintf(void *, s32, void *);
     struct { char b[0x100]; } buf;
     struct { VaList ap; } v;
     va_start_(v.ap, fmt);
-    vsprintf(&buf, fmt, v.ap);
+    vsprintf(buf.b, (const char *) fmt, *(va_list *) &v.ap);
     textPutColor(c);
     textPutSize(a, b);
     textPutFlagsOr(1);

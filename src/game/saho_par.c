@@ -99,7 +99,6 @@ void parExit(void) {
 }
 
 void parKillRange(u32 lo, u32 hi) {
-    extern void psKillParticle(); /* used differently here than in its header */
     void *next;
     void *n;
     s32 i;
@@ -109,7 +108,7 @@ void parKillRange(u32 lo, u32 hi) {
             u8 k = *(u8 *)((u8 *)n + 8);
             next = *(void **)n;
             if (k >= lo && k <= hi) {
-                psKillParticle();
+                psKillParticle(n);
             }
             n = next;
         }

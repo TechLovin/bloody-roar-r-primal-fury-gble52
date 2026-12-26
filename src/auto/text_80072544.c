@@ -316,7 +316,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
     return p;
 }
 
-GObj_RenderFunc gobjGetGXProc(HSD_GObj *gobj) {
+GObj_RenderFunc gobjGetGXProc(HSD_GObj *gobj, s32 unused1) {
     s32 t = gobj->obj_kind;
     if (t == gobjKindCObj) {
         return camGXProc;
@@ -340,7 +340,7 @@ static inline s32 getCommandArg(u32 *p) {
 
 
 u32 *scrOpGObj(Script *script, ScrThread *thread, u32 *p) {
-    extern GObj_RenderFunc gobjGetGXProc(s32, s32);
+    extern GObj_RenderFunc gobjGetGXProc(HSD_GObj *, s32); /* keeps MWCC from inlining it */
     s32 *a;
     s32 *b;
     HSD_GObj *r;
@@ -398,46 +398,46 @@ u32 *scrOpGObj(Script *script, ScrThread *thread, u32 *p) {
     case 9:
         p = scrGetOperand(script, thread, &a, p);
         w = *p;
-        GObj_SetupGXLinkMax((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(w >> 16)), (s16)w);
+        GObj_SetupGXLinkMax((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, (s16)(w >> 16)), (s16)w);
         p++;
         break;
     case 10:
         p = scrGetOperand(script, thread, &a, p);
         w = *p;
-        GObj_SetupGXLinkMaxSorted((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(w >> 16)), (s16)w);
+        GObj_SetupGXLinkMaxSorted((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, (s16)(w >> 16)), (s16)w);
         p++;
         break;
     case 11:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        gobjSetupGXLinkMaxBefore((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(*p >> 16)), (HSD_GObj *) *b);
+        gobjSetupGXLinkMaxBefore((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, (s16)(*p >> 16)), (HSD_GObj *) *b);
         p++;
         break;
     case 12:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        gobjSetupGXLinkMaxAfter((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(*p >> 16)), (HSD_GObj *) *b);
+        gobjSetupGXLinkMaxAfter((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, (s16)(*p >> 16)), (HSD_GObj *) *b);
         p++;
         break;
     case 13:
         c = getCommandArg(p);
         p = scrGetOperand(script, thread, &a, p);
         w = *p;
-        GObj_SetupGXLink((HSD_GObj *) *a, gobjGetGXProc(*a, c), (s16)(w >> 16), (s16)w);
+        GObj_SetupGXLink((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, c), (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 14:
         c = getCommandArg(p);
         p = scrGetOperand(script, thread, &a, p);
         w = *p;
-        gobjSetupGXLinkFirst((HSD_GObj *) *a, gobjGetGXProc(*a, c), (s16)(w >> 16), (s16)w);
+        gobjSetupGXLinkFirst((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, c), (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 15:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        gobjSetupGXLinkBefore((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(*p >> 16)), (HSD_GObj *) *b);
+        gobjSetupGXLinkBefore((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, (s16)(*p >> 16)), (HSD_GObj *) *b);
         break;
     case 16:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        gobjSetupGXLinkAfter((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(*p >> 16)), (HSD_GObj *) *b);
+        gobjSetupGXLinkAfter((HSD_GObj *) *a, gobjGetGXProc((HSD_GObj *) *a, (s16)(*p >> 16)), (HSD_GObj *) *b);
         break;
     case 17:
         c = getCommandArg(p);
@@ -1131,7 +1131,7 @@ static inline void setColBox20(ColShape *shape, u32 flags, void *mtx, f32 x0, f3
 #define COL_ARG(p, n) (0.1 * ((f32 *)(p))[n])
 
 u32 *scrOpCol(Script *script, ScrThread *thread, u32 *p) {
-    extern f32 colFindDeepest(ColList *); /* used differently here than in its header */
+    extern f32 colFindDeepest(ColList *); /* called without the second argument, which it ignores */
     s32 *a;
     s32 *b;
     s32 *q;
@@ -1373,7 +1373,6 @@ u32 *scrOpCol(Script *script, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpPause(Script *script, ScrThread *thread, u32 *p) {
-    extern void padFlush(s32, s32 *);
     s32 *a;
     s32 r;
     switch ((u8)(*p >> 16)) {
@@ -1403,7 +1402,7 @@ u32 *scrOpPause(Script *script, ScrThread *thread, u32 *p) {
     case 9:
     case 10:
         p = scrGetOperand(script, thread, &a, p);
-        padFlush(*a, a);
+        padFlush(*a);
         break;
     case 11:
         p = scrGetOperand(script, thread, &a, p);
@@ -1718,7 +1717,6 @@ u32 *scrOpDbg(Script *script, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
-    extern void *lightGetNth();
     s32 *a;
     s32 *b;
     s32 r;

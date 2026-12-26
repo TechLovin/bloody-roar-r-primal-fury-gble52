@@ -142,7 +142,7 @@ static char *discErrorTextJp[8][6] = {
     },
 };
 
-u32 discErrorCheck(s32 arg0) {
+s32 discErrorCheck(s32 arg0) {
     u32 *p = &sysWork.flags;
     *p &= ~0xC1;
     switch (arg0) {

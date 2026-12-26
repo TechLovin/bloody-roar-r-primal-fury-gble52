@@ -293,10 +293,6 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpFade(Script *vm, ScrThread *thread, u32 *p) {
-    extern void fadeStart(s16, s16);
-    extern void fadeTo(u8, f32, f32);
-    extern void fadeFromTo(u8, f32, f32, f32);
-    extern s32 fadeFlagsTest(s16);
     Chr *self;
     Chr *other;
     u32 w;
@@ -349,15 +345,15 @@ u32 *scrOpFade(Script *vm, ScrThread *thread, u32 *p) {
         p += 1;
         break;
     case 0xA0:
-        fadeStart(p[1] >> 16, p[1]);
+        fadeStart(p[1] >> 16, (s16) p[1]);
         p += 2;
         break;
     case 0xA1:
-        fadeTo(w, *(f32 *)&p[1], *(f32 *)&p[2]);
+        fadeTo((u8) w, *(f32 *)&p[1], *(f32 *)&p[2]);
         p += 3;
         break;
     case 0xA2:
-        fadeFromTo(w, *(f32 *)&p[1], *(f32 *)&p[2], *(f32 *)&p[3]);
+        fadeFromTo((u8) w, *(f32 *)&p[1], *(f32 *)&p[2], *(f32 *)&p[3]);
         p += 4;
         break;
     case 0xA3:
@@ -393,7 +389,7 @@ u32 *scrOpFade(Script *vm, ScrThread *thread, u32 *p) {
         p += 1;
         break;
     case 0xAB:
-        thread->cond = fadeFlagsTest(w);
+        thread->cond = fadeFlagsTest((s16) w);
         p += 1;
         break;
     case 0xC0:

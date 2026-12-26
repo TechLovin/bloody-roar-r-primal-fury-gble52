@@ -127,8 +127,6 @@ s32 fileUpdate(void) {
 }
 
 s32 fileReqTask(u32 *arg0, u32 arg1) {
-    s32 discErrorCheck();
-    s32 osHeapAlloc(u32);
     u32 *r31;
     u32 *r4;
     s32 cnt;
@@ -155,8 +153,7 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
     if (arg0[4] != 0) {
         r31[0] &= ~0x200;
         if (r31[8] != 0) {
-            DVDGetCommandBlockStatus((DVDCommandBlock *) &r31[10]);
-            if (discErrorCheck() != 0) {
+            if (discErrorCheck(DVDGetCommandBlockStatus((DVDCommandBlock *) &r31[10])) != 0) {
                 r31[0] |= 0x200;
                 return 0;
             }

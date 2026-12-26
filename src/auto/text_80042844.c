@@ -43,7 +43,7 @@ typedef struct Fn4463C {
     char pad3C[0xC];
     s32 i48;
 } Fn4463C;
-void fightCamInit(s32 *p) {
+s32 fightCamInit(s32 *p, s32 unused1) {
     f32 *f = (f32 *)p;
     p[0] = 0;
     p[1] = 0;
@@ -87,6 +87,7 @@ void fightCamInit(s32 *p) {
     f[0x26] = 0.0f;
     f[0x27] = 0.0f;
     f[0x28] = 1.0f;
+    return (s32) p;
 }
 
 void fn_80042910(void) {

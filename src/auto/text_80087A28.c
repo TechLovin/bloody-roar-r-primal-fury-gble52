@@ -61,7 +61,6 @@ static u32 drawTestColors[16] = {
 
 
 s32 drawTestTask(s32 *arg0, u32 arg1) {
-    extern void primAddDisc(f32 *, u32 *, f32 *, f32, f32, u8, u32, s32, u16); /* used differently here than in its header */
     if (arg1 != 0) {
         if (arg1 & 1) {
             arg0[0] = 0xF0;
@@ -161,23 +160,23 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
             f32 pos[3] = {0.0f, 16.0f, 0.0f};
             f32 size[2] = {32.0f, 32.0f};
             f32 uv[4][2] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
-            primAddSprite(0x61, pos, size, 0xFFFFFF40, 0, 0, NULL, 0x216, 0.0f);
+            primAddSprite(0x61, pos, size, 0xFFFFFF40, 0, 0, NULL, 0.0f, 0x216);
             uv[0][1] += drawTestScroll;
             uv[1][1] += drawTestScroll;
             uv[2][1] += drawTestScroll;
             uv[3][1] += drawTestScroll;
             pos[0] = 64.0f;
-            primAddSprite(0x71, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0x216, 0.0f);
+            primAddSprite(0x71, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0.0f, 0x216);
             uv[0][0] += drawTestScroll;
             uv[1][0] += drawTestScroll;
             uv[2][0] += drawTestScroll;
             uv[3][0] += drawTestScroll;
             pos[0] = 64.0f;
-            primAddSprite(0x31, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0x216, 0.0f);
+            primAddSprite(0x31, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0.0f, 0x216);
             pos[0] = -64.0f;
-            primAddSprite(9, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, 0x216, (arg0[1] * 8) % 360);
+            primAddSprite(9, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, (arg0[1] * 8) % 360, 0x216);
             pos[0] = 128.0f;
-            primAddSprite(0x29, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, 0x216, (arg0[1] * 8) % 360);
+            primAddSprite(0x29, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, (arg0[1] * 8) % 360, 0x216);
             drawTestScroll += 0.01f;
             if (drawTestScroll > 1.0f) {
                 drawTestScroll = 0.0f;
@@ -212,7 +211,7 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
         }
         {
             f32 centre[3] = {0.0f, 32.0f, 32.0f};
-            primAddCircle(centre, 0xFFFFFFFF, 10, 6, 0x216, 3.0f);
+            primAddCircle(centre, 0xFFFFFFFF, 3.0f, 10, 6, 0x216);
             dbgDrawCross(NULL, centre, -0x80, 1.0f);
             dbgDrawCircle(0, centre, -1, 16.0f);
         }

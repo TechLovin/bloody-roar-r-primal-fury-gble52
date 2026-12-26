@@ -18,6 +18,7 @@
 #include "dolphin/dtk.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+#include "dolphin/gx/GXTransform.h"
 
 typedef struct FxCam {
     s32 unk0;
@@ -189,7 +190,6 @@ void fxTexLoad(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void fxProject(char *a, HSD_CObj *cobj, f32 *c) {
-    extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32); /* used differently here than in its header */
     char sp94[0x30];
     char sp54[0x40];
     char sp34[0x20];
@@ -197,7 +197,7 @@ void fxProject(char *a, HSD_CObj *cobj, f32 *c) {
     HSD_CObjGetViewingMtx(cobj, (MtxPtr) sp94);
     fxPackProjection((f32 *)sp34, (f32 *)sp54, fxMakeProjection(cobj, (Mtx44Ptr) sp54));
     fxPackViewport((f32 *) sp14, cobj);
-    GXProject(sp94, sp34, sp14, a, a + 4, a + 8, c[0], c[1], c[2]);
+    GXProject(c[0], c[1], c[2], (MtxPtr) sp94, (f32 *) sp34, (f32 *) sp14, (f32 *) a, (f32 *) (a + 4), (f32 *) (a + 8));
 }
 
 s32 fxMakeProjection(HSD_CObj *cobj, Mtx44Ptr mtx) {
@@ -253,7 +253,6 @@ void fxPackViewport(f32 *vp, HSD_CObj *cobj) {
 
 s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 arg2) {
     extern void GXPeekZ(u32, u32, u32 *); /* used differently here than in its header */
-    extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32); /* used differently here than in its header */
     char spB8[0x20];
     f32 sp98[8];
     char sp68[0x30];
@@ -285,7 +284,7 @@ s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 arg2) {
     sp98[3] = cobj->viewport.bottom;
     sp98[4] = 0.0f;
     sp98[5] = 1.0f;
-    GXProject(sp68, spB8, sp98, &o[0], &o[1], &o[2], c[0], c[1], c[2]);
+    GXProject(c[0], c[1], c[2], (MtxPtr) sp68, (f32 *) spB8, sp98, &o[0], &o[1], &o[2]);
     if (o[0] < cobj->viewport.left || o[0] > cobj->viewport.right) {
         return 1;
     }

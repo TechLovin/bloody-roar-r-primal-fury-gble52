@@ -467,7 +467,6 @@ void *assetLoad(s32 arg0, s32 flags) {
     return ent;
 }
 
-extern void archiveLoadFile(void);
 void *assetLoadArchive(s32 a, u32 flags) {
     s32 i;
     void *p = assetParseArchive(a, flags & 0x800);

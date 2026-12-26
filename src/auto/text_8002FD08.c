@@ -486,7 +486,7 @@ void cpuAdjustLevel(s32 *arg0, s32 unused1) {
     }
 }
 
-void fightKeepState(u8 *arg0, Chr *arg1) {
+void fightKeepState(u8 *arg0, Chr *arg1, s32 unused2) {
     GSt *g = &gameWork;
     s32 n;
     Player *p;
@@ -658,7 +658,6 @@ void fightRecordLoss(s32 a, Player *arg1, Chr *b, s32 arg3) {
 }
 
 s32 fightEnd(u8 *arg0) {
-    extern void fightKeepState();
     s32 sp8[2];
     s32 flag;
     Chr *a = gameWork.chrs[0];

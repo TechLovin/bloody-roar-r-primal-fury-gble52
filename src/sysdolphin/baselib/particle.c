@@ -9,7 +9,6 @@
 #include "sysdolphin/baselib/pslist.h"
 #include "dolphin/os.h"
 
-extern s32 *tbl;
 typedef struct RelocEnt {
     u32 count;
     u32 type;

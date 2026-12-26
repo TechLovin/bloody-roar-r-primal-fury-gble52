@@ -683,7 +683,7 @@ s32 mcClose(s32 arg0) {
     return temp_r3;
 }
 
-void mcDelete(s32 arg0, s32 arg1) {
+void mcDelete(s32 arg0, char *name) {
     s32 *temp_r30;
     s32 var_r29;
     s32 var_r28;
@@ -694,7 +694,7 @@ void mcDelete(s32 arg0, s32 arg1) {
     var_r29 = 1;
     do {
         if (var_r29 != 0) {
-            var_r3 = CARDDeleteAsync(arg0, (char *) arg1, 0);
+            var_r3 = CARDDeleteAsync(arg0, name, 0);
         } else {
             var_r3 = CARDGetResultCode(arg0);
         }
@@ -2840,7 +2840,7 @@ s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         return 2;
     case 13:
         mcClose(0);
-        mcDelete(0, (s32) cardFileName);
+        mcDelete(0, cardFileName);
         mcUnmount(0);
         *arg2 = 0x42;
         arg0->timer = 0;
@@ -2996,7 +2996,7 @@ s32 mcStepStartupError(McTask *ctx, s32 arg1, s32 *cmd) {
         mcDrawMessage(0, 0x35, 0);
         mcDrawMessage(0, 0xD, 0);
         if (padAll.pressed & 0x100) {
-            mcDelete(0, (s32) cardFileName);
+            mcDelete(0, cardFileName);
             mcUnmount(0);
             ctx->state = 1;
         }
@@ -3060,7 +3060,7 @@ s32 mcStepLoadError(McTask *arg0, s32 arg1, s32 *arg2) {
         mcDrawMessage(0, 0x35, 0);
         mcDrawMessage(0, 0xD, 0);
         if (padAll.pressed & 0x100) {
-            mcDelete(0, (s32) cardFileName);
+            mcDelete(0, cardFileName);
             mcUnmount(0);
             arg0->state = 0xF0;
         }
@@ -3200,7 +3200,7 @@ s32 mcStepSaveError(McTask *arg0, s32 arg1, s32 *arg2) {
         mcDrawMessage(0, 0x35, 0);
         mcDrawMessage(0, 0xD, 0);
         if (padAll.pressed & 0x100) {
-            mcDelete(0, (s32) cardFileName);
+            mcDelete(0, cardFileName);
             mcUnmount(0);
             arg0->state = 0xF0;
         }

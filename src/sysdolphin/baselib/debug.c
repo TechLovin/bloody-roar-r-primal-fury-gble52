@@ -3,7 +3,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "dolphin/os.h"
 
-extern void OSFillFPUContext(void *);
+void OSFillFPUContext(OSContext *context);
 
 static char dbgContext[712];
 static void (*dbgPanicCallback)(const char *, ...);

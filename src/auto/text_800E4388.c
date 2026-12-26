@@ -267,24 +267,23 @@ typedef union GXWGPipeF {
     s16 s16;
     f32 f32;
 } GXWGPipeF;
-extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 static inline void GXPosition3s16_E53D0(s16 x, s16 y, s16 z) {
-    GXWGFifoF.s16 = x;
-    GXWGFifoF.s16 = y;
-    GXWGFifoF.s16 = z;
+    GXWGFifo.s16 = x;
+    GXWGFifo.s16 = y;
+    GXWGFifo.s16 = z;
 }
 
 static inline void GXColor4u8_E53D0(u8 r, u8 g, u8 b, u8 a) {
-    GXWGFifoF.u8 = r;
-    GXWGFifoF.u8 = g;
-    GXWGFifoF.u8 = b;
-    GXWGFifoF.u8 = a;
+    GXWGFifo.u8 = r;
+    GXWGFifo.u8 = g;
+    GXWGFifo.u8 = b;
+    GXWGFifo.u8 = a;
 }
 
 static inline void GXTexCoord2f32_E53D0(f32 s, f32 t) {
-    GXWGFifoF.f32 = s;
-    GXWGFifoF.f32 = t;
+    GXWGFifo.f32 = s;
+    GXWGFifo.f32 = t;
 }
 
 /* Random angle within the owner's spread, to either side. */

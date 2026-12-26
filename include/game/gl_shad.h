@@ -10,7 +10,7 @@
 
 void modelAddShadow(Model *model, HSD_LObj *lobj, s32 index, s32 unused3);
 void modelUpdateShadows(Model *model, s32 unused1);
-HSD_LObj *lightGetNth(s32 arg0);
+HSD_LObj *lightGetNth(s32 arg0, s32 unused1);
 void modelSetShadowActive(Model *model, s32 active);
 void shadowSetFrustum(HSD_Shadow *shadow, f32 top, f32 bottom, f32 left, f32 right);
 void modelEnableShadow(Model *model);

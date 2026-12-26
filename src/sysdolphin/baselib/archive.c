@@ -114,7 +114,6 @@ void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
 }
 
 void *archiveLoadFile(const char *name) {
-    extern u32 DVDReadPrio(void *, void *, u32, u32, u32); /* used differently here than in its header */
     u32 fi[15];
     RelocFile *h;
     u32 size, off;
@@ -128,7 +127,7 @@ void *archiveLoadFile(const char *name) {
     h = (RelocFile *)HSD_MemAlloc(sizeof(RelocFile));
     if (h != NULL) {
         memset(h, 0, sizeof(RelocFile));
-        if (DVDReadPrio(fi, h, 0x20, 0, 2) != 0x20) {
+        if ((u32) DVDReadPrio((DVDFileInfo *) fi, h, 0x20, 0, 2) != 0x20) {
             OSReport("Error occured when reading file (header).");
             goto fail;
         }
@@ -142,7 +141,7 @@ void *archiveLoadFile(const char *name) {
         h->data = HSD_MemAlloc(ROUND_UP_32(size));
         if (h->data == 0) goto fail;
         h->base = NULL;
-        if (DVDReadPrio(fi, (void *)h->data, ROUND_UP_32(size), off, 2) < size) {
+        if (DVDReadPrio((DVDFileInfo *) fi, (void *)h->data, ROUND_UP_32(size), off, 2) < size) {
             OSReport("Error occured when reading file (data body).");
             goto fail;
         }
@@ -151,7 +150,7 @@ void *archiveLoadFile(const char *name) {
             size = h->n8 * 4;
             h->reloc_info = (u32 *)HSD_MemAlloc(ROUND_UP_32(size));
             if (h->reloc_info == NULL) goto fail;
-            if (DVDReadPrio(fi, h->reloc_info, ROUND_UP_32(size), off, 2) < size) {
+            if (DVDReadPrio((DVDFileInfo *) fi, h->reloc_info, ROUND_UP_32(size), off, 2) < size) {
                 OSReport("Error occured when reading file (reloc table).");
                 goto fail;
             }
@@ -161,7 +160,7 @@ void *archiveLoadFile(const char *name) {
             size = h->nC * 8;
             h->public_info = HSD_MemAlloc(ROUND_UP_32(size));
             if (h->public_info == 0) goto fail;
-            if (DVDReadPrio(fi, (void *)h->public_info, ROUND_UP_32(size), off, 2) < size) {
+            if (DVDReadPrio((DVDFileInfo *) fi, (void *)h->public_info, ROUND_UP_32(size), off, 2) < size) {
                 OSReport("Error occured when reading file (public table).");
                 goto fail;
             }
@@ -171,7 +170,7 @@ void *archiveLoadFile(const char *name) {
             size = h->n10 * 8;
             h->extern_info = HSD_MemAlloc(ROUND_UP_32(size));
             if (h->extern_info == 0) goto fail;
-            if (DVDReadPrio(fi, (void *)h->extern_info, ROUND_UP_32(size), off, 2) < size) {
+            if (DVDReadPrio((DVDFileInfo *) fi, (void *)h->extern_info, ROUND_UP_32(size), off, 2) < size) {
                 OSReport("Error occured when reading file (extern table).");
                 goto fail;
             }
@@ -181,7 +180,7 @@ void *archiveLoadFile(const char *name) {
         if (size != 0) {
             h->symbols = HSD_MemAlloc(ROUND_UP_32(size));
             if (h->symbols == 0) goto fail;
-            if (DVDReadPrio(fi, (void *)h->symbols, ROUND_UP_32(size), off, 2) < size) {
+            if (DVDReadPrio((DVDFileInfo *) fi, (void *)h->symbols, ROUND_UP_32(size), off, 2) < size) {
                 OSReport("Error occured when reading file (symbol).");
                 goto fail;
             }
@@ -217,9 +216,8 @@ void archiveFree(void *arg0) {
     }
 }
 
-void archiveLoadDefault(void) {
-    M2C_UNK archiveLoadFile();
-    archiveLoadFile();
+void *archiveLoadDefault(const char *name) {
+    return archiveLoadFile(name);
 }
 
 static char archiveExternName[0x400];

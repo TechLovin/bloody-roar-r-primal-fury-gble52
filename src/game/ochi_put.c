@@ -90,24 +90,22 @@ typedef struct Obj94B6C {
     s16 fEE;
     s16 fF0;
 } Obj94B6C;
-typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
-extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
-    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
-    GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
+    GXWGFifo.f32 = x; GXWGFifo.f32 = y; GXWGFifo.f32 = z; \
+    GXWGFifo.u8 = r; GXWGFifo.u8 = g; GXWGFifo.u8 = b; GXWGFifo.u8 = a;
 
 static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
-    GXWGFifoF.f32 = x;
-    GXWGFifoF.f32 = y;
-    GXWGFifoF.f32 = z;
+    GXWGFifo.f32 = x;
+    GXWGFifo.f32 = y;
+    GXWGFifo.f32 = z;
 }
 
 static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
-    GXWGFifoF.u8 = r;
-    GXWGFifoF.u8 = g;
-    GXWGFifoF.u8 = b;
-    GXWGFifoF.u8 = a;
+    GXWGFifo.u8 = r;
+    GXWGFifo.u8 = g;
+    GXWGFifo.u8 = b;
+    GXWGFifo.u8 = a;
 }
 
 static inline s32 eobj_check4(HSD_JObj *o) {
@@ -660,8 +658,8 @@ HSD_WObjDesc viewLightPos = { NULL, { 0.57f, 0.57f, 0.57f }, NULL };
 HSD_LObjDesc viewLightDesc = { NULL, NULL, 0xD, 0, { 255, 255, 255, 255 }, &viewLightPos, NULL, &viewLightShininess };
 HSD_LObjDesc viewAmbientDesc = { NULL, &viewLightDesc, 0, 0, { 255, 0, 0, 255 }, NULL, NULL, NULL };
 
-void viewLightCreate(void *arg0) {
-    s32 pad[2];
+void viewLightCreate(void *arg0, s32 unused1, s32 unused2) {
+    s32 pad;
     HSD_GObj *h2;
     HSD_GObj *h;
     s32 i;
@@ -833,7 +831,6 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void viewLoad(void) {
-    extern void viewLightCreate(void *, s32, s32);
     u8 sp8[0x100];
 
     viewModelGrid[0] = 0;

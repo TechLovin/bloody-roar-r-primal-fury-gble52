@@ -29,7 +29,7 @@ u16 mcQueryEncoding(s32 arg0);
 s32 mcUnmount(s32 arg0);
 s32 mcFormat(s32 arg0);
 s32 mcClose(s32 arg0);
-void mcDelete(s32 arg0, s32 arg1);
+void mcDelete(s32 arg0, char *name);
 s32 mcRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 mcWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 mcReadStat(s32 arg0);
