@@ -114,25 +114,25 @@ void HSD_ArchiveLocateExtern(HSD_Archive *archive, const char *symbols, void *ad
     }
 }
 
-HSD_Archive *archiveLoadFile(const char *name) {
-    u32 fi[15];
+HSD_Archive *archiveLoadFile(char *name) {
+    DVDFileInfo fi;
     HSD_Archive *archive;
     u32 size, off;
     u32 length;
 
     OSReport("Trying to open file %s\n", name);
-    if (!DVDOpen(name, (DVDFileInfo *) fi)) {
+    if (!DVDOpen(name, &fi)) {
         OSReport("Cannot open file.\n");
         return NULL;
     }
     archive = (HSD_Archive *) HSD_MemAlloc(sizeof(HSD_Archive));
     if (archive != NULL) {
         memset(archive, 0, sizeof(HSD_Archive));
-        if ((u32) DVDReadPrio((DVDFileInfo *) fi, archive, 0x20, 0, 2) != 0x20) {
+        if ((u32) DVDReadPrio(&fi, archive, 0x20, 0, 2) != 0x20) {
             OSReport("Error occured when reading file (header).");
             goto fail;
         }
-        length = fi[13];
+        length = fi.length;
         if (archive->header.file_size != length) {
             OSReport("Unexpected binary file size. Broken file or binary order mismatch\n");
             goto fail;
@@ -142,7 +142,7 @@ HSD_Archive *archiveLoadFile(const char *name) {
         archive->data = (u8 *) HSD_MemAlloc(ROUND_UP_32(size));
         if (archive->data == NULL) goto fail;
         archive->top_ptr = NULL;
-        if (DVDReadPrio((DVDFileInfo *) fi, archive->data, ROUND_UP_32(size), off, 2) < size) {
+        if (DVDReadPrio(&fi, archive->data, ROUND_UP_32(size), off, 2) < size) {
             OSReport("Error occured when reading file (data body).");
             goto fail;
         }
@@ -151,7 +151,7 @@ HSD_Archive *archiveLoadFile(const char *name) {
             size = archive->header.nb_reloc * sizeof(HSD_ArchiveRelocationInfo);
             archive->reloc_info = (HSD_ArchiveRelocationInfo *) HSD_MemAlloc(ROUND_UP_32(size));
             if (archive->reloc_info == NULL) goto fail;
-            if (DVDReadPrio((DVDFileInfo *) fi, archive->reloc_info, ROUND_UP_32(size), off, 2) < size) {
+            if (DVDReadPrio(&fi, archive->reloc_info, ROUND_UP_32(size), off, 2) < size) {
                 OSReport("Error occured when reading file (reloc table).");
                 goto fail;
             }
@@ -161,7 +161,7 @@ HSD_Archive *archiveLoadFile(const char *name) {
             size = archive->header.nb_public * sizeof(HSD_ArchivePublicInfo);
             archive->public_info = (HSD_ArchivePublicInfo *) HSD_MemAlloc(ROUND_UP_32(size));
             if (archive->public_info == NULL) goto fail;
-            if (DVDReadPrio((DVDFileInfo *) fi, archive->public_info, ROUND_UP_32(size), off, 2) < size) {
+            if (DVDReadPrio(&fi, archive->public_info, ROUND_UP_32(size), off, 2) < size) {
                 OSReport("Error occured when reading file (public table).");
                 goto fail;
             }
@@ -171,7 +171,7 @@ HSD_Archive *archiveLoadFile(const char *name) {
             size = archive->header.nb_extern * sizeof(HSD_ArchiveExternInfo);
             archive->extern_info = (HSD_ArchiveExternInfo *) HSD_MemAlloc(ROUND_UP_32(size));
             if (archive->extern_info == NULL) goto fail;
-            if (DVDReadPrio((DVDFileInfo *) fi, archive->extern_info, ROUND_UP_32(size), off, 2) < size) {
+            if (DVDReadPrio(&fi, archive->extern_info, ROUND_UP_32(size), off, 2) < size) {
                 OSReport("Error occured when reading file (extern table).");
                 goto fail;
             }
@@ -181,7 +181,7 @@ HSD_Archive *archiveLoadFile(const char *name) {
         if (size != 0) {
             archive->symbols = (char *) HSD_MemAlloc(ROUND_UP_32(size));
             if (archive->symbols == NULL) goto fail;
-            if (DVDReadPrio((DVDFileInfo *) fi, archive->symbols, ROUND_UP_32(size), off, 2) < size) {
+            if (DVDReadPrio(&fi, archive->symbols, ROUND_UP_32(size), off, 2) < size) {
                 OSReport("Error occured when reading file (symbol).");
                 goto fail;
             }
@@ -195,7 +195,7 @@ HSD_Archive *archiveLoadFile(const char *name) {
         }
     }
 fail:
-    DVDClose((DVDFileInfo *) fi);
+    DVDClose(&fi);
     if (archive != NULL) {
         archiveFree(archive);
     }

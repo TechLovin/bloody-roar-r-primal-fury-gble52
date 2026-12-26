@@ -78,7 +78,7 @@ void fightCamApplyZoom(void *cobj, void *eye, void *at, s32 roll, s32 fov, f32 r
 void fightCamApplyAll(FightCam *cam, HSD_CObj *cobj);
 void fightCamPrint(FightCam *cam, s32 unused1);
 void fightCamShake(s32 power, s32 dir);
-void fightCamGetTargetMtx(f32 *out, Chr *a, s32 ia, s32 ib, s32 flag);
+void fightCamGetTargetMtx(MtxPtr out, Chr *a, s32 ia, s32 ib, s32 flag);
 HSD_CObj *mirrorCamInit(void);
 HSD_CObj *camGetCObj(s32 unused);
 s32 camGetAngleY(s32 unused);

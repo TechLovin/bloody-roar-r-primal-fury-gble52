@@ -136,13 +136,13 @@ f32 DrawASCII(int ch, GXColor col, f32 px, f32 py) {
 }
 
 void perfGraphSetup(u8 lineWidth, f32 glyphW, f32 glyphH) {
-    s32 viewMtx[12];
+    Mtx viewMtx;
     perfGlyphW = glyphW;
     perfGlyphH = glyphH;
     perfLineWidth = lineWidth;
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) viewMtx);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), viewMtx);
     GXLoadPosMtxImm((f32 (*)[4]) (viewMtx), 0);
     HSD_StateSetLineWidth(perfLineWidth, 5);
     HSD_StateSetPointSize((perfLineWidth & 0x7F) << 1, 5);

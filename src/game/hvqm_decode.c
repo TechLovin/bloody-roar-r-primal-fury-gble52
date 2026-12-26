@@ -71,7 +71,7 @@ static inline s32 hvqmAudioHasRoom(MoviePlayer *movie, s32 samples) {
 }
 
 void hvqmDecodeVideo(MoviePlayer *movie, u16 format, s32 size) {
-    s32 msg;
+    OSMessage msg;
     MovieFrame **list;
     MovieFrame *s;
     s32 *p;
@@ -85,7 +85,7 @@ void hvqmDecodeVideo(MoviePlayer *movie, u16 format, s32 size) {
     base = *p;
     data = p + 1;
     while ((idx = hvqmGetFreeFrame(movie, list, movie->frameNo)) < 0) {
-        OSReceiveMessage(&hvqmDecodeWakeQueue, (OSMessage *) &msg, 1);
+        OSReceiveMessage(&hvqmDecodeWakeQueue, &msg, 1);
     }
     switch (format) {
     case 0x10:
@@ -123,7 +123,7 @@ void hvqmDecodeVideo(MoviePlayer *movie, u16 format, s32 size) {
 }
 
 void hvqmDecodeAudio(MoviePlayer *movie, u16 first, s32 size) {
-    s32 msg;
+    OSMessage msg;
     s32 *data;
     s32 samples;
     u8 *cur;
@@ -135,7 +135,7 @@ void hvqmDecodeAudio(MoviePlayer *movie, u16 first, s32 size) {
     samples = *movie->readBuf;
     data = movie->readBuf + 1;
     while (hvqmAudioHasRoom(movie, samples) == 0) {
-        OSReceiveMessage(&hvqmDecodeWakeQueue, (OSMessage *) &msg, 1);
+        OSReceiveMessage(&hvqmDecodeWakeQueue, &msg, 1);
     }
     hvqm4DecodeAudio((u8 *) data, (s16 *) movie->audioWrite, movie->header.audioChannels, first, samples, movie->adpcm);
     cur = (u8 *)movie->adpcm[movie->header.audioChannels - 1].dst;
@@ -168,11 +168,11 @@ void hvqmDecodeAudio(MoviePlayer *movie, u16 first, s32 size) {
 
 void hvqmDecodeThread(void) {
     MoviePlayer *p = hvqmWork;
-    s32 sp;
+    OSMessage sp;
     OSSendMessage(&hvqmDecodeQueue, (OSMessage) 5, 1);
     for (;;) {
-        OSReceiveMessage(&hvqmDecodeQueue, (OSMessage *) &sp, 1);
-        switch (sp) {
+        OSReceiveMessage(&hvqmDecodeQueue, &sp, 1);
+        switch ((s32) sp) {
         case 4: {
             u16 loopNo = p->decodeLoopNo;
             p->decodeLoopNo = loopNo + 1;
@@ -219,19 +219,19 @@ void hvqmDecodeWake(void) {
 }
 
 s32 hvqmDecodeStop(OSThread *thread) {
-    s32 sp;
+    OSMessage sp;
     if (hvqmWork == 0) {
         return 0;
     }
     OSCancelThread(thread);
     heapFree(&mainHeap, hvqmWork->frames);
-    while (OSReceiveMessage(&hvqmDecodeQueue, (OSMessage *) &sp, 0) != 0) {}
-    while (OSReceiveMessage(&hvqmDecodeWakeQueue, (OSMessage *) &sp, 0) != 0) {}
+    while (OSReceiveMessage(&hvqmDecodeQueue, &sp, 0) != 0) {}
+    while (OSReceiveMessage(&hvqmDecodeWakeQueue, &sp, 0) != 0) {}
     return 1;
 }
 
 OSThread *hvqmDecodeStart(MoviePlayer *p, u32 n) {
-    u8 msg[4];
+    OSMessage msg;
     u32 c, total, d, size;
     u8 *cur;
     s32 i;
@@ -306,9 +306,9 @@ OSThread *hvqmDecodeStart(MoviePlayer *p, u32 n) {
     p->blockWrite = 0;
     p->blockRead = 0;
     HVQM4SetBuffer(&p->seqObj, (SeqWork *) ((u8 *) p->blocks + ROUND_UP_32(p->blockMax * sizeof(MovieBlock))));
-    while (OSReceiveMessage(&hvqmDecodeQueue, (OSMessage *) msg, 0) != 0) {
+    while (OSReceiveMessage(&hvqmDecodeQueue, &msg, 0) != 0) {
     }
-    while (OSReceiveMessage(&hvqmDecodeWakeQueue, (OSMessage *) msg, 0) != 0) {
+    while (OSReceiveMessage(&hvqmDecodeWakeQueue, &msg, 0) != 0) {
     }
     if (OSCreateThread(&hvqmDecodeOSThread, (void *(*)(void *)) hvqmDecodeThread, 0, hvqmDecodeStack + sizeof(hvqmDecodeStack), sizeof(hvqmDecodeStack), 0x18, 1) == 0) {
         return NULL;

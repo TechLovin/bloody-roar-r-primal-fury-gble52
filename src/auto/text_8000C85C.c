@@ -28,7 +28,7 @@ typedef struct AramFiles {
 } AramFiles;
 
 static AramFiles aramFiles;
-static char aramRequest[0x20];
+static ARQRequest aramRequest;
 static u32 aramFilePeak;
 static s32 aramFileBase;
 static u32 aramFileAreaSize;
@@ -175,7 +175,7 @@ static inline AramFile *addFile(const char *name, void *buf, s32 size, s32 flags
     src = buf;
     aramFileBusy = 1;
     DCFlushRange(src, (size + 0x1F) & ~0x1F);
-    ARQPostRequest((ARQRequest *) aramRequest, 0, 0, 1, (u32)src, aramFileBase + offset, size, (ARQCallback) aramFileTransferDone);
+    ARQPostRequest(&aramRequest, 0, 0, 1, (u32)src, aramFileBase + offset, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
     advancePos(size);
@@ -301,7 +301,7 @@ static inline void readEntry(AramFile *e, void *dst) {
     s32 offset = e->offset;
     aramFileBusy = 1;
     DCInvalidateRange(dst, size);
-    ARQPostRequest((ARQRequest *) aramRequest, 0, 1, 1, aramFileBase + offset, (u32) dst, size, (ARQCallback) aramFileTransferDone);
+    ARQPostRequest(&aramRequest, 0, 1, 1, aramFileBase + offset, (u32) dst, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
@@ -319,7 +319,7 @@ u32 aramFileRead(char *name, void *dst) {
 static inline void readAram(s32 offset, void *dst, s32 size) {
     aramFileBusy = 1;
     DCInvalidateRange(dst, size);
-    ARQPostRequest((ARQRequest *) aramRequest, 0, 1, 1, aramFileBase + offset, (u32) dst, size, (ARQCallback) aramFileTransferDone);
+    ARQPostRequest(&aramRequest, 0, 1, 1, aramFileBase + offset, (u32) dst, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
@@ -334,19 +334,19 @@ s32 aramFileReadSize(char *name, void *dst, s32 offset, s32 size) {
 }
 
 /* Copies size bytes from main memory to offset in the ARAM file area and waits for the transfer. */
-static inline void writeAramReq(char *req, s32 offset, void *src, s32 size) {
+static inline void writeAramReq(ARQRequest *req, s32 offset, void *src, s32 size) {
     aramFileBusy = 1;
     DCFlushRange(src, (size + 0x1F) & ~0x1F);
-    ARQPostRequest((ARQRequest *) req, 0, 0, 1, (u32) src, aramFileBase + offset, size, (ARQCallback) aramFileTransferDone);
+    ARQPostRequest(req, 0, 0, 1, (u32) src, aramFileBase + offset, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
 
 /* readAram with the caller's ARQ request. */
-static inline void readAramReq(char *req, s32 offset, void *dst, s32 size) {
+static inline void readAramReq(ARQRequest *req, s32 offset, void *dst, s32 size) {
     aramFileBusy = 1;
     DCInvalidateRange(dst, size);
-    ARQPostRequest((ARQRequest *) req, 0, 1, 1, aramFileBase + offset, (u32) dst, size, (ARQCallback) aramFileTransferDone);
+    ARQPostRequest(req, 0, 1, 1, aramFileBase + offset, (u32) dst, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
@@ -377,9 +377,9 @@ void aramFileCompact(s32 unused0) {
             *pos += best->size;
         } else {
             buf = heapAlloc(&mainHeap, best->size);
-            readAramReq((char *) (files + 1), best->offset, buf, best->size);
+            readAramReq((ARQRequest *) (files + 1), best->offset, buf, best->size);
             best->offset = *pos;
-            writeAramReq((char *) (files + 1), best->offset, buf, best->size);
+            writeAramReq((ARQRequest *) (files + 1), best->offset, buf, best->size);
             *pos += best->size;
             heapFree(&mainHeap, buf);
         }

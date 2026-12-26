@@ -130,15 +130,15 @@ void *HSD_AllocateFifo(s32 size) {
 
 void HSD_GXInit(void) {
     static GXColor lightColor = { 0, 0, 0, 0 };
-    u8 lightObj[0x40];
+    GXLightObj lightObj;
     s32 i;
-    GXInitLightPos((GXLightObj *) lightObj, 1.0f, 0.0f, 0.0f);
-    GXInitLightDir((GXLightObj *) lightObj, 1.0f, 0.0f, 0.0f);
-    GXInitLightAttn((GXLightObj *) lightObj, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    GXInitLightColor((GXLightObj *) lightObj, lightColor);
+    GXInitLightPos(&lightObj, 1.0f, 0.0f, 0.0f);
+    GXInitLightDir(&lightObj, 1.0f, 0.0f, 0.0f);
+    GXInitLightAttn(&lightObj, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    GXInitLightColor(&lightObj, lightColor);
     i = 0;
     do {
-        GXLoadLightObjImm((GXLightObj *) lightObj, HSD_Index2LightID(i));
+        GXLoadLightObjImm(&lightObj, HSD_Index2LightID(i));
         i++;
     } while (i < 8);
     HSD_StateInvalidate(-1);

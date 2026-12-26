@@ -350,26 +350,26 @@ Model *modelGetChild(Model *model, s32 index) {
 }
 #pragma function_align 4
 
-void axisToMtxSRT(f32 *m, f32 *v, Vec *scale, Vec *pos, u32 unused) {
+void axisToMtxSRT(MtxPtr m, f32 *v, Vec *scale, Vec *pos, u32 unused) {
     f32 rot[3][4];
     f32 inv, a, b, e, t, s, c;
     s32 i;
 
     inv = 1.0f / sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-    m[0] = v[0] * inv;
-    m[4] = v[1] * inv;
-    m[8] = v[2] * inv;
-    a = m[4] * m[4];
-    b = m[8] * m[8];
+    m[0][0] = v[0] * inv;
+    m[1][0] = v[1] * inv;
+    m[2][0] = v[2] * inv;
+    a = m[1][0] * m[1][0];
+    b = m[2][0] * m[2][0];
     e = a + b;
     if (0.0f != e) {
-        t = (1.0f - m[0]) / e;
-        m[1] = -m[4];
-        m[5] = b * t + m[0];
-        m[9] = t * (-m[8] * m[4]);
-        m[2] = -m[8];
-        m[6] = t * (-m[8] * m[4]);
-        m[10] = a * t + m[0];
+        t = (1.0f - m[0][0]) / e;
+        m[0][1] = -m[1][0];
+        m[1][1] = b * t + m[0][0];
+        m[2][1] = t * (-m[2][0] * m[1][0]);
+        m[0][2] = -m[2][0];
+        m[1][2] = t * (-m[2][0] * m[1][0]);
+        m[2][2] = a * t + m[0][0];
         if (0.0f != v[3]) {
             i = ((s32)(182.04444885253906f * v[3]) + 2) >> 2;
             s = sinTable[i & 0x3FFF];
@@ -383,33 +383,33 @@ void axisToMtxSRT(f32 *m, f32 *v, Vec *scale, Vec *pos, u32 unused) {
             rot[2][0] = 0.0f;
             rot[2][1] = s;
             rot[2][2] = c;
-            PSMTXConcat((MtxPtr) m, rot, (MtxPtr) m);
+            PSMTXConcat(m, rot, m);
         }
     } else {
         i = ((s32)(182.04444885253906f * v[3]) + 2) >> 2;
         s = sinTable[i & 0x3FFF];
         c = sinTable[(i + 0x1000) & 0x3FFF];
-        m[1] = 0.0f;
-        m[2] = 0.0f;
-        m[5] = c;
-        m[6] = -s;
-        m[9] = s;
-        m[10] = c;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[1][1] = c;
+        m[1][2] = -s;
+        m[2][1] = s;
+        m[2][2] = c;
     }
     if (scale != NULL) {
-        m[0] *= scale->x;
-        m[4] *= scale->x;
-        m[8] *= scale->x;
-        m[1] *= scale->y;
-        m[5] *= scale->y;
-        m[9] *= scale->y;
-        m[2] *= scale->z;
-        m[6] *= scale->z;
-        m[10] *= scale->z;
+        m[0][0] *= scale->x;
+        m[1][0] *= scale->x;
+        m[2][0] *= scale->x;
+        m[0][1] *= scale->y;
+        m[1][1] *= scale->y;
+        m[2][1] *= scale->y;
+        m[0][2] *= scale->z;
+        m[1][2] *= scale->z;
+        m[2][2] *= scale->z;
     }
-    m[3] = pos->x;
-    m[7] = pos->y;
-    m[11] = pos->z;
+    m[0][3] = pos->x;
+    m[1][3] = pos->y;
+    m[2][3] = pos->z;
 }
 
 /* Copies a joint's pose to its JObj, unless the JObj keeps its own, and makes the matrix. */
@@ -431,7 +431,7 @@ void jointMakeMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx) {
     }
     if (!(joint->flags & 6)) {
         parent = jobj->parent;
-        axisToMtxSRT((f32 *) mtx, &joint->quat.x, &jobj->scale, &jobj->translate, (u32) ((parent != NULL && parent->scl != NULL) ? parent->scl : NULL));
+        axisToMtxSRT(mtx, &joint->quat.x, &jobj->scale, &jobj->translate, (u32) ((parent != NULL && parent->scl != NULL) ? parent->scl : NULL));
         return;
     }
     parent = jobj->parent;
@@ -461,7 +461,7 @@ static inline void makeJointMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx) {
         } else {
             scale = NULL;
         }
-        axisToMtxSRT((f32 *) mtx, &joint->quat.x, &jobj->scale, &jobj->translate, (u32) scale);
+        axisToMtxSRT(mtx, &joint->quat.x, &jobj->scale, &jobj->translate, (u32) scale);
     } else {
         if (jobjHasScale(jobj->parent)) {
             scale = jobj->parent->scl;

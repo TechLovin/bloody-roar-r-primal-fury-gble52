@@ -447,7 +447,7 @@ s32 pauseUpdate(PadInput *pad) {
 }
 
 void sysInitHSD(void) {
-    u8 sp[4];
+    HSD_GObjLibInitDataType init;
     GXRenderModeObj *p = &GXNtsc480IntDf;
     HSD_SetInitParameter(0, 0x40000);
     HSD_SetInitParameter(1, 2);
@@ -458,10 +458,10 @@ void sysInitHSD(void) {
     HSD_GXSetFifoObj(GXInit(HSD_AllocateFifo(0x40000), 0x40000));
     HSD_InitComponent();
     zlistSetMode(0, 0);
-    gobjGetInitDefaults((HSD_GObjLibInitDataType *) sp);
-    sp[0] = 0x3F;
-    sp[2] = 3;
-    HSD_GObjInit((HSD_GObjLibInitDataType *) sp);
+    gobjGetInitDefaults(&init);
+    init.p_link_max = 0x3F;
+    init.gproc_pri_max = 3;
+    HSD_GObjInit(&init);
     HSD_ObjAllocAddFree(&gobjAllocData, 0x226);
     HSD_ObjAllocAddFree(HSD_AObjGetAllocData(), 0x28A);
     HSD_ObjAllocAddFree(HSD_FObjGetAllocData(), 0xBB8);

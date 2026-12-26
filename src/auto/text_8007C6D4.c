@@ -480,9 +480,9 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         cam->joint = (s16)(*q >> 16);
         cam->enemyJoint = (s16)*q;
         if (cam->moveFlags & 0x100) {
-            fightCamGetTargetMtx((f32 *) cam->mtx, cam->chr, cam->joint, cam->enemyJoint, 1);
+            fightCamGetTargetMtx(cam->mtx, cam->chr, cam->joint, cam->enemyJoint, 1);
         } else {
-            fightCamGetTargetMtx((f32 *) cam->mtx, cam->chr, cam->joint, cam->enemyJoint, 0);
+            fightCamGetTargetMtx(cam->mtx, cam->chr, cam->joint, cam->enemyJoint, 0);
         }
         p = q + 1;
         break;

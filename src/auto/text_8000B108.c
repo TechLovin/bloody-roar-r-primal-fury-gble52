@@ -52,8 +52,8 @@ static u32 randState;
 
 void dbgReportStats(s32 level) {
     s32 debug;
-    char heapSize[4];
-    char heapTop[4];
+    s32 heapSize;
+    s32 heapTop;
 
     debug = level;
     if (debug == 0) {
@@ -61,7 +61,7 @@ void dbgReportStats(s32 level) {
     }
     if (debug != 0) {
         hsdDumpClassStat(0, 1, 1);
-        objHeapGetInfo((s32 *) heapSize, (s32 *) heapTop);
+        objHeapGetInfo(&heapSize, &heapTop);
         objAllocGetTotal();
         objHeapGetFree();
         objAllocGetUsed();

@@ -158,7 +158,7 @@ s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
     f32 c[4];
     f32 d[4];
     f32 n[4];
-    f32 m[12];
+    Mtx m;
     f32 r31, r30, r29, f;
     u32 flags;
     s32 sel;
@@ -186,8 +186,8 @@ s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
         p[0] -= b->mtx[0][3];
         p[1] -= b->mtx[1][3];
         p[2] -= b->mtx[2][3];
-        PSMTXInverse(b->mtx, (f32 (*)[4]) m);
-        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) p, (Vec *) p);
+        PSMTXInverse(b->mtx, m);
+        PSMTXMultVecSR(m, (Vec *) p, (Vec *) p);
     }
     if (a->flags & 0x400) {
         if ((flags & 0x100000) && p[1] < b->start[1]) return 0;
@@ -359,7 +359,7 @@ have:
 
 s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
     Vec p;
-    f32 m[12];
+    Mtx m;
     f32 r31, r30, f;
     u32 flags;
     s32 sel;
@@ -385,8 +385,8 @@ s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
         p.x -= b->mtx[0][3];
         p.y -= b->mtx[1][3];
         p.z -= b->mtx[2][3];
-        PSMTXInverse(b->mtx, (f32 (*)[4]) m);
-        PSMTXMultVecSR((f32 (*)[4]) m, &p, &p);
+        PSMTXInverse(b->mtx, m);
+        PSMTXMultVecSR(m, &p, &p);
     }
     r31 = 3.4028235e38f;
     sel = 0;
@@ -555,7 +555,7 @@ s32 colCapsuleSphere(ColShape *a, ColShape *b, f32 *out) {
 s32 colCapsuleBox(ColShape *a, ColShape *b, f32 *out) {
     f32 P[4];
     f32 Q[4];
-    f32 m[12];
+    Mtx m;
     s32 cnt[6] = { 0, 0, 0, 0, 0, 0 };
     u32 flags;
     s32 hit = 0;
@@ -579,9 +579,9 @@ s32 colCapsuleBox(ColShape *a, ColShape *b, f32 *out) {
         Q[0] -= b->mtx[0][3];
         Q[1] -= b->mtx[1][3];
         Q[2] -= b->mtx[2][3];
-        PSMTXInverse(b->mtx, (f32 (*)[4]) m);
-        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) P, (Vec *) P);
-        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) Q, (Vec *) Q);
+        PSMTXInverse(b->mtx, m);
+        PSMTXMultVecSR(m, (Vec *) P, (Vec *) P);
+        PSMTXMultVecSR(m, (Vec *) Q, (Vec *) Q);
     }
     if (a->radius) {
         if (P[0] <= b->start[0]) cnt[0]++;
@@ -709,7 +709,7 @@ s32 colCapsuleBox(ColShape *a, ColShape *b, f32 *out) {
 s32 colCapsuleBox2(ColShape *a, ColShape *b, f32 *out) {
     f32 P[4];
     f32 Q[4];
-    f32 m[12];
+    Mtx m;
     u32 flags;
     s32 hit = 0;
     s32 miss = 0;
@@ -733,9 +733,9 @@ s32 colCapsuleBox2(ColShape *a, ColShape *b, f32 *out) {
         Q[0] -= b->mtx[0][3];
         Q[1] -= b->mtx[1][3];
         Q[2] -= b->mtx[2][3];
-        PSMTXInverse(b->mtx, (f32 (*)[4]) m);
-        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) P, (Vec *) P);
-        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) Q, (Vec *) Q);
+        PSMTXInverse(b->mtx, m);
+        PSMTXMultVecSR(m, (Vec *) P, (Vec *) P);
+        PSMTXMultVecSR(m, (Vec *) Q, (Vec *) Q);
     }
     flags = b->flags;
     if (flags & 0x100000) {

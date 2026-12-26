@@ -284,7 +284,7 @@ void dbgDrawBox(s32 unused, void *m, Vec *a, Vec *b, u32 color, u32 flags);
 void dbgDrawCircle(s32 unused, Vec *pos, s32 color, f32 radius);
 void dbgDrawQuad(s32 unused, void *m, void *colors, f32 a, f32 b);
 void dbgDrawTriangle(s32 unused, void *m, void *colors, f32 a, f32 b);
-void dbgDrawDisc(s32 a0, void *a1, s32 a2, s32 a3, f32 off);
+void dbgDrawDisc(s32 unused0, MtxPtr m, u32 centerColor, u32 rimColor, f32 yOffset);
 void textRomSetFlags(s32 flags);
 void romFontLoad(s32 expand);
 void fn_800AFCDC(void);

@@ -110,7 +110,7 @@ void vec2Lerp(Vec *out, Vec *a, Vec *b, f32 t) {
     out->y = t * a->y + u * b->y;
 }
 
-void mtxFromYAxis(f32 *out, Vec *in) {
+void mtxFromYAxis(MtxPtr out, Vec *in) {
     f32 y[3], x[3], z[3];
     f32 len;
 
@@ -141,15 +141,15 @@ void mtxFromYAxis(f32 *out, Vec *in) {
         z[1] *= len;
         z[2] *= len;
     }
-    out[0] = x[0];
-    out[4] = x[1];
-    out[8] = x[2];
-    out[1] = y[0];
-    out[5] = y[1];
-    out[9] = y[2];
-    out[2] = z[0];
-    out[6] = z[1];
-    out[10] = z[2];
+    out[0][0] = x[0];
+    out[1][0] = x[1];
+    out[2][0] = x[2];
+    out[0][1] = y[0];
+    out[1][1] = y[1];
+    out[2][1] = y[2];
+    out[0][2] = z[0];
+    out[1][2] = z[1];
+    out[2][2] = z[2];
 }
 
 void mtxFromYDir(f32 *mtx, Vec *dir) {

@@ -347,7 +347,7 @@ void versusTestCamGetUp(DebugCam *cam, void *up) {
     Vec a;
     Vec b;
     Vec q;
-    f32 m[12];
+    Mtx m;
 
     versusTestCamGetDir(cam, &a);
     if (1.0 - fabsf(a.y) < 0.0001) {
@@ -359,8 +359,8 @@ void versusTestCamGetUp(DebugCam *cam, void *up) {
         b.x = a.x * (-a.y / b.y);
         b.z = a.z * (-a.y / b.y);
     }
-    PSMTXRotAxisRad((f32 (*)[4]) m, &a, -cam->roll);
-    PSMTXMultVecSR((f32 (*)[4]) m, &b, &q);
+    PSMTXRotAxisRad(m, &a, -cam->roll);
+    PSMTXMultVecSR(m, &b, &q);
     PSVECNormalize(&q, up);
 }
 
@@ -439,13 +439,13 @@ void fn_8008C3C8(HSD_GObj *unused0) {
 }
 
 void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
-    u8 mtx[0x30];
+    Mtx mtx;
     s32 i;
     f32 lim, nlim, x;
     if (versusTestGridFrame > 10) {
         HSD_StateInitDirect(0, 2);
-        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
-        GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
+        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+        GXLoadPosMtxImm(mtx, 0);
         HSD_StateSetLineWidth(0xC, 5);
         GXBegin(0xA8, 0, 6);
         PV_80091CEC(-5.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
@@ -456,8 +456,8 @@ void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
         PV_80091CEC(0.0f, 0.0f, 5.0f, 0, 0, 0xFF, 0xFF)
         HSD_StateInitDirect(0, 2);
         HSD_StateSetZMode(1, 3, 1);
-        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
-        GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
+        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+        GXLoadPosMtxImm(mtx, 0);
         HSD_StateSetLineWidth(6, 5);
         GXBegin(0xA8, 0, 0x54);
         lim = 100.0f;

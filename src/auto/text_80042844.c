@@ -94,7 +94,7 @@ void fightCamGetUp(FightCam *cam, void *up) {
     Vec a;
     Vec b;
     Vec q;
-    f32 m[12];
+    Mtx m;
 
     PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, &a);
     PSVECNormalize(&a, &a);
@@ -107,8 +107,8 @@ void fightCamGetUp(FightCam *cam, void *up) {
         b.x = a.x * (-a.y / b.y);
         b.z = a.z * (-a.y / b.y);
     }
-    PSMTXRotAxisRad((f32 (*)[4]) m, &a, -cam->roll);
-    PSMTXMultVecSR((f32 (*)[4]) m, &b, &q);
+    PSMTXRotAxisRad(m, &a, -cam->roll);
+    PSMTXMultVecSR(m, &b, &q);
     PSVECNormalize(&q, up);
 }
 
@@ -410,9 +410,9 @@ void fightCamInterp(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
 
 void fightCamUpdateScript(FightCam *cam, s32 unused1) {
     if (cam->moveFlags & 0x100) {
-        fightCamGetTargetMtx((f32 *) cam->mtx, cam->chr, cam->joint, cam->enemyJoint, 1);
+        fightCamGetTargetMtx(cam->mtx, cam->chr, cam->joint, cam->enemyJoint, 1);
     } else {
-        fightCamGetTargetMtx((f32 *) cam->mtx, cam->chr, cam->joint, cam->enemyJoint, 0);
+        fightCamGetTargetMtx(cam->mtx, cam->chr, cam->joint, cam->enemyJoint, 0);
     }
     if (cam->moveFlags & 1) {
         if (cam->moveFlags & 0x800) {
@@ -673,9 +673,9 @@ static inline void camVecCross(Vec *out, Vec *a, Vec *b) {
 }
 
 /* Rotation about the y axis; a full turn is 0x10000. */
-static inline void camMtxRotY(f32 *mtx, s32 angle) {
+static inline void camMtxRotY(MtxPtr mtx, s32 angle) {
     s32 i = (angle + 2) >> 2;
-    PSMTXRotTrig((f32 (*)[4]) mtx, 'Y', sinTable[i & 0x3FFF], sinTable[(i + 0x1000) & 0x3FFF]);
+    PSMTXRotTrig(mtx, 'Y', sinTable[i & 0x3FFF], sinTable[(i + 0x1000) & 0x3FFF]);
 }
 
 static inline f32 camVecLength(Vec *v) {
@@ -697,7 +697,7 @@ void fightCamUpdate(FightCam *cam, s32 unused1) {
     Vec d;
     f32 up[3];
     Vec dir;
-    f32 mtx[12];
+    Mtx mtx;
     Chr *o1 = cam->targets[0];
     Chr *o2 = cam->targets[1];
     f32 base = stageGetGroundY(0);
@@ -789,7 +789,7 @@ void fightCamUpdate(FightCam *cam, s32 unused1) {
     }
     if (angle != 0) {
         camMtxRotY(mtx, angle);
-        PSMTXMultVec((f32 (*)[4]) mtx, &dir, &dir);
+        PSMTXMultVec(mtx, &dir, &dir);
     }
     if (pauseState.active == 0 && cam->angleSpeed != 0) {
         cam->angle += cam->angleSpeed;
@@ -1130,8 +1130,8 @@ static inline s32 camCheckJoint(Model *model, s32 idx) {
     return idx;
 }
 
-static inline f32 *camJointMtx(ModelJoint *joint) {
-    return joint->jobj->mtx[0];
+static inline MtxPtr camJointMtx(ModelJoint *joint) {
+    return joint->jobj->mtx;
 }
 
 static inline ModelJoint *camJointAt(ModelJoint *joint, s32 idx) {
@@ -1147,29 +1147,29 @@ static inline void camVecNormalize(Vec *v) {
 }
 
 /* Joint axes are stored y, z, x. */
-static inline void camCopyJointMtx(f32 *out, f32 *m, f32 *pos) {
-    out[0] = m[2]; out[1] = m[0]; out[2] = m[1]; out[3] = pos[3];
-    out[4] = m[6]; out[5] = m[4]; out[6] = m[5]; out[7] = pos[7];
-    out[8] = m[10]; out[9] = m[8]; out[10] = m[9]; out[11] = pos[11];
+static inline void camCopyJointMtx(MtxPtr out, MtxPtr m, MtxPtr pos) {
+    out[0][0] = m[0][2]; out[0][1] = m[0][0]; out[0][2] = m[0][1]; out[0][3] = pos[0][3];
+    out[1][0] = m[1][2]; out[1][1] = m[1][0]; out[1][2] = m[1][1]; out[1][3] = pos[1][3];
+    out[2][0] = m[2][2]; out[2][1] = m[2][0]; out[2][2] = m[2][1]; out[2][3] = pos[2][3];
 }
 
-static inline void camFlipMtx(f32 *m) {
-    m[0] *= -1.0f;
-    m[4] *= -1.0f;
-    m[8] *= -1.0f;
+static inline void camFlipMtx(MtxPtr m) {
+    m[0][0] *= -1.0f;
+    m[1][0] *= -1.0f;
+    m[2][0] *= -1.0f;
 }
 
-static inline void camSetMtxAxes(f32 *m, Vec *x, Vec *y, Vec *z) {
-    m[0] = x->x; m[1] = y->x; m[2] = z->x;
-    m[4] = x->y; m[5] = y->y; m[6] = z->y;
-    m[8] = x->z; m[9] = y->z; m[10] = z->z;
+static inline void camSetMtxAxes(MtxPtr m, Vec *x, Vec *y, Vec *z) {
+    m[0][0] = x->x; m[0][1] = y->x; m[0][2] = z->x;
+    m[1][0] = x->y; m[1][1] = y->y; m[1][2] = z->y;
+    m[2][0] = x->z; m[2][1] = y->z; m[2][2] = z->z;
 }
 
-void fightCamGetTargetMtx(f32 *out, Chr *a, s32 ia, s32 ib, s32 flag) {
+void fightCamGetTargetMtx(MtxPtr out, Chr *a, s32 ia, s32 ib, s32 flag) {
     s32 ra = -1;
     s32 rb = -1;
-    f32 *ma;
-    f32 *mb;
+    MtxPtr ma;
+    MtxPtr mb;
     Chr *b;
     s32 flip = 0;
     f32 x[3];
@@ -1177,29 +1177,29 @@ void fightCamGetTargetMtx(f32 *out, Chr *a, s32 ia, s32 ib, s32 flag) {
     f32 z[3];
 
     if (ia < 0 && ib < 0) {
-        PSMTXIdentity((f32 (*)[4]) out);
-        out[7] = stageGetGroundY(0);
+        PSMTXIdentity(out);
+        out[1][3] = stageGetGroundY(0);
         return;
     }
     b = a->enemy;
     if (a != NULL && ia >= 0) {
         ia = camCheckJoint(a->model, ia);
-        ma = camJointAt(a->model->joints, ia)->jobj->mtx[0];
+        ma = camJointAt(a->model->joints, ia)->jobj->mtx;
         ra = ia;
     }
     if (b != NULL && ib >= 0) {
         ib = camCheckJoint(b->model, ib);
-        mb = camJointAt(b->model->joints, ib)->jobj->mtx[0];
+        mb = camJointAt(b->model->joints, ib)->jobj->mtx;
         rb = ib;
     }
     if (ra >= 0 && rb >= 0) {
         /* Halfway between the two joints, x axis along the line through them. */
-        out[3] = 0.5f * (ma[3] - mb[3]) + mb[3];
-        out[7] = 0.5f * (ma[7] - mb[7]) + mb[7];
-        out[11] = 0.5f * (ma[11] - mb[11]) + mb[11];
-        x[0] = mb[3] - ma[3];
-        x[1] = mb[7] - ma[7];
-        x[2] = mb[11] - ma[11];
+        out[0][3] = 0.5f * (ma[0][3] - mb[0][3]) + mb[0][3];
+        out[1][3] = 0.5f * (ma[1][3] - mb[1][3]) + mb[1][3];
+        out[2][3] = 0.5f * (ma[2][3] - mb[2][3]) + mb[2][3];
+        x[0] = mb[0][3] - ma[0][3];
+        x[1] = mb[1][3] - ma[1][3];
+        x[2] = mb[2][3] - ma[2][3];
         camVecNormalize((Vec *)x);
         camVecSet((Vec *)y, 0.0f, 1.0f, 0.0f);
         camVecCross((Vec *)z, (Vec *)x, (Vec *)y);
@@ -1237,18 +1237,18 @@ void fightCamGetTargetMtx(f32 *out, Chr *a, s32 ia, s32 ib, s32 flag) {
     if (flag != 0) {
         /* Keep the matrix upright. */
         camVecSet((Vec *)y, 0.0f, 1.0f, 0.0f);
-        if (__fabsf(out[4]) > 0.9f) {
-            z[0] = out[2];
-            z[1] = out[6];
-            z[2] = out[10];
+        if (__fabsf(out[1][0]) > 0.9f) {
+            z[0] = out[0][2];
+            z[1] = out[1][2];
+            z[2] = out[2][2];
             camVecCross((Vec *)x, (Vec *)y, (Vec *)z);
             camVecNormalize((Vec *)x);
             camVecCross((Vec *)z, (Vec *)x, (Vec *)y);
             camVecNormalize((Vec *)z);
         } else {
-            x[0] = out[0];
-            x[1] = out[4];
-            x[2] = out[8];
+            x[0] = out[0][0];
+            x[1] = out[1][0];
+            x[2] = out[2][0];
             camVecCross((Vec *)z, (Vec *)x, (Vec *)y);
             camVecNormalize((Vec *)z);
             camVecCross((Vec *)x, (Vec *)y, (Vec *)z);

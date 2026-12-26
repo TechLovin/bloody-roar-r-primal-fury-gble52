@@ -2840,7 +2840,7 @@ void drawSetScissor(s16 left, s16 right, s16 top, s16 bottom) {
     w2 = w - x;
     h2 = h - y;
     GXGetScissor(&drawSavedScissorX, &drawSavedScissorY, &drawSavedScissorW, &drawSavedScissorH);
-    GXSetScissor(__cvt_fp2unsigned(x), __cvt_fp2unsigned(y), __cvt_fp2unsigned(w2), __cvt_fp2unsigned(h2));
+    GXSetScissor(x, y, w2, h2);
 }
 
 void drawCamFreeData(void *data) {
@@ -3003,7 +3003,7 @@ s32 camSetupScaled(HSD_CObj *cobj) {
         bottom = cobj->scissor.bottom * sy;
         w = right - left;
         h = bottom - top;
-        GXSetScissor(__cvt_fp2unsigned(left), __cvt_fp2unsigned(top), __cvt_fp2unsigned(w), __cvt_fp2unsigned(h));
+        GXSetScissor(left, top, w, h);
     }
     GXSetProjection(mtx, makeProjectionMtx(cobj, mtx));
     HSD_CObjSetupViewingMtx(cobj);
@@ -4236,15 +4236,16 @@ void dbgDrawTriangle(s32 unused, void *m, void *colors, f32 a, f32 b) {
     primAddTriStrip(v, colors, NULL, NULL, NULL, 3, 0, 0, k);
 }
 
-void dbgDrawDisc(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
-    f32 mtx[14];
+void dbgDrawDisc(s32 unused0, MtxPtr m, u32 centerColor, u32 rimColor, f32 yOffset) {
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
+    Mtx mtx;
     Vec v[18];
-    s32 list[18];
+    s32 colors[18];
     f32 ang;
     int i;
 
-    list[0] = a2;
-    for (i = 1; i < 18; i++) list[i] = a3;
+    colors[0] = centerColor;
+    for (i = 1; i < 18; i++) colors[i] = rimColor;
     vecZero(v);
     ang = 0.0f;
     for (i = 0; i < 17; i++) {
@@ -4254,11 +4255,11 @@ void dbgDrawDisc(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
         if (ang >= 360.0f) ang -= 360.0f;
         ang += 22.5f;
     }
-    PSMTXCopy(a1, (f32 (*)[4]) mtx);
-    mtx[7] += off;
-    for (i = 0; i < 18; i++) PSMTXMultVec((f32 (*)[4]) mtx, (Vec *) &v[i], (Vec *) &v[i]);
-    primAddTriFan(v, list, 0, 0, 0, 18, 0, 0, 0x216);
-    for (i = 0; i < 16; i++) primAddLine((Vec *) v, (Vec *) &v[i + 1], a3, a3, 6, 0x17);
+    PSMTXCopy(m, mtx);
+    mtx[1][3] += yOffset;
+    for (i = 0; i < 18; i++) PSMTXMultVec(mtx, &v[i], &v[i]);
+    primAddTriFan(v, colors, 0, 0, 0, 18, 0, 0, 0x216);
+    for (i = 0; i < 16; i++) primAddLine(v, &v[i + 1], rimColor, rimColor, 6, 0x17);
 }
 
 void textRomSetFlags(s32 flags) {
@@ -4340,17 +4341,17 @@ s32 romFontFree(void) {
 }
 
 void textRomSetup(u8 *image, s32 tevMode) {
-    u8 texObj[0x20];
-    u8 mtx[0x30];
+    GXTexObj texObj;
+    Mtx mtx;
 
     if (romFontData != NULL) {
         GXSetNumTexGens(1);
-        PSMTXIdentity((f32 (*)[4]) &mtx);
-        GXLoadTexMtxImm((f32 (*)[4]) &mtx, 0x1E, 1);
+        PSMTXIdentity(mtx);
+        GXLoadTexMtxImm(mtx, 0x1E, 1);
         GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-        GXInitTexObj((GXTexObj *) &texObj, image, romFontData->cellWidth, romFontData->cellHeight, romFontData->sheetFormat, 0, 0, 0);
-        GXInitTexObjLOD((GXTexObj *) &texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-        GXLoadTexObj((GXTexObj *) &texObj, 0);
+        GXInitTexObj(&texObj, image, romFontData->cellWidth, romFontData->cellHeight, romFontData->sheetFormat, 0, 0, 0);
+        GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+        GXLoadTexObj(&texObj, 0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0, 0, 4);
         texSetTevMode(tevMode);
@@ -4363,19 +4364,19 @@ void textRomSetup(u8 *image, s32 tevMode) {
 }
 
 void textRomSetTexture(u32 image, s32 tevMode) {
-    u8 texObj[0x20];
-    u8 mtx[0x30];
+    GXTexObj texObj;
+    Mtx mtx;
 
     if (textRomTexture != image) {
         textRomTexture = image;
         if (romFontData != NULL) {
             GXSetNumTexGens(1);
-            PSMTXIdentity((f32 (*)[4]) &mtx);
-            GXLoadTexMtxImm((f32 (*)[4]) &mtx, 0x1E, 1);
+            PSMTXIdentity(mtx);
+            GXLoadTexMtxImm(mtx, 0x1E, 1);
             GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-            GXInitTexObj((GXTexObj *) &texObj, (void *) image, romFontData->sheetWidth, romFontData->sheetHeight, romFontData->sheetFormat, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) &texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) &texObj, 0);
+            GXInitTexObj(&texObj, (void *) image, romFontData->sheetWidth, romFontData->sheetHeight, romFontData->sheetFormat, 0, 0, 0);
+            GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj(&texObj, 0);
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(tevMode);

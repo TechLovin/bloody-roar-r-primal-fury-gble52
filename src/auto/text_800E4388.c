@@ -580,7 +580,7 @@ static GXColor fxBoltAmbient = { 0, 0, 0, 0xFF };
 static GXColor fxBoltColor = { 0xFF, 0xFF, 0xFF, 0 };
 
 void fxBoltSetupGX(s32 flags) {
-    s32 mtx[12];
+    Mtx mtx;
     u32 zTest;
 
     GXSetNumChans(1);
@@ -611,10 +611,10 @@ void fxBoltSetupGX(s32 flags) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    PSMTXIdentity((f32 (*)[4]) mtx);
-    GXLoadTexMtxImm((f32 (*)[4]) mtx, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
-    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
+    PSMTXIdentity(mtx);
+    GXLoadTexMtxImm(mtx, 0x1E, 1);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+    GXLoadPosMtxImm(mtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();

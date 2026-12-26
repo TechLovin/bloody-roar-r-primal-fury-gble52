@@ -74,7 +74,7 @@ void vecFromPolarDeg(Vec *out, f32 x, f32 y);
 void vecFromPolar(Vec *out, s32 x, s32 y);
 void vecFromPolarX(Vec *out, s32 x, s32 y);
 void vec2Lerp(Vec *out, Vec *a, Vec *b, f32 t);
-void mtxFromYAxis(f32 *out, Vec *in);
+void mtxFromYAxis(MtxPtr out, Vec *in);
 void mtxFromYDir(f32 *mtx, Vec *dir);
 void mtxFromAxisDir(f32 *mtx, s32 axis, Vec *dir);
 MtxPtr modelGetMappedJointMtx(Motion *motion, Model *model, s32 joint);

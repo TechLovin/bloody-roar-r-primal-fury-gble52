@@ -116,8 +116,8 @@ void texPrintInfo(Txg *table, s32 no, s32 img, s32 pal, s32 unused4) {
 
 void texDrawPreview(Txg *table, s32 no, s32 img, s32 pal, s32 unused4) {
     f32 vmtx[3][4];
-    char tlut[12];
-    char tex[0x20];
+    GXTlutObj tlut;
+    GXTexObj tex;
     f32 tmtx[3][4];
     TxgEntry *image = table->entries[no];
     void **palette;
@@ -161,9 +161,9 @@ void texDrawPreview(Txg *table, s32 no, s32 img, s32 pal, s32 unused4) {
     case 8:
     case 9:
         palette = (void **) &image->data[image->count];
-        GXInitTlutObj((GXTlutObj *) tlut, palette[pal], image->tlutFormat, image->type == 8 ? 0x10 : 0x100);
-        GXLoadTlut((GXTlutObj *) tlut, 0);
-        GXInitTexObjCI((GXTexObj *) tex, (void *) image->data[img], image->width, image->height, image->type, 0, 0, 0, 0);
+        GXInitTlutObj(&tlut, palette[pal], image->tlutFormat, image->type == 8 ? 0x10 : 0x100);
+        GXLoadTlut(&tlut, 0);
+        GXInitTexObjCI(&tex, (void *) image->data[img], image->width, image->height, image->type, 0, 0, 0, 0);
         break;
     case 0:
     case 1:
@@ -173,13 +173,13 @@ void texDrawPreview(Txg *table, s32 no, s32 img, s32 pal, s32 unused4) {
     case 5:
     case 6:
     case 14:
-        GXInitTexObj((GXTexObj *) tex, (void *) image->data[img], image->width, image->height, image->type, 0, 0, 0);
+        GXInitTexObj(&tex, (void *) image->data[img], image->width, image->height, image->type, 0, 0, 0);
         break;
     default:
         __assert("gl_tex.c", 0x14A, "0");
         break;
     }
-    GXLoadTexObj((GXTexObj *) tex, 0);
+    GXLoadTexObj(&tex, 0);
     GXCallDisplayList(tex_dlist, 0x20);
     HSD_StateInvalidate(-1);
 }

@@ -47,7 +47,7 @@ typedef struct HSD_Archive {
 
 typedef HSD_Archive *(*CreateArchiveFn)(const char *, void *);
 
-HSD_Archive *archiveLoadFile(const char *name);
+HSD_Archive *archiveLoadFile(char *name);
 s32 HSD_ArchiveParse(HSD_Archive *archive, u8 *src, u32 file_size);
 void *HSD_ArchiveGetPublicAddress(HSD_Archive *archive, const char *symbols);
 char *HSD_ArchiveGetExtern(HSD_Archive *archive, s32 offset);

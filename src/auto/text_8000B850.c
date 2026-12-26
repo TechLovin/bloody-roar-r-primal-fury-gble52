@@ -113,16 +113,16 @@ s32 F_LoadSize(char *name, void *dst, s32 offset, s32 size) {
 }
 
 s32 dvdFileLoadSize(char *path, void *dst, s32 offset, s32 size) {
-    u8 file[0x40];
+    DVDFileInfo file;
     s32 alignedSize;
     char *name = path;
 
-    if (DVDOpen(name, (DVDFileInfo *) file) == 0) {
+    if (DVDOpen(name, &file) == 0) {
         dbgPanic("\"%s\" file not found\n", name);
     }
     alignedSize = (size + 0x1F) & 0xFFFFFFE0;
-    DVDReadPrio((DVDFileInfo *) file, dst, alignedSize, offset, 2);
-    DVDClose((DVDFileInfo *) file);
+    DVDReadPrio(&file, dst, alignedSize, offset, 2);
+    DVDClose(&file);
     return alignedSize;
 }
 

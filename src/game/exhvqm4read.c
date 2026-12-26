@@ -90,7 +90,7 @@ s32 hvqmReadRelease(s32 size) {
 
 void *hvqmReadThread(void *unused) {
     MoviePlayer *p = hvqmWork;
-    s32 sp;
+    OSMessage sp;
     s32 r28;
     u32 r27;
     s32 r26;
@@ -116,8 +116,8 @@ void *hvqmReadThread(void *unused) {
     OSSendMessage(&hvqmReadDoneQueue, 0, 1);
     r26 = 0;
     for (;;) {
-        OSReceiveMessage(&hvqmReadDoneQueue, (OSMessage *) &sp, 1);
-        switch (sp) {
+        OSReceiveMessage(&hvqmReadDoneQueue, &sp, 1);
+        switch ((s32) sp) {
         case 3:
             break;
         case 5:
@@ -157,13 +157,13 @@ void *hvqmReadThread(void *unused) {
             }
             break;
         case 2:
-            OSReceiveMessage(&hvqmReadDoneQueue, (OSMessage *) &sp, 1);
-            if (sp == 3) sp = 0;
-            OSSendMessage(&hvqmReadDoneQueue, (OSMessage) sp, 1);
+            OSReceiveMessage(&hvqmReadDoneQueue, &sp, 1);
+            if ((s32) sp == 3) sp = 0;
+            OSSendMessage(&hvqmReadDoneQueue, sp, 1);
             break;
         case 4:
             hvqmReadStatus = 1;
-            while (OSReceiveMessage(&hvqmReadDoneQueue, (OSMessage *) &sp, 1) != 0) {}
+            while (OSReceiveMessage(&hvqmReadDoneQueue, &sp, 1) != 0) {}
             break;
         default:
             OSPanic("exhvqm4read.c", 0x195, "Undfined message\n");
@@ -220,7 +220,7 @@ s32 hvqmRead(void *dst, s32 size) {
 }
 
 s32 hvqmReadStop(OSThread *thread) {
-    s32 sp;
+    OSMessage sp;
     if (hvqmWork == 0) {
         return 0;
     }
@@ -230,12 +230,12 @@ s32 hvqmReadStop(OSThread *thread) {
     hvqmReadBlocks = 0;
     hvqmReadBuffer = 0;
     hvqmReadFile = 0;
-    while (OSReceiveMessage(&hvqmReadDoneQueue, (OSMessage *) &sp, 0) != 0) {}
+    while (OSReceiveMessage(&hvqmReadDoneQueue, &sp, 0) != 0) {}
     return 1;
 }
 
 OSThread *hvqmReadStart(MoviePlayer *player, char *name, s32 blockSize, s32 blockCount) {
-    s32 msg;
+    OSMessage msg;
     s32 size;
 
     if (hvqmReadBuffer != 0) {
@@ -260,7 +260,7 @@ OSThread *hvqmReadStart(MoviePlayer *player, char *name, s32 blockSize, s32 bloc
         hvqmReadBuffer = 0;
         return 0;
     }
-    while (OSReceiveMessage(&hvqmReadDoneQueue, (OSMessage *) &msg, 0) != 0) {
+    while (OSReceiveMessage(&hvqmReadDoneQueue, &msg, 0) != 0) {
     }
     player->readLoopNo = 0;
     hvqmReadStatus = 0;

@@ -78,8 +78,8 @@ typedef struct ViewModel {
 
 void viewDrawTexture(HSD_TObj *obj) {
     f32 vmtx[3][4];
-    char tlut[12];
-    char tex[0x20];
+    GXTlutObj tlut;
+    GXTexObj tex;
     f32 tmtx[3][4];
 
     put_vtx[0][0] = obj->imagedesc->width / 20.0f;
@@ -117,42 +117,42 @@ void viewDrawTexture(HSD_TObj *obj) {
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     switch (obj->imagedesc->format) {
     case 8: case 9:
-        GXInitTlutObj((GXTlutObj *) tlut, obj->tlut->lut, obj->tlut->fmt, obj->tlut->n_entries);
-        GXLoadTlut((GXTlutObj *) tlut, obj->tlut->tlut_name);
-        GXInitTexObjCI((GXTexObj *) tex, obj->imagedesc->img_ptr, obj->imagedesc->width, obj->imagedesc->height, obj->imagedesc->format, 0, 0, 0, 0);
+        GXInitTlutObj(&tlut, obj->tlut->lut, obj->tlut->fmt, obj->tlut->n_entries);
+        GXLoadTlut(&tlut, obj->tlut->tlut_name);
+        GXInitTexObjCI(&tex, obj->imagedesc->img_ptr, obj->imagedesc->width, obj->imagedesc->height, obj->imagedesc->format, 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj((GXTexObj *) tex, obj->imagedesc->img_ptr, obj->imagedesc->width, obj->imagedesc->height, obj->imagedesc->format, 0, 0, 0);
+        GXInitTexObj(&tex, obj->imagedesc->img_ptr, obj->imagedesc->width, obj->imagedesc->height, obj->imagedesc->format, 0, 0, 0);
         break;
     default:
         __assert("ochi_put.c", 0x77, "0");
         break;
     }
-    GXLoadTexObj((GXTexObj *) tex, 0);
+    GXLoadTexObj(&tex, 0);
     GXCallDisplayList(put_dlist, 0x20);
     HSD_StateInvalidate(-1);
 }
 
 void viewDrawJoint(HSD_JObj *p) {
-    u8 mtx[0x30];
+    Mtx mtx;
     s32 sp8[1];
     f32 x, y, z;
 
     sp8[0] = 0;
     HSD_StateInitDirect(0, 2);
     HSD_StateSetLineWidth(6, 5);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
-    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+    GXLoadPosMtxImm(mtx, 0);
     GXBegin(0xA8, 0, 2);
     z = p->mtx[2][3];
     y = p->mtx[1][3];
     x = p->mtx[0][3];
     PV_80091CEC(x, y, z, 0x40, 0x40, 0x40, 0xFF)
     PV_80091CEC(x, 0.0f, z, 0x40, 0x40, 0x40, 0xFF)
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
     HSD_JObjSetupMatrix(p);
-    PSMTXConcat((f32 (*)[4]) mtx, p->mtx, (f32 (*)[4]) mtx);
-    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
+    PSMTXConcat(mtx, p->mtx, mtx);
+    GXLoadPosMtxImm(mtx, 0);
     GXBegin(0xA8, 0, 6);
     PV_80091CEC(0.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
     PV_80091CEC(5.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
@@ -164,10 +164,10 @@ void viewDrawJoint(HSD_JObj *p) {
 
 void viewDrawCross(Vec *p, u8 r, u8 g, u8 b, u8 a) {
     f32 d = 1.0f;
-    u8 mtx[0x30];
+    Mtx mtx;
     HSD_StateInitDirect(0, 2);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
-    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+    GXLoadPosMtxImm(mtx, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
     GXPosition3f32(p->x + d, p->y, p->z);
@@ -190,10 +190,10 @@ void viewDrawCross(Vec *p, u8 r, u8 g, u8 b, u8 a) {
 }
 
 void viewDrawAxes(void) {
-    u8 mtx[0x30];
+    Mtx mtx;
     HSD_StateInitDirect(0, 2);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
-    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+    GXLoadPosMtxImm(mtx, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
     PV_80091CEC(0.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
@@ -206,12 +206,12 @@ void viewDrawAxes(void) {
 
 void viewDrawGrid(void) {
     f32 lim = 200.0f;
-    u8 mtx[0x30];
+    Mtx mtx;
     s32 i;
     HSD_StateInitDirect(0, 2);
     HSD_StateSetZMode(1, 3, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
-    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+    GXLoadPosMtxImm(mtx, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 0xA4);
     for (i = -20; i < 21; i++) {
@@ -231,7 +231,7 @@ void viewCamGetUp(DebugCam *cam, Vec *up) {
     Vec a;
     Vec b;
     Vec q;
-    f32 m[12];
+    Mtx m;
 
     PSVECSubtract(&cam->interest, &cam->eye, &a);
     PSVECNormalize(&a, &a);
@@ -244,8 +244,8 @@ void viewCamGetUp(DebugCam *cam, Vec *up) {
         b.x = a.x * (-a.y / b.y);
         b.z = a.z * (-a.y / b.y);
     }
-    PSMTXRotAxisRad((f32 (*)[4]) m, &a, -cam->roll);
-    PSMTXMultVecSR((f32 (*)[4]) m, &b, &q);
+    PSMTXRotAxisRad(m, &a, -cam->roll);
+    PSMTXMultVecSR(m, &b, &q);
     PSVECNormalize(&q, up);
 }
 

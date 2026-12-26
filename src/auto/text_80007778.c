@@ -228,7 +228,7 @@ s32 heapCountUsed(Heap *heap) {
 }
 
 void heapDrawMap(Heap *heap, s32 x0, s32 y) {
-    char mtx[0x30];
+    Mtx mtx;
     u32 unit;
     HeapBlk *n;
     char *base;
@@ -237,8 +237,8 @@ void heapDrawMap(Heap *heap, s32 x0, s32 y) {
     base = (char *) heap->list.next;
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
-    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+    GXLoadPosMtxImm(mtx, 0);
     HSD_SetupRenderMode(0x68000002);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);

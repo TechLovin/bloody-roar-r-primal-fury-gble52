@@ -507,7 +507,7 @@ void testCamInput(HSD_GObj *gobj, s32 flip) {
     Stick stick;
     Stick trigger;
     Vec v;
-    f32 tmp[12];
+    Mtx tmp;
 
     if (a->no == testCamSel) {
         a->flags &= ~1;
@@ -550,10 +550,10 @@ void testCamInput(HSD_GObj *gobj, s32 flip) {
         v.x = stick.x;
         v.y = stick.y;
         v.z = trigger.x - trigger.y;
-        PSMTXRotRad((f32 (*)[4]) tmp, 0x78, a->pitch);
-        PSMTXMultVecSR((f32 (*)[4]) tmp, &v, &v);
-        PSMTXRotRad((f32 (*)[4]) tmp, 0x79, a->yaw);
-        PSMTXMultVecSR((f32 (*)[4]) tmp, &v, &v);
+        PSMTXRotRad(tmp, 0x78, a->pitch);
+        PSMTXMultVecSR(tmp, &v, &v);
+        PSMTXRotRad(tmp, 0x79, a->yaw);
+        PSMTXMultVecSR(tmp, &v, &v);
         wobjAddPositionX(b->interest, v.x);
         wobjAddPositionY(b->interest, v.y);
         wobjAddPositionZ(b->interest, v.z);
