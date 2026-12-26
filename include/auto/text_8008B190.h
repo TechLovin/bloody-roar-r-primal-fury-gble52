@@ -27,7 +27,7 @@ void versusTestCamUpdate(HSD_GObj *gobj);
 void versusTestCamDolly(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy);
 void versusTestCamGetDir(DebugCam *cam, Vec *dir);
 f32 versusTestCamGetDist(DebugCam *cam);
-void versusTestCamApply(HSD_CObj *o, f32 *p);
+void versusTestCamApply(HSD_CObj *o, DebugCam *cam);
 void *versusTestCamFree(void);
 void versusTestCamFreeData(void *data);
 void versusTestGridCreate(void);

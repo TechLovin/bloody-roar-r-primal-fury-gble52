@@ -88,7 +88,7 @@ void vecZero(Vec *v);
 void vec4Zero(f32 *v);
 void vec4SetUnitX(f32 *v);
 void vec4SetUnitY(f32 *v);
-void mtxIdentity(f32 *p);
+void mtxIdentity(MtxPtr p);
 void mtxGetAxis(MtxPtr m, u8 axis, Vec *out);
 void vecClamp(Vec *src, Vec *dst, f32 lo, f32 hi);
 void vecClampYZ(Vec *src, Vec *dst, f32 lo, f32 hi);

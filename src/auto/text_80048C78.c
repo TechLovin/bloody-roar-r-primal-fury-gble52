@@ -42,10 +42,10 @@ typedef struct ShardWork {
     /* 0xBE8 */ Vec vel[32];
 } ShardWork;
 
-static inline void getMtxPos(f32 *mtx, Vec *pos) {
-    pos->x = mtx[3];
-    pos->y = mtx[7];
-    pos->z = mtx[11];
+static inline void getMtxPos(MtxPtr mtx, Vec *pos) {
+    pos->x = mtx[0][3];
+    pos->y = mtx[1][3];
+    pos->z = mtx[2][3];
 }
 
 static inline void subVec(Vec *dst, Vec *src) {
@@ -146,7 +146,7 @@ s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type) {
     work->hitSet.count = 0x20;
     work->hitSet.shapes = work->entryBuf;
     colSetEnable(&work->hitSet, 2);
-    getMtxPos(src->joints[partNo].jobj->mtx[0], (Vec *)&base);
+    getMtxPos(src->joints[partNo].jobj->mtx, (Vec *)&base);
     PSMTXCopy(src->joints[partNo].jobj->mtx, work->model->joints[0].mtx);
     work->model->joints[0].flags |= 0x1E0;
     modelUpdate(work->model);
@@ -174,7 +174,7 @@ s32 shardCreate(Stage *stage, StageChunk *chunk, s32 type) {
             entry->start[1] = 0.0f;
             entry->start[2] = 0.0f;
             entry->radius = 4.0f;
-            getMtxPos(bone->mtx[0], &v);
+            getMtxPos(bone->mtx, &v);
             subVec(&v, (Vec *)&base);
             len = getVecLength(&v);
             work->vel[n].x = 0.0f;

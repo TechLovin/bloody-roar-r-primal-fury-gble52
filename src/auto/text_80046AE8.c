@@ -735,15 +735,15 @@ static inline void subVec80048284(Vec *dst, Vec *a, Vec *b) {
     dst->z = a->z - b->z;
 }
 
-static inline f32 *getObjMtx(HSD_JObj *obj) {
-    return obj->mtx[0];
+static inline MtxPtr getObjMtx(HSD_JObj *obj) {
+    return obj->mtx;
 }
 
 static inline void getObjPos(HSD_JObj *obj, Vec *pos) {
-    f32 *mtx = getObjMtx(obj);
-    pos->x = mtx[3];
-    pos->y = mtx[7];
-    pos->z = mtx[11];
+    MtxPtr mtx = getObjMtx(obj);
+    pos->x = mtx[0][3];
+    pos->y = mtx[1][3];
+    pos->z = mtx[2][3];
 }
 
 static inline void getCamPosArray(f32 *v) {
@@ -769,7 +769,7 @@ s32 stageCheckAngleFlag(Model *model, s32 joint, s32 maxAngle) {
     f32 cam[3];
     s32 hide;
     s32 angle;
-    f32 *mtx;
+    MtxPtr mtx;
 
     hide = 0;
     if (joint < 0) {
@@ -777,7 +777,7 @@ s32 stageCheckAngleFlag(Model *model, s32 joint, s32 maxAngle) {
     }
     eobj_setup_matrix(model->joints[joint].jobj);
     mtx = getObjMtx(model->joints[joint].jobj);
-    PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) mtx, m);
+    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
     if (m[2][3] >= 0.0f) {
         hide = 1;
     }
@@ -808,7 +808,7 @@ s32 stageCheckAngle(Model *model, s32 joint, s32 maxAngle) {
     f32 cam[3];
     s32 hide;
     s32 angle;
-    f32 *mtx;
+    MtxPtr mtx;
 
     hide = 0;
     if (joint < 0) {
@@ -816,7 +816,7 @@ s32 stageCheckAngle(Model *model, s32 joint, s32 maxAngle) {
     }
     eobj_setup_matrix(model->joints[joint].jobj);
     mtx = getObjMtx(model->joints[joint].jobj);
-    PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) mtx, m);
+    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
     if (m[2][3] >= 0.0f) {
         hide = 1;
     }
@@ -873,7 +873,7 @@ s32 stageCheckWall(Model *model, s32 joint, s32 maxAngle, s32 flags) {
     s32 hide;
     s32 angle;
     s32 diff;
-    f32 *mtx;
+    MtxPtr mtx;
 
     behind = 0;
     hide = 0;
@@ -882,7 +882,7 @@ s32 stageCheckWall(Model *model, s32 joint, s32 maxAngle, s32 flags) {
     }
     eobj_setup_matrix(model->joints[joint].jobj);
     mtx = getObjMtx(model->joints[joint].jobj);
-    PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) mtx, m);
+    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
     if (m[2][3] >= 0.0f) {
         behind = 1;
     }
@@ -897,9 +897,9 @@ s32 stageCheckWall(Model *model, s32 joint, s32 maxAngle, s32 flags) {
             normalizeVec(&pos);
             angle = ((-vecGetYaw(&pos) + 0x4000) << 16) >> 16;
         } else {
-            pos.x = getObjMtx(model->joints[joint].jobj)[2];
-            pos.y = getObjMtx(model->joints[joint].jobj)[6];
-            pos.z = getObjMtx(model->joints[joint].jobj)[10];
+            pos.x = getObjMtx(model->joints[joint].jobj)[0][2];
+            pos.y = getObjMtx(model->joints[joint].jobj)[1][2];
+            pos.z = getObjMtx(model->joints[joint].jobj)[2][2];
             angle = ((-vecGetYaw(&pos) - 0x4000) << 16) >> 16;
         }
         diff = angle_diff(angle, stageCamAngle);

@@ -144,10 +144,10 @@ static inline void vecAddPoint_E53D0(Vec *a, FxBoltPoint *pt, Vec *out) {
 }
 
 /* Translation column of a 3x4 matrix. */
-static inline void mtxGetPos_E61FC(f32 *m, Vec *out) {
-    out->x = m[3];
-    out->y = m[7];
-    out->z = m[11];
+static inline void mtxGetPos_E61FC(MtxPtr m, Vec *out) {
+    out->x = m[0][3];
+    out->y = m[1][3];
+    out->z = m[2][3];
 }
 
 /* Point out at the front of a buffer as an array; returns what is left after it. */
@@ -187,10 +187,10 @@ static inline f32 clamp01_E6E2C(f32 t) {
 }
 
 /* Y axis column of a 3x4 matrix. */
-static inline void mtxGetAxisY_E6E2C(f32 *m, Vec *out) {
-    out->x = m[1];
-    out->y = m[5];
-    out->z = m[9];
+static inline void mtxGetAxisY_E6E2C(MtxPtr m, Vec *out) {
+    out->x = m[0][1];
+    out->y = m[1][1];
+    out->z = m[2][1];
 }
 
 /* Set the three axis columns of a 3x4 matrix. */
@@ -214,8 +214,8 @@ static inline f32 segLength_E61FC(FxSpark *a, u32 i) {
     if (0.0f != a->lengths[i]) {
         return a->lengths[i];
     }
-    mtxGetPos_E61FC(a->mtxs[i][0], (Vec *)&from);
-    mtxGetPos_E61FC(a->mtxs[i + 1][0], (Vec *)&to);
+    mtxGetPos_E61FC(a->mtxs[i], (Vec *)&from);
+    mtxGetPos_E61FC(a->mtxs[i + 1], (Vec *)&to);
     vecSub_E4768((Vec *)&to, (Vec *)&from, (Vec *)&from);
     len = PSVECMag(&from);
     a->lengths[i] = len;
@@ -440,14 +440,14 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
         start = bolt->points->self;
         vecCopy_E4768((Vec *)&owner->pos, &start->pos);
         bolt->param.count = 1;
-        mtxFromYDir(bolt->mtx[0], &owner->dir);
+        mtxFromYDir(bolt->mtx, &owner->dir);
         {
             s32 ang = randRangeInt(0, 65536);
             s32 min = owner->spreadMin;
             vecFromPolar(&dir, randRangeInt(min, owner->spreadMax), ang);
         }
         PSMTXMultVecSR(bolt->mtx, (Vec *) &dir, (Vec *) &dir);
-        mtxFromYDir(bolt->mtx[0], &dir);
+        mtxFromYDir(bolt->mtx, &dir);
     } else {
         s32 max = param->maxPoints;
         s32 lo = max / 4;
@@ -489,7 +489,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
             dir.x = ((f32 *)&dst->pos)[0] - prev->pos.x;
             dir.y = ((f32 *)&dst->pos)[1] - prev->pos.y;
             dir.z = ((f32 *)&dst->pos)[2] - prev->pos.z;
-            mtxFromYDir(bolt->mtx[0], &dir);
+            mtxFromYDir(bolt->mtx, &dir);
         }
     }
     return bolt;
@@ -1200,12 +1200,12 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
     half = (seg->count - 1) / 2.0f;
 
     node = seg->joints[cur];
-    mtxGetPos_E61FC(obj->mtxs[node][0], (Vec *)&pos);
-    mtxGetPos_E61FC(obj->mtxs[node + 1][0], (Vec *)&nextPos);
+    mtxGetPos_E61FC(obj->mtxs[node], (Vec *)&pos);
+    mtxGetPos_E61FC(obj->mtxs[node + 1], (Vec *)&nextPos);
     vecSub_E4768((Vec *)&nextPos, (Vec *)&pos, (Vec *)&left);
     left.y += 0.00001f;
     vecNormalize_E4C50((Vec *)&left, (Vec *)&axis);
-    mtxGetAxisY_E6E2C(obj->mtxs[node][0], (Vec *)&left);
+    mtxGetAxisY_E6E2C(obj->mtxs[node], (Vec *)&left);
     vecCross_E53D0((Vec *)&axis, (Vec *)&left, (Vec *)&right);
     mtxSetAxes_E6E2C(mtx, (Vec *)&left, (Vec *)&axis, (Vec *)&right);
     vecFromPolar(&left, 0x4000, 182.04445f * seg->angles[cur]);
@@ -1222,12 +1222,12 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
         vecCopy_E4768((Vec *)&curPt, (Vec *)&prevPt);
         if (seg->joints[cur] != seg->joints[next]) {
             node = seg->joints[next];
-            mtxGetPos_E61FC(obj->mtxs[node][0], (Vec *)&pos);
-            mtxGetPos_E61FC(obj->mtxs[node + 1][0], (Vec *)&nextPos);
+            mtxGetPos_E61FC(obj->mtxs[node], (Vec *)&pos);
+            mtxGetPos_E61FC(obj->mtxs[node + 1], (Vec *)&nextPos);
             vecSub_E4768((Vec *)&nextPos, (Vec *)&pos, (Vec *)&left);
             left.y += 0.00001f;
             vecNormalize_E4C50((Vec *)&left, (Vec *)&axis);
-            mtxGetAxisY_E6E2C(obj->mtxs[node][0], (Vec *)&left);
+            mtxGetAxisY_E6E2C(obj->mtxs[node], (Vec *)&left);
             vecCross_E53D0((Vec *)&axis, (Vec *)&left, (Vec *)&right);
             mtxSetAxes_E6E2C(mtx, (Vec *)&left, (Vec *)&axis, (Vec *)&right);
         }

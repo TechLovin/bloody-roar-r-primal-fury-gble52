@@ -3335,8 +3335,8 @@ TestMtx *testMtxCallback(u8 op, HSD_GObj *gobj) {
         if (data != NULL) {
             data->unk0[0] = data->unk0[1] = data->unk0[2] = 0.0f;
             data->unkC[0] = data->unkC[1] = data->unkC[2] = 0.0f;
-            mtxIdentity(data->unk18[0]);
-            mtxIdentity(data->unk48[0]);
+            mtxIdentity(data->unk18);
+            mtxIdentity(data->unk48);
         }
         break;
     case 5:
@@ -3344,8 +3344,8 @@ TestMtx *testMtxCallback(u8 op, HSD_GObj *gobj) {
         if (data != NULL) {
             data->unk0[0] = data->unk0[1] = data->unk0[2] = 0.0f;
             data->unkC[0] = data->unkC[1] = data->unkC[2] = 0.0f;
-            mtxIdentity(data->unk18[0]);
-            mtxIdentity(data->unk48[0]);
+            mtxIdentity(data->unk18);
+            mtxIdentity(data->unk48);
             if (gobj != NULL) {
                 GObj_InitUserData(gobj, 1, testMtxFreeData, data);
             }

@@ -118,8 +118,8 @@ s32 *fxSendTwoJoints(s32 a, Chr *chr, s32 *args) {
 
 /* effect parameters at sysWork, read by taskSendList's generators */
 
-static inline f32 *getJointMtx(Model *src, s32 joint) {
-    return src->joints[joint].jobj->mtx[0];
+static inline MtxPtr getJointMtx(Model *src, s32 joint) {
+    return src->joints[joint].jobj->mtx;
 }
 
 /* the arguments' opcode word is in front of them */
@@ -794,7 +794,7 @@ s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
         o->pos.x = mtx[0][3];
         o->pos.y = mtx[1][3];
         o->pos.z = mtx[2][3];
-        mtx = (MtxPtr) getJointMtx(chr->model, 0);
+        mtx = getJointMtx(chr->model, 0);
         vecFromPolarX(&dir, -(p[1] * 16 - 0x8000), p[2] * 16 + 0x4000);
         PSMTXMultVecSR(mtx, &dir, &o->vel);
         o->random = -(f32)(u32)p[3];
@@ -876,7 +876,7 @@ s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
         }
         break;
     case 1: {
-        MtxPtr mat = (MtxPtr) getJointMtx(attacker->model, 0);
+        MtxPtr mat = getJointMtx(attacker->model, 0);
         vecFromPolarX((Vec *) sp, -(p[3] * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) &sysWork.workVec[1]);
         v = p[5];
@@ -884,7 +884,7 @@ s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
         break;
     }
     case 2: {
-        MtxPtr mat = (MtxPtr) getJointMtx(target->model, 0);
+        MtxPtr mat = getJointMtx(target->model, 0);
         vecFromPolarX((Vec *) sp, -(p[3] * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) &sysWork.workVec[1]);
         v = p[5];
@@ -949,7 +949,7 @@ FxTrailArgs *fxStartTrailPart(s32 unused, s32 unused2, FxTrailArgs *args) {
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         return args + 1;
     }
-    r = fxTrailCreate(NULL, (MtxPtr) getJointMtx(base, args->joint), args->flags, args->points, args->steps);
+    r = fxTrailCreate(NULL, getJointMtx(base, args->joint), args->flags, args->points, args->steps);
     if (r != NULL) {
         r->pos.x = args->pos.x;
         r->pos.y = args->pos.y;
@@ -1326,7 +1326,7 @@ s32 *fxSendChildJoint(s32 a, s32 b, s32 *args) {
     Model *src = params->msgPtrs[4];
     Chr *target = params->msgPtrs[2];
     void *obj = params->msgPtrs[3];
-    f32 *mtx = getJointMtx(src, args[0]);
+    MtxPtr mtx = getJointMtx(src, args[0]);
 
     params->msgPtrs[1] = mtx;
     params->msgArgs[0] = args[0];
@@ -1334,7 +1334,7 @@ s32 *fxSendChildJoint(s32 a, s32 b, s32 *args) {
     params->msgArgs[2] = args[2];
     params->msgFloats[1] = *arg;
     params->msgFloats[2] = *++arg;
-    setVector(&params->workVec[0].x, &mtx[3], &mtx[7], &mtx[11]);
+    setVector(&params->workVec[0].x, &mtx[0][3], &mtx[1][3], &mtx[2][3]);
     if (target == NULL) {
         params->msgTarget = 0;
     } else {

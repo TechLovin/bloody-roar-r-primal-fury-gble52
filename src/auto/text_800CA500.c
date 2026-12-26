@@ -1724,7 +1724,7 @@ u32 *fxOpMtx(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 10:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        mtxFromYDir((f32 *) a->mtx, (Vec *) b);
+        mtxFromYDir(a->mtx, (Vec *) b);
         break;
     case 11:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
@@ -1748,7 +1748,7 @@ u32 *fxOpMtx(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 13:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        mtxFromAxisDir((f32 *) a->mtx, p[0], (Vec *) b);
+        mtxFromAxisDir(a->mtx, p[0], (Vec *) b);
         p++;
         break;
     case 14:
@@ -2565,7 +2565,7 @@ u32 *fxOpPart(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            mtxFromYDir((f32 *)obj->models[i]->model->joints[q[0]].mtx, (Vec *) b);
+            mtxFromYDir(obj->models[i]->model->joints[q[0]].mtx, (Vec *) b);
         }
         p = q + 1;
         break;
@@ -3390,7 +3390,7 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            mtxFromAxisDir((f32 *)obj->models[i]->model->joints[q[0]].mtx, q[1], (Vec *) jointNo);
+            mtxFromAxisDir(obj->models[i]->model->joints[q[0]].mtx, q[1], (Vec *) jointNo);
         }
         p = q + 2;
         break;
@@ -4245,7 +4245,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         p = fxGetOperand(script->regs, &max, p);
         p = fxGetOperand(script->regs, &accel, p);
         range = (f32 *)fxGetOperand(script->regs, &axis, p);
-        mtxFromYDir(mtx[0], (Vec *) axis);
+        mtxFromYDir(mtx, (Vec *) axis);
         if (i < 0) {
             end = obj->modelCount;
             i = 0;

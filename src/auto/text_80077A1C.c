@@ -99,7 +99,7 @@ u32 *scrOpMtxJoint(Script *script, ScrThread *thread, u32 *c) {
         break;
     case 2:
         c = scrGetTwoOperands(script, thread, &p54, &p50, c);
-        mtxFromYDir((f32 *)p54, (Vec *) p50);
+        mtxFromYDir((MtxPtr) p54, (Vec *) p50);
         break;
     case 3: {
         HSD_DObj *dobj;

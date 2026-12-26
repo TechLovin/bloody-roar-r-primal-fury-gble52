@@ -272,7 +272,7 @@ void versusTestCamUpdate(HSD_GObj *gobj) {
         }
         break;
     }
-    versusTestCamApply(a, (f32 *) cam);
+    versusTestCamApply(a, cam);
     dbgMoveTo(0x30, 0x20);
     switch (cam->mode) {
     case 0: dbgPrintf("orbit     :  \n"); return;
@@ -385,36 +385,36 @@ f32 versusTestCamGetDist(DebugCam *cam) {
     return PSVECMag(&d);
 }
 
-void versusTestCamApply(HSD_CObj *o, f32 *p) {
+void versusTestCamApply(HSD_CObj *o, DebugCam *cam) {
     f32 v;
-    f32 *dp;
+    Vec *dp;
     Vec b;
     Vec a;
-    f32 d[3];
+    Vec d;
 
-    dp = d;
+    dp = &d;
     HSD_CObjGetEyePosition(o, &a);
-    dp[0] = p[2] - a.x;
-    dp[1] = p[3] - a.y;
-    dp[2] = p[4] - a.z;
-    vecScale_8008C154((Vec *) dp, p[8]);
-    a.x += dp[0];
-    a.y += dp[1];
-    a.z += dp[2];
+    dp->x = cam->eye.x - a.x;
+    dp->y = cam->eye.y - a.y;
+    dp->z = cam->eye.z - a.z;
+    vecScale_8008C154(dp, cam->speed);
+    a.x += dp->x;
+    a.y += dp->y;
+    a.z += dp->z;
     HSD_CObjSetEyePosition(o, &a);
     HSD_CObjGetInterest(o, &b);
-    dp[0] = p[5] - b.x;
-    dp[1] = p[6] - b.y;
-    dp[2] = p[7] - b.z;
-    vecScale_8008C154((Vec *) dp, p[8]);
-    b.x += dp[0];
-    b.y += dp[1];
-    b.z += dp[2];
+    dp->x = cam->interest.x - b.x;
+    dp->y = cam->interest.y - b.y;
+    dp->z = cam->interest.z - b.z;
+    vecScale_8008C154(dp, cam->speed);
+    b.x += dp->x;
+    b.y += dp->y;
+    b.z += dp->z;
     HSD_CObjSetInterest(o, &b);
     v = HSD_CObjGetRoll(o);
-    HSD_CObjSetRoll(o, p[8] * (p[10] - v) + v);
+    HSD_CObjSetRoll(o, cam->speed * (cam->roll - v) + v);
     v = HSD_CObjGetFov(o);
-    HSD_CObjSetFov(o, p[8] * (p[9] - v) + v);
+    HSD_CObjSetFov(o, cam->speed * (cam->fov - v) + v);
 }
 
 void *versusTestCamFree(void) {

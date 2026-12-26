@@ -451,8 +451,8 @@ f32 colFindNearest(Vec *point, ColList *list) {
 
 
 /* a matrix's translation */
-static inline void get_trans(Vec *v, f32 *m) {
-    set_v3(v, m[3], m[7], m[11]);
+static inline void get_trans(Vec *v, MtxPtr m) {
+    set_v3(v, m[0][3], m[1][3], m[2][3]);
 }
 
 
@@ -477,11 +477,11 @@ f32 colFindGround(Vec *point, ColList *list, f32 maxY) {
                 ok = 0;
                 if ((s->flags & 0x10) && (s->flags & 0x8000000)) {
                     ok = 1;
-                    get_trans((Vec *) v1, s->mtx[0]);
+                    get_trans((Vec *) v1, s->mtx);
                     sum_v3((Vec *)s->pos, (Vec *)v1, (Vec *)s->end);
                 } else if ((s->flags & 0x20) && (s->flags & 0x4000000)) {
                     ok = 1;
-                    get_trans((Vec *) v2, s->mtx[0]);
+                    get_trans((Vec *) v2, s->mtx);
                     sum_v3((Vec *)s->pos, (Vec *)v2, (Vec *)s->start);
                 }
                 if (ok && s->pos[1] < maxY) {

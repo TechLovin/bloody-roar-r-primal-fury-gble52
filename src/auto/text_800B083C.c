@@ -93,9 +93,9 @@ void vec4SetUnitY(f32 *v) {
     v[1] = 1.0f;
 }
 
-void mtxIdentity(f32 *p) {
-    p[0] = p[5] = p[10] = 1.0f;
-    p[1] = p[2] = p[3] = p[4] = p[6] = p[7] = p[8] = p[9] = p[11] = 0.0f;
+void mtxIdentity(MtxPtr p) {
+    p[0][0] = p[1][1] = p[2][2] = 1.0f;
+    p[0][1] = p[0][2] = p[0][3] = p[1][0] = p[1][2] = p[1][3] = p[2][0] = p[2][1] = p[2][3] = 0.0f;
 }
 
 void mtxGetAxis(MtxPtr m, u8 axis, Vec *out) {

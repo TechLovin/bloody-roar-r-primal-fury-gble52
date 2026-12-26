@@ -598,30 +598,30 @@ s32 motBindTracks(Motion *a) {
     return 1;
 }
 
-void mtxOrthonormalize(f32 *m) {
+void mtxOrthonormalize(MtxPtr m) {
     f32 x[3], y[3], z[3];
 
     x[0] = 1.0f;
     x[1] = 0.0f;
     x[2] = 0.0f;
-    y[0] = m[1];
-    y[1] = m[5];
-    y[2] = m[9];
-    z[0] = m[2];
-    z[1] = m[6];
-    z[2] = m[10];
+    y[0] = m[0][1];
+    y[1] = m[1][1];
+    y[2] = m[2][1];
+    z[0] = m[0][2];
+    z[1] = m[1][2];
+    z[2] = m[2][2];
     V3Normalize_80015538((Vec *)y);
     V3Cross_80015538((Vec *)x, (Vec *)y, (Vec *)z);
     V3Normalize_80015538((Vec *)z);
-    m[0] = x[0];
-    m[4] = x[1];
-    m[8] = x[2];
-    m[1] = y[0];
-    m[5] = y[1];
-    m[9] = y[2];
-    m[2] = z[0];
-    m[6] = z[1];
-    m[10] = z[2];
+    m[0][0] = x[0];
+    m[1][0] = x[1];
+    m[2][0] = x[2];
+    m[0][1] = y[0];
+    m[1][1] = y[1];
+    m[2][1] = y[2];
+    m[0][2] = z[0];
+    m[1][2] = z[1];
+    m[2][2] = z[2];
 }
 
 static inline void resetXf(ModelJoint *c) {
@@ -681,7 +681,7 @@ void motBeginBlend(Motion *o, s32 unused) {
             V4Copy_800160D4((Quaternion *)e->values[2].value, (Quaternion *)&motRestValues[8]);
             resetXf(c);
             concatMtx(o->mtx, o->mtx, o->model->poseMtx);
-            mtxOrthonormalize(o->mtx[0]);
+            mtxOrthonormalize(o->mtx);
             c->flags &= ~0x10;
         }
     }

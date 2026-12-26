@@ -152,7 +152,7 @@ void mtxFromYAxis(MtxPtr out, Vec *in) {
     out[2][2] = z[2];
 }
 
-void mtxFromYDir(f32 *mtx, Vec *dir) {
+void mtxFromYDir(MtxPtr mtx, Vec *dir) {
     Vec c, a, b;
     Vec *pc = &c;
     f32 len;
@@ -188,18 +188,18 @@ void mtxFromYDir(f32 *mtx, Vec *dir) {
         b.y *= len;
         b.z *= len;
     }
-    mtx[0] = a.x;
-    mtx[4] = a.y;
-    mtx[8] = a.z;
-    mtx[1] = pc->x;
-    mtx[5] = pc->y;
-    mtx[9] = pc->z;
-    mtx[2] = b.x;
-    mtx[6] = b.y;
-    mtx[10] = b.z;
+    mtx[0][0] = a.x;
+    mtx[1][0] = a.y;
+    mtx[2][0] = a.z;
+    mtx[0][1] = pc->x;
+    mtx[1][1] = pc->y;
+    mtx[2][1] = pc->z;
+    mtx[0][2] = b.x;
+    mtx[1][2] = b.y;
+    mtx[2][2] = b.z;
 }
 
-void mtxFromAxisDir(f32 *mtx, s32 axis, Vec *dir) {
+void mtxFromAxisDir(MtxPtr mtx, s32 axis, Vec *dir) {
     Vec a, b, c;
     f32 *pa = (f32 *)&a;
     Vec *pb = &b;
@@ -235,35 +235,35 @@ void mtxFromAxisDir(f32 *mtx, s32 axis, Vec *dir) {
         c.x = -c.x;
         c.y = -c.y;
         c.z = -c.z;
-        mtx[0] = a.x;
-        mtx[4] = a.y;
-        mtx[8] = a.z;
-        mtx[1] = b.x;
-        mtx[5] = b.y;
-        mtx[9] = b.z;
-        mtx[2] = c.x;
-        mtx[6] = c.y;
-        mtx[10] = c.z;
+        mtx[0][0] = a.x;
+        mtx[1][0] = a.y;
+        mtx[2][0] = a.z;
+        mtx[0][1] = b.x;
+        mtx[1][1] = b.y;
+        mtx[2][1] = b.z;
+        mtx[0][2] = c.x;
+        mtx[1][2] = c.y;
+        mtx[2][2] = c.z;
     } else if (axis == 1) {
-        mtx[0] = b.x;
-        mtx[4] = b.y;
-        mtx[8] = b.z;
-        mtx[1] = a.x;
-        mtx[5] = a.y;
-        mtx[9] = a.z;
-        mtx[2] = c.x;
-        mtx[6] = c.y;
-        mtx[10] = c.z;
+        mtx[0][0] = b.x;
+        mtx[1][0] = b.y;
+        mtx[2][0] = b.z;
+        mtx[0][1] = a.x;
+        mtx[1][1] = a.y;
+        mtx[2][1] = a.z;
+        mtx[0][2] = c.x;
+        mtx[1][2] = c.y;
+        mtx[2][2] = c.z;
     } else {
-        mtx[0] = c.x;
-        mtx[4] = c.y;
-        mtx[8] = c.z;
-        mtx[1] = b.x;
-        mtx[5] = b.y;
-        mtx[9] = b.z;
-        mtx[2] = a.x;
-        mtx[6] = a.y;
-        mtx[10] = a.z;
+        mtx[0][0] = c.x;
+        mtx[1][0] = c.y;
+        mtx[2][0] = c.z;
+        mtx[0][1] = b.x;
+        mtx[1][1] = b.y;
+        mtx[2][1] = b.z;
+        mtx[0][2] = a.x;
+        mtx[1][2] = a.y;
+        mtx[2][2] = a.z;
     }
 }
 

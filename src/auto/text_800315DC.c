@@ -64,7 +64,7 @@ static inline s32 hitAddShape2_idx(s16 *p, s32 i) {
     return r;
 }
 
-static inline void *getJointMtx(Model *model, s32 idx) {
+static inline MtxPtr getJointMtx(Model *model, s32 idx) {
     return model->joints[idx].jobj->mtx;
 }
 
