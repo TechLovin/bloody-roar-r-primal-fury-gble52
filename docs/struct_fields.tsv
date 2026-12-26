@@ -16,6 +16,14 @@ cardHeader	144	banner		CardHeader: mcFillHeader copies it to the file and to the
 cardHeader	148	bannerTlut		CardHeader: mcFillHeader copies it to the file and to the CARDStat; NULL: the banner has direct colors
 cardHeader	14C	icons		CardHeader: mcFillHeader copies it to the file and to the CARDStat
 cardHeader	16C	iconTlut		CardHeader: mcFillHeader copies it to the file and to the CARDStat
+charRecord	0	uses		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions
+charRecord	2	wins		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions
+charRecord	4	comWins		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions; against the computer
+charRecord	6	comFights		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions
+charRecord	8	humanWins		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions
+charRecord	A	humanFights		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions
+charRecord	C	maxStreak		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions
+charRecord	E	winsAgainst		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions; another player's character
 clutHeader	0	numEntries		CLUTHeader: UnpackTexPalette, same names as in the SDK
 clutHeader	2	unpacked		CLUTHeader: UnpackTexPalette, same names as in the SDK
 clutHeader	4	format		CLUTHeader: UnpackTexPalette, same names as in the SDK
@@ -1486,6 +1494,22 @@ opponent	0	flags	a/w0	opponentsInit*: 1 the first, 2 the last but one, 4 the las
 opponent	4	stage	f4	opponentsForPlayer and opponentsInit*: stages 8, 9 and 10 for the last ones
 opponent	6	chr	f6	opponentsInit*: character number
 opponent	8	level	f8	opponentsInit*: strength of the computer, copied to cpuLevel
+optionMenu	0	mainItems		OptionMenu: the options and records pages of the title screen; the title and the six items of the main page
+optionMenu	28	items		OptionMenu: the options and records pages of the title screen; the title and the items of the open page; 4 and up: lines of the statistics
+optionMenu	84	arrows		OptionMenu: the options and records pages of the title screen; left and right of the selected item
+optionMenu	8C	columnIcons		OptionMenu: the options and records pages of the title screen; the statistics: by character
+optionMenu	D4	rowIcons		OptionMenu: the options and records pages of the title screen
+optionMenu	11C	labels		OptionMenu: the options and records pages of the title screen; what the selected item does
+optionMenu	124	shade		OptionMenu: the options and records pages of the title screen; hidden while the controller page is open
+optionMenu	128	cmdFlash		OptionMenu: the options and records pages of the title screen; scripts of the items
+optionMenu	12C	cmdPress		OptionMenu: the options and records pages of the title screen
+optionMenu	130	flags		OptionMenu: the options and records pages of the title screen; 2: leave the page
+optionMenu	134	cursor		OptionMenu: the options and records pages of the title screen
+optionMenu	138	voiceState		OptionMenu: the options and records pages of the title screen; of optionsLoadVoices
+optionMenu	13C	page		OptionMenu: the options and records pages of the title screen
+optionMenu	140	wait		OptionMenu: the options and records pages of the title screen; frames until it takes input
+optionMenu	144	moveWait		OptionMenu: the options and records pages of the title screen
+optionMenu	148	matrix		OptionMenu: the options and records pages of the title screen; wins against each other
 options	0	initials	unk0/unk1/unk2	gameSaveRanking stores the name entered here
 options	4	comStrength	unk4	option menu row COM STRENGTH
 options	6	stereo	unk6	from OSGetSoundMode; sndSetStereo takes it
@@ -1533,6 +1557,19 @@ padMenu	46	lrMax	h46	item LR_MAX, padConfig + 0x1A
 padMenu	48	lrMin	h48	item LR_MIN, padConfig + 0x1B
 padMenu	4A	lrScale	h4A	item LR_SCALE, padConfig + 0x1C
 padMenu	4C	crossDir	h4C	item CROSS_DIR, padConfig + 0x1D
+padPage	0	items		PadPage: the page with the button settings, script cmn/m_pad
+padPage	68	buttons		PadPage: the page with the button settings, script cmn/m_pad; names of the buttons
+padPage	A0	buttonBacks		PadPage: the page with the button settings, script cmn/m_pad
+padPage	D8	arrows		PadPage: the page with the button settings, script cmn/m_pad
+padPage	E8	labels		PadPage: the page with the button settings, script cmn/m_pad
+padPage	F8	shade		PadPage: the page with the button settings, script cmn/m_pad; over the column of a player who cannot change it
+padPage	100	cmdFlash		PadPage: the page with the button settings, script cmn/m_pad
+padPage	104	cmdPress		PadPage: the page with the button settings, script cmn/m_pad
+padPage	108	flags		PadPage: the page with the button settings, script cmn/m_pad; 2: leave the page, 4 and 8: the player cannot change anything
+padPage	10C	page		PadPage: the page with the button settings, script cmn/m_pad
+padPage	110	cursor		PadPage: the page with the button settings, script cmn/m_pad
+padPage	120	wait		PadPage: the page with the button settings, script cmn/m_pad
+padPage	130	moveWait		PadPage: the page with the button settings, script cmn/m_pad
 padState	4	stickX	f4	dbgPrintPad prints the pair; padUpdate copies nml_stickX
 padState	8	stickY	f8	padUpdate copies nml_stickY
 padState	C	subStickX	fC	padUpdate copies nml_subStickX
@@ -1595,7 +1632,12 @@ primLine	C	colors	vC	one colour for each vertex
 primMesh	16	tex	h16	argument of primAddTriStrip and primAddTriFan
 primMesh	18	texFlags	w18	argument of primAddTriStrip and primAddTriFan
 primSprite	26	tex	h26	fifth argument of primAddSprite
-rankEntry	14	wins	unk14	printed with the format for wins
+rankEntry	0	name		RankEntry: filled by rankingInsert
+rankEntry	C	time		RankEntry: filled by rankingInsert
+rankEntry	10	winStreak		RankEntry: filled by rankingInsert
+rankEntry	14	wins		RankEntry: filled by rankingInsert
+rankEntry	18	chr		RankEntry: filled by rankingInsert
+rankEntry	1A	mode		RankEntry: filled by rankingInsert
 replayCtrl	0	state		the replay functions use it
 replayCtrl	4	entry		the replay functions use it
 replayCtrl	8	end		the replay functions use it
@@ -1625,6 +1667,22 @@ replaySide	20	motions		one fighter of a saved frame
 replaySide	2C	motionSizes		one fighter of a saved frame
 replaySide	38	hitSet		one fighter of a saved frame
 replaySide	44	hitSetSize		one fighter of a saved frame
+saveData	0	key		SaveData: copied whole to and from the memory card (0x954 bytes)
+saveData	20	dirty		SaveData: copied whole to and from the memory card (0x954 bytes); not saved yet
+saveData	24	dbgOptions		SaveData: copied whole to and from the memory card (0x954 bytes); copy of dbgOptions but for its last word
+saveData	90	options		SaveData: copied whole to and from the memory card (0x954 bytes); copy of optionData
+saveData	EC	arcadeRanking		SaveData: copied whole to and from the memory card (0x954 bytes)
+saveData	204	versusRanking		SaveData: copied whole to and from the memory card (0x954 bytes)
+saveData	31C	timeRanking		SaveData: copied whole to and from the memory card (0x954 bytes)
+saveData	434	survivalRanking		SaveData: copied whole to and from the memory card (0x954 bytes)
+saveData	54C	entries		SaveData: copied whole to and from the memory card (0x954 bytes)
+saveData	8F0	fights		SaveData: copied whole to and from the memory card (0x954 bytes); recordAddTime counts it
+saveData	8F8	oneCoinGames		SaveData: copied whole to and from the memory card (0x954 bytes); by the texts of recordDebugPrint
+saveData	8FC	fewCoinGames		SaveData: copied whole to and from the memory card (0x954 bytes); 2 to 5
+saveData	900	manyCoinGames		SaveData: copied whole to and from the memory card (0x954 bytes); 6 and more
+saveData	904	endings		SaveData: copied whole to and from the memory card (0x954 bytes)
+saveData	908	endingTime		SaveData: copied whole to and from the memory card (0x954 bytes); of all endings together
+saveData	90C	endingCoins		SaveData: copied whole to and from the memory card (0x954 bytes)
 scriptCtx	0	size	f0	words allocated by scrAlloc
 scriptCtx	4	threadCount	f4/unk4	number of threads, 0x60 bytes each
 scriptCtx	8	globalCount	f8	words after the threads
@@ -1855,6 +1913,18 @@ textObj	33	font	c4F/unk33	textSetFont stores it
 textObj	35	texIdx	c51/unk35	textures of a font: argument of texLoad
 textObj	36	image		textObjInit and the text commands use it
 textObj	37	palette	c53/unk37	last argument of texLoad
+titleWork	0	items		TitleWork: the title screen, script cmn/m_title
+titleWork	2C	back		TitleWork: the title screen, script cmn/m_title; the pictures behind the menu
+titleWork	5C	bars		TitleWork: the title screen, script cmn/m_title; behind the items
+titleWork	88	cmdPress		TitleWork: the title screen, script cmn/m_title; scripts of the items
+titleWork	8C	cmdSelected		TitleWork: the title screen, script cmn/m_title; scripts of the bars
+titleWork	90	cmdIdle		TitleWork: the title screen, script cmn/m_title
+titleWork	94	flags		TitleWork: the title screen, script cmn/m_title; 2: start the selected item
+titleWork	9C	cursor		TitleWork: the title screen, script cmn/m_title
+titleWork	A0	wait		TitleWork: the title screen, script cmn/m_title; frames until it takes input
+titleWork	A4	moveWait		TitleWork: the title screen, script cmn/m_title
+titleWork	A8	idle		TitleWork: the title screen, script cmn/m_title; frames without input
+titleWork	AC	menu		TitleWork: the title screen, script cmn/m_title
 tlutTex	0	count		arguments of GXInitTexObj and GXInitTlutObj
 tlutTex	4	type		arguments of GXInitTexObj and GXInitTlutObj
 tlutTex	8	tlutFormat	f8/unk8	argument of GXInitTlutObj

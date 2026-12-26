@@ -2,17 +2,18 @@
 #define AUTO_TEXT_8003DD68_H
 
 #include "common.h"
+#include "auto/text_80021D60.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003CC08.h"
 
 
-void rankingInitTable(void *arg0, s32 arg1);
+void rankingInitTable(RankEntry *entry, s32 arg1);
 void rankingInit(s32 arg0);
 s32 rankingFind(Player *player, s32 kind);
 void rankingInsert(s32 idx, Player *player, u8 *name, s32 kind);
 s32 fn_8003E2E0(void *arg0);
-void *rankingGetEntry(s32 arg0, s32 arg1);
+RankEntry *rankingGetEntry(s32 arg0, s32 arg1);
 void replayInit(struct FightWork *arg0, s32 arg1);
 void replayFree(s32 arg0);
 s32 fn_8003E648(s32 arg0);

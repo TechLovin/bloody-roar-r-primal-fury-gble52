@@ -113,44 +113,43 @@ static s32 rankingCount;
 static s32 rankingFirst;
 static u16 *replayBuffers[2]; /* pressed buttons of both players */
 
-void rankingInitTable(void *arg0, s32 arg1) {
-    s32 *p = arg0;
+void rankingInitTable(RankEntry *entry, s32 arg1) {
+    RankEntry *p = entry;
     s32 i;
-    for (i = 0; i < rankingCount; p += 7, i++) {
+    for (i = 0; i < rankingCount; p++, i++) {
         unsigned idx = (i < rankingCount) ? i : rankingCount - 1;
-        p[1] = 0;
-        p[2] = 0;
+        p->unk4 = 0;
+        p->unk8 = 0;
         if (arg1 == 0) {
-            p[3] = rankingDefaultTimes[idx];
+            p->time = rankingDefaultTimes[idx];
         } else {
-            p[3] = rankingDefaultTimesVs[idx];
+            p->time = rankingDefaultTimesVs[idx];
         }
-        p[4] = rankingDefaultWins[idx];
-        p[5] = rankingDefaultWins[idx];
+        p->winStreak = rankingDefaultWins[idx];
+        p->wins = rankingDefaultWins[idx];
         if (arg1 == 0) {
-            *(s16 *)&p[6] = rankingDefaultChrs[idx];
+            p->chr = rankingDefaultChrs[idx];
         } else {
-            *(s16 *)&p[6] = rankingDefaultChrsVs[idx];
+            p->chr = rankingDefaultChrsVs[idx];
         }
-        *((s16 *)&p[6] + 1) = 0;
-        strcpy((char *) p, "HUD");
+        p->mode = 0;
+        strcpy(p->name, "HUD");
     }
 }
 
 void rankingInit(s32 arg0) {
     rankingCount = 0xA;
     rankingFirst = 0;
-    rankingInitTable((u8 *)&saveData + 0xEC, 0);
-    rankingInitTable((u8 *)&saveData + 0x204, 1);
-    rankingInitTable((u8 *)&saveData + 0x31C, 0);
-    rankingInitTable((u8 *)&saveData + 0x434, 0);
+    rankingInitTable(saveData.arcadeRanking, 0);
+    rankingInitTable(saveData.versusRanking, 1);
+    rankingInitTable(saveData.timeRanking, 0);
+    rankingInitTable(saveData.survivalRanking, 0);
 }
 
 s32 rankingFind(Player *player, s32 arg1) {
-    typedef struct { s32 w[7]; } E;
     s32 end;
     s32 i;
-    E *e;
+    RankEntry *e;
     if (gameWork.cheatsOn != 0 && optionData.cheats != 0) {
         return -1;
     }
@@ -159,33 +158,33 @@ s32 rankingFind(Player *player, s32 arg1) {
         end = rankingFirst;
         i = end;
         end = rankingCount + end;
-        e = (E *)((u8 *)&saveData + 0xEC);
+        e = saveData.arcadeRanking;
         for (; i < end; i++) {
-            if ((u32)player->totalTime <= (u32)e[i].w[3]) return i;
+            if ((u32)player->totalTime <= (u32)e[i].time) return i;
         }
         break;
     case 1:
         i = rankingFirst;
         end = rankingCount + rankingFirst;
-        e = (E *)((u8 *)&saveData + 0x204);
+        e = saveData.versusRanking;
         for (; i < end; i++) {
-            if (player->winStreak >= e[i].w[4]) return i;
+            if (player->winStreak >= e[i].winStreak) return i;
         }
         break;
     case 2:
         i = rankingFirst;
         end = rankingCount + rankingFirst;
-        e = (E *)((u8 *)&saveData + 0x434);
+        e = saveData.survivalRanking;
         for (; i < end; i++) {
-            if (player->wins >= e[i].w[5]) return i;
+            if (player->wins >= e[i].wins) return i;
         }
         break;
     case 3:
         i = rankingFirst;
         end = rankingCount + rankingFirst;
-        e = (E *)((u8 *)&saveData + 0x31C);
+        e = saveData.timeRanking;
         for (; i < end; i++) {
-            if ((u32)player->totalTime <= (u32)e[i].w[3]) return i;
+            if ((u32)player->totalTime <= (u32)e[i].time) return i;
         }
         break;
     }
@@ -193,18 +192,17 @@ s32 rankingFind(Player *player, s32 arg1) {
 }
 
 void rankingInsert(s32 idx, Player *player, u8 *name, s32 kind) {
-    typedef struct { s32 w[7]; } Ent1C;
     GSt *g = &gameWork;
-    Ent1C *base;
-    Ent1C *e;
+    RankEntry *base;
+    RankEntry *e;
     s32 lo;
     s32 n;
     s32 i;
     switch (kind) {
-    case 0: base = (Ent1C *)((u8 *)&saveData + 0xEC); break;
-    case 1: base = (Ent1C *)((u8 *)&saveData + 0x204); break;
-    case 2: base = (Ent1C *)((u8 *)&saveData + 0x434); break;
-    case 3: base = (Ent1C *)((u8 *)&saveData + 0x31C); break;
+    case 0: base = saveData.arcadeRanking; break;
+    case 1: base = saveData.versusRanking; break;
+    case 2: base = saveData.survivalRanking; break;
+    case 3: base = saveData.timeRanking; break;
     }
     e = base + idx;
     n = rankingCount + rankingFirst;
@@ -213,39 +211,39 @@ void rankingInsert(s32 idx, Player *player, u8 *name, s32 kind) {
     for (i = n - 2; i >= idx; i--) {
         base[i + 1] = base[i];
     }
-    ((u8 *)e)[0] = name[0];
-    ((u8 *)e)[1] = name[1];
-    ((u8 *)e)[2] = name[2];
-    ((u8 *)e)[3] = name[3];
-    *(s16 *)((u8 *)e + 0x18) = player->chr;
-    *(s32 *)((u8 *)e + 8) = player->unk24;
-    *(s16 *)((u8 *)e + 0x1A) = g->mode;
-    *(s32 *)((u8 *)e + 0xC) = player->totalTime;
-    *(s32 *)((u8 *)e + 0x10) = player->winStreak;
-    *(s32 *)((u8 *)e + 0x14) = player->wins;
+    e->name[0] = name[0];
+    e->name[1] = name[1];
+    e->name[2] = name[2];
+    e->name[3] = name[3];
+    e->chr = player->chr;
+    e->unk8 = player->unk24;
+    e->mode = g->mode;
+    e->time = player->totalTime;
+    e->winStreak = player->winStreak;
+    e->wins = player->wins;
 }
 
 s32 fn_8003E2E0(void *arg0) {
     return 0;
 }
 
-void *rankingGetEntry(s32 arg0, s32 arg1) {
-    u8 *p = (u8 *)arg1;
+RankEntry *rankingGetEntry(s32 arg0, s32 arg1) {
+    RankEntry *p = (RankEntry *)arg1;
     switch (arg1) {
     case 0:
-        p = (u8 *)&saveData + 0xEC;
+        p = saveData.arcadeRanking;
         break;
     case 1:
-        p = (u8 *)&saveData + 0x204;
+        p = saveData.versusRanking;
         break;
     case 2:
-        p = (u8 *)&saveData + 0x434;
+        p = saveData.survivalRanking;
         break;
     case 3:
-        p = (u8 *)&saveData + 0x31C;
+        p = saveData.timeRanking;
         break;
     }
-    return p + arg0 * 0x1C;
+    return p + arg0;
 }
 
 void replayInit(FightWork *arg0, s32 arg1) {

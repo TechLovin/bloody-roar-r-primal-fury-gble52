@@ -22,29 +22,10 @@
 #include "string.h"
 
 
-/* per-character record: wins[n] counts the wins against character n */
-typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
-/* one row of a ranking table (rankingGetEntry) */
-typedef struct RankEntry { char name[8]; s32 unk8; s32 time; s32 unk10; s32 wins; s16 chr; s16 unk1A; } RankEntry;
-typedef struct B65 { u8 pad0[0x28]; Obj2d *a28[23]; u8 pad84[8]; Obj2d *a8C[18]; Obj2d *aD4[18]; u8 pad11C[8]; Obj2d *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; Obj2d *a148[18][18]; } B65;
-
-#define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
-
-typedef struct SelA {
-    u8 pad0[0x38]; Obj2d *f38; Obj2d *f3C; u8 pad40[4]; Obj2d *f44; Obj2d *f48; Obj2d *f4C;
-    u8 pad50[0xD8]; s32 *cmdFlash; s32 *cmdPress; u32 flags; s32 cursor; s32 f138; s32 f13C; s32 f140; s32 moveWait;
-} SelA;
 
 #define RT ((s32 *)menuWork)
 
-#define S69984_SETUP(e) do { (e)->destY = ((e)->h * 4 + 0x1e0) << 16; (e)->posTime = 20; (e)->animFlags |= 0x2000000; } while (0)
-
-typedef struct Menu69DF4 {
-    char pad0[0x28];
-    Obj2d *items[23];
-    char pad84[0x134 - 0x84];
-    s32 sel134;
-} Menu69DF4;
+#define SLIDE_OUT_DOWN(e) do { (e)->destY = ((e)->h * 4 + 0x1e0) << 16; (e)->posTime = 20; (e)->animFlags |= 0x2000000; } while (0)
 
 static s16 moviePlayerSel;
 static s32 titleMenuCount;
@@ -226,34 +207,9 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-typedef struct Q67554 { u8 pad0[0x2C]; Obj2d *objs[2][4]; Obj2d *unk4C[2]; Obj2d *unk54; Obj2d *unk58; u8 pad5C[0x44]; s32 unkA0; } Q67554;
 typedef struct PageRange {
     s16 start, end;
 } PageRange;
-typedef struct ColorItem {
-    u8 pad[0x5C];
-    u32 color;
-} ColorItem;
-typedef struct SelMenuA {
-    u8 pad_00[0xAC];
-    ColorItem *items[0x4D];
-    s32 sel;
-    s32 unk_1E4;
-    s32 page;
-} SelMenuA;
-typedef struct SelInner {
-    ColorItem *items[0x4D];
-    s32 sel;
-    s32 unk_138;
-    s32 page;
-} SelInner;
-typedef struct SelMenuB {
-    ColorItem *items[0x43];
-    s32 page;
-    s32 sel[2];
-} SelMenuB;
-/* one entry per player */
-/* two-player menu: same object as SelMenuB, one item list and cursor per player */
 s32 padConfigHide();
 
 #define UNLOCKS (optionData.unlockedChrs)
@@ -268,9 +224,9 @@ static inline void swapRecords(CharRecord *rec, int a, int b) {
     memcpy(&rec[a], &rec[b], 0x32);
     memcpy(&rec[b], &rec[0], 0x32);
     for (i = 0; i < 18; i++) {
-        t = rec[i].wins[a];
-        rec[i].wins[a] = rec[i].wins[b];
-        rec[i].wins[b] = t;
+        t = rec[i].winsAgainst[a];
+        rec[i].winsAgainst[a] = rec[i].winsAgainst[b];
+        rec[i].winsAgainst[b] = t;
     }
 }
 
@@ -315,28 +271,28 @@ void *titleCreate(s32 arg0) {
     return p;
 }
 
-s32 titleInit(u8 *arg0, s32 arg1) {
-    s32 *q = (s32 *)(arg0 + 0xAC);
+s32 titleInit(TitleWork *arg0, s32 arg1) {
+    OptionMenu *q = &arg0->menu;
     s32 pad[2];
     gameWork.flags = 1;
     gameWork.mode = 1;
     gameWork.f14 = 2;
     if (titleSelection >= 0) {
-        *(s32 *)(arg0 + 0x9C) = titleSelection;
+        arg0->cursor = titleSelection;
     } else {
-        *(s32 *)(arg0 + 0x9C) = 0;
+        arg0->cursor = 0;
     }
-    *(s32 *)(arg0 + 0x94) = 0;
-    *(s32 *)(arg0 + 0x98) = 0;
-    *(s32 *)(arg0 + 0xA0) = 0;
-    *(s32 *)(arg0 + 0xA4) = 0;
-    *(s32 *)(arg0 + 0xA8) = 0;
-    q[0x4C] = 0;
-    q[0x4F] = 0;
-    q[0x4D] = 0;
-    q[0x4E] = 0;
-    q[0x50] = 0;
-    q[0x51] = 0;
+    arg0->flags = 0;
+    arg0->unk98 = 0;
+    arg0->wait = 0;
+    arg0->moveWait = 0;
+    arg0->idle = 0;
+    q->flags = 0;
+    q->page = 0;
+    q->cursor = 0;
+    q->voiceState = 0;
+    q->wait = 0;
+    q->moveWait = 0;
     if (sysWork.flags & 0x20) {
         sndRequest(0x203, 0xA, 0, 0);
         sndRequest(0x200, 0xA, 0, 0);
@@ -347,25 +303,25 @@ s32 titleInit(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 titleUpdateLogo(u8 *arg0, s32 arg1) {
-    s32 v = *(s32 *)(arg0 + 0xA0);
+s32 titleUpdateLogo(TitleWork *arg0, s32 arg1) {
+    s32 v = arg0->wait;
     if (v != 0) {
         if ((padAll.pressed & 0x1000) && v < 0x73) {
             titleSkipLogo(arg0, arg1);
             return 0;
         }
-        *(s32 *)(arg0 + 0xA0) -= 1;
+        arg0->wait -= 1;
         return 1;
     }
     return 0;
 }
 
-s32 titleUpdateStart(u8 *p, s32 arg1) {
-    if (*(s32 *)(p + 0xA0) != 0) {
-        *(s32 *)(p + 0xA0) = *(s32 *)(p + 0xA0) - 1;
+s32 titleUpdateStart(TitleWork *p, s32 arg1) {
+    if (p->wait != 0) {
+        p->wait = p->wait - 1;
         return 1;
     }
-    *(s32 *)(p + 0xA8) = *(s32 *)(p + 0xA8) + 1;
+    p->idle = p->idle + 1;
     if (padAll.pressed & 0x1000) {
         sndRequest(0x303, -1, 0x7F00, 0);
         sndRequest(0x300, 6, 0x7F00, 0);
@@ -375,24 +331,24 @@ s32 titleUpdateStart(u8 *p, s32 arg1) {
         titleOpenMenu(p, arg1);
         return 0;
     }
-    if (*(s32 *)(p + 0xA8) > 0x12C) {
+    if (p->idle > 0x12C) {
         sysWork.sysMode = 4;
         gameWork.mode = 1;
         gameWork.flags = 1;
-        titleSelection = *(s32 *)(p + 0x9C);
+        titleSelection = p->cursor;
         return -1;
     }
     return 1;
 }
 
-s32 titleUpdateMenu(s32 *p, s32 arg) {
+s32 titleUpdateMenu(TitleWork *p, s32 arg) {
     s32 ret = 5;
-    if (p[0x28] != 0) {
-        p[0x28]--;
+    if (p->wait != 0) {
+        p->wait--;
         return 5;
     }
-    if (p[0x25] & 2) {
-        switch (p[0x27]) {
+    if (p->flags & 2) {
+        switch (p->cursor) {
         case 8:
             moviePlayerOpen(p, arg);
             ret = 2;
@@ -402,45 +358,45 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
             ret = 4;
             break;
         case 10:
-            titleOpenOptions((u8 *) p, arg);
+            titleOpenOptions(p, arg);
             ret = 1;
             break;
         }
-        p[0x25] &= ~2;
+        p->flags &= ~2;
         return ret;
     }
-    if (p[0x29] == 0) {
+    if (p->moveWait == 0) {
         if (padAll.repeat & 0x10008) {
             s32 v;
             sndRequest(0x300, 0, 0x7F00, 0);
             do {
-                p[0x27]--;
-                if (p[0x27] < 0) {
-                    p[0x27] = 10;
+                p->cursor--;
+                if (p->cursor < 0) {
+                    p->cursor = 10;
                 }
-                v = p[0x27];
+                v = p->cursor;
             } while ((v == 7 && !(optionData.unlockedModes & 2)) ||
                      (v == 8 && !(optionData.unlockedModes & 1)) ||
                      (v == 9 && optionData.unlockedCheats == 0));
-            titleMoveMenu((u8 *) p, arg);
+            titleMoveMenu(p, arg);
         } else if (padAll.repeat & 0x20004) {
             s32 v;
             sndRequest(0x300, 0, 0x7F00, 0);
             do {
-                p[0x27]++;
-                if (p[0x27] > 10) {
-                    p[0x27] = 0;
+                p->cursor++;
+                if (p->cursor > 10) {
+                    p->cursor = 0;
                 }
-                v = p[0x27];
+                v = p->cursor;
             } while ((v == 7 && !(optionData.unlockedModes & 2)) ||
                      (v == 8 && !(optionData.unlockedModes & 1)) ||
                      (v == 9 && optionData.unlockedCheats == 0));
-            titleMoveMenu((u8 *) p, arg);
+            titleMoveMenu(p, arg);
         }
     } else {
-        p[0x29]--;
+        p->moveWait--;
     }
-    switch (p[0x27]) {
+    switch (p->cursor) {
     case 0: gameWork.mode = 2; break;
     case 1: gameWork.mode = 3; break;
     case 3: gameWork.mode = 5; break;
@@ -454,12 +410,12 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
         if (padAll.pressed & 0x1100) {
             Obj2d *e;
             sndRequest(0x300, 6, 0x7F00, 0);
-            e = (Obj2d *) p[p[0x27]];
+            e = p->items[p->cursor];
             e->flags &= ~0x8000;
-            e->cmdStart = e->cmd = (s32 *) p[0x22];
+            e->cmdStart = e->cmd = p->cmdPress;
             e->wait = 0;
-            p[0x25] |= 2;
-            p[0x28] = 0x28;
+            p->flags |= 2;
+            p->wait = 0x28;
         }
         break;
     case 9:
@@ -467,12 +423,12 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
         if (padAll.pressed & 0x1100) {
             Obj2d *e;
             sndRequest(0x300, 6, 0x7F00, 0);
-            e = (Obj2d *) p[p[0x27]];
+            e = p->items[p->cursor];
             e->flags &= ~0x8000;
-            e->cmdStart = e->cmd = (s32 *) p[0x22];
+            e->cmdStart = e->cmd = p->cmdPress;
             e->wait = 0;
-            p[0x25] |= 2;
-            p[0x28] = 0x28;
+            p->flags |= 2;
+            p->wait = 0x28;
         }
         break;
     case 10: {
@@ -489,7 +445,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
                 ret = 0;
                 q = &g->testMode;
                 *q = 0;
-                titleSelection = p[0x27];
+                titleSelection = p->cursor;
                 v = *in;
                 a = v & 0x40;
                 if (a) *q = 0;
@@ -509,12 +465,12 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
         if (padAll.pressed & 0x1100) {
             Obj2d *e;
             sndRequest(0x300, 6, 0x7F00, 0);
-            e = (Obj2d *) p[p[0x27]];
+            e = p->items[p->cursor];
             e->flags &= ~0x8000;
-            e->cmdStart = e->cmd = (s32 *) p[0x22];
+            e->cmdStart = e->cmd = p->cmdPress;
             e->wait = 0;
-            p[0x25] |= 2;
-            p[0x28] = 0x28;
+            p->flags |= 2;
+            p->wait = 0x28;
         }
         break;
     }
@@ -522,8 +478,8 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
     gameWork.flags = 0;
     if (padAll.pressed & 0x200) {
         bgmStop();
-        p[0x2A] = 0;
-        p[0x28] = 12;
+        p->idle = 0;
+        p->wait = 12;
         gameWork.mode = 1;
         titleMenuWait(p, arg);
         return 3;
@@ -532,20 +488,20 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
         bgmStop();
         sysWork.sysMode = 6;
         ret = 0;
-        titleSelection = p[0x27];
+        titleSelection = p->cursor;
         titleStartMode(p, arg);
     }
     return ret;
 }
 
-s32 optionsUpdate(u8 *arg0, void *arg1) {
-    u8 *p = arg0 + 0xac;
+s32 optionsUpdate(TitleWork *arg0, void *arg1) {
+    OptionMenu *p = &arg0->menu;
     s32 ret = 1;
-    if (*(s32 *)(arg0 + 0x1ec) != 0) {
-        *(s32 *)(p + 0x140) -= 1;
+    if (arg0->menu.wait != 0) {
+        p->wait -= 1;
         return 1;
     }
-    switch (*(u32 *)(p + 0x13c)) {
+    switch (p->page) {
     case 0:
         ret = optionsUpdateMain(arg0, arg1);
         break;
@@ -554,8 +510,8 @@ s32 optionsUpdate(u8 *arg0, void *arg1) {
         break;
     case 2:
         if (sysWork.menuResult == 1) {
-            *(s32 *)(p + 0x13c) = 0;
-            *(s32 *)(p + 0x134) = 2;
+            p->page = 0;
+            p->cursor = 2;
             optionsSwitchPad(arg0, 0);
         }
         break;
@@ -757,8 +713,11 @@ static inline void stepValue(s16 *value, s32 delta, s16 start, s16 end) {
     } while (locked); \
     o->text = table[row][v]
 
-typedef struct PadRow { s16 v[9]; } PadRow;
-typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
+/* game options, menuWork */
+typedef struct GameOptions {
+    s16 opt[0x16];
+    s16 buttons[4][9];
+} GameOptions;
 
 /* STEP_ROW for a value of the player's button settings */
 #define PAD_VALUE(n) ((&menuWork[player * 9])[0x16 + (n)])
@@ -771,8 +730,6 @@ typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
     } \
     o->text = table[row][PAD_VALUE(n)]
 
-typedef struct PadMap { s16 v[8]; } PadMap;
-typedef struct PadSave { u8 pad0[0x914]; PadMap maps[4]; } PadSave;
 
 short optConvertButton(int a, short b) {
     if (a == 0) {
@@ -800,10 +757,9 @@ short optConvertButton(int a, short b) {
 }
 
 s32 menuLoadPage(u32 arg0) {
-    typedef struct PadSave2D { u8 pad0[0x914]; s16 maps[4][8]; } PadSave2D;
     s16 *rt = menuWork;
     GSt *g = &gameWork;
-    PadRow *rows;
+    s16 (*rows)[9];
     s16 *p;
     u32 f;
     s32 i;
@@ -818,17 +774,17 @@ s32 menuLoadPage(u32 arg0) {
         rt[6] = (optionData.blood == 0x80) ? 1 : 0;
         break;
     case 2:
-        rows = ((PadCfg *)rt)->rows;
+        rows = ((GameOptions *)rt)->buttons;
         for (i = 0; i < 4; i++) {
-            rows[i].v[1] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][0]);
-            rows[i].v[0] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][1]);
-            rows[i].v[2] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][2]);
-            rows[i].v[3] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][3]);
-            rows[i].v[4] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][4]);
-            rows[i].v[5] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][5]);
-            rows[i].v[6] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][6]);
-            rows[i].v[7] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][7]);
-            rows[i].v[8] = optionData.rumble[i];
+            rows[i][1] = optConvertButton(0, saveData.padMaps[i][0]);
+            rows[i][0] = optConvertButton(0, saveData.padMaps[i][1]);
+            rows[i][2] = optConvertButton(0, saveData.padMaps[i][2]);
+            rows[i][3] = optConvertButton(0, saveData.padMaps[i][3]);
+            rows[i][4] = optConvertButton(0, saveData.padMaps[i][4]);
+            rows[i][5] = optConvertButton(0, saveData.padMaps[i][5]);
+            rows[i][6] = optConvertButton(0, saveData.padMaps[i][6]);
+            rows[i][7] = optConvertButton(0, saveData.padMaps[i][7]);
+            rows[i][8] = optionData.rumble[i];
         }
         break;
     case 3:
@@ -916,15 +872,15 @@ s32 menuStorePage(s32 arg0) {
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            ((PadSave *)&saveData)->maps[i].v[0] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[1]);
-            ((PadSave *)&saveData)->maps[i].v[1] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[0]);
-            ((PadSave *)&saveData)->maps[i].v[2] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[2]);
-            ((PadSave *)&saveData)->maps[i].v[3] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[3]);
-            ((PadSave *)&saveData)->maps[i].v[4] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[4]);
-            ((PadSave *)&saveData)->maps[i].v[5] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[5]);
-            ((PadSave *)&saveData)->maps[i].v[6] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[6]);
-            ((PadSave *)&saveData)->maps[i].v[7] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[7]);
-            optionData.rumble[i] = ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[8];
+            saveData.padMaps[i][0] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][1]);
+            saveData.padMaps[i][1] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][0]);
+            saveData.padMaps[i][2] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][2]);
+            saveData.padMaps[i][3] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][3]);
+            saveData.padMaps[i][4] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][4]);
+            saveData.padMaps[i][5] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][5]);
+            saveData.padMaps[i][6] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][6]);
+            saveData.padMaps[i][7] = optConvertButton(1, ((s16 (*)[9])&rt[0x16])[i][7]);
+            optionData.rumble[i] = ((s16 (*)[9])&rt[0x16])[i][8];
         }
         break;
     case 3:
@@ -985,20 +941,20 @@ s32 menuStorePage(s32 arg0) {
     return 0;
 }
 
-s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
+s32 menuSetValues(TitleWork *a, PadPage *b, s32 page, s32 player) {
     Obj2d **items;
     int i;
     s32 sel[13];
 
     switch ((u32)page) {
     case 0:
-        items = (Obj2d **)((SelMenuA *)a)->items;
+        items = a->menu.mainItems;
         for (i = 0; i < 7; i++) {
             items[i]->text = menuNames[i];
         }
         break;
     case 1:
-        items = (Obj2d **)((SelMenuA *)a)->items;
+        items = a->menu.mainItems;
         sel[0] = 0;
         sel[1] = menuWork[0];
         sel[2] = menuWork[1];
@@ -1027,7 +983,7 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
             sel[11] = 0;
             sel[12] = 0;
             for (i = 0; i < 13; i++) {
-                ((Obj2d *(*)[13])b)[player][i]->text = page2Values[i][sel[i]];
+                b->items[player][i]->text = page2Values[i][sel[i]];
             }
         } else if (player == 1) {
             sel[0] = 1;
@@ -1044,12 +1000,12 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
             sel[11] = 0;
             sel[12] = 0;
             for (i = 0; i < 13; i++) {
-                ((Obj2d *(*)[13])b)[player][i]->text = page2Values[i][sel[i]];
+                b->items[player][i]->text = page2Values[i][sel[i]];
             }
         }
         break;
     case 3:
-        items = (Obj2d **)((SelMenuA *)a)->items;
+        items = a->menu.mainItems;
         sprintf(page3Values[2][0], "MUSIC VOLUME          %3d", menuWork[10]);
         sprintf(page3Values[3][0], "SFX VOLUME            %3d", menuWork[9]);
         sprintf(page3Values[7][0], "SFX PLAYER            %3d", menuWork[13] + 1);
@@ -1068,7 +1024,7 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
         }
         break;
     case 4:
-        items = (Obj2d **)((SelMenuA *)a)->items;
+        items = a->menu.mainItems;
         sel[0] = 0;
         sel[1] = menuWork[0x12];
         sel[2] = menuWork[0x13];
@@ -1078,7 +1034,7 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
         }
         break;
     case 5:
-        items = (Obj2d **)((SelMenuA *)a)->items;
+        items = a->menu.mainItems;
         sel[0] = 0;
         sel[1] = menuWork[0x14];
         sel[2] = 0;
@@ -1089,7 +1045,7 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
         }
         break;
     case 8:
-        items = (Obj2d **)((SelMenuA *)a)->items;
+        items = a->menu.mainItems;
         sel[0] = 0;
         sel[1] = moviePlayerSel;
         sel[2] = 0;
@@ -1098,7 +1054,7 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
         }
         break;
     case 9:
-        items = (Obj2d **)((SelMenuA *)a)->items;
+        items = a->menu.mainItems;
         sel[0] = 0;
         sel[1] = cheatsWork[1];
         sel[2] = cheatsWork[2];
@@ -1118,27 +1074,16 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
     return 0;
 }
 
-/* one player's button assignment */
-typedef struct ButtonConfig {
-    s16 button[9];
-} ButtonConfig;
-
-/* game options, menuWork */
-typedef struct GameOptions {
-    s16 opt[0x16];
-    ButtonConfig config[4];
-} GameOptions;
-
-static inline void resetButtonConfig(ButtonConfig *config) {
-    config->button[1] = 0;
-    config->button[0] = 1;
-    config->button[2] = 2;
-    config->button[3] = 3;
-    config->button[4] = 4;
-    config->button[5] = 5;
-    config->button[6] = 6;
-    config->button[7] = 7;
-    config->button[8] = 0;
+static inline void resetButtonConfig(s16 *config) {
+    config[1] = 0;
+    config[0] = 1;
+    config[2] = 2;
+    config[3] = 3;
+    config[4] = 4;
+    config[5] = 5;
+    config[6] = 6;
+    config[7] = 7;
+    config[8] = 0;
 }
 
 s32 menuSetDefaults(u32 arg0, s32 arg1) {
@@ -1154,7 +1099,7 @@ s32 menuSetDefaults(u32 arg0, s32 arg1) {
         options->opt[6] = 1;
         break;
     case 2:
-        resetButtonConfig(&options->config[arg1]);
+        resetButtonConfig(options->buttons[arg1]);
         break;
     case 3: {
         s16 *wait, *volumeB, *volumeA;
@@ -1374,42 +1319,37 @@ static char *page9Labels[10][2] = {
 };
 
 /* one-player menu, from 0xAC */
-typedef struct LabelMenuA { Obj2d *items[71]; Obj2d *label[2]; u8 pad124[0x10]; s32 sel; } LabelMenuA;
-/* two-player menu */
-typedef struct LabelMenuB { Obj2d *items[58]; Obj2d *label[2][2]; u8 padF8[0x14]; s32 page; u32 sel[2]; } LabelMenuB;
 
 #define SET_LABELS(table) \
     for (i = 0; i < 2; i++) { \
-        o = p->label[i]; \
+        o = p->labels[i]; \
         o->w = 0x14; \
         o->h = 0x18; \
         o->x = 0x120000; \
         o->y = (o->h * i + 0x168) << 16; \
         o->color = -0x100; \
         o->destColor = -1; \
-        o->text = table[p->sel][i]; \
+        o->text = table[p->cursor][i]; \
         o->colorTime = 0x14; \
         o->animFlags |= 4; \
         o->flags &= ~0x10000; \
     }
 
-s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
+s32 menuSetLabels(TitleWork *arg0, PadPage *b, s32 c, s32 d)
 {
     Obj2d *o;
     s32 i;
-    SelMenuA *menu = (SelMenuA *)a;
-    LabelMenuB *b = (LabelMenuB *)b0;
-    LabelMenuA *p;
+    OptionMenu *p;
     s32 page;
     s32 v;
     u32 sel;
 
-    if (menu != 0) {
-        page = menu->page;
-        p = (LabelMenuA *)menu->items;
+    if (arg0 != 0) {
+        page = arg0->menu.page;
+        p = &arg0->menu;
     } else if (b != 0) {
         page = b->page;
-        sel = b->sel[d];
+        sel = b->cursor[d];
         switch (sel) {
         case 2: v = menuWork[d * 9 + 0x16 + 0]; break;
         case 3: v = menuWork[d * 9 + 0x16 + 1]; break;
@@ -1436,7 +1376,7 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
             break;
         case 2:
             for (i = 0; i < 2; i++) {
-                o = b->label[d][i];
+                o = b->labels[d][i];
                 if (d == 0) {
                     o->x = 0x120000;
                 } else if (d == 1) {
@@ -1447,11 +1387,11 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
                 o->y = (o->h * i + 0x16E) << 16;
                 o->color = -0x100;
                 o->destColor = -1;
-                o->text = page2Labels[b->sel[d]][v][i];
-                if (gameWork.mode == 0 && (s32)b->sel[d] == 12) {
-                    o->text = page2Labels[b->sel[d]][1][i];
-                } else if (gameWork.mode == 4 && (s32)b->sel[d] == 12) {
-                    o->text = page2Labels[b->sel[d]][2][i];
+                o->text = page2Labels[b->cursor[d]][v][i];
+                if (gameWork.mode == 0 && (s32)b->cursor[d] == 12) {
+                    o->text = page2Labels[b->cursor[d]][1][i];
+                } else if (gameWork.mode == 4 && (s32)b->cursor[d] == 12) {
+                    o->text = page2Labels[b->cursor[d]][2][i];
                 }
                 o->colorTime = 0x14;
                 o->animFlags |= 4;
@@ -1478,8 +1418,8 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
         case 3:
         case 4:
         case 5:
-            p->label[0]->flags |= 0x10000;
-            p->label[1]->flags |= 0x10000;
+            p->labels[0]->flags |= 0x10000;
+            p->labels[1]->flags |= 0x10000;
             break;
         case 2:
             break;
@@ -1492,8 +1432,6 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
 }
 
 /* the two arrows around the selected row, and the frames each still has to run */
-typedef struct ArrowMenuA { Obj2d *items[33]; Obj2d *arrow[2]; u8 pad8C[0xB0]; s32 page; s32 openWait; s32 pressWait; } ArrowMenuA;
-typedef struct ArrowMenuB { Obj2d *items[54]; Obj2d *arrow[2][2]; u8 padE8[0x24]; s32 page; u8 pad110[0x10]; s32 openWait[2]; u8 pad128[8]; s32 pressWait[2]; } ArrowMenuB;
 
 /* c: 2 = cursor moved, 3 / 4 = left / right pressed, 5 = page opened */
 #define ARROWS_ON_ROW(a, b, c, y, i) \
@@ -1531,27 +1469,27 @@ typedef struct ArrowMenuB { Obj2d *items[54]; Obj2d *arrow[2][2]; u8 padE8[0x24]
     }
 
 static char *menuArrow = ">";
-s32 menuSetArrows(u8 *arg0, u8 *arg1, s32 mode, s32 val, s32 idx) {
+s32 menuSetArrows(TitleWork *arg0, PadPage *arg1, s32 mode, s32 val, s32 idx) {
     Obj2d *left;
     Obj2d *right;
     s32 *openWait;
-    ArrowMenuA *menu;
+    OptionMenu *menu;
     s32 *pressWait;
     s32 page;
-    ArrowMenuB *menu2 = (ArrowMenuB *)arg1;
+    PadPage *menu2 = arg1;
 
     if (arg0 != 0) {
-        menu = (ArrowMenuA *)(arg0 + 0xAC);
-        left = menu->arrow[0];
-        right = menu->arrow[1];
-        openWait = &menu->openWait;
-        pressWait = &menu->pressWait;
+        menu = &arg0->menu;
+        left = menu->arrows[0];
+        right = menu->arrows[1];
+        openWait = &menu->wait;
+        pressWait = &menu->moveWait;
         page = menu->page;
     } else if (menu2 != 0) {
-        left = menu2->arrow[idx][0];
-        right = menu2->arrow[idx][1];
-        openWait = &menu2->openWait[idx];
-        pressWait = &menu2->pressWait[idx];
+        left = menu2->arrows[idx][0];
+        right = menu2->arrows[idx][1];
+        openWait = &menu2->wait[idx];
+        pressWait = &menu2->moveWait[idx];
         page = menu2->page;
     }
     switch (mode) {
@@ -1717,20 +1655,20 @@ s32 menuSetArrows(u8 *arg0, u8 *arg1, s32 mode, s32 val, s32 idx) {
     return 0;
 }
 
-s32 menuUpdateArrows(u8 *arg0, u8 *arg1, s32 c, s32 i) {
-    SelInner *menu;
-    SelMenuB *menu2 = (SelMenuB *)arg1;
+s32 menuUpdateArrows(TitleWork *arg0, PadPage *arg1, s32 c, s32 i) {
+    OptionMenu *menu;
+    PadPage *menu2 = arg1;
     s32 *cursor;
     s32 sel;
     u32 page;
 
     if (arg0 != 0) {
-        menu = (SelInner *)(arg0 + 0xAC);
-        cursor = &menu->sel;
+        menu = &arg0->menu;
+        cursor = &menu->cursor;
         page = menu->page;
         sel = *cursor;
     } else if (menu2 != 0) {
-        cursor = menu2->sel;
+        cursor = menu2->cursor;
         page = menu2->page;
         sel = cursor[i];
     }
@@ -1882,30 +1820,28 @@ static PageRange page3Ranges[10] = {
     { 0, 0 }, { 0, 2 }, { 0, 101 }, { 0, 101 }, { 0, 23 }, { 0, 0 }, { 0, 29 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 };
 
-s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
+s32 menuChangeValue(TitleWork *menu, PadPage *menu2, void *arg2, s32 delta, s32 player) {
 #define LOCKED(v, n, flags, bit) ((v) == (n) && !((flags) & (bit)))
 #define VALUE(n) (menuWork[n])
 #define EXTRA(n) (cheatsWork[n])
     extern void padRumbleSet(s32, s32);
-    extern s32 statsShowVersus(void *, s32, void *);
-    SelMenuA *menu = (SelMenuA *)a;
-    SelMenuB *menu2 = (SelMenuB *)b;
+    extern s32 statsShowVersus(TitleWork *, s32, void *);
     u32 flags2, flags;
-    LabelMenuA *items;
+    OptionMenu *items;
     Obj2d *o;
     u32 page;
     s16 start, end;
     s32 row;
 
     if (menu != NULL) {
-        items = (LabelMenuA *)menu->items;
-        page = ((SelInner *)items)->page;
-        o = items->items[10 + items->sel];
-        row = items->sel;
+        items = &menu->menu;
+        page = items->page;
+        o = items->items[items->cursor];
+        row = items->cursor;
     } else if (menu2 != NULL) {
         page = menu2->page;
-        o = ((Obj2d *(*)[13])menu2)[player][menu2->sel[player]];
-        row = menu2->sel[player];
+        o = menu2->items[player][menu2->cursor[player]];
+        row = menu2->cursor[player];
     }
     switch (page) {
     case 0:
@@ -1980,7 +1916,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
                 LOCKED(VALUE(11), 13, flags, 8) || LOCKED(VALUE(11), 12, flags, 4) ||
                 LOCKED(VALUE(11), 14, flags, 2) || LOCKED(VALUE(11), 3, flags2, 1) ||
                 LOCKED(VALUE(11), 17, flags2, 1) || LOCKED(VALUE(11), 18, flags2, 1));
-            items->items[15]->text = page3Values[5][VALUE(11)];
+            items->items[5]->text = page3Values[5][VALUE(11)];
             break;
         case 6:
             flags = optionData.unlockedChrs;
@@ -2021,20 +1957,20 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         case 1:
             STEP_ROW_WHILE(VALUE(0x12), page4Values, VALUE(0x12) == 0);
             if (VALUE(0x12) >= 4) {
-                items->items[12]->flags &= ~0x10000;
+                items->items[2]->flags &= ~0x10000;
             } else {
-                items->items[12]->flags |= 0x10000;
+                items->items[2]->flags |= 0x10000;
             }
-            statsShowPage(a, (s32) arg2);
+            statsShowPage(menu, (s32) arg2);
             break;
         case 2:
             flags = optionData.unlockedChrs;
             STEP_ROW_WHILE(VALUE(0x13), page4Values, VALUE(0x13) == 0 || SLOT_HIDDEN(VALUE(0x13), flags));
             if (VALUE(0x12) == 4) {
-                statsShowVersus(a, VALUE(0x13), arg2);
+                statsShowVersus(menu, VALUE(0x13), arg2);
             }
             if (VALUE(0x12) == 5) {
-                statsMoveMatrix(a, VALUE(0x13), arg2);
+                statsMoveMatrix(menu, VALUE(0x13), arg2);
             }
             break;
         case 0:
@@ -2071,7 +2007,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         switch (row) {
         case 1:
             STEP_ROW(EXTRA(1), page9Values);
-            cheatsSetColors(a, EXTRA(1));
+            cheatsSetColors(menu, EXTRA(1));
             break;
         case 2:
             flags = optionData.unlockedCheats;
@@ -2115,28 +2051,28 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
 #undef LOCKED
 }
 
-s32 menuHighlightItem(SelMenuA *a, SelMenuB *b, void *c) {
+s32 menuHighlightItem(TitleWork *a, PadPage *b, void *c) {
     s32 start;
     s32 end;
-    SelInner *p;
-    ColorItem **list;
+    OptionMenu *p;
+    Obj2d **list;
     s32 j;
-    ColorItem *it;
+    Obj2d *it;
     s32 i;
     s32 page;
     if (a != NULL) {
-        p = (SelInner *)a->items;
-        list = p->items;
+        p = &a->menu;
+        list = p->mainItems;
         list += 10;
         page = p->page;
         start = pageRanges[page].start;
         end = pageRanges[page].end;
         if (page == 0) {
-            list = p->items;
+            list = p->mainItems;
         }
         for (j = start; j < end; j++) {
             it = list[j];
-            if (j == p->sel) {
+            if (j == p->cursor) {
                 it->color = 0xFF8020FF;
             } else {
                 it->color = 0x808080FF;
@@ -2147,16 +2083,16 @@ s32 menuHighlightItem(SelMenuA *a, SelMenuB *b, void *c) {
         start = pageRanges[page].start;
         end = pageRanges[page].end;
         for (i = 0; i < 2; i++) {
-            list = &b->items[i * 13];
+            list = b->items[i];
             for (j = start; j < end; j++) {
                 it = list[j];
-                if (j == b->sel[i]) {
+                if (j == b->cursor[i]) {
                     it->color = 0xFF8020FF;
                 } else {
                     it->color = 0x808080FF;
                 }
             }
-            if (b->sel[i] == 10) {
+            if (b->cursor[i] == 10) {
                 list[9]->color = 0xFF8020FF;
             }
         }
@@ -2166,8 +2102,8 @@ s32 menuHighlightItem(SelMenuA *a, SelMenuB *b, void *c) {
 
 #pragma push
 #pragma opt_strength_reduction off
-s32 optionsShowMain(u8 *arg0, s32 arg1) {
-    u8 *base = arg0 + 0xAC;
+s32 optionsShowMain(TitleWork *arg0, s32 arg1) {
+    OptionMenu *base = &arg0->menu;
     Obj2d **list = (Obj2d **)base;
     Obj2d **q;
     s32 y;
@@ -2197,7 +2133,7 @@ s32 optionsShowMain(u8 *arg0, s32 arg1) {
             it->posTime = 0x14;
             it->animFlags |= 0x02000000;
             it->flags &= 0xFFFEFFFF;
-            if (i == *(s32 *)(base + 0x134)) {
+            if (i == base->cursor) {
                 it->color = 0xFF8020FF;
             } else {
                 it->color = 0x808080FF;
@@ -2218,46 +2154,46 @@ s32 optionsShowMain(u8 *arg0, s32 arg1) {
         }
         break;
     }
-    *(s32 *)(base + 0x140) = 0x14;
+    base->wait = 0x14;
     return 0;
 }
 #pragma pop
 
 #pragma push
-s32 optionsUpdateMain(u8 *arg0, void *arg1) {
+s32 optionsUpdateMain(TitleWork *arg0, void *arg1) {
     s32 ret = 1;
-    u8 *p = arg0 + 0xac;
+    OptionMenu *p = &arg0->menu;
     Obj2d *q;
     s32 *v;
-    if (*(u32 *)(arg0 + 0x1dc) & 2) {
-        switch (*(u32 *)(p + 0x134)) {
+    if (arg0->menu.flags & 2) {
+        switch (p->cursor) {
         case 0:
             break;
         case 1:
-            *(s32 *)(p + 0x13c) = 1;
-            *(s32 *)(p + 0x134) = 1;
+            p->page = 1;
+            p->cursor = 1;
             optionsSwitchGame(arg0, 1);
             break;
         case 2:
             menuSetLabels(arg0, 0, 0, 0);
-            *(s32 *)(p + 0x13c) = 2;
-            *(s32 *)(p + 0x134) = 2;
+            p->page = 2;
+            p->cursor = 2;
             optionsSwitchPad(arg0, 1);
             break;
         case 3:
-            *(s32 *)(p + 0x13c) = 3;
-            *(s32 *)(p + 0x134) = 1;
+            p->page = 3;
+            p->cursor = 1;
             optionsSwitchAudio(arg0, 1);
             break;
         case 4:
             menuSetLabels(arg0, 0, 0, 0);
-            *(s32 *)(p + 0x13c) = 4;
-            *(s32 *)(p + 0x134) = 1;
+            p->page = 4;
+            p->cursor = 1;
             optionsSwitchStats(arg0, 1);
             break;
         case 5:
-            *(s32 *)(p + 0x13c) = 5;
-            *(s32 *)(p + 0x134) = 1;
+            p->page = 5;
+            p->cursor = 1;
             optionsSwitchCard(arg0, 1);
             break;
         case 6:
@@ -2268,12 +2204,12 @@ s32 optionsUpdateMain(u8 *arg0, void *arg1) {
                 }
                 if (saveData.dirty != 0) {
                     bgmStop();
-                    *(u32 *)(p + 0x130) |= 8;
+                    p->flags |= 8;
                     mcRunSave(1);
                     sndRequest(0x203, 10, 0, 0);
                     sndRequest(0x200, 10, 0, 0);
                 } else {
-                    *(u32 *)(p + 0x130) &= ~8;
+                    p->flags &= ~8;
                 }
             } else {
                 mcFlagsAnd(-9);
@@ -2281,57 +2217,57 @@ s32 optionsUpdateMain(u8 *arg0, void *arg1) {
             ret = 0;
             break;
         }
-        *(u32 *)(p + 0x130) &= ~2;
+        p->flags &= ~2;
         return ret;
     }
     if (padAll.repeat & 0x10008) {
-        *(s32 *)(p + 0x134) -= 1;
-        if (*(s32 *)(p + 0x134) < 1) {
-            *(s32 *)(p + 0x134) = 6;
+        p->cursor -= 1;
+        if (p->cursor < 1) {
+            p->cursor = 6;
         }
-        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+        menuHighlightItem(arg0, 0, arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
     } else if (padAll.repeat & 0x20004) {
-        *(s32 *)(p + 0x134) += 1;
-        if (*(s32 *)(p + 0x134) > 6) {
-            *(s32 *)(p + 0x134) = 1;
+        p->cursor += 1;
+        if (p->cursor > 6) {
+            p->cursor = 1;
         }
-        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+        menuHighlightItem(arg0, 0, arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
     }
     if (padAll.pressed & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
-        *(s32 *)(p + 0x134) = 6;
-        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+        p->cursor = 6;
+        menuHighlightItem(arg0, 0, arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
-        q = *(Obj2d **)(p + 0x18);
+        q = p->mainItems[6];
         q->flags &= 0xFFFF7FFF;
-        v = *(s32 **)(p + 0x12c);
+        v = p->cmdPress;
         q->cmd = v;
         q->cmdStart = v;
         q->wait = 0;
-        *(u32 *)(p + 0x130) |= 2;
-        *(s32 *)(p + 0x140) = 0x18;
+        p->flags |= 2;
+        p->wait = 0x18;
     } else if (padAll.pressed & 0x1100) {
         sndRequest(0x300, 6, 0x7F00, 0);
-        q = *(Obj2d **)(p + *(s32 *)(p + 0x134) * 4);
+        q = p->mainItems[p->cursor];
         q->flags &= 0xFFFF7FFF;
-        v = *(s32 **)(p + 0x12c);
+        v = p->cmdPress;
         q->cmd = v;
         q->cmdStart = v;
         q->wait = 0;
-        *(u32 *)(p + 0x130) |= 2;
-        *(s32 *)(p + 0x140) = 0x18;
+        p->flags |= 2;
+        p->wait = 0x18;
     }
     return 1;
 }
 #pragma pop
 
-s32 optionsShowGame(u8 *arg0, s32 arg1) {
-    Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
+s32 optionsShowGame(TitleWork *arg0, s32 arg1) {
+    OptionMenu *m = &arg0->menu;
     Obj2d *it;
     int i;
     switch (arg1) {
@@ -2363,7 +2299,7 @@ s32 optionsShowGame(u8 *arg0, s32 arg1) {
             it->posTime = 0x14;
             it->animFlags |= 0x02000000;
             it->flags &= 0xFFFEFFFF;
-            if (i == m->sel134) {
+            if (i == m->cursor) {
                 it->color = 0xFF8020FF;
             } else {
                 it->color = 0x808080FF;
@@ -2382,37 +2318,37 @@ s32 optionsShowGame(u8 *arg0, s32 arg1) {
         }
         break;
     }
-    *(s32 *)((u8 *)m + 0x140) = 0x14;
+    m->wait = 0x14;
     return 0;
 }
 
-s32 optionsUpdateGame(u8 *arg0, void *arg1) {
-    u8 *p = arg0 + 0xac;
+s32 optionsUpdateGame(TitleWork *arg0, void *arg1) {
+    OptionMenu *p = &arg0->menu;
     Obj2d *q;
     s32 *v;
     s32 sel;
-    if (*(u32 *)(arg0 + 0x1dc) & 2) {
-        *(s32 *)(p + 0x13c) = 0;
-        *(s32 *)(p + 0x134) = 1;
+    if (arg0->menu.flags & 2) {
+        p->page = 0;
+        p->cursor = 1;
         optionsSwitchGame(arg0, 0);
-        *(u32 *)(p + 0x130) &= ~2;
+        p->flags &= ~2;
         return 1;
     }
-    if (*(s32 *)(p + 0x144) == 0) {
+    if (p->moveWait == 0) {
         if (padAll.repeat & 0x10008) {
-            *(s32 *)(p + 0x134) -= 1;
-            if (*(s32 *)(p + 0x134) < 1) {
-                *(s32 *)(p + 0x134) = 7;
+            p->cursor -= 1;
+            if (p->cursor < 1) {
+                p->cursor = 7;
             }
-            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem(arg0, 0, arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
         } else if (padAll.repeat & 0x20004) {
-            *(s32 *)(p + 0x134) += 1;
-            if (*(s32 *)(p + 0x134) > 7) {
-                *(s32 *)(p + 0x134) = 1;
+            p->cursor += 1;
+            if (p->cursor > 7) {
+                p->cursor = 1;
             }
-            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem(arg0, 0, arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
         } else if (padAll.repeat & 0x40001) {
@@ -2425,55 +2361,55 @@ s32 optionsUpdateGame(u8 *arg0, void *arg1) {
             }
         }
     } else {
-        *(s32 *)(p + 0x144) -= 1;
+        p->moveWait -= 1;
     }
     if (padAll.pressed & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
-        *(s32 *)(p + 0x134) = 7;
-        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+        p->cursor = 7;
+        menuHighlightItem(arg0, 0, arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
-        q = *(Obj2d **)(p + 0x44);
+        q = p->items[7];
         q->flags &= 0xFFFF7FFF;
-        v = *(s32 **)(p + 0x12c);
+        v = p->cmdPress;
         q->cmd = v;
         q->cmdStart = v;
         q->wait = 0;
-        *(u32 *)(p + 0x130) |= 2;
-        *(s32 *)(p + 0x140) = 0x18;
+        p->flags |= 2;
+        p->wait = 0x18;
     } else if (padAll.pressed & 0x100) {
-        sel = *(s32 *)(p + 0x134);
+        sel = p->cursor;
         switch (sel) {
         case 6:
             sndRequest(0x300, 6, 0x7F00, 0);
             menuSetDefaults(1, 0);
             menuSetValues(arg0, 0, 1, 0);
-            q = *(Obj2d **)(p + 0x40);
+            q = p->items[6];
             q->flags &= 0xFFFF7FFF;
-            v = *(s32 **)(p + 0x128);
+            v = p->cmdFlash;
             q->cmd = v;
             q->cmdStart = v;
             q->wait = 0;
-            *(s32 *)(p + 0x140) = 6;
+            p->wait = 6;
             break;
         case 7:
             sndRequest(0x300, 6, 0x7F00, 0);
-            q = *(Obj2d **)(p + 0x44);
+            q = p->items[7];
             q->flags &= 0xFFFF7FFF;
-            v = *(s32 **)(p + 0x12c);
+            v = p->cmdPress;
             q->cmd = v;
             q->cmdStart = v;
             q->wait = 0;
-            *(u32 *)(p + 0x130) |= 2;
-            *(s32 *)(p + 0x140) = 0x18;
+            p->flags |= 2;
+            p->wait = 0x18;
             break;
         }
     }
     return 1;
 }
 
-s32 optionsShowAudio(u8 *arg0, s32 arg1) {
-    Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
+s32 optionsShowAudio(TitleWork *arg0, s32 arg1) {
+    OptionMenu *m = &arg0->menu;
     Obj2d *it;
     int i;
     switch (arg1) {
@@ -2505,7 +2441,7 @@ s32 optionsShowAudio(u8 *arg0, s32 arg1) {
             it->posTime = 0x14;
             it->animFlags |= 0x02000000;
             it->flags &= 0xFFFEFFFF;
-            if (i == m->sel134) {
+            if (i == m->cursor) {
                 it->color = 0xFF8020FF;
             } else {
                 it->color = 0x808080FF;
@@ -2523,7 +2459,7 @@ s32 optionsShowAudio(u8 *arg0, s32 arg1) {
         }
         break;
     }
-    *(s32 *)((u8 *)m + 0x140) = 0x14;
+    m->wait = 0x14;
     return 0;
 }
 
@@ -2552,26 +2488,26 @@ static inline s32 loadVoiceBank(char *name, s32 bank, s32 group) {
     { \
         s32 loaded = loadVoiceBank(name, bank, group); \
         if (loaded) { \
-            p->f138 = 0xF0; \
+            p->voiceState = 0xF0; \
         } \
     }
 
 /* change the loaded voice bank to the selected one */
-s32 optionsLoadVoices(u8 *arg0, s32 arg1) {
-    SelA *p = (SelA *)(arg0 + 0xAC);
+s32 optionsLoadVoices(TitleWork *arg0, s32 arg1) {
+    OptionMenu *p = &arg0->menu;
 
-    switch (p->f138) {
+    switch (p->voiceState) {
     case 0:
         freeVoiceBanks();
-        p->f138 = 1;
+        p->voiceState = 1;
         break;
     case 1:
         switch (menuWork[12]) {
         case 1:
-            p->f138 = 0xF0;
+            p->voiceState = 0xF0;
             break;
         case 2:
-            p->f138 = 0xF0;
+            p->voiceState = 0xF0;
             break;
         case 3:
             LOAD_VOICE_BANK("fpack/stg/0010000.fpk", 1, 4);
@@ -2653,33 +2589,32 @@ s32 optionsLoadVoices(u8 *arg0, s32 arg1) {
             break;
         case 0:
             menuWork[16] = 0;
-            p->f138 = 0xF0;
+            p->voiceState = 0xF0;
             break;
         default:
-            p->f138 = 0xF0;
+            p->voiceState = 0xF0;
             break;
         }
         break;
     case 0xF0:
     case 0xF1:
         menuWork[14] = menuWork[12];
-        p->f138 = 0;
+        p->voiceState = 0;
         p->flags &= ~1;
         break;
     }
     return 0;
 }
 
-s32 optionsUpdateAudio(void *arg0, s32 arg1) {
-    SelA *p = (SelA *)((u8 *)arg0 + 0xAC);
-    u8 *rt = (u8 *)&menuWork;
+s32 optionsUpdateAudio(TitleWork *arg0, s32 arg1) {
+    OptionMenu *p = &arg0->menu;
     s32 sel;
-    if (FLD(arg0, 0x1DC, u32) & 1) {
+    if (arg0->menu.flags & 1) {
         optionsLoadVoices(arg0, arg1);
         return 1;
     }
     if (p->flags & 2) {
-        p->f13C = 0;
+        p->page = 0;
         p->cursor = 3;
         optionsSwitchAudio(arg0, 0);
         p->flags &= ~2;
@@ -2695,14 +2630,14 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
             if (p->cursor == 7) {
-                if (FLD(rt, 0x18, s16) != FLD(rt, 0x1C, s16)) {
-                    p->f138 = 0;
+                if (menuWork[12] != menuWork[14]) {
+                    p->voiceState = 0;
                     p->flags |= 1;
                 }
                 return 1;
             }
             if (p->cursor == 4) {
-                p->f3C->color = 0xFF8020FF;
+                p->items[5]->color = 0xFF8020FF;
             }
         } else if (padAll.repeat & 0x20004) {
             do {
@@ -2713,14 +2648,14 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
             if (p->cursor == 7) {
-                if (FLD(rt, 0x18, s16) != FLD(rt, 0x1C, s16)) {
-                    p->f138 = 0;
+                if (menuWork[12] != menuWork[14]) {
+                    p->voiceState = 0;
                     p->flags |= 1;
                 }
                 return 1;
             }
             if (p->cursor == 4) {
-                p->f3C->color = 0xFF8020FF;
+                p->items[5]->color = 0xFF8020FF;
             }
         } else if (padAll.repeat & 0x40001) {
             if (menuChangeValue(arg0, 0, (void *)arg1, -1, 0) != 0) {
@@ -2742,12 +2677,12 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
         menuHighlightItem(arg0, 0, (void *) arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
-        q = p->f4C;
+        q = p->items[9];
         q->flags &= 0xFFFF7FFF;
         q->cmdStart = q->cmd = p->cmdPress;
         q->wait = 0;
         p->flags |= 2;
-        p->f140 = 0x18;
+        p->wait = 0x18;
     } else if (padAll.pressed & 0x100) {
         sel = p->cursor;
         switch (sel) {
@@ -2758,26 +2693,26 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
             sndRequest(0x300, 6, 0x7F00, 0);
             menuSetDefaults(3, 0);
             menuSetValues(arg0, 0, 3, 0);
-            q = p->f48;
+            q = p->items[8];
             q->flags &= 0xFFFF7FFF;
             q->cmdStart = q->cmd = p->cmdFlash;
             q->wait = 0;
-            p->f140 = 6;
+            p->wait = 6;
             break;
         }
         case 9: {
             Obj2d *q;
             sndRequest(0x300, 6, 0x7F00, 0);
-            while (FLD(rt, 0x22, s16) != 0) {
+            while (menuWork[17] != 0) {
                 sndBankUnload();
-                FLD(rt, 0x22, s16) = FLD(rt, 0x22, s16) - 1;
+                menuWork[17]--;
             }
-            q = p->f4C;
+            q = p->items[9];
             q->flags &= 0xFFFF7FFF;
             q->cmdStart = q->cmd = p->cmdPress;
             q->wait = 0;
             p->flags |= 2;
-            p->f140 = 0x18;
+            p->wait = 0x18;
             break;
         }
         }
@@ -2787,24 +2722,24 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
         case 4: {
             Obj2d *q;
             bgmStop();
-            sndRequest(0x203, menuCharOrder[FLD(rt, 0x16, s16)], 0, 0);
-            sndRequest(0x200, menuCharOrder[FLD(rt, 0x16, s16)], 0, 0);
-            q = p->f38;
+            sndRequest(0x203, menuCharOrder[menuWork[11]], 0, 0);
+            sndRequest(0x200, menuCharOrder[menuWork[11]], 0, 0);
+            q = p->items[4];
             q->flags &= 0xFFFF7FFF;
             q->cmdStart = q->cmd = p->cmdFlash;
             q->wait = 0;
-            p->f140 = 6;
+            p->wait = 6;
             break;
         }
         case 7: {
             Obj2d *q;
             sndRequest(0x303, -1, 0x7F00, 0);
-            sndRequest(0x300, menuVoices[FLD(rt, 0x18, s16)][FLD(rt, 0x1A, s16)], 0x7F00, 0);
-            q = p->f44;
+            sndRequest(0x300, menuVoices[menuWork[12]][menuWork[13]], 0x7F00, 0);
+            q = p->items[7];
             q->flags &= 0xFFFF7FFF;
             q->cmdStart = q->cmd = p->cmdFlash;
             q->wait = 0;
-            p->f140 = 6;
+            p->wait = 6;
             break;
         }
         }
@@ -2928,9 +2863,9 @@ static inline void formatRankWins(char **line, char **rank, RankEntry *e) {
 #define SLIDE_IN(o) do { (o)->destY = (o)->y; (o)->y = ((o)->h * 4 + 0x1E0) << 16; (o)->posTime = 0x14; (o)->animFlags |= 0x02000000; } while (0)
 
 /* fill in and show row i of a ranking: its text and the character's icon */
-static inline void showRankRow(B65 *b, int i, int chr, s32 slide) {
+static inline void showRankRow(OptionMenu *b, int i, int chr, s32 slide) {
     Obj2d *o;
-    o = b->a28[i + 4];
+    o = b->items[i + 4];
     o->w = 0x10;
     o->h = 0x10;
     o->x = 0x400000;
@@ -2942,7 +2877,7 @@ static inline void showRankRow(B65 *b, int i, int chr, s32 slide) {
     if (slide == 1) {
         SLIDE_IN(o);
     }
-    o = b->aD4[i];
+    o = b->rowIcons[i];
     o->image = rankIconFrames[chr];
     o->x = 0x1800000;
     o->y = (i * 0x20 + 0x6F) << 16;
@@ -2954,9 +2889,9 @@ static inline void showRankRow(B65 *b, int i, int chr, s32 slide) {
     }
 }
 
-s32 statsShowMatrix(u8 *arg0, s32 arg1) {
+s32 statsShowMatrix(TitleWork *arg0, s32 arg1) {
     CharRecord rec[18];
-    B65 *b = (B65 *)(arg0 + 0xAC);
+    OptionMenu *b = &arg0->menu;
     Obj2d *o;
     int i;
     int row;
@@ -2970,13 +2905,13 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
     u32 flags;
 
     for (i = 0; i < 18; i++) {
-        memcpy(&rec[i], &saveData.entries[i], 0x32);
+        memcpy(&rec[i], &saveData.entries[i], sizeof(CharRecord));
     }
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
     sprintf(statsLines[0], "  NAME   TOTAL");
     first = arg1;
-    o = b->a28[4];
+    o = b->items[4];
     o->w = 0x10;
     o->h = 0x10;
     o->x = 0x100000;
@@ -3003,8 +2938,8 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
                 sel = 0;
             }
             if (sel == 0 || SLOT_HIDDEN(sel, UNLOCKS)) continue;
-            wins = rec[i].wins[sel];
-            losses = rec[sel].wins[i];
+            wins = rec[i].winsAgainst[sel];
+            losses = rec[sel].winsAgainst[i];
             if (sel == i) {
                 wins = 0;
                 losses = 0;
@@ -3023,7 +2958,7 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
             } else {
                 sprintf(statsCells[i][sel], "%2d ", w);
             }
-            o = b->a148[i][sel];
+            o = b->matrix[i][sel];
             o->x = *pos;
             o->destX = o->x;
             o->y = ROW_Y(row);
@@ -3044,7 +2979,7 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
             show++;
         }
         sprintf(statsLines[i], "%8s  %3d", statsChrNames[i], total);
-        o = b->a28[i + 4];
+        o = b->items[i + 4];
         o->w = 0x10;
         o->h = 0x10;
         o->x = 0x100000;
@@ -3060,12 +2995,12 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
         row++;
     }
     sel = first;
-    placeIcons(b->aD4, &sel);
+    placeIcons(b->rowIcons, &sel);
     return 0;
 }
 
-s32 statsMoveMatrix(u8 *arg0, s32 arg1, void *unused2) {
-    B65 *b = (B65 *)(arg0 + 0xAC);
+s32 statsMoveMatrix(TitleWork *arg0, s32 arg1, void *unused2) {
+    OptionMenu *b = &arg0->menu;
     Obj2d *o;
     u32 flags;
     s32 i;
@@ -3073,7 +3008,7 @@ s32 statsMoveMatrix(u8 *arg0, s32 arg1, void *unused2) {
     s32 first;
     for (i = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
-        o = b->a28[i + 4];
+        o = b->items[i + 4];
         if (i == arg1) {
             o->color = 0xFF8020FF;
         } else {
@@ -3088,17 +3023,17 @@ s32 statsMoveMatrix(u8 *arg0, s32 arg1, void *unused2) {
     for (i = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         sel = first;
-        placeRow(b->a148[i], &sel);
+        placeRow(b->matrix[i], &sel);
     }
     sel = first;
-    placeRow(b->aD4, &sel);
+    placeRow(b->rowIcons, &sel);
     return 0;
 }
 
-s32 statsShowOverall(u8 *arg0) {
+s32 statsShowOverall(TitleWork *arg0) {
     CharRecord rec[18];
     int order[18];
-    B65 *b = (B65 *)(arg0 + 0xAC);
+    OptionMenu *b = &arg0->menu;
     Obj2d *o;
     CharRecord *p;
     char **line;
@@ -3107,7 +3042,7 @@ s32 statsShowOverall(u8 *arg0) {
     int n, tmp, total, use, win, ko, div;
 
     for (i = 0; i < 18; i++) {
-        memcpy(&rec[i], &saveData.entries[i], 0x32);
+        memcpy(&rec[i], &saveData.entries[i], sizeof(CharRecord));
     }
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
@@ -3116,7 +3051,7 @@ s32 statsShowOverall(u8 *arg0) {
     }
     for (i = 1; i < 17; i++) {
         for (j = 1; j < 17; j++) {
-            if (rec[order[j + 1]].unk0[0] > rec[order[j]].unk0[0]) {
+            if (rec[order[j + 1]].uses > rec[order[j]].uses) {
                 tmp = order[j + 1];
                 order[j + 1] = order[j];
                 order[j] = tmp;
@@ -3125,14 +3060,14 @@ s32 statsShowOverall(u8 *arg0) {
     }
     total = 0;
     for (i = 1; i < 18; i++) {
-        total += rec[i].unk0[0];
+        total += rec[i].uses;
     }
     if (total == 0) total = 1;
     row = 0;
     sprintf(statsLines[0], "  NAME     PLAY  VS COM   VS HUMAN");
     line = &statsLines[1];
     sprintf(*line, "           RATE  WIN RATE WIN RATE");
-    o = b->a28[4];
+    o = b->items[4];
     o->w = 0x10;
     o->h = 0x10;
     o->x = 0x200000;
@@ -3141,7 +3076,7 @@ s32 statsShowOverall(u8 *arg0) {
     o->color = 0x40FF40FF;
     setItemText(o, statsLines[0]);
     row++;
-    o = b->a28[5];
+    o = b->items[5];
     o->w = 0x10;
     o->h = 0x10;
     o->x = 0x200000;
@@ -3154,21 +3089,21 @@ s32 statsShowOverall(u8 *arg0) {
         n = order[i];
         if (SLOT_HIDDEN(n, UNLOCKS)) continue;
         p = &rec[n];
-        use = p->unk0[0] * 1000 / total;
-        div = p->unk0[3];
+        use = p->uses * 1000 / total;
+        div = p->comFights;
         if (div == 0) div = 1;
-        win = p->unk0[2] * 1000 / div;
-        div = p->unk0[5];
+        win = p->comWins * 1000 / div;
+        div = p->humanFights;
         if (div == 0) div = 1;
-        ko = p->unk0[4] * 1000 / div;
+        ko = p->humanWins * 1000 / div;
         sprintf(statsLines[i + 2], "%8s  %3d.%1d%%", statsChrNames[n], use / 10, use % 10);
-        o = b->a28[k + 6];
+        o = b->items[k + 6];
         o->w = 0x10;
         o->h = 0x10;
         o->x = 0x200000;
         o->destX = o->x;
         o->y = ROW_Y(row);
-        if (p->unk0[0] == 0) {
+        if (p->uses == 0) {
             o->color = 0x808080FF;
         } else {
             o->color = -1;
@@ -3176,7 +3111,7 @@ s32 statsShowOverall(u8 *arg0) {
         o->text = statsLines[i + 2];
         o->flags &= ~0x10000;
         sprintf(statsCells[k][0], "%3d.%1d%%", win / 10, win % 10);
-        o = b->a148[k][0];
+        o = b->matrix[k][0];
         o->x = 0x1400000;
         o->destX = o->x;
         o->y = ROW_Y(row);
@@ -3188,7 +3123,7 @@ s32 statsShowOverall(u8 *arg0) {
         o->text = statsCells[k][0];
         o->flags &= ~0x10000;
         sprintf(statsCells[k][1], "%3d.%1d%%", ko / 10, ko % 10);
-        o = b->a148[k][1];
+        o = b->matrix[k][1];
         o->x = 0x1D00000;
         o->destX = o->x;
         o->y = ROW_Y(row);
@@ -3204,9 +3139,9 @@ s32 statsShowOverall(u8 *arg0) {
     return 0;
 }
 
-s32 statsShowVersus(u8 *arg0, s32 arg1) {
+s32 statsShowVersus(TitleWork *arg0, s32 arg1) {
     CharRecord rec[18];
-    B65 *b = (B65 *)(arg0 + 0xAC);
+    OptionMenu *b = &arg0->menu;
     Obj2d *o;
     int i;
     int row;
@@ -3214,12 +3149,12 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
     f32 w;
 
     for (i = 0; i < 18; i++) {
-        memcpy(&rec[i], &saveData.entries[i], 0x32);
+        memcpy(&rec[i], &saveData.entries[i], sizeof(CharRecord));
     }
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
     sprintf(statsLines[0], " NAME                 RATE  WIN:LOSE");
-    o = b->a28[4];
+    o = b->items[4];
     o->w = 0x10;
     o->h = 0x10;
     o->x = 0x200000;
@@ -3229,8 +3164,8 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
     setItemText(o, statsLines[0]);
     for (i = 1, row = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
-        wins = rec[arg1].wins[i];
-        losses = rec[i].wins[arg1];
+        wins = rec[arg1].winsAgainst[i];
+        losses = rec[i].winsAgainst[arg1];
         rate = wins * 1000 / (wins + losses == 0 ? 1 : wins + losses);
         q = rate / 10;
         r = rate % 10;
@@ -3239,7 +3174,7 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
         if (wins > 9999) wins = 9999;
         if (losses > 9999) losses = 9999;
         sprintf(statsLines[i], "%8s             %3d.%1d%% %4d:%4d", statsChrNames[i], q, r, wins, losses);
-        o = b->a28[i + 4];
+        o = b->items[i + 4];
         o->w = 0x10;
         o->h = 0x10;
         o->x = 0x100000;
@@ -3254,7 +3189,7 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
         }
         o->text = statsLines[i];
         o->flags &= ~0x10000;
-        o = b->a8C[i];
+        o = b->columnIcons[i];
         o->x = 0x900000;
         o->y = rowY(row, 0x89);
         o->destW = (r > 4 ? q + 1 : q) * 2;
@@ -3277,29 +3212,29 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 statsShowPage(u8 *arg0, s32 arg1) {
-    extern s32 statsShowOverall(u8 *, s32);
-    extern s32 statsShowVersus(u8 *, s32, s32);
-    extern s32 statsShowMatrix(u8 *, s32, s32);
-    B65 *b = (B65 *)(arg0 + 0xAC);
+s32 statsShowPage(TitleWork *arg0, s32 arg1) {
+    extern s32 statsShowOverall(TitleWork *, s32);
+    extern s32 statsShowVersus(TitleWork *, s32, s32);
+    extern s32 statsShowMatrix(TitleWork *, s32, s32);
+    OptionMenu *b = &arg0->menu;
     int i, j;
     RankEntry *e;
     RankEntry *p;
     int time, min, sec, frac;
 
     for (i = 4; i < 23; i++) {
-        b->a28[i]->flags |= 0x10000;
+        b->items[i]->flags |= 0x10000;
     }
     for (i = 0; i < 18; i++) {
-        b->a8C[i]->flags |= 0x10000;
+        b->columnIcons[i]->flags |= 0x10000;
     }
     for (i = 0; i < 18; i++) {
         for (j = 0; j < 18; j++) {
-            b->a148[i][j]->flags |= 0x10000;
+            b->matrix[i][j]->flags |= 0x10000;
         }
     }
     for (i = 0; i < 18; i++) {
-        b->aD4[i]->flags |= 0x10000;
+        b->rowIcons[i]->flags |= 0x10000;
     }
     switch (menuWork[0x12]) {
     case 0:
@@ -3359,19 +3294,19 @@ s32 statsShowPage(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 optionsShowStats(void *arg0, s32 arg1) {
-    B65 *b = (B65 *)((u8 *)arg0 + 0xAC);
+s32 optionsShowStats(TitleWork *arg0, s32 arg1) {
+    OptionMenu *b = &arg0->menu;
     Obj2d *o;
     int i;
     int j;
     switch (arg1) {
     case 1:
         for (i = 0; i < 23; i++) {
-            o = b->a28[i];
+            o = b->items[i];
             o->color = 0;
             o->flags |= 0x10000;
         }
-        o = b->a28[0];
+        o = b->items[0];
         o->w = 0x16;
         o->h = 0x16;
         o->x = 0x200000;
@@ -3383,7 +3318,7 @@ s32 optionsShowStats(void *arg0, s32 arg1) {
         o->animFlags |= 0x02000000;
         o->flags &= ~0x10000;
         for (i = 1; i < 4; i++) {
-            o = b->a28[i];
+            o = b->items[i];
             o->w = 0x12;
             o->h = 0x12;
             o->x = 0x200000;
@@ -3394,16 +3329,16 @@ s32 optionsShowStats(void *arg0, s32 arg1) {
             o->animFlags |= 0x02000000;
             if (i == 2) o->flags |= 0x10000;
             else o->flags &= ~0x10000;
-            if (i == b->f134) o->color = 0xFF8020FF;
+            if (i == b->cursor) o->color = 0xFF8020FF;
             else o->color = 0x808080FF;
         }
         for (i = 0; i < 18; i++) {
-            o = b->a8C[i];
+            o = b->columnIcons[i];
             o->destX = o->x;
             o->w = 0;
             o->flags |= 0x10000;
         }
-        o = b->a124;
+        o = b->shade;
         o->destColor = 0;
         o->colorTime = 0x14;
         o->animFlags |= 4;
@@ -3412,14 +3347,14 @@ s32 optionsShowStats(void *arg0, s32 arg1) {
         break;
     case 0:
         for (i = 0; i < 23; i++) {
-            o = b->a28[i];
+            o = b->items[i];
             o->destX = o->x;
             o->destY = ((o->h * 4) + 0x1E0) << 16;
             o->posTime = 0x14;
             o->animFlags |= 0x02000000;
         }
         for (i = 0; i < 18; i++) {
-            o = b->a8C[i];
+            o = b->columnIcons[i];
             o->destX = o->x;
             o->destY = ((o->h * 4) + 0x1E0) << 16;
             o->posTime = 0x14;
@@ -3427,7 +3362,7 @@ s32 optionsShowStats(void *arg0, s32 arg1) {
         }
         for (i = 0; i < 18; i++) {
             for (j = 0; j < 18; j++) {
-                o = b->a148[i][j];
+                o = b->matrix[i][j];
                 o->destX = o->x;
                 o->destY = ((o->h * 4) + 0x1E0) << 16;
                 o->posTime = 0x14;
@@ -3435,52 +3370,52 @@ s32 optionsShowStats(void *arg0, s32 arg1) {
             }
         }
         for (i = 0; i < 18; i++) {
-            o = b->aD4[i];
+            o = b->rowIcons[i];
             o->destX = o->x;
             o->destY = ((o->h * 4) + 0x1E0) << 16;
             o->posTime = 0x14;
             o->animFlags |= 0x02000000;
         }
-        o = b->a124;
+        o = b->shade;
         o->destColor = 0x80;
         o->colorTime = 0x14;
         o->animFlags |= 4;
         break;
     }
-    b->f140 = 0x14;
+    b->wait = 0x14;
     return 0;
 }
 
-s32 optionsUpdateStats(u8 *arg0, void *arg1) {
-    u8 *p = arg0 + 0xac;
+s32 optionsUpdateStats(TitleWork *arg0, void *arg1) {
+    OptionMenu *p = &arg0->menu;
     Obj2d *q;
     s32 *v;
     s32 sel;
-    if (*(u32 *)(arg0 + 0x1dc) & 2) {
-        *(s32 *)(p + 0x13c) = 0;
-        *(s32 *)(p + 0x134) = 4;
+    if (arg0->menu.flags & 2) {
+        p->page = 0;
+        p->cursor = 4;
         optionsSwitchStats(arg0, 0);
-        *(u32 *)(p + 0x130) &= ~2;
+        p->flags &= ~2;
         return 1;
     }
-    if (*(s32 *)(p + 0x144) == 0) {
+    if (p->moveWait == 0) {
         if (padAll.repeat & 0x10008) {
             do {
-                *(s32 *)(p + 0x134) -= 1;
-                if (*(s32 *)(p + 0x134) < 1) {
-                    *(s32 *)(p + 0x134) = 3;
+                p->cursor -= 1;
+                if (p->cursor < 1) {
+                    p->cursor = 3;
                 }
-            } while (*(s32 *)(p + 0x134) == 2 && menuWork[0x24 / 2] < 4);
-            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+            } while (p->cursor == 2 && menuWork[0x24 / 2] < 4);
+            menuHighlightItem(arg0, 0, arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
         } else if (padAll.repeat & 0x20004) {
             do {
-                *(s32 *)(p + 0x134) += 1;
-                if (*(s32 *)(p + 0x134) > 3) {
-                    *(s32 *)(p + 0x134) = 1;
+                p->cursor += 1;
+                if (p->cursor > 3) {
+                    p->cursor = 1;
                 }
-            } while (*(s32 *)(p + 0x134) == 2 && menuWork[0x24 / 2] < 4);
-            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+            } while (p->cursor == 2 && menuWork[0x24 / 2] < 4);
+            menuHighlightItem(arg0, 0, arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
         } else if (padAll.repeat & 0x40001) {
             if (menuChangeValue(arg0, 0, arg1, -1, 0) != 0) {
@@ -3492,42 +3427,42 @@ s32 optionsUpdateStats(u8 *arg0, void *arg1) {
             }
         }
     } else {
-        *(s32 *)(p + 0x144) -= 1;
+        p->moveWait -= 1;
     }
     if (padAll.pressed & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
-        *(s32 *)(p + 0x134) = 3;
-        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+        p->cursor = 3;
+        menuHighlightItem(arg0, 0, arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
-        q = *(Obj2d **)(p + 0x34);
+        q = p->items[3];
         q->flags &= 0xFFFF7FFF;
-        v = *(s32 **)(p + 0x12c);
+        v = p->cmdPress;
         q->cmd = v;
         q->cmdStart = v;
         q->wait = 0;
-        *(u32 *)(p + 0x130) |= 2;
-        *(s32 *)(p + 0x140) = 0x18;
+        p->flags |= 2;
+        p->wait = 0x18;
     } else if (padAll.pressed & 0x100) {
-        sel = *(s32 *)(p + 0x134);
+        sel = p->cursor;
         switch (sel) {
         case 3:
             sndRequest(0x300, 6, 0x7F00, 0);
-            q = *(Obj2d **)(p + 0x34);
+            q = p->items[3];
             q->flags &= 0xFFFF7FFF;
-            v = *(s32 **)(p + 0x12c);
+            v = p->cmdPress;
             q->cmd = v;
             q->cmdStart = v;
             q->wait = 0;
-            *(u32 *)(p + 0x130) |= 2;
-            *(s32 *)(p + 0x140) = 0x18;
+            p->flags |= 2;
+            p->wait = 0x18;
             break;
         }
     }
     return 1;
 }
 
-s32 optionsShowCard(u8 *arg0, s32 arg1) {
-    Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
+s32 optionsShowCard(TitleWork *arg0, s32 arg1) {
+    OptionMenu *m = &arg0->menu;
     Obj2d *it;
     int i;
     switch (arg1) {
@@ -3559,7 +3494,7 @@ s32 optionsShowCard(u8 *arg0, s32 arg1) {
             it->posTime = 0x14;
             it->animFlags |= 0x02000000;
             it->flags &= 0xFFFEFFFF;
-            if (i == m->sel134) {
+            if (i == m->cursor) {
                 it->color = 0xFF8020FF;
             } else {
                 it->color = 0x808080FF;
@@ -3581,7 +3516,7 @@ s32 optionsShowCard(u8 *arg0, s32 arg1) {
         sndRequest(0x200, 0xA, 0, 0);
         break;
     }
-    *(s32 *)((u8 *)m + 0x140) = 0x14;
+    m->wait = 0x14;
     return 0;
 }
 
@@ -3608,12 +3543,12 @@ static inline void restartItem(Obj2d *item, s32 *cmd) {
 }
 
 /* Restart the exit item's animation and start closing the menu. */
-static inline void closeMenu(SelA *menu) {
-    Obj2d *item = menu->f38;
+static inline void closeMenu(OptionMenu *menu) {
+    Obj2d *item = menu->items[4];
     item->flags &= ~0x8000;
     restartItem(item, menu->cmdPress);
     menu->flags |= 2;
-    menu->f140 = 0x18;
+    menu->wait = 0x18;
 }
 
 static inline void saveButtonConfig(s32 player) {
@@ -3634,8 +3569,8 @@ static inline void loadOptions(void) {
     saveButtonConfig(3);
 }
 
-s32 optionsUpdateCard(u8 *arg0, void *arg1) {
-    SelA *p = (SelA *)(arg0 + 0xac);
+s32 optionsUpdateCard(TitleWork *arg0, void *arg1) {
+    OptionMenu *p = &arg0->menu;
     if (mcFlagsTest(2) != 0) {
         return 1;
     }
@@ -3645,7 +3580,7 @@ s32 optionsUpdateCard(u8 *arg0, void *arg1) {
         mcFlagsAnd(-5);
     }
     if (p->flags & 2) {
-        p->f13C = 0;
+        p->page = 0;
         p->cursor = 5;
         optionsSwitchCard(arg0, 0);
         p->flags &= ~2;
@@ -3657,7 +3592,7 @@ s32 optionsUpdateCard(u8 *arg0, void *arg1) {
             if (p->cursor < 1) {
                 p->cursor = 4;
             }
-            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem(arg0, 0, arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
         } else if (padAll.repeat & 0x20004) {
@@ -3665,7 +3600,7 @@ s32 optionsUpdateCard(u8 *arg0, void *arg1) {
             if (p->cursor > 4) {
                 p->cursor = 1;
             }
-            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem(arg0, 0, arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
         } else if (padAll.repeat & 0x40001) {
@@ -3683,7 +3618,7 @@ s32 optionsUpdateCard(u8 *arg0, void *arg1) {
     if (padAll.pressed & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
         p->cursor = 4;
-        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+        menuHighlightItem(arg0, 0, arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
         closeMenu(p);
@@ -3731,21 +3666,20 @@ s32 titleEnd(s32 unused0, s32 unused1) {
     return 0;
 }
 
-s32 titleStartLogo(void *arg0, s32 unused1) {
-    *(s32 *)((u8 *)arg0 + 0xA0) = 0x78;
+s32 titleStartLogo(TitleWork *arg0, s32 unused1) {
+    arg0->wait = 0x78;
     sysWork.msgArgs[0] = 0;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 titleSkipLogo(void *p, s32 arg1) {
-    Q67554 *arg0 = p;
+s32 titleSkipLogo(TitleWork *arg0, s32 arg1) {
     int i;
     int j;
     Obj2d *o;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            o = arg0->objs[i][j];
+            o = arg0->back[i][j];
             o->color = (o->color & ~0xFF) + 0xFF;
             o->animFlags &= ~4;
             if (o->rotZ == 0.0f) o->wait = 0;
@@ -3767,7 +3701,7 @@ s32 titleSkipLogo(void *p, s32 arg1) {
     o->color = (o->color & ~0xFF) + 0xFF;
     o->wait = 0;
     o->animFlags &= ~4;
-    arg0->unkA0 = 0;
+    arg0->wait = 0;
     sysWork.msgArgs[0] = 1;
     taskSendAll(0x100000);
     return 0;
@@ -3874,16 +3808,6 @@ s32 titleInitRing(void) {
 
 /* one sprite of the option menu */
 /* labels, then the bars behind them */
-typedef struct MenuSprites {
-    Obj2d *unk0[23];
-    Obj2d *unk5C[12];
-    s32 unk8C;
-    s32 unk90;
-    s32 unk94[2];
-    s32 unk9C;
-    s32 unkA0;
-} MenuSprites;
-
 static inline void setSpriteCmd(Obj2d *sprite, s32 *cmd) {
     sprite->cmdStart = sprite->cmd = cmd;
     sprite->wait = 0;
@@ -3896,19 +3820,19 @@ static char *titleMenuNames[11] = {
     "MOVIE PLAYER", "CHEATS", "OPTIONS",
 };
 
-int titleOpenMenu(u8 *arg0, s32 arg1) {
+int titleOpenMenu(TitleWork *arg0, s32 arg1) {
     u32 c;
     s32 i, n, v;
     Obj2d *a, *b;
 
     titleInitRing(arg0, arg1);
     for (i = 0, n = 0; i < 11; i++) {
-        v = *(s32 *)(arg0 + 0x9C) + i;
+        v = arg0->cursor + i;
         if (v > 10) v -= 11;
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
         if (v == 8 && !(optionData.unlockedModes & 1)) continue;
         if (v == 9 && optionData.unlockedCheats == 0) continue;
-        a = ((MenuSprites *)arg0)->unk0[v];
+        a = arg0->items[v];
         a->x = 0;
         a->y = TEXT_Y(n);
         a->color = TEXT_ALPHA(n) - 0x100;
@@ -3917,50 +3841,50 @@ int titleOpenMenu(u8 *arg0, s32 arg1) {
         a->h = ROW_H(n);
         a->text = titleMenuNames[v];
         a->flags &= 0xFFFEFFFF;
-        b = ((MenuSprites *)arg0)->unk5C[v];
+        b = arg0->bars[v];
         b->y = BAR_Y(n);
         if (n == 0) {
             b->color = titleMenuColors[v];
-            setSpriteCmd(b, *(s32 **)(arg0 + 0x8C));
+            setSpriteCmd(b, arg0->cmdSelected);
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = titleMenuColors[v];
             b->color = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + BAR_ALPHA(n);
-            setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
+            setSpriteCmd(b, arg0->cmdIdle);
         } else {
             c = titleMenuColors[v];
             b->color = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + BAR_ALPHA(n);
-            setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
+            setSpriteCmd(b, arg0->cmdIdle);
         }
         b->h = ROW_H(n);
         n++;
         b->flags &= 0xFFFE7FFF;
     }
-    *(s32 *)(arg0 + 0xA0) = 0xC;
+    arg0->wait = 0xC;
     sysWork.msgArgs[0] = 2;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 titleMenuWait(void *arg0, s32 unused1) {
-    *(s32 *)((u8 *)arg0 + 0xA0) = 0xC;
+s32 titleMenuWait(TitleWork *arg0, s32 unused1) {
+    arg0->wait = 0xC;
     sysWork.msgArgs[0] = 0xE;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 titleReopenMenu(u8 *arg0, s32 arg1) {
+s32 titleReopenMenu(TitleWork *arg0, s32 arg1) {
     u32 c;
     s32 i, n, v;
     Obj2d *a, *b;
 
     titleInitRing(arg0, arg1);
     for (i = 0, n = 0; i < 11; i++) {
-        v = *(s32 *)(arg0 + 0x9C) + i;
+        v = arg0->cursor + i;
         if (v > 10) v -= 11;
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
         if (v == 8 && !(optionData.unlockedModes & 1)) continue;
         if (v == 9 && optionData.unlockedCheats == 0) continue;
-        a = ((MenuSprites *)arg0)->unk0[v];
+        a = arg0->items[v];
         a->x = 0;
         a->y = TEXT_Y(n);
         a->color = TEXT_ALPHA(n) - 0x100;
@@ -3969,47 +3893,43 @@ s32 titleReopenMenu(u8 *arg0, s32 arg1) {
         a->h = ROW_H(n);
         a->text = titleMenuNames[v];
         a->flags &= 0xFFFEFFFF;
-        b = ((MenuSprites *)arg0)->unk5C[v];
+        b = arg0->bars[v];
         b->y = BAR_Y(n);
         if (n == 0) {
             b->color = titleMenuColors[v];
-            setSpriteCmd(b, *(s32 **)(arg0 + 0x8C));
+            setSpriteCmd(b, arg0->cmdSelected);
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = titleMenuColors[v];
             b->color = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + BAR_ALPHA(n);
-            setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
+            setSpriteCmd(b, arg0->cmdIdle);
         } else {
             c = titleMenuColors[v];
             b->color = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + BAR_ALPHA(n);
-            setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
+            setSpriteCmd(b, arg0->cmdIdle);
         }
         b->h = ROW_H(n);
         n++;
         b->flags &= 0xFFFE7FFF;
     }
-    *(s32 *)(arg0 + 0xA0) = 0;
+    arg0->wait = 0;
     sysWork.msgArgs[0] = 0xF;
     taskSendAll(0x100000);
     return 0;
 }
 
-typedef struct Menu8006811C {
-    Obj2d *unk0[23];
-    Obj2d *unk5C[12];
-} Menu8006811C;
-s32 titleMoveMenu(u8 *arg0, s32 unused1) {
+s32 titleMoveMenu(TitleWork *arg0, s32 unused1) {
     u32 c;
     Obj2d *a, *b;
     s32 i, n, v;
     s32 pad[4];
 
     for (i = 0, n = 0; i < 11; i++) {
-        v = *(s32 *)(arg0 + 0x9C) + i;
+        v = arg0->cursor + i;
         if (v > 10) v -= 11;
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
         if (v == 8 && !(optionData.unlockedModes & 1)) continue;
         if (v == 9 && optionData.unlockedCheats == 0) continue;
-        a = ((Menu8006811C *)arg0)->unk0[v];
+        a = arg0->items[v];
         a->destX = 0;
         a->destY = TEXT_Y(n);
         a->destColor = (a->destColor & 0xFFFFFF00) + TEXT_ALPHA(n);
@@ -4017,22 +3937,22 @@ s32 titleMoveMenu(u8 *arg0, s32 unused1) {
         a->destH = ROW_H(n);
         a->posTime = a->colorTime = a->sizeTime = 6;
         a->animFlags |= 0x26;
-        b = ((Menu8006811C *)arg0)->unk5C[v];
+        b = arg0->bars[v];
         b->destX = b->x;
         b->destY = BAR_Y(n);
         if (n == 0) {
             b->color = titleMenuColors[v];
-            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
+            b->cmdStart = b->cmd = arg0->cmdSelected;
             b->wait = 0;
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = titleMenuColors[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + BAR_ALPHA(n);
-            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
+            b->cmdStart = b->cmd = arg0->cmdIdle;
             b->wait = 0;
         } else {
             c = titleMenuColors[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + BAR_ALPHA(n);
-            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
+            b->cmdStart = b->cmd = arg0->cmdIdle;
             b->wait = 0;
         }
         b->destW = b->w;
@@ -4042,56 +3962,45 @@ s32 titleMoveMenu(u8 *arg0, s32 unused1) {
         b->flags &= 0xFFFF7FFF;
         b->animFlags |= 0x26;
     }
-    *(s32 *)(arg0 + 0xA4) = 6;
+    arg0->moveWait = 6;
     sysWork.msgArgs[0] = 3;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 titleOpenOptions(u8 *arg0, s32 unused1) {
-    Obj2d **items = (Obj2d **)arg0;
-    SelA *menu = (SelA *)(arg0 + 0xAC);
+s32 titleOpenOptions(TitleWork *arg0, s32 unused1) {
+    OptionMenu *menu = &arg0->menu;
     menu->flags = 0;
-    menu->f13C = 0;
+    menu->page = 0;
     menu->cursor = 1;
-    fadeItemRow(&items[11], 0x3500A0FF);
-    fadeItemRow(&items[15], 0x5944FF);
+    fadeItemRow(arg0->back[0], 0x3500A0FF);
+    fadeItemRow(arg0->back[1], 0x5944FF);
     loadOptions();
     optionsShowMain(arg0, 1);
     menuSetArrows(arg0, 0, 0, 0, 0);
-    menu->f140 = 0x14;
+    menu->wait = 0x14;
     sysWork.msgArgs[0] = 4;
     taskSendAll(0x100000);
     return 0;
 }
 
-typedef struct Menu80068578 {
-    Obj2d *unk0[23];
-    Obj2d *unk5C[12];
-    s32 unk8C;
-    s32 unk90;
-    s32 unk94[2];
-    s32 unk9C;
-    s32 unkA0;
-} Menu80068578;
-s32 titleCloseOptions(void *a0, s32 arg1) {
-    u8 *arg0 = a0;
+s32 titleCloseOptions(TitleWork *arg0, s32 arg1) {
     Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
     Obj2d *t;
-    s32 pad[8];
+    s32 pad[10];
 
     switch (arg1) {
     case 0:
-        titleInitRing(a0, arg1);
+        titleInitRing(arg0, arg1);
         for (i = 0, n = 0; i < 11; i++) {
-            v = *(s32 *)(arg0 + 0x9C) + i;
+            v = arg0->cursor + i;
             if (v > 10) v -= 11;
             if (v == 7 && !(optionData.unlockedModes & 2)) continue;
             if (v == 8 && !(optionData.unlockedModes & 1)) continue;
             if (v == 9 && optionData.unlockedCheats == 0) continue;
-            a = ((Menu80068578 *)arg0)->unk0[v];
+            a = arg0->items[v];
             a->x = 0;
             a->y = TEXT_Y(n);
             a->color = -0x100;
@@ -4102,21 +4011,21 @@ s32 titleCloseOptions(void *a0, s32 arg1) {
             a->colorTime = 0x14;
             a->animFlags |= 4;
             a->flags &= 0xFFFEFFFF;
-            b = ((Menu80068578 *)arg0)->unk5C[v];
+            b = arg0->bars[v];
             b->y = BAR_Y(n);
             if (n == 0) {
                 b->color = titleMenuColors[v];
-                b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
+                b->cmdStart = b->cmd = arg0->cmdSelected;
                 b->wait = 0;
             } else if (n == 1 || n == titleMenuCount - 1) {
                 c = titleMenuColors[v];
                 b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + BAR_ALPHA(n);
-                b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
+                b->cmdStart = b->cmd = arg0->cmdIdle;
                 b->wait = 0;
             } else {
                 c = titleMenuColors[v];
                 b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + BAR_ALPHA(n);
-                b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
+                b->cmdStart = b->cmd = arg0->cmdIdle;
                 b->wait = 0;
             }
             b->h = ROW_H(n);
@@ -4125,40 +4034,40 @@ s32 titleCloseOptions(void *a0, s32 arg1) {
             b->animFlags |= 4;
             b->flags &= 0xFFFE7FFF;
         }
-        *(s32 *)(arg0 + 0xA0) = 0x14;
+        arg0->wait = 0x14;
         sysWork.msgArgs[0] = 5;
         taskSendAll(0x100000);
         break;
     default:
         break;
     }
-    t = ((Menu80068578 *)arg0)->unk0[11];
+    t = arg0->back[0][0];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[12];
+    t = arg0->back[0][1];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[13];
+    t = arg0->back[0][2];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[14];
+    t = arg0->back[0][3];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[15];
+    t = arg0->back[1][0];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[16];
+    t = arg0->back[1][1];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[17];
+    t = arg0->back[1][2];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[18];
+    t = arg0->back[1][3];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
     return 0;
 }
 
-s32 titleStartMode(void *arg0, s32 unused1) {
-    *(s32 *)((u8 *)arg0 + 0xA0) = 0xF0;
+s32 titleStartMode(TitleWork *arg0, s32 unused1) {
+    arg0->wait = 0xF0;
     sysWork.msgArgs[0] = 6;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 optionsSwitchGame(void *arg0, s32 arg1) {
+s32 optionsSwitchGame(TitleWork *arg0, s32 arg1) {
     switch (arg1) {
     case 1:
         menuLoadPage(1);
@@ -4174,39 +4083,39 @@ s32 optionsSwitchGame(void *arg0, s32 arg1) {
         menuSetArrows(arg0, 0, 1, 0, 0);
         break;
     }
-    *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
+    arg0->wait = 0x14;
     sysWork.msgArgs[0] = 7;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 optionsSwitchPad(void *arg0, s32 arg1) {
-    u8 *p = (u8 *)arg0 + 0xAC;
+s32 optionsSwitchPad(TitleWork *arg0, s32 arg1) {
+    OptionMenu *p = &arg0->menu;
     Obj2d *q;
     switch (arg1) {
     case 1:
         optionsShowMain(arg0, 0);
         padConfigCreate(0);
-        q = *(Obj2d **)(p + 0x124);
+        q = p->shade;
         q->destColor = 0;
         q->colorTime = 0x14;
         q->animFlags |= 4;
         break;
     case 0:
         optionsShowMain(arg0, 1);
-        q = *(Obj2d **)(p + 0x124);
+        q = p->shade;
         q->destColor = 0x80;
         q->colorTime = 0x14;
         q->animFlags |= 4;
         break;
     }
-    *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
+    arg0->wait = 0x14;
     sysWork.msgArgs[0] = 0xC;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 optionsSwitchAudio(void *arg0, s32 arg1) {
+s32 optionsSwitchAudio(TitleWork *arg0, s32 arg1) {
     switch (arg1) {
     case 1:
         menuLoadPage(3);
@@ -4226,13 +4135,13 @@ s32 optionsSwitchAudio(void *arg0, s32 arg1) {
         sndRequest(0x200, 0xA, 0, 0);
         break;
     }
-    *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
+    arg0->wait = 0x14;
     sysWork.msgArgs[0] = 8;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 optionsSwitchStats(void *arg0, s32 arg1) {
+s32 optionsSwitchStats(TitleWork *arg0, s32 arg1) {
     switch (arg1) {
     case 1:
         menuLoadPage(4);
@@ -4248,13 +4157,13 @@ s32 optionsSwitchStats(void *arg0, s32 arg1) {
         menuSetArrows(arg0, 0, 1, 0, 0);
         break;
     }
-    *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
+    arg0->wait = 0x14;
     sysWork.msgArgs[0] = 0xD;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 optionsSwitchCard(void *arg0, s32 arg1) {
+s32 optionsSwitchCard(TitleWork *arg0, s32 arg1) {
     switch (arg1) {
     case 1:
         menuLoadPage(5);
@@ -4270,7 +4179,7 @@ s32 optionsSwitchCard(void *arg0, s32 arg1) {
         menuSetArrows(arg0, 0, 1, 0, 0);
         break;
     }
-    *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
+    arg0->wait = 0x14;
     sysWork.msgArgs[0] = 9;
     taskSendAll(0x100000);
     return 0;
@@ -4287,27 +4196,27 @@ void *padConfigCreate(s32 arg0) {
     return p;
 }
 
-s32 padConfigInit(u8 *arg0, s32 arg1) {
-    *(s32 *)(arg0 + 0x108) = 0;
-    *(s32 *)(arg0 + 0x10C) = 2;
-    *(s32 *)(arg0 + 0x11C) = 2;
-    *(s32 *)(arg0 + 0x118) = 2;
-    *(s32 *)(arg0 + 0x114) = 2;
-    *(s32 *)(arg0 + 0x110) = 2;
-    *(s32 *)(arg0 + 0x12C) = 0;
-    *(s32 *)(arg0 + 0x128) = 0;
-    *(s32 *)(arg0 + 0x124) = 0;
-    *(s32 *)(arg0 + 0x120) = 0;
-    *(s32 *)(arg0 + 0x13C) = 0;
-    *(s32 *)(arg0 + 0x138) = 0;
-    *(s32 *)(arg0 + 0x134) = 0;
-    *(s32 *)(arg0 + 0x130) = 0;
+s32 padConfigInit(PadPage *arg0, s32 arg1) {
+    arg0->flags = 0;
+    arg0->page = 2;
+    arg0->cursor[3] = 2;
+    arg0->cursor[2] = 2;
+    arg0->cursor[1] = 2;
+    arg0->cursor[0] = 2;
+    arg0->wait[3] = 0;
+    arg0->wait[2] = 0;
+    arg0->wait[1] = 0;
+    arg0->wait[0] = 0;
+    arg0->moveWait[3] = 0;
+    arg0->moveWait[2] = 0;
+    arg0->moveWait[1] = 0;
+    arg0->moveWait[0] = 0;
     padConfigShow(arg0, arg1);
     return 0;
 }
 
 /* same as closeMenu() for the two-player menu: player i leaves through the last item */
-static inline void closeMenu2P(SelMenu2P *menu, s32 i) {
+static inline void closeMenu2P(PadPage *menu, s32 i) {
     Obj2d *item = menu->items[i][12];
     item->flags &= ~0x8000;
     restartItem(item, menu->cmdPress);
@@ -4316,27 +4225,27 @@ static inline void closeMenu2P(SelMenu2P *menu, s32 i) {
     menu->wait[1] = 0x18;
 }
 
-s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
+s32 padConfigUpdate(PadPage *menu, void *arg1) {
     u32 masks[2] = { 4, 8 };
     s32 i;
     s32 sel;
     for (i = 0; i < 2; i++) {
         if (gameWork.mode != 0 && !(gameWork.players[i].flags & 2) && gameWork.chrs[i]->control != 0x1E) {
             if (menu->flags & masks[i]) {
-                menu->cursor[i]->layer = 5;
+                menu->shade[i]->layer = 5;
                 menu->flags &= ~masks[i];
             }
             continue;
         }
         if (padStates[i].err == -1) {
             if (menu->flags & masks[i]) {
-                menu->cursor[i]->layer = 5;
+                menu->shade[i]->layer = 5;
                 menu->flags &= ~masks[i];
             }
             continue;
         }
         if (!(menu->flags & masks[i])) {
-            menu->cursor[i]->layer = 4;
+            menu->shade[i]->layer = 4;
             menu->flags |= masks[i];
         }
         if (menu->wait[i] != 0) {
@@ -4348,61 +4257,61 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
             menu->flags &= ~2;
             return 0;
         }
-        if (menu->lock[i] == 0) {
+        if (menu->moveWait[i] == 0) {
             if (padStates[i].repeat & 0x10008) {
                 do {
-                    menu->sel[i]--;
-                    if (menu->sel[i] < 2) {
-                        menu->sel[i] = 12;
+                    menu->cursor[i]--;
+                    if (menu->cursor[i] < 2) {
+                        menu->cursor[i] = 12;
                     }
-                } while (menu->sel[i] == 9);
-                menuHighlightItem(0, (SelMenuB *)menu, arg1);
-                menuUpdateArrows(0, (u8 *) ((s32)menu), 2, i);
-                menuSetLabels(0, (s32)menu, 1, i);
+                } while (menu->cursor[i] == 9);
+                menuHighlightItem(0, menu, arg1);
+                menuUpdateArrows(0, menu, 2, i);
+                menuSetLabels(0, menu, 1, i);
             } else if (padStates[i].repeat & 0x20004) {
                 do {
-                    menu->sel[i]++;
-                    if (menu->sel[i] > 12) {
-                        menu->sel[i] = 2;
+                    menu->cursor[i]++;
+                    if (menu->cursor[i] > 12) {
+                        menu->cursor[i] = 2;
                     }
-                } while (menu->sel[i] == 9);
-                menuHighlightItem(0, (SelMenuB *)menu, arg1);
-                menuUpdateArrows(0, (u8 *) ((s32)menu), 2, i);
-                menuSetLabels(0, (s32)menu, 1, i);
+                } while (menu->cursor[i] == 9);
+                menuHighlightItem(0, menu, arg1);
+                menuUpdateArrows(0, menu, 2, i);
+                menuSetLabels(0, menu, 1, i);
             } else if (padStates[i].repeat & 0x40001) {
-                if (menuChangeValue(0, (s32)menu, arg1, -1, i) != 0) {
-                    menuUpdateArrows(0, (u8 *) ((s32)menu), 3, i);
-                    if (menu->sel[i] != 10) {
-                        menuSetLabels(0, (s32)menu, 1, i);
+                if (menuChangeValue(0, menu, arg1, -1, i) != 0) {
+                    menuUpdateArrows(0, menu, 3, i);
+                    if (menu->cursor[i] != 10) {
+                        menuSetLabels(0, menu, 1, i);
                     }
                 }
             } else if (padStates[i].repeat & 0x80002) {
-                if (menuChangeValue(0, (s32)menu, arg1, 1, i) != 0) {
-                    menuUpdateArrows(0, (u8 *) ((s32)menu), 4, i);
-                    if (menu->sel[i] != 10) {
-                        menuSetLabels(0, (s32)menu, 1, i);
+                if (menuChangeValue(0, menu, arg1, 1, i) != 0) {
+                    menuUpdateArrows(0, menu, 4, i);
+                    if (menu->cursor[i] != 10) {
+                        menuSetLabels(0, menu, 1, i);
                     }
                 }
             }
         } else {
-            menu->lock[i]--;
+            menu->moveWait[i]--;
         }
         if (padStates[i].pressed & 0x200) {
             sndRequest(0x300, 5, 0x7F00, 0);
-            menu->sel[i] = 12;
-            menuHighlightItem(0, (SelMenuB *)menu, arg1);
-            menuUpdateArrows(0, (u8 *) ((s32)menu), 2, i);
-            menuSetLabels(0, (s32)menu, 1, i);
+            menu->cursor[i] = 12;
+            menuHighlightItem(0, menu, arg1);
+            menuUpdateArrows(0, menu, 2, i);
+            menuSetLabels(0, menu, 1, i);
             closeMenu2P(menu, i);
         } else if (padStates[i].pressed & 0x500) {
-            sel = menu->sel[i];
+            sel = menu->cursor[i];
             switch (sel) {
             case 11: {
                 Obj2d *item;
                 s32 *cmd;
                 sndRequest(0x300, 6, 0x7F00, 0);
                 menuSetDefaults(2, i);
-                menuSetValues(0, (s32)menu, 2, i);
+                menuSetValues(0, menu, 2, i);
                 item = menu->items[i][11];
                 item->flags &= ~0x8000;
                 cmd = menu->cmdFlash;
@@ -4434,13 +4343,11 @@ s32 padConfigEnd(s32 unused0, s32 unused1) {
 
 static char *padButtonNames[7] = { "A", "B", "X", "Y", "L", "R", "Z" };
 
-s32 padConfigShow(u8 *arg0, s32 unused1) {
+s32 padConfigShow(PadPage *arg0, s32 unused1) {
     Obj2d *it;
-    u8 *b = arg0;
-    u8 *pl = arg0;
     s32 i, j, x;
     u32 lockFlags[2] = { 4, 8 };
-    it = ((Obj2d **)arg0)[0];
+    it = arg0->items[0][0];
     it->w = 0x16;
     it->h = 0x16;
     it->x = 0x200000;
@@ -4453,7 +4360,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
     x = 0x12;
     for (i = 0; i < 2; i++) {
         for (j = 1; j < 13; j++) {
-            it = ((Obj2d **)b)[j];
+            it = arg0->items[i][j];
             it->w = 0x10;
             it->h = 0x12;
             it->x = x << 16;
@@ -4464,21 +4371,19 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
             it->animFlags |= 0x02000000;
             if (j == 1) {
                 it->color = -1;
-            } else if (j == *(s32 *)(pl + 0x110)) {
+            } else if (j == arg0->cursor[i]) {
                 it->color = 0xFF8020FF;
             } else {
                 it->color = 0x808080FF;
             }
         }
-        menuSetValues(0, (s32) arg0, 2, i);
+        menuSetValues(0, arg0, 2, i);
         x = 0x152;
-        b += 0x34;
-        pl += 4;
     }
     x = 0x12;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 7; j++) {
-            it = ((Obj2d **)(arg0 + i * 0x1C))[0x68 / 4 + j];
+            it = arg0->buttons[i][j];
             it->w = 0x12;
             it->h = 0x12;
             it->x = x << 16;
@@ -4495,7 +4400,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
     x = 0x2A;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 7; j++) {
-            it = ((Obj2d **)(arg0 + i * 0x1C))[0xA0 / 4 + j];
+            it = arg0->buttonBacks[i][j];
             it->w = 0xC;
             it->h = 0xC;
             it->x = x << 16;
@@ -4512,14 +4417,14 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
     menuSetArrows(0, arg0, 0, 0, 1);
     menuUpdateArrows(0, arg0, 5, 0);
     menuUpdateArrows(0, arg0, 5, 1);
-    menuSetLabels(0, (s32) arg0, 1, 0);
-    menuSetLabels(0, (s32) arg0, 1, 1);
+    menuSetLabels(0, arg0, 1, 0);
+    menuSetLabels(0, arg0, 1, 1);
     if (gameWork.mode == 0) {
         for (i = 0; i < 2; i++) {
-            it = ((Obj2d **)arg0)[0xF8 / 4 + i];
+            it = arg0->shade[i];
             it->x = (0xA2 + i * 0x140) << 16;
             if (padStates[i].err != -1) {
-                *(u32 *)(arg0 + 0x108) |= lockFlags[i];
+                arg0->flags |= lockFlags[i];
                 it->layer = 4;
                 it->color = 0;
             } else {
@@ -4529,10 +4434,10 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
         }
     } else {
         for (i = 0; i < 2; i++) {
-            it = ((Obj2d **)arg0)[0xF8 / 4 + i];
+            it = arg0->shade[i];
             it->x = (0xA2 + i * 0x140) << 16;
             if ((gameWork.players[i].flags & 2) || gameWork.chrs[i]->control == 0x1E) {
-                *(u32 *)(arg0 + 0x108) |= lockFlags[i];
+                arg0->flags |= lockFlags[i];
                 it->layer = 4;
                 it->color = 0;
             } else {
@@ -4541,43 +4446,40 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
             }
         }
     }
-    *(s32 *)(arg0 + 0x12C) = 0x14;
-    *(s32 *)(arg0 + 0x128) = 0x14;
-    *(s32 *)(arg0 + 0x124) = 0x14;
-    *(s32 *)(arg0 + 0x120) = 0x14;
+    arg0->wait[3] = 0x14;
+    arg0->wait[2] = 0x14;
+    arg0->wait[1] = 0x14;
+    arg0->wait[0] = 0x14;
     sysWork.msgArgs[0] = 0;
     taskSendAll(0x200000);
     return 0;
 }
 
-s32 padConfigHide(S69984Obj *o) {
+s32 padConfigHide(PadPage *o) {
     int i, j;
-    S69984Obj *p;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 13; j++) {
-            Obj2d *e = o->a[i][j];
-            S69984_SETUP(e);
+            Obj2d *e = o->items[i][j];
+            SLIDE_OUT_DOWN(e);
         }
     }
-    p = o;
-    for (i = 0; i < 2; i++, p = (S69984Obj *)((u8 *)p + 0x1c)) {
-        for (j = 0; j < 7; j++) { Obj2d *e = p->b[j]; S69984_SETUP(e); }
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 7; j++) { Obj2d *e = o->buttons[i][j]; SLIDE_OUT_DOWN(e); }
     }
-    p = o;
-    for (i = 0; i < 2; i++, p = (S69984Obj *)((u8 *)p + 0x1c)) {
-        for (j = 0; j < 7; j++) { Obj2d *e = p->c[j]; S69984_SETUP(e); }
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 7; j++) { Obj2d *e = o->buttonBacks[i][j]; SLIDE_OUT_DOWN(e); }
     }
-    ((s32 *)o)[0x12c/4] = 20;
-    ((s32 *)o)[0x128/4] = 20;
-    ((s32 *)o)[0x124/4] = 20;
-    ((s32 *)o)[0x120/4] = 20;
+    o->wait[3] = 20;
+    o->wait[2] = 20;
+    o->wait[1] = 20;
+    o->wait[0] = 20;
     sysWork.msgArgs[0] = 1;
     taskSendAll(0x200000);
     return 0;
 }
 
-s32 moviePlayerShow(u8 *arg0, s32 arg1) {
-    Menu69DF4 *b = (Menu69DF4 *)(arg0 + 0xAC);
+s32 moviePlayerShow(TitleWork *arg0, s32 arg1) {
+    OptionMenu *b = &arg0->menu;
     Obj2d *f;
     int i;
     switch (arg1) {
@@ -4609,7 +4511,7 @@ s32 moviePlayerShow(u8 *arg0, s32 arg1) {
             f->posTime = 0x14;
             f->animFlags |= 0x2000000;
             f->flags &= 0xFFFEFFFF;
-            if (i == b->sel134) {
+            if (i == b->cursor) {
                 f->color = 0xFF8020FF;
             } else {
                 f->color = 0x808080FF;
@@ -4628,40 +4530,40 @@ s32 moviePlayerShow(u8 *arg0, s32 arg1) {
         }
         break;
     }
-    *(s32 *)(arg0 + 0xA0) = 0x14;
+    arg0->wait = 0x14;
     return 0;
 }
 
-s32 moviePlayerOpen(void *arg0) {
-    u8 *p = (u8 *)arg0 + 0xAC;
+s32 moviePlayerOpen(TitleWork *arg0) {
+    OptionMenu *p = &arg0->menu;
     s32 i;
     s32 pad[2];
-    *(s32 *)((u8 *)arg0 + 0x1DC) = 0;
-    *(s32 *)((u8 *)arg0 + 0x1E8) = 8;
-    *(s32 *)((u8 *)arg0 + 0x1E0) = 1;
+    arg0->menu.flags = 0;
+    arg0->menu.page = 8;
+    arg0->menu.cursor = 1;
     menuLoadPage(8);
     moviePlayerShow(arg0, 1);
     menuSetArrows(arg0, 0, 0, 0, 0);
     menuUpdateArrows(arg0, 0, 5, 0);
     for (i = 0; i < 4; i++) {
-        Obj2d *q = *(Obj2d **)((u8 *)arg0 + 0x2C + i * 4);
+        Obj2d *q = arg0->back[0][i];
         q->destColor = 0x3500A0FF;
         q->colorTime = 0x14;
         q->animFlags |= 4;
     }
     for (i = 4; i < 8; i++) {
-        Obj2d *q = *(Obj2d **)((u8 *)arg0 + 0x2C + i * 4);
+        Obj2d *q = arg0->back[0][i];
         q->destColor = 0x5944FF;
         q->colorTime = 0x14;
         q->animFlags |= 4;
     }
-    *(s32 *)(p + 0x140) = 0x14;
+    p->wait = 0x14;
     sysWork.msgArgs[0] = 10;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 moviePlayerClose(u8 *arg0, void *arg1) {
+s32 moviePlayerClose(TitleWork *arg0, void *arg1) {
     Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
@@ -4670,30 +4572,30 @@ s32 moviePlayerClose(u8 *arg0, void *arg1) {
 
     titleInitRing(arg0, arg1);
     for (i = 0, n = 0; i < 11; i++) {
-        v = *(s32 *)(arg0 + 0x9C) + i;
+        v = arg0->cursor + i;
         if (v > 10) v -= 11;
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
         if (v == 8 && !(optionData.unlockedModes & 1)) continue;
         if (v == 9 && optionData.unlockedCheats == 0) continue;
-        a = ((Menu80068578 *)arg0)->unk0[v];
+        a = arg0->items[v];
         a->destColor = (a->destColor & 0xFFFFFF00) + menuTextAlpha[n];
         a->colorTime = 0x14;
         a->animFlags |= 4;
         a->flags &= 0xFFFEFFFF;
-        b = ((Menu80068578 *)arg0)->unk5C[v];
+        b = arg0->bars[v];
         if (n == 0) {
             b->color = titleMenuColors[v];
-            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
+            b->cmdStart = b->cmd = arg0->cmdSelected;
             b->wait = 0;
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = titleMenuColors[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
+            b->cmdStart = b->cmd = arg0->cmdIdle;
             b->wait = 0;
         } else {
             c = titleMenuColors[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
+            b->cmdStart = b->cmd = arg0->cmdIdle;
             b->wait = 0;
         }
         b->colorTime = 0x14;
@@ -4702,23 +4604,23 @@ s32 moviePlayerClose(u8 *arg0, void *arg1) {
         b->flags &= 0xFFFE7FFF;
     }
     moviePlayerShow(arg0, 0);
-    t = ((Menu80068578 *)arg0)->unk0[11];
+    t = arg0->back[0][0];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[12];
+    t = arg0->back[0][1];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[13];
+    t = arg0->back[0][2];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[14];
+    t = arg0->back[0][3];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[15];
+    t = arg0->back[1][0];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[16];
+    t = arg0->back[1][1];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[17];
+    t = arg0->back[1][2];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[18];
+    t = arg0->back[1][3];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    *(s32 *)(arg0 + 0xA0) = 0x14;
+    arg0->wait = 0x14;
     sysWork.msgArgs[0] = 0xB;
     taskSendAll(0x100000);
     return 0;
@@ -4750,13 +4652,13 @@ s32 moviePlayerIsUnlocked(u32 id) {
     }
 }
 
-s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
-    u8 *p = arg0 + 0xac;
+s32 moviePlayerUpdate(TitleWork *arg0, void *arg1) {
+    OptionMenu *p = &arg0->menu;
     Obj2d *q;
     s32 *v;
     s32 pad[2];
-    if (*(s32 *)(arg0 + 0x1ec) != 0) {
-        *(s32 *)(p + 0x140) -= 1;
+    if (arg0->menu.wait != 0) {
+        p->wait -= 1;
         return 1;
     }
     if (moviePlayerWait != 0) {
@@ -4766,7 +4668,7 @@ s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
         taskSendAll(0x80000000);
         sndRequest(0x203, 0xA, 0, 0);
         sndRequest(0x200, 0xA, 0, 0);
-        *(u32 *)(p + 0x130) &= ~0x10;
+        p->flags &= ~0x10;
         moviePlayerWait = 0x14;
         return 1;
     }
@@ -4778,29 +4680,29 @@ s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
     default:
         return 1;
     case 0:
-        if (*(u32 *)(p + 0x130) & 2) {
-            *(s32 *)(p + 0x13c) = 0;
-            *(s32 *)(p + 0x134) = 8;
+        if (p->flags & 2) {
+            p->page = 0;
+            p->cursor = 8;
             moviePlayerClose(arg0, 0);
-            *(u32 *)(p + 0x130) &= ~2;
+            p->flags &= ~2;
             return 0;
         }
-        if (!(*(u32 *)(p + 0x130) & 0x10)) {
-            if (*(s32 *)(p + 0x144) == 0) {
+        if (!(p->flags & 0x10)) {
+            if (p->moveWait == 0) {
                 if (padAll.repeat & 0x10008) {
-                    *(s32 *)(p + 0x134) -= 1;
-                    if (*(s32 *)(p + 0x134) < 1) {
-                        *(s32 *)(p + 0x134) = 2;
+                    p->cursor -= 1;
+                    if (p->cursor < 1) {
+                        p->cursor = 2;
                     }
-                    menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+                    menuHighlightItem(arg0, 0, arg1);
                     menuUpdateArrows(arg0, 0, 2, 0);
                     menuSetLabels(arg0, 0, 1, 0);
                 } else if (padAll.repeat & 0x20004) {
-                    *(s32 *)(p + 0x134) += 1;
-                    if (*(s32 *)(p + 0x134) > 2) {
-                        *(s32 *)(p + 0x134) = 1;
+                    p->cursor += 1;
+                    if (p->cursor > 2) {
+                        p->cursor = 1;
                     }
-                    menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+                    menuHighlightItem(arg0, 0, arg1);
                     menuUpdateArrows(arg0, 0, 2, 0);
                     menuSetLabels(arg0, 0, 1, 0);
                 } else if (padAll.repeat & 0x40001) {
@@ -4813,44 +4715,44 @@ s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
                     }
                 }
             } else {
-                *(s32 *)(p + 0x144) -= 1;
+                p->moveWait -= 1;
             }
             if (padAll.pressed & 0x200) {
                 sndRequest(0x300, 5, 0x7F00, 0);
-                *(s32 *)(p + 0x134) = 2;
-                menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+                p->cursor = 2;
+                menuHighlightItem(arg0, 0, arg1);
                 menuUpdateArrows(arg0, 0, 2, 0);
                 menuSetLabels(arg0, 0, 1, 0);
-                q = *(Obj2d **)(p + 0x30);
+                q = p->items[2];
                 q->flags &= 0xFFFF7FFF;
-                v = *(s32 **)(p + 0x12c);
+                v = p->cmdPress;
                 q->cmd = v;
                 q->cmdStart = v;
                 q->wait = 0;
-                *(u32 *)(p + 0x130) |= 2;
-                *(s32 *)(p + 0x140) = 0x18;
+                p->flags |= 2;
+                p->wait = 0x18;
             } else if (padAll.pressed & 0x100) {
-                switch (*(s32 *)(p + 0x134)) {
+                switch (p->cursor) {
                 case 2:
                     sndRequest(0x300, 6, 0x7F00, 0);
-                    q = *(Obj2d **)(p + 0x30);
+                    q = p->items[2];
                     q->flags &= 0xFFFF7FFF;
-                    v = *(s32 **)(p + 0x12c);
+                    v = p->cmdPress;
                     q->cmd = v;
                     q->cmdStart = v;
                     q->wait = 0;
-                    *(u32 *)(p + 0x130) |= 2;
-                    *(s32 *)(p + 0x140) = 0x18;
+                    p->flags |= 2;
+                    p->wait = 0x18;
                     break;
                 }
             } else if (padAll.pressed & 0x400) {
-                switch (*(s32 *)(p + 0x134)) {
+                switch (p->cursor) {
                 case 1:
                     if (moviePlayerWait == 0 && movieStart(moviePlayerIds[moviePlayerSel], 3) != 0) {
                         bgmStop();
                         sndRequest(0x300, 6, 0x7F00, 0);
                         taskSendAll(0x40000000);
-                        *(u32 *)(p + 0x130) |= 0x10;
+                        p->flags |= 0x10;
                     }
                     break;
                 }
@@ -4860,8 +4762,8 @@ s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
     }
 }
 
-s32 cheatsShow(u8 *arg0, s32 arg1) {
-    Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
+s32 cheatsShow(TitleWork *arg0, s32 arg1) {
+    OptionMenu *m = &arg0->menu;
     Obj2d *it;
     int n;
     int i;
@@ -4901,7 +4803,7 @@ s32 cheatsShow(u8 *arg0, s32 arg1) {
             it->posTime = 0x14;
             it->animFlags |= 0x02000000;
             it->flags &= 0xFFFEFFFF;
-            if (i == m->sel134) {
+            if (i == m->cursor) {
                 it->color = 0xFF8020FF;
             } else {
                 it->color = 0x808080FF;
@@ -4923,40 +4825,40 @@ s32 cheatsShow(u8 *arg0, s32 arg1) {
         }
         break;
     }
-    *(s32 *)(arg0 + 0xa0) = 0x14;
+    arg0->wait = 0x14;
     return 0;
 }
 
-s32 cheatsOpen(void *arg0) {
-    u8 *p = (u8 *)arg0 + 0xAC;
+s32 cheatsOpen(TitleWork *arg0) {
+    OptionMenu *p = &arg0->menu;
     s32 i;
     s32 pad[2];
-    *(s32 *)((u8 *)arg0 + 0x1DC) = 0;
-    *(s32 *)((u8 *)arg0 + 0x1E8) = 9;
-    *(s32 *)((u8 *)arg0 + 0x1E0) = 1;
+    arg0->menu.flags = 0;
+    arg0->menu.page = 9;
+    arg0->menu.cursor = 1;
     menuLoadPage(9);
     cheatsShow(arg0, 1);
     menuSetArrows(arg0, 0, 0, 0, 0);
     menuUpdateArrows(arg0, 0, 5, 0);
     for (i = 0; i < 4; i++) {
-        Obj2d *q = *(Obj2d **)((u8 *)arg0 + 0x2C + i * 4);
+        Obj2d *q = arg0->back[0][i];
         q->destColor = 0x3500A0FF;
         q->colorTime = 0x14;
         q->animFlags |= 4;
     }
     for (i = 4; i < 8; i++) {
-        Obj2d *q = *(Obj2d **)((u8 *)arg0 + 0x2C + i * 4);
+        Obj2d *q = arg0->back[0][i];
         q->destColor = 0x5944FF;
         q->colorTime = 0x14;
         q->animFlags |= 4;
     }
-    *(s32 *)(p + 0x140) = 0x14;
+    p->wait = 0x14;
     sysWork.msgArgs[0] = 0x10;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 cheatsClose(u8 *arg0, void *arg1) {
+s32 cheatsClose(TitleWork *arg0, void *arg1) {
     Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
@@ -4965,30 +4867,30 @@ s32 cheatsClose(u8 *arg0, void *arg1) {
 
     titleInitRing(arg0, arg1);
     for (i = 0, n = 0; i < 11; i++) {
-        v = *(s32 *)(arg0 + 0x9C) + i;
+        v = arg0->cursor + i;
         if (v > 10) v -= 11;
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
         if (v == 8 && !(optionData.unlockedModes & 1)) continue;
         if (v == 9 && optionData.unlockedCheats == 0) continue;
-        a = ((Menu80068578 *)arg0)->unk0[v];
+        a = arg0->items[v];
         a->destColor = (a->destColor & 0xFFFFFF00) + menuTextAlpha[n];
         a->colorTime = 0x14;
         a->animFlags |= 4;
         a->flags &= 0xFFFEFFFF;
-        b = ((Menu80068578 *)arg0)->unk5C[v];
+        b = arg0->bars[v];
         if (n == 0) {
             b->color = titleMenuColors[v];
-            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
+            b->cmdStart = b->cmd = arg0->cmdSelected;
             b->wait = 0;
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = titleMenuColors[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
+            b->cmdStart = b->cmd = arg0->cmdIdle;
             b->wait = 0;
         } else {
             c = titleMenuColors[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
+            b->cmdStart = b->cmd = arg0->cmdIdle;
             b->wait = 0;
         }
         b->colorTime = 0x14;
@@ -4997,30 +4899,30 @@ s32 cheatsClose(u8 *arg0, void *arg1) {
         b->flags &= 0xFFFE7FFF;
     }
     cheatsShow(arg0, 0);
-    t = ((Menu80068578 *)arg0)->unk0[11];
+    t = arg0->back[0][0];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[12];
+    t = arg0->back[0][1];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[13];
+    t = arg0->back[0][2];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[14];
+    t = arg0->back[0][3];
     t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[15];
+    t = arg0->back[1][0];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[16];
+    t = arg0->back[1][1];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[17];
+    t = arg0->back[1][2];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = ((Menu80068578 *)arg0)->unk0[18];
+    t = arg0->back[1][3];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    *(s32 *)(arg0 + 0xA0) = 0x14;
+    arg0->wait = 0x14;
     sysWork.msgArgs[0] = 0x11;
     taskSendAll(0x100000);
     return 0;
 }
 
-s32 cheatsSetColors(u8 *arg0, s32 arg1) {
-    Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
+s32 cheatsSetColors(TitleWork *arg0, s32 arg1) {
+    OptionMenu *m = &arg0->menu;
     Obj2d *it;
     int i;
     switch (arg1) {
@@ -5028,7 +4930,7 @@ s32 cheatsSetColors(u8 *arg0, s32 arg1) {
         for (i = 2; i < 9; i++) {
             it = m->items[i];
             it->color = 0x808080FF;
-            if (i == m->sel134) {
+            if (i == m->cursor) {
                 it->color = 0xFF8020FF;
             }
             if (i == 2 && !(optionData.unlockedCheats & 7)) it->color = 0;
@@ -5057,30 +4959,30 @@ s32 cheatsSetColors(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 cheatsUpdate(u8 *arg0, void *arg1) {
-    u8 *p = arg0 + 0xac;
+s32 cheatsUpdate(TitleWork *arg0, void *arg1) {
+    OptionMenu *p = &arg0->menu;
     s16 *b = menuWork;
     Obj2d *q;
     s32 s;
-    if (*(s32 *)(arg0 + 0x1ec) != 0) {
-        *(s32 *)(p + 0x140) -= 1;
+    if (arg0->menu.wait != 0) {
+        p->wait -= 1;
         return 1;
     }
-    if (*(u32 *)(p + 0x130) & 2) {
-        *(s32 *)(p + 0x13c) = 0;
-        *(s32 *)(p + 0x134) = 9;
+    if (p->flags & 2) {
+        p->page = 0;
+        p->cursor = 9;
         cheatsClose(arg0, 0);
-        *(u32 *)(p + 0x130) &= ~2;
+        p->flags &= ~2;
         return 0;
     }
-    if (*(s32 *)(p + 0x144) == 0) {
+    if (p->moveWait == 0) {
         if (padAll.repeat & 0x10008) {
             do {
-                *(s32 *)(p + 0x134) -= 1;
-                if (*(s32 *)(p + 0x134) < 1) {
-                    *(s32 *)(p + 0x134) = 9;
+                p->cursor -= 1;
+                if (p->cursor < 1) {
+                    p->cursor = 9;
                 }
-                s = *(s32 *)(p + 0x134);
+                s = p->cursor;
             } while ((s != 1 && s != 9 && b[0xEA / 2] == 0)
                   || (s == 2 && !(optionData.unlockedCheats & 7))
                   || (s == 3 && !(optionData.unlockedCheats & 0x38))
@@ -5089,17 +4991,17 @@ s32 cheatsUpdate(u8 *arg0, void *arg1) {
                   || (s == 6 && !(optionData.unlockedCheats & 0x200))
                   || (s == 7 && !(optionData.unlockedCheats & 0x400))
                   || (s == 8 && !(optionData.unlockedCheats & 0x3800)));
-            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem(arg0, 0, arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
             cheatsSetColors(arg0, b[0xEA / 2]);
         } else if (padAll.repeat & 0x20004) {
             do {
-                *(s32 *)(p + 0x134) += 1;
-                if (*(s32 *)(p + 0x134) > 9) {
-                    *(s32 *)(p + 0x134) = 1;
+                p->cursor += 1;
+                if (p->cursor > 9) {
+                    p->cursor = 1;
                 }
-                s = *(s32 *)(p + 0x134);
+                s = p->cursor;
             } while ((s != 1 && s != 9 && b[0xEA / 2] == 0)
                   || (s == 2 && !(optionData.unlockedCheats & 7))
                   || (s == 3 && !(optionData.unlockedCheats & 0x38))
@@ -5108,7 +5010,7 @@ s32 cheatsUpdate(u8 *arg0, void *arg1) {
                   || (s == 6 && !(optionData.unlockedCheats & 0x200))
                   || (s == 7 && !(optionData.unlockedCheats & 0x400))
                   || (s == 8 && !(optionData.unlockedCheats & 0x3800)));
-            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem(arg0, 0, arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
             cheatsSetColors(arg0, b[0xEA / 2]);
@@ -5122,29 +5024,29 @@ s32 cheatsUpdate(u8 *arg0, void *arg1) {
             }
         }
     } else {
-        *(s32 *)(p + 0x144) -= 1;
+        p->moveWait -= 1;
     }
     if (padAll.pressed & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
-        *(s32 *)(p + 0x134) = 9;
-        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
+        p->cursor = 9;
+        menuHighlightItem(arg0, 0, arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
         cheatsSetColors(arg0, b[0xEA / 2]);
-        q = *(Obj2d **)(p + 0x4c);
+        q = p->items[9];
         q->flags &= 0xFFFF7FFF;
-        setSpriteCmd(q, *(s32 **)(p + 0x12c));
-        *(u32 *)(p + 0x130) |= 2;
-        *(s32 *)(p + 0x140) = 0x18;
+        setSpriteCmd(q, p->cmdPress);
+        p->flags |= 2;
+        p->wait = 0x18;
     } else if (padAll.pressed & 0x100) {
-        switch (*(s32 *)(p + 0x134)) {
+        switch (p->cursor) {
         case 9:
             sndRequest(0x300, 6, 0x7F00, 0);
-            q = *(Obj2d **)(p + 0x4c);
+            q = p->items[9];
             q->flags &= 0xFFFF7FFF;
-            setSpriteCmd(q, *(s32 **)(p + 0x12c));
-            *(u32 *)(p + 0x130) |= 2;
-            *(s32 *)(p + 0x140) = 0x18;
+            setSpriteCmd(q, p->cmdPress);
+            p->flags |= 2;
+            p->wait = 0x18;
             break;
         }
     }

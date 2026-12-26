@@ -19,16 +19,14 @@ static u16 inputDefaultButtons[8] = { 16, 32, 64, 640, 2048, 4096, 8192, 0 };
 
 void inputResetConfig(s32 arg0) {
     u16 *s = inputDefaultButtons;
-    u16 *d = (u16 *)&saveData;
     int j;
-    for (j = 0; j < 8; j++) d[0x48A + j] = s[j];
-    for (j = 0; j < 8; j++) d[0x492 + j] = s[j];
-    for (j = 0; j < 8; j++) d[0x49A + j] = s[j];
-    for (j = 0; j < 8; j++) d[0x4A2 + j] = s[j];
+    for (j = 0; j < 8; j++) saveData.padMaps[0][j] = s[j];
+    for (j = 0; j < 8; j++) saveData.padMaps[1][j] = s[j];
+    for (j = 0; j < 8; j++) saveData.padMaps[2][j] = s[j];
+    for (j = 0; j < 8; j++) saveData.padMaps[3][j] = s[j];
 }
 
-u16 inputMapButtons(void *p, s32 arg1) {
-    u16 *arg0 = p;
+u16 inputMapButtons(u16 *arg0, s32 arg1) {
     u16 var_r0 = 0;
     if (dbgOptions.debug != 0) {
         if (arg1 & 0x80000) var_r0 |= 1;
@@ -266,7 +264,7 @@ void inputUpdate(Chr *arg0, int arg1) {
             front = !front;
         }
         if (arg0->control == 0) {
-            pad = inputMapButtons((u8 *)&saveData + (arg0->index * 0x10) + 0x914, arg1);
+            pad = inputMapButtons(saveData.padMaps[arg0->index], arg1);
             if (front != 0) {
                 /* Mirror: swap the left and right bits. */
                 arg1 = pad & ~3;

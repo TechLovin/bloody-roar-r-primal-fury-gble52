@@ -579,8 +579,8 @@ void keyLogUpdate(Hud *hud) {
 
     held = padStates[log->player].held & mask;
     pressed = padStates[log->player].pressed & mask;
-    held = inputMapButtons((u8 *)&saveData + (log->player << 4) + 0x914, held);
-    pressed = inputMapButtons((u8 *)&saveData + (log->player << 4) + 0x914, pressed);
+    held = inputMapButtons(saveData.padMaps[log->player], held);
+    pressed = inputMapButtons(saveData.padMaps[log->player], pressed);
     if (log->keyIdleTime >= 0x3C && pressed != 0) {
         memset(log->keys, 0, sizeof(log->keys));
         log->held = 0;

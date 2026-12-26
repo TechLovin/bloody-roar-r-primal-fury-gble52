@@ -980,31 +980,31 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 20:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = titleInit((u8 *) *a, *b);
+        thread->cond = thread->result = titleInit((TitleWork *) *a, *b);
         break;
     case 21:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = titleUpdateLogo((u8 *) *a, *b);
+        thread->cond = thread->result = titleUpdateLogo((TitleWork *) *a, *b);
         break;
     case 22:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = titleUpdateStart((u8 *) *a, *b);
+        thread->cond = thread->result = titleUpdateStart((TitleWork *) *a, *b);
         break;
     case 23:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = titleUpdateMenu((s32 *) *a, *b);
+        thread->cond = thread->result = titleUpdateMenu((TitleWork *) *a, *b);
         break;
     case 24:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = optionsUpdate((u8 *) *a, (void *) *b);
+        thread->cond = thread->result = optionsUpdate((TitleWork *) *a, (void *) *b);
         break;
     case 25:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = moviePlayerUpdate((u8 *) *a, (void *) *b);
+        thread->cond = thread->result = moviePlayerUpdate((TitleWork *) *a, (void *) *b);
         break;
     case 26:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = cheatsUpdate((u8 *) *a, (void *) *b);
+        thread->cond = thread->result = cheatsUpdate((TitleWork *) *a, (void *) *b);
         break;
     case 27:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
@@ -1092,11 +1092,11 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 70:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = padConfigInit((u8 *) *a, *b);
+        thread->cond = thread->result = padConfigInit((PadPage *) *a, *b);
         break;
     case 71:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = padConfigUpdate((SelMenu2P *) *a, (void *) *b);
+        thread->cond = thread->result = padConfigUpdate((PadPage *) *a, (void *) *b);
         break;
     case 72:
         p = scrGetTwoOperands(script, thread, &a, &b, p);

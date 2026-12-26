@@ -1455,7 +1455,7 @@ u32 inputMapMirror(Chr *s, Chr *arg1, s32 arg2) {
         } else {
             neg = 1;
         }
-        ret = inputMapButtons((u8 *)&saveData + s->index * 16 + 0x914, arg2);
+        ret = inputMapButtons(saveData.padMaps[s->index], arg2);
         if (neg != 0) {
             arg2 = ret & ~3;
             if (ret & 2) arg2 |= 1;

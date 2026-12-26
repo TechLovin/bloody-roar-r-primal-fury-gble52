@@ -6,7 +6,7 @@
 #include "auto/text_8003CC08.h"
 
 void inputResetConfig(s32 arg0);
-u16 inputMapButtons(void *p, s32 arg1);
+u16 inputMapButtons(u16 *map, s32 arg1);
 void inputClear(Chr *arg0);
 
 void inputInit(Chr *arg0, s32 unused);

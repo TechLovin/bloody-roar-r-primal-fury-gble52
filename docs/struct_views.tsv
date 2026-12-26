@@ -10,6 +10,7 @@ asset	Asset	include/auto/text_8000EBC4.h	0
 assetList	AssetList	src/auto/text_8000EBC4.c	0
 bone	BoneSlot	include/auto/text_800B3848.h	0
 cardHeader	CardHeader	include/game/mc_main.h	0
+charRecord	CharRecord	include/auto/text_80021D60.h	0
 clutHeader	CLUTHeader	include/game/mc_main.h	0
 cmdEntry	CmdEntry	include/auto/text_800415EC.h	0
 comboHit	ComboHit8001D684	src/auto/text_8001BE98.c	0
@@ -83,11 +84,13 @@ movieReadBlock	MovieReadBlock	include/game/exhvqm4read.h	0
 nameEntry	NameEntry	include/auto/text_8002E124.h	0
 obj2d	Obj2d	include/auto/text_80089318.h	0
 opponent	Opponent	include/auto/text_80022F58.h	0
+optionMenu	OptionMenu	include/auto/text_8005C244.h	0
 options	Options	include/auto/text_8000A300.h	0
 pack	Pack	src/auto/text_8000DDBC.c	0
 packEntry	PackEntry	src/auto/text_8000DDBC.c	0
 packHeader	PackHeader	src/auto/text_8000DDBC.c	0
 padMenu	DbgPadMenu	src/auto/text_80036D40.c	0
+padPage	PadPage	include/auto/text_8005C244.h	0
 padState	PadInput	include/auto/text_8000984C.h	0
 padStates	PadInput	include/auto/text_8000984C.h	0
 parFollow	ParFollow	src/game/saho_par.c	0
@@ -98,11 +101,12 @@ primDisc	EffNode	src/game/d_put.c	0
 primLine	Obj800AB8D0	src/game/d_put.c	0
 primMesh	EffMesh	src/game/d_put.c	0
 primSprite	EffSprite	include/game/d_put.h	0
-rankEntry	RankEntry	src/auto/text_8005C244.c	0
+rankEntry	RankEntry	include/auto/text_80021D60.h	0
 rankView	RankView	include/auto/text_8006BDA8.h	0
 replayCtrl	ReplayCtrl	src/auto/text_8003DD68.c	0
 replayEntry	ReplayEntry	src/auto/text_8003DD68.c	0
 replaySide	ReplaySide	src/auto/text_8003DD68.c	0
+saveData	SaveData	include/auto/text_80021D60.h	0
 scriptCtx	Script	include/auto/text_8006BEF8.h	0
 scriptMain	ScrMain	include/auto/text_8006BEF8.h	0
 scriptTask	ScrTask	include/auto/text_8006BEF8.h	0
@@ -127,6 +131,7 @@ texIdTable	SpriteWork	src/game/d_put.c	0
 texPalette	TEXPalette	include/game/mc_main.h	0
 texTest	TexTest	include/auto/text_800B083C.h	0
 textObj	TextObj	src/game/d_put.c	0
+titleWork	TitleWork	include/auto/text_8005C244.h	0
 tlutTex	TxgEntry	include/auto/text_80017E34.h	0
 trainingMenu	TrainingMenu	src/auto/text_8004A6F8.c	0
 txg	Txg	include/auto/text_80017E34.h	0

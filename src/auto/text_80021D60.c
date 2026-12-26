@@ -24,7 +24,7 @@
 #include "sysdolphin/baselib/random.h"
 #include "string.h"
 
-WinWork saveData;
+SaveData saveData;
 
 void saveDataClearDirty(s32 unused0) {
     saveData.dirty = 0;
@@ -41,7 +41,7 @@ void fn_80021D74(void *unused, s32 unused2) {
 }
 
 void recordEndGame(Player *p, s32 arg1) {
-    u8 *s = (u8 *)&saveData;
+    SaveData *s = &saveData;
     switch (gameWork.mode) {
     case 2:
         switch (arg1) {
@@ -56,10 +56,10 @@ void recordEndGame(Player *p, s32 arg1) {
             }
             break;
         case 2:
-            *(s32 *)(s + 0x904) += 1;
-            *(s32 *)(s + 0x90C) += p->creditCount;
-            *(s32 *)(s + 0x908) += p->playTime;
-            *(s32 *)(s + 0x20) = 1;
+            s->endings += 1;
+            s->endingCoins += p->creditCount;
+            s->endingTime += p->playTime;
+            s->dirty = 1;
             optionData.moviesSeen |= 1 << p->chr;
             gameWork.f688 |= 1;
             if (p->chr == 5) {
@@ -68,13 +68,13 @@ void recordEndGame(Player *p, s32 arg1) {
             break;
         }
         if (p->creditCount == 1) {
-            *(s32 *)(s + 0x8F8) += 1;
+            s->oneCoinGames += 1;
         } else if (p->creditCount < 6) {
-            *(s32 *)(s + 0x8FC) += 1;
+            s->fewCoinGames += 1;
         } else {
-            *(s32 *)(s + 0x900) += 1;
+            s->manyCoinGames += 1;
         }
-        *(s32 *)(s + 0x20) = 1;
+        s->dirty = 1;
         break;
     case 5:
         switch (arg1) {
@@ -118,7 +118,7 @@ void recordEndGame(Player *p, s32 arg1) {
 }
 
 void recordAddWin(Player *player, s32 b) {
-    u16 *p = (u16 *)((u8 *)&saveData + 0x54c + player->chr * 0x32);
+    CharRecord *p = &saveData.entries[player->chr];
     switch (gameWork.mode) {
     case 0:
     case 1:
@@ -136,24 +136,24 @@ void recordAddWin(Player *player, s32 b) {
     case 11:
     case 12:
         if (b == 0) {
-            p[4]++;
-            p[5]++;
-            p[7 + player->fighter->enemy->type]++;
+            p->humanWins++;
+            p->humanFights++;
+            p->winsAgainst[player->fighter->enemy->type]++;
         } else {
-            p[2]++;
-            p[3]++;
+            p->comWins++;
+            p->comFights++;
         }
-        p[1]++;
-        if (p[6] < player->winStreak) {
-            p[6] = player->winStreak;
+        p->wins++;
+        if (p->maxStreak < player->winStreak) {
+            p->maxStreak = player->winStreak;
         }
-        *(s32 *)((u8 *)&saveData + 0x20) = 1;
+        saveData.dirty = 1;
         break;
     }
 }
 
 void recordAddLoss(Player *player, s32 b) {
-    u16 *p = (u16 *)((u8 *)&saveData + 0x54c + player->chr * 0x32);
+    CharRecord *p = &saveData.entries[player->chr];
     switch (gameWork.mode) {
     case 0:
     case 1:
@@ -171,17 +171,17 @@ void recordAddLoss(Player *player, s32 b) {
     case 11:
     case 12:
         if (b == 0) {
-            p[5]++;
+            p->humanFights++;
         } else {
-            p[3]++;
+            p->comFights++;
         }
-        *(s32 *)((u8 *)&saveData + 0x20) = 1;
+        saveData.dirty = 1;
         break;
     }
 }
 
 void recordAddUse(Player *p, s32 b) {
-    WinWork *g = (WinWork *)&saveData;
+    SaveData *g = &saveData;
     GSt *s = &gameWork;
     int i;
     int sum;
@@ -203,20 +203,20 @@ void recordAddUse(Player *p, s32 b) {
     case 10:
     case 11:
     case 12:
-        g->entries[p->chr].count++;
+        g->entries[p->chr].uses++;
         g->dirty = 1;
         break;
     case 8:
     case 9:
         for (i = 0; i < s->teamSize; i++) {
-            g->entries[p->members[i]].count++;
+            g->entries[p->members[i]].uses++;
         }
         g->dirty = 1;
         break;
     }
     sum = 0;
     for (i = 1; i < 18; i++) {
-        sum += g->entries[i].count;
+        sum += g->entries[i].uses;
     }
     if (!(optionData.unlockedChrs & 4)) {
         if (sum > 0x32) {
@@ -242,7 +242,7 @@ void recordAddUse(Player *p, s32 b) {
 }
 
 void recordAddTime(s32 arg0) {
-    saveData.unk8F0++;
+    saveData.fights++;
     switch (arg0) {
     case 0:
         break;
