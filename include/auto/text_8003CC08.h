@@ -2,6 +2,7 @@
 #define AUTO_TEXT_8003CC08_H
 
 #include "common.h"
+#include "dolphin/mtx.h"
 #include "auto/text_80010120.h"
 #include "auto/text_8003B800.h"
 
@@ -123,9 +124,9 @@ typedef struct Chr {
     /* 0x1E0 */ f32 turnSpeed;
     /* 0x1E4 */ f32 unk1E4;
     /* 0x1E8 */ s32 turnTime;
-    /* 0x1EC */ f32 move[3]; /* this frame's movement */
+    /* 0x1EC */ Vec move; /* this frame's movement */
     /* 0x1F8 */ f32 unk1F8;
-    /* 0x1FC */ f32 lastMove[3]; /* how far the model really moved */
+    /* 0x1FC */ Vec lastMove; /* how far the model really moved */
     /* 0x208 */ f32 unk208;
     /* 0x20C */ s32 turnDelta;
     /* 0x210 */ u8 pad210[8];

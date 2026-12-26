@@ -2,6 +2,7 @@
 #define GAME_D_PUT_H
 
 #include "common.h"
+#include "dolphin/mtx.h"
 #include "auto/text_80017E34.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
@@ -81,7 +82,7 @@ typedef struct PrimSprite {
     /* 0x04 */ u16 flags;
     /* 0x06 */ u8 type;
     /* 0x07 */ u8 texFlags;
-    /* 0x08 */ f32 pos[3];
+    /* 0x08 */ Vec pos;
     /* 0x14 */ f32 size[2];
     /* 0x1C */ s32 color;
     /* 0x20 */ f32 *uv;
@@ -112,7 +113,7 @@ typedef struct PrimCircle {
     /* 0x04 */ u16 flags;
     /* 0x06 */ u8 type;
     /* 0x07 */ u8 lineWidth;
-    /* 0x08 */ f32 pos[3];
+    /* 0x08 */ Vec pos;
     /* 0x14 */ u32 color;
     /* 0x18 */ f32 radius;
     /* 0x1C */ u8 count; /* corners */
@@ -125,7 +126,7 @@ typedef struct PrimDisc {
     /* 0x04 */ u16 flags;
     /* 0x06 */ u8 type;
     /* 0x07 */ u8 texFlags;
-    /* 0x08 */ f32 pos[3];
+    /* 0x08 */ Vec pos;
     /* 0x14 */ u32 *colors; /* the centre's first */
     /* 0x18 */ f32 *uv;
     /* 0x1C */ f32 radius;

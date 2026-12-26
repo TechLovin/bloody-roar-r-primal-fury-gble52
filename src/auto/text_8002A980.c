@@ -48,9 +48,9 @@ void hitEffectGuard(Chr *chr, f32 *pos, s32 damageDir, s32 attackAngle, s32 unus
         slot->to[0] = 0.8f;
         slot->to[1] = 0.2f;
         slot->to[2] = 0.8f;
-        slot->from[0] = 0.0f;
-        slot->from[1] = 0.0f;
-        slot->from[2] = 0.0f;
+        slot->from.x = 0.0f;
+        slot->from.y = 0.0f;
+        slot->from.z = 0.0f;
     }
 }
 
@@ -139,9 +139,9 @@ void hitEffectCreate(Chr *chr, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 
         slot->to[0] = 1.0f;
         slot->to[1] = 0.4f;
         slot->to[2] = 0.2f;
-        slot->from[0] = 0.0f;
-        slot->from[1] = 0.0f;
-        slot->from[2] = 0.0f;
+        slot->from.x = 0.0f;
+        slot->from.y = 0.0f;
+        slot->from.z = 0.0f;
     }
 }
 
@@ -192,9 +192,9 @@ void hitEffectSpark(Chr *self, f32 *hitPos, s32 damageDir, s32 attackAngle, s32 
             slot->to[0] = 0.2f;
             slot->to[1] = 0.4f;
             slot->to[2] = 1.0f;
-            slot->from[0] = 0.0f;
-            slot->from[1] = 0.0f;
-            slot->from[2] = 0.0f;
+            slot->from.x = 0.0f;
+            slot->from.y = 0.0f;
+            slot->from.z = 0.0f;
         }
     }
 }

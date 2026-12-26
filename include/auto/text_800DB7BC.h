@@ -85,10 +85,10 @@ typedef struct FxTrailClawItem {
     /* 0x0C */ f32 length;          /* from pos to the tip */
     /* 0x10 */ s16 count;
     /* 0x12 */ s16 head;
-    /* 0x14 */ f32 cur[3];
-    /* 0x20 */ f32 tipCur[3];
-    /* 0x2C */ f32 prev[3];
-    /* 0x38 */ f32 tipPrev[3];
+    /* 0x14 */ Vec cur;
+    /* 0x20 */ Vec tipCur;
+    /* 0x2C */ Vec prev;
+    /* 0x38 */ Vec tipPrev;
     /* 0x44 */ Vec *points;
     /* 0x48 */ Vec *tipPoints;
 } FxTrailClawItem; /* size: 0x4C */

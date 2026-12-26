@@ -2,6 +2,7 @@
 #define AUTO_TEXT_80089318_H
 
 #include "common.h"
+#include "dolphin/mtx.h"
 #include "auto/text_8006BEF8.h"
 
 /* A sprite, text or 3D panel of the menus and the fight display, a task made by obj2dCreate. */
@@ -61,7 +62,7 @@ typedef struct Obj2d {
     /* 0x0F8 */ u16 primFlags;
     /* 0x0FA */ u8 padFA[2];
     /* 0x0FC */ f32 pos3d[3];
-    /* 0x108 */ f32 destPos3d[3];
+    /* 0x108 */ Vec destPos3d;
     /* 0x114 */ f32 size3d[2];
     /* 0x11C */ f32 destSize3d[2];
     /* 0x124 */ s32 primTex;

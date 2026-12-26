@@ -2,6 +2,7 @@
 #define AUTO_TEXT_80022F58_H
 
 #include "common.h"
+#include "dolphin/mtx.h"
 #include "auto/text_8000A300.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/lobj.h"
@@ -28,9 +29,9 @@ typedef struct LightSlot {
     /* 0x06 */ s16 x6;
     /* 0x08 */ f32 blend;
     /* 0x0C */ f32 speed;
-    /* 0x10 */ f32 pos[3];
+    /* 0x10 */ Vec pos;
     /* 0x1C */ f32 to[3];
-    /* 0x28 */ f32 from[3];
+    /* 0x28 */ Vec from;
     /* 0x34 */ HSD_GObj *gobj;
     /* 0x38 */ HSD_LObj *lobj;
 } LightSlot;

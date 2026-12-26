@@ -30,13 +30,13 @@ void moveInit(Chr *chr, s32 unused1) {
     chr->turnSpeed = z;
     chr->unk1E4 = z;
     chr->turnTime = 0;
-    chr->move[0] = z;
-    chr->move[1] = z;
-    chr->move[2] = z;
+    chr->move.x = z;
+    chr->move.y = z;
+    chr->move.z = z;
     chr->unk1F8 = z;
-    chr->lastMove[0] = z;
-    chr->lastMove[1] = z;
-    chr->lastMove[2] = z;
+    chr->lastMove.x = z;
+    chr->lastMove.y = z;
+    chr->lastMove.z = z;
     chr->unk208 = z;
     chr->turnDelta = 0;
 }
@@ -49,9 +49,9 @@ void moveApply(Chr *chr, s32 unused1) {
 void moveStoreDelta(Chr *chr, s32 unused1) {
     f32 v[3];
     modelGetPos(chr->model, v);
-    chr->lastMove[0] = v[0] - chr->pos[0];
-    chr->lastMove[1] = v[1] - chr->pos[1];
-    chr->lastMove[2] = v[2] - chr->pos[2];
+    chr->lastMove.x = v[0] - chr->pos[0];
+    chr->lastMove.y = v[1] - chr->pos[1];
+    chr->lastMove.z = v[2] - chr->pos[2];
 }
 
 static inline void V3_394_sub(Vec *r, Vec *a, Vec *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
@@ -159,9 +159,9 @@ void moveUpdateTarget(Chr *self, int unused) {
     }
     chr->moveFlags &= ~3;
     chr->turnDelta = 0;
-    chr->move[0] = 0.0f;
-    chr->move[1] = 0.0f;
-    chr->move[2] = 0.0f;
+    chr->move.x = 0.0f;
+    chr->move.y = 0.0f;
+    chr->move.z = 0.0f;
     pos[0] = stageGetCenterMtx(0)[0][3];
     pos[1] = stageGetGroundY(0);
     pos[2] = stageGetCenterMtx(0)[2][3];
@@ -278,8 +278,8 @@ void moveUpdateJump(Chr *chr, s32 unused1) {
     if (!(d < 0.05) || !(d > -0.05) || b != 0.0f || a != 0.0f) {
         if (!(chr->moveSetFlags & 0x2000) && (a != 0.0f || b != 0.0f)) {
             angle = chr->jumpDir + (chr->angle + chr->turnDelta);
-            chr->move[0] += chr->jumpSpeed * -sinTable[((angle + 2) >> 2) & 0x3FFF];
-            chr->move[2] += chr->jumpSpeed * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+            chr->move.x += chr->jumpSpeed * -sinTable[((angle + 2) >> 2) & 0x3FFF];
+            chr->move.z += chr->jumpSpeed * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
             chr->moveFlags |= 1;
             if (chr->jumpSpeed > 0.0f) {
                 chr->jumpSpeed += chr->jumpAccel;
@@ -310,7 +310,7 @@ void moveUpdateJump(Chr *chr, s32 unused1) {
             chr->speedY = a;
         }
         if (r != 0.0f) {
-            chr->move[1] += r;
+            chr->move.y += r;
             chr->moveFlags |= 1;
         }
     }
@@ -422,7 +422,7 @@ void movePrintSpeed(Chr *a, s32 unused) {
     dbgPrintf("J(DIR%4.2f,SPD%4.2f,ACL%4.2f)\n", ANGLE_TO_DEG * a->jumpDir, a->jumpSpeed, a->jumpAccel);
     dbgPrintf("Y(SPD%4.2f,ACL%4.2f)\n", a->speedY, a->accelY);
     dbgPrintf("R(DIR%4.2f,SPD%4.2f,CNT%x)\n", ANGLE_TO_DEG * a->turnDir, ANGLE_TO_DEG * a->turnSpeed, a->turnTime);
-    dbgPrintf("ROLL%4.2f MOVE%4.2f,%4.2f,%4.2f\n", ANGLE_TO_DEG * a->turnDelta, a->move[0], a->move[1], a->move[2]);
+    dbgPrintf("ROLL%4.2f MOVE%4.2f,%4.2f,%4.2f\n", ANGLE_TO_DEG * a->turnDelta, a->move.x, a->move.y, a->move.z);
 }
 
 void movePrintMtx(Chr *chr, s32 unused) {

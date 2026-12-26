@@ -287,13 +287,13 @@ void obj2dUpdate(Obj2d *obj) {
                     break;
                 case 0x1000:
                     obj->posTime = obj->cmd[1];
-                    obj->destPos3d[0] = ((f32 *)obj->cmd)[2];
-                    obj->destPos3d[1] = ((f32 *)obj->cmd)[3];
-                    obj->destPos3d[2] = ((f32 *)obj->cmd)[4];
+                    obj->destPos3d.x = ((f32 *)obj->cmd)[2];
+                    obj->destPos3d.y = ((f32 *)obj->cmd)[3];
+                    obj->destPos3d.z = ((f32 *)obj->cmd)[4];
                     if (obj->posTime == 0) {
-                        obj->pos3d[0] = obj->destPos3d[0];
-                        obj->pos3d[1] = obj->destPos3d[1];
-                        obj->pos3d[2] = obj->destPos3d[2];
+                        obj->pos3d[0] = obj->destPos3d.x;
+                        obj->pos3d[1] = obj->destPos3d.y;
+                        obj->pos3d[2] = obj->destPos3d.z;
                     } else {
                         obj->animFlags |= 0x1000;
                     }
@@ -553,9 +553,9 @@ void obj2dUpdate(Obj2d *obj) {
         }
         obj->posTime--;
         if (obj->posTime <= 0) {
-            obj->pos3d[0] = obj->destPos3d[0];
-            obj->pos3d[1] = obj->destPos3d[1];
-            obj->pos3d[2] = obj->destPos3d[2];
+            obj->pos3d[0] = obj->destPos3d.x;
+            obj->pos3d[1] = obj->destPos3d.y;
+            obj->pos3d[2] = obj->destPos3d.z;
             obj->animFlags &= ~0x1000;
         }
     }

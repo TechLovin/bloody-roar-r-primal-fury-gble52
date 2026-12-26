@@ -1482,7 +1482,7 @@ s32 wallPush(Chr *p, f32 *v) {
                     taskSendAll(0x200);
                 }
             } else if (p->actionFlags & 0x800) {
-                len = PSVECMag((Vec *) p->lastMove);
+                len = PSVECMag(&p->lastMove);
                 sysWork.msgArgs[0] = 1;
                 sysWork.msgArgs[1] = 0.01f * (p->weight * len);
                 sysWork.msgArgs[2] = 1;
@@ -1490,7 +1490,7 @@ s32 wallPush(Chr *p, f32 *v) {
                     taskSendAll(0x200);
                 }
             } else {
-                len = PSVECMag((Vec *) p->lastMove);
+                len = PSVECMag(&p->lastMove);
                 sysWork.msgArgs[0] = 1;
                 sysWork.msgArgs[1] = 0.01f * (p->weight * len);
                 sysWork.msgArgs[2] = 0;
@@ -1545,10 +1545,10 @@ s32 wallPush(Chr *p, f32 *v) {
         p->wallPos[1] += rootY;
         rootZ = Btl_GetRootZ(p);
         p->wallPos[2] += rootZ;
-        if (!(Btl_Abs(p->lastMove[0]) < BTL_VEC_EPSILON) || !(Btl_Abs(p->lastMove[2]) < BTL_VEC_EPSILON)) {
-            face.x = p->lastMove[0];
+        if (!(Btl_Abs(p->lastMove.x) < BTL_VEC_EPSILON) || !(Btl_Abs(p->lastMove.z) < BTL_VEC_EPSILON)) {
+            face.x = p->lastMove.x;
             face.y = 0.0f;
-            face.z = p->lastMove[2];
+            face.z = p->lastMove.z;
             BtlVec_Normalize(&face);
             if (BtlVec_Dot(&face, (Vec *)p->wallDir) < -0.2f) {
                 p->stateFlags |= 0x1000000;
@@ -1649,10 +1649,10 @@ s32 wallPushRingOut(Chr *p) {
         p->wallPos[0] += Btl_GetRootX(p);
         p->wallPos[1] += Btl_GetRootY(p);
         p->wallPos[2] += Btl_GetRootZ(p);
-        if (!(Btl_Abs(p->lastMove[0]) < BTL_VEC_EPSILON) || !(Btl_Abs(p->lastMove[2]) < BTL_VEC_EPSILON)) {
-            face.x = p->lastMove[0];
+        if (!(Btl_Abs(p->lastMove.x) < BTL_VEC_EPSILON) || !(Btl_Abs(p->lastMove.z) < BTL_VEC_EPSILON)) {
+            face.x = p->lastMove.x;
             face.y = 0.0f;
-            face.z = p->lastMove[2];
+            face.z = p->lastMove.z;
             BtlVec_Normalize(&face);
             if (BtlVec_Dot(&face, (Vec *)p->wallDir) < -0.2f) {
                 p->stateFlags |= 0x1000000;

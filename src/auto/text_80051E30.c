@@ -2196,12 +2196,12 @@ s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
                 } else {
                     icon = par->icons[0][idx];
                     if (par->flags & 1) {
-                        icon->destPos3d[0] = ring[n].x;
+                        icon->destPos3d.x = ring[n].x;
                     } else {
-                        icon->destPos3d[0] = -ring[n].x;
+                        icon->destPos3d.x = -ring[n].x;
                     }
-                    icon->destPos3d[1] = ring[n].y;
-                    icon->destPos3d[2] = ring[n].z;
+                    icon->destPos3d.y = ring[n].y;
+                    icon->destPos3d.z = ring[n].z;
                     icon->destColor = selectRingColors[n];
                     icon->posTime = icon->colorTime = 10;
                     icon->animFlags |= 0x1004;
@@ -2215,12 +2215,12 @@ s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
                 } else {
                     icon = par->icons[0][idx];
                     if (par->flags & 1) {
-                        icon->destPos3d[0] = ring[n].x;
+                        icon->destPos3d.x = ring[n].x;
                     } else {
-                        icon->destPos3d[0] = -ring[n].x;
+                        icon->destPos3d.x = -ring[n].x;
                     }
-                    icon->destPos3d[1] = ring[n].y;
-                    icon->destPos3d[2] = ring[n].z;
+                    icon->destPos3d.y = ring[n].y;
+                    icon->destPos3d.z = ring[n].z;
                     icon->destColor = selectRingColors[n];
                     icon->posTime = icon->colorTime = 10;
                     icon->animFlags |= 0x1004;
@@ -2273,12 +2273,12 @@ s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
                 } else {
                     icon = par->icons[1][idx];
                     if (par->flags & 1) {
-                        icon->destPos3d[0] = -ring[n].x;
+                        icon->destPos3d.x = -ring[n].x;
                     } else {
-                        icon->destPos3d[0] = ring[n].x;
+                        icon->destPos3d.x = ring[n].x;
                     }
-                    icon->destPos3d[1] = ring[n].y;
-                    icon->destPos3d[2] = ring[n].z;
+                    icon->destPos3d.y = ring[n].y;
+                    icon->destPos3d.z = ring[n].z;
                     icon->destColor = selectRingColors[n];
                     icon->posTime = icon->colorTime = 10;
                     icon->animFlags |= 0x1004;
@@ -2292,12 +2292,12 @@ s32 selectMoveLeft(SelectWork *obj, SelectView *par, s32 slot, s32 pad) {
                 } else {
                     icon = par->icons[1][idx];
                     if (par->flags & 1) {
-                        icon->destPos3d[0] = -ring[n].x;
+                        icon->destPos3d.x = -ring[n].x;
                     } else {
-                        icon->destPos3d[0] = ring[n].x;
+                        icon->destPos3d.x = ring[n].x;
                     }
-                    icon->destPos3d[1] = ring[n].y;
-                    icon->destPos3d[2] = ring[n].z;
+                    icon->destPos3d.y = ring[n].y;
+                    icon->destPos3d.z = ring[n].z;
                     icon->destColor = selectRingColors[n];
                     icon->posTime = icon->colorTime = 10;
                     icon->animFlags |= 0x1004;
@@ -2354,19 +2354,19 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
         }
         for (i = 0; i < 3; i++) {
             icon = par->random[1][i];
-            icon->destPos3d[0] = -selectRingPosTwo[0].x;
-            icon->destPos3d[1] = selectRingPosTwo[0].y;
-            icon->destPos3d[2] = selectRingPosTwo[0].z;
+            icon->destPos3d.x = -selectRingPosTwo[0].x;
+            icon->destPos3d.y = selectRingPosTwo[0].y;
+            icon->destPos3d.z = selectRingPosTwo[0].z;
             icon->posTime = 0x28;
             icon->animFlags |= 0x1000;
             if (i == 0) {
                 icon->size3d[0] = -3.0f;
             }
             if (i == 1) {
-                icon->destPos3d[0] -= 2.5f;
+                icon->destPos3d.x -= 2.5f;
             }
             if (i == 2) {
-                icon->destPos3d[0] += 2.5f;
+                icon->destPos3d.x += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2375,9 +2375,9 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
                 n--;
             } else {
                 icon = par->icons[1][idx];
-                icon->destPos3d[0] = -selectRingPosTwo[n].x;
-                icon->destPos3d[1] = selectRingPosTwo[n].y;
-                icon->destPos3d[2] = selectRingPosTwo[n].z;
+                icon->destPos3d.x = -selectRingPosTwo[n].x;
+                icon->destPos3d.y = selectRingPosTwo[n].y;
+                icon->destPos3d.z = selectRingPosTwo[n].z;
                 icon->posTime = 0x28;
                 icon->animFlags |= 0x1000;
                 if (idx == 0) {
@@ -2408,19 +2408,19 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
             icon->pos3d[0] = -9.5f;
             icon->pos3d[1] = 4.5f;
             icon->pos3d[2] = -22.0f;
-            icon->destPos3d[0] = selectRingPosTwo[0].x;
-            icon->destPos3d[1] = selectRingPosTwo[0].y;
-            icon->destPos3d[2] = selectRingPosTwo[0].z;
+            icon->destPos3d.x = selectRingPosTwo[0].x;
+            icon->destPos3d.y = selectRingPosTwo[0].y;
+            icon->destPos3d.z = selectRingPosTwo[0].z;
             icon->posTime = 0x28;
             icon->animFlags |= 0x1000;
             if (i == 0) {
                 icon->size3d[0] = 3.0f;
             }
             if (i == 1) {
-                icon->destPos3d[0] -= 2.5f;
+                icon->destPos3d.x -= 2.5f;
             }
             if (i == 2) {
-                icon->destPos3d[0] += 2.5f;
+                icon->destPos3d.x += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2433,9 +2433,9 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
                 icon->pos3d[0] = -9.5f;
                 icon->pos3d[1] = 4.5f;
                 icon->pos3d[2] = -22.0f;
-                icon->destPos3d[0] = selectRingPosTwo[n].x;
-                icon->destPos3d[1] = selectRingPosTwo[n].y;
-                icon->destPos3d[2] = selectRingPosTwo[n].z;
+                icon->destPos3d.x = selectRingPosTwo[n].x;
+                icon->destPos3d.y = selectRingPosTwo[n].y;
+                icon->destPos3d.z = selectRingPosTwo[n].z;
                 icon->color = selectRingColors[n];
                 icon->size3d[0] = 3.0f;
                 icon->posTime = 0x28;
@@ -2484,19 +2484,19 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
         }
         for (i = 0; i < 3; i++) {
             icon = par->random[0][i];
-            icon->destPos3d[0] = selectRingPosTwo[0].x;
-            icon->destPos3d[1] = selectRingPosTwo[0].y;
-            icon->destPos3d[2] = selectRingPosTwo[0].z;
+            icon->destPos3d.x = selectRingPosTwo[0].x;
+            icon->destPos3d.y = selectRingPosTwo[0].y;
+            icon->destPos3d.z = selectRingPosTwo[0].z;
             icon->posTime = 0x28;
             icon->animFlags |= 0x1000;
             if (i == 0) {
                 icon->size3d[0] = 3.0f;
             }
             if (i == 1) {
-                icon->destPos3d[0] -= 2.5f;
+                icon->destPos3d.x -= 2.5f;
             }
             if (i == 2) {
-                icon->destPos3d[0] += 2.5f;
+                icon->destPos3d.x += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2505,9 +2505,9 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
                 n--;
             } else {
                 icon = par->icons[0][idx];
-                icon->destPos3d[0] = selectRingPosTwo[n].x;
-                icon->destPos3d[1] = selectRingPosTwo[n].y;
-                icon->destPos3d[2] = selectRingPosTwo[n].z;
+                icon->destPos3d.x = selectRingPosTwo[n].x;
+                icon->destPos3d.y = selectRingPosTwo[n].y;
+                icon->destPos3d.z = selectRingPosTwo[n].z;
                 icon->posTime = 0x28;
                 icon->animFlags |= 0x1000;
                 if (idx == 0) {
@@ -2538,19 +2538,19 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
             icon->pos3d[0] = 9.5f;
             icon->pos3d[1] = 4.5f;
             icon->pos3d[2] = -22.0f;
-            icon->destPos3d[0] = -selectRingPosTwo[0].x;
-            icon->destPos3d[1] = selectRingPosTwo[0].y;
-            icon->destPos3d[2] = selectRingPosTwo[0].z;
+            icon->destPos3d.x = -selectRingPosTwo[0].x;
+            icon->destPos3d.y = selectRingPosTwo[0].y;
+            icon->destPos3d.z = selectRingPosTwo[0].z;
             icon->posTime = 0x28;
             icon->animFlags |= 0x1000;
             if (i == 0) {
                 icon->size3d[0] = -3.0f;
             }
             if (i == 1) {
-                icon->destPos3d[0] -= 2.5f;
+                icon->destPos3d.x -= 2.5f;
             }
             if (i == 2) {
-                icon->destPos3d[0] += 2.5f;
+                icon->destPos3d.x += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2563,9 +2563,9 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
                 icon->pos3d[0] = 9.5f;
                 icon->pos3d[1] = 4.5f;
                 icon->pos3d[2] = -22.0f;
-                icon->destPos3d[0] = -selectRingPosTwo[n].x;
-                icon->destPos3d[1] = selectRingPosTwo[n].y;
-                icon->destPos3d[2] = selectRingPosTwo[n].z;
+                icon->destPos3d.x = -selectRingPosTwo[n].x;
+                icon->destPos3d.y = selectRingPosTwo[n].y;
+                icon->destPos3d.z = selectRingPosTwo[n].z;
                 icon->color = selectRingColors[n];
                 icon->posTime = 0x28;
                 icon->animFlags |= 0x1000;
@@ -2660,9 +2660,9 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->icons[0][idx];
-                        icon->destPos3d[0] = ring[n].x;
-                        icon->destPos3d[1] = ring[n].y;
-                        icon->destPos3d[2] = ring[n].z;
+                        icon->destPos3d.x = ring[n].x;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
                         icon->destColor = selectRingColors[n];
                         icon->posTime = icon->colorTime = 10;
                         icon->animFlags |= 0x1004;
@@ -2676,9 +2676,9 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->icons[0][idx];
-                        icon->destPos3d[0] = -ring[n].x;
-                        icon->destPos3d[1] = ring[n].y;
-                        icon->destPos3d[2] = ring[n].z;
+                        icon->destPos3d.x = -ring[n].x;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
                         icon->destColor = selectRingColors[n];
                         icon->posTime = icon->colorTime = 10;
                         icon->animFlags |= 0x1004;
@@ -2722,12 +2722,12 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                     } else {
                         icon = par->icons[0][idx];
                         if (par->flags & 1) {
-                            icon->destPos3d[0] = ring[n].x;
+                            icon->destPos3d.x = ring[n].x;
                         } else {
-                            icon->destPos3d[0] = -ring[n].x;
+                            icon->destPos3d.x = -ring[n].x;
                         }
-                        icon->destPos3d[1] = ring[n].y;
-                        icon->destPos3d[2] = ring[n].z;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
                         icon->posTime = 0x1E;
                         icon->animFlags |= 0x1000;
                     }
@@ -2741,12 +2741,12 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                     } else {
                         icon = par->icons[0][idx];
                         if (par->flags & 1) {
-                            icon->destPos3d[0] = ring[n].x;
+                            icon->destPos3d.x = ring[n].x;
                         } else {
-                            icon->destPos3d[0] = -ring[n].x;
+                            icon->destPos3d.x = -ring[n].x;
                         }
-                        icon->destPos3d[1] = ring[n].y;
-                        icon->destPos3d[2] = ring[n].z;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
                         icon->posTime = 0x1E;
                         icon->animFlags |= 0x1000;
                     }
@@ -2842,9 +2842,9 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->icons[1][idx];
-                        icon->destPos3d[0] = -ring[n].x;
-                        icon->destPos3d[1] = ring[n].y;
-                        icon->destPos3d[2] = ring[n].z;
+                        icon->destPos3d.x = -ring[n].x;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
                         icon->destColor = selectRingColors[n];
                         icon->posTime = icon->colorTime = 10;
                         icon->animFlags |= 0x1004;
@@ -2858,9 +2858,9 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->icons[1][idx];
-                        icon->destPos3d[0] = ring[n].x;
-                        icon->destPos3d[1] = ring[n].y;
-                        icon->destPos3d[2] = ring[n].z;
+                        icon->destPos3d.x = ring[n].x;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
                         icon->destColor = selectRingColors[n];
                         icon->posTime = icon->colorTime = 10;
                         icon->animFlags |= 0x1004;
@@ -2912,12 +2912,12 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                     } else {
                         icon = par->icons[1][idx];
                         if (par->flags & 1) {
-                            icon->destPos3d[0] = -ring[n].x;
+                            icon->destPos3d.x = -ring[n].x;
                         } else {
-                            icon->destPos3d[0] = ring[n].x;
+                            icon->destPos3d.x = ring[n].x;
                         }
-                        icon->destPos3d[1] = ring[n].y;
-                        icon->destPos3d[2] = ring[n].z;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
                         icon->posTime = 0x1E;
                         icon->animFlags |= 0x1000;
                     }
@@ -2931,12 +2931,12 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                     } else {
                         icon = par->icons[1][idx];
                         if (par->flags & 1) {
-                            icon->destPos3d[0] = -ring[n].x;
+                            icon->destPos3d.x = -ring[n].x;
                         } else {
-                            icon->destPos3d[0] = ring[n].x;
+                            icon->destPos3d.x = ring[n].x;
                         }
-                        icon->destPos3d[1] = ring[n].y;
-                        icon->destPos3d[2] = ring[n].z;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
                         icon->posTime = 0x1E;
                         icon->animFlags |= 0x1000;
                     }

@@ -1834,9 +1834,9 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
     case 28:
         p = scrGetOperand(script, thread, &a, p);
         slot = (LightSlot *)*a;
-        v[0] = 0.1 * slot->pos[0];
-        v[1] = 0.1 * slot->pos[1];
-        v[0] = 0.1 * slot->pos[2];
+        v[0] = 0.1 * slot->pos.x;
+        v[1] = 0.1 * slot->pos.y;
+        v[0] = 0.1 * slot->pos.z;
         HSD_LObjSetPosition(slot->lobj, (Vec *)v);
         break;
     case 29:

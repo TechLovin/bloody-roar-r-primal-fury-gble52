@@ -3275,9 +3275,9 @@ PrimSprite *primAddSprite(u16 kind, f32 *pos, f32 *size, s32 color, u32 tex, s32
     u32 n;
     node = primAlloc(3);
     if (node != NULL) {
-        node->pos[0] = pos[0];
-        node->pos[1] = pos[1];
-        node->pos[2] = pos[2];
+        node->pos.x = pos[0];
+        node->pos.y = pos[1];
+        node->pos.z = pos[2];
         node->size[0] = size[0];
         node->size[1] = size[1];
         node->color = color;
@@ -3467,9 +3467,9 @@ u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u
 u32 primAddCircle(f32 *pos, s32 color, f32 radius, u8 count, u8 lineWidth, u16 flags) {
     PrimCircle *r = primAlloc(6);
     if (r != 0) {
-        r->pos[0] = pos[0];
-        r->pos[1] = pos[1];
-        r->pos[2] = pos[2];
+        r->pos.x = pos[0];
+        r->pos.y = pos[1];
+        r->pos.z = pos[2];
         r->color = color;
         r->radius = radius;
         r->count = count;
@@ -3507,9 +3507,9 @@ u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count,
     if (node == NULL) {
         return;
     }
-    node->pos[0] = pos[0];
-    node->pos[1] = pos[1];
-    node->pos[2] = pos[2];
+    node->pos.x = pos[0];
+    node->pos.y = pos[1];
+    node->pos.z = pos[2];
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
             node->colors = frameHeapAlloc((count + 2) * 4, 0);
@@ -3602,7 +3602,7 @@ void primDrawSprite(PrimSprite *obj, MtxPtr mtx, u8 prev) {
 
     texLoad(texIdFind(obj->tex), obj->texFlags, ((u8 *)&obj->image)[1], ((u8 *)&obj->image)[2], ((u8 *)&obj->image)[3]);
     PSMTXIdentity(trans);
-    mtxSetTrans(trans, obj->pos[0], obj->pos[1], obj->pos[2]);
+    mtxSetTrans(trans, obj->pos.x, obj->pos.y, obj->pos.z);
     PSMTXConcat(mtx, trans, trans);
     PSMTXIdentity(bill);
     PSMTXIdentity(rot);
@@ -3816,7 +3816,7 @@ void primDrawCircle(PrimCircle *circle, MtxPtr mtx, u8 prev) {
     u32 i;
     effLineSetup(prev);
     PSMTXIdentity(m);
-    mtxSetTrans(m, circle->pos[0], circle->pos[1], circle->pos[2]);
+    mtxSetTrans(m, circle->pos.x, circle->pos.y, circle->pos.z);
     PSMTXConcat(mtx, m, m);
     PSMTXIdentity(n);
     n[0][3] = m[0][3];
@@ -3851,7 +3851,7 @@ void primDrawDisc(PrimDisc *disc, MtxPtr mtx, u8 unused2) {
     f32 u, v;
     texLoad(texIdFind(disc->tex), disc->texFlags, ((u8 *) &disc->image)[1], ((u8 *) &disc->image)[2], ((u8 *) &disc->image)[3]);
     PSMTXIdentity(tmp);
-    mtxSetTrans(tmp, disc->pos[0], disc->pos[1], disc->pos[2]);
+    mtxSetTrans(tmp, disc->pos.x, disc->pos.y, disc->pos.z);
     PSMTXConcat(mtx, tmp, tmp);
     PSMTXIdentity(posMtx);
     posMtx[0][3] = tmp[0][3];
@@ -4204,9 +4204,9 @@ void dbgDrawBox(s32 unused, void *m, f32 *a, f32 *b, u32 color, u32 flags) {
 void dbgDrawCircle(s32 unused, f32 *pos, s32 color, f32 radius) {
     PrimCircle *r = primAlloc(6);
     if (r != 0) {
-        r->pos[0] = pos[0];
-        r->pos[1] = pos[1];
-        r->pos[2] = pos[2];
+        r->pos.x = pos[0];
+        r->pos.y = pos[1];
+        r->pos.z = pos[2];
         r->color = color;
         r->radius = radius;
         r->count = 0x20;

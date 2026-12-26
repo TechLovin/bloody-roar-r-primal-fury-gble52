@@ -1126,7 +1126,7 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         dbgPrintf("tex_id :    %d\n", e8->primTex);
         dbgPrintf("txg :       %d\n", e8->primImage);
         dbgPrintf("pos[0] :    %f, %f, %f\n", e8->pos3d[0], e8->pos3d[1], e8->pos3d[2]);
-        dbgPrintf("pos[1] :    %f, %f, %f\n", e8->destPos3d[0], e8->destPos3d[1], e8->destPos3d[2]);
+        dbgPrintf("pos[1] :    %f, %f, %f\n", e8->destPos3d.x, e8->destPos3d.y, e8->destPos3d.z);
         dbgPrintf("size[0] :   %f, %f\n", e8->size3d[0], e8->size3d[1]);
         dbgPrintf("size[1] :   %f, %f\n", e8->destSize3d[0], e8->destSize3d[1]);
         dbgPrintf("rgba[0] :   %08X\n", e8->color);
