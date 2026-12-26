@@ -125,7 +125,7 @@ HSD_Particle *particleSort(s32 linkNo, HSD_Particle **first, HSD_Particle **seco
     HSD_Particle *cur;
     HSD_Particle *nxt;
     HSD_Particle *h0, *h1;
-    HSD_Particle *t0, *t1;
+    HSD_Particle *tail0, *tail1;
     HSD_Particle *r;
     s32 i, k;
     SortBucket *p;
@@ -169,29 +169,29 @@ HSD_Particle *particleSort(s32 linkNo, HSD_Particle **first, HSD_Particle **seco
         nxt = nxt->next;
     }
     b[k].tail = cur;
-    t0 = NULL; h0 = NULL; t1 = NULL; h1 = NULL;
+    tail0 = NULL; h0 = NULL; tail1 = NULL; h1 = NULL;
     p = b;
     for (i = 0; i < 8; i++, p++) {
         if (p->head != NULL) {
-            if (h0 == NULL) h0 = p->head; else t0->next = p->head;
-            t0 = p->tail;
+            if (h0 == NULL) h0 = p->head; else tail0->next = p->head;
+            tail0 = p->tail;
         }
     }
     p = &b[8];
     for (i = 0; i < 8; i++, p++) {
         if (p->head != NULL) {
-            if (h1 == NULL) h1 = p->head; else t1->next = p->head;
-            t1 = p->tail;
+            if (h1 == NULL) h1 = p->head; else tail1->next = p->head;
+            tail1 = p->tail;
         }
     }
     r = NULL;
-    if (t0 != NULL) {
+    if (tail0 != NULL) {
         r = h0;
-        t0->next = h1;
+        tail0->next = h1;
     }
-    if (t1 != NULL) {
+    if (tail1 != NULL) {
         if (r == NULL) r = h1;
-        t1->next = NULL;
+        tail1->next = NULL;
     }
     psParticleLists[linkNo] = r;
     psParticleTails[linkNo] = h1;

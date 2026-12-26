@@ -696,19 +696,19 @@ s32 nameEntryFinish(NameEntry *entry) {
     if (fn_8003E2E0(entry->name) != 0) {
         const s32 *ip = nameSpecial;
         for (i = 0; i < 3; i++) {
-            Obj2d *t2 = entry->letters[i];
-            t2->texId = nameGlyphs[*ip].texId;
-            t2->tex = nameGlyphs[*ip].tex;
-            t2->image = nameGlyphs[*ip].image;
-            t2->palette = nameGlyphs[*ip++].palette;
-            t2->color = -0x80;
-            t2->destColor = -1;
-            t2->scale = 2.5f;
-            t2->destScale = 1.2f;
-            t2->scaleTime = 0x12;
-            t2->colorTime = 0x12;
-            t2->animFlags |= 0x14;
-            t2->flags &= 0xFFFEFFFF;
+            Obj2d *letter = entry->letters[i];
+            letter->texId = nameGlyphs[*ip].texId;
+            letter->tex = nameGlyphs[*ip].tex;
+            letter->image = nameGlyphs[*ip].image;
+            letter->palette = nameGlyphs[*ip++].palette;
+            letter->color = -0x80;
+            letter->destColor = -1;
+            letter->scale = 2.5f;
+            letter->destScale = 1.2f;
+            letter->scaleTime = 0x12;
+            letter->colorTime = 0x12;
+            letter->animFlags |= 0x14;
+            letter->flags &= 0xFFFEFFFF;
         }
     }
     entry->wait = 0x12;
@@ -726,14 +726,14 @@ s32 nameEntryClose(NameEntry *entry) {
 
 s32 roundInit(FightWork *a, s32 b) {
     s32 *st = &gameWork.mode;
-    s32 *p68c;
+    s32 *cheatsOn;
     s32 m;
     s32 s0, s1;
     if (*st == 2 || *st == 9 || *st == 5 || *st == 6 || *st == 7) {
         cpuUpdateLevel(0, a->round);
     }
-    p68c = &gameWork.cheatsOn;
-    if (*p68c != 0 && (optionData.cheats & 0x200)) {
+    cheatsOn = &gameWork.cheatsOn;
+    if (*cheatsOn != 0 && (optionData.cheats & 0x200)) {
         gameWork.cpuLevel = 0xFF;
     }
     m = a->flags & 0x400000;
@@ -789,7 +789,7 @@ s32 roundInit(FightWork *a, s32 b) {
     if (*st == 5) {
         a->timeLeft = 0xE10;
     }
-    if (*p68c != 0 && (optionData.cheats & 0x2000)) {
+    if (*cheatsOn != 0 && (optionData.cheats & 0x2000)) {
         a->timeLeft = -1;
     }
     if (*st != 4) {

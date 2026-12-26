@@ -53,20 +53,20 @@ void aobjFindLongest(HSD_AObj *aobj, f32 *longest) {
 }
 
 s32 modelGetAnimFrame(Model *model, f32 *frame, f32 *end) {
-    f32 sp[2];
+    f32 longest[2];
     HSD_JObj *jobj;
-    sp[0] = 0.0f;
-    sp[1] = -1.0f;
+    longest[0] = 0.0f;
+    longest[1] = -1.0f;
     for (jobj = model->jobj; jobj != NULL; jobj = jobj->next) {
-        HSD_ForeachAnim(jobj, 6, 0xFFFF, aobjFindLongest, 2, sp);
+        HSD_ForeachAnim(jobj, 6, 0xFFFF, aobjFindLongest, 2, longest);
     }
-    if (sp[1] < 0.0f) {
+    if (longest[1] < 0.0f) {
         *frame = 0.0f;
         *end = -1.0f;
         return -1;
     }
-    *frame = sp[0];
-    *end = sp[1];
+    *frame = longest[0];
+    *end = longest[1];
     return 0;
 }
 

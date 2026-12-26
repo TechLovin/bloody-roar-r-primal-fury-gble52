@@ -61,9 +61,6 @@ static f32 put_vtx[4][2] = { { -5.0f, 10.0f }, { 5.0f, 10.0f }, { 5.0f, 0.0f }, 
 static f32 put_tex[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 static u8 put_dlist[0x30] = { 0x80, 0x00, 0x04, 0x00, 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03 };
 static GXColor viewTevColor = {255, 255, 255, 255};
-#define PV_80091CEC(x, y, z, r, g, b, a) \
-    GXWGFifo.f32 = x; GXWGFifo.f32 = y; GXWGFifo.f32 = z; \
-    GXWGFifo.u8 = r; GXWGFifo.u8 = g; GXWGFifo.u8 = b; GXWGFifo.u8 = a;
 
 /* A model of the model viewer. */
 typedef struct ViewModel {
@@ -135,31 +132,33 @@ void viewDrawTexture(HSD_TObj *obj) {
 
 void viewDrawJoint(HSD_JObj *p) {
     Mtx mtx;
-    s32 sp8[1];
-    f32 x, y, z;
 
-    sp8[0] = 0;
     HSD_StateInitDirect(0, 2);
     HSD_StateSetLineWidth(6, 5);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
     GXLoadPosMtxImm(mtx, 0);
     GXBegin(0xA8, 0, 2);
-    z = p->mtx[2][3];
-    y = p->mtx[1][3];
-    x = p->mtx[0][3];
-    PV_80091CEC(x, y, z, 0x40, 0x40, 0x40, 0xFF)
-    PV_80091CEC(x, 0.0f, z, 0x40, 0x40, 0x40, 0xFF)
+    GXPosition3f32(p->mtx[0][3], p->mtx[1][3], p->mtx[2][3]);
+    GXColor4u8(0x40, 0x40, 0x40, 0xFF);
+    GXPosition3f32(p->mtx[0][3], 0.0f, p->mtx[2][3]);
+    GXColor4u8(0x40, 0x40, 0x40, 0xFF);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
     HSD_JObjSetupMatrix(p);
     PSMTXConcat(mtx, p->mtx, mtx);
     GXLoadPosMtxImm(mtx, 0);
     GXBegin(0xA8, 0, 6);
-    PV_80091CEC(0.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
-    PV_80091CEC(5.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
-    PV_80091CEC(0.0f, 0.0f, 0.0f, 0, 0xFF, 0, 0xFF)
-    PV_80091CEC(0.0f, 5.0f, 0.0f, 0, 0xFF, 0, 0xFF)
-    PV_80091CEC(0.0f, 0.0f, 0.0f, 0, 0, 0xFF, 0xFF)
-    PV_80091CEC(0.0f, 0.0f, 5.0f, 0, 0, 0xFF, 0xFF)
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXColor4u8(0xFF, 0, 0, 0xFF);
+    GXPosition3f32(5.0f, 0.0f, 0.0f);
+    GXColor4u8(0xFF, 0, 0, 0xFF);
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXColor4u8(0, 0xFF, 0, 0xFF);
+    GXPosition3f32(0.0f, 5.0f, 0.0f);
+    GXColor4u8(0, 0xFF, 0, 0xFF);
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXColor4u8(0, 0, 0xFF, 0xFF);
+    GXPosition3f32(0.0f, 0.0f, 5.0f);
+    GXColor4u8(0, 0, 0xFF, 0xFF);
 }
 
 void viewDrawCross(Vec *p, u8 r, u8 g, u8 b, u8 a) {
@@ -196,12 +195,18 @@ void viewDrawAxes(void) {
     GXLoadPosMtxImm(mtx, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
-    PV_80091CEC(0.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
-    PV_80091CEC(5.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
-    PV_80091CEC(0.0f, 0.0f, 0.0f, 0, 0xFF, 0, 0xFF)
-    PV_80091CEC(0.0f, 5.0f, 0.0f, 0, 0xFF, 0, 0xFF)
-    PV_80091CEC(0.0f, 0.0f, 0.0f, 0, 0, 0xFF, 0xFF)
-    PV_80091CEC(0.0f, 0.0f, 5.0f, 0, 0, 0xFF, 0xFF)
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXColor4u8(0xFF, 0, 0, 0xFF);
+    GXPosition3f32(5.0f, 0.0f, 0.0f);
+    GXColor4u8(0xFF, 0, 0, 0xFF);
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXColor4u8(0, 0xFF, 0, 0xFF);
+    GXPosition3f32(0.0f, 5.0f, 0.0f);
+    GXColor4u8(0, 0xFF, 0, 0xFF);
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXColor4u8(0, 0, 0xFF, 0xFF);
+    GXPosition3f32(0.0f, 0.0f, 5.0f);
+    GXColor4u8(0, 0, 0xFF, 0xFF);
 }
 
 void viewDrawGrid(void) {
@@ -227,14 +232,25 @@ void viewDrawGrid(void) {
     }
 }
 
+/* Inlines here; the versus test has them as functions (versusTestCamGetDir, versusTestCamGetDist). */
+static inline f32 debugCam_getDistance(DebugCam *cam) {
+    Vec d;
+    PSVECSubtract(&cam->interest, &cam->eye, &d);
+    return PSVECMag(&d);
+}
+
+static inline void debugCam_getDir(DebugCam *cam, Vec *dir) {
+    PSVECSubtract(&cam->interest, &cam->eye, dir);
+    PSVECNormalize(dir, dir);
+}
+
 void viewCamGetUp(DebugCam *cam, Vec *up) {
     Vec a;
     Vec b;
     Vec q;
     Mtx m;
 
-    PSVECSubtract(&cam->interest, &cam->eye, &a);
-    PSVECNormalize(&a, &a);
+    debugCam_getDir(cam, &a);
     if (1.0 - fabsf(a.y) < 0.0001) {
         b.x = sqrtf(a.y * a.y + a.z * a.z);
         b.y = a.y * (-a.x / b.x);
@@ -250,20 +266,17 @@ void viewCamGetUp(DebugCam *cam, Vec *up) {
 }
 
 void viewCamOrbit(DebugCam *cam, f32 stickX, f32 stickY) {
-        f32 mtx[3][4];
+    Mtx mtx;
     Vec dir;
     Vec axis;
     Vec up = { 0.0f, 1.0f, 0.0f };
-    Vec diff;
-    f32 sp14[1];
     f32 angle;
     f32 delta;
     f32 dist;
 
     if (0.0f != stickX || 0.0f != stickY) {
-        PSVECSubtract(&cam->interest, &cam->eye, (Vec *) &dir);
-        PSVECNormalize((Vec *) &dir, (Vec *) &dir);
-        angle = 57.29578f * acosf(PSVECDotProduct((Vec *) &dir, (Vec *) &up));
+        debugCam_getDir(cam, &dir);
+        angle = 57.29578f * acosf(PSVECDotProduct(&dir, &up));
         delta = 4.0f * stickY;
         if (angle + delta > 179.0f) {
             delta = 179.0f - angle;
@@ -271,17 +284,15 @@ void viewCamOrbit(DebugCam *cam, f32 stickX, f32 stickY) {
         if (angle + delta < 1.0f) {
             delta = 1.0f - angle;
         }
-        PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) &axis);
-        PSVECNormalize((Vec *) &axis, (Vec *) &axis);
-        PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.017453292f * delta);
-        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
-        PSVECSubtract(&cam->interest, &cam->eye, (Vec *) &diff);
-        dist = PSVECMag((Vec *) &diff);
-        delta = dist;
-        PSMTXRotAxisRad(mtx, (Vec *) &up, 0.017453292f * (4.0f * stickX));
-        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
-        PSVECScale((Vec *) &dir, (Vec *) &dir, delta);
-        PSVECSubtract(&cam->interest, (Vec *) &dir, &cam->eye);
+        PSVECCrossProduct(&up, &dir, &axis);
+        PSVECNormalize(&axis, &axis);
+        PSMTXRotAxisRad(mtx, &axis, 0.017453292f * delta);
+        PSMTXMultVec(mtx, &dir, &dir);
+        dist = debugCam_getDistance(cam);
+        PSMTXRotAxisRad(mtx, &up, 0.017453292f * (4.0f * stickX));
+        PSMTXMultVec(mtx, &dir, &dir);
+        PSVECScale(&dir, &dir, dist);
+        PSVECSubtract(&cam->interest, &dir, &cam->eye);
     }
 }
 
@@ -315,17 +326,6 @@ void viewCamApply(HSD_CObj *cobj, DebugCam *cam) {
     HSD_CObjSetRoll(cobj, cam->speed * (cam->roll - t) + t);
     t = HSD_CObjGetFov(cobj);
     HSD_CObjSetFov(cobj, cam->speed * (cam->fov - t) + t);
-}
-
-static inline f32 debugCam_getDistance(DebugCam *cam) {
-    Vec d;
-    PSVECSubtract((Vec *) &cam->interest, (Vec *) &cam->eye, (Vec *) &d);
-    return PSVECMag((Vec *) &d);
-}
-
-static inline void debugCam_getDir(DebugCam *cam, Vec *dir) {
-    PSVECSubtract((Vec *) &cam->interest, (Vec *) &cam->eye, (Vec *) dir);
-    PSVECNormalize((Vec *) dir, (Vec *) dir);
 }
 
 static inline void debugCam_getRight(DebugCam *cam, Vec *right) {
@@ -1290,12 +1290,12 @@ void viewMenuCreate(void) {
 
 void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
     ViewMenu *menu;
-    Vec sp;
+    Vec interest;
     if (pass == 0) {
         menu = HSD_GObjGetUserData(gobj);
         if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
-            HSD_CObjGetInterest(HSD_GObjGetHSDObj(gobjFind(0)), &sp);
-            viewDrawCross(&sp, 0x80, 0x80, 0x80, 0x80);
+            HSD_CObjGetInterest(HSD_GObjGetHSDObj(gobjFind(0)), &interest);
+            viewDrawCross(&interest, 0x80, 0x80, 0x80, 0x80);
             if (menu->target != NULL) {
                 viewDrawJoint(menu->target);
             }
@@ -1372,13 +1372,13 @@ s32 viewMenuMotion(ViewMenu *menu, u16 item) {
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->loop, 0, 1, 1) != 0) {
             ViewModel *q2 = HSD_GObjGetUserData(o->gobj);
             if (q2->motions != NULL) {
-                Motion *f2 = q2->motions;
+                Motion *motion = q2->motions;
                 fl = 0;
                 if (menu->loop != 0) fl |= 8;
                 if (menu->reverse != 0) fl |= 4;
                 if (menu->move != 0) fl |= 0x20;
                 if (menu->debug != 0) fl |= 0x10;
-                f2->flags &= ~0x3C;
+                motion->flags &= ~0x3C;
                 q2->motions->flags |= fl;
             }
         }
@@ -1428,13 +1428,13 @@ s32 viewMenuMotion(ViewMenu *menu, u16 item) {
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->debug, 0, 1, 1) != 0) {
             ViewModel *q2 = HSD_GObjGetUserData(o->gobj);
             if (q2->motions != NULL) {
-                Motion *f2 = q2->motions;
+                Motion *motion = q2->motions;
                 fl = 0;
                 if (menu->loop != 0) fl |= 8;
                 if (menu->reverse != 0) fl |= 4;
                 if (menu->move != 0) fl |= 0x20;
                 if (menu->debug != 0) fl |= 0x10;
-                f2->flags &= ~0x3C;
+                motion->flags &= ~0x3C;
                 q2->motions->flags |= fl;
             }
         }

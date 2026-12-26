@@ -88,8 +88,8 @@ void chrInitWork(Chr *p, Player *player, ScrTask *script, s32 unused3) {
 
 void *chrCreateForPlayer(Player *player, s32 unused1) {
     char path[0x100];
-    Chr *r31;
-    ScrTask *r30;
+    Chr *chr;
+    ScrTask *task;
     assetMakePath(path, 1, player->chr, 0, 0, "");
     if (player->chr == 0) {
         return NULL;
@@ -108,23 +108,23 @@ void *chrCreateForPlayer(Player *player, s32 unused1) {
         assetSetDefaultFlags(0x20002000);
         break;
     }
-    r30 = scrCreate(path, 0xD, 0);
+    task = scrCreate(path, 0xD, 0);
     assetSetDefaultFlags(0);
-    if (r30 == NULL) {
-        return r30;
+    if (task == NULL) {
+        return task;
     }
-    r31 = (Chr *)SCR_MAIN(&r30->script)->script.globals;
-    memset(r31, 0, sizeof(Chr));
-    gameWork.chrs[player->index] = r31;
-    player->fighter = r31;
-    chrInitWork(r31, player, r30, unused1);
-    return r30;
+    chr = (Chr *)SCR_MAIN(&task->script)->script.globals;
+    memset(chr, 0, sizeof(Chr));
+    gameWork.chrs[player->index] = chr;
+    player->fighter = chr;
+    chrInitWork(chr, player, task, unused1);
+    return task;
 }
 
 void *chrCreate(s32 index, s32 control, s32 type, s32 body, s32 chrFlags, s32 life, s32 mode) {
     char path[0x100];
-    Chr *r24;
-    ScrTask *r23;
+    Chr *chr;
+    ScrTask *task;
     assetMakePath(path, 1, type, 0, 0, "");
     if (type == 0) {
         return NULL;
@@ -143,24 +143,24 @@ void *chrCreate(s32 index, s32 control, s32 type, s32 body, s32 chrFlags, s32 li
         assetSetDefaultFlags(0x20002000);
         break;
     }
-    r23 = scrCreate(path, 0xD, 0);
+    task = scrCreate(path, 0xD, 0);
     assetSetDefaultFlags(0);
-    if (r23 == NULL) {
-        return r23;
+    if (task == NULL) {
+        return task;
     }
-    r24 = (Chr *)SCR_MAIN(&r23->script)->script.globals;
-    memset(r24, 0, sizeof(Chr));
-    gameWork.chrs[index] = r24;
-    chrInitWork(r24, 0, r23, 0);
-    r24->index = index;
-    r24->mode = mode;
-    r24->control = control;
-    r24->playerId = index;
-    r24->type = type;
-    r24->body = body;
-    r24->chrFlags = chrFlags;
-    r24->unk28 = life;
-    return r23;
+    chr = (Chr *)SCR_MAIN(&task->script)->script.globals;
+    memset(chr, 0, sizeof(Chr));
+    gameWork.chrs[index] = chr;
+    chrInitWork(chr, 0, task, 0);
+    chr->index = index;
+    chr->mode = mode;
+    chr->control = control;
+    chr->playerId = index;
+    chr->type = type;
+    chr->body = body;
+    chr->chrFlags = chrFlags;
+    chr->unk28 = life;
+    return task;
 }
 
 void chrInitRound(Chr *p, s32 mode) {

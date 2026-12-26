@@ -569,23 +569,23 @@ void ipicWeightImBlock(SeqWork *unused0, u8 *dst, s32 stride, BlockCursor *st) {
 
 s32 GetAot1(SeqWork *ctx, s32 *out, u8 *base, s32 stride, s32 idx);
 void ipicAot1Block(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
-    s32 sp[16];
+    s32 basis[16];
     s32 a;
     u8 *p;
     u8 *t;
     s32 w = st->plane;
     u8 b = st->cur.value;
     u8 shift = ctx->dcShift;
-    a = (b << shift) - GetAot1(ctx, sp, ctx->nest, ctx->nestStride, w);
+    a = (b << shift) - GetAot1(ctx, basis, ctx->nest, ctx->nestStride, w);
     t = hvqm4ClipTable + 0x80;
     p = dst;
-    p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
+    p[0] = t[(basis[0] + a) >> shift]; p[1] = t[(basis[1] + a) >> shift]; p[2] = t[(basis[2] + a) >> shift]; p[3] = t[(basis[3] + a) >> shift];
     p = dst + stride;
-    p[0] = t[(sp[4] + a) >> shift]; p[1] = t[(sp[5] + a) >> shift]; p[2] = t[(sp[6] + a) >> shift]; p[3] = t[(sp[7] + a) >> shift];
+    p[0] = t[(basis[4] + a) >> shift]; p[1] = t[(basis[5] + a) >> shift]; p[2] = t[(basis[6] + a) >> shift]; p[3] = t[(basis[7] + a) >> shift];
     p += stride;
-    p[0] = t[(sp[8] + a) >> shift]; p[1] = t[(sp[9] + a) >> shift]; p[2] = t[(sp[10] + a) >> shift]; p[3] = t[(sp[11] + a) >> shift];
+    p[0] = t[(basis[8] + a) >> shift]; p[1] = t[(basis[9] + a) >> shift]; p[2] = t[(basis[10] + a) >> shift]; p[3] = t[(basis[11] + a) >> shift];
     p += stride;
-    p[0] = t[(sp[12] + a) >> shift]; p[1] = t[(sp[13] + a) >> shift]; p[2] = t[(sp[14] + a) >> shift]; p[3] = t[(sp[15] + a) >> shift];
+    p[0] = t[(basis[12] + a) >> shift]; p[1] = t[(basis[13] + a) >> shift]; p[2] = t[(basis[14] + a) >> shift]; p[3] = t[(basis[15] + a) >> shift];
     st->prevValue = st->next.value;
 }
 
@@ -673,7 +673,7 @@ s32 GetAot1(SeqWork *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
 }
 
 void ipicAotSumBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
-    s32 sp[16];
+    s32 basis[16];
     s32 a;
     u8 *p;
     u8 *t;
@@ -681,16 +681,16 @@ void ipicAotSumBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
     u8 b = st->cur.value;
     u8 c = st->cur.type;
     u8 shift = ctx->dcShift;
-    a = (b << shift) - GetAotSum(ctx, sp, c, ctx->nest, ctx->nestStride, w);
+    a = (b << shift) - GetAotSum(ctx, basis, c, ctx->nest, ctx->nestStride, w);
     t = hvqm4ClipTable + 0x80;
     p = dst;
-    p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
+    p[0] = t[(basis[0] + a) >> shift]; p[1] = t[(basis[1] + a) >> shift]; p[2] = t[(basis[2] + a) >> shift]; p[3] = t[(basis[3] + a) >> shift];
     p = dst + stride;
-    p[0] = t[(sp[4] + a) >> shift]; p[1] = t[(sp[5] + a) >> shift]; p[2] = t[(sp[6] + a) >> shift]; p[3] = t[(sp[7] + a) >> shift];
+    p[0] = t[(basis[4] + a) >> shift]; p[1] = t[(basis[5] + a) >> shift]; p[2] = t[(basis[6] + a) >> shift]; p[3] = t[(basis[7] + a) >> shift];
     p += stride;
-    p[0] = t[(sp[8] + a) >> shift]; p[1] = t[(sp[9] + a) >> shift]; p[2] = t[(sp[10] + a) >> shift]; p[3] = t[(sp[11] + a) >> shift];
+    p[0] = t[(basis[8] + a) >> shift]; p[1] = t[(basis[9] + a) >> shift]; p[2] = t[(basis[10] + a) >> shift]; p[3] = t[(basis[11] + a) >> shift];
     p += stride;
-    p[0] = t[(sp[12] + a) >> shift]; p[1] = t[(sp[13] + a) >> shift]; p[2] = t[(sp[14] + a) >> shift]; p[3] = t[(sp[15] + a) >> shift];
+    p[0] = t[(basis[12] + a) >> shift]; p[1] = t[(basis[13] + a) >> shift]; p[2] = t[(basis[14] + a) >> shift]; p[3] = t[(basis[15] + a) >> shift];
     st->prevValue = st->next.value;
 }
 

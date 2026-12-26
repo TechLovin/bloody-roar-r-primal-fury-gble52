@@ -504,10 +504,10 @@ s32 fn_80053D20(void) {
 }
 
 void selectMarkSame(SelectWork *a, SelectView *b, s32 c) {
-    s32 r0 = a->chars[a->cursor[b->players[0]]];
-    s32 r8 = a->chars[a->cursor[b->players[1]]];
-    s32 r9 = a->color[b->players[0]];
-    s32 r10 = a->color[b->players[1]];
+    s32 char1 = a->chars[a->cursor[b->players[0]]];
+    s32 char2 = a->chars[a->cursor[b->players[1]]];
+    s32 color1 = a->color[b->players[0]];
+    s32 color2 = a->color[b->players[1]];
     s32 i, j;
     if (a->playerFlags[c] & 0x50) {
         if (!(b->flags & 0x4000)) {
@@ -517,8 +517,8 @@ void selectMarkSame(SelectWork *a, SelectView *b, s32 c) {
             for (i = 0; i < gameWork.playerMax; i++) {
                 if (a->playerFlags[i] != 0) {
                     for (j = 0; j < a->memberCount[i]; j++) {
-                        if (r0 == a->chars[a->members[i][j]]
-                            && (i == b->players[0] || a->memberColors[i][j] == r9)) {
+                        if (char1 == a->chars[a->members[i][j]]
+                            && (i == b->players[0] || a->memberColors[i][j] == color1)) {
                             p->flags &= ~0x10000;
                             b->flags |= 0x10000;
                         }
@@ -533,8 +533,8 @@ void selectMarkSame(SelectWork *a, SelectView *b, s32 c) {
             for (i = 0; i < gameWork.playerMax; i++) {
                 if (a->playerFlags[i] != 0) {
                     for (j = 0; j < a->memberCount[i]; j++) {
-                        if (r8 == a->chars[a->members[i][j]]
-                            && (i == b->players[1] || a->memberColors[i][j] == r10)) {
+                        if (char2 == a->chars[a->members[i][j]]
+                            && (i == b->players[1] || a->memberColors[i][j] == color2)) {
                             p->flags &= ~0x10000;
                             b->flags |= 0x20000;
                         }
@@ -548,7 +548,7 @@ void selectMarkSame(SelectWork *a, SelectView *b, s32 c) {
         Obj2d *p = b->sameMark[0];
         p->flags |= 0x10000;
         b->flags &= ~0x10000;
-        if (r0 == r8 && r9 == r10) {
+        if (char1 == char2 && color1 == color2) {
             p->flags &= ~0x10000;
             b->flags |= 0x10000;
         }
@@ -557,7 +557,7 @@ void selectMarkSame(SelectWork *a, SelectView *b, s32 c) {
         Obj2d *p = b->sameMark[1];
         p->flags |= 0x10000;
         b->flags &= ~0x20000;
-        if (r0 == r8 && r9 == r10) {
+        if (char1 == char2 && color1 == color2) {
             p->flags &= ~0x10000;
             b->flags |= 0x20000;
         }
@@ -603,7 +603,7 @@ static inline s32 getCharaId(SelectWork *obj, s32 idx) {
 
 s32 selectDecide(SelectWork *obj, SelectView *par, s32 slot, s32 color) {
     s32 idx, i, j, v;
-    s32 sp[2] = { 0x10000, 0x20000 };
+    s32 playerFlags[2] = { 0x10000, 0x20000 };
     u32 random = 0;
 
     v = obj->chars[obj->cursor[slot]];
@@ -647,7 +647,7 @@ s32 selectDecide(SelectWork *obj, SelectView *par, s32 slot, s32 color) {
     } else if (v == 0x12) {
         sndRequest(0x300, 3, 0x7F00, 0);
         return 0;
-    } else if (par->flags & sp[slot]) {
+    } else if (par->flags & playerFlags[slot]) {
         sndRequest(0x300, 3, 0x7F00, 0);
         return 0;
     }

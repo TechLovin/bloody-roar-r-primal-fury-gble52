@@ -168,11 +168,11 @@ void hvqmDecodeAudio(MoviePlayer *movie, u16 first, s32 size) {
 
 void hvqmDecodeThread(void) {
     MoviePlayer *p = hvqmWork;
-    OSMessage sp;
+    OSMessage msg;
     OSSendMessage(&hvqmDecodeQueue, (OSMessage) 5, 1);
     for (;;) {
-        OSReceiveMessage(&hvqmDecodeQueue, &sp, 1);
-        switch ((s32) sp) {
+        OSReceiveMessage(&hvqmDecodeQueue, &msg, 1);
+        switch ((s32) msg) {
         case 4: {
             u16 loopNo = p->decodeLoopNo;
             p->decodeLoopNo = loopNo + 1;
@@ -219,14 +219,14 @@ void hvqmDecodeWake(void) {
 }
 
 s32 hvqmDecodeStop(OSThread *thread) {
-    OSMessage sp;
+    OSMessage msg;
     if (hvqmWork == 0) {
         return 0;
     }
     OSCancelThread(thread);
     heapFree(&mainHeap, hvqmWork->frames);
-    while (OSReceiveMessage(&hvqmDecodeQueue, &sp, 0) != 0) {}
-    while (OSReceiveMessage(&hvqmDecodeWakeQueue, &sp, 0) != 0) {}
+    while (OSReceiveMessage(&hvqmDecodeQueue, &msg, 0) != 0) {}
+    while (OSReceiveMessage(&hvqmDecodeWakeQueue, &msg, 0) != 0) {}
     return 1;
 }
 

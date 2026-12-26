@@ -68,7 +68,7 @@ u32 movieAudioStreamRight(void *buffer, u32 pos, void *unused2, u32 unused3, u32
 
 void movieAudioInit(void) {
     s32 ints;
-    s32 v2, v1;
+    s32 panRight, panLeft;
     s32 i;
     ints = OSDisableInterrupts();
     movieOldDMACallback = AIRegisterDMACallback(movieAudioDMACallback);
@@ -77,12 +77,12 @@ void movieAudioInit(void) {
     movieBufferRight = heapAlloc(&mainHeap, 0x9600);
     memset(movieBufferLeft, 0, 0x9600);
     memset(movieBufferRight, 0, 0x9600);
-    if (optionData.stereo != 0) { v1 = 0; v2 = 0x7F; } else { v1 = 0x40; v2 = 0x40; }
-    movieStreamLeft = sndStreamAllocEx(0xFF, movieBufferLeft, 0x4B00, 0xBB80, 0, v1, 0, 0, 0, 0, 0x20000, movieAudioStreamLeft, 0, 0);
-    movieStreamRight = sndStreamAllocEx(0xFF, movieBufferRight, 0x4B00, 0xBB80, 0, v2, 0, 0, 0, 0, 0x20000, movieAudioStreamRight, 1, 0);
+    if (optionData.stereo != 0) { panLeft = 0; panRight = 0x7F; } else { panLeft = 0x40; panRight = 0x40; }
+    movieStreamLeft = sndStreamAllocEx(0xFF, movieBufferLeft, 0x4B00, 0xBB80, 0, panLeft, 0, 0, 0, 0, 0x20000, movieAudioStreamLeft, 0, 0);
+    movieStreamRight = sndStreamAllocEx(0xFF, movieBufferRight, 0x4B00, 0xBB80, 0, panRight, 0, 0, 0, 0, 0x20000, movieAudioStreamRight, 1, 0);
     for (i = 0; i < 8; i++) VIWaitForRetrace();
-    sndStreamMixParameterEx(movieStreamLeft, 0x7F, v1, 0, 0, 0);
-    sndStreamMixParameterEx(movieStreamRight, 0x7F, v2, 0, 0, 0);
+    sndStreamMixParameterEx(movieStreamLeft, 0x7F, panLeft, 0, 0, 0);
+    sndStreamMixParameterEx(movieStreamRight, 0x7F, panRight, 0, 0, 0);
 }
 
 void movieAudioDMACallback(void) {

@@ -112,21 +112,30 @@ void fightCamGetUp(FightCam *cam, void *up) {
     PSVECNormalize(&q, up);
 }
 
+/* Inlines here; the versus test has them as functions (versusTestCamGetDir, versusTestCamGetDist). */
+static inline void camGetDir(FightCam *cam, Vec *dir) {
+    PSVECSubtract(&cam->at, &cam->eye, dir);
+    PSVECNormalize(dir, dir);
+}
+
+static inline f32 camGetDistance(FightCam *cam) {
+    Vec d;
+    PSVECSubtract(&cam->at, &cam->eye, &d);
+    return PSVECMag(&d);
+}
+
 void fightCamOrbit(FightCam *cam, f32 stickX, f32 stickY) {
-        f32 mtx[3][4];
+    Mtx mtx;
     Vec dir;
     Vec axis;
     Vec up = { 0.0f, 1.0f, 0.0f };
-    Vec diff;
-    f32 sp14[1];
     f32 angle;
     f32 delta;
     f32 dist;
 
     if (0.0f != stickX || 0.0f != stickY) {
-        PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, (Vec *) &dir);
-        PSVECNormalize((Vec *) &dir, (Vec *) &dir);
-        angle = 57.29578f * acosf(PSVECDotProduct((Vec *) &dir, (Vec *) &up));
+        camGetDir(cam, &dir);
+        angle = 57.29578f * acosf(PSVECDotProduct(&dir, &up));
         delta = 4.0f * stickY;
         if (angle + delta > 179.0f) {
             delta = 179.0f - angle;
@@ -134,47 +143,27 @@ void fightCamOrbit(FightCam *cam, f32 stickX, f32 stickY) {
         if (angle + delta < 1.0f) {
             delta = 1.0f - angle;
         }
-        PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) &axis);
-        PSVECNormalize((Vec *) &axis, (Vec *) &axis);
-        PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.017453292f * delta);
-        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
-        PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, (Vec *) &diff);
-        dist = PSVECMag((Vec *) &diff);
-        delta = dist;
-        PSMTXRotAxisRad(mtx, (Vec *) &up, 0.017453292f * (4.0f * stickX));
-        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
-        PSVECScale((Vec *) &dir, (Vec *) &dir, delta);
-        PSVECSubtract((Vec *) &cam->at, (Vec *) &dir, (Vec *) &cam->eye);
+        PSVECCrossProduct(&up, &dir, &axis);
+        PSVECNormalize(&axis, &axis);
+        PSMTXRotAxisRad(mtx, &axis, 0.017453292f * delta);
+        PSMTXMultVec(mtx, &dir, &dir);
+        dist = camGetDistance(cam);
+        PSMTXRotAxisRad(mtx, &up, 0.017453292f * (4.0f * stickX));
+        PSMTXMultVec(mtx, &dir, &dir);
+        PSVECScale(&dir, &dir, dist);
+        PSVECSubtract(&cam->at, &dir, &cam->eye);
     }
-}
-
-static inline f32 fightCamGetDistance(FightCam *cam) {
-    Vec d;
-    PSVECSubtract(&cam->at, &cam->eye, &d);
-    return PSVECMag(&d);
 }
 
 void fightCamDolly(FightCam *cam, f32 unused1, f32 amount) {
     Vec dir;
     f32 len;
     if (0.0f != amount) {
-        PSVECSubtract(&cam->at, &cam->eye, &dir);
-        PSVECNormalize(&dir, &dir);
-        len = fightCamGetDistance(cam);
+        camGetDir(cam, &dir);
+        len = camGetDistance(cam);
         PSVECScale(&dir, &dir, len * (1.0f - (0.1f * amount)));
         PSVECSubtract(&cam->at, &dir, &cam->eye);
     }
-}
-
-static inline void camGetDir(FightCam *cam, Vec *dir) {
-    PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, (Vec *) dir);
-    PSVECNormalize((Vec *) dir, (Vec *) dir);
-}
-
-static inline f32 camGetDistance(FightCam *cam) {
-    Vec d;
-    PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, (Vec *) &d);
-    return PSVECMag((Vec *) &d);
 }
 
 static inline void camGetRight(FightCam *cam, Vec *right) {
@@ -701,7 +690,7 @@ void fightCamUpdate(FightCam *cam, s32 unused1) {
     Chr *o1 = cam->targets[0];
     Chr *o2 = cam->targets[1];
     f32 base = stageGetGroundY(0);
-    s32 r1, r2;
+    s32 found1, found2;
     f32 dist, low, height;
     f32 len0, len, k;
     s32 angle;
@@ -713,9 +702,9 @@ void fightCamUpdate(FightCam *cam, s32 unused1) {
         base = o2->groundY;
     }
     fightCamCheckTargets(cam, o1, o2);
-    r1 = fightCamGetTargetPos(cam, o1, a);
-    r2 = fightCamGetTargetPos(cam, o2, b);
-    if (r1 == 0 && r2 == 0) {
+    found1 = fightCamGetTargetPos(cam, o1, a);
+    found2 = fightCamGetTargetPos(cam, o2, b);
+    if (found1 == 0 && found2 == 0) {
         return;
     }
     if (a[1] >= base || b[1] >= base) {
@@ -849,7 +838,7 @@ void fightCamReset(FightCam *cam, s32 keepZoom) {
     Vec dir;
     Chr *o1;
     Chr *o2;
-    s32 r1, r2;
+    s32 found1, found2;
     f32 dot;
 
     if (keepZoom == 0) {
@@ -857,9 +846,9 @@ void fightCamReset(FightCam *cam, s32 keepZoom) {
     }
     o1 = cam->targets[0];
     o2 = cam->targets[1];
-    r1 = fightCamGetTargetPos(cam, o1, a);
-    r2 = fightCamGetTargetPos(cam, o2, b);
-    if (r1 != 0 || r2 != 0) {
+    found1 = fightCamGetTargetPos(cam, o1, a);
+    found2 = fightCamGetTargetPos(cam, o2, b);
+    if (found1 != 0 || found2 != 0) {
         camVecSet((Vec *)up, 0.0f, 1.0f, 0.0f);
         x = a[0];
         x -= b[0];
@@ -1338,12 +1327,12 @@ f32 stageGetFighterDepth(FightCam *cam, s32 unused1) {
     HSD_CObj *cobj = HSD_GObjGetHSDObj(camGetGObj());
     Chr *chr1 = cam->targets[0];
     Chr *chr2 = cam->targets[1];
-    s32 r1;
-    s32 r2;
+    s32 found1;
+    s32 found2;
 
-    r1 = fightCamGetTargetPos(cam, chr1, (f32 *) &a);
-    r2 = fightCamGetTargetPos(cam, chr2, (f32 *) &b);
-    if (r1 == 0 && r2 == 0) {
+    found1 = fightCamGetTargetPos(cam, chr1, (f32 *) &a);
+    found2 = fightCamGetTargetPos(cam, chr2, (f32 *) &b);
+    if (found1 == 0 && found2 == 0) {
         f32 z = 0.0f;
         a.x = z;
         a.y = z;

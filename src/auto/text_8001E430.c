@@ -131,7 +131,7 @@ void chrSetForm(Chr *self, s32 formId) {
 }
 
 void chrEndBeast(Chr *p, s32 a, s32 b) {
-    u32 f20;
+    u32 form;
     if (a < 0) {
         p->formFlags = 1;
         chrSetForm(p, 0);
@@ -140,9 +140,9 @@ void chrEndBeast(Chr *p, s32 a, s32 b) {
         }
     } else {
         p->effectFlags &= 0xFFFF7FFF;
-        f20 = p->form;
-        if ((f20 & 0xF0) && ((a & 0x10) || ((gameWork.cheatsOn == 0 || !(optionData.cheats & 0x1000) || (p->moveSetFlags & 0x810001)) && (((s32)f20 / 16 != 3) || ((p->moveSetFlags & 0x810001) && !(p->actionFlags & 0x80000000)))))) {
-            if (!(a & 2) && (f20 & 0xF)) {
+        form = p->form;
+        if ((form & 0xF0) && ((a & 0x10) || ((gameWork.cheatsOn == 0 || !(optionData.cheats & 0x1000) || (p->moveSetFlags & 0x810001)) && (((s32)form / 16 != 3) || ((p->moveSetFlags & 0x810001) && !(p->actionFlags & 0x80000000)))))) {
+            if (!(a & 2) && (form & 0xF)) {
                 if (b == 0) {
                     sndRequest(0x300, 0x12A, 0x7F00, 0);
                 } else {

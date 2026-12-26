@@ -75,7 +75,7 @@ static inline f32 absf(f32 x) {
 }
 
 void calcTornadoLastPos(HSD_Particle *pp, f32 *x, f32 *y, f32 *z) {
-    f32 dz, mag, sx, dy, c0, c1, s0, s1, b, t5, t6;
+    f32 dz, mag, sx, dy, c0, c1, s0, s1, b, dirX, dirY;
     HSD_Generator *gp;
 
     gp = pp->gen;
@@ -95,12 +95,12 @@ void calcTornadoLastPos(HSD_Particle *pp, f32 *x, f32 *y, f32 *z) {
     mag += dz * tanf(absf(gp->angle));
     mag *= pp->vel.y;
     sx = mag * cos(dy);
-    t6 = mag * sin(dy);
-    t5 = -sx;
-    b = (c1 * (t5 * c0)) + (t6 * s0);
+    dirY = mag * sin(dy);
+    dirX = -sx;
+    b = (c1 * (dirX * c0)) + (dirY * s0);
     *x = gp->pos.x + ((sx * s1) + (dz * c1));
     *y = gp->pos.y + ((s1 * (dz * c0)) + b);
-    *z = gp->pos.z + ((s1 * (dz * s0)) + ((c1 * (t5 * s0)) - (t6 * c0)));
+    *z = gp->pos.z + ((s1 * (dz * s0)) + ((c1 * (dirX * s0)) - (dirY * c0)));
 }
 
 void getColorPrimEnv(HSD_Particle *pp, GXColor *prim, GXColor *env) {

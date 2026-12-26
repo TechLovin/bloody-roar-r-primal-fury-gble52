@@ -343,7 +343,7 @@ void versusTestCamDolly(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
     }
 }
 
-void versusTestCamGetUp(DebugCam *cam, void *up) {
+void versusTestCamGetUp(DebugCam *cam, Vec *up) {
     Vec a;
     Vec b;
     Vec q;
@@ -364,7 +364,7 @@ void versusTestCamGetUp(DebugCam *cam, void *up) {
     PSVECNormalize(&q, up);
 }
 
-void versusTestCamGetRight(DebugCam *cam, void *right) {
+void versusTestCamGetRight(DebugCam *cam, Vec *right) {
     Vec up;
     Vec dir;
 
@@ -429,9 +429,9 @@ void versusTestCamFreeData(void *data) {
 }
 
 void versusTestGridCreate(void) {
-    HSD_GObj *temp = GObj_Create(0xA000, 0x28, 0x80);
-    GObj_SetupGXLink(temp, versusTestGridDraw, 0x1E, 0x80);
-    HSD_GObj_SetupProc(temp, fn_8008C3C8, 0);
+    HSD_GObj *gobj = GObj_Create(0xA000, 0x28, 0x80);
+    GObj_SetupGXLink(gobj, versusTestGridDraw, 0x1E, 0x80);
+    HSD_GObj_SetupProc(gobj, fn_8008C3C8, 0);
 }
 
 void fn_8008C3C8(HSD_GObj *unused0) {

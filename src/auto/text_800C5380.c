@@ -907,7 +907,7 @@ void fxViewModelMenu(FileMenu *menu) {
     static s32 copies = 1;
     u32 *pad = &padStates[0].repeat;
     u32 flags = *pad;
-    f32 *var;
+    f32 *value;
     if (flags & 8) {
         fxTestParam -= 1;
     }
@@ -916,13 +916,13 @@ void fxViewModelMenu(FileMenu *menu) {
     }
     switch (fxTestParam) {
     case 1:
-        var = &fxViewModelPosCm.x;
+        value = &fxViewModelPosCm.x;
         break;
     case 2:
-        var = &fxViewModelPosCm.y;
+        value = &fxViewModelPosCm.y;
         break;
     case 3:
-        var = &fxViewModelPosCm.z;
+        value = &fxViewModelPosCm.z;
         break;
     }
     switch (fxTestParam) {
@@ -941,12 +941,12 @@ void fxViewModelMenu(FileMenu *menu) {
     case 2:
     case 3:
         if (flags & 1) {
-            *var -= 0.1f;
+            *value -= 0.1f;
         }
         if (*pad & 2) {
-            *var += 0.1f;
+            *value += 0.1f;
         }
-        *var += padStates[0].stickX;
+        *value += padStates[0].stickX;
         break;
     }
     dbgMoveTo(0x28, 0x24);

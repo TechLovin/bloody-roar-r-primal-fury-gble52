@@ -159,16 +159,16 @@ s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
     f32 d[4];
     f32 n[4];
     Mtx m;
-    f32 r31, r30, r29, f;
+    f32 depth, dist, radius, f;
     u32 flags;
     s32 sel;
     u32 cnt;
 
     sel = 0;
     if (!(a->flags & 0x10000)) {
-        r29 = a->radius;
+        radius = a->radius;
     } else {
-        r29 = colScaledRadius4(a);
+        radius = colScaledRadius4(a);
     }
     flags = b->flags;
     if (a->flags & 0x800) {
@@ -202,7 +202,7 @@ s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
     cnt = 0;
     V3_98_copy((Vec *)c, (Vec *)p);
     if (flags & 0x20000) {
-        if (p[0] <= b->start[0] - r29) return 0;
+        if (p[0] <= b->start[0] - radius) return 0;
         if (p[0] < b->start[0]) {
             e[0] = b->start[0];
             if (b->start[1] != b->end[1] && b->start[2] != b->end[2]) sel |= 0x800000;
@@ -210,7 +210,7 @@ s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
         }
     }
     if (flags & 0x80000) {
-        if (p[0] >= b->end[0] + r29) return 0;
+        if (p[0] >= b->end[0] + radius) return 0;
         if (p[0] > b->end[0]) {
             e[0] = b->end[0];
             if (b->start[1] != b->end[1] && b->start[2] != b->end[2]) sel |= 0x2000000;
@@ -222,7 +222,7 @@ s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
     c[0] = 0.0f;
 xdone:
     if (flags & 0x100000) {
-        if (p[1] <= b->start[1] - r29) return 0;
+        if (p[1] <= b->start[1] - radius) return 0;
         if (p[1] < b->start[1]) {
             e[1] = b->start[1];
             if (b->start[0] != b->end[0] && b->start[2] != b->end[2]) sel |= 0x4000000;
@@ -230,7 +230,7 @@ xdone:
         }
     }
     if (flags & 0x200000) {
-        if (p[1] >= b->end[1] + r29) return 0;
+        if (p[1] >= b->end[1] + radius) return 0;
         if (p[1] > b->end[1]) {
             e[1] = b->end[1];
             if (b->start[0] != b->end[0] && b->start[2] != b->end[2]) sel |= 0x8000000;
@@ -249,7 +249,7 @@ ydone:
         }
     }
     if (flags & 0x40000) {
-        if (p[2] >= b->end[2] + r29) return 0;
+        if (p[2] >= b->end[2] + radius) return 0;
         if (p[2] > b->end[2]) {
             e[2] = b->end[2];
             if (b->start[0] != b->end[0] && b->start[1] != b->end[1]) sel |= 0x1000000;
@@ -262,10 +262,10 @@ ydone:
 zdone:
     V3_98_sub((Vec *)e, (Vec *)c, (Vec *)e);
     f = PSVECMag((Vec *) e);
-    r30 = f;
-    if (f >= r29) return 0;
+    dist = f;
+    if (f >= radius) return 0;
 have:
-    r31 = 3.4028235e38f;
+    depth = 3.4028235e38f;
     if (cnt < 3) {
         f32 len, k;
         sel ^= (flags << 6) & 0x0FC00000;
@@ -276,40 +276,40 @@ have:
             p[1] = e[1] * k;
             p[2] = e[2] * k;
         }
-        r31 = r30;
+        depth = dist;
     } else {
         V3_98_sub((Vec *)d, (Vec *)b->start, (Vec *)p);
         V3_98_sub((Vec *)n, (Vec *)p, (Vec *)b->end);
         if (b->start[0] != b->end[0] && b->start[2] != b->end[2]) {
             if (flags & 0x100000) {
-                r31 = d[1];
+                depth = d[1];
                 sel = 0x4000000;
             }
             if (flags & 0x200000) {
-                r30 = n[1];
-                if (n[1] < r31) {
-                    r31 = r30;
+                dist = n[1];
+                if (n[1] < depth) {
+                    depth = dist;
                     sel = 0x8000000;
                 }
             }
         }
         if (b->start[0] != b->end[0] && b->start[1] != b->end[1]) {
-            if ((flags & 0x10000) && d[2] < r31) {
-                r31 = d[2];
+            if ((flags & 0x10000) && d[2] < depth) {
+                depth = d[2];
                 sel = 0x400000;
             }
-            if ((flags & 0x40000) && n[2] < r31) {
-                r31 = n[2];
+            if ((flags & 0x40000) && n[2] < depth) {
+                depth = n[2];
                 sel = 0x1000000;
             }
         }
         if (b->start[1] != b->end[1] && b->start[2] != b->end[2]) {
-            if ((flags & 0x20000) && d[0] < r31) {
-                r31 = d[0];
+            if ((flags & 0x20000) && d[0] < depth) {
+                depth = d[0];
                 sel = 0x800000;
             }
-            if ((flags & 0x80000) && n[0] < r31) {
-                r31 = n[0];
+            if ((flags & 0x80000) && n[0] < depth) {
+                depth = n[0];
                 sel = 0x2000000;
             }
         }
@@ -353,21 +353,21 @@ have:
         out[1] = p[1];
         out[2] = p[2];
     }
-    out[3] = r29 - r31;
+    out[3] = radius - depth;
     return 1;
 }
 
 s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
     Vec p;
     Mtx m;
-    f32 r31, r30, f;
+    f32 depth, radius, f;
     u32 flags;
     s32 sel;
 
     if (!(a->flags & 0x10000)) {
-        r30 = a->radius;
+        radius = a->radius;
     } else {
-        r30 = colScaledRadius4(a);
+        radius = colScaledRadius4(a);
     }
     flags = b->flags;
     if (a->flags & 0x800) {
@@ -388,48 +388,48 @@ s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
         PSMTXInverse(b->mtx, m);
         PSMTXMultVecSR(m, &p, &p);
     }
-    r31 = 3.4028235e38f;
+    depth = 3.4028235e38f;
     sel = 0;
     if (flags & 0x100000) {
         sel = 0x4000000;
-        r31 = p.y - b->start[1];
+        depth = p.y - b->start[1];
     }
     if (flags & 0x200000) {
         f = b->end[1] - p.y;
-        if (f < r31) {
-            r31 = f;
+        if (f < depth) {
+            depth = f;
             sel = 0x8000000;
         }
     }
     if (flags & 0x10000) {
         f = p.z - b->start[2];
-        if (f < r31) {
-            r31 = f;
+        if (f < depth) {
+            depth = f;
             sel = 0x400000;
         }
     }
     if (flags & 0x40000) {
         f = b->end[2] - p.z;
-        if (f < r31) {
-            r31 = f;
+        if (f < depth) {
+            depth = f;
             sel = 0x1000000;
         }
     }
     if (flags & 0x20000) {
         f = p.x - b->start[0];
-        if (f < r31) {
-            r31 = f;
+        if (f < depth) {
+            depth = f;
             sel = 0x800000;
         }
     }
     if (flags & 0x80000) {
         f = b->end[0] - p.x;
-        if (f < r31) {
-            r31 = f;
+        if (f < depth) {
+            depth = f;
             sel = 0x2000000;
         }
     }
-    if (r31 >= r30) {
+    if (depth >= radius) {
         return 0;
     }
     b->flags &= 0xF03FFFFF;
@@ -471,7 +471,7 @@ s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
         out[1] = p.y;
         out[2] = p.z;
     }
-    out[3] = r30 - r31;
+    out[3] = radius - depth;
     return 1;
 }
 

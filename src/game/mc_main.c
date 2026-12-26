@@ -1661,9 +1661,9 @@ void mcStartLoad(s32 autoSave) {
 s32 mcRunSave(s32 autoSave) {
     s32 msg;
     McTask *p;
-    s32 *r24;
-    s32 t32;
-    s16 t16;
+    s32 *noComment;
+    s32 result;
+    s16 timer;
 
     if ((mcFlags.flags & 2) || (autoSave != 0 && saveData.dirty == 0)) {
         return 0;
@@ -1688,7 +1688,7 @@ s32 mcRunSave(s32 autoSave) {
             } else {
                 mcFlags.flags &= ~0x10;
             }
-            r24 = &p->noComment;
+            noComment = &p->noComment;
             mcFlags.flags |= 2;
             mcFlags.flags &= ~4;
             p->autoSave = autoSave;
@@ -1696,9 +1696,9 @@ s32 mcRunSave(s32 autoSave) {
             p->state += 1;
             break;
         case 1:
-            t16 = p->timer - 1;
-            p->timer = t16;
-            if (t16 > 0) {
+            timer = p->timer - 1;
+            p->timer = timer;
+            if (timer > 0) {
                 mcDrawMessage(0, 0xE, 8);
                 if (mcProbeFailed(0) != 0) break;
                 p->timer = -1;
@@ -1711,9 +1711,9 @@ s32 mcRunSave(s32 autoSave) {
             p->state += 1;
         case 2:
             mcDrawMessage(0, 0xE, 8);
-            t32 = mcMountMsg(0);
-            msg = t32;
-            if (t32 != 0) {
+            result = mcMountMsg(0);
+            msg = result;
+            if (result != 0) {
                 p->timer = 0;
                 p->state = 0xC2;
             } else {
@@ -1722,9 +1722,9 @@ s32 mcRunSave(s32 autoSave) {
             }
             break;
         case 3:
-            t16 = p->timer - 1;
-            p->timer = t16;
-            if (t16 <= 0) {
+            timer = p->timer - 1;
+            p->timer = timer;
+            if (timer <= 0) {
                 p->state += 1;
                 goto lab4;
             }
@@ -1737,9 +1737,9 @@ s32 mcRunSave(s32 autoSave) {
                 p->timer = 0;
                 p->state = 0xC1;
             } else {
-                t32 = mcCheckMsg(0);
-                msg = t32;
-                if (t32 != 0) {
+                result = mcCheckMsg(0);
+                msg = result;
+                if (result != 0) {
                     p->timer = 0;
                     p->state = 0xC2;
                 } else {
@@ -1753,9 +1753,9 @@ s32 mcRunSave(s32 autoSave) {
                 p->timer = 0;
                 p->state = 0xC1;
             } else {
-                t32 = mcOpenMsg(0, cardFileName, 3);
-                msg = t32;
-                if (t32 != 0) {
+                result = mcOpenMsg(0, cardFileName, 3);
+                msg = result;
+                if (result != 0) {
                     if (msg == 0x23) {
                         p->state = 0x51;
                     } else {
@@ -1782,9 +1782,9 @@ s32 mcRunSave(s32 autoSave) {
                 } else {
                     t = mcGetStat(0);
                     if (t->commentAddr == 0xFFFFFFFF) {
-                        *r24 = 1;
+                        *noComment = 1;
                     } else {
-                        *r24 = 0;
+                        *noComment = 0;
                     }
                     if (mcFlags.statTime != t->time) {
                         p->state = 9;
@@ -1859,39 +1859,39 @@ s32 mcRunSave(s32 autoSave) {
             break;
         default:
             if (p->state >= 0x51 && p->state < 0x61) {
-                t32 = mcStepCreate(p, p->state - 0x51, &msg, mcBuffer);
-                if (t32 != 0) {
-                    if (t32 < 0) {
-                        if (t32 == -1) p->state = 1; else p->state = 0xF0;
+                result = mcStepCreate(p, p->state - 0x51, &msg, mcBuffer);
+                if (result != 0) {
+                    if (result < 0) {
+                        if (result == -1) p->state = 1; else p->state = 0xF0;
                     } else {
                         p->state = 0xC1;
-                        if (t32 == 2) {
+                        if (result == 2) {
                             p->timer = 0xF0;
                             p->state += 0xF;
                         }
                     }
                 }
             } else if (p->state >= 0x71 && p->state < 0x81) {
-                if (*r24 != 0 || p->autoSave == 0) {
-                    t32 = mcStepSaveAll(p, p->state - 0x71, &msg, mcBuffer);
-                    if (t32 != 0) p->state = t32 + 0xC0;
+                if (*noComment != 0 || p->autoSave == 0) {
+                    result = mcStepSaveAll(p, p->state - 0x71, &msg, mcBuffer);
+                    if (result != 0) p->state = result + 0xC0;
                 } else {
-                    t32 = mcStepSave(p, p->state - 0x71, &msg, mcBuffer);
-                    if (t32 != 0) p->state = t32 + 0xC0;
+                    result = mcStepSave(p, p->state - 0x71, &msg, mcBuffer);
+                    if (result != 0) p->state = result + 0xC0;
                 }
             } else if (p->state >= 0x81 && p->state < 0x91) {
-                t32 = mcStepFormat(p, p->state - 0x81, &msg);
-                if (t32 != 0) {
-                    if (t32 > 0) {
-                        if (t32 == 1) p->state = 0xC1; else p->state = 0xD0;
+                result = mcStepFormat(p, p->state - 0x81, &msg);
+                if (result != 0) {
+                    if (result > 0) {
+                        if (result == 1) p->state = 0xC1; else p->state = 0xD0;
                     } else {
                         p->state = 1;
                     }
                 }
             } else if (p->state >= 0xC1 && p->state < 0xD1) {
-                t32 = mcStepSaveError(p, p->state - 0xC1, &msg);
-                if (t32 != 0) {
-                    if (t32 == -1) p->state = 1; else p->state = 0x81;
+                result = mcStepSaveError(p, p->state - 0xC1, &msg);
+                if (result != 0) {
+                    if (result == -1) p->state = 1; else p->state = 0x81;
                 }
             }
             break;
@@ -1918,15 +1918,15 @@ s32 mcRunSave(s32 autoSave) {
 }
 
 s32 mcSaveTask(void *p, u32 msg) {
-    s32 *r31;
+    s32 *result;
     McTask *mc;
-    s32 *r29;
+    s32 *noComment;
     s32 r;
     s32 st;
     s16 t;
     mc = p;
-    r31 = &mc->result;
-    r29 = &mc->noComment;
+    result = &mc->result;
+    noComment = &mc->noComment;
     if (msg != 0) return 0;
     st = mc->state;
     switch (st) {
@@ -1967,7 +1967,7 @@ s32 mcSaveTask(void *p, u32 msg) {
     case 2:
         mcDrawMessage(0, 0xE, 8);
         r = mcMountMsg(0);
-        *r31 = r;
+        *result = r;
         if (r != 0) {
             mc->timer = 0;
             mc->state = 0xC2;
@@ -1995,7 +1995,7 @@ c4:
             mc->state = 0xC1;
         } else {
             r = mcCheckMsg(0);
-            *r31 = r;
+            *result = r;
             if (r != 0) {
                 mc->timer = 0;
                 mc->state = 0xC2;
@@ -2011,9 +2011,9 @@ c4:
             mc->state = 0xC1;
         } else {
             r = mcOpenMsg(0, cardFileName, 3);
-            *r31 = r;
+            *result = r;
             if (r != 0) {
-                if (*r31 == 0x23) {
+                if (*result == 0x23) {
                     mc->state = 0x51;
                 } else {
                     mc->timer = 0;
@@ -2032,13 +2032,13 @@ c4:
         } else {
             mcReadStat(0);
             if (mcGetError(0) != 0) {
-                *r31 = 0x1F;
+                *result = 0x1F;
                 mc->timer = 0x3C;
                 mc->state = 0xD0;
             } else {
                 CARDStat *q = mcGetStat(0);
-                if (q->commentAddr == 0xFFFFFFFF) *r29 = 1;
-                else *r29 = 0;
+                if (q->commentAddr == 0xFFFFFFFF) *noComment = 1;
+                else *noComment = 0;
                 if (mcFlags.statTime != q->time) mc->state = 9;
                 else mc->state++;
                 mc->timer = 0;
@@ -2087,7 +2087,7 @@ c4:
                 if (mc->timer != 0) {
                     mc->state = 0x11;
                 } else {
-                    *r31 = 0x40;
+                    *result = 0x40;
                     mc->timer = 0xF0;
                     mc->state = 0xD0;
                 }
@@ -2095,7 +2095,7 @@ c4:
                 if (mc->timer != 0) {
                     mc->timer = 0;
                 } else {
-                    *r31 = 0x40;
+                    *result = 0x40;
                     mc->timer = 0xF0;
                     mc->state = 0xD0;
                 }
@@ -2113,7 +2113,7 @@ c4:
         break;
     default:
         if (mc->state >= 0x51 && mc->state < 0x61) {
-            r = mcStepCreate(mc, st - 0x51, r31, mcBuffer);
+            r = mcStepCreate(mc, st - 0x51, result, mcBuffer);
             if (r != 0) {
                 if (r < 0) {
                     if (r == -1) mc->state = 1;
@@ -2127,15 +2127,15 @@ c4:
                 }
             }
         } else if (mc->state >= 0x71 && mc->state < 0x81) {
-            if (*r29 != 0 || mc->autoSave == 0) {
-                r = mcStepSaveAll(mc, st - 0x71, r31, mcBuffer);
+            if (*noComment != 0 || mc->autoSave == 0) {
+                r = mcStepSaveAll(mc, st - 0x71, result, mcBuffer);
                 if (r != 0) mc->state = r + 0xC0;
             } else {
-                r = mcStepSave(mc, st - 0x71, r31, mcBuffer);
+                r = mcStepSave(mc, st - 0x71, result, mcBuffer);
                 if (r != 0) mc->state = r + 0xC0;
             }
         } else if (mc->state >= 0x81 && mc->state < 0x91) {
-            r = mcStepFormat(mc, st - 0x81, r31);
+            r = mcStepFormat(mc, st - 0x81, result);
             if (r != 0) {
                 if (r > 0) {
                     if (r == 1) mc->state = 0xC1;
@@ -2145,7 +2145,7 @@ c4:
                 }
             }
         } else if (mc->state >= 0xC1 && mc->state < 0xD1) {
-            r = mcStepSaveError(mc, st - 0xC1, r31);
+            r = mcStepSaveError(mc, st - 0xC1, result);
             if (r != 0) {
                 if (r == -1) mc->state = 1;
                 else mc->state = 0x81;

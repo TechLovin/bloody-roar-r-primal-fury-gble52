@@ -277,15 +277,15 @@ end:
 s32 fightCheckRoundEnd(FightWork *p, s32 roundOver) {
     s32 result;
     Chr *g, *h;
-    Player *r27, *r26;
+    Player *player1, *player2;
     s32 t;
-    u32 t2;
+    u32 beaten;
     s32 st;
     result = -1;
     g = gameWork.chrs[0];
     h = gameWork.chrs[1];
-    r27 = g->player;
-    r26 = h->player;
+    player1 = g->player;
+    player2 = h->player;
     if (!(g->chrState & 0x18) && !(h->chrState & 0x18) && !(g->formFlags & 8) && !(h->formFlags & 8)) {
         t = p->timeLeft;
         if (t != 0) {
@@ -344,13 +344,13 @@ s32 fightCheckRoundEnd(FightWork *p, s32 roundOver) {
     if (st == 2 || st == 5 || st == 6 || st == 9) {
         t = p->flags;
         if ((t & 0x20) && !(t & 0x40)) {
-            r27->fightTime++;
-            r27->totalTime++;
+            player1->fightTime++;
+            player1->totalTime++;
         }
         t = p->flags;
         if ((t & 0x40) && !(t & 0x20)) {
-            r26->fightTime++;
-            r26->totalTime++;
+            player2->fightTime++;
+            player2->totalTime++;
         }
     }
     if ((g->attackFlags & 1) || (h->attackFlags & 1)) {
@@ -368,13 +368,13 @@ s32 fightCheckRoundEnd(FightWork *p, s32 roundOver) {
             h->chrState = t | 8;
         }
         {
-            f32 f2, f0;
-            f2 = (g->maxLife - g->damage) / (f32)g->maxLife;
-            f0 = (h->maxLife - h->damage) / (f32)h->maxLife;
+            f32 life1, life2;
+            life1 = (g->maxLife - g->damage) / (f32)g->maxLife;
+            life2 = (h->maxLife - h->damage) / (f32)h->maxLife;
             p->flags |= 0x800;
-            if (f2 == f0) {
+            if (life1 == life2) {
                 p->flags |= 0x80;
-            } else if (f2 > f0) {
+            } else if (life1 > life2) {
                 p->flags |= 0x200;
             } else {
                 p->flags |= 0x400;
@@ -382,8 +382,8 @@ s32 fightCheckRoundEnd(FightWork *p, s32 roundOver) {
         }
         result = 5;
     }
-    t2 = g->chrState & 0x10;
-    if (t2 != 0 && (h->chrState & 0x10)) {
+    beaten = g->chrState & 0x10;
+    if (beaten != 0 && (h->chrState & 0x10)) {
         result = 5;
         p->flags &= ~0x800;
         p->flags |= 0x100;
@@ -391,7 +391,7 @@ s32 fightCheckRoundEnd(FightWork *p, s32 roundOver) {
         result = 5;
         p->flags &= ~0x800;
         p->flags |= 0x200;
-    } else if (t2 != 0) {
+    } else if (beaten != 0) {
         result = 5;
         p->flags &= ~0x800;
         p->flags |= 0x400;

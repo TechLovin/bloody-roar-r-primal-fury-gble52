@@ -832,7 +832,7 @@ s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
 }
 
 s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
-    f32 sp[4];
+    f32 dir[4];
     s32 t;
     Chr *target;
     Chr *attacker;
@@ -877,16 +877,16 @@ s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
         break;
     case 1: {
         MtxPtr mat = getJointMtx(attacker->model, 0);
-        vecFromPolarX((Vec *) sp, -(p[3] * 16 - 0x8000), r + 0x4000);
-        PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) &sysWork.workVec[1]);
+        vecFromPolarX((Vec *) dir, -(p[3] * 16 - 0x8000), r + 0x4000);
+        PSMTXMultVecSR(mat, (Vec *) dir, (Vec *) &sysWork.workVec[1]);
         v = p[5];
         if (optionData.blood != 0 && (u32)p[6] == 1) flag = 1;
         break;
     }
     case 2: {
         MtxPtr mat = getJointMtx(target->model, 0);
-        vecFromPolarX((Vec *) sp, -(p[3] * 16 - 0x8000), r + 0x4000);
-        PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) &sysWork.workVec[1]);
+        vecFromPolarX((Vec *) dir, -(p[3] * 16 - 0x8000), r + 0x4000);
+        PSMTXMultVecSR(mat, (Vec *) dir, (Vec *) &sysWork.workVec[1]);
         v = p[5];
         if (optionData.blood != 0 && (u32)p[6] == 1) flag = 1;
         break;

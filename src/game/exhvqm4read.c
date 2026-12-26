@@ -90,11 +90,11 @@ s32 hvqmReadRelease(s32 size) {
 
 void *hvqmReadThread(void *unused) {
     MoviePlayer *p = hvqmWork;
-    OSMessage sp;
-    s32 r28;
-    u32 r27;
-    s32 r26;
-    u32 r25;
+    OSMessage msg;
+    s32 bytesLeft;
+    u32 roundedLeft;
+    s32 offset;
+    u32 blockSize;
     MovieReadBlock *e;
     u32 i;
 
@@ -111,29 +111,29 @@ void *hvqmReadThread(void *unused) {
         e++;
     }
     OSUnlockMutex(&hvqmReadMutex);
-    r28 = hvqmReadLength;
-    r27 = (hvqmReadLength + 0x1F) & ~0x1F;
+    bytesLeft = hvqmReadLength;
+    roundedLeft = (hvqmReadLength + 0x1F) & ~0x1F;
     OSSendMessage(&hvqmReadDoneQueue, 0, 1);
-    r26 = 0;
+    offset = 0;
     for (;;) {
-        OSReceiveMessage(&hvqmReadDoneQueue, &sp, 1);
-        switch ((s32) sp) {
+        OSReceiveMessage(&hvqmReadDoneQueue, &msg, 1);
+        switch ((s32) msg) {
         case 3:
             break;
         case 5:
-            r26 = 0;
+            offset = 0;
             p->readLoopNo++;
-            r28 = hvqmReadLength;
-            r27 = (hvqmReadLength + 0x1F) & ~0x1F;
+            bytesLeft = hvqmReadLength;
+            roundedLeft = (hvqmReadLength + 0x1F) & ~0x1F;
             OSSendMessage(&hvqmReadDoneQueue, 0, 1);
             break;
         case 0:
             OSLockMutex(&hvqmReadMutex);
             e = findBuffer(0);
             if (e != 0) {
-                r25 = r27 < hvqmReadBlockSize ? r27 : hvqmReadBlockSize;
-                DVDReadAsyncPrio(hvqmReadFile, e->buf, r25, r26, (DVDCallback) hvqmReadDone, 2);
-                e->start = r26;
+                blockSize = roundedLeft < hvqmReadBlockSize ? roundedLeft : hvqmReadBlockSize;
+                DVDReadAsyncPrio(hvqmReadFile, e->buf, blockSize, offset, (DVDCallback) hvqmReadDone, 2);
+                e->start = offset;
                 e->state = 1;
                 e->loopNo = p->readLoopNo;
             } else {
@@ -144,26 +144,26 @@ void *hvqmReadThread(void *unused) {
         case 1:
             OSLockMutex(&hvqmReadMutex);
             e = findBuffer(1);
-            e->end = e->start + r25;
-            r26 += r25;
-            r27 -= r25;
-            r28 -= r25;
+            e->end = e->start + blockSize;
+            offset += blockSize;
+            roundedLeft -= blockSize;
+            bytesLeft -= blockSize;
             e->state = 2;
             OSUnlockMutex(&hvqmReadMutex);
-            if (r28 <= 0) {
+            if (bytesLeft <= 0) {
                 OSSendMessage(&hvqmReadDoneQueue, (OSMessage) 5, 1);
             } else {
                 OSSendMessage(&hvqmReadDoneQueue, 0, 1);
             }
             break;
         case 2:
-            OSReceiveMessage(&hvqmReadDoneQueue, &sp, 1);
-            if ((s32) sp == 3) sp = 0;
-            OSSendMessage(&hvqmReadDoneQueue, sp, 1);
+            OSReceiveMessage(&hvqmReadDoneQueue, &msg, 1);
+            if ((s32) msg == 3) msg = 0;
+            OSSendMessage(&hvqmReadDoneQueue, msg, 1);
             break;
         case 4:
             hvqmReadStatus = 1;
-            while (OSReceiveMessage(&hvqmReadDoneQueue, &sp, 1) != 0) {}
+            while (OSReceiveMessage(&hvqmReadDoneQueue, &msg, 1) != 0) {}
             break;
         default:
             OSPanic("exhvqm4read.c", 0x195, "Undfined message\n");
@@ -220,7 +220,7 @@ s32 hvqmRead(void *dst, s32 size) {
 }
 
 s32 hvqmReadStop(OSThread *thread) {
-    OSMessage sp;
+    OSMessage msg;
     if (hvqmWork == 0) {
         return 0;
     }
@@ -230,7 +230,7 @@ s32 hvqmReadStop(OSThread *thread) {
     hvqmReadBlocks = 0;
     hvqmReadBuffer = 0;
     hvqmReadFile = 0;
-    while (OSReceiveMessage(&hvqmReadDoneQueue, &sp, 0) != 0) {}
+    while (OSReceiveMessage(&hvqmReadDoneQueue, &msg, 0) != 0) {}
     return 1;
 }
 

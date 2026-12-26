@@ -318,26 +318,26 @@ void moveUpdateJump(Chr *chr, s32 unused1) {
 
 void moveCheckLanding(Chr *chr, s32 unused1) {
     union { f64 d[2]; f32 f[4]; } sp;
-    f32 f2, f3, f4, f31;
+    f32 y, speedY, accelY, groundY;
 
-    f2 = chr->pos[1];
-    f31 = chr->groundY;
-    f3 = chr->speedY;
-    f4 = chr->accelY;
+    y = chr->pos[1];
+    groundY = chr->groundY;
+    speedY = chr->speedY;
+    accelY = chr->accelY;
     chr->stateFlags &= 0xFFFFFE7F;
-    if (!((f2 - f31) < 0.05) || !((f2 - f31) > -0.05) || (0.0f != f4) || (0.0f != f3)) {
+    if (!((y - groundY) < 0.05) || !((y - groundY) > -0.05) || (0.0f != accelY) || (0.0f != speedY)) {
         chr->stateFlags |= 0x80;
-        if (((f2 + f3) - 0.0001f < f31) && !(chr->actionFlags & 0x01000000)) {
+        if (((y + speedY) - 0.0001f < groundY) && !(chr->actionFlags & 0x01000000)) {
             chr->stateFlags &= 0xFFFFFF7F;
             chr->effectFlags |= 0x80000;
             chr->speedY = chr->accelY = 0.0f;
             modelGetPos(chr->model, (Vec *) sp.f);
-            sp.f[1] = f31;
+            sp.f[1] = groundY;
             modelSetPos(chr->model, (Vec *) sp.f);
             modelShiftJoints(chr->model);
             return;
         }
-        if (f3 < 0.0f) {
+        if (speedY < 0.0f) {
             chr->stateFlags |= 0x100;
         }
     }

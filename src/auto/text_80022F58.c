@@ -459,7 +459,7 @@ s32 gameStartNameEntry(s32 kind) {
     GSt *g = &gameWork;
     Player *sel;
     s32 r;
-    s32 r2;
+    s32 rank;
     if (g->players[0].state != 0) {
         sel = &g->players[0];
     } else if (g->players[1].state != 0) {
@@ -469,13 +469,13 @@ s32 gameStartNameEntry(s32 kind) {
     if (r >= 0) {
         nameEntryCreate(sel, kind);
     } else if (kind == 0) {
-        r2 = rankingFind(sel, 1);
+        rank = rankingFind(sel, 1);
         if (optionData.initials[0] == 0) {
-            if (r2 >= 0) {
-                rankingInsert(r2, sel, (u8 *) "???", 1);
+            if (rank >= 0) {
+                rankingInsert(rank, sel, (u8 *) "???", 1);
             }
-        } else if (r2 >= 0) {
-            rankingInsert(r2, sel, (u8 *)optionData.initials, 1);
+        } else if (rank >= 0) {
+            rankingInsert(rank, sel, (u8 *)optionData.initials, 1);
         }
     }
     return r;

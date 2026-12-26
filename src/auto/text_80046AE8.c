@@ -584,8 +584,8 @@ void stageUpdateWalls(Stage *stage, s32 unused1) {
     if (pauseState.active == 0 && !(stage->flags & 0x10) && stage->breakCount >= 0x7D0) {
         Chr *p1 = gameWork.chrs[0];
         Chr *p2 = gameWork.chrs[1];
-        s32 r1 = 0;
-        s32 r2 = 0;
+        s32 inAir1 = 0;
+        s32 inAir2 = 0;
         Vec mid;
         if (p1 == NULL) {
             return;
@@ -594,28 +594,28 @@ void stageUpdateWalls(Stage *stage, s32 unused1) {
             return;
         }
         if (!(p1->actionFlags & 0x40100000) && ((p1->stateFlags & 0x10000000) || (p1->stateFlags & 0x80) || (p1->actionFlags & 0x8000))) {
-            r1 = 1;
+            inAir1 = 1;
         }
         if (!(p2->actionFlags & 0x40100000) && ((p2->stateFlags & 0x10000000) || (p2->stateFlags & 0x80) || (p2->actionFlags & 0x8000))) {
-            r2 = 1;
+            inAir2 = 1;
         }
         if (p1->moveSetFlags & 0x810000) {
-            r1 = 0;
+            inAir1 = 0;
         }
         if (p2->moveSetFlags & 0x810000) {
-            r2 = 0;
+            inAir2 = 0;
         }
         if (p1->stateFlags & 0x80000) {
-            r1 = 0;
+            inAir1 = 0;
         }
         if (p2->stateFlags & 0x80000) {
-            r2 = 0;
+            inAir2 = 0;
         }
         mid.x = 0.5f * (p1->pos[0] - p2->pos[0]) + p2->pos[0];
         mid.y = 0.5f * (p1->pos[1] - p2->pos[1]) + p2->pos[1];
         mid.z = 0.5f * (p1->pos[2] - p2->pos[2]) + p2->pos[2];
         stageBreakCreate(stage, stage->models[1], &mid);
-        if (r1 != 0 && r2 != 0) {
+        if (inAir1 != 0 && inAir2 != 0) {
             stage->flags |= 0x10;
             stage->flags |= 0x60000;
             stage->sets[0]->shapes[5].flags &= ~1;

@@ -925,7 +925,7 @@ void fxSparkInitPath(FxSpark *fx) {
     Model *v;
     u8 *p;
     u32 sz;
-    s16 *sp;
+    s16 *joint;
     s32 h;
     s32 ofs;
     f32 scale;
@@ -955,11 +955,11 @@ void fxSparkInitPath(FxSpark *fx) {
     }
     fx->ownerModel = v;
     h = (s32) fx->owner->motion;
-    sp = fx->path;
-    sp++;
-    for (ofs = 0; *sp > 0; ofs += sizeof(f32)) {
-        *(MtxPtr *)((u8 *)fx->mtxs + ofs) = modelGetMappedJointMtx((Motion *) h, v, *sp);
-        *(f32 *)((u8 *)fx->radii + ofs) = scale * fxSparkJointScales[*sp++];
+    joint = fx->path;
+    joint++;
+    for (ofs = 0; *joint > 0; ofs += sizeof(f32)) {
+        *(MtxPtr *)((u8 *)fx->mtxs + ofs) = modelGetMappedJointMtx((Motion *) h, v, *joint);
+        *(f32 *)((u8 *)fx->radii + ofs) = scale * fxSparkJointScales[*joint++];
     }
 }
 

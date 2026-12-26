@@ -360,7 +360,7 @@ static ScrOp scrHandlers[55] = {
     scrOpText, scrOpSprite, scrOpPrim, scrOpMenu2D, scrOpGameMenu, NULL,
 };
 
-s32 scrGetGlobal(s32 c, s32 *out, s32 r5) {
+s32 scrGetGlobal(s32 c, s32 *out, s32 addr) {
     switch (c) {
     case 0x30: *out = (s32)(u8 *)&sysWork; break;
     case 0x32: *out = (s32)padStates; break;
@@ -370,10 +370,10 @@ s32 scrGetGlobal(s32 c, s32 *out, s32 r5) {
     case 0x3A: *out = (s32)&dbgOptions; break;
     case 0x3B: *out = (s32) &pauseState; break;
     case 0x3C: *out = (s32)&gameWork; break;
-    case 0x3E: *out = r5 + 4; r5 += 8; break;
-    case 0x3F: r5 += 4; *out = r5; break;
+    case 0x3E: *out = addr + 4; addr += 8; break;
+    case 0x3F: addr += 4; *out = addr; break;
     }
-    return r5;
+    return addr;
 }
 
 u32 *scrGetOperand(Script *script, ScrThread *thread, s32 **out, u32 *pc) {
@@ -391,7 +391,7 @@ u32 *scrGetOperand(Script *script, ScrThread *thread, s32 **out, u32 *pc) {
         pc += 2;
     } else if (idx & 0x80) {
         u32 w;
-        s32 r5;
+        s32 addr;
         idx &= 0x3F;
         if (idx < 0x18) {
             *(s32 *)out = ((s32 *)thread)[idx];
@@ -402,13 +402,13 @@ u32 *scrGetOperand(Script *script, ScrThread *thread, s32 **out, u32 *pc) {
         }
         w = pc[1];
         if ((s32)(w & 0xFFFF) < 0x18) {
-            r5 = ((s32 *)thread)[w & 0xFFFF];
+            addr = ((s32 *)thread)[w & 0xFFFF];
         } else {
-            r5 = (*(s32 **)&script->threads + (w & 0xFFFF))[-24];
+            addr = (*(s32 **)&script->threads + (w & 0xFFFF))[-24];
         }
-        r5 += (s32)w >> 16;
+        addr += (s32)w >> 16;
         pc += 2;
-        *(s32 *)out += r5;
+        *(s32 *)out += addr;
     } else if (idx < 0x18) {
         *(s32 *)out = (s32)((s32 *)thread + idx);
         pc += 1;
@@ -424,7 +424,7 @@ u32 *scrGetOperand(Script *script, ScrThread *thread, s32 **out, u32 *pc) {
 u32 *scrGetTwoOperands(Script *script, ScrThread *thread, s32 **out1, s32 **out2, u32 *pc) {
     s32 idx = (pc[0] >> 8) & 0xFF;
     u32 w;
-    s32 r5;
+    s32 addr;
     if (idx & 0x40) {
         idx &= 0x3F;
         if (idx < 0x18) {
@@ -448,13 +448,13 @@ u32 *scrGetTwoOperands(Script *script, ScrThread *thread, s32 **out1, s32 **out2
         }
         w = pc[1];
         if ((s32)(w & 0xFFFF) < 0x18) {
-            r5 = ((s32 *)thread)[w & 0xFFFF];
+            addr = ((s32 *)thread)[w & 0xFFFF];
         } else {
-            r5 = (*(s32 **)&script->threads + (w & 0xFFFF))[-24];
+            addr = (*(s32 **)&script->threads + (w & 0xFFFF))[-24];
         }
-        r5 += (s32)w >> 16;
+        addr += (s32)w >> 16;
         pc += 2;
-        *(s32 *)out1 += r5;
+        *(s32 *)out1 += addr;
         idx = pc[0] >> 24;
     } else if (idx < 0x18) {
         *out1 = (s32 *)thread + idx;
@@ -489,13 +489,13 @@ u32 *scrGetTwoOperands(Script *script, ScrThread *thread, s32 **out1, s32 **out2
         }
         w = pc[1];
         if ((s32)(w & 0xFFFF) < 0x18) {
-            r5 = ((s32 *)thread)[w & 0xFFFF];
+            addr = ((s32 *)thread)[w & 0xFFFF];
         } else {
-            r5 = (*(s32 **)&script->threads + (w & 0xFFFF))[-24];
+            addr = (*(s32 **)&script->threads + (w & 0xFFFF))[-24];
         }
-        r5 += (s32)w >> 16;
+        addr += (s32)w >> 16;
         pc += 2;
-        *(s32 *)out2 += r5;
+        *(s32 *)out2 += addr;
     } else if (idx < 0x18) {
         *(s32 *)out2 = (s32)((s32 *)thread + idx);
         pc += 1;

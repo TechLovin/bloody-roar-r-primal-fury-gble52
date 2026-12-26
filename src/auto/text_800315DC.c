@@ -1023,10 +1023,10 @@ s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, Vec *hitPos) {
 }
 
 s32 hitApplyOffset(Chr *chr, Chr *target, s32 scale, s32 hit, f32 *unused4) {
-    s32 temp;
+    s32 stun;
     f32 f;
 
-    temp = chr->attackStun * scale / 128;
+    stun = chr->attackStun * scale / 128;
     target->damageDir = ((chr->modelAngle + chr->angleDiff) << 16) >> 16;
     if (chr->attackAngle == 0) {
         chr->attackAngle = 0x4000;
@@ -1034,7 +1034,7 @@ s32 hitApplyOffset(Chr *chr, Chr *target, s32 scale, s32 hit, f32 *unused4) {
     chr->damageFlags |= 0x40000000;
     chr->attackActive = -1;
     chrRumble(chr, 0, 0x1E);
-    f = (temp << 7) + 0x500;
+    f = (stun << 7) + 0x500;
     target->damageSpeed = 0.1 * (100.0f * (f / 32768.0f));
     if (0.0f != target->damageSpeed) {
         target->damageBrake = 0.8125f;
@@ -1668,11 +1668,11 @@ s32 wallPushRingOut(Chr *p) {
 
 void wallUpdate(Chr *a, s32 unused1) {
     f32 tmp[3];
-    f32 v1[3];
-    f32 v2[3];
-    s32 r3;
-    s32 r31;
-    s32 r30;
+    f32 push1[3];
+    f32 push2[3];
+    s32 share;
+    s32 hit1;
+    s32 hit2;
     Chr *b;
 
     b = a->enemy;
@@ -1681,96 +1681,96 @@ void wallUpdate(Chr *a, s32 unused1) {
     b->stateFlags &= ~0x1000000;
     b->effectFlags &= ~7;
     if (gameWork.fight->stage != 0) {
-        r31 = 0;
-        r30 = 0;
-        v1[0] = 0.0f;
-        v1[1] = 0.0f;
-        v1[2] = 0.0f;
-        v2[0] = 0.0f;
-        v2[1] = 0.0f;
-        v2[2] = 0.0f;
+        hit1 = 0;
+        hit2 = 0;
+        push1[0] = 0.0f;
+        push1[1] = 0.0f;
+        push1[2] = 0.0f;
+        push2[0] = 0.0f;
+        push2[1] = 0.0f;
+        push2[2] = 0.0f;
         if (a->stateFlags & 0x80000) {
             wallPushRingOut(a);
         } else {
-            r31 = wallPush(a, (Vec *) v1);
+            hit1 = wallPush(a, (Vec *) push1);
         }
         if (b->stateFlags & 0x80000) {
             wallPushRingOut(b);
         } else {
-            r30 = wallPush(b, (Vec *) v2);
+            hit2 = wallPush(b, (Vec *) push2);
         }
-        if (r31 != 0 || r30 != 0) {
+        if (hit1 != 0 || hit2 != 0) {
             if (fn_isPaired(a, b)) {
-                v1[0] += v2[0];
-                v1[1] += v2[1];
-                v1[2] += v2[2];
-                modelMove(a->model, (Vec *) v1);
+                push1[0] += push2[0];
+                push1[1] += push2[1];
+                push1[2] += push2[2];
+                modelMove(a->model, (Vec *) push1);
                 modelShiftJoints(a->model);
-                modelMove(b->model, (Vec *) v1);
+                modelMove(b->model, (Vec *) push1);
                 modelShiftJoints(b->model);
                 return;
             }
-            r3 = 0;
+            share = 0;
             if (a->enemyDist < 20.0) {
-                if (r31 != 0) {
-                    r3 = 1;
+                if (hit1 != 0) {
+                    share = 1;
                     if (!(a->actionFlags & 0x8000) && !(a->stateFlags & 0x800000)) {
-                        r3 = 0;
+                        share = 0;
                     }
-                    if (r3 != 0 && (a->chrState & 0x8000) && (b->chrState & 0x10000)) {
-                        r3 = 0;
+                    if (share != 0 && (a->chrState & 0x8000) && (b->chrState & 0x10000)) {
+                        share = 0;
                     }
                 }
-                if (r30 != 0) {
-                    r3 = 1;
+                if (hit2 != 0) {
+                    share = 1;
                     if (!(b->actionFlags & 0x8000) && !(b->stateFlags & 0x800000)) {
-                        r3 = 0;
+                        share = 0;
                     }
-                    if (r3 != 0 && (b->chrState & 0x8000) && (a->chrState & 0x10000)) {
-                        r3 = 0;
+                    if (share != 0 && (b->chrState & 0x8000) && (a->chrState & 0x10000)) {
+                        share = 0;
                     }
                 }
             }
-            if (r3 != 0) {
-                if (r31 == 0) {
-                    v1[0] = 0.0f;
-                    v1[1] = 0.0f;
-                    v1[2] = 0.0f;
+            if (share != 0) {
+                if (hit1 == 0) {
+                    push1[0] = 0.0f;
+                    push1[1] = 0.0f;
+                    push1[2] = 0.0f;
                 }
-                if (r30 == 0) {
-                    v2[0] = 0.0f;
-                    v2[1] = 0.0f;
-                    v2[2] = 0.0f;
+                if (hit2 == 0) {
+                    push2[0] = 0.0f;
+                    push2[1] = 0.0f;
+                    push2[2] = 0.0f;
                 }
                 if (a->actionFlags & 0x8000) {
-                    modelMove(a->model, (Vec *) v1);
+                    modelMove(a->model, (Vec *) push1);
                     modelShiftJoints(a->model);
                 } else {
-                    vec_scale(tmp, v2, 0.75f);
-                    tmp[0] += v1[0];
-                    tmp[1] += v1[1];
-                    tmp[2] += v1[2];
+                    vec_scale(tmp, push2, 0.75f);
+                    tmp[0] += push1[0];
+                    tmp[1] += push1[1];
+                    tmp[2] += push1[2];
                     modelMove(a->model, (Vec *) tmp);
                     modelShiftJoints(a->model);
                 }
                 if (b->actionFlags & 0x8000) {
-                    modelMove(b->model, (Vec *) v2);
+                    modelMove(b->model, (Vec *) push2);
                     modelShiftJoints(b->model);
                 } else {
-                    vec_scale(tmp, v1, 0.75f);
-                    tmp[0] += v2[0];
-                    tmp[1] += v2[1];
-                    tmp[2] += v2[2];
+                    vec_scale(tmp, push1, 0.75f);
+                    tmp[0] += push2[0];
+                    tmp[1] += push2[1];
+                    tmp[2] += push2[2];
                     modelMove(b->model, (Vec *) tmp);
                     modelShiftJoints(b->model);
                 }
             } else {
-                if (r31 != 0) {
-                    modelMove(a->model, (Vec *) v1);
+                if (hit1 != 0) {
+                    modelMove(a->model, (Vec *) push1);
                     modelShiftJoints(a->model);
                 }
-                if (r30 != 0) {
-                    modelMove(b->model, (Vec *) v2);
+                if (hit2 != 0) {
+                    modelMove(b->model, (Vec *) push2);
                     modelShiftJoints(b->model);
                 }
             }

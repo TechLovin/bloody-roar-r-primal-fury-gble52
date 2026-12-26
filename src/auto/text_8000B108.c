@@ -136,7 +136,7 @@ StatNode *dbgInitMemGraph(void) {
     HSD_MemReport *mem;
     s32 *ip = (s32 *) dbgMemGraph;
     f32 *fp = (f32 *)dbgMemGraph;
-    s32 *p88;
+    s32 *nodeCount;
 
     if (dbgOptions.debug <= 1) {
         return NULL;
@@ -152,8 +152,8 @@ StatNode *dbgInitMemGraph(void) {
     color = memGraphColorSystem;
     ip[3] = *(s32 *)&color;
     ip[4] = -1;
-    p88 = &ip[0x22];
-    ip[0] = (s32)p88;
+    nodeCount = &ip[0x22];
+    ip[0] = (s32)nodeCount;
     ip[0x23] = 2;
     frac = (mem->system + 0x80000) / 1048576.0f / total;
     sum = frac;
@@ -184,7 +184,7 @@ StatNode *dbgInitMemGraph(void) {
     fp[0x2A] = sum;
     ip[0x2B] = *(s32 *) &memGraphColorHeap;
     fp[0x2C] = -1.0f;
-    *p88 = 0;
+    *nodeCount = 0;
     return dbgMemGraph;
 }
 

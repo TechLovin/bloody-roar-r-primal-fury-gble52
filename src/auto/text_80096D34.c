@@ -700,14 +700,14 @@ void *testCamCreate(u64 linkPrios, u32 flags) {
     };
     HSD_GObj *h;
     TestCam *e;
-    HSD_CObj *r30;
+    HSD_CObj *cobj;
     h = GObj_Create(0, 0, 0x80);
-    r30 = objListLoadCObj((HSD_CObjDesc *) &c, &a, &b);
-    gobjSetObj(h, gobjKindCObj, r30);
+    cobj = objListLoadCObj((HSD_CObjDesc *) &c, &a, &b);
+    gobjSetObj(h, gobjKindCObj, cobj);
     if (testCamMain != NULL) {
         e = testCamCallback(5, h, testCamMain);
     } else {
-        e = testCamCallback(5, h, r30);
+        e = testCamCallback(5, h, cobj);
     }
     if (flags & 0x80000000) {
         e->no = Camera_GetFlagID(flags);
@@ -730,37 +730,37 @@ void *testCamCreate(u64 linkPrios, u32 flags) {
     case 0x10: {
         s16 scissor[4] = { 0, 320, 0, 240 };
         s16 viewport[4] = { 0, 320, 0, 240 };
-        HSD_CObjSetScissor(r30, (HSD_RectU16 *) scissor);
-        HSD_CObjSetViewport(r30, (HSD_RectS16 *) viewport);
+        HSD_CObjSetScissor(cobj, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(cobj, (HSD_RectS16 *) viewport);
         HSD_GObj_SetupProc(h, testCamProcLeft, 0);
         break;
     }
     case 0x11: {
         s16 viewport[4] = { 320, 640, 0, 240 };
         s16 scissor[4] = { 320, 640, 0, 240 };
-        HSD_CObjSetScissor(r30, (HSD_RectU16 *) scissor);
-        HSD_CObjSetViewport(r30, (HSD_RectS16 *) viewport);
+        HSD_CObjSetScissor(cobj, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(cobj, (HSD_RectS16 *) viewport);
         HSD_GObj_SetupProc(h, testCamProcRight, 0);
         break;
     }
     case 0x12: {
         s16 viewport[4] = { 0, 320, 240, 480 };
         s16 scissor[4] = { 0, 320, 240, 480 };
-        HSD_CObjSetScissor(r30, (HSD_RectU16 *) scissor);
-        HSD_CObjSetViewport(r30, (HSD_RectS16 *) viewport);
+        HSD_CObjSetScissor(cobj, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(cobj, (HSD_RectS16 *) viewport);
         HSD_GObj_SetupProc(h, testCamProcOther, 0);
         break;
     }
     case 0x13: {
         s16 viewport[4] = { 320, 640, 240, 480 };
         s16 scissor[4] = { 320, 640, 240, 480 };
-        HSD_CObjSetScissor(r30, (HSD_RectU16 *) scissor);
-        HSD_CObjSetViewport(r30, (HSD_RectS16 *) viewport);
+        HSD_CObjSetScissor(cobj, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(cobj, (HSD_RectS16 *) viewport);
         HSD_GObj_SetupProc(h, testCamProcLeft, 0);
         break;
     }
     case 0x80:
-        testCamMain = r30;
+        testCamMain = cobj;
     case 0x81:
         HSD_GObj_SetupProc(h, testCamProcPause, 0);
         break;
@@ -771,7 +771,7 @@ void *testCamCreate(u64 linkPrios, u32 flags) {
         HSD_GObj_SetupProc(h, testCamProcWindow, 0);
         break;
     case 0:
-        testCamMain = r30;
+        testCamMain = cobj;
     default:
         HSD_GObj_SetupProc(h, testCamProcLeft, 0);
         break;

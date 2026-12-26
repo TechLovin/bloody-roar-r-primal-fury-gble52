@@ -358,24 +358,24 @@ void fxTrailSetupGX(HSD_CObj *cobj, s32 *flagsPtr) {
 
 void fxTrailGXProc(HSD_GObj *gobj, u32 pass) {
     FxTrail *p;
-    HSD_CObj *r30;
+    HSD_CObj *cobj;
     p = gobj->user_data;
-    r30 = HSD_CObjGetCurrent();
+    cobj = HSD_CObjGetCurrent();
     if (pass == 2 && p->state != 0 && p->count >= 1) {
         if (!(p->flags & 0x10000)) {
             if ((p->flags & 0x100000) && (p->owner->moveSetFlags & 2)) {
                 return;
             }
-            fxTrailSetupGX(r30, (s32 *)p);
+            fxTrailSetupGX(cobj, (s32 *)p);
             GXClearVtxDesc();
             GXSetVtxDesc(9, 1);
             GXSetVtxDesc(0xB, 1);
             GXSetVtxAttrFmt(0, 9, 1, 4, 0);
             GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
             if (!(p->flags & 0x20000)) {
-                fxTrailDraw(r30, p);
+                fxTrailDraw(cobj, p);
             } else {
-                fxTrailDrawSingle(r30, p);
+                fxTrailDrawSingle(cobj, p);
             }
             GXSetCullMode(2);
             HSD_StateInvalidate(-1);
@@ -614,7 +614,7 @@ static inline FxTrailMultiItem *Trail_AllocMultiItems(s32 count, s32 points) {
 }
 
 FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s32 points, s32 steps) {
-    HSD_GObj *temp;
+    HSD_GObj *gobj;
     u8 *p;
     FxTrailMultiItem *items;
     FxTrailMultiItem *item;
@@ -626,9 +626,9 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
     if (obj == NULL) {
         return NULL;
     }
-    temp = GObj_Create(0x8000, 0x1E, 0);
-    GObj_SetupGXLink(temp, fxTrailMultiGXProc, 0x14, 0xFF);
-    GObj_InitUserData(temp, 0x70, fxTrailMultiFree, obj);
+    gobj = GObj_Create(0x8000, 0x1E, 0);
+    GObj_SetupGXLink(gobj, fxTrailMultiGXProc, 0x14, 0xFF);
+    GObj_InitUserData(gobj, 0x70, fxTrailMultiFree, obj);
     memset(obj, 0, sizeof(FxTrailMulti));
     obj->flags = flags;
     obj->state = 0;
@@ -636,7 +636,7 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
     if (owner != NULL) {
         obj->ownerModel = owner->model;
     }
-    obj->gobj = temp;
+    obj->gobj = gobj;
     obj->count = count;
     obj->maxPoints = points * steps;
     obj->steps = steps;
@@ -2364,7 +2364,7 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
     FxFlare *flare = gobj->user_data;
     FxFlare *e2 = flare;
     HSD_CObj *cobj;
-    f32 cx, cy, len, d, ax, ay, v28, v27, f31;
+    f32 cx, cy, len, d, ax, ay, edgeFade, centerFade, visible;
     f32 dx, dy;
     FxFlarePart *part;
     ListNode *n;
@@ -2399,8 +2399,8 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
         if (Trail_VecDot((Vec *)&center, (Vec *)&point) < 0.0f) {
             return;
         }
-        f31 = fxFlareGetVisible(e2, &p, cobj);
-        if (f31 <= 0.0f) {
+        visible = fxFlareGetVisible(e2, &p, cobj);
+        if (visible <= 0.0f) {
             return;
         }
         cx = (cobj->viewport.left + cobj->viewport.right) / 2.0f;
@@ -2416,12 +2416,12 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
         }
         if (flare->screenPos.x < 30.0f + cobj->viewport.left || flare->screenPos.x > cobj->viewport.right - 30.0f ||
             flare->screenPos.y < 30.0f + cobj->viewport.top || flare->screenPos.y > cobj->viewport.bottom - 30.0f) {
-            v28 = 1.0f - (len - d) / 30.0f;
+            edgeFade = 1.0f - (len - d) / 30.0f;
         } else {
-            v28 = len / d;
+            edgeFade = len / d;
         }
-        v27 = 1.0f - len / (30.0f + d);
-        v27 = v27 < 0.4f ? 0.4f : v27;
+        centerFade = 1.0f - len / (30.0f + d);
+        centerFade = centerFade < 0.4f ? 0.4f : centerFade;
         center.x = cx;
         center.y = cy;
         center.z = 0.0f;
@@ -2441,7 +2441,7 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
         GXLoadTexObj(&part->texObj, 0);
         GXSetTevOrder(0, 0, 0, 4);
         color = part->color;
-        color.a = f31 * (color.a * v27);
+        color.a = visible * (color.a * centerFade);
         GXSetTevColor(1, color);
         dx = flare->screenPos.x - cx;
         dy = flare->screenPos.y - cy;
@@ -2452,7 +2452,7 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
             GXLoadTexObj(&part->texObj, 0);
             GXSetTevOrder(0, 0, 0, 4);
             color = part->color;
-            color.a = f31 * (color.a * v28);
+            color.a = visible * (color.a * edgeFade);
             GXSetTevColor(1, color);
             fxFlareDrawPart(part, &pos);
             n = n->next;

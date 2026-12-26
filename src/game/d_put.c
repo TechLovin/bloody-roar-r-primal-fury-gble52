@@ -669,7 +669,7 @@ void texLoad(Txg *file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
     GXTexObj texObj;
     GXTexObj chromaTexObj;
     TxgEntry *obj;
-    s32 f1, f2, i;
+    s32 wrapS, wrapT, i;
     s32 w;
     u16 b, c;
     if (texTevChanged & 0x20) {
@@ -698,18 +698,18 @@ void texLoad(Txg *file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
         }
         GXSetNumTexGens(1);
         GXSetTexCoordGen2(0, 0, 4, 0x3C, 0, 0x7D);
-        f2 = 0;
-        f1 = 0;
+        wrapT = 0;
+        wrapS = 0;
         if (!(texFlags & 0x10)) {
             for (i = 0; i < 8; i++) {
                 if (obj->width == texSizes[i]) {
-                    f1 = 1;
+                    wrapS = 1;
                     break;
                 }
             }
             for (i = 0; i < 8; i++) {
                 if (obj->height == texSizes[i]) {
-                    f2 = 1;
+                    wrapT = 1;
                     break;
                 }
             }
@@ -727,10 +727,10 @@ void texLoad(Txg *file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
                 }
             }
             GXLoadTlut(&tlutObj, 0);
-            GXInitTexObjCI(&texObj, (void *) obj->data[image], obj->width, obj->height, obj->type, f1, f2, 0, 0);
+            GXInitTexObjCI(&texObj, (void *) obj->data[image], obj->width, obj->height, obj->type, wrapS, wrapT, 0, 0);
             break;
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-            GXInitTexObj(&texObj, (void *) obj->data[image], obj->width, obj->height, obj->type, f1, f2, 0);
+            GXInitTexObj(&texObj, (void *) obj->data[image], obj->width, obj->height, obj->type, wrapS, wrapT, 0);
             break;
         default:
             __assert("d_put.c", 0x2D6, "0");
@@ -4267,7 +4267,7 @@ void textRomSetFlags(s32 flags) {
 }
 
 void romFontLoad(s32 expand) {
-    void *temp;
+    void *work;
 
     romFontFree();
     if (!(textRomFlags & 0x30)) {
@@ -4276,13 +4276,13 @@ void romFontLoad(s32 expand) {
         if (expand != 0) {
             if (OSGetFontEncode() == 1) {
                 romFontData = heapAlloc(&mainHeap, 0x90EE4);
-                temp = heapAlloc(&mainHeap, 0x4D000);
+                work = heapAlloc(&mainHeap, 0x4D000);
             } else {
                 romFontData = heapAlloc(&mainHeap, 0x10120);
-                temp = heapAlloc(&mainHeap, 0x3000);
+                work = heapAlloc(&mainHeap, 0x3000);
             }
-            if ((romFontData != NULL) && (temp != NULL)) {
-                OSLoadFont(romFontData, temp);
+            if ((romFontData != NULL) && (work != NULL)) {
+                OSLoadFont(romFontData, work);
                 romFontGlyphSize = (romFontData->cellWidth / 2) * romFontData->cellHeight;
                 romFontTexelsSize = romFontGlyphSize << 8;
                 romFontTexels = heapAlloc(&mainHeap, romFontTexelsSize);
@@ -4293,13 +4293,13 @@ void romFontLoad(s32 expand) {
                     textRomFlags |= 0x20;
                 }
             }
-            if (temp == NULL) {
+            if (work == NULL) {
                 if (romFontData != NULL) {
                     heapFree(&mainHeap, romFontData);
                     romFontData = NULL;
                 }
             } else {
-                heapFree(&mainHeap, temp);
+                heapFree(&mainHeap, work);
             }
         } else {
             romFontTexels = NULL;

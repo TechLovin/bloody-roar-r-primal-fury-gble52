@@ -1545,7 +1545,7 @@ u32 *fxOpVec(FxOwner *obj, FxScript *script, u32 *p) {
     f32 *c6;
     f32 *c7;
     Vec *c12;
-    f32 *t12;
+    f32 *rate;
     Vec *c15;
     f32 *c17;
     Vec *c18;
@@ -1610,8 +1610,8 @@ u32 *fxOpVec(FxOwner *obj, FxScript *script, u32 *p) {
     case 12:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
         p = fxGetOperand(script->regs, &c12, p);
-        p = fxGetOperand(script->regs, &t12, p);
-        fx_vec_lerp(b, c12, a, *t12);
+        p = fxGetOperand(script->regs, &rate, p);
+        fx_vec_lerp(b, c12, a, *rate);
         break;
     case 13:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);

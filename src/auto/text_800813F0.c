@@ -2629,31 +2629,31 @@ void cpuMakeKeys(Script *ctx, s32 unused1, s32 useKeys) {
     Chr *p = SCR_MAIN(ctx)->chr;
     Chr *c = p->enemy;
     Cpu *e = (Cpu *)ctx->globals;
-    s32 var;
+    s32 keys;
     s32 cnt;
     s32 cond;
     if (pauseState.active == 0) {
         if (useKeys != 0) {
-            var = e->keys;
+            keys = e->keys;
         } else {
-            var = 0;
+            keys = 0;
         }
         if (!(p->actionFlags & 0xC0000000)) {
             if ((c->padHeld & 0x1A00) == 0x1A00) {
-                var |= inputMapMirror(c, p, c->cpu->keys) & 3;
+                keys |= inputMapMirror(c, p, c->cpu->keys) & 3;
             }
             if (p->actionFlags & 0x8000) {
                 if (!(p->actionFlags & 0x08000000) && (p->actionFlags & 0x30000) && (e->autoFlags & 0x40)) {
                     if (e->frames & 1) {
-                        var = 0x20;
+                        keys = 0x20;
                     }
                     e->autoFlags |= 0x20000000;
                     goto end;
                 } else if ((e->autoFlags & 4) && p->leverTime > 0) {
                     if (e->cpuFlags & 0x4000) {
-                        var = 0x82;
+                        keys = 0x82;
                     } else {
-                        var = 0x88;
+                        keys = 0x88;
                     }
                     e->cpuFlags ^= 0x4000;
                     e->autoFlags |= 0x20000000;
@@ -2669,7 +2669,7 @@ void cpuMakeKeys(Script *ctx, s32 unused1, s32 useKeys) {
                         }
                         if (cond != 0) {
                             e->escapeCount = 0;
-                            var = cpuGetInputBits(p);
+                            keys = cpuGetInputBits(p);
                             e->autoFlags |= 0x20000000;
                             goto end;
                         }
@@ -2686,7 +2686,7 @@ void cpuMakeKeys(Script *ctx, s32 unused1, s32 useKeys) {
                                 }
                                 if (cond != 0) {
                                     e->escapeCount = 0;
-                                    var = 0x30;
+                                    keys = 0x30;
                                     e->autoFlags |= 0x20000000;
                                     goto end;
                                 }
@@ -2701,9 +2701,9 @@ void cpuMakeKeys(Script *ctx, s32 unused1, s32 useKeys) {
             }
             if ((c->actionFlags & 0x80000000) && (c->attackFlags & 0x20000) && c->attackDelay <= c->rate * 2 && c->attackAfter <= 0) {
                 if (p->chrFlags & 1) {
-                    var |= 0x80;
+                    keys |= 0x80;
                 } else {
-                    var |= 0x82;
+                    keys |= 0x82;
                 }
             }
         }
@@ -2724,10 +2724,10 @@ void cpuMakeKeys(Script *ctx, s32 unused1, s32 useKeys) {
         if (e->autoFlags & 8) {
             if (e->autoFlags & 0x10000) {
                 if (p->form / 16 != 3 && (e->frames & 1)) {
-                    var |= 0x2000;
+                    keys |= 0x2000;
                 }
             } else if (p->form == 0 && gaugeIsReady(p, 0) != 0 && (e->frames & 1)) {
-                var |= 0x40;
+                keys |= 0x40;
             }
         }
         if (e->autoFlags & 0x10) {
@@ -2751,16 +2751,16 @@ void cpuMakeKeys(Script *ctx, s32 unused1, s32 useKeys) {
             if ((p->stateFlags & 0x40000) && c->hitCount >= lvl) {
                 if ((p->actionFlags & 0x02000000) && (p->actionFlags & 0x8000) && p->ukemiTime <= 0) {
                     e->autoFlags |= 0x80000000;
-                    var |= 0x30;
+                    keys |= 0x30;
                 }
             }
             if ((e->autoFlags & ((1 << 31) | (1 << 10))) == ((1 << 31) | (1 << 10))) {
                 if (p->heightDiff > 0.5) {
                     if (p->heightDiff < 18.5 && (p->stateFlags & 0x4000)) {
                         if (p->form != 0) {
-                            var = cpuWakeKeys[lcgNext(e) & 7];
+                            keys = cpuWakeKeys[lcgNext(e) & 7];
                         } else {
-                            var = cpuWakeKeys[lcgNext(e) & 3];
+                            keys = cpuWakeKeys[lcgNext(e) & 3];
                         }
                     }
                 } else {
@@ -2768,14 +2768,14 @@ void cpuMakeKeys(Script *ctx, s32 unused1, s32 useKeys) {
                 }
             }
         }
-        var |= 0x400;
+        keys |= 0x400;
         if (e->autoFlags & 1) {
-            var &= ~0x480;
-        } else if ((e->autoFlags & 2) && !(var & 0x200)) {
-            var &= ~0x80;
+            keys &= ~0x480;
+        } else if ((e->autoFlags & 2) && !(keys & 0x200)) {
+            keys &= ~0x80;
         }
 end:
-        e->keys = var;
+        e->keys = keys;
         e->frames++;
     }
 }

@@ -628,7 +628,7 @@ MenuNode *dvdReadDir(char *dirPath, char *ext, s32 isSubDir) {
     DVDDir dir;
     DVDDirEntry d;
     char path[0x80];
-    MenuNode *r30 = NULL;
+    MenuNode *node = NULL;
     DvdEntry *ents;
     char *dot;
     s32 i;
@@ -665,19 +665,19 @@ MenuNode *dvdReadDir(char *dirPath, char *ext, s32 isSubDir) {
             if (n >= 0x100) break;
         }
         if (n != 0) {
-            r30 = heapAlloc(&mainHeap, sizeof(MenuNode));
+            node = heapAlloc(&mainHeap, sizeof(MenuNode));
             ents = heapAlloc(&mainHeap, n * sizeof(DvdEntry));
-            if (ents != NULL && r30 != NULL) {
-                r30->next = NULL;
-                r30->entries = ents;
-                r30->count = n;
-                r30->sel = 0;
-                strcpy(r30->path, dirPath);
+            if (ents != NULL && node != NULL) {
+                node->next = NULL;
+                node->entries = ents;
+                node->count = n;
+                node->sel = 0;
+                strcpy(node->path, dirPath);
                 for (i = 0; i < n; i++) {
                     ents[i] = dvdDirEntries[i];
                 }
                 if (dvdDirTail == NULL) {
-                    dvdDirTail = r30;
+                    dvdDirTail = node;
                 }
                 for (i = 0; i < n; i++) {
                     if (ents->isDir == 1 && strcmp(ents->name, ".") != 0
@@ -696,14 +696,14 @@ MenuNode *dvdReadDir(char *dirPath, char *ext, s32 isSubDir) {
                 if (ents != NULL) {
                     heapFree(&mainHeap, ents);
                 }
-                if (r30 != NULL) {
-                    heapFree(&mainHeap, r30);
+                if (node != NULL) {
+                    heapFree(&mainHeap, node);
                 }
-                r30 = NULL;
+                node = NULL;
             }
         }
     }
-    return r30;
+    return node;
 }
 
 void dvdForgetDir(void) {

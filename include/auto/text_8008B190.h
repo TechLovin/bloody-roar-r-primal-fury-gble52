@@ -48,7 +48,7 @@ void versusTestDrawPlate(s32 side);
 void versusTestDrawPlateMirror(s32 side);
 void versusTestDrawStage(void);
 void versusTestDrawBack(s32 halves);
-void versusTestCamGetUp(DebugCam *cam, void *up);
-void versusTestCamGetRight(DebugCam *cam, void *right);
+void versusTestCamGetUp(DebugCam *cam, Vec *up);
+void versusTestCamGetRight(DebugCam *cam, Vec *right);
 
 #endif
