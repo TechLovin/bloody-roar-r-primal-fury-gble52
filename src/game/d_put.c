@@ -331,11 +331,11 @@ static inline void effLineBegin(PrimLine *node, void *mtx, u8 prev) {
 }
 
 
-static inline void effPutColor(u32 **colors, u16 flags) {
+static inline void effPutColor(u32 **colors, u32 flags) {
     if (!(flags & 0x100)) {
-        GXColor1u32(*(*colors)++);
+        GXWGFifo.u32 = *(*colors)++;
     } else {
-        GXColor1u32((u32)*colors);
+        GXWGFifo.u32 = (u32)*colors;
     }
 }
 
@@ -3722,7 +3722,7 @@ void primDrawSprite(PrimSprite *obj, MtxPtr mtx, u8 prev) {
     GXTexCoord2f32(s3, t3);
 }
 
-void primDrawTriStrip(PrimMesh *mesh, MtxPtr mtx) {
+void primDrawTriStrip(PrimMesh *mesh, MtxPtr mtx, u8 unused2) {
     f32 m[3][4];
     f32 quat[4];
     f32 scale[3][4];
@@ -3767,7 +3767,7 @@ void primDrawTriStrip(PrimMesh *mesh, MtxPtr mtx) {
     }
 }
 
-void primDrawTriFan(PrimMesh *mesh, MtxPtr mtx) {
+void primDrawTriFan(PrimMesh *mesh, MtxPtr mtx, u8 unused2) {
     f32 m[3][4];
     f32 quat[4];
     f32 scale[3][4];
@@ -3842,9 +3842,9 @@ void primDrawCircle(PrimCircle *circle, MtxPtr mtx, u8 prev) {
     }
 }
 
-void primDrawDisc(PrimDisc *disc, MtxPtr mtx) {
-    f32 posMtx[3][4];
-    f32 tmp[3][4];
+void primDrawDisc(PrimDisc *disc, MtxPtr mtx, u8 unused2) {
+    Mtx posMtx;
+    Mtx tmp;
     f32 sx, sy, sz;
     s32 i;
     u32 *c = disc->colors;
@@ -3877,8 +3877,8 @@ void primDrawDisc(PrimDisc *disc, MtxPtr mtx) {
     GXBegin(0xA0, 0, disc->count + 2);
     for (i = 0; i < disc->count + 2; i++) {
         if (i != 0) {
-            f32 y = cosDeg(f);
-            GXPosition3f32(disc->radius * sinDeg(f), disc->radius * y, 0.0f);
+            f32 y = COS_DEG((s32) f);
+            GXPosition3f32(disc->radius * SIN_DEG((s32) f), disc->radius * y, 0.0f);
             f += step;
             if (f >= 360.0f) {
                 f -= 360.0f;
@@ -3893,9 +3893,8 @@ void primDrawDisc(PrimDisc *disc, MtxPtr mtx) {
         }
         if (disc->flags & 0x400) {
             if (i != 0) {
-                s32 k = ((s32)(182.04445f * (s32)g) + 2) >> 2;
-                u = a * sinTable[k & 0x3FFF];
-                v = b * sinTable[(k + 0x1000) & 0x3FFF];
+                u = a * SIN_DEG((s32) g);
+                v = b * COS_DEG((s32) g);
                 g += step;
                 if (g >= 360.0f) {
                     g -= 360.0f;
@@ -3927,9 +3926,6 @@ static inline void effDrawLine(PrimLine *node, MtxPtr mtx, u8 prev) {
 
 void primGXProc(HSD_GObj *gobj, u32 pass) {
     /* used differently here than defined: with a third parameter in the definition its frame would grow */
-    void primDrawTriStrip(PrimMesh *, MtxPtr, u8);
-    void primDrawTriFan(PrimMesh *, MtxPtr, u8);
-    void primDrawDisc(PrimDisc *, MtxPtr, u8);
     PrimList *list;
     Prim *node;
     u8 prev;

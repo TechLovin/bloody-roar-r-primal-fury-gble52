@@ -262,7 +262,10 @@ u32 primAddCircle(f32 *pos, s32 color, f32 radius, u8 count, u8 lineWidth, u16 f
 u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count, u32 tex, s32 image, u16 flags);
 void primDrawLineStrip(PrimLineStrip *strip, MtxPtr mtx, u8 prev);
 void primDrawSprite(PrimSprite *obj, MtxPtr mtx, u8 prev);
+void primDrawTriStrip(PrimMesh *mesh, MtxPtr mtx, u8 unused2);
+void primDrawTriFan(PrimMesh *mesh, MtxPtr mtx, u8 unused2);
 void primDrawCircle(PrimCircle *circle, MtxPtr mtx, u8 prev);
+void primDrawDisc(PrimDisc *disc, MtxPtr mtx, u8 unused2);
 void primGXProc(HSD_GObj *gobj, u32 pass);
 void primInit(u32 usePass);
 void primRender(HSD_GObj *gobj);
