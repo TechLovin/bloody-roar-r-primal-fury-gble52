@@ -584,7 +584,6 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
     static s32 yawRightPow = 4;
     static s32 pitchUpPow = 4;
     static s32 pitchDownPow = 4;
-    extern f64 pow(f32, f64);
     Vec v;
     f32 speed;
     HSD_CObj *cobj = HSD_GObjGetHSDObj(gobj);
@@ -794,7 +793,6 @@ void fxViewToolsCreate(void) {
 }
 
 void fxViewFileCreate(void) {
-    s32 fxViewFileUpdate();
     FileMenu *menu = heapAlloc(&mainHeap, sizeof(FileMenu));
     fxViewAddControl(0, "EFFECT_VIEW", menu, (FxControlFunc) fxViewFileUpdate, fxViewFileFree);
     memset(menu, 0, sizeof(FileMenu));
@@ -807,7 +805,6 @@ static void (*fxViewMenuFuncs[3])() = {fxViewModelMenu, fxViewTxgMenu, fxViewPar
 s32 fxViewFileUpdate(FileMenu *menu) {
     static s32 menuDownPow = 4;
     static s32 menuUpPow = 4;
-    extern f64 pow(f64, f64);
     DVDDir dir;
     DVDDirEntry entry;
     char path[0x78];
@@ -1026,7 +1023,6 @@ static char fxViewTsrNames[4][12] = {"trans", "scale", "quaternion", "rotation"}
 void fxViewModelUpdate(JointViewer *viewer) {
     static s32 modelDownPow = 4;
     static s32 modelUpPow = 4;
-    extern f64 pow(f64, f64);
     u32 *fl = &PAD0.repeat;
     s32 cnt;
     s32 *idx;

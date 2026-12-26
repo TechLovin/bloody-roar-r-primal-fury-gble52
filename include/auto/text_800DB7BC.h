@@ -274,5 +274,11 @@ FxSprite *fxSpriteCreate(s32 flags, Txg *tex, MtxPtr mtx);
 void fxSpriteSetupGX(s32 flags);
 void fxSpriteGXProc(HSD_GObj *gobj, u32 pass);
 void fxSpriteFree(void *data);
+void fxTrailDraw(HSD_CObj *cobj, FxTrail *strip);
+void fxTrailDrawSingle(HSD_CObj *cobj, FxTrail *strip);
+void fxTrailMultiDraw(FxTrailMulti *o);
+void fxTrailMultiDrawScreen(FxTrailMulti *o);
+void fxTrailGlowDraw(FxTrailGlow *a, FxTrailItem *b, Vec *up);
+void fxTrailBoltDraw(FxTrailBolt *obj, FxTrailItem *trail, Vec *dir);
 
 #endif

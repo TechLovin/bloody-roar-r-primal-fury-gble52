@@ -400,7 +400,6 @@ s32 sndBankGetName(void *name, s32 bankNo, s32 kind, s32 unused3) {
 }
 
 s32 sndBankLoad(s32 bankNo, s32 kind, s32 unused2) {
-    s32 sndBankGetName(void *, s32, s32, s32);
     char name[0x100];
     s32 result;
 

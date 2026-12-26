@@ -352,7 +352,6 @@ static s32 selectUnused;
 static s32 selectCount; /* times this screen was opened */
 
 s32 selectInit(SelectWork *obj, SelectView *par, s32 unused2) {
-    s32 selectInitSprites(SelectWork *obj, SelectView *par, s32 unused2);
     int i, j;
 
     if (selectStage < 0) {

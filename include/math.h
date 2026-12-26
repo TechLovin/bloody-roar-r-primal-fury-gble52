@@ -162,4 +162,6 @@ static inline float sqrtf(float x)
 }
 #endif
 
+f64 pow(f64 x, f64 y);
+
 #endif

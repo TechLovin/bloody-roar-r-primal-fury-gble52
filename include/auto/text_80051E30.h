@@ -93,5 +93,6 @@ s32 selectOpenOptions(SelectWork *obj, SelectView *par, s32 unused2);
 s32 selectMoveOption(SelectWork *unused0, SelectView *view, s32 unused2);
 s32 selectSlideStage(SelectWork *work, SelectView *view, s32 dir);
 s32 selectAnimHidden(SelectWork *unused0, SelectView *view, s32 unused2);
+s32 selectInitSprites(SelectWork *obj, SelectView *par, s32 unused2);
 
 #endif

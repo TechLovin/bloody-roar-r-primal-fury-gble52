@@ -313,8 +313,6 @@ void versusTestCamOrbit(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
 }
 
 void versusTestCamTrack(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
-    void versusTestCamGetRight(DebugCam *, Vec *);
-    void versusTestCamGetUp(DebugCam *, Vec *);
     Vec right;
     Vec up;
     f32 dist;

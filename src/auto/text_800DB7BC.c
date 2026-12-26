@@ -357,8 +357,6 @@ void fxTrailSetupGX(HSD_CObj *cobj, s32 *flagsPtr) {
 }
 
 void fxTrailGXProc(HSD_GObj *gobj, u32 pass) {
-    void fxTrailDraw(HSD_CObj *, FxTrail *);
-    void fxTrailDrawSingle(HSD_CObj *, FxTrail *);
     FxTrail *p;
     HSD_CObj *r30;
     p = gobj->user_data;
@@ -869,8 +867,6 @@ void fxTrailMultiSetupGX(s32 *flagsPtr) {
 }
 
 void fxTrailMultiGXProc(HSD_GObj *gobj, u32 pass) {
-    void fxTrailMultiDraw(FxTrailMulti *);
-    void fxTrailMultiDrawScreen(FxTrailMulti *);
     u8 texObj[0x20];
     FxTrailMulti *trail;
 
@@ -1586,7 +1582,6 @@ void fxTrailGlowSetupGX(s32 flags) {
 }
 
 void fxTrailGlowGXProc(HSD_GObj *gobj, u32 pass) {
-    void fxTrailGlowDraw(FxTrailGlow *, FxTrailItem *, Vec *);
     Vec v;
     FxTrailGlow *p = gobj->user_data;
     HSD_CObj *cobj = HSD_CObjGetCurrent();
@@ -1978,7 +1973,6 @@ void fxTrailBoltSetupGX(s32 *flagsPtr) {
 }
 
 void fxTrailBoltGXProc(HSD_GObj *gobj, u32 pass) {
-    void fxTrailBoltDraw(FxTrailBolt *, FxTrailItem *, Vec *);
     Vec v;
     HSD_CObj *cobj = HSD_CObjGetCurrent();
     FxTrailBolt *p = HSD_GObjGetUserData(gobj);
