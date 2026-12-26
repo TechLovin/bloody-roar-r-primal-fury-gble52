@@ -74,11 +74,11 @@ typedef struct SelectLoader {
     /* 0x64 */ s32 script[4];
 } SelectLoader;
 
-struct ScrTask *selectCreate(s32 arg0);
-s32 selectInit(SelectWork *obj, SelectView *par, s32 arg2);
+struct ScrTask *selectCreate(s32 scriptArg);
+s32 selectInit(SelectWork *obj, SelectView *par, s32 unused2);
 s32 fn_80053D18(s32 unused0, s32 unused1, s32 unused2);
 s32 selectOptionShown(SelectView *view, s32 idx);
-s32 selectUpdate(SelectWork *work, SelectView *view, s32 arg2);
+s32 selectUpdate(SelectWork *work, SelectView *view, s32 unused2);
 s32 selectDrawHelp(SelectWork *work, SelectView *view, s32 unused2);
 void selectCamCreate(void);
 void selectCamFree(void);
@@ -91,7 +91,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot);
 s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot);
 s32 selectOpenOptions(SelectWork *obj, SelectView *par, s32 unused2);
 s32 selectMoveOption(SelectWork *unused0, SelectView *view, s32 unused2);
-s32 selectSlideStage(SelectWork *work, SelectView *view, s32 arg2);
+s32 selectSlideStage(SelectWork *work, SelectView *view, s32 dir);
 s32 selectAnimHidden(); /* no parameter list: its caller passes a third argument */
 
 #endif

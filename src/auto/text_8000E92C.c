@@ -142,10 +142,10 @@ static char *discErrorTextJp[8][6] = {
     },
 };
 
-s32 discErrorCheck(s32 arg0) {
+s32 discErrorCheck(s32 status) {
     u32 *p = &sysWork.flags;
     *p &= ~0xC1;
-    switch (arg0) {
+    switch (status) {
     case 2: *p |= 0x80; break;
     case 5: sysWork.discError = 0; *p |= 1; break;
     case 4: sysWork.discError = 1; *p |= 1; break;
@@ -165,9 +165,9 @@ void discErrorBegin(void) {
     HSD_VISetBlack(0);
 }
 
-void discErrorPrint(s32 arg0, s32 arg1) {
+void discErrorPrint(s32 error, s32 noBack) {
     fadeSetFlags(1);
-    switch (arg1) {
+    switch (noBack) {
     case 1:
         break;
     case 0:
@@ -179,20 +179,20 @@ void discErrorPrint(s32 arg0, s32 arg1) {
     textPutFlagsOr(0x13);
     if (sysWork.country == 0) {
         textPutSize(0x18, 0x18);
-        textPutString(discErrorTextJp[arg0][0]);
-        textPutString(discErrorTextJp[arg0][1]);
-        textPutString(discErrorTextJp[arg0][2]);
-        textPutString(discErrorTextJp[arg0][3]);
-        textPutString(discErrorTextJp[arg0][4]);
-        textPutString(discErrorTextJp[arg0][5]);
+        textPutString(discErrorTextJp[error][0]);
+        textPutString(discErrorTextJp[error][1]);
+        textPutString(discErrorTextJp[error][2]);
+        textPutString(discErrorTextJp[error][3]);
+        textPutString(discErrorTextJp[error][4]);
+        textPutString(discErrorTextJp[error][5]);
     } else {
         textPutSize(0x18, 0x18);
-        textPutString(discErrorText[arg0][0]);
-        textPutString(discErrorText[arg0][1]);
-        textPutString(discErrorText[arg0][2]);
-        textPutString(discErrorText[arg0][3]);
-        textPutString(discErrorText[arg0][4]);
-        textPutString(discErrorText[arg0][5]);
+        textPutString(discErrorText[error][0]);
+        textPutString(discErrorText[error][1]);
+        textPutString(discErrorText[error][2]);
+        textPutString(discErrorText[error][3]);
+        textPutString(discErrorText[error][4]);
+        textPutString(discErrorText[error][5]);
     }
     textPutFlagsAnd(-4);
     textPutFlagsAnd(-0x31);

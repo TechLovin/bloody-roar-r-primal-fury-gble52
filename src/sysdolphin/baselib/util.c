@@ -10,19 +10,19 @@ void HSD_MulColor(u8 *a, u8 *b, u8 *c) {
     c[3] = (u32)(a[3] * b[3]) / 255;
 }
 
-s32 HSD_GetNbBits(u32 arg0) {
+s32 HSD_GetNbBits(u32 bits) {
     s32 count = 0;
     s32 i;
     for (i = 0; i < 32; i++) {
-        if (arg0 & (1 << i)) {
+        if (bits & (1 << i)) {
             count++;
         }
     }
     return count;
 }
 
-s32 HSD_Index2PosNrmMtx(u32 arg0) {
-    switch (arg0) {
+s32 HSD_Index2PosNrmMtx(u32 idx) {
+    switch (idx) {
     case 0: return 0;
     case 1: return 3;
     case 2: return 6;

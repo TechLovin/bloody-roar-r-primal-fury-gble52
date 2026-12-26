@@ -26,27 +26,27 @@ u16 psGeneratorPeak;
 u16 psAppSRTPeak;
 s32 (**psCallbackTable)(HSD_Particle *);
 
-void psInitDataBankLoad(s32 arg0, PsCmdFile *file, s32 *arg2, s32 *arg3, s32 *arg4) {
-    if (arg4 != NULL && *arg4 != *arg2) {
+void psInitDataBankLoad(s32 bank, PsCmdFile *file, s32 *tex, s32 *refs, s32 *forms) {
+    if (forms != NULL && *forms != *tex) {
         OSPanic("particle.c", 0x56, "illigal form data (strange number of group)\n");
     }
-    psRefBanks[arg0] = arg3;
-    psTexGroupCounts[arg0] = *arg2;
-    psTexBanks[arg0] = (HSD_psTexGroup **)(arg2 + 1);
-    if (arg4 != NULL) {
-        psFormBanks[arg0] = (HSD_psFormGroup **)(arg4 + 1);
+    psRefBanks[bank] = refs;
+    psTexGroupCounts[bank] = *tex;
+    psTexBanks[bank] = (HSD_psTexGroup **)(tex + 1);
+    if (forms != NULL) {
+        psFormBanks[bank] = (HSD_psFormGroup **)(forms + 1);
     } else {
-        psFormBanks[arg0] = NULL;
+        psFormBanks[bank] = NULL;
     }
     switch (file->version) {
     case 0:
-        psCmdCounts[arg0] = file->u.all.count;
-        psCmdBanks[arg0] = file->u.all.lists;
+        psCmdCounts[bank] = file->u.all.count;
+        psCmdBanks[bank] = file->u.all.lists;
         break;
     case 0x40: case 0x41: case 0x42: case 0x43: {
         s32 first = file->u.part.first;
-        psCmdCounts[arg0] = file->u.part.count + first;
-        psCmdBanks[arg0] = file->u.part.lists - first;
+        psCmdCounts[bank] = file->u.part.count + first;
+        psCmdBanks[bank] = file->u.part.lists - first;
         break;
     }
     default:
@@ -55,7 +55,7 @@ void psInitDataBankLoad(s32 arg0, PsCmdFile *file, s32 *arg2, s32 *arg3, s32 *ar
     }
 }
 
-void psInitDataBankLocate(PsCmdFile *file, s32 *arg1, s32 *arg2) {
+void psInitDataBankLocate(PsCmdFile *file, s32 *tex, s32 *forms) {
     s32 start;
     u32 *e;
     s32 n;
@@ -97,11 +97,11 @@ void psInitDataBankLocate(PsCmdFile *file, s32 *arg1, s32 *arg2) {
             tbl[i]->kind |= 0x08000000;
         }
     }
-    n = arg1[0];
-    ents = (HSD_psTexGroup **)(arg1 + 1);
+    n = tex[0];
+    ents = (HSD_psTexGroup **)(tex + 1);
     for (i = 1; i <= n; i++) {
-        if (arg1[i] != 0) {
-            arg1[i] += (s32)arg1;
+        if (tex[i] != 0) {
+            tex[i] += (s32)tex;
         }
     }
     for (i = 0; i < n; i++) {
@@ -109,7 +109,7 @@ void psInitDataBankLocate(PsCmdFile *file, s32 *arg1, s32 *arg2) {
             for (j = 0; j < ents[i]->num; j++) {
                 e = (u32 *) &ents[i]->texTable[j];
                 if (*e != 0) {
-                    *e += (u32)arg1;
+                    *e += (u32)tex;
                 }
             }
             if ((u32) ents[i]->fmt == 8 || (u32) ents[i]->fmt - 9 <= 1) {
@@ -117,34 +117,34 @@ void psInitDataBankLocate(PsCmdFile *file, s32 *arg1, s32 *arg2) {
                     j = ents[i]->num;
                     palette = (u32) ents[i]->texTable[j];
                     if (palette != 0) {
-                        ents[i]->texTable[j] = (void *) (palette + (u32)arg1);
+                        ents[i]->texTable[j] = (void *) (palette + (u32)tex);
                     }
                 } else if (ents[i]->unk14 != 0) {
                     for (j = ents[i]->num; j < ents[i]->num + ents[i]->unk14; j++) {
                         e = (u32 *) &ents[i]->texTable[j];
                         if (*e != 0) {
-                            *e += (u32)arg1;
+                            *e += (u32)tex;
                         }
                     }
                 } else {
                     for (j = ents[i]->num; j < ents[i]->num * 2; j++) {
                         e = (u32 *) &ents[i]->texTable[j];
                         if (*e != 0) {
-                            *e += (u32)arg1;
+                            *e += (u32)tex;
                         }
                     }
                 }
             }
         }
     }
-    if (arg2 != 0) {
+    if (forms != 0) {
         for (i = 1; i <= n; i++) {
-            if (arg2[i] != 0) {
-                arg2[i] += (s32)arg2;
-                p = (u32 *)arg2[i];
+            if (forms[i] != 0) {
+                forms[i] += (s32)forms;
+                p = (u32 *)forms[i];
                 for (j = 0; j < p[0]; j++) {
                     if (p[j + 1] != 0) {
-                        p[j + 1] += (u32)arg2;
+                        p[j + 1] += (u32)forms;
                     }
                 }
             }
@@ -152,10 +152,10 @@ void psInitDataBankLocate(PsCmdFile *file, s32 *arg1, s32 *arg2) {
     }
 }
 
-void psInitDataBank(s32 arg0, PsCmdFile *file, s32 *tex, s32 *refs, s32 *forms) {
-    if (arg0 < 0x40) {
+void psInitDataBank(s32 bank, PsCmdFile *file, s32 *tex, s32 *refs, s32 *forms) {
+    if (bank < 0x40) {
         psInitDataBankLocate(file, tex, forms);
-        psInitDataBankLoad(arg0, file, tex, refs, forms);
+        psInitDataBankLoad(bank, file, tex, refs, forms);
     }
 }
 

@@ -7,9 +7,9 @@
  /* 0x82C */
 
 
-void playerLose(struct Player *p, s32 arg1);
-void playerLeave(struct Player *p, s32 arg1);
-void playerDraw(struct Player *p, int arg1);
+void playerLose(struct Player *p, s32 noContinue);
+void playerLeave(struct Player *player, s32 gameOver);
+void playerDraw(struct Player *p, int unused1);
 void playerUpdate(struct Player *p, s32 unused1);
 
 #endif

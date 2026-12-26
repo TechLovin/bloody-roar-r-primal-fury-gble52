@@ -1312,15 +1312,15 @@ void boneRunCommands(Model *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
     }
 }
 
-void boneSetVec(Model *model, s32 arg1, u32 arg2, f32 *rot) {
+void boneSetVec(Model *model, s32 idx, u32 kind, f32 *rot) {
     BoneSlot *bones = model->bones;
     ModelJoint *joints = model->joints;
     BoneSlot *p;
     ModelJoint *q;
     if (bones == NULL) return;
-    p = &bones[arg1];
-    q = &joints[arg1];
-    switch (arg2) {
+    p = &bones[idx];
+    q = &joints[idx];
+    switch (kind) {
     case 0:
         p->rot[0] = rot[0];
         p->rot[1] = rot[1];
@@ -1409,17 +1409,17 @@ void vecFromRollDeg(f32 *out, f32 x) {
     out[2] = out[3] = 0.0f;
 }
 
-s32 boneClearRObj(Model *model, s32 arg1, s32 arg2) {
+s32 boneClearRObj(Model *model, s32 idx, s32 flags) {
     HSD_RObj *q;
     HSD_JObj *p;
     s32 ok;
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
-    if (arg1 >= model->count) {
+    if (idx >= model->count) {
         return 0;
     }
-    p = model->joints[arg1].jobj;
-    if (!(arg2 & 0x100)) {
+    p = model->joints[idx].jobj;
+    if (!(flags & 0x100)) {
         p = (p == NULL) ? NULL : p->parent;
     }
     if (p != NULL) {
@@ -1434,8 +1434,8 @@ s32 boneClearRObj(Model *model, s32 arg1, s32 arg2) {
                 ok = 0;
             }
             if (ok != 0) {
-                if (arg2 & 0x10) {
-                    if (arg2 & 1) {
+                if (flags & 0x10) {
+                    if (flags & 1) {
                         HSD_RObjSetFlags(q, 0x80000000);
                     } else {
                         fn_8015450C(q, 0x80000000);
@@ -1451,25 +1451,25 @@ s32 boneClearRObj(Model *model, s32 arg1, s32 arg2) {
     return 0;
 }
 
-void boneSetCommands(Model *model, s32 arg1, s32 arg2, s32 arg3) {
+void boneSetCommands(Model *model, s32 idx, s32 commands, s32 options) {
     BoneSlot *bones = model->bones;
     if (bones != NULL) {
-        BoneSlot *p = &bones[arg1];
+        BoneSlot *p = &bones[idx];
         p->flags |= 9;
-        p->commands = arg2;
-        if (arg3 & 1) {
-            bonePartEnable(&model->joints[arg1]);
+        p->commands = commands;
+        if (options & 1) {
+            bonePartEnable(&model->joints[idx]);
         }
-        if (arg3 & 2) {
+        if (options & 2) {
             p->flags |= 0x02000000;
         }
-        if (arg3 & 4) {
+        if (options & 4) {
             p->flags |= 0x4000;
         }
-        if (arg3 & 8) {
+        if (options & 8) {
             p->flags |= 0x8000;
         }
-        if (arg3 & 0x10) {
+        if (options & 0x10) {
             p->flags |= 0x20;
         }
     }
@@ -1479,38 +1479,38 @@ void bonePartEnable(ModelJoint *joint) {
     joint->flags |= 1;
 }
 
-void boneSetOptions(s32 arg0) {
-    boneOptions = arg0;
+void boneSetOptions(s32 options) {
+    boneOptions = options;
 }
 
-void boneOptionsOr(s32 arg0) {
-    boneOptions |= arg0;
+void boneOptionsOr(s32 options) {
+    boneOptions |= options;
 }
 
-void boneOptionsClear(s32 arg0) {
-    boneOptions &= ~arg0;
+void boneOptionsClear(s32 options) {
+    boneOptions &= ~options;
 }
 
-void boneFlagsOr(Model *model, s32 arg1, s32 arg2) {
+void boneFlagsOr(Model *model, s32 idx, s32 flags) {
     BoneSlot *c = model->bones;
-    c[arg1].flags |= arg2;
+    c[idx].flags |= flags;
 }
 
-void boneFlagsClear(Model *model, s32 arg1, s32 arg2) {
+void boneFlagsClear(Model *model, s32 idx, s32 flags) {
     BoneSlot *c = model->bones;
-    BoneSlot *e = &c[arg1];
+    BoneSlot *e = &c[idx];
     u32 v = e->flags;
-    e->flags = v & ~arg2;
+    e->flags = v & ~flags;
 }
 
-void boneModeOr(Model *model, s32 arg1, s32 arg2) {
-    BoneSlot *p = &model->bones[arg1];
-    p->mode |= arg2;
+void boneModeOr(Model *model, s32 idx, s32 mode) {
+    BoneSlot *p = &model->bones[idx];
+    p->mode |= mode;
 }
 
-void boneModeClear(Model *model, s32 arg1, s32 arg2) {
+void boneModeClear(Model *model, s32 idx, s32 mode) {
     BoneSlot *bones = model->bones;
-    bones[arg1].mode &= ~arg2;
+    bones[idx].mode &= ~mode;
 }
 
 
@@ -1565,22 +1565,22 @@ void boneInitSlots(BoneSlot *slots, s32 n, s32 unused) {
     }
 }
 
-void boneStartSwing(Model *model, BoneSwing *swing, s32 arg2, s32 arg3) {
+void boneStartSwing(Model *model, BoneSwing *swing, s32 idx, s32 enable) {
     BoneSlot *slot;
     Mtx m;
     f32 v[4];
     f32 d;
 
     if (model->bones == NULL) return;
-    slot = &model->bones[arg2];
+    slot = &model->bones[idx];
     slot->flags |= 0x17;
     vec4SetUnitX(slot->pos);
     vec4Zero(slot->vel);
     vecZero(slot->prevPos);
     slot->f5A = 0;
     slot->f54 = 0.0f;
-    if (arg3) {
-        model->joints[arg2].flags |= 1;
+    if (enable) {
+        model->joints[idx].flags |= 1;
     }
     slot->swing = swing;
     if (swing->unk10) {
@@ -1616,7 +1616,7 @@ void boneStartSwing(Model *model, BoneSwing *swing, s32 arg2, s32 arg3) {
         }
         rotToAxis(v, v);
         axisToMtx(v, m);
-        PSMTXConcat(model->joints[arg2].mtx, m, model->joints[arg2].mtx);
+        PSMTXConcat(model->joints[idx].mtx, m, model->joints[idx].mtx);
         vec4Zero(slot->rot);
         break;
     }
@@ -1675,12 +1675,12 @@ void vec4Lerp(f32 *a, f32 *b, f32 *c, f32 t) {
     Vec4Add((Vec4 *)c, (Vec4 *)a, (Vec4 *)d);
 }
 
-void axisToRot(f32 *arg0, f32 *arg1) {
-    f32 y = arg1[1];
-    arg0[1] = 0.0054931640625f * (f32)mathAtan2(arg1[2], y);
-    arg0[0] = 0.0054931640625f * (f32)mathAtan2(sqrtf(y * y + arg1[2] * arg1[2]), arg1[0]);
-    arg0[2] = 0.0f;
-    arg0[3] = arg1[3];
+void axisToRot(f32 *rot, f32 *axis) {
+    f32 y = axis[1];
+    rot[1] = 0.0054931640625f * (f32)mathAtan2(axis[2], y);
+    rot[0] = 0.0054931640625f * (f32)mathAtan2(sqrtf(y * y + axis[2] * axis[2]), axis[0]);
+    rot[2] = 0.0f;
+    rot[3] = axis[3];
 }
 
 void rotToAxis(f32 *out, f32 *in) {
@@ -1886,7 +1886,7 @@ void boneSetupParentMtx(BoneSlot *p, ModelJoint *joint) {
     }
 }
 
-void boneAddSpread(BoneSlot *slot, ModelJoint *joints, s32 arg2, f32 *arg3) {
+void boneAddSpread(BoneSlot *slot, ModelJoint *joints, s32 idx, f32 *dir) {
     f32 a[3];
     f32 b[3];
     BoneSwing *swing = slot->swing;
@@ -1900,16 +1900,16 @@ void boneAddSpread(BoneSlot *slot, ModelJoint *joints, s32 arg2, f32 *arg3) {
         a[0] *= 0.5f;
         a[1] *= 0.5f;
         a[2] *= 0.5f;
-        mtxGetTrans(jobjGetMtx(joints[arg2].jobj), (Vec *) b);
+        mtxGetTrans(jobjGetMtx(joints[idx].jobj), (Vec *) b);
         a[0] = b[0] - a[0];
         a[1] = b[1] - a[1];
         a[2] = b[2] - a[2];
         a[0] *= 0.75f;
         a[1] *= 0.75f;
         a[2] *= 0.75f;
-        arg3[0] = arg3[0] + a[0];
-        arg3[1] = arg3[1] + a[1];
-        arg3[2] = arg3[2] + a[2];
+        dir[0] = dir[0] + a[0];
+        dir[1] = dir[1] + a[1];
+        dir[2] = dir[2] + a[2];
     }
     if (swing->flags & 0x2000) {
         f32 s;
@@ -1920,9 +1920,9 @@ void boneAddSpread(BoneSlot *slot, ModelJoint *joints, s32 arg2, f32 *arg3) {
             a[0] = a[0] * s;
             a[1] = a[1] * s;
             a[2] = a[2] * s;
-            arg3[0] = arg3[0] + a[0];
-            arg3[1] = arg3[1] + a[1];
-            arg3[2] = arg3[2] + a[2];
+            dir[0] = dir[0] + a[0];
+            dir[1] = dir[1] + a[1];
+            dir[2] = dir[2] + a[2];
             break;
         }
     }
@@ -1935,7 +1935,7 @@ static inline void dirToAngle(f32 *out, f32 *in) {
     out[2] = 0.0f;
 }
 
-void boneLimitToJoint(BoneSlot *slot, ModelJoint *joints, s32 arg2) {
+void boneLimitToJoint(BoneSlot *slot, ModelJoint *joints, s32 idx) {
     f32 v[4];
     f32 w[4];
     BoneSwing *swing = slot->swing;
@@ -1944,7 +1944,7 @@ void boneLimitToJoint(BoneSlot *slot, ModelJoint *joints, s32 arg2) {
         i = swing->parent;
         if (i >= 0) {
             mtxGetTrans(jobjGetMtx(joints[i].jobj), (Vec *) v);
-            mtxGetTrans(jobjGetMtx(joints[arg2].jobj), (Vec *) w);
+            mtxGetTrans(jobjGetMtx(joints[idx].jobj), (Vec *) w);
             v[0] -= w[0];
             v[1] -= w[1];
             v[2] -= w[2];
@@ -2058,7 +2058,7 @@ void bonePushOut(Model *model, BoneSlot *slot, ModelJoint *unused2, f32 *out) {
     }
 }
 
-void boneKeepAboveGround(BoneSlot *slot, ModelJoint *joint, f32 *arg2) {
+void boneKeepAboveGround(BoneSlot *slot, ModelJoint *joint, f32 *dir) {
     f32 thr;
     f32 d;
     f32 t;
@@ -2096,11 +2096,11 @@ void boneKeepAboveGround(BoneSlot *slot, ModelJoint *joint, f32 *arg2) {
                 Vec4Set((Vec4 *)w, t, slot->f54, 0.0f, 0.0f);
                 a = ((s32)(182.04445f * w[0]) + 2) >> 2;
                 b = ((s32)(182.04445f * w[1]) + 2) >> 2;
-                angleToDir(arg2, a, b);
-                arg2[3] = w[3];
+                angleToDir(dir, a, b);
+                dir[3] = w[3];
             } else {
                 vecNormalize(v, v, 0x78);
-                mtxMultVec(arg2, sysWork.workMtx[1], v);
+                mtxMultVec(dir, sysWork.workMtx[1], v);
             }
             if (!(slot->flags & 0x40)) {
                 slot->flags |= 0x40;

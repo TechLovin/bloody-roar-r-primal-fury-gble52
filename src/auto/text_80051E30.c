@@ -96,7 +96,7 @@ static s16 selectVoices[19] = {
 static s32 selectStage = -1;
 static s32 selectOption = 4; /* handicap */
 
-ScrTask *selectCreate(s32 arg0) {
+ScrTask *selectCreate(s32 scriptArg) {
     s32 a;
     ScrTask *r;
     aramFileSetCacheFlags(0x2000);
@@ -112,7 +112,7 @@ ScrTask *selectCreate(s32 arg0) {
     aramFileSetCacheFlags(0);
     r = scrCreate((s32)("game/select01"), 3, 0);
     if (r != 0) {
-        r->script.threads[1].regs[0] = arg0;
+        r->script.threads[1].regs[0] = scriptArg;
     }
     return r;
 }
@@ -291,13 +291,13 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
     return 0;
 }
 
-int selectFindSlot(SelectWork *work, int arg1) {
+int selectFindSlot(SelectWork *work, int chr) {
     int i;
-    if (arg1 == 5) {
+    if (chr == 5) {
         return 5;
     }
     for (i = 0; i < 18; i++) {
-        if (arg1 == work->chars[i]) {
+        if (chr == work->chars[i]) {
             return i;
         }
     }
@@ -351,7 +351,7 @@ static inline int findStage(SelectWork *obj, int stage) {
 static s32 selectUnused;
 static s32 selectCount; /* times this screen was opened */
 
-s32 selectInit(SelectWork *obj, SelectView *par, s32 arg2) {
+s32 selectInit(SelectWork *obj, SelectView *par, s32 unused2) {
     int selectInitSprites();
     int i, j;
 
@@ -459,7 +459,7 @@ s32 selectInit(SelectWork *obj, SelectView *par, s32 arg2) {
     }
     selectClearWork(par);
     selectInitIcons(obj);
-    selectInitSprites(obj, par, arg2);
+    selectInitSprites(obj, par, unused2);
     if (gameWork.mode == 2 && gameWork.fightNo != 0) {
         obj->workFlags |= 0x40;
         obj->workFlags &= ~1;
@@ -941,7 +941,7 @@ static char *selectGaugeTexts[9] = {
 };
 static char *selectArrowText = ">";
 
-s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
+s32 selectSetOptions(SelectWork *work, SelectView *view, s32 op) {
     s32 x;
     s32 y;
     s32 gap;
@@ -965,7 +965,7 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
         y = 0xC2;
         gap = 8;
     }
-    switch (arg2) {
+    switch (op) {
     case 10:
         p = view->label[0];
         p->x = (x - p->w * 9) << 16;
@@ -1125,9 +1125,9 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
     return 0;
 }
 
-s32 selectChangeOption(SelectWork *work, SelectView *view, s32 arg2) {
+s32 selectChangeOption(SelectWork *work, SelectView *view, s32 delta) {
     Obj2d *p;
-    if (arg2 < 0) {
+    if (delta < 0) {
         p = view->arrow[0];
         p->destW = p->w;
         p->w = p->w << 1;
@@ -1137,7 +1137,7 @@ s32 selectChangeOption(SelectWork *work, SelectView *view, s32 arg2) {
         p->sizeTime = 4;
         p->colorTime = 4;
         p->animFlags |= 0x24;
-    } else if (arg2 > 0) {
+    } else if (delta > 0) {
         p = view->arrow[1];
         p->destW = p->w;
         p->w = p->w << 1;
@@ -1155,7 +1155,7 @@ s32 selectChangeOption(SelectWork *work, SelectView *view, s32 arg2) {
     case 1:
         sndRequest(0x300, 8, 0x7F00, 0);
         do {
-            work->stage += arg2;
+            work->stage += delta;
             if (work->stage < 0) {
                 work->stage = work->stageCount - 1;
             }
@@ -1164,11 +1164,11 @@ s32 selectChangeOption(SelectWork *work, SelectView *view, s32 arg2) {
             }
         } while (work->stages[work->stage] & 0x1000);
         selectSetOptions(work, view, 1);
-        selectSlideStage(work, view, arg2);
+        selectSlideStage(work, view, delta);
         break;
     case 2:
         sndRequest(0x300, 8, 0x7F00, 0);
-        selectOption += arg2;
+        selectOption += delta;
         if (selectOption < 1) {
             selectOption = 1;
         }
@@ -1189,7 +1189,7 @@ s32 selectChangeOption(SelectWork *work, SelectView *view, s32 arg2) {
         break;
     case 3:
         sndRequest(0x300, 8, 0x7F00, 0);
-        gameWork.roundTime += arg2;
+        gameWork.roundTime += delta;
         if (gameWork.roundTime < 0) {
             gameWork.roundTime = 4;
         }
@@ -1200,7 +1200,7 @@ s32 selectChangeOption(SelectWork *work, SelectView *view, s32 arg2) {
         break;
     case 4:
         sndRequest(0x300, 8, 0x7F00, 0);
-        gameWork.winsNeeded += arg2;
+        gameWork.winsNeeded += delta;
         if (gameWork.winsNeeded < 1) {
             gameWork.winsNeeded = 5;
         }
@@ -1213,7 +1213,7 @@ s32 selectChangeOption(SelectWork *work, SelectView *view, s32 arg2) {
     return 0;
 }
 
-s32 selectUpdateOptions(SelectWork *work, SelectView *view, s32 arg2) {
+s32 selectUpdateOptions(SelectWork *work, SelectView *view, s32 unused2) {
     u32 a = padStates[work->decider].repeat;
     u32 b;
     if ((a & 0x10008) && !(a & 0xC0003)) {
@@ -1227,7 +1227,7 @@ s32 selectUpdateOptions(SelectWork *work, SelectView *view, s32 arg2) {
                 view->option = 0;
             }
         } while (selectOptionShown(view, view->option) == 0);
-        selectMoveOption(work, view, arg2);
+        selectMoveOption(work, view, unused2);
     } else if ((a & 0x20004) && !(a & 0xC0003)) {
         sndRequest(0x300, 7, 0x7F00, 0);
         do {
@@ -1239,7 +1239,7 @@ s32 selectUpdateOptions(SelectWork *work, SelectView *view, s32 arg2) {
                 view->option = 0;
             }
         } while (selectOptionShown(view, view->option) == 0);
-        selectMoveOption(work, view, arg2);
+        selectMoveOption(work, view, unused2);
     }
     b = padStates[work->decider].repeat;
     if ((b & 0x80002) && !(b & 0x3000C)) {
@@ -1259,7 +1259,7 @@ s32 selectUpdateOptions(SelectWork *work, SelectView *view, s32 arg2) {
             if (selectDecideStage(work) != 0) {
                 sndRequest(0x300, 1, 0x7F00, 0);
                 view->option = 0;
-                selectMoveOption(work, view, arg2);
+                selectMoveOption(work, view, unused2);
                 selectSetOptions(work, view, 0x14);
                 return 1;
             }
@@ -1268,7 +1268,7 @@ s32 selectUpdateOptions(SelectWork *work, SelectView *view, s32 arg2) {
         }
         sndRequest(0x300, 1, 0x7F00, 0);
         view->option = 0;
-        selectMoveOption(work, view, arg2);
+        selectMoveOption(work, view, unused2);
         selectSetOptions(work, view, 0x14);
         return 1;
     }
@@ -1336,7 +1336,7 @@ static inline s32 hasNextScene55BD0(void) {
     }
 }
 
-s32 selectUpdate(SelectWork *work, SelectView *view, s32 arg2) {
+s32 selectUpdate(SelectWork *work, SelectView *view, s32 unused2) {
     s32 j;
     s32 n;
     if (checkAbort55BD0(work, view) != 0) {
@@ -1348,7 +1348,7 @@ s32 selectUpdate(SelectWork *work, SelectView *view, s32 arg2) {
         work->busyCount = 0;
         n = 0;
         for (j = 0; j < gameWork.playerMax; j++) {
-            if (selectPlayer(work, view, j, arg2) > 0) {
+            if (selectPlayer(work, view, j, unused2) > 0) {
                 n++;
             }
         }
@@ -1360,10 +1360,10 @@ s32 selectUpdate(SelectWork *work, SelectView *view, s32 arg2) {
             work->state++;
         }
         if (view->flags & 0x30) {
-            selectAnimRandom(work, view, arg2);
+            selectAnimRandom(work, view, unused2);
         }
         if (view->flags & 0xC000000) {
-            selectAnimHidden(work, view, arg2);
+            selectAnimHidden(work, view, unused2);
         }
         break;
     case 1:
@@ -1377,7 +1377,7 @@ s32 selectUpdate(SelectWork *work, SelectView *view, s32 arg2) {
                 view->wait[0] = 30;
                 work->state = 3;
             } else if (hasNextScene55BD0()) {
-                selectOpenOptions(work, view, arg2);
+                selectOpenOptions(work, view, unused2);
                 work->state = 5;
             } else {
                 work->state = 0xF0;
@@ -1404,7 +1404,7 @@ s32 selectUpdate(SelectWork *work, SelectView *view, s32 arg2) {
                 taskSendAll(0x100);
             }
             if (hasNextScene55BD0()) {
-                selectOpenOptions(work, view, arg2);
+                selectOpenOptions(work, view, unused2);
                 work->state = 5;
             } else {
                 work->state = 0xF0;
@@ -1416,7 +1416,7 @@ s32 selectUpdate(SelectWork *work, SelectView *view, s32 arg2) {
     case 5:
         if (view->wait[0] != 0) {
             view->wait[0] -= 1;
-        } else if (selectUpdateOptions(work, view, arg2) > 0) {
+        } else if (selectUpdateOptions(work, view, unused2) > 0) {
             work->state++;
         }
         break;
@@ -3085,22 +3085,22 @@ s32 selectMoveOption(SelectWork *unused0, SelectView *view, s32 unused2) {
     return 0;
 }
 
-s32 selectSlideStage(SelectWork *work, SelectView *view, s32 arg2) {
-    int sp1C[2] = { 1, 2 };
-    int sp14[2] = { 0x140, -0x140 };
+s32 selectSlideStage(SelectWork *work, SelectView *view, s32 dir) {
+    int picIdx[2] = { 1, 2 };
+    int offsets[2] = { 0x140, -0x140 };
     Obj2d* a;
     Obj2d* b;
 
     if (view->flags & 0x2000) {
-        sp1C[0] = 2;
-        sp1C[1] = 1;
+        picIdx[0] = 2;
+        picIdx[1] = 1;
         view->flags &= ~0x2000;
     } else {
         view->flags |= 0x2000;
     }
-    if (arg2 == 1) {
-        sp14[0] = -0x140;
-        sp14[1] = 0x140;
+    if (dir == 1) {
+        offsets[0] = -0x140;
+        offsets[1] = 0x140;
     }
     a = view->stageName;
     a->color = 0;
@@ -3108,18 +3108,18 @@ s32 selectSlideStage(SelectWork *work, SelectView *view, s32 arg2) {
     a->text = selectStageNames[work->stage];
     a->colorTime = 0x14;
     a->animFlags |= 4;
-    a = view->stagePics[sp1C[0]];
+    a = view->stagePics[picIdx[0]];
     a->x = 0x1400000;
     a->y = 0xA00000;
-    a->destX = (sp14[0] + 0x140) << 16;
+    a->destX = (offsets[0] + 0x140) << 16;
     a->destY = 0xA00000;
     a->posTime = 0x14;
     a->animFlags |= 0x2000000;
-    b = view->stagePics[sp1C[1]];
+    b = view->stagePics[picIdx[1]];
     b->tex = 4;
     b->image = selectStagePics[work->stage];
     b->palette = selectStagePics[work->stage];
-    b->x = (sp14[1] + 0x140) << 16;
+    b->x = (offsets[1] + 0x140) << 16;
     b->y = 0xA00000;
     b->destX = 0x1400000;
     b->destY = 0xA00000;

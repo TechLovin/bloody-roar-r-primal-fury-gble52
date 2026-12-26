@@ -237,8 +237,8 @@ void HSD_SetupTevStageAll(HSD_TevDesc *desc) {
     stateNumTevStages = 0;
 }
 
-s32 HSD_Channel2Num(s32 arg0) {
-    switch (arg0) {
+s32 HSD_Channel2Num(s32 chan) {
+    switch (chan) {
     case 0: return 1;
     case 1: return 2;
     case 2: return 1;
@@ -251,8 +251,8 @@ s32 HSD_Channel2Num(s32 arg0) {
     return 0;
 }
 
-s32 HSD_Index2TevStage(u32 arg0) {
-    switch (arg0) {
+s32 HSD_Index2TevStage(u32 idx) {
+    switch (idx) {
     case 0: return 0;
     case 1: return 1;
     case 2: return 2;
@@ -274,8 +274,8 @@ s32 HSD_Index2TevStage(u32 arg0) {
     return 15;
 }
 
-s32 HSD_TevStage2Index(u32 arg0) {
-    switch (arg0) {
+s32 HSD_TevStage2Index(u32 stage) {
+    switch (stage) {
     case 0: return 0;
     case 1: return 1;
     case 2: return 2;
@@ -297,8 +297,8 @@ s32 HSD_TevStage2Index(u32 arg0) {
     return 0;
 }
 
-s32 HSD_TevStage2Num(u32 arg0) {
-    switch (arg0) {
+s32 HSD_TevStage2Num(u32 stage) {
+    switch (stage) {
     case 0: return 1;
     case 1: return 2;
     case 2: return 3;
@@ -330,8 +330,8 @@ void HSD_SetTevRegAll(void) {
     }
 }
 
-s32 HSD_TexCoordID2Num(s32 arg0) {
-    switch (arg0) {
+s32 HSD_TexCoordID2Num(s32 coord) {
+    switch (coord) {
     case 0: return 1;
     case 1: return 2;
     case 2: return 3;

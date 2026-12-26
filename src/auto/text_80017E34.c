@@ -886,29 +886,29 @@ done:
     return 1;
 }
 
-void colProjectPointSide(ColShape *obj, f32 *arg1, f32 *arg2) {
+void colProjectPointSide(ColShape *obj, f32 *point, f32 *dst) {
     switch (obj->flags) {
     case 0x800000:
-        Vec3_set(arg2, obj->start[0], arg1[1], arg1[2]);
+        Vec3_set(dst, obj->start[0], point[1], point[2]);
         break;
     case 0x2000000:
-        Vec3_set(arg2, obj->end[0], arg1[1], arg1[2]);
+        Vec3_set(dst, obj->end[0], point[1], point[2]);
         break;
     case 0x4000000:
-        Vec3_set(arg2, arg1[0], obj->start[1], arg1[2]);
+        Vec3_set(dst, point[0], obj->start[1], point[2]);
         break;
     case 0x8000000:
-        Vec3_set(arg2, arg1[0], obj->end[1], arg1[2]);
+        Vec3_set(dst, point[0], obj->end[1], point[2]);
         break;
     case 0x400000:
-        Vec3_set(arg2, arg1[0], arg1[1], obj->start[2]);
+        Vec3_set(dst, point[0], point[1], obj->start[2]);
         break;
     case 0x1000000:
-        Vec3_set(arg2, arg1[0], arg1[1], obj->end[2]);
+        Vec3_set(dst, point[0], point[1], obj->end[2]);
         break;
     }
     if (obj->mtx != 0) {
-        PSMTXMultVec(obj->mtx, (Vec *) arg2, (Vec *) arg2);
+        PSMTXMultVec(obj->mtx, (Vec *) dst, (Vec *) dst);
     }
 }
 
@@ -917,8 +917,8 @@ void fn_8001A3A4(ColShape *unused0, f32 *unused1, void *unused2) {
     colProjectPointSide();
 }
 
-s32 txgLoad(s32 arg0, s32 arg1) {
-    Asset *r = assetLoad(arg0, arg1 | 8);
+s32 txgLoad(s32 path, s32 flags) {
+    Asset *r = assetLoad(path, flags | 8);
     if (r == NULL) {
         return 0;
     }

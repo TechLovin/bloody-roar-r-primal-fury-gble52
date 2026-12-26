@@ -49,11 +49,11 @@ void cmdClear(Chr *base) {
     }
 }
 
-void cmdSetScript(Chr *chr, s32 arg1) {
-    chr->cmdScript = (u32 *) arg1;
+void cmdSetScript(Chr *chr, s32 script) {
+    chr->cmdScript = (u32 *) script;
 }
 
-void cmdUpdate(Chr *chr, int arg1) {
+void cmdUpdate(Chr *chr, int unused1) {
     u16 *p;
     s32 cur;
     s32 i;

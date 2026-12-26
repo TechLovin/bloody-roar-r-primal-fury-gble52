@@ -136,18 +136,18 @@ static f32 angle_toDegrees(f32 angle) {
     return 0.0054931640625f * angle;
 }
 
-void axisToEuler(f32 *arg0, f32 *arg1) {
-    arg0[2] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(arg1[1], arg1[0]);
-    arg0[1] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(-arg1[2], sqrtf(arg1[1] * arg1[1] + arg1[0] * arg1[0]));
-    arg0[0] = 0.017453292f * arg1[3];
+void axisToEuler(f32 *euler, f32 *axis) {
+    euler[2] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(axis[1], axis[0]);
+    euler[1] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(-axis[2], sqrtf(axis[1] * axis[1] + axis[0] * axis[0]));
+    euler[0] = 0.017453292f * axis[3];
 }
 
-void mathAxisToRot(f32 *arg0, f32 *arg1) {
-    f32 y = arg1[1];
-    arg0[1] = 0.0054931640625f * (f32) mathAtan2(arg1[2], y);
-    arg0[0] = 0.0054931640625f * (f32) mathAtan2(sqrtf(y * y + arg1[2] * arg1[2]), arg1[0]);
-    arg0[2] = 0.0f;
-    arg0[3] = arg1[3];
+void mathAxisToRot(f32 *rot, f32 *axis) {
+    f32 y = axis[1];
+    rot[1] = 0.0054931640625f * (f32) mathAtan2(axis[2], y);
+    rot[0] = 0.0054931640625f * (f32) mathAtan2(sqrtf(y * y + axis[2] * axis[2]), axis[0]);
+    rot[2] = 0.0f;
+    rot[3] = axis[3];
 }
 
 void mathRotToAxis(f32 *out, f32 *in) {

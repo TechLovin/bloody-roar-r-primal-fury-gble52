@@ -101,7 +101,7 @@ void HSD_TExpAlphaOp(HSD_TExp *texp, u32 op, s8 bias, s8 scale, u8 clamp);
 void HSD_TExpColorIn(HSD_TExp *texp, s32 sel_a, HSD_TExp *exp_a, s32 sel_b, HSD_TExp *exp_b, s32 sel_c, HSD_TExp *exp_c, s32 sel_d, HSD_TExp *exp_d);
 void HSD_TExpAlphaIn(HSD_TExp *texp, s32 sel_a, HSD_TExp *exp_a, s32 sel_b, HSD_TExp *exp_b, s32 sel_c, HSD_TExp *exp_c, s32 sel_d, HSD_TExp *exp_d);
 void HSD_TExpOrder(HSD_TExp *texp, struct HSD_TObj *tex, s32 chan);
-void TExp2TevDesc(HSD_TExp *texp, HSD_TExpTevDesc *desc, s32 *init_cprev, s32 *init_aprev);
+void TExp2TevDesc(HSD_TExp *texp, HSD_TExpTevDesc *tdesc, s32 *init_cprev, s32 *init_aprev);
 void HSD_TExpSetupTev(HSD_TExpTevDesc *tevdesc, HSD_TExp *texp);
 s32 HSD_TExpCompile(HSD_TExp *texp, HSD_TExpTevDesc **tevdesc, HSD_TExp **texp_list);
 void HSD_TExpFreeTevDesc(HSD_TExpTevDesc *tevdesc);

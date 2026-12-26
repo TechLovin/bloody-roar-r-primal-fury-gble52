@@ -12,8 +12,8 @@ s32 vecGetPitch(Vec *v);
 void vecFromAngles(f32 *out, s32 x, s32 y);
 void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale);
 void vecBounce(f32 *v, f32 *w, f32 k);
-void axisToEuler(f32 *arg0, f32 *arg1);
-void mathAxisToRot(f32 *arg0, f32 *arg1);
+void axisToEuler(f32 *euler, f32 *axis);
+void mathAxisToRot(f32 *rot, f32 *axis);
 void mathRotToAxis(f32 *out, f32 *in);
 
 #endif

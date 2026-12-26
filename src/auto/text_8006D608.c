@@ -760,7 +760,7 @@ u32 *scrOpShort(Script *script, ScrThread *thread, u32 *pc) {
     s32 *b;
     char buf[0x100];
     s32 n;
-    s32 *spA;
+    s32 *dst;
     switch ((*pc >> 16) & 0xFF) {
     case 0:
         pc = scrGetOperand(script, thread, &a, pc);
@@ -891,9 +891,9 @@ u32 *scrOpShort(Script *script, ScrThread *thread, u32 *pc) {
         break;
     }
     case 22:
-        pc = scrGetTwoOperands(script, thread, &spA, &b, pc);
-        *spA = *(s16 *)b;
-        thread->cond = *spA;
+        pc = scrGetTwoOperands(script, thread, &dst, &b, pc);
+        *dst = *(s16 *)b;
+        thread->cond = *dst;
         break;
     }
     return pc;

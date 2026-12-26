@@ -17,7 +17,7 @@ static char lbl_8017E4F0[72] = {
     0, 0,
 };
 
-void gaugeAdd(Chr *chr, s32 arg1) {
+void gaugeAdd(Chr *chr, s32 amount) {
     s32 cur;
     s32 v;
     s32 n;
@@ -25,7 +25,7 @@ void gaugeAdd(Chr *chr, s32 arg1) {
     cur = chr->beast;
     if (cur >= 0 && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
         if (chr->form / 16 == 3) {
-            v = (s32)((f32)cur + (f32)arg1);
+            v = (s32)((f32)cur + (f32)amount);
         } else {
             n = chr->hitCount + chr->addedHits;
             if (n > 1) {
@@ -33,12 +33,12 @@ void gaugeAdd(Chr *chr, s32 arg1) {
                 if (m > 10) {
                     m = 10;
                 }
-                arg1 = (s32)((f32)arg1 * (1.0f + 0.125f * (f32)m));
+                amount = (s32)((f32)amount * (1.0f + 0.125f * (f32)m));
             }
             if (chr->damage * 100 / chr->maxLife > 0x50) {
-                v = (s32)(3.0f * (f32)arg1 + (f32)cur);
+                v = (s32)(3.0f * (f32)amount + (f32)cur);
             } else {
-                v = (s32)((f32)cur + (f32)arg1);
+                v = (s32)((f32)cur + (f32)amount);
             }
             if (cur < 0x1E00 && v >= 0x1E00) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
@@ -70,11 +70,11 @@ void gaugeAdd(Chr *chr, s32 arg1) {
 }
 
 /* gaugeAdd's counterpart for negative amounts: no scaling, stops at -1 */
-static inline void drainGauge(Chr *chr, s32 arg1) {
+static inline void drainGauge(Chr *chr, s32 amount) {
     s32 cur = chr->beast;
     if (cur >= 0 && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
-        s32 v = (s32)((f32)cur + (f32)arg1);
-        if ((s32)((f32)cur + (f32)arg1) < 0) {
+        s32 v = (s32)((f32)cur + (f32)amount);
+        if ((s32)((f32)cur + (f32)amount) < 0) {
             v = -1;
         }
         chr->beast = v;
@@ -96,7 +96,7 @@ static inline s32 hasGauge(Chr *chr) {
     return 1;
 }
 
-s32 lifeUpdate(Chr *chr, s32 arg1) {
+s32 lifeUpdate(Chr *chr, s32 unused1) {
     s32 ret = 0;
 
     if (chr->damage >= 0 && !(chr->moveSetFlags & 0x810000)) {
@@ -213,7 +213,7 @@ void gaugeAddMiss(Chr *chr, s32 unused1) {
     }
 }
 
-void gaugeSetMax(Chr *chr, int arg1) {
+void gaugeSetMax(Chr *chr, int unused1) {
     s32 v;
     s32 add;
     s32 f;
@@ -237,13 +237,13 @@ void gaugeSetMax(Chr *chr, int arg1) {
     chr->beast = 0x3BFF;
 }
 
-void lifeRecover(Chr *chr, s32 arg1) {
+void lifeRecover(Chr *chr, s32 amount) {
     if (chr->damage >= 0 && !(chr->moveSetFlags & 0x810000)) {
         s32 f = chr->chrState;
         if ((f & 1) && !(f & 8)) {
-            chr->damage -= arg1;
-            chr->fixedDamage -= arg1;
-            chr->shownDamage -= arg1;
+            chr->damage -= amount;
+            chr->fixedDamage -= amount;
+            chr->shownDamage -= amount;
             if (chr->damage < 0) chr->damage = 0;
             if (chr->fixedDamage < 0) chr->fixedDamage = 0;
             if (chr->shownDamage < 0) chr->shownDamage = 0;

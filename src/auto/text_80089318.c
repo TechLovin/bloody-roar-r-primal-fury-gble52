@@ -19,82 +19,82 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
-Obj2d *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+Obj2d *obj2dCreate(s32 *def, s32 script, s32 handle, s32 first) {
     Obj2d *d;
-    f32 *sf = (f32 *)arg0;
-    if (arg3 == 0) {
+    f32 *sf = (f32 *)def;
+    if (first == 0) {
         d = (Obj2d *) taskCreate(0x14, obj2dTask, sizeof(Obj2d));
     } else {
         d = (Obj2d *) taskCreateFirst(0x14, obj2dTask, sizeof(Obj2d));
     }
     if (d != NULL) {
         memset(d, 0, sizeof(Obj2d));
-        d->script = (Script *) arg1;
-        d->flags = arg0[0] | arg0[1];
-        d->handle = (s32 *) arg2;
+        d->script = (Script *) script;
+        d->flags = def[0] | def[1];
+        d->handle = (s32 *) handle;
         switch (d->flags & 0x7F) {
         case 1:
         case 4:
-            d->x = arg0[2];
-            d->y = arg0[3];
-            d->w = (u8)arg0[4];
-            d->h = (u8)arg0[5];
-            d->depth = (u8)arg0[6];
-            d->color = arg0[7];
-            d->drawFlags = arg0[8];
-            d->text = (char *) (arg0 + 9);
+            d->x = def[2];
+            d->y = def[3];
+            d->w = (u8)def[4];
+            d->h = (u8)def[5];
+            d->depth = (u8)def[6];
+            d->color = def[7];
+            d->drawFlags = def[8];
+            d->text = (char *) (def + 9);
             break;
         case 2:
         case 8:
-            d->x = arg0[2];
-            d->y = arg0[3];
-            d->w = (u8)arg0[4];
-            d->h = (u8)arg0[5];
-            d->depth = (u8)arg0[6];
-            d->color = arg0[7];
-            d->drawFlags = arg0[8];
-            d->number = arg0[9];
-            d->digits = arg0[10];
+            d->x = def[2];
+            d->y = def[3];
+            d->w = (u8)def[4];
+            d->h = (u8)def[5];
+            d->depth = (u8)def[6];
+            d->color = def[7];
+            d->drawFlags = def[8];
+            d->number = def[9];
+            d->digits = def[10];
             break;
         case 0x10:
         case 0x20:
-            d->texId = arg0[2];
-            d->layer = arg0[3];
-            d->tex = arg0[4];
-            d->image = arg0[5];
-            d->palette = arg0[6];
-            d->x = arg0[7];
-            d->y = arg0[8];
-            d->w = (s16)arg0[9];
-            d->h = (s16)arg0[10];
-            d->color = arg0[11];
+            d->texId = def[2];
+            d->layer = def[3];
+            d->tex = def[4];
+            d->image = def[5];
+            d->palette = def[6];
+            d->x = def[7];
+            d->y = def[8];
+            d->w = (s16)def[9];
+            d->h = (s16)def[10];
+            d->color = def[11];
             d->scale = sf[12];
             d->rotX = sf[13];
             d->rotY = sf[14];
             d->rotZ = sf[15];
-            d->drawFlags = arg0[16];
+            d->drawFlags = def[16];
             if (d->drawFlags & 0x1000) {
-                memcpy(d->uv, arg0 + 0x11, 0x20);
+                memcpy(d->uv, def + 0x11, 0x20);
             }
             break;
         case 0x40:
-            d->primFlags = arg0[2];
+            d->primFlags = def[2];
             d->pos3d[0] = sf[3];
             d->pos3d[1] = sf[4];
             d->pos3d[2] = sf[5];
             d->size3d[0] = sf[6];
             d->size3d[1] = sf[7];
-            d->color = arg0[8];
-            d->primTex = arg0[9];
-            d->primImage = arg0[10];
+            d->color = def[8];
+            d->primTex = def[9];
+            d->primImage = def[10];
             d->rotZ = sf[11];
-            d->drawFlags = (u16)arg0[12];
+            d->drawFlags = (u16)def[12];
             if (d->primFlags & 0x10) {
-                memcpy(d->uv, arg0 + 0xD, 0x20);
+                memcpy(d->uv, def + 0xD, 0x20);
             }
             break;
         case 0x80:
-            d->number = arg0[2];
+            d->number = def[2];
             d->values[0] = sf[3];
             d->values[1] = sf[4];
             d->values[2] = sf[5];
@@ -109,18 +109,18 @@ Obj2d *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 /* Debug report, compiled out in the release build: only the arguments are evaluated. */
 #define STATE_REPORT (void)
 
-s32 obj2dTask(s32 *arg0, u32 arg1) {
-    Obj2d *obj = (Obj2d *)arg0;
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+s32 obj2dTask(s32 *task, u32 msg) {
+    Obj2d *obj = (Obj2d *)task;
+    if (msg != 0) {
+        if (msg & 1) {
             obj->state = 0xF0;
             return 1;
         }
-        if (arg1 & 0x40000000) {
+        if (msg & 0x40000000) {
             obj->state = 0xF8;
             return 1;
         }
-        if (arg1 & 0x80000000) {
+        if (msg & 0x80000000) {
             obj->state = 1;
             return 1;
         }
@@ -145,7 +145,7 @@ s32 obj2dTask(s32 *arg0, u32 arg1) {
             return 0;
         }
         if (pauseState.active == 0 || (obj->flags & 0x100)) {
-            obj2dUpdate((Obj2d *) arg0);
+            obj2dUpdate((Obj2d *) task);
         }
         if (obj->flags & 0x10) {
             if (!(dbgOptions.flags & DBG_GAUGE)) {
@@ -164,14 +164,14 @@ s32 obj2dTask(s32 *arg0, u32 arg1) {
                 return 0;
             }
         }
-        obj2dDraw(arg0);
+        obj2dDraw(task);
         break;
     case 0xF0:
         obj->state = 0xF1;
     case 0xF1:
         *obj->handle = 0;
         obj->state = -1;
-        taskDelete(arg0);
+        taskDelete(task);
         break;
     }
     return 0;
@@ -691,49 +691,49 @@ void obj2dUpdate(Obj2d *obj) {
 }
 
 void obj2dDraw(void *p) {
-    Obj2d *arg0 = p;
-    switch (arg0->flags & 0x7F) {
+    Obj2d *obj = p;
+    switch (obj->flags & 0x7F) {
     case 1:
-        textPutPos(arg0->x >> 16, arg0->y >> 16);
-        textPutSizeDepth(arg0->w, arg0->h, arg0->depth);
-        textPutColor(arg0->color);
-        textPutFlagsOr(arg0->drawFlags);
-        textPutStringPtr(arg0->text);
-        textPutFlagsAnd(~arg0->drawFlags);
+        textPutPos(obj->x >> 16, obj->y >> 16);
+        textPutSizeDepth(obj->w, obj->h, obj->depth);
+        textPutColor(obj->color);
+        textPutFlagsOr(obj->drawFlags);
+        textPutStringPtr(obj->text);
+        textPutFlagsAnd(~obj->drawFlags);
         break;
     case 2:
-        textPutPos(arg0->x >> 16, arg0->y >> 16);
-        textPutSizeDepth(arg0->w, arg0->h, arg0->depth);
-        textPutColor(arg0->color);
-        textPutFlagsOr(arg0->drawFlags);
-        textPutNumber(arg0->number, arg0->digits);
-        textPutFlagsAnd(~arg0->drawFlags);
+        textPutPos(obj->x >> 16, obj->y >> 16);
+        textPutSizeDepth(obj->w, obj->h, obj->depth);
+        textPutColor(obj->color);
+        textPutFlagsOr(obj->drawFlags);
+        textPutNumber(obj->number, obj->digits);
+        textPutFlagsAnd(~obj->drawFlags);
         break;
     case 0x80:
         break;
     case 0x10:
     case 0x20:
-        if (arg0->flags & 0x20000) {
-            spriteBeginCentered(arg0->texId, arg0->layer);
+        if (obj->flags & 0x20000) {
+            spriteBeginCentered(obj->texId, obj->layer);
         } else {
-            spriteBegin(arg0->texId, arg0->layer);
+            spriteBegin(obj->texId, obj->layer);
         }
-        spriteCurSetTex(arg0->tex, arg0->image, arg0->palette);
-        spriteCurSetTexFlags(arg0->texFlags);
-        spriteCurSetPos(arg0->x / 65536, arg0->y / 65536);
-        spriteCurSetSize(arg0->w, arg0->h);
-        spriteCurSetZ(arg0->z);
-        spriteCurSetColor(arg0->color);
-        spriteCurSetScale(arg0->scale);
-        spriteCurSetRot(arg0->rotX, 0x200);
-        spriteCurSetRot(arg0->rotY, 0x400);
-        spriteCurSetRot(arg0->rotZ, 0x800);
-        spriteCurSetUV(arg0->uv);
-        spriteCurFlagsOr(arg0->drawFlags);
+        spriteCurSetTex(obj->tex, obj->image, obj->palette);
+        spriteCurSetTexFlags(obj->texFlags);
+        spriteCurSetPos(obj->x / 65536, obj->y / 65536);
+        spriteCurSetSize(obj->w, obj->h);
+        spriteCurSetZ(obj->z);
+        spriteCurSetColor(obj->color);
+        spriteCurSetScale(obj->scale);
+        spriteCurSetRot(obj->rotX, 0x200);
+        spriteCurSetRot(obj->rotY, 0x400);
+        spriteCurSetRot(obj->rotZ, 0x800);
+        spriteCurSetUV(obj->uv);
+        spriteCurFlagsOr(obj->drawFlags);
         spriteCurClear();
         break;
     case 0x40:
-        primAddSprite(arg0->primFlags, arg0->pos3d, arg0->size3d, arg0->color, arg0->primTex, arg0->primImage, arg0->uv, arg0->rotZ, arg0->drawFlags);
+        primAddSprite(obj->primFlags, obj->pos3d, obj->size3d, obj->color, obj->primTex, obj->primImage, obj->uv, obj->rotZ, obj->drawFlags);
         break;
     }
 }

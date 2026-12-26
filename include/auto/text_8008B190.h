@@ -19,7 +19,7 @@ typedef struct DebugCam {
 void versusTestInit(void);
 void versusTestExit(void);
 void versusTestCreate(void);
-s32 versusTestTask(s32 *arg0, u32 arg1);
+s32 versusTestTask(s32 *task, u32 msg);
 void fn_8008B5EC(void);
 void versusTestCamCreate(void);
 HSD_CObj *versusTestCamLoad(void);
@@ -40,13 +40,13 @@ void versusTestEditName1(void);
 void versusTestEditName2(void);
 void versusTestEditPlate1(void);
 void versusTestEditPlate2(void);
-void versusTestDrawChr(s32 arg0);
-void versusTestDrawChrMirror(s32 arg0);
-void versusTestDrawName(s32 arg0);
-void versusTestDrawNameMirror(s32 arg0);
-void versusTestDrawPlate(s32 arg0);
-void versusTestDrawPlateMirror(s32 arg0);
+void versusTestDrawChr(s32 side);
+void versusTestDrawChrMirror(s32 side);
+void versusTestDrawName(s32 side);
+void versusTestDrawNameMirror(s32 side);
+void versusTestDrawPlate(s32 side);
+void versusTestDrawPlateMirror(s32 side);
 void versusTestDrawStage(void);
-void versusTestDrawBack(s32 arg0);
+void versusTestDrawBack(s32 halves);
 
 #endif

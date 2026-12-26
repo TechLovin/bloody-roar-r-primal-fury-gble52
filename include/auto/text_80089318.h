@@ -69,7 +69,7 @@ typedef struct Obj2d {
     /* 0x12C */ f32 values[4];
     /* 0x13C */ f32 destValues[4];
 } Obj2d;Obj2d *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 obj2dTask(s32 *arg0, u32 arg1);
+s32 obj2dTask(s32 *task, u32 msg);
 void obj2dUpdate(Obj2d *obj);
 void obj2dDraw(void *p);
 

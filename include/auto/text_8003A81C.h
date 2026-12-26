@@ -13,7 +13,7 @@ void inputInit(Chr *chr, s32 unused);
 s32 inputCheckGuard(Chr *arg0, s32 arg1);
 void inputResetGuard(Chr *arg0);
 void inputUpdateTimers(Chr *chr, s32 unused);
-void inputUpdateHistory(Chr *p, int unused);
+void inputUpdateHistory(Chr *obj, int unused);
 void inputUpdate(Chr *chr, int arg1);
 void inputPrint(Chr *arg0, s32 unused);
 void inputPrintHistory(Chr *chr, s32 unused);

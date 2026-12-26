@@ -5,7 +5,7 @@
 
 extern s32 osHeapBlockCount;
 
-void dbgReportStats(s32 arg0);
+void dbgReportStats(s32 level);
 void sysReset(void);
 void sysCheckReset(void);
 void dbgPanic(void *fmt, ...);
@@ -13,6 +13,6 @@ void *dbgInitMemGraph(void);
 void dbgPrintMemory(void);
 void dbgReportMemory(void);
 s32 randGet(void);
-void randSeed(s32 arg0);
+void randSeed(s32 seed);
 
 #endif

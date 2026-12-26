@@ -945,9 +945,9 @@ DSError TRKTargetSupportRequest(void) {
     return err;
 }
 
-DSError TRKTargetFlushCache(u8 arg0, u32 addr, u32 arg2) {
-    if (addr < arg2) {
-        TRK_flush_cache(addr, arg2 - addr);
+DSError TRKTargetFlushCache(u8 unused0, u32 addr, u32 end) {
+    if (addr < end) {
+        TRK_flush_cache(addr, end - addr);
         return DS_NoError;
     }
 

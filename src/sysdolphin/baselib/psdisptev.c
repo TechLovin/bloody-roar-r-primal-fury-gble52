@@ -24,12 +24,12 @@ void psSetupTevInvalidState(void) {
     psTevState = -1;
 }
 
-void psSetupTev(int *arg0) {
-    if ((arg0[1] & 0x80100480) != psTevState) {
-    psTevState = arg0[1] & 0x80100480;
+void psSetupTev(int *particle) {
+    if ((particle[1] & 0x80100480) != psTevState) {
+    psTevState = particle[1] & 0x80100480;
     switch (psTevState) {
     case 0x80000080:
-        arg0[1] &= ~0x80;
+        particle[1] &= ~0x80;
         psTevState &= ~0x80;
     case 0x80000000:
         GXSetNumTevStages(2); GXSetNumTexGens(0); GXSetTevOrder(0, 0xff, 0xff, 4);
@@ -37,7 +37,7 @@ void psSetupTev(int *arg0) {
         GXSetTevColorIn(1, 0xf, 2, 0, 0xf); GXSetTevAlphaIn(1, 7, 1, 0, 7);
         break;
     case 0x80:
-        arg0[1] &= ~0x80;
+        particle[1] &= ~0x80;
         psTevState &= ~0x80;
     case 0:
         GXSetNumTevStages(1); GXSetNumTexGens(0); GXSetTevOrder(0, 0xff, 0xff, 4);
@@ -80,14 +80,14 @@ void psSetupTev(int *arg0) {
         GXSetTevColorIn(2, 0xf, 0xa, 0, 0xf); GXSetTevAlphaIn(2, 7, 5, 0, 7);
         break;
     case 0x100080:
-        arg0[1] &= ~0x80;
+        particle[1] &= ~0x80;
         psTevState &= ~0x80;
     case 0x100000:
         GXSetNumTevStages(1); GXSetNumTexGens(0); GXSetTevOrder(0, 0xff, 0xff, 4);
         GXSetTevColorIn(0, 0xa, 0xf, 0xf, 0xf); GXSetTevAlphaIn(0, 5, 7, 7, 7);
         break;
     case 0x80100080:
-        arg0[1] &= ~0x80;
+        particle[1] &= ~0x80;
         psTevState &= ~0x80;
     case 0x80100000:
         GXSetNumTevStages(2); GXSetNumTexGens(0); GXSetTevOrder(0, 0xff, 0xff, 4);

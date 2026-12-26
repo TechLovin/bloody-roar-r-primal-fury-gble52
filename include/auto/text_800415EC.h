@@ -13,7 +13,7 @@ typedef struct CmdEntry {
     /* 0x0C */ f32 dist;
     /* 0x10 */ s32 steps;
 } CmdEntry;
-void spAtkUpdate(Chr *p, int arg1);
+void spAtkUpdate(Chr *p, int unused1);
 void chrPrintSpAtk(Chr *chr, s32 unused1);
 void chrPrintJpAtk(Chr *chr, s32 unused1);
 void chrPrintThrow(Chr *chr, s32 unused1);

@@ -82,15 +82,15 @@ static inline s32 hostCheck_b(s32 v) {
     return 0;
 }
 
-BOOL hostEnumCallback(s32 arg0) {
-    hostDevice = arg0;
+BOOL hostEnumCallback(s32 device) {
+    hostDevice = device;
     return 0;
 }
 
-void hostPushEvent(s32 arg0) {
+void hostPushEvent(s32 event) {
     s32 n = hostEventCount;
     if (n <= 0x100) {
-        if (arg0 == 5 && n != 0) {
+        if (event == 5 && n != 0) {
             s32 idx = n;
             idx += hostEventPos;
             idx--;
@@ -99,7 +99,7 @@ void hostPushEvent(s32 arg0) {
                 return;
             }
         }
-        hostEvents[(hostEventPos + n) % 256] = arg0;
+        hostEvents[(hostEventPos + n) % 256] = event;
         hostEventCount++;
     }
 }
@@ -115,20 +115,20 @@ void hostCheck(s32 unused0) {
     }
 }
 
-s32 hostOpen(s32 arg0) {
-    s32 var_r3;
+s32 hostOpen(s32 channel) {
+    s32 chan;
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
-    var_r3 = arg0;
-    if (var_r3 < 0) {
+    chan = channel;
+    if (chan < 0) {
         hostDevice = -1;
         MCCEnumDevices(hostEnumCallback);
-        var_r3 = hostDevice;
-        if (var_r3 < 0) {
-            var_r3 = 0;
+        chan = hostDevice;
+        if (chan < 0) {
+            chan = 0;
         }
     }
-    hostExiChannel = var_r3;
+    hostExiChannel = chan;
     hostOpened = 1;
     hostConnected = 0;
     hostEventRepeats = 0;
@@ -202,14 +202,14 @@ s32 hostUpdate(void) {
     return 1;
 }
 
-s32 hostLoadFile(char *path, void **arg1, u32 *arg2) {
+s32 hostLoadFile(char *path, void **out, u32 *outSize) {
     extern void hostPushEvent(s32); /* keeps MWCC from inlining it */
     s32 start;
     s32 fd;
     u32 size;
     FIOStat info;
     s32 bad;
-    *arg1 = (void *)(start = 0);
+    *out = (void *)(start = 0);
     if (hostConnected == 0) {
         start = 1;
     } else if (FIOQuery() == 0) {
@@ -241,29 +241,29 @@ s32 hostLoadFile(char *path, void **arg1, u32 *arg2) {
         return -5;
     }
     size = info.size;
-    *arg1 = (void *) (heapAlloc(&mainHeap, (size + 0x1FFF) & ~0x1FFF));
-    if (*arg1 == 0) {
+    *out = (void *) (heapAlloc(&mainHeap, (size + 0x1FFF) & ~0x1FFF));
+    if (*out == 0) {
         FIOFclose(fd);
         return -2;
     }
-    if (size != FIOFread(fd, *arg1, size)) {
+    if (size != FIOFread(fd, *out, size)) {
         FIOFclose(fd);
-        heapFree(&mainHeap, *arg1);
-        *arg1 = 0;
+        heapFree(&mainHeap, *out);
+        *out = 0;
         return -3;
     }
     FIOFclose(fd);
     /* the loading speed; nothing uses it, and the linker drops the constant of the conversion */
     (void)((f32)size / ((f32)(OSGetTick() - start) / (f32)(*(u32 *)0x800000F8 >> 2)));
-    if (arg2 != 0) {
-        *arg2 = size;
+    if (outSize != 0) {
+        *outSize = size;
     }
     return 0;
 }
 
-s32 hostSaveFile(u8 *name, void *arg1, u32 size, s32 arg3) {
+s32 hostSaveFile(u8 *name, void *buf, u32 size, s32 step) {
     extern void hostPushEvent(s32); /* keeps MWCC from inlining it */
-    u32 sp18;
+    u32 written;
     u32 i;
     s32 v, r;
 
@@ -285,7 +285,7 @@ s32 hostSaveFile(u8 *name, void *arg1, u32 size, s32 arg3) {
     if (r != 0) {
         return -5;
     }
-    switch (arg3) {
+    switch (step) {
     case 0:
         if ((s32)*name == 0x2F) {
             name++;
@@ -300,7 +300,7 @@ s32 hostSaveFile(u8 *name, void *arg1, u32 size, s32 arg3) {
         if ((u32)(hostFile + 0x10000) == 0xFFFF) {
             return -1;
         }
-        if (size != FIOFwrite(hostFile, arg1, size)) {
+        if (size != FIOFwrite(hostFile, buf, size)) {
             FIOFclose(hostFile);
             hostFile = -1;
             return -3;
@@ -313,13 +313,13 @@ s32 hostSaveFile(u8 *name, void *arg1, u32 size, s32 arg3) {
         if (size > FIOGetAsyncBufferSize()) {
             return -3;
         }
-        if (FIOFwriteAsync(hostFile, arg1, size) == 1) {
-            for (i = 0; FIOCheckAsyncDone((s32 *) &sp18) == 0; ) {
+        if (FIOFwriteAsync(hostFile, buf, size) == 1) {
+            for (i = 0; FIOCheckAsyncDone((s32 *) &written) == 0; ) {
                 hostUpdate();
                 i++;
                 if (i > 0x10000000) break;
             }
-            if (sp18 != size) {
+            if (written != size) {
                 FIOFclose(hostFile);
                 hostFile = -1;
                 return -3;
@@ -340,17 +340,17 @@ s32 hostSaveFile(u8 *name, void *arg1, u32 size, s32 arg3) {
     return 0;
 }
 
-HostDir *hostReadDir(char *dir, char *ext, s32 arg2);
+HostDir *hostReadDir(char *dir, char *ext, s32 isSubDir);
 void hostFreeDir(DirNode *node);
-s32 hostSelectFile(char *dst, s32 arg1, s32 arg2) {
+s32 hostSelectFile(char *dst, s32 ext, s32 flags) {
     HostDir *node;
     FIOFindData *entries;
     HostDir *t;
     s32 y, i;
     char *c;
     char buf[0x100];
-    if (hostDirRoot == NULL && !(arg2 & 1)) {
-        hostDirRoot = hostReadDir((char *) (""), (char *) arg1, 0);
+    if (hostDirRoot == NULL && !(flags & 1)) {
+        hostDirRoot = hostReadDir((char *) (""), (char *) ext, 0);
     }
     node = hostDirRoot;
     y = 0x1C;
@@ -416,7 +416,7 @@ s32 hostSelectFile(char *dst, s32 arg1, s32 arg2) {
             } else {
                 strcpy(dst, node->path);
                 strcat(dst, entries[node->sel].name);
-                if (!(arg2 & 0x10)) {
+                if (!(flags & 0x10)) {
                     hostFreeDir((DirNode *) hostDirRoot);
                     hostForgetDir();
                 }
@@ -430,7 +430,7 @@ s32 hostSelectFile(char *dst, s32 arg1, s32 arg2) {
     return 0;
 }
 
-HostDir *hostReadDir(char *dir, char *ext, s32 arg2) {
+HostDir *hostReadDir(char *dir, char *ext, s32 isSubDir) {
     char path[0x80];
     HostDir *node = NULL;
     FIOFindData *ents;
@@ -441,7 +441,7 @@ HostDir *hostReadDir(char *dir, char *ext, s32 arg2) {
     if (hostCheck_b(hostCheck_a()) != 0) {
         return NULL;
     }
-    if (arg2 == 0) {
+    if (isSubDir == 0) {
         hostDirTail = NULL;
         if (hostDirEntries == NULL) {
             hostDirEntries = (FIOFindData *) heapAlloc(&mainHeap, 0x100 * sizeof(FIOFindData));
@@ -531,7 +531,7 @@ void hostFreeDir(DirNode *node) {
     }
 }
 
-MenuNode *dvdReadDir(char *arg0, char *ext, s32 arg2);
+MenuNode *dvdReadDir(char *dirPath, char *ext, s32 isSubDir);
 void dvdFreeDir(DirNode *node);
 s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     MenuNode *node;
@@ -622,25 +622,25 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     return 0;
 }
 
-MenuNode *dvdReadDir(char *arg0, char *ext, s32 arg2) {
+MenuNode *dvdReadDir(char *dirPath, char *ext, s32 isSubDir) {
     DVDDir dir;
     DVDDirEntry d;
-    char sp18[0x80];
+    char path[0x80];
     MenuNode *r30 = NULL;
     DvdEntry *ents;
     char *dot;
     s32 i;
     s32 n = 0;
 
-    if (arg2 == 0) {
+    if (isSubDir == 0) {
         dvdDirTail = NULL;
         if (dvdDirEntries == NULL) {
             dvdDirEntries = (DvdEntry *) heapAlloc(&mainHeap, 0x100 * sizeof(DvdEntry));
         }
     }
-    strcpy(sp18, arg0);
-    strcat(sp18, ".");
-    if (DVDOpenDir(sp18, &dir) == 1) {
+    strcpy(path, dirPath);
+    strcat(path, ".");
+    if (DVDOpenDir(path, &dir) == 1) {
         dvdDirEntries[0].entryNum = -1;
         n++;
         dvdDirEntries[0].isDir = n;
@@ -670,7 +670,7 @@ MenuNode *dvdReadDir(char *arg0, char *ext, s32 arg2) {
                 r30->entries = ents;
                 r30->count = n;
                 r30->sel = 0;
-                strcpy(r30->path, arg0);
+                strcpy(r30->path, dirPath);
                 for (i = 0; i < n; i++) {
                     ents[i] = dvdDirEntries[i];
                 }
@@ -681,10 +681,10 @@ MenuNode *dvdReadDir(char *arg0, char *ext, s32 arg2) {
                     if (ents->isDir == 1 && strcmp(ents->name, ".") != 0
                         && strcmp(ents->name, "..") != 0) {
                         MenuNode *t;
-                        strcpy(sp18, arg0);
-                        strcat(sp18, ents->name);
-                        strcat(sp18, "/");
-                        t = dvdReadDir(sp18, ext, 1);
+                        strcpy(path, dirPath);
+                        strcat(path, ents->name);
+                        strcat(path, "/");
+                        t = dvdReadDir(path, ext, 1);
                         dvdDirTail->next = t;
                         dvdDirTail = t;
                     }

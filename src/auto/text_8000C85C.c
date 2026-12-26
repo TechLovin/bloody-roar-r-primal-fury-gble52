@@ -35,9 +35,9 @@ static s32 aramFileBase;
 static u32 aramFileAreaSize;
 static volatile s32 aramFileBusy;
 
-void aramFileSetArea(s32 arg0, s32 arg1) {
-    aramFileBase = arg0;
-    aramFileAreaSize = arg1;
+void aramFileSetArea(s32 base, s32 size) {
+    aramFileBase = base;
+    aramFileAreaSize = size;
 }
 
 void aramFileTransferDone(void) {
@@ -73,7 +73,7 @@ void aramFileInit(s32 max) {
     }
 }
 
-s32 aramFileFreeByFlags(u32 arg0, u32 arg1) {
+s32 aramFileFreeByFlags(u32 flags, u32 keepFlags) {
     ListNode *n;
     ListNode *next;
     u32 v;
@@ -86,7 +86,7 @@ s32 aramFileFreeByFlags(u32 arg0, u32 arg1) {
         AramFile *it;
         next = n->next;
         it = (AramFile *) v;
-        if ((arg0 == 0 || (it->flags & arg0)) && !(it->flags & arg1)) {
+        if ((flags == 0 || (it->flags & flags)) && !(it->flags & keepFlags)) {
             aramFileFree(it);
             i++;
         }
@@ -138,9 +138,9 @@ s32 aramFileLoad(s32 name, s32 flags) {
     return res;
 }
 
-s32 aramFileSetCacheFlags(s32 arg0) {
+s32 aramFileSetCacheFlags(s32 flags) {
     s32 old = aramFiles.flags;
-    aramFiles.flags = arg0;
+    aramFiles.flags = flags;
     return old;
 }
 
@@ -340,12 +340,12 @@ static inline void readAram(s32 offset, s32 dst, s32 size) {
     }
 }
 
-s32 aramFileReadSize(s32 arg, s32 dst, s32 arg2, s32 size) {
+s32 aramFileReadSize(s32 arg, s32 dst, s32 offset, s32 size) {
     AramFile *e = lookupEntry((char *)arg);
     if (e == NULL) {
         return 0;
     }
-    readAram(e->offset + arg2, dst, size);
+    readAram(e->offset + offset, dst, size);
     return size;
 }
 
@@ -409,10 +409,10 @@ void aramFileCompact(void) {
     }
 }
 
-void aramFileReport(s32 arg0) {
+void aramFileReport(s32 listFiles) {
     AramFiles *files = &aramFiles;
     ListNode *n;
-    if (arg0 != 0) {
+    if (listFiles != 0) {
         n = files->head.next;
         while ((u32) n->item != (u32) LIST_END) {
             n = n->next;

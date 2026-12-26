@@ -6,8 +6,8 @@
 #include "sysdolphin/baselib/lobj.h"
 
 
-void *fightLightCreate(struct FightWork *fight, s32 arg1);
-s32 fightLightTask(s32 *arg0, u32 arg1);
+void *fightLightCreate(struct FightWork *fight, s32 unused1);
+s32 fightLightTask(s32 *task, u32 msg);
 struct LightSlot *fightLightSet(struct FightWork *fight, HSD_LObj *lobj, s32 i, s32 unused3);
 
 #endif

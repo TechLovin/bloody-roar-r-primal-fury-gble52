@@ -49,18 +49,18 @@ static GXColor memGraphColorHeap = { 0, 0xFF, 0, 0xFF };
 static s32 dbgMemGraph[102];
 static u32 randState;
 
-void dbgReportStats(s32 arg0) {
-    s32 var_r30;
-    char sp10[4];
-    char spC[4];
+void dbgReportStats(s32 level) {
+    s32 debug;
+    char heapSize[4];
+    char heapTop[4];
 
-    var_r30 = arg0;
-    if (var_r30 == 0) {
-        var_r30 = dbgOptions.debug;
+    debug = level;
+    if (debug == 0) {
+        debug = dbgOptions.debug;
     }
-    if (var_r30 != 0) {
+    if (debug != 0) {
         hsdDumpClassStat(0, 1, 1);
-        objHeapGetInfo((s32 *) sp10, (s32 *) spC);
+        objHeapGetInfo((s32 *) heapSize, (s32 *) heapTop);
         objAllocGetTotal();
         objHeapGetFree();
         objAllocGetUsed();
@@ -70,7 +70,7 @@ void dbgReportStats(s32 arg0) {
         HSD_ObjAllocGetPeak(&gobjAllocData);
         HSD_ObjDumpStat();
         dbgReportMemory();
-        if (var_r30 > 2) {
+        if (debug > 2) {
             heapReport(&mainHeap);
         }
         aramFileReport(0);
@@ -125,7 +125,7 @@ void dbgPanic(void *fmt, ...) {
 }
 
 void *dbgInitMemGraph(void) {
-    GXColor sp8;
+    GXColor color;
     f32 frac;
     f32 sum;
     u32 osHeapFree;
@@ -146,8 +146,8 @@ void *dbgInitMemGraph(void) {
     }
     ip[1] = 1;
     ip[2] = total;
-    sp8 = memGraphColorSystem;
-    ip[3] = *(s32 *)&sp8;
+    color = memGraphColorSystem;
+    ip[3] = *(s32 *)&color;
     ip[4] = -1;
     p88 = &ip[0x22];
     ip[0] = (s32)p88;
@@ -158,7 +158,7 @@ void *dbgInitMemGraph(void) {
         sum = 1.0f;
     }
     fp[0x24] = sum;
-    ip[0x25] = *(s32 *)&sp8;
+    ip[0x25] = *(s32 *)&color;
     frac = (f32)mem[2] / 1048576.0f / total;
     sum += frac;
     if (sum > 1.0f) {
@@ -257,14 +257,14 @@ s32 randGet(void) {
     return ((u32) randState >> 0x10U) & 0x7FFF;
 }
 
-void randSeed(s32 arg0) {
-    s32 var_r31;
+void randSeed(s32 seed) {
+    s32 state;
 
-    var_r31 = arg0;
-    if (var_r31 == 0) {
-        var_r31 += 1;
+    state = seed;
+    if (state == 0) {
+        state += 1;
     }
-    randState = var_r31;
-    srand(var_r31);
-    *(s32 *)hsdRandSeedPtr = var_r31;
+    randState = state;
+    srand(state);
+    *(s32 *)hsdRandSeedPtr = state;
 }

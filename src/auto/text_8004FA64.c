@@ -564,7 +564,7 @@ static inline void SelectJoinPlayers(SelectWork *obj) {
 }
 
 
-s32 dbgSelectUpdate(SelectWork *obj, s32 arg1) {
+s32 dbgSelectUpdate(SelectWork *obj, s32 unused1) {
     s32 i;
     s32 cnt;
     s32 done;
@@ -577,7 +577,7 @@ s32 dbgSelectUpdate(SelectWork *obj, s32 arg1) {
         obj->busyCount = 0;
         cnt = 0;
         for (i = 0; i < gameWork.playerMax; i++) {
-            if (dbgSelectPlayer(obj, i, arg1) > 0) {
+            if (dbgSelectPlayer(obj, i, unused1) > 0) {
                 cnt++;
             }
         }
@@ -732,7 +732,7 @@ static inline void dbgSelectDrawStageCursor(SelectWork *obj, s32 unused1) {
     }
 }
 
-s32 dbgSelectDraw(SelectWork *obj, s32 arg1) {
+s32 dbgSelectDraw(SelectWork *obj, s32 unused1) {
     int i;
 
     if (obj->workFlags & 1) {
@@ -741,19 +741,19 @@ s32 dbgSelectDraw(SelectWork *obj, s32 arg1) {
     }
     switch (obj->state) {
     case 0:
-        dbgSelectDrawChars(obj, arg1);
+        dbgSelectDrawChars(obj, unused1);
         for (i = 0; i < gameWork.playerMax; i++) {
-            dbgSelectDrawCursor(obj, i, arg1);
+            dbgSelectDrawCursor(obj, i, unused1);
         }
         break;
     default:
-        dbgSelectDrawChars(obj, arg1);
+        dbgSelectDrawChars(obj, unused1);
         for (i = 0; i < gameWork.playerMax; i++) {
-            dbgSelectDrawCursor(obj, i, arg1);
+            dbgSelectDrawCursor(obj, i, unused1);
         }
         if (dbgSelectHasStage()) {
-            dbgSelectDrawStages(obj, arg1);
-            dbgSelectDrawStageCursor(obj, arg1);
+            dbgSelectDrawStages(obj, unused1);
+            dbgSelectDrawStageCursor(obj, unused1);
         }
         break;
     }

@@ -71,7 +71,7 @@ char memPieceNullRangeFmt[] = "entry %d - %d <null>\n";
 char memPieceEntryFmt[] = "entry %d(%d)";
 char memPieceStatFmt[] = "  nb_alloc %d nb_free %d\n";
 
-char *GetMemoryEntry(s32 arg0) {
+char *GetMemoryEntry(s32 idx) {
     s32 sz;
     void *p;
     u32 *node;
@@ -81,13 +81,13 @@ char *GetMemoryEntry(s32 arg0) {
     s32 old;
     s32 n;
     s32 m;
-    if (arg0 < 0) {
+    if (idx < 0) {
         __assert("class.c", 0xAC, "idx >= 0");
     }
-    if (arg0 >= classMemoryTableSize) {
+    if (idx >= classMemoryTableSize) {
         if (classMemoryTableSize == 0) {
             n = 0x20;
-            while (arg0 >= n) {
+            while (idx >= n) {
                 n *= 2;
             }
             sz = n * 4;
@@ -99,7 +99,7 @@ char *GetMemoryEntry(s32 arg0) {
             classMemoryTableSize = n;
         } else {
             m = classMemoryTableSize * 2;
-            while (arg0 >= m) {
+            while (idx >= m) {
                 m *= 2;
             }
             p = (void *)HSD_MemAlloc(m * 4);
@@ -118,16 +118,16 @@ char *GetMemoryEntry(s32 arg0) {
             node[1] += 1;
         }
     }
-    if (classMemoryTable[arg0] == NULL) {
+    if (classMemoryTable[idx] == NULL) {
         u32 *e = (u32 *)HSD_MemAlloc(0x14);
         if (e == NULL) {
             return NULL;
         }
         memset(e, 0, 0x14);
-        e[0] = (arg0 + 1) << 5;
-        classMemoryTable[arg0] = e;
+        e[0] = (idx + 1) << 5;
+        classMemoryTable[idx] = e;
         found = 0;
-        for (i = arg0 - 1; i >= 0; i--) {
+        for (i = idx - 1; i >= 0; i--) {
             if (classMemoryTable[i] != NULL) {
                 found = 1;
                 e[4] = ((u32 *)classMemoryTable[i])[4];
@@ -136,7 +136,7 @@ char *GetMemoryEntry(s32 arg0) {
             }
         }
         if (found == 0) {
-            for (i = arg0 + 1; i < classMemoryTableSize; i++) {
+            for (i = idx + 1; i < classMemoryTableSize; i++) {
                 if (classMemoryTable[i] != NULL) {
                     e[4] = (u32)classMemoryTable[i];
                     break;
@@ -144,7 +144,7 @@ char *GetMemoryEntry(s32 arg0) {
             }
         }
     }
-    return classMemoryTable[arg0];
+    return classMemoryTable[idx];
 }
 
 /* Index of the entry for what is left of a new block after a piece of entry idx. */
@@ -153,8 +153,8 @@ static inline s32 restIndex(s32 idx) {
     return idx - 2;
 }
 
-void *hsdAllocMemPiece(int arg0) {
-    int idx = (arg0 + 31) / 32 - 1;
+void *hsdAllocMemPiece(int size) {
+    int idx = (size + 31) / 32 - 1;
     PoolHdr *a = (PoolHdr *)GetMemoryEntry(idx);
     PoolHdr *b;
     PoolHdr *c;
@@ -210,12 +210,12 @@ void *hsdAllocMemPiece(int arg0) {
     return q;
 }
 
-void hsdFreeMemPiece(void *arg0, int arg1) {
+void hsdFreeMemPiece(void *mem, int size) {
     int *p;
-    if (arg0 != 0) {
-        p = (int *)GetMemoryEntry((arg1 + 31) / 32 - 1);
-        *(int *)arg0 = p[3];
-        p[3] = (int)arg0;
+    if (mem != 0) {
+        p = (int *)GetMemoryEntry((size + 31) / 32 - 1);
+        *(int *)mem = p[3];
+        p[3] = (int)mem;
         p[2] = p[2] + 1;
     }
 }

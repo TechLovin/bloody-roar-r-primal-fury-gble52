@@ -9,8 +9,8 @@
 
 void cmdClearStates(ComboState *p);
 void cmdClear(Chr *base);
-void cmdSetScript(Chr *chr, s32 arg1);
-void cmdUpdate(Chr *chr, int arg1);
+void cmdSetScript(Chr *chr, s32 script);
+void cmdUpdate(Chr *chr, int unused1);
 void cmdDebugPrint(Chr *chr, s32 unused);
 
 #endif

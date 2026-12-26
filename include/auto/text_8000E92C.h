@@ -3,10 +3,10 @@
 
 #include "common.h"
 
-s32 discErrorCheck(s32 arg0);
+s32 discErrorCheck(s32 status);
 void discErrorDraw(void);
 void discErrorBegin(void);
-void discErrorPrint(s32 arg0, s32 arg1);
+void discErrorPrint(s32 error, s32 noBack);
 void discErrorEnd(void);
 
 #endif

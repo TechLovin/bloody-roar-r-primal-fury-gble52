@@ -54,7 +54,7 @@ static inline void mtxGetPos(f32 (*mtx)[4], Vec *pos) {
 }
 
 
-f32 throwGetDistance(Chr *chr, Chr *arg1) {
+f32 throwGetDistance(Chr *chr, Chr *other) {
     Chr *self = chr;
     f32 d1, d2;
     f32 a[3];
@@ -62,8 +62,8 @@ f32 throwGetDistance(Chr *chr, Chr *arg1) {
     f32 c[3];
 
     mtxGetPos(modelGetJointMtx(self->model, 6), (Vec *)a);
-    mtxGetPos(modelGetJointMtx(arg1->model, 6), (Vec *)b);
-    mtxGetPos(modelGetJointMtx(arg1->model, 3), (Vec *)c);
+    mtxGetPos(modelGetJointMtx(other->model, 6), (Vec *)b);
+    mtxGetPos(modelGetJointMtx(other->model, 3), (Vec *)c);
     c[1] = b[1] = a[1] = 0.0f;
     d1 = PSVECDistance((Vec *) a, (Vec *) b);
     d2 = PSVECDistance((Vec *) a, (Vec *) c);

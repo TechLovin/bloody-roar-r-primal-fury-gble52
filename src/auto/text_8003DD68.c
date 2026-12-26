@@ -99,21 +99,21 @@ static s32 rankingCount;
 static s32 rankingFirst;
 static u16 *replayBuffers[2]; /* pressed buttons of both players */
 
-void rankingInitTable(RankEntry *entry, s32 arg1) {
+void rankingInitTable(RankEntry *entry, s32 versus) {
     RankEntry *p = entry;
     s32 i;
     for (i = 0; i < rankingCount; p++, i++) {
         unsigned idx = (i < rankingCount) ? i : rankingCount - 1;
         p->unk4 = 0;
         p->unk8 = 0;
-        if (arg1 == 0) {
+        if (versus == 0) {
             p->time = rankingDefaultTimes[idx];
         } else {
             p->time = rankingDefaultTimesVs[idx];
         }
         p->winStreak = rankingDefaultWins[idx];
         p->wins = rankingDefaultWins[idx];
-        if (arg1 == 0) {
+        if (versus == 0) {
             p->chr = rankingDefaultChrs[idx];
         } else {
             p->chr = rankingDefaultChrsVs[idx];
@@ -123,7 +123,7 @@ void rankingInitTable(RankEntry *entry, s32 arg1) {
     }
 }
 
-void rankingInit(s32 arg0) {
+void rankingInit(s32 unused0) {
     rankingCount = 0xA;
     rankingFirst = 0;
     rankingInitTable(saveData.arcadeRanking, 0);
@@ -132,14 +132,14 @@ void rankingInit(s32 arg0) {
     rankingInitTable(saveData.survivalRanking, 0);
 }
 
-s32 rankingFind(Player *player, s32 arg1) {
+s32 rankingFind(Player *player, s32 kind) {
     s32 end;
     s32 i;
     RankEntry *e;
     if (gameWork.cheatsOn != 0 && optionData.cheats != 0) {
         return -1;
     }
-    switch (arg1) {
+    switch (kind) {
     case 0:
         end = rankingFirst;
         i = end;
@@ -209,13 +209,13 @@ void rankingInsert(s32 idx, Player *player, u8 *name, s32 kind) {
     e->wins = player->wins;
 }
 
-s32 fn_8003E2E0(void *arg0) {
+s32 fn_8003E2E0(void *unused0) {
     return 0;
 }
 
-RankEntry *rankingGetEntry(s32 arg0, s32 arg1) {
-    RankEntry *p = (RankEntry *)arg1;
-    switch (arg1) {
+RankEntry *rankingGetEntry(s32 rank, s32 kind) {
+    RankEntry *p = (RankEntry *)kind;
+    switch (kind) {
     case 0:
         p = saveData.arcadeRanking;
         break;
@@ -229,10 +229,10 @@ RankEntry *rankingGetEntry(s32 arg0, s32 arg1) {
         p = saveData.timeRanking;
         break;
     }
-    return p + arg0;
+    return p + rank;
 }
 
-void replayInit(FightWork *arg0, s32 arg1) {
+void replayInit(FightWork *fight, s32 unused1) {
     s32 *task;
     ReplayCtrl *ctrl;
     s32 i;
@@ -241,15 +241,15 @@ void replayInit(FightWork *arg0, s32 arg1) {
     for (i = 0; i < 8; i++) {
         ((s32 *) &replayCtrl)[i] = 0;
     }
-    replayCtrl.fight = arg0;
+    replayCtrl.fight = fight;
     ctrl = &replayCtrl;
-    if (arg0 != 0) {
+    if (fight != 0) {
         task = taskCreate(0x13, replayTask, 8);
         task[0] = 0;
-        task[1] = arg1;
-        ctrl->unk24 = arg0->stageNo;
-        ctrl->round = arg0->round;
-        ctrl->difficulty = arg0->difficulty;
+        task[1] = unused1;
+        ctrl->unk24 = fight->stageNo;
+        ctrl->round = fight->round;
+        ctrl->difficulty = fight->difficulty;
         for (i = 0; i < 5; i++) {
             ReplayEntry *entry = &replayData[i];
             entry->unk0 = 0;
@@ -277,7 +277,7 @@ void replayInit(FightWork *arg0, s32 arg1) {
     }
 }
 
-void replayFree(s32 arg0) {
+void replayFree(s32 unused0) {
     ReplayCtrl *ctrl = &replayCtrl;
     s32 i;
     s32 j;
@@ -306,30 +306,30 @@ void replayFree(s32 arg0) {
     heapFree(&mainHeap, (void *) ((s32) replayBuffers[1]));
 }
 
-s32 fn_8003E648(s32 arg0) {
+s32 fn_8003E648(s32 unused0) {
     return 0;
 }
 
-s32 replayTask(s32 *arg0, u32 arg1) {
-    if (arg1 != 0) {
-        if (arg1 & 1) {
-            arg0[0] = 0xF0;
+s32 replayTask(s32 *task, u32 msg) {
+    if (msg != 0) {
+        if (msg & 1) {
+            task[0] = 0xF0;
             return 1;
         }
         return 0;
     }
-    switch (arg0[0]) {
+    switch (task[0]) {
     case 0:
-        arg0[0]++;
+        task[0]++;
     case 1:
         if (pauseState.active == 0) {
-            replayUpdate(arg0[1]);
+            replayUpdate(task[1]);
         }
         break;
     case 0xF0:
-        arg0[0] = 0xF1;
+        task[0] = 0xF1;
     case 0xF1:
-        taskDelete(arg0);
+        taskDelete(task);
         break;
     }
     return 0;
@@ -553,8 +553,8 @@ void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
     }
 }
 
-s32 replayLoadAll(s32 arg0, s32 arg1) {
-    ReplayEntry *e = &replayData[arg0];
+s32 replayLoadAll(s32 entryNo, s32 unused1) {
+    ReplayEntry *e = &replayData[entryNo];
     Chr *b = gameWork.chrs[1];
     Chr *a = gameWork.chrs[0];
     Stage *c = replayCtrl.fight->stage;
@@ -696,7 +696,7 @@ s32 replayAlloc(s32 unused0) {
     return 0;
 }
 
-void replayUpdate(s32 arg0) {
+void replayUpdate(s32 unused0) {
     ReplayCtrl *p = &replayCtrl;
     switch (p->state) {
     case 0:
@@ -779,7 +779,7 @@ u16 replayInput(s32 a, u16 v, s32 unused2) {
     }
 }
 
-void replayPrepare(s32 arg0) {
+void replayPrepare(s32 unused0) {
     ReplayCtrl *p = &replayCtrl;
     p->state = 2;
     p->entry = 0;
@@ -793,24 +793,24 @@ void replayPrepare(s32 arg0) {
     replaySaveAll(3, p->pos, 0, 0);
 }
 
-void replayRecord(s32 arg0) {
+void replayRecord(s32 unused0) {
     replayCtrl.state = 1;
 }
 
-void replayPause(s32 arg0) {
+void replayPause(s32 unused0) {
     replayCtrl.state = 2;
 }
 
-void replayStop(s32 arg0) {
+void replayStop(s32 unused0) {
     replayCtrl.state = 0;
 }
 
-void replayStart(s32 arg0, s32 arg1) {
+void replayStart(s32 entriesBack, s32 unused1) {
     ReplayEntry *b = replayData;
     ReplayCtrl *g = &replayCtrl;
     g->state = 3;
     replaySaveAll(4, g->pos, 0, 0);
-    if (arg0 < 0) {
+    if (entriesBack < 0) {
         g->pos = replayLoadState(3, 0);
         if (g->pos < 0) {
             g->pos = 0x707;
@@ -819,7 +819,7 @@ void replayStart(s32 arg0, s32 arg1) {
         s32 i;
         s32 idx = g->entry;
         ReplayEntry *p;
-        for (i = 0; i < arg0 + 1; i++) {
+        for (i = 0; i < entriesBack + 1; i++) {
             idx--;
             if (idx < 0) {
                 idx = 2;
@@ -843,11 +843,11 @@ void replayStart(s32 arg0, s32 arg1) {
 }
 
 
-void replayRestart(s32 arg0, s32 arg1) {
+void replayRestart(s32 entriesBack, s32 unused1) {
     ReplayEntry *entries = replayData;
     ReplayCtrl *ctrl = &replayCtrl;
     ctrl->state = 3;
-    if (arg0 < 0) {
+    if (entriesBack < 0) {
         ctrl->pos = replayLoadState(3, 0);
         if (ctrl->pos < 0) {
             ctrl->pos = 0x707;
@@ -856,7 +856,7 @@ void replayRestart(s32 arg0, s32 arg1) {
         s32 i;
         s32 idx = ctrl->entry;
         ReplayEntry *entry;
-        for (i = 0; i < arg0 + 1; i++) {
+        for (i = 0; i < entriesBack + 1; i++) {
             idx--;
             if (idx < 0) {
                 idx = 2;
@@ -879,7 +879,7 @@ void replayRestart(s32 arg0, s32 arg1) {
     padFlush(0);
 }
 
-void fn_8003FF2C(s32 arg0) {
+void fn_8003FF2C(s32 unused0) {
     replayCtrl.state = 0;
 }
 
@@ -889,22 +889,22 @@ void replayEnd(s32 unused) {
     padFlush(0);
 }
 
-s32 replayState(s32 arg0) {
+s32 replayState(s32 state) {
     ReplayCtrl *p = &replayCtrl;
-    if (arg0 < 0) {
+    if (state < 0) {
         return p->state;
     }
-    p->state = arg0;
-    return arg0;
+    p->state = state;
+    return state;
 }
 
-s32 fn_8003FFA8(s32 arg0) {
+s32 fn_8003FFA8(s32 koStep) {
     ReplayCtrl *p = &replayCtrl;
-    if (arg0 < 0) {
+    if (koStep < 0) {
         return p->koStep;
     }
-    p->koStep = arg0;
-    return arg0;
+    p->koStep = koStep;
+    return koStep;
 }
 
 ReplayCtrl *replayGetWork(void) {
@@ -926,7 +926,7 @@ s32 fn_8003FFD4(s32 unused) {
     return r;
 }
 
-void opponentsForPlayer(Player *a, s32 arg1) {
+void opponentsForPlayer(Player *a, s32 unused1) {
     GSt *g = &gameWork;
     PadInput *pad;
     s32 i;
@@ -1071,7 +1071,7 @@ void opponentsForPlayer(Player *a, s32 arg1) {
             a->opponents[g->opponentCount - 1].chr = 4;
             break;
         }
-        opponentsSetCurrent(arg1);
+        opponentsSetCurrent(unused1);
     }
 }
 
@@ -1188,7 +1188,7 @@ void opponentsInitTeam(Player *p, s32 unused1) {
     }
 }
 
-void opponentsInitTeamBattle(Player *a, s32 arg1) {
+void opponentsInitTeamBattle(Player *a, s32 unused1) {
     GSt *g = &gameWork;
     s16 sel = optionData.comStrength;
     s32 i;
@@ -1214,7 +1214,7 @@ void opponentsInitTeamBattle(Player *a, s32 arg1) {
     }
     a->opponents[0].flags |= 1;
     a->opponents[g->opponentCount - 1].flags |= 6;
-    opponentsInitTeam(a, arg1);
+    opponentsInitTeam(a, unused1);
 }
 
 void opponentsInitOther(Player *a) {
@@ -1241,20 +1241,20 @@ void opponentsInitOther(Player *a) {
     }
 }
 
-void randShuffle(s16 *arg0, s32 arg1, s32 unused2) {
-    s16 *p = arg0;
+void randShuffle(s16 *list, s32 count, s32 unused2) {
+    s16 *p = list;
     s32 i;
-    for (i = 0; i < arg1 - 1; i++) {
-        s32 r = i + (((s32)HSD_Rand() >> 8) % (arg1 - i));
+    for (i = 0; i < count - 1; i++) {
+        s32 r = i + (((s32)HSD_Rand() >> 8) % (count - i));
         s16 t = *p;
-        s16 *q = arg0 + r;
+        s16 *q = list + r;
         *p = *q;
         p++;
         *q = t;
     }
 }
 
-void opponentsInit(Player *player, s32 arg1) {
+void opponentsInit(Player *player, s32 unused1) {
     GSt *g = &gameWork;
     u32 i;
     for (i = 0; i < 16; i++) {
@@ -1266,15 +1266,15 @@ void opponentsInit(Player *player, s32 arg1) {
     }
     switch (g->mode) {
     case 2: opponentsInitArcade(player); break;
-    case 5: opponentsInitSurvival(player, arg1); break;
-    case 6: opponentsInitTimeAttack(player, arg1); break;
-    case 9: opponentsInitTeamBattle(player, arg1); break;
+    case 5: opponentsInitSurvival(player, unused1); break;
+    case 6: opponentsInitTimeAttack(player, unused1); break;
+    case 9: opponentsInitTeamBattle(player, unused1); break;
     case 0: case 1: case 3: case 4: case 7: case 8: case 10: case 11: case 12: case 13:
     default: opponentsInitOther(player); break;
     }
 }
 
-void opponentsSetCurrent(s32 arg0) {
+void opponentsSetCurrent(s32 unused0) {
     GSt *g = &gameWork;
     Player *p;
     s32 cur;
@@ -1289,10 +1289,10 @@ void opponentsSetCurrent(s32 arg0) {
     g->opponent = &p->opponents[cur];
     g->stage = g->opponent->stage;
     g->cpuChr = g->opponent->chr;
-    gameFixOpponent((s32) arg0);
+    gameFixOpponent((s32) unused0);
 }
 
-int opponentsNext(s32 arg0) {
+int opponentsNext(s32 unused0) {
     GSt *g = &gameWork;
     Player *c;
     if (g->players[0].state == 2) {
@@ -1307,10 +1307,10 @@ int opponentsNext(s32 arg0) {
             return 1;
         }
         if (fn_80024928() != 0) {
-            opponentsInitSurvival(c, arg0);
+            opponentsInitSurvival(c, unused0);
         }
         c->opponentIndex += 1;
-        opponentsSetCurrent(arg0);
+        opponentsSetCurrent(unused0);
         return 0;
     }
     if (g->mode == 2) {
@@ -1325,9 +1325,9 @@ int opponentsNext(s32 arg0) {
     }
     c->opponentIndex += 1;
     if (g->mode == 9) {
-        opponentsInitTeam(c, arg0);
+        opponentsInitTeam(c, unused0);
     }
-    opponentsSetCurrent(arg0);
+    opponentsSetCurrent(unused0);
     return 0;
 }
 
@@ -1346,7 +1346,7 @@ void cpuInitLevel(s32 unused0) {
     }
 }
 
-void cpuUpdateLevel(s32 arg0, s32 arg1) {
+void cpuUpdateLevel(s32 unused0, s32 round) {
     GSt *g = &gameWork;
     if (g->mode == 5) {
         g->cpuLevel = g->fightNo * 12;
@@ -1354,7 +1354,7 @@ void cpuUpdateLevel(s32 arg0, s32 arg1) {
         g->cpuLevel = 0xFF;
     } else {
         s32 v = g->opponent->level;
-        if ((g->cpuLevel & 0x100) || arg1 != 0) {
+        if ((g->cpuLevel & 0x100) || round != 0) {
             g->cpuLevel &= 0xFF;
             if (g->cpuLevel < v - 0x32) g->cpuLevel = v - 0x32;
             if (g->cpuLevel > v + 0x1F) g->cpuLevel = v + 0x1F;
@@ -1367,9 +1367,9 @@ void cpuUpdateLevel(s32 arg0, s32 arg1) {
     if (g->cpuLevel > 0xFF) g->cpuLevel = 0xFF;
 }
 
-void cpuAddLevel(s32 arg0, s32 arg1) {
+void cpuAddLevel(s32 delta, s32 keep) {
     GSt *g = &gameWork;
-    s32 t = g->cpuLevel + arg0;
+    s32 t = g->cpuLevel + delta;
     if (t < 0) {
         g->cpuLevel = 0;
     } else if (t > 0xFF) {
@@ -1377,7 +1377,7 @@ void cpuAddLevel(s32 arg0, s32 arg1) {
     } else {
         g->cpuLevel = t;
     }
-    if (arg1 != 0) {
+    if (keep != 0) {
         g->cpuLevel |= 0x100;
     }
 }
@@ -1425,6 +1425,6 @@ void chrClearJpAtk(Chr *chr) {
     chr->jpAtkDist = 0.0f;
 }
 
-void cmdSetList(Chr *chr, s32 arg1) {
-    chr->cmds = (struct CmdEntry *) arg1;
+void cmdSetList(Chr *chr, s32 cmds) {
+    chr->cmds = (struct CmdEntry *) cmds;
 }

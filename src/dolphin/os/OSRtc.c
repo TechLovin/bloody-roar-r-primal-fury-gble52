@@ -194,12 +194,12 @@ void OSSetSoundMode(unsigned long mode) {
 }
 
 u16 OSGetWirelessID(s32 chan) {
-    u16* var_r3;
+    u16* sram;
     u16 id;
     u8 _[4];
 
-    var_r3 = LockSram(0x14);
-    id = var_r3[chan + 0xE];
+    sram = LockSram(0x14);
+    id = sram[chan + 0xE];
     UnlockSram(0, 0x14);
     return id;
 }

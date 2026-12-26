@@ -203,40 +203,40 @@ void fn_80007624() {
 
 }
 
-void frameDrawScene(s32 arg0) {
+void frameDrawScene(s32 hideFlags) {
     if (sysWork.flags & 1) {
         discErrorDraw();
     } else {
         gobjRunCameras();
     }
-    frameDrawDebug(arg0);
+    frameDrawDebug(hideFlags);
 }
 
-void frameDrawDebug(s32 arg0) {
-    s32 var_r31;
+void frameDrawDebug(s32 hideFlags) {
+    s32 hidden;
 
-    var_r31 = arg0;
+    hidden = hideFlags;
     if (!(dbgOptions.flags & DBG_CPU)) {
-        var_r31 |= 3;
+        hidden |= 3;
     }
     if (dbgOptions.debug == 0) {
-        var_r31 |= 3;
+        hidden |= 3;
     }
     if (dbgOptions.debug == 1) {
-        var_r31 |= 2;
+        hidden |= 2;
     }
-    if (!(var_r31 & 1)) {
+    if (!(hidden & 1)) {
         HSD_CObjSetOrtho(dbgScreenCObj, -445.0f, 35.0f, -20.0f, 620.0f);
         HSD_CObjSetCurrent(dbgScreenCObj);
         perfUpdateMax();
         perfGraphDraw();
     }
-    if (!(var_r31 & 2)) {
+    if (!(hidden & 2)) {
         HSD_CObjSetOrtho(dbgScreenCObj, 0.0f, 480.0f, 0.0f, 640.0f);
         HSD_CObjSetCurrent(dbgScreenCObj);
         heapDrawMap(&mainHeap, 0x14, 0x1C6);
     }
-    if (!(var_r31 & 4)) {
+    if (!(hidden & 4)) {
         HSD_CObjSetOrtho(dbgScreenCObj, 0.0f, 480.0f, 0.0f, 640.0f);
         HSD_CObjSetCurrent(dbgScreenCObj);
         dbgTextDraw();

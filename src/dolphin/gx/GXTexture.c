@@ -38,9 +38,9 @@ u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, u8 mipmap, u8 max_lod)
     return size;
 }
 
-void __GetImageTileCount(GXTexFmt arg0, u16 arg1, u16 arg2, u32 *arg3, u32 *arg4, u32 *arg5) {
+void __GetImageTileCount(GXTexFmt fmt, u16 wd, u16 ht, u32 *rowTiles, u32 *colTiles, u32 *cmpTiles) {
     s32 sw, sh;
-    switch (arg0) {
+    switch (fmt) {
     case 0: case 8: case 14: case 0x20: case 0x30:
         sw = 3; sh = 3; break;
     case 1: case 2: case 9: case 0x11: case 0x22: case 0x27: case 0x28: case 0x29: case 0x2A: case 0x39: case 0x3A:
@@ -50,15 +50,15 @@ void __GetImageTileCount(GXTexFmt arg0, u16 arg1, u16 arg2, u32 *arg3, u32 *arg4
     default:
         sh = 0; sw = 0; break;
     }
-    if (arg1 == 0) {
-        arg1 = 1;
+    if (wd == 0) {
+        wd = 1;
     }
-    if (arg2 == 0) {
-        arg2 = 1;
+    if (ht == 0) {
+        ht = 1;
     }
-    *arg3 = (arg1 + (1 << sw) - 1) >> sw;
-    *arg4 = (arg2 + (1 << sh) - 1) >> sh;
-    *arg5 = (arg0 == 6 || arg0 == 0x16) ? 2 : 1;
+    *rowTiles = (wd + (1 << sw) - 1) >> sw;
+    *colTiles = (ht + (1 << sh) - 1) >> sh;
+    *cmpTiles = (fmt == 6 || fmt == 0x16) ? 2 : 1;
 }
 
 /* dolphin/gx/GXTexture.c: 0x8011AF54-0x8011BCEC. Imported from Gauntlet Dark Legacy, source by sabishii-bit's decomp (dolphin/gx/GXTexture.c), names as in this project. */
@@ -480,9 +480,9 @@ void __GXSetSUTexRegs(void)
     }
 }
 
-void __GXSetTmemConfig(u32 arg0)
+void __GXSetTmemConfig(u32 config)
 {
-    switch (arg0) {
+    switch (config) {
     case 1:
         GX_WRITE_U8(0x61);
         GX_WRITE_U32(0x8C0D8000);

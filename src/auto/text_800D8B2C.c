@@ -79,9 +79,9 @@ u32 *fxStart(Script *script, s32 msg, s32 index, Chr *target, Chr *chr, u32 *arg
     return fxStartFuncs[index](script, chr, args);
 }
 
-s32 fxSendNone(s32 a, s32 b, s32 arg2) {
+s32 fxSendNone(s32 a, s32 b, s32 args) {
     taskSendList(0x10, 0x800, 1);
-    return arg2;
+    return args;
 }
 
 s32 *fxSendJoint(s32 a, Chr *chr, s32 *args) {
@@ -438,7 +438,7 @@ static inline void initEffPart(FxTrailMultiItem *part, EffPartDef *def) {
     }
 }
 
-u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
+u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *args) {
     EffPartsDef *q;
     FxTrailMultiItem *e;
     EffPartDef *s;
@@ -446,19 +446,19 @@ u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
     int i;
 
     if (!(dbgOptions.flags & DBG_EFFECT)) {
-        switch (arg2[0]) {
+        switch (args[0]) {
         case 0:
-            arg2 += 2;
+            args += 2;
             break;
         case 1:
-            arg2 += 3;
+            args += 3;
             break;
         }
-        return (u8 *)arg2;
+        return (u8 *)args;
     }
-    switch (*arg2++) {
+    switch (*args++) {
     case 0:
-        q = (EffPartsDef *)(SCR_MAIN(script)->script.code + arg2[0]);
+        q = (EffPartsDef *)(SCR_MAIN(script)->script.code + args[0]);
         r = fxTrailMultiCreate(chr, q->flags, q->count, q->center, q->points, q->steps);
         if (r != NULL) {
             r->taper = q->taper;
@@ -472,13 +472,13 @@ u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
                 initEffPart(e, &s[i]);
             }
         }
-        arg2++;
+        args++;
         break;
     case 1:
         if (*(u32 *)chr->motion & 4) {
-            q = (EffPartsDef *)(SCR_MAIN(script)->script.code + arg2[1]);
+            q = (EffPartsDef *)(SCR_MAIN(script)->script.code + args[1]);
         } else {
-            q = (EffPartsDef *)(SCR_MAIN(script)->script.code + arg2[0]);
+            q = (EffPartsDef *)(SCR_MAIN(script)->script.code + args[0]);
         }
         r = fxTrailMultiCreate(chr, q->flags, q->count, q->center, q->points, q->steps);
         if (r != NULL) {
@@ -493,16 +493,16 @@ u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
                 initEffPart(e, &s[i]);
             }
         }
-        arg2 += 2;
+        args += 2;
         break;
     case 2:
-        q = (EffPartsDef *)(SCR_MAIN(script)->script.code + arg2[0]);
+        q = (EffPartsDef *)(SCR_MAIN(script)->script.code + args[0]);
         r = fxTrailMultiCreate(chr, q->flags, q->count, q->center, q->points, q->steps);
         if (r != NULL) {
             r->taper = q->taper;
-            r->delay = arg2[1];
-            r->life = arg2[2];
-            r->fadeTime = arg2[3];
+            r->delay = args[1];
+            r->life = args[2];
+            r->fadeTime = args[3];
             r->stopMsg = q->stopMsg;
             for (i = 0, s = q->parts; i < r->count; i++) {
                 e = &r->items[i];
@@ -510,10 +510,10 @@ u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
                 initEffPart(e, &s[i]);
             }
         }
-        arg2 += 4;
+        args += 4;
         break;
     }
-    return (u8 *)arg2;
+    return (u8 *)args;
 }
 /* Translation column of a 3x4 matrix. */
 static inline void mtxGetPos(f32 *m, Vec4 *out) {
@@ -600,18 +600,18 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *args) {
     return p;
 }
 
-s32 *fxStartBolts(s32 unused, Chr *chr, s32 *arg1) {
+s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args) {
     FxBolt *e;
     f32 *b;
     u32 n;
     s32 *q;
-    s32 kind = arg1[0];
+    s32 kind = args[0];
     s32 r;
     s32 a;
     s32 step;
     u32 i;
     s32 look;
-    s32 *p = arg1 + 1;
+    s32 *p = args + 1;
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (kind) {
         case 0: p += 0x11; break;
@@ -697,7 +697,7 @@ typedef struct TrailBoltDef {
     /* 0x2C */ TrailBoltItemDef items[1];
 } TrailBoltDef;
 
-u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
+u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *args) {
     TrailBoltDef *e;
     FxTrailItem *it;
     FxTrailNode *n;
@@ -707,24 +707,24 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (!(dbgOptions.flags & DBG_EFFECT)) {
-        switch (*arg2) {
+        switch (*args) {
         case 0:
-            arg2 += 0x10;
+            args += 0x10;
             break;
         case 1:
-            arg2 += 2;
+            args += 2;
             break;
         }
-        return (u8 *)arg2;
+        return (u8 *)args;
     }
-    switch (*arg2) {
+    switch (*args) {
     case 0:
-        e = (TrailBoltDef *)(arg2 + 1);
-        arg2 += 0x10;
+        e = (TrailBoltDef *)(args + 1);
+        args += 0x10;
         break;
     case 1:
-        e = (TrailBoltDef *)(SCR_MAIN(script)->script.code + arg2[1]);
-        arg2 += 2;
+        e = (TrailBoltDef *)(SCR_MAIN(script)->script.code + args[1]);
+        args += 2;
         break;
     }
     id = txgLoad((s32)("chr/cmn/1100"), 0);
@@ -750,7 +750,7 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
             it->pos.z = q[i].pos.z;
         }
     }
-    return (u8 *)arg2;
+    return (u8 *)args;
 }
 
 s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {

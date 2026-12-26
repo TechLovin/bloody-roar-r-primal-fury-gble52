@@ -537,7 +537,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
 
 u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *pc) {
     s32 *sp18;
-    void **sp14;
+    void **files;
     s32 r;
     Asset *t;
     PsCmdFile *o;
@@ -565,8 +565,8 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *pc) {
         pc++;
         break;
     case 1:
-        pc = scrGetTwoOperands(script, thread, &sp18, (s32 **) &sp14, pc);
-        q = (ParticleFiles *)*sp14;
+        pc = scrGetTwoOperands(script, thread, &sp18, (s32 **) &files, pc);
+        q = (ParticleFiles *)*files;
         psInitDataBank(*sp18, q->ptl, q->txg, q->ref, 0);
         break;
     case 2:

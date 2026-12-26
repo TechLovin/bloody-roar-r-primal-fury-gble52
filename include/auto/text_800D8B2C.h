@@ -40,7 +40,7 @@ typedef struct FxTrailArgs {
 } FxTrailArgs; /* size 0x38 */
 
 u32 *fxStart(Script *script, s32 msg, s32 index, Chr *target, Chr *chr, u32 *args);
-s32 fxSendNone(s32 a, s32 b, s32 arg2);
+s32 fxSendNone(s32 a, s32 b, s32 args);
 s32 *fxSendJoint(s32 a, Chr *chr, s32 *args);
 s32 *fxSendJointValue(s32 a, Chr *chr, s32 *args);
 s32 *fxSendTwoJoints(s32 a, Chr *chr, s32 *args);
@@ -57,10 +57,10 @@ s32 *fxSendJointAlpha(s32 unused, Chr *chr, s32 *args);
 s32 *fxStartSpark(s32 unused, Chr *chr, s32 *args);
 FxTrailArgs *fxStartTrail(s32 unused, Chr *chr, FxTrailArgs *args);
 s32 *fxStartFlare(Script *script, s32 unused, s32 *args);
-u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2);
+u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *args);
 s32 *fxStartBolt(s32 unused, Chr *chr, s32 *args);
-s32 *fxStartBolts(s32 unused, Chr *chr, s32 *arg1);
-u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2);
+s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args);
+u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *args);
 s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args);
 s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args);
 FxTrailArgs *fxStartTrailPart(s32 unused, s32 unused2, FxTrailArgs *args);

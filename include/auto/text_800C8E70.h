@@ -31,7 +31,7 @@ typedef struct FxControlList {
 void fxViewControlUpdate(HSD_GObj *gobj);
 void fxViewControlInit(void);
 void fxViewControlFree(void *data);
-FxControl *fxViewAddControl(s32 flags, char *name, void *arg, FxControlFunc update, FxControlFunc free);
+FxControl *fxViewAddControl(s32 flags, char *title, void *arg, FxControlFunc update, FxControlFunc free);
 void fxViewRemoveControl(FxControl *item);
 
 #endif

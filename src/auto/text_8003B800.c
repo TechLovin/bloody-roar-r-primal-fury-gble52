@@ -26,7 +26,7 @@
 #include "stdio.h"
 #include "string.h"
 
-void playerStartGame(Player *p, int arg1) {
+void playerStartGame(Player *p, int unused1) {
     p->playTime = 0;
     p->stateTime = 0;
     p->creditCount = 1;
@@ -48,7 +48,7 @@ void playerStartGame(Player *p, int arg1) {
     p->continueCount = 0;
     p->totalTime = 0;
     p->fightTime = 0;
-    opponentsInit(p, arg1);
+    opponentsInit(p, unused1);
 }
 
 /* not in the game, but its strings are; GUESS: name and code */
@@ -68,7 +68,7 @@ static void playerDrawPressStart(Player *p, s32 x, s32 y, s32 unused3) {
     textPutFlagsAnd(-2);
 }
 
-void playerDrawWins(Player *p, s32 arg1, s32 arg2, s32 arg3) {
+void playerDrawWins(Player *p, s32 x, s32 y, s32 unused3) {
     char buf[256];
     s32 n;
     s32 t;
@@ -79,7 +79,7 @@ void playerDrawWins(Player *p, s32 arg1, s32 arg2, s32 arg3) {
                 textPutFlagsOr(1);
                 textPutColor(0xFF8020FF);
                 textPutSize(0xE, 0xE);
-                textPutPos(arg1, arg2);
+                textPutPos(x, y);
                 textPutString("CHALLENGER");
                 textPutFlagsAnd(-2);
             }
@@ -98,7 +98,7 @@ void playerDrawWins(Player *p, s32 arg1, s32 arg2, s32 arg3) {
                 textPutFlagsOr(1);
                 textPutColor(0xFF8020FF);
                 textPutSize(0xE, 0xE);
-                textPutPos(arg1, arg2);
+                textPutPos(x, y);
                 textPutString(buf);
                 textPutFlagsAnd(-2);
             }
@@ -106,7 +106,7 @@ void playerDrawWins(Player *p, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
+void playerDrawStage(Player *player, s32 x, s32 y, s32 unused3) {
     char buf[256];
     s32 n = gameWork.fightNo + 1;
     FightWork *p = gameWork.fight;
@@ -144,7 +144,7 @@ void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
             textPutFlagsOr(1);
             textPutColor(0x40FF40FF);
             textPutSize(0xE, 0xE);
-            textPutPos(arg1, arg2);
+            textPutPos(x, y);
             textPutString(buf);
             textPutFlagsAnd(-2);
             return;
@@ -154,7 +154,7 @@ void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
             textPutFlagsOr(1);
             textPutColor(0x40FF40FF);
             textPutSize(0xC, 0xE);
-            textPutPos(arg1, arg2);
+            textPutPos(x, y);
             textPutString(buf);
             textPutFlagsAnd(-2);
             return;
@@ -181,7 +181,7 @@ void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
     textPutFlagsOr(1);
     textPutColor(0x40FF40FF);
     textPutSize(0xE, 0xE);
-    textPutPos(arg1, arg2);
+    textPutPos(x, y);
     textPutString(buf);
     textPutFlagsAnd(-2);
 }
@@ -235,7 +235,7 @@ void playerDrawScore(Player *p, s32 x, s32 y, s32 unused3) {
     textPutString(buf);
 }
 
-void playerDrawTime(Player *p, s32 arg1, s32 arg2, s32 arg3) {
+void playerDrawTime(Player *p, s32 x, s32 y, s32 unused3) {
     char buf[256];
     s32 t;
     s32 total;
@@ -251,7 +251,7 @@ void playerDrawTime(Player *p, s32 arg1, s32 arg2, s32 arg3) {
     if (gameWork.phase == 6) {
         return;
     }
-    playerDrawStage(p, arg1, arg2, 0);
+    playerDrawStage(p, x, y, 0);
     if (opponentIsSpecial()) {
         return;
     }
@@ -305,7 +305,7 @@ void playerDrawTime(Player *p, s32 arg1, s32 arg2, s32 arg3) {
         }
         textPutColor(-1);
         textPutSize(0xE, 0xE);
-        textPutPos(arg1, arg2);
+        textPutPos(x, y);
         textPutString(buf);
     }
 }
@@ -352,7 +352,7 @@ static void playerDrawAwaiting(Player *p, s32 x, s32 y, s32 unused3) {
     textPutFlagsAnd(-2);
 }
 
-void playerDrawStatus(Player *p, int arg1, int arg2) {
+void playerDrawStatus(Player *p, int noJoin, int unused2) {
     GSt *g = &gameWork;
     s32 x, y;
     s32 t;
@@ -361,7 +361,7 @@ void playerDrawStatus(Player *p, int arg1, int arg2) {
     if (g->f14 != 0 && pauseState.active != 0xF) {
     if (p->index == 0) { x = 0x18; y = 0x1c; } else { x = 0x178; y = 0x1c; }
     mode = p->state;
-    if (arg1 != 0) {
+    if (noJoin != 0) {
         switch (mode) {
         case 2:
             if (gameCountPlayers(0) != 1) mode = 1;
@@ -441,13 +441,13 @@ void playerDrawStatus(Player *p, int arg1, int arg2) {
     }
 }
 
-void playerJoin(Player *p, int arg1) {
+void playerJoin(Player *p, int quiet) {
     GSt *g = &gameWork;
     if (p->state != 2) {
         fn_80021D74(p, 0);
         p->flags |= 2;
         p->flags &= ~0x40;
-        if (arg1 == 0) {
+        if (quiet == 0) {
             sndRequest(0x300, 6, 0x7F00, 0);
         }
         if (g->phase == 0) {
@@ -460,17 +460,17 @@ void playerJoin(Player *p, int arg1) {
         if (!(g->flags & 2)) {
             p->state = 2;
         }
-        playerStartGame(p, arg1);
+        playerStartGame(p, quiet);
         gameGotoSelect(p->index, 0);
     }
 }
 
-void playerContinue(Player *p, s32 arg1) {
+void playerContinue(Player *p, s32 unused1) {
     GSt *g = &gameWork;
     if (p->state != 2) {
         s32 t;
         fn_80021D74(p, 1);
-        recordAddUse(p, arg1);
+        recordAddUse(p, unused1);
         sndRequest(0x300, 6, 0x7F00, 0);
         p->state = 1;
         if (!(g->flags & 2)) {
@@ -497,7 +497,7 @@ void playerContinue(Player *p, s32 arg1) {
     }
 }
 
-void playerLose(Player *p, s32 arg1) {
+void playerLose(Player *p, s32 noContinue) {
     s32 r;
     s16 st = p->state;
     GSt *g = &gameWork;
@@ -515,7 +515,7 @@ void playerLose(Player *p, s32 arg1) {
             /* fallthrough */
         case 6:
         case 9:
-            switch (arg1) {
+            switch (noContinue) {
             case 0:
                 p->state = 3;
                 p->stateTime = -1;
@@ -540,15 +540,15 @@ void playerLose(Player *p, s32 arg1) {
     }
 }
 
-void playerLeave(Player *player, s32 arg1) {
+void playerLeave(Player *player, s32 gameOver) {
     Player *p = player;
     if (p->state != 0) {
-        recordAddUse(player, arg1);
-        recordEndGame(player, arg1);
+        recordAddUse(player, gameOver);
+        recordEndGame(player, gameOver);
         p->flags &= 1;
         p->state = 0;
         p->stateTime = 0;
-        if (arg1 != 0) {
+        if (gameOver != 0) {
             p->flags |= 0x10;
             if (gameCountJoined(0) == 0) {
                 gameGotoGameOver(1);
@@ -557,15 +557,15 @@ void playerLeave(Player *player, s32 arg1) {
     }
 }
 
-void playerDraw(Player *p, int arg1) {
+void playerDraw(Player *p, int unused1) {
     GSt *g = &gameWork;
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (p->flags & 1) {
         if ((g->flags & 1) || ((p->state != 3) && (gameCountContinue(0) == 1)) || (opponentIsSpecial() != 0) || (opponentsAreFinished() != 0)) {
-            playerDrawStatus(p, 1, arg1);
+            playerDrawStatus(p, 1, unused1);
             return;
         }
-        playerDrawStatus(p, 0, arg1);
+        playerDrawStatus(p, 0, unused1);
     }
 }
 

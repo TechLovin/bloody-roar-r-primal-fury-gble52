@@ -116,8 +116,8 @@ s32 pauseScreenOpen(DbgMenu *parent);
 s32 pauseScreenTask(ScreenMenu *p, u32 msg);
 s32 pauseGameOpen(DbgMenu *parent);
 s32 pauseGameTask(GameMenu *p, u32 msg);
-s32 pauseGameItem(GameMenu *p, u16 arg1);
-s16 pauseDebugUpdate(void *arg0, PadInput *b);
+s32 pauseGameItem(GameMenu *p, u16 item);
+s16 pauseDebugUpdate(void *work, PadInput *b);
 s32 pauseDebugInit(void) {
     PauseDebug *p = (PauseDebug *) heapAlloc(&mainHeap, sizeof(PauseDebug));
     pauseState.update = (s32 (*)(void *, PadInput *)) pauseDebugUpdate;
@@ -126,8 +126,8 @@ s32 pauseDebugInit(void) {
     return 0;
 }
 
-s16 pauseDebugUpdate(void *arg0, PadInput *b) {
-    PauseDebug *a = arg0;
+s16 pauseDebugUpdate(void *work, PadInput *b) {
+    PauseDebug *a = work;
     u32 t;
     switch (a->step) {
     case 0:
@@ -239,8 +239,8 @@ s16 pauseDebugUpdate(void *arg0, PadInput *b) {
     return pauseState.active;
 }
 
-s32 pauseDebugItem(s32 arg0, u16 arg1) {
-    switch (arg1) {
+s32 pauseDebugItem(s32 unused0, u16 item) {
+    switch (item) {
     case 1: case 2: case 3: case 4: case 5: case 6:
     case 0x1FF:
         break;
@@ -309,7 +309,7 @@ s32 pauseScreenTask(ScreenMenu *p, u32 msg) {
     return 0;
 }
 
-s32 pauseScreenItem(void *arg0, u32 arg1) {
+s32 pauseScreenItem(void *menuArg, u32 itemNo) {
     static GXRenderModeObj *renderModes[] = {
         &GXNtsc240Ds,
         &GXNtsc240DsAa,
@@ -334,9 +334,9 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
     };
     static char *bufferNames[] = { "SINGLE BUFFER", "DOUBLE BUFFER", "TRIPLE BUFFER" };
     static char *gammaNames[] = { "1.0", "1.7", "2.2" };
-    ScreenMenu *menu = arg0;
-    s16 *work = arg0;
-    u16 item = arg1;
+    ScreenMenu *menu = menuArg;
+    s16 *work = menuArg;
+    u16 item = itemNo;
 
     switch (item) {
     case 0x100:
@@ -510,9 +510,9 @@ s32 pauseGameTask(GameMenu *p, u32 msg) {
     return 0;
 }
 
-s32 pauseGameItem(GameMenu *p, u16 arg1) {
+s32 pauseGameItem(GameMenu *p, u16 item) {
     pauseGameLoad(p);
-    switch (arg1) {
+    switch (item) {
     case 0x100:
         dbgPrintf("  GAME DISP\n");
         break;
@@ -732,7 +732,7 @@ s32 pausePadConfigTask(PausePadConfig *p, u32 msg) {
 s32 pauseQuitTask(PauseQuit *p, u32 msg) {
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     char buf[0x50];
-    s32 sp10[2];
+    s32 size[2];
     s32 len;
     u32 col;
     if (msg != 0) {
@@ -750,7 +750,7 @@ s32 pauseQuitTask(PauseQuit *p, u32 msg) {
     case 1:
         sprintf(buf, "YES   ");
         len = strlen(buf);
-        textPutSprite(0, (s32)(textMeasureString(buf, 0x12, 0x12, 0, 0, (f32 *) sp10) - 9.0f), 0x58, 0xA0, (len + 1) * 0x12, 0x3A, 0);
+        textPutSprite(0, (s32)(textMeasureString(buf, 0x12, 0x12, 0, 0, (f32 *) size) - 9.0f), 0x58, 0xA0, (len + 1) * 0x12, 0x3A, 0);
         textPutFlagsOr(2);
         textPutColor(-1);
         textPutSize(0x12, 0x12);
@@ -942,11 +942,11 @@ decide:
     return pauseState.active;
 }
 
-s32 pauseMenuItem(void *arg0, u16 arg1) {
+s32 pauseMenuItem(void *menu, u16 item) {
     void textPutSprite(s32, s32, s32, s32, s32, s32, s32); /* used differently here than in its header */
     char buf[0x58];
     s32 size[2];
-    s32 id = arg1;
+    s32 id = item;
     s32 color;
     s32 x;
     s32 y;
@@ -954,7 +954,7 @@ s32 pauseMenuItem(void *arg0, u16 arg1) {
     s32 len;
 
     color = 0xA0A0A0FF;
-    if (id == ((DbgMenu *) arg0)->cursor + 0x100) {
+    if (id == ((DbgMenu *) menu)->cursor + 0x100) {
         color = 0xFF8020FF;
     }
     row = id - 0x100;
@@ -1004,7 +1004,7 @@ s32 pauseMenuItem(void *arg0, u16 arg1) {
 }
 
 s16 trainingMenuUpdate(TrainingMenu *a0, PadInput *a1);
-s32 trainingMenuItem(TrainingMenu *a, u16 arg1);
+s32 trainingMenuItem(TrainingMenu *a, u16 item);
 s32 trainingMenuInit(void) {
     TrainingMenu *p = (TrainingMenu *) heapAlloc(&mainHeap, sizeof(TrainingMenu));
     pauseState.update = (s32 (*)(void *, PadInput *)) trainingMenuUpdate;
@@ -1387,10 +1387,10 @@ static f32 trainingValueX;
 static s32 trainingArrowAnim;
 static u16 trainingLastItem;
 
-s32 trainingMenuItem(TrainingMenu *a, u16 arg1) {
+s32 trainingMenuItem(TrainingMenu *a, u16 item) {
     char buf[0x100];
     f32 size[2];
-    s32 id = arg1;
+    s32 id = item;
     char *title = "RECORD & REPLAY INPUT on COUNTER";
     char *arrows = "                   ";
     char *label = "DAMAGE RECOVERY ";
@@ -1415,15 +1415,15 @@ s32 trainingMenuItem(TrainingMenu *a, u16 arg1) {
     if (selected) {
         trainingMenuHelp(menu, a->action, 0);
     }
-    if (arg1 < 0x100 && trainingLastItem != arg1) {
+    if (item < 0x100 && trainingLastItem != item) {
         if (a->action >= 6 && a->action <= 10) {
-            if (arg1 == 3) {
+            if (item == 3) {
                 a->menu.cursor = 10;
-            } else if (arg1 == 9) {
+            } else if (item == 9) {
                 a->menu.cursor = 2;
             }
         }
-        trainingLastItem = arg1;
+        trainingLastItem = item;
         trainingArrowAnim = 0;
     }
 
@@ -1713,7 +1713,7 @@ s32 trainingMenuItem(TrainingMenu *a, u16 arg1) {
     return 0;
 }
 
-void trainingMenuHelp(DbgMenu *menu, s32 arg1, s32 arg2) {
+void trainingMenuHelp(DbgMenu *menu, s32 action, s32 unused2) {
     u32 color = 0xC0C0C0FF;
     char buf[512];
 
@@ -1725,7 +1725,7 @@ void trainingMenuHelp(DbgMenu *menu, s32 arg1, s32 arg2) {
         strcat(buf, "Return to game.");
         break;
     case 2:
-        switch (arg1) {
+        switch (action) {
         case 0:
             strcat(buf, "Dummy will stand still.");
             break;

@@ -64,32 +64,32 @@ static s32 sndGroupCount;
 static s32 lbl_801FF644;
 static s32 sndBankGroup;
 
-s32 sndLoadGroup(s32 arg0, u16 gid) {
+s32 sndLoadGroup(s32 path, u16 gid) {
     s32 a, b, c, d;
     SndGroup *node;
     s32 r27;
-    char sp20[200];
+    char fileName[200];
     char pad[16]; /* needs 16 more bytes of frame here; cause unknown */
 
     sndGroupCount += 1;
     lbl_801FF644 += 1;
-    sprintf(sp20, "%s.poo", arg0);
-    a = fileLoadAudioAlloc((s32) sp20);
+    sprintf(fileName, "%s.poo", path);
+    a = fileLoadAudioAlloc((s32) fileName);
     if (a == 0) {
         return 0;
     }
-    sprintf(sp20, "%s.pro", arg0);
-    b = fileLoadAudioAlloc((s32) sp20);
+    sprintf(fileName, "%s.pro", path);
+    b = fileLoadAudioAlloc((s32) fileName);
     if (b == 0) {
         return 0;
     }
-    sprintf(sp20, "%s.sdi", arg0);
-    c = fileLoadAudioAlloc((s32) sp20);
+    sprintf(fileName, "%s.sdi", path);
+    c = fileLoadAudioAlloc((s32) fileName);
     if (c == 0) {
         return 0;
     }
-    sprintf(sp20, "%s.sam", arg0);
-    d = fileLoadAlloc((s32)sp20);
+    sprintf(fileName, "%s.sam", path);
+    d = fileLoadAlloc((s32)fileName);
     if (d == 0) {
         return 0;
     }
@@ -124,30 +124,30 @@ void seFreeFinished(void) {
     }
 }
 
-void sePlayFromModel(s32 arg0) {
-    s32 r = sndFXStartPara(arg0 + 0x80, 0xFF, 0x40, 0, 2, 0x5B, sndReverbLevel, 0x5D, 0);
+void sePlayFromModel(s32 soundId) {
+    s32 r = sndFXStartPara(soundId + 0x80, 0xFF, 0x40, 0, 2, 0x5B, sndReverbLevel, 0x5D, 0);
     if (audioFreeSounds != NULL || (seFreeFinished(), audioFreeSounds != NULL)) {
         AudioSound *t = audioFreeSounds;
         audioFreeSounds = t->next;
         t->id = r;
-        t->key = arg0;
+        t->key = soundId;
         t->next = audioSounds->next;
         audioSounds->next = t;
     }
 }
 
-void seSetModelSounds(s32 arg0) {
-    if (arg0 < 0) {
+void seSetModelSounds(s32 on) {
+    if (on < 0) {
         jobjSetSoundCallback(NULL);
         return;
     }
     jobjSetSoundCallback(sePlayFromModel);
 }
 
-s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 sndSystemInit(s32 unused0, s32 bgmVolume, s32 seVolume, s32 skipAram) {
     u32 i;
 
-    if (arg3 == 0) {
+    if (skipAram == 0) {
         ARInit(sndAramBlocks, 8);
         ARQInit();
         AIInit(0);
@@ -166,8 +166,8 @@ s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     lbl_801FF62C = 0x2000;
     sndBankCount = 0;
     sndFlags = 0;
-    bgmSetVolume(arg1);
-    seSetVolume(arg2);
+    bgmSetVolume(bgmVolume);
+    seSetVolume(seVolume);
     sndBankReset();
     sndRequestClear();
     jobjSetSoundCallback(sePlayFromModel);
@@ -215,9 +215,9 @@ void sndReverbOff(void) {
     sndChorusLevel = 0;
 }
 
-void sndReverbSetMode(s32 arg0, s32 arg1, s32 arg2) {
+void sndReverbSetMode(s32 mode, s32 reverbLevel, s32 chorusLevel) {
     f32 t;
-    switch (arg0) {
+    switch (mode) {
     case 0:
     default:
         sndReverbLevel = 0;
@@ -270,8 +270,8 @@ void sndReverbSetMode(s32 arg0, s32 arg1, s32 arg2) {
     sndDelay.output[1] = 0x46;
     sndDelay.output[2] = 0x28;
     sndAuxCallbackUpdateSettingsReverbHI(&sndReverb);
-    sndReverbLevel = arg1;
-    sndChorusLevel = arg2;
+    sndReverbLevel = reverbLevel;
+    sndChorusLevel = chorusLevel;
 }
 
 int bgmSetVolume(int v) {
@@ -290,8 +290,8 @@ int seSetVolume(int v) {
     audioSetVolume((u8)v, 0);
 }
 
-void sndSetStereo(s32 arg0) {
-    switch (arg0) {                                 /* irregular */
+void sndSetStereo(s32 stereo) {
+    switch (stereo) {                                 /* irregular */
     case 0:
         sndOutputMode(0);
         OSSetSoundMode(0);
@@ -319,37 +319,37 @@ s32 sndBankReset(void) {
     return 0;
 }
 
-s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
+s32 sndBankGetName(void *name, s32 bankNo, s32 kind) {
     s32 off = 0;
     sndBankGroup = -1;
-    sndBankNo[arg2] = arg1;
-    switch (arg2) {
+    sndBankNo[kind] = bankNo;
+    switch (kind) {
     case 0:
-        switch (arg1) {
+        switch (bankNo) {
         case 0:
             sndBankGroup = 0;
             off = 0;
-            assetMakePath(arg0, 0, 0, 0x1e, 0, "");
+            assetMakePath(name, 0, 0, 0x1e, 0, "");
             break;
         }
         break;
     case 5:
         sndBankGroup = 1;
         off = 0x10;
-        assetMakePath(arg0, 4, 0, 0x1e, 1, "");
+        assetMakePath(name, 4, 0, 0x1e, 1, "");
         break;
     case 1:
-        switch (arg1) {
+        switch (bankNo) {
         case 0:
             sndBankGroup = 2;
             off = 0xc0;
-            assetMakePath(arg0, 4, 0, 0x1e, 0, "");
+            assetMakePath(name, 4, 0, 0x1e, 0, "");
             break;
         }
         break;
     case 4: {
         s32 x;
-        switch (arg1) {
+        switch (bankNo) {
         case 1: sndBankGroup = 0x14; off = 0x980; x = 1; break;
         case 2: sndBankGroup = 0x15; off = 0x9a0; x = 2; break;
         case 3: sndBankGroup = 0x16; off = 0x9c0; x = 3; break;
@@ -363,13 +363,13 @@ s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
         case 0:
         default: sndBankGroup = 0x1c; off = 0xa80; x = 9; break;
         }
-        assetMakePath(arg0, 2, x, 0x1e, 0, "");
+        assetMakePath(name, 2, x, 0x1e, 0, "");
         break;
     }
     case 2:
     case 3: {
         s32 x;
-        switch (arg1) {
+        switch (bankNo) {
         case 11: sndBankGroup = 3; off = 0x100; x = 0xb; break;
         case 16: sndBankGroup = 4; off = 0x180; x = 0x10; break;
         case 17: sndBankGroup = 5; off = 0x200; x = 0x11; break;
@@ -390,35 +390,35 @@ s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
         case 0:
         default: sndBankGroup = 7; off = 0x300; x = 0x11; break;
         }
-        assetMakePath(arg0, 1, x, 0x1e, 0, "");
+        assetMakePath(name, 1, x, 0x1e, 0, "");
         break;
     }
     }
-    if (arg2 == 3) {
+    if (kind == 3) {
         off += 0x40;
     }
-    seGroupBase[arg2] = off;
+    seGroupBase[kind] = off;
     sndGroupLoaded[sndBankGroup] = 1;
     return 1;
 }
 
-s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
+s32 sndBankLoad(s32 bankNo, s32 kind, s32 unused2) {
     s32 sndBankGetName(void *, s32, s32, s32);
-    char sp14[0x100];
-    s32 temp_r3;
+    char name[0x100];
+    s32 result;
 
-    temp_r3 = sndBankGetName(&sp14, arg0, arg1, arg2);
-    if (temp_r3 < 0) {
-        return arg1;
+    result = sndBankGetName(&name, bankNo, kind, unused2);
+    if (result < 0) {
+        return kind;
     }
-    if (temp_r3 == 0) {
+    if (result == 0) {
         return -1;
     }
-    if (sndLoadGroup((s32) &sp14, (u16) sndBankGroup) == 0) {
+    if (sndLoadGroup((s32) &name, (u16) sndBankGroup) == 0) {
         return 0;
     }
     sndBankCount += 1;
-    return arg1;
+    return kind;
 }
 
 /* GUESS: the counterpart of sndLoadGroup */
@@ -446,7 +446,7 @@ s32 sndBankUnload(void) {
     return r;
 }
 
-s32 bgmPlay(u32 arg0) {
+s32 bgmPlay(u32 track) {
     char buf[0xFC];
     char pad[4]; /* needs 4 more bytes of frame here; cause unknown */
     char *name = NULL;
@@ -458,11 +458,11 @@ s32 bgmPlay(u32 arg0) {
         DTKFlushTracks(0);
         return 0;
     }
-    bgmTrack = arg0;
+    bgmTrack = track;
     bgmRepeat = 0;
     lbl_801FF618 = 0;
     lbl_801FF61C = 0;
-    switch (arg0) {
+    switch (track) {
     case 0: bgmRepeat = 0; name = "m01"; break;
     case 1: bgmRepeat = 1; name = "m02"; break;
     case 2: bgmRepeat = 1; name = "m03"; break;
@@ -526,13 +526,13 @@ s32 bgmFadeOut(void) {
     return 1;
 }
 
-s32 sePlay(s32 arg0, s32 arg1) {
-    u32 base = seGroupBase[arg0 >> 8];
-    u32 key = arg0 & 0xFF;
+s32 sePlay(s32 se, s32 effect) {
+    u32 base = seGroupBase[se >> 8];
+    u32 key = se & 0xFF;
     s32 id;
     AudioSound *t;
     key += base;
-    switch (arg1) {
+    switch (effect) {
     case 0:
         id = sndFXStartPara((u16)key, 0xFF, 0x40, 0, 2, 0x5B, sndReverbLevel, 0x5D, 0);
         if (audioFreeSounds != NULL || (seFreeFinished(), audioFreeSounds != NULL)) {
@@ -624,9 +624,9 @@ s32 seCommand(u32 op, s32 arg, s32 a, s32 b) {
     return 1;
 }
 
-s32 bgmRequestStage(u32 arg0) {
+s32 bgmRequestStage(u32 stage) {
     s32 v;
-    switch (arg0) {
+    switch (stage) {
     case 1: v = 6; break;
     case 2: v = 2; break;
     case 3: v = 7; break;
@@ -645,35 +645,35 @@ s32 bgmRequestStage(u32 arg0) {
     return 1;
 }
 
-s32 sndFlagsSet(s32 arg0) {
-    sndFlags = arg0;
+s32 sndFlagsSet(s32 flags) {
+    sndFlags = flags;
     return *(volatile s32 *) &sndFlags; /* needs volatile: the original reads it again */
 }
 
-s32 sndFlagsOr(s32 arg0) {
-    sndFlags |= arg0;
+s32 sndFlagsOr(s32 flags) {
+    sndFlags |= flags;
     return sndFlags;
 }
 
-s32 sndFlagsClear(s32 arg0) {
-    sndFlags &= (u32)~arg0;
+s32 sndFlagsClear(s32 mask) {
+    sndFlags &= (u32)~mask;
     return *(volatile s32 *) &sndFlags; /* needs volatile: the original reads it again */
 }
 
-s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 sndRequest(s32 op, s32 arg, s32 arg2, s32 delay) {
     s32 key;
     s32 i;
     SndRequest *p;
-    if ((arg0 & 0xFF) == 0 && arg1 < 0) {
+    if ((op & 0xFF) == 0 && arg < 0) {
         return 0;
     }
-    if (arg0 == 0) {
+    if (op == 0) {
         sndRequestClear();
-    } else if (arg0 & 0x1000) {
-        key = arg0 & 0xFFF;
+    } else if (op & 0x1000) {
+        key = op & 0xFFF;
         p = sndRequests;
         for (i = 0; i < 64; i++, p++) {
-            if ((p->op & 0xFFF) == key && p->arg == arg1) {
+            if ((p->op & 0xFFF) == key && p->arg == arg) {
                 p->op = 0;
                 sndRequestCount--;
             }
@@ -683,9 +683,9 @@ s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         for (i = 0; i < 64; i++, p++) {
             if (p->op == 0) break;
         }
-        p->op = arg0;
-        p->arg = arg1;
-        p->delay = arg3;
+        p->op = op;
+        p->arg = arg;
+        p->delay = delay;
         p->unk8 = arg2;
         sndRequestCount++;
     }

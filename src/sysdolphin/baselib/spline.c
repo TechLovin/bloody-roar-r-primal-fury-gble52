@@ -3,15 +3,15 @@
 #include "sysdolphin/baselib/displayfunc.h"
 #include "sysdolphin/baselib/spline.h"
 
-f32 splGetHelmite(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
-    f32 a = farg0 * farg0;
-    f32 b = farg1 * farg1;
-    f32 c = b * farg0;
-    f32 d = a * (b * farg1);
+f32 splGetHelmite(f32 invTerm, f32 time, f32 p0, f32 p1, f32 d0, f32 d1) {
+    f32 a = invTerm * invTerm;
+    f32 b = time * time;
+    f32 c = b * invTerm;
+    f32 d = a * (b * time);
     f32 f = d - c;
-    f32 g = 2.0f * d * farg0;
+    f32 g = 2.0f * d * invTerm;
     f32 e = 3.0f * b * a;
-    return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (1.0f + (g - e))) + (farg3 * (-g + e))));
+    return (d1 * f) + ((d0 * (time + (f - c))) + ((p0 * (1.0f + (g - e))) + (p1 * (-g + e))));
 }
 
 static inline void splGetControlPoint(Vec *out, Vec *cv) {

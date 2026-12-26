@@ -94,9 +94,9 @@ extern u16 psGeneratorCount;
 extern u16 psParticleCount;
 extern HSD_JObj *psPointJObjs[8];
 
-void psInitDataBankLoad(s32 arg0, PsCmdFile *file, s32 *arg2, s32 *arg3, s32 *arg4);
-void psInitDataBankLocate(PsCmdFile *file, s32 *arg1, s32 *arg2);
-void psInitDataBank(s32 arg0, PsCmdFile *file, s32 *tex, s32 *refs, s32 *forms);
+void psInitDataBankLoad(s32 bank, PsCmdFile *file, s32 *tex, s32 *refs, s32 *forms);
+void psInitDataBankLocate(PsCmdFile *file, s32 *tex, s32 *forms);
+void psInitDataBank(s32 bank, PsCmdFile *file, s32 *tex, s32 *refs, s32 *forms);
 void psInit(s32 n);
 void psExit(void);
 HSD_Particle *psStartParticleSub(HSD_Particle *prev, s32 linkNo, s32 bank, s32 id, s32 flag);

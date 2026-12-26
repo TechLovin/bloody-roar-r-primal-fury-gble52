@@ -5,14 +5,14 @@
 #include "auto/text_8006BEF8.h"
 
 void drawTestCreate(void);
-s32 drawTestTask(s32 *arg0, u32 arg1);
+s32 drawTestTask(s32 *task, u32 msg);
 
  /* 0x14C */
 
 s32 sndTestCreate(s32 unused);
-s32 sndTestTask(s32 *arg0, u32 arg1);
-s32 messageTestCreate(s32 arg0);
-s32 messageTestUnlockTask(s32 *arg0, u32 arg1);
-s32 messageTestCardTask(s32 *arg0, u32 arg1);
+s32 sndTestTask(s32 *task, u32 msg);
+s32 messageTestCreate(s32 kind);
+s32 messageTestUnlockTask(s32 *task, u32 msg);
+s32 messageTestCardTask(s32 *task, u32 msg);
 
 #endif

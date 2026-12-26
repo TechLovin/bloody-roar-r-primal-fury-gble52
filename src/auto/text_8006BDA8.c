@@ -37,7 +37,7 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 #undef memcpy
 
-void *rankViewCreate(s32 arg0) {
+void *rankViewCreate(s32 scriptArg) {
     s32 t;
     ScrTask *p;
 
@@ -48,7 +48,7 @@ void *rankViewCreate(s32 arg0) {
     aramFileSetCacheFlags(0);
     p = scrCreate((s32)"cmn/m_rank", 5, 0);
     if (p != NULL) {
-        p->script.threads[1].regs[0] = arg0;
+        p->script.threads[1].regs[0] = scriptArg;
     }
     return p;
 }
@@ -79,7 +79,7 @@ s32 fn_8006BEB4(s32 unused0, s32 unused1) {
     return 0;
 }
 
-s32 rankViewStart(RankView *view, s32 arg1) {
+s32 rankViewStart(RankView *view, s32 unused1) {
     view->unk88 = 0;
     sysWork.msgArgs[0] = 0;
     taskSendAll(0x10000);

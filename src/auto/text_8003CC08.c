@@ -86,11 +86,11 @@ void chrInitWork(Chr *p, Player *player, ScrTask *script, s32 unused3) {
     p->motion = NULL;
 }
 
-void *chrCreateForPlayer(Player *player, s32 arg1) {
-    u8 sp10[0x100];
+void *chrCreateForPlayer(Player *player, s32 unused1) {
+    u8 path[0x100];
     Chr *r31;
     ScrTask *r30;
-    assetMakePath((char *) sp10, 1, player->chr, 0, 0, "");
+    assetMakePath((char *) path, 1, player->chr, 0, 0, "");
     if (player->chr == 0) {
         return NULL;
     }
@@ -108,7 +108,7 @@ void *chrCreateForPlayer(Player *player, s32 arg1) {
         assetSetDefaultFlags(0x20002000);
         break;
     }
-    r30 = scrCreate((s32) sp10, 0xD, 0);
+    r30 = scrCreate((s32) path, 0xD, 0);
     assetSetDefaultFlags(0);
     if (r30 == NULL) {
         return r30;
@@ -117,19 +117,19 @@ void *chrCreateForPlayer(Player *player, s32 arg1) {
     memset(r31, 0, sizeof(Chr));
     gameWork.chrs[player->index] = r31;
     player->fighter = r31;
-    chrInitWork(r31, player, r30, arg1);
+    chrInitWork(r31, player, r30, unused1);
     return r30;
 }
 
-void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    u8 sp24[0x100];
+void *chrCreate(s32 index, s32 control, s32 type, s32 body, s32 chrFlags, s32 life, s32 mode) {
+    u8 path[0x100];
     Chr *r24;
     ScrTask *r23;
-    assetMakePath((char *) sp24, 1, arg2, 0, 0, "");
-    if (arg2 == 0) {
+    assetMakePath((char *) path, 1, type, 0, 0, "");
+    if (type == 0) {
         return NULL;
     }
-    switch (arg0) {
+    switch (index) {
     case 0:
         assetSetDefaultFlags(0x04002000);
         break;
@@ -143,28 +143,28 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
         assetSetDefaultFlags(0x20002000);
         break;
     }
-    r23 = scrCreate((s32) sp24, 0xD, 0);
+    r23 = scrCreate((s32) path, 0xD, 0);
     assetSetDefaultFlags(0);
     if (r23 == NULL) {
         return r23;
     }
     r24 = (Chr *)SCR_MAIN(&r23->script)->script.globals;
     memset(r24, 0, sizeof(Chr));
-    gameWork.chrs[arg0] = r24;
+    gameWork.chrs[index] = r24;
     chrInitWork(r24, 0, r23, 0);
-    r24->index = arg0;
-    r24->mode = arg6;
-    r24->control = arg1;
-    r24->playerId = arg0;
-    r24->type = arg2;
-    r24->body = arg3;
-    r24->chrFlags = arg4;
-    r24->unk28 = arg5;
+    r24->index = index;
+    r24->mode = mode;
+    r24->control = control;
+    r24->playerId = index;
+    r24->type = type;
+    r24->body = body;
+    r24->chrFlags = chrFlags;
+    r24->unk28 = life;
     return r23;
 }
 
-void chrInitRound(Chr *p, s32 arg1) {
-    if (arg1 == 0) {
+void chrInitRound(Chr *p, s32 mode) {
+    if (mode == 0) {
         p->form = 0;
     } else if (p->effectFlags & 0x8000) {
         if (p->form / 16 == 3) {
@@ -176,11 +176,11 @@ void chrInitRound(Chr *p, s32 arg1) {
         }
     }
     p->chrState &= 0x206007;
-    inputInit(p, arg1);
-    chrClearState(p, arg1);
-    lifeInit(p, arg1);
-    chrInitHit(p, arg1);
-    cpuCreate(p, arg1);
+    inputInit(p, mode);
+    chrClearState(p, mode);
+    lifeInit(p, mode);
+    chrInitHit(p, mode);
+    cpuCreate(p, mode);
     if (!(p->chrState & 4)) {
         cmdSetScript(p, 0);
         cmdSetList(p, 0);
@@ -189,7 +189,7 @@ void chrInitRound(Chr *p, s32 arg1) {
             p->loseCount = gameWork.players[p->index].loseCount;
         }
     }
-    moveInit(p, arg1);
+    moveInit(p, mode);
     if (p->form / 16 == 3) {
         chrEndBeast(p, 0x33, 0);
     } else {
@@ -234,17 +234,17 @@ void chrUpdateInput(Chr *chr, s32 unused1) {
 }
 
 void chrUpdateAction(Chr *chr, s32 unused1) {
-    s32 temp_r31;
-    s32 temp_r30;
+    s32 knockedOut;
+    s32 oldStateFlags;
 
-    temp_r30 = chr->stateFlags;
+    oldStateFlags = chr->stateFlags;
     chrCheckRingOut(chr, 0);
     throwUpdate(chr, 0);
-    temp_r31 = lifeUpdate(chr, 0);
+    knockedOut = lifeUpdate(chr, 0);
     moveUpdateTurn(chr, 0);
     chrUpdateEnemyFlags(chr, 0);
     chrDecideAction(chr, 0);
-    chrPlayDamageVoice(chr, temp_r30, temp_r31);
+    chrPlayDamageVoice(chr, oldStateFlags, knockedOut);
 }
 
 void chrUpdateMotion(Chr *chr, s32 unused1) {
@@ -257,21 +257,21 @@ void chrUpdateMotion(Chr *chr, s32 unused1) {
 }
 
 void chrUpdateModel(Chr *p, s32 arg1) {
-    s16 var_r4;
+    s16 disp;
     if (arg1 == 0) {
         modelUpdate(p->model);
         moveStoreDelta(p, 0);
         chrEnableCollision(p, 0);
     } else {
         *(u32 *) p->model &= ~1;
-        var_r4 = 0;
+        disp = 0;
         switch (p->index) {
-        case 0: var_r4 = dbgOptions.disp[0]; break;
-        case 1: var_r4 = dbgOptions.disp[1]; break;
-        case 2: var_r4 = dbgOptions.disp[2]; break;
-        case 3: var_r4 = dbgOptions.disp[3]; break;
+        case 0: disp = dbgOptions.disp[0]; break;
+        case 1: disp = dbgOptions.disp[1]; break;
+        case 2: disp = dbgOptions.disp[2]; break;
+        case 3: disp = dbgOptions.disp[3]; break;
         }
-        if (!(var_r4 & 1)) {
+        if (!(disp & 1)) {
             *(u32 *) p->model |= 1;
         }
         if (p->moveSetFlags & 2) {
@@ -436,18 +436,18 @@ void chrFree(Chr *obj) {
 }
 
 /* gameGetChr (another file) is expanded in place here, so it was probably an inline in a header. GUESS */
-static inline s32 gameGetChrInline(s32 arg0) {
-    return (s32) gameWork.chrs[arg0];
+static inline s32 gameGetChrInline(s32 idx) {
+    return (s32) gameWork.chrs[idx];
 }
 
-s32 chrFindOther(Chr *chr, s32 arg1) {
+s32 chrFindOther(Chr *chr, s32 n) {
     s32 res = 0;
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
         Chr *p = gameWork.chrs[i];
         if (p != NULL && chr != p && (p->chrState & 1)) {
-            if (arg1 == 0 || ++cnt >= arg1) {
+            if (n == 0 || ++cnt >= n) {
                 res = gameGetChrInline(i);
                 break;
             }
@@ -456,14 +456,14 @@ s32 chrFindOther(Chr *chr, s32 arg1) {
     return res;
 }
 
-s32 chrFindAttacker(Chr *chr, s32 arg1) {
+s32 chrFindAttacker(Chr *chr, s32 n) {
     s32 res = 0;
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
         Chr *p = gameWork.chrs[i];
         if (p != NULL && chr != p && (p->chrState & 1) && chr == p->enemy) {
-            if (arg1 == 0 || ++cnt >= arg1) {
+            if (n == 0 || ++cnt >= n) {
                 res = gameGetChrInline(i);
                 break;
             }
@@ -472,13 +472,13 @@ s32 chrFindAttacker(Chr *chr, s32 arg1) {
     return res;
 }
 
-void chrSetEnemy(Chr *chr, Chr *arg1) {
-    chr->enemy = arg1;
-    if (arg1 == NULL) {
+void chrSetEnemy(Chr *chr, Chr *enemy) {
+    chr->enemy = enemy;
+    if (enemy == NULL) {
         chr->enemyScript = NULL;
         return;
     }
-    chr->enemyScript = arg1->script;
+    chr->enemyScript = enemy->script;
 }
 
 s32 chrCount(s32 unused) {

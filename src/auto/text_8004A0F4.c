@@ -15,40 +15,40 @@
 #include "dolphin/mtx.h"
 
 
-void fightLightUpdate(FightWork *fight, s32 arg1);
+void fightLightUpdate(FightWork *fight, s32 unused1);
 void fightLightInit(FightWork *fight, s32 unused1);
-void *fightLightCreate(struct FightWork *fight, s32 arg1) {
+void *fightLightCreate(struct FightWork *fight, s32 unused1) {
     s32 *p = taskCreate(0xF, fightLightTask, 0xC);
     if (p == NULL) {
         return NULL;
     }
     p[0] = 0;
-    p[1] = arg1;
+    p[1] = unused1;
     p[2] = (s32)fight;
-    fightLightInit(fight, arg1);
+    fightLightInit(fight, unused1);
     return p;
 }
 
-s32 fightLightTask(s32 *arg0, u32 arg1) {
-    if (arg1 != 0) {
-        if (arg1 & 1) {
-            arg0[0] = 0xF0;
+s32 fightLightTask(s32 *task, u32 msg) {
+    if (msg != 0) {
+        if (msg & 1) {
+            task[0] = 0xF0;
             return 1;
         }
         return 0;
     }
-    switch (arg0[0]) {
+    switch (task[0]) {
     case 0:
-        arg0[0]++;
+        task[0]++;
     case 1:
         if (pauseState.active == 0) {
-            fightLightUpdate((FightWork *) arg0[2], arg0[1]);
+            fightLightUpdate((FightWork *) task[2], task[1]);
         }
         break;
     case 0xF0:
-        arg0[0] = 0xF1;
+        task[0] = 0xF1;
     case 0xF1:
-        taskDelete(arg0);
+        taskDelete(task);
         break;
     }
     return 0;
@@ -138,7 +138,7 @@ static void set_slot_color(LightSlot *slot) {
     HSD_LObjSetColor(slot->lobj, color);
 }
 
-void fightLightUpdate(FightWork *fight, s32 arg1) {
+void fightLightUpdate(FightWork *fight, s32 unused1) {
     f32 pos[3];
     s32 i;
     HSD_CObj *cobj;
@@ -154,7 +154,7 @@ void fightLightUpdate(FightWork *fight, s32 arg1) {
                 PSMTXMultVec(mtx, (Vec *) pos, (Vec *) pos);
                 HSD_LObjSetPosition(fight->lights[i].lobj, (Vec *) pos);
             }
-            lightUpdateBlend(fight, &fight->lights[i], arg1);
+            lightUpdateBlend(fight, &fight->lights[i], unused1);
             if (!(fight->lights[i].flags & 0x20)) {
                 set_slot_color(&fight->lights[i]);
             }

@@ -33,7 +33,7 @@ void chrPrintAttack(Chr *chr, s32 unused);
 void chrPrintTimers(Chr *chr, s32 unused);
 s32 chrGetAttackFlagName(s32 arg0);
 void chrPrintFlags(Chr *chr, s32 arg1);
-void chrPrintCombo(Chr *arg0, s32 unused);
+void chrPrintCombo(Chr *chr, s32 unused);
 void chrUpdateLookTarget(Chr *arg0);
 s32 chrTakeCommand(Chr *p);
 s32 chrStartHyper(Chr *chr, int arg1);

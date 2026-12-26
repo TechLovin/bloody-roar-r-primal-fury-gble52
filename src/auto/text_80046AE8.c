@@ -207,13 +207,13 @@ void stageShake(s32 arg0) {
     taskSendAll(0x200);
 }
 
-void fn_800470B0(s32 arg0, s32 unused1) {
+void fn_800470B0(s32 weight, s32 unused1) {
     sysWork.msgArgs[0] = 6;
-    sysWork.msgArgs[1] = arg0;
+    sysWork.msgArgs[1] = weight;
     taskSendAll(0x200);
 }
 
-s32 stageCheckWall(Model *model, s32 arg1, s32 arg2, s32 arg3);
+s32 stageCheckWall(Model *model, s32 joint, s32 maxAngle, s32 flags);
 
 static inline void *getEntMtx(HSD_JObj *obj) {
     return obj->mtx;
@@ -328,7 +328,7 @@ static inline void copyVec800474AC(Vec *dst, Vec *src) {
     dst->z = src->z;
 }
 
-s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
+s32 stageFindGround(f32 *pos, f32 *groundY, s32 getFlags) {
     ColShape hit;
     ColShape *p;
     s32 r = 0;
@@ -339,25 +339,25 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     p->flags = 8;
     p->mtx = sysWork.identityMtx;
     p->mtx2 = sysWork.identityMtx;
-    copyVec800474AC((Vec *)hit.start, (Vec *)arg0);
-    copyVec800474AC((Vec *)hit.end, (Vec *)arg0);
+    copyVec800474AC((Vec *)hit.start, (Vec *)pos);
+    copyVec800474AC((Vec *)hit.end, (Vec *)pos);
     hit.start[1] = -1000.0f;
     hit.end[1] = 1000.0f;
     hit.radius = 0.0f;
     hit.blend = 0.0f;
-    *arg1 = 0.0f;
+    *groundY = 0.0f;
     if (colTestShapeList(&hit, 2, 0, &btlHitWork[1]) != NULL) {
-        if (colFindGround(arg0, &btlHitWork[1], 1000.0f) > 0.0f) {
+        if (colFindGround(pos, &btlHitWork[1], 1000.0f) > 0.0f) {
             r = 0;
-            *arg1 = (((ColShape *) sysWork.msgPtrs[1]))->pos[1];
+            *groundY = (((ColShape *) sysWork.msgPtrs[1]))->pos[1];
         }
     } else if (colTestShapeList(&hit, 4, 0, &btlHitWork[1]) != NULL) {
-        if (colFindGround(arg0, &btlHitWork[1], arg0[1]) > 0.0f) {
+        if (colFindGround(pos, &btlHitWork[1], pos[1]) > 0.0f) {
             r = 1;
-            *arg1 = (((ColShape *) sysWork.msgPtrs[1]))->pos[1];
+            *groundY = (((ColShape *) sysWork.msgPtrs[1]))->pos[1];
         }
     }
-    if (arg2 != 0) {
+    if (getFlags != 0) {
         ColSet *n = btlHitWork[1].hits;
         for (; n != NULL; n = n->nextHit) {
             ColShape *s = n->shapes;
@@ -528,7 +528,7 @@ void stageDamageWalls(Stage *stage, s32 a, s32 mode) {
     }
 }
 
-void stageUpdateWalls(Stage *stage, s32 arg1) {
+void stageUpdateWalls(Stage *stage, s32 unused1) {
     f32 pos[3];
     f32 a, b;
     f32 *py;
@@ -566,7 +566,7 @@ void stageUpdateWalls(Stage *stage, s32 arg1) {
             stage->shakeTimer -= 1;
         }
     }
-    stageFighterDepth = stageGetFighterDepth(gameWork.fight->camera, arg1);
+    stageFighterDepth = stageGetFighterDepth(gameWork.fight->camera, unused1);
     for (i = 0; i < stage->chunkCount; i++) {
         StageChunk *e = &stage->chunks[i];
         ColShape *f = &stage->sets[1]->shapes[i];
@@ -627,7 +627,7 @@ void stageUpdateWalls(Stage *stage, s32 arg1) {
     stageFindGround(pos, &stage->groundY, 0);
 }
 
-s32 fn_80047FB8(Stage *stage, s32 arg1) {
+s32 fn_80047FB8(Stage *stage, s32 amount) {
     u32 flags = stage->flags;
     if (flags & 0x20) {
         return;
@@ -636,7 +636,7 @@ s32 fn_80047FB8(Stage *stage, s32 arg1) {
         return;
     }
     if (!(flags & 0x2000)) {
-        stage->breakCount = stage->breakCount + arg1;
+        stage->breakCount = stage->breakCount + amount;
     }
     if (stage->breakCount >= 0x7D0) {
         stage->flags |= 0x20;
@@ -666,55 +666,55 @@ void fn_80048058(s32 unused0, s32 unused1) {
 
 }
 
-s32 stageCheckBehindFlag(Model *model, s32 arg1) {
+s32 stageCheckBehindFlag(Model *model, s32 joint) {
     f32 buf[16];
-    s32 var_r31;
+    s32 hide;
     char *p;
 
-    var_r31 = 0;
-    if (arg1 < 0) {
+    hide = 0;
+    if (joint < 0) {
         return 0;
     }
-    eobj_setup_matrix(model->joints[arg1].jobj);
-    p = (char *) model->joints[arg1].jobj->mtx;
+    eobj_setup_matrix(model->joints[joint].jobj);
+    p = (char *) model->joints[joint].jobj->mtx;
     PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) p, (MtxPtr) &buf[3]);
     if (buf[14] >= 0.0f) {
-        var_r31 = 1;
+        hide = 1;
     }
-    if (var_r31 != 0) {
+    if (hide != 0) {
         model->flags |= 2;
     } else {
         model->flags &= ~2;
     }
-    return var_r31;
+    return hide;
 }
 
-s32 stageCheckBehind(Model *model, s32 arg1) {
+s32 stageCheckBehind(Model *model, s32 joint) {
     f32 buf[16];
-    s32 var_r30;
+    s32 hide;
     HSD_JObj *o;
     char *p;
 
-    var_r30 = 0;
-    if (arg1 < 0) {
+    hide = 0;
+    if (joint < 0) {
         return 0;
     }
-    if ((o = model->joints[arg1].jobj) != NULL) {
+    if ((o = model->joints[joint].jobj) != NULL) {
         if (HSD_JObjMtxIsDirty(o)) {
             HSD_JObjSetupMatrixSub(o);
         }
     }
-    p = (char *) model->joints[arg1].jobj->mtx;
+    p = (char *) model->joints[joint].jobj->mtx;
     PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) p, (MtxPtr) &buf[3]);
     if (buf[14] >= 0.0f) {
-        var_r30 = 1;
+        hide = 1;
     }
-    if (var_r30 != 0) {
-        HSD_JObjSetFlagsAll(model->joints[arg1].jobj, 0x10);
+    if (hide != 0) {
+        HSD_JObjSetFlagsAll(model->joints[joint].jobj, 0x10);
     } else {
-        HSD_JObjClearFlagsAll(model->joints[arg1].jobj, 0x10);
+        HSD_JObjClearFlagsAll(model->joints[joint].jobj, 0x10);
     }
-    return var_r30;
+    return hide;
 }
 
 static inline void normalizeVec(Vec *v) {
@@ -761,132 +761,132 @@ static inline s32 angle_diff(s32 a, s32 b) {
     return __abs(d);
 }
 
-s32 stageCheckAngleFlag(Model *model, s32 arg1, s32 arg2) {
+s32 stageCheckAngleFlag(Model *model, s32 joint, s32 maxAngle) {
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
-    s32 var_r30;
+    s32 hide;
     s32 angle;
     f32 *mtx;
 
-    var_r30 = 0;
-    if (arg1 < 0) {
+    hide = 0;
+    if (joint < 0) {
         return 0;
     }
-    eobj_setup_matrix(model->joints[arg1].jobj);
-    mtx = getObjMtx(model->joints[arg1].jobj);
+    eobj_setup_matrix(model->joints[joint].jobj);
+    mtx = getObjMtx(model->joints[joint].jobj);
     PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) mtx, m);
     if (m[2][3] >= 0.0f) {
-        var_r30 = 1;
+        hide = 1;
     }
-    if (var_r30 == 0) {
-        getObjPos(model->joints[arg1].jobj, (Vec *)pos);
+    if (hide == 0) {
+        getObjPos(model->joints[joint].jobj, (Vec *)pos);
         if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
-            return var_r30;
+            return hide;
         }
         getCamPosArray(cam);
         subVec80048284((Vec *)pos, (Vec *)pos, (Vec *)cam);
         normalizeVec((Vec *)pos);
         angle = getDirAngle(pos);
-        if (angle_diff(angle, stageCamAngle) < arg2) {
-            var_r30 = 1;
+        if (angle_diff(angle, stageCamAngle) < maxAngle) {
+            hide = 1;
         }
     }
-    if (var_r30 != 0) {
+    if (hide != 0) {
         model->flags |= 2;
     } else {
         model->flags &= ~2;
     }
-    return var_r30;
+    return hide;
 }
 
-s32 stageCheckAngle(Model *model, s32 arg1, s32 arg2) {
+s32 stageCheckAngle(Model *model, s32 joint, s32 maxAngle) {
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
-    s32 var_r30;
+    s32 hide;
     s32 angle;
     f32 *mtx;
 
-    var_r30 = 0;
-    if (arg1 < 0) {
+    hide = 0;
+    if (joint < 0) {
         return 0;
     }
-    eobj_setup_matrix(model->joints[arg1].jobj);
-    mtx = getObjMtx(model->joints[arg1].jobj);
+    eobj_setup_matrix(model->joints[joint].jobj);
+    mtx = getObjMtx(model->joints[joint].jobj);
     PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) mtx, m);
     if (m[2][3] >= 0.0f) {
-        var_r30 = 1;
+        hide = 1;
     }
-    if (var_r30 == 0) {
-        getObjPos(model->joints[arg1].jobj, (Vec *)pos);
+    if (hide == 0) {
+        getObjPos(model->joints[joint].jobj, (Vec *)pos);
         if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
-            return var_r30;
+            return hide;
         }
         getCamPosArray(cam);
         subVec80048284((Vec *)pos, (Vec *)pos, (Vec *)cam);
         normalizeVec((Vec *)pos);
         angle = getDirAngle(pos);
-        if (angle_diff(angle, stageCamAngle) < arg2) {
-            var_r30 = 1;
+        if (angle_diff(angle, stageCamAngle) < maxAngle) {
+            hide = 1;
         }
     }
-    if (var_r30 != 0) {
-        HSD_JObjSetFlagsAll(model->joints[arg1].jobj, 0x10);
+    if (hide != 0) {
+        HSD_JObjSetFlagsAll(model->joints[joint].jobj, 0x10);
     } else {
-        HSD_JObjClearFlagsAll(model->joints[arg1].jobj, 0x10);
+        HSD_JObjClearFlagsAll(model->joints[joint].jobj, 0x10);
     }
-    return var_r30;
+    return hide;
 }
 
-s32 stageCheckDir(Model *model, s32 arg1, s32 arg2, s32 arg3) {
-    s32 var_r30 = 0;
+s32 stageCheckDir(Model *model, s32 joint, s32 angle, s32 maxAngle) {
+    s32 hide = 0;
     HSD_JObj *o;
 
-    if (arg1 < 0) {
+    if (joint < 0) {
         return 0;
     }
-    if ((o = model->joints[arg1].jobj) != NULL) {
+    if ((o = model->joints[joint].jobj) != NULL) {
         if (HSD_JObjMtxIsDirty(o)) {
             HSD_JObjSetupMatrixSub(o);
         }
     }
-    if (angle_diff(((arg2 + 0x4000) << 16) >> 16, stageCamAngle) < arg3) {
-        var_r30 = 1;
+    if (angle_diff(((angle + 0x4000) << 16) >> 16, stageCamAngle) < maxAngle) {
+        hide = 1;
     }
-    if (var_r30 != 0) {
-        HSD_JObjSetFlagsAll(model->joints[arg1].jobj, 0x10);
+    if (hide != 0) {
+        HSD_JObjSetFlagsAll(model->joints[joint].jobj, 0x10);
     } else {
-        HSD_JObjClearFlagsAll(model->joints[arg1].jobj, 0x10);
+        HSD_JObjClearFlagsAll(model->joints[joint].jobj, 0x10);
     }
-    return var_r30;
+    return hide;
 }
 
-s32 stageCheckWall(Model *model, s32 arg1, s32 arg2, s32 arg3) {
+s32 stageCheckWall(Model *model, s32 joint, s32 maxAngle, s32 flags) {
     f32 m[3][4];
     f32 limit;
     f32 pos[3];
     f32 cam[3];
-    s32 var_r30;
-    s32 var_r29;
+    s32 behind;
+    s32 hide;
     s32 angle;
     s32 diff;
     f32 *mtx;
 
-    var_r30 = 0;
-    var_r29 = 0;
-    if (arg1 < 0) {
+    behind = 0;
+    hide = 0;
+    if (joint < 0) {
         return 0;
     }
-    eobj_setup_matrix(model->joints[arg1].jobj);
-    mtx = getObjMtx(model->joints[arg1].jobj);
+    eobj_setup_matrix(model->joints[joint].jobj);
+    mtx = getObjMtx(model->joints[joint].jobj);
     PSMTXConcat(stageCamCObj->view_mtx, (MtxPtr) mtx, m);
     if (m[2][3] >= 0.0f) {
-        var_r30 = 1;
+        behind = 1;
     }
-    if (var_r30 == 0) {
-        if (arg3 & 0x10) {
-            getObjPos(model->joints[arg1].jobj, (Vec *)pos);
+    if (behind == 0) {
+        if (flags & 0x10) {
+            getObjPos(model->joints[joint].jobj, (Vec *)pos);
             if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
                 return 0;
             }
@@ -895,34 +895,34 @@ s32 stageCheckWall(Model *model, s32 arg1, s32 arg2, s32 arg3) {
             normalizeVec((Vec *)pos);
             angle = ((-vecGetYaw((Vec *) pos) + 0x4000) << 16) >> 16;
         } else {
-            pos[0] = getObjMtx(model->joints[arg1].jobj)[2];
-            pos[1] = getObjMtx(model->joints[arg1].jobj)[6];
-            pos[2] = getObjMtx(model->joints[arg1].jobj)[10];
+            pos[0] = getObjMtx(model->joints[joint].jobj)[2];
+            pos[1] = getObjMtx(model->joints[joint].jobj)[6];
+            pos[2] = getObjMtx(model->joints[joint].jobj)[10];
             angle = ((-vecGetYaw((Vec *) pos) - 0x4000) << 16) >> 16;
         }
         diff = angle_diff(angle, stageCamAngle);
-        if (diff < arg2) {
-            var_r29 = 1;
+        if (diff < maxAngle) {
+            hide = 1;
         }
-        if (!(arg3 & 1)) {
+        if (!(flags & 1)) {
             limit = stageFighterDepth - 10.0f;
             if (m[2][3] < limit) {
-                var_r29 = 0;
+                hide = 0;
             }
         }
     }
-    if (var_r30 != 0 || var_r29 != 0) {
-        HSD_JObjSetFlagsAll(model->joints[arg1].jobj, 0x10);
-        if (!(arg3 & 1)) {
-            model->joints[arg1].flags |= 0x10000;
+    if (behind != 0 || hide != 0) {
+        HSD_JObjSetFlagsAll(model->joints[joint].jobj, 0x10);
+        if (!(flags & 1)) {
+            model->joints[joint].flags |= 0x10000;
         }
     } else {
-        HSD_JObjClearFlagsAll(model->joints[arg1].jobj, 0x10);
-        if (!(arg3 & 1)) {
-            model->joints[arg1].flags |= 0x20000;
+        HSD_JObjClearFlagsAll(model->joints[joint].jobj, 0x10);
+        if (!(flags & 1)) {
+            model->joints[joint].flags |= 0x20000;
         }
     }
-    return var_r29;
+    return hide;
 }
 
 void stageCheckValues(Stage *stage, s32 unused1) {

@@ -99,7 +99,7 @@ void fxViewModelMenu(FileMenu *menu);
 void fxViewModelCreate(FileMenu *menu, s32 count, Vec *pos);
 void fxViewPrintMObj(HSD_MObj *mobj, s32 *cursor, s32 *line);
 void fxViewEditAObj(HSD_AObj *aobj, s32 *cursor, s32 *line);
-void fxViewPrintTObj(HSD_TObj *tobj, s32 *cursor, s32 *line);
+void fxViewPrintTObj(HSD_TObj *first, s32 *cursor, s32 *line);
 void fxViewEditMaterial(HSD_Material *mat, s32 *cursor, s32 *line);
 void fxViewEditColor(u8 *arg0);
 void fxViewModelDraw(HSD_GObj *gobj, u32 pass);

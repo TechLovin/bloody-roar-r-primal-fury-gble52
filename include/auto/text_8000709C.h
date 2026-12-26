@@ -12,7 +12,7 @@ void frameDraw(void);
 void frameInit(); /* no parameter list: callers pass different arguments */
 void frameExit(void);
 void fn_80007624(void);
-void frameDrawScene(s32 arg0);
-void frameDrawDebug(s32 arg0);
+void frameDrawScene(s32 hideFlags);
+void frameDrawDebug(s32 hideFlags);
 
 #endif

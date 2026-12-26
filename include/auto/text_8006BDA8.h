@@ -13,11 +13,11 @@ typedef struct RankView {
 } RankView;
 
 
-void *rankViewCreate(s32 arg0);
+void *rankViewCreate(s32 scriptArg);
 s32 rankViewInit(s32 arg0, s32 unused1);
 s32 rankViewUpdate(RankView *view, s32 unused1);
 s32 fn_8006BEAC(s32 unused0, s32 unused1);
 s32 fn_8006BEB4(s32 unused0, s32 unused1);
-s32 rankViewStart(RankView *view, s32 arg1);
+s32 rankViewStart(RankView *view, s32 unused1);
 
 #endif

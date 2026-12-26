@@ -30,13 +30,13 @@
 static f32 drawTestScroll;
 
 void drawTestCreate(void) {
-    s32 *temp_r3;
+    s32 *task;
 
     texIdSet(txgLoad((s32)"game/0030.txg", 0x800), 0x69);
-    temp_r3 = taskCreate(6, drawTestTask, 8);
-    if (temp_r3 != NULL) {
-        memset(temp_r3, 0, 8);
-        *temp_r3 = 0;
+    task = taskCreate(6, drawTestTask, 8);
+    if (task != NULL) {
+        memset(task, 0, 8);
+        *task = 0;
     }
 }
 
@@ -60,27 +60,27 @@ static u32 drawTestColors[16] = {
 
 
 
-s32 drawTestTask(s32 *arg0, u32 arg1) {
-    if (arg1 != 0) {
-        if (arg1 & 1) {
-            arg0[0] = 0xF0;
+s32 drawTestTask(s32 *task, u32 msg) {
+    if (msg != 0) {
+        if (msg & 1) {
+            task[0] = 0xF0;
             return 1;
         }
         return 0;
     }
-    switch (arg0[0]) {
+    switch (task[0]) {
     case 0:
-        arg0[1] = 0;
-        arg0[0] = 2;
+        task[1] = 0;
+        task[0] = 2;
         break;
     case 2:
         if (pauseState.active == 0) {
-            arg0[1]++;
+            task[1]++;
         }
         textPutPos(0x20, 0xD8);
         textPutSizeDepth(0x30, 0x30, 0);
-        textPutColor(drawTestColors[(arg0[1] >> 3) & 0xF]);
-        textPutNumber(drawTestColors[arg0[1] & 0xF], 0);
+        textPutColor(drawTestColors[(task[1] >> 3) & 0xF]);
+        textPutNumber(drawTestColors[task[1] & 0xF], 0);
         textPutStringPtr("\n");
         textPutPos(0, 0x10);
         textPutSizeDepth(0x10, 0x10, 0);
@@ -130,7 +130,7 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
         break;
     case 3:
         if (pauseState.active == 0) {
-            arg0[1]++;
+            task[1]++;
         }
         spriteBeginCentered(0x69, 7);
         spriteCurSetTex(0, 0, 0);
@@ -141,7 +141,7 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
         break;
     case 4:
         if (pauseState.active == 0) {
-            arg0[1]++;
+            task[1]++;
         }
         {
             f32 from[3] = {64.0f, 0.0f, 0.0f};
@@ -174,9 +174,9 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
             pos[0] = 64.0f;
             primAddSprite(0x31, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0.0f, 0x216);
             pos[0] = -64.0f;
-            primAddSprite(9, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, (arg0[1] * 8) % 360, 0x216);
+            primAddSprite(9, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, (task[1] * 8) % 360, 0x216);
             pos[0] = 128.0f;
-            primAddSprite(0x29, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, (arg0[1] * 8) % 360, 0x216);
+            primAddSprite(0x29, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, (task[1] * 8) % 360, 0x216);
             drawTestScroll += 0.01f;
             if (drawTestScroll > 1.0f) {
                 drawTestScroll = 0.0f;
@@ -202,7 +202,7 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
             f32 min[3] = {-16.0f, -16.0f, -16.0f};
             f32 max[3] = {16.0f, 16.0f, 16.0f};
             f32 mtx[3][4];
-            PSMTXRotRad(mtx, 'y', 0.017453292f * ((arg0[1] * 8) % 360));
+            PSMTXRotRad(mtx, 'y', 0.017453292f * ((task[1] * 8) % 360));
             mtx[0][3] = 0.0f;
             mtx[1][3] = -32.0f;
             mtx[2][3] = 32.0f;
@@ -254,11 +254,11 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
         textPutStringPtr("END\n");
         break;
     case 0xF0:
-        arg0[0] = 0xF1;
+        task[0] = 0xF1;
         break;
     case 0xF1:
-        arg0[0] = -1;
-        taskDelete(arg0);
+        task[0] = -1;
+        taskDelete(task);
         break;
     case 6:
     case 0xF8:
@@ -284,53 +284,53 @@ s32 sndTestCreate(s32 unused) {
     return 0;
 }
 
-s32 sndTestTask(s32 *arg0, u32 arg1) {
-    if (arg1 != 0) {
+s32 sndTestTask(s32 *task, u32 msg) {
+    if (msg != 0) {
         return 0;
     }
-    switch (arg0[0]) {
+    switch (task[0]) {
     case 0:
-        arg0[2] = 0;
-        arg0[1] = 0;
-        arg0[3] = 0;
-        arg0[0] = 1;
+        task[2] = 0;
+        task[1] = 0;
+        task[3] = 0;
+        task[0] = 1;
         break;
     case 1:
-        arg0[3] = packLoad("fpack/chr/yug1000.fpk", 0);
-        if (arg0[3] >= 0) {
-            arg0[1] = sndBankLoad(0x11, 2, 0);
-            arg0[2] = arg0[2] + 1;
-            packClose(arg0[3]);
-            arg0[0] = 2;
+        task[3] = packLoad("fpack/chr/yug1000.fpk", 0);
+        if (task[3] >= 0) {
+            task[1] = sndBankLoad(0x11, 2, 0);
+            task[2] = task[2] + 1;
+            packClose(task[3]);
+            task[0] = 2;
         }
         break;
     case 2:
         if (padAll.pressed & 0x100) {
             sndRequest(0x300, 0x225, 0x7F00, 0);
         } else if (padAll.pressed & 0x200) {
-            arg0[0] = 0xF0;
+            task[0] = 0xF0;
         }
         break;
     case 0xF0:
-        while (arg0[2] != 0) {
+        while (task[2] != 0) {
             sndBankUnload();
-            arg0[2] = arg0[2] - 1;
+            task[2] = task[2] - 1;
         }
-        arg0[0] = 0xF1;
+        task[0] = 0xF1;
         break;
     case 0xF1:
-        arg0[0] = -1;
-        taskDelete(arg0);
+        task[0] = -1;
+        taskDelete(task);
         break;
     }
     return 0;
 }
 
-s32 messageTestCreate(s32 arg0) {
+s32 messageTestCreate(s32 kind) {
     s32 t;
     s32 *p;
 
-    switch (arg0) {
+    switch (kind) {
     case 0:
         p = taskCreate(5, messageTestUnlockTask, 0x10);
         aramFileSetCacheFlags(0x2000);
@@ -344,69 +344,69 @@ s32 messageTestCreate(s32 arg0) {
         break;
     }
     p[0] = 0;
-    p[1] = arg0;
+    p[1] = kind;
     return 0;
 }
 
-s32 messageTestUnlockTask(s32 *arg0, u32 arg1) {
+s32 messageTestUnlockTask(s32 *task, u32 msg) {
     char *str = NULL;
-    if (arg1 != 0) {
-        arg0[0] = 0xF0;
+    if (msg != 0) {
+        task[0] = 0xF0;
     }
-    switch (arg0[0]) {
+    switch (task[0]) {
     case 0:
-        arg0[2] = 0;
-        arg0[0] = 1;
+        task[2] = 0;
+        task[0] = 1;
         break;
     case 1:
         if (padAll.pressed & 0x100) {
-            arg0[2] = arg0[2] >= 0x28 ? 0 : arg0[2] + 1;
+            task[2] = task[2] >= 0x28 ? 0 : task[2] + 1;
         }
         if (padAll.pressed & 0x200) {
-            arg0[2] = arg0[2] <= 0 ? 0x28 : arg0[2] - 1;
+            task[2] = task[2] <= 0 ? 0x28 : task[2] - 1;
         }
-        switch ((u32)arg0[2]) {
-        case 0: arg0[3] = 0; str = "\202f\202`\202m\202d\202r\202g\202`\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 1: arg0[3] = 1; str = "You've unlocked GANESHA and\nthe INDIAN PALACE stage!\n"; break;
-        case 2: arg0[3] = 0; str = "\202b\202q\202n\202m\202n\202r\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 3: arg0[3] = 1; str = "You've unlocked CRONOS and\nthe EVIL LABORATORY stage!\n"; break;
-        case 4: arg0[3] = 0; str = "\202j\202n\202g\202q\202x\202t\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 5: arg0[3] = 1; str = "You've unlocked KOHRYU!\n"; break;
-        case 6: arg0[3] = 0; str = "\202t\202q\202`\202m\202t\202r\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 7: arg0[3] = 1; str = "You've unlocked URANUS and\nthe CHAOS LABORATORY stage!\n"; break;
-        case 8: arg0[3] = 0; str = "\202e\202`\202m\202f\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n\202x\202t\202f\202n\202\314\203R\203X\203`\203\205\201[\203\200\203`\203F\203\223\203W\202\305\214\273\202\352\202\334\202\267\201B"; break;
-        case 9: arg0[3] = 0; str = "\202l\202n\202u\202h\202d\201@\202o\202k\202`\202x\202d\202q\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
-        case 10: arg0[3] = 1; str = "You've unlocked the MOVIE PLAYER!\n"; break;
-        case 11: arg0[3] = 0; str = "\202v\202`\202s\202b\202g\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
-        case 12: arg0[3] = 1; str = "You've unlocked COM BATTLE mode!\n"; break;
-        case 13: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n\202\273\202\314\222\206\202\311\202j\202h\202c\202r \202l\202n\202c\202d\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
-        case 14: arg0[3] = 1; str = "You've unlocked a CHEAT!\nPlay as a kid in KIDS MODE!\n"; break;
-        case 15: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202a\202h\202f \202g\202d\202`\202c\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 16: arg0[3] = 1; str = "You've unlocked a CHEAT!\nGet a big head in KIDS MODE!\n"; break;
-        case 17: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202a\202h\202f \202`\202q\202l\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 18: arg0[3] = 1; str = "You've unlocked a CHEAT!\nGet super buff in KIDS MODE!\n"; break;
-        case 19: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202b\202g\202`\202m\202f\202d \202v\202`\202k\202k\202r\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
-        case 20: arg0[3] = 1; str = "You've unlocked a CHEAT!\nEliminate all walls on the CHEATS menu!\n"; break;
-        case 21: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202l\202h\202m \202v\202`\202k\202k\202r\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 22: arg0[3] = 1; str = "You've unlocked a CHEAT!\nWeaken all walls on the CHEATS menu!"; break;
-        case 23: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202e\202h\202m\202`\202k \202v\202`\202k\202k\202r\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 24: arg0[3] = 1; str = "You've unlocked a CHEAT!\nBreak walls only in the FINAL ROUND!\n"; break;
-        case 25: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202b\202g\202`\202m\202f\202d \202f\202`\202l\202d \202r\202o\202d\202d\202c\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
-        case 26: arg0[3] = 1; str = "You've unlocked a CHEAT!\nSlow down the action on the CHEATS menu!\n"; break;
-        case 27: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202g\202h\202f\202g \202r\202o\202d\202d\202c\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 28: arg0[3] = 1; str = "You've unlocked a CHEAT!\nSpeed things up on the CHEATS menu!\n"; break;
-        case 29: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202m\202n \202f\202t\202q\202`\202c\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
-        case 30: arg0[3] = 1; str = "You've unlocked a CHEAT!\nBetter play fast in NO BLOCKING MODE!\n"; break;
-        case 31: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202l\202`\202w \202c\202d\202e\202e\202h\202b\202t\202k\202s\202x\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
-        case 32: arg0[3] = 1; str = "You've unlocked a CHEAT!\nAre you ready to play at MAX DIFFICULTY!\n"; break;
-        case 33: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202j\202m\202n\202b\202j\202c\202n\202v\202m \202`\202s\202s\202`\202b\202j\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
-        case 34: arg0[3] = 1; str = "You've unlocked a CHEAT!\nOne hit will knock you down\nin KNOCK DOWN BATTLE MODE!\n"; break;
-        case 35: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202n\202m\202d \202e\202n\202q\202l \202n\202m\202k\202x\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
-        case 36: arg0[3] = 1; str = "You've unlocked a CHEAT!\nBe humane, play as a HUMAN ONLY!\n"; break;
-        case 37: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202a\202d\202`\202r\202s \202n\202m\202k\202x\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 38: arg0[3] = 1; str = "You've unlocked a CHEAT!\nFight like a BEAST ONLY!\n"; break;
-        case 39: arg0[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202g\202x\202o\202d\202q \202n\202m\202k\202x\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
-        case 40: arg0[3] = 1; str = "You've unlocked a CHEAT!\nLet it all loose and fight HYPER ONLY!\n"; break;
+        switch ((u32)task[2]) {
+        case 0: task[3] = 0; str = "\202f\202`\202m\202d\202r\202g\202`\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 1: task[3] = 1; str = "You've unlocked GANESHA and\nthe INDIAN PALACE stage!\n"; break;
+        case 2: task[3] = 0; str = "\202b\202q\202n\202m\202n\202r\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 3: task[3] = 1; str = "You've unlocked CRONOS and\nthe EVIL LABORATORY stage!\n"; break;
+        case 4: task[3] = 0; str = "\202j\202n\202g\202q\202x\202t\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 5: task[3] = 1; str = "You've unlocked KOHRYU!\n"; break;
+        case 6: task[3] = 0; str = "\202t\202q\202`\202m\202t\202r\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 7: task[3] = 1; str = "You've unlocked URANUS and\nthe CHAOS LABORATORY stage!\n"; break;
+        case 8: task[3] = 0; str = "\202e\202`\202m\202f\202\305\203v\203\214\203C\202\305\202\253\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n\202x\202t\202f\202n\202\314\203R\203X\203`\203\205\201[\203\200\203`\203F\203\223\203W\202\305\214\273\202\352\202\334\202\267\201B"; break;
+        case 9: task[3] = 0; str = "\202l\202n\202u\202h\202d\201@\202o\202k\202`\202x\202d\202q\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
+        case 10: task[3] = 1; str = "You've unlocked the MOVIE PLAYER!\n"; break;
+        case 11: task[3] = 0; str = "\202v\202`\202s\202b\202g\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
+        case 12: task[3] = 1; str = "You've unlocked COM BATTLE mode!\n"; break;
+        case 13: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n\202\273\202\314\222\206\202\311\202j\202h\202c\202r \202l\202n\202c\202d\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
+        case 14: task[3] = 1; str = "You've unlocked a CHEAT!\nPlay as a kid in KIDS MODE!\n"; break;
+        case 15: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202a\202h\202f \202g\202d\202`\202c\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 16: task[3] = 1; str = "You've unlocked a CHEAT!\nGet a big head in KIDS MODE!\n"; break;
+        case 17: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202a\202h\202f \202`\202q\202l\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 18: task[3] = 1; str = "You've unlocked a CHEAT!\nGet super buff in KIDS MODE!\n"; break;
+        case 19: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202b\202g\202`\202m\202f\202d \202v\202`\202k\202k\202r\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
+        case 20: task[3] = 1; str = "You've unlocked a CHEAT!\nEliminate all walls on the CHEATS menu!\n"; break;
+        case 21: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202l\202h\202m \202v\202`\202k\202k\202r\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 22: task[3] = 1; str = "You've unlocked a CHEAT!\nWeaken all walls on the CHEATS menu!"; break;
+        case 23: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202e\202h\202m\202`\202k \202v\202`\202k\202k\202r\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 24: task[3] = 1; str = "You've unlocked a CHEAT!\nBreak walls only in the FINAL ROUND!\n"; break;
+        case 25: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202b\202g\202`\202m\202f\202d \202f\202`\202l\202d \202r\202o\202d\202d\202c\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
+        case 26: task[3] = 1; str = "You've unlocked a CHEAT!\nSlow down the action on the CHEATS menu!\n"; break;
+        case 27: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202g\202h\202f\202g \202r\202o\202d\202d\202c\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 28: task[3] = 1; str = "You've unlocked a CHEAT!\nSpeed things up on the CHEATS menu!\n"; break;
+        case 29: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202m\202n \202f\202t\202q\202`\202c\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
+        case 30: task[3] = 1; str = "You've unlocked a CHEAT!\nBetter play fast in NO BLOCKING MODE!\n"; break;
+        case 31: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202l\202`\202w \202c\202d\202e\202e\202h\202b\202t\202k\202s\202x\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
+        case 32: task[3] = 1; str = "You've unlocked a CHEAT!\nAre you ready to play at MAX DIFFICULTY!\n"; break;
+        case 33: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202j\202m\202n\202b\202j\202c\202n\202v\202m \202`\202s\202s\202`\202b\202j\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
+        case 34: task[3] = 1; str = "You've unlocked a CHEAT!\nOne hit will knock you down\nin KNOCK DOWN BATTLE MODE!\n"; break;
+        case 35: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202n\202m\202d \202e\202n\202q\202l \202n\202m\202k\202x\203\201\203j\203\205\201[\202\252\217o\214\273\202\265\202\334\202\265\202\275\201B\n"; break;
+        case 36: task[3] = 1; str = "You've unlocked a CHEAT!\nBe humane, play as a HUMAN ONLY!\n"; break;
+        case 37: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202a\202d\202`\202r\202s \202n\202m\202k\202x\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 38: task[3] = 1; str = "You've unlocked a CHEAT!\nFight like a BEAST ONLY!\n"; break;
+        case 39: task[3] = 0; str = "\202d\202w\202s\202q\202` \202n\202o\202s\202h\202n\202m\202r\202\314\222\206\202\305\201A\n\202g\202x\202o\202d\202q \202n\202m\202k\202x\202\252\221I\202\327\202\351\202\346\202\244\202\311\202\310\202\350\202\334\202\265\202\275\201B\n"; break;
+        case 40: task[3] = 1; str = "You've unlocked a CHEAT!\nLet it all loose and fight HYPER ONLY!\n"; break;
         }
         textPutColor(-1);
         textPutFlagsOr(0x13);
@@ -415,7 +415,7 @@ s32 messageTestUnlockTask(s32 *arg0, u32 arg1) {
         if (str != NULL) {
             textPutString((const char *) str);
         }
-        if (arg0[3] == 0) {
+        if (task[3] == 0) {
             textPutSize(0x18, 0x18);
             textPutPos(0x10, 0x12C);
             textPutString((const char *) ("\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B\n"));
@@ -436,42 +436,42 @@ s32 messageTestUnlockTask(s32 *arg0, u32 arg1) {
         spriteCurClear();
         break;
     case 0xF0:
-        arg0[0] = 0xF1;
+        task[0] = 0xF1;
         break;
     case 0xF1:
-        arg0[0] = -1;
-        taskDelete(arg0);
+        task[0] = -1;
+        taskDelete(task);
         break;
     }
     return 0;
 }
 
-s32 messageTestCardTask(s32 *arg0, u32 arg1) {
+s32 messageTestCardTask(s32 *task, u32 msg) {
     s32 saved;
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
-    if (arg1 != 0) {
-        *arg0 = 0xF0;
+    if (msg != 0) {
+        *task = 0xF0;
     }
-    switch (*arg0) {
+    switch (*task) {
     case 0:
-        arg0[2] = 0;
-        *arg0 = 1;
+        task[2] = 0;
+        *task = 1;
         break;
     case 1:
         if (padAll.pressed & 0x100) {
-            arg0[2] = (arg0[2] >= 0x7D) ? 0 : arg0[2] + 1;
+            task[2] = (task[2] >= 0x7D) ? 0 : task[2] + 1;
         }
         if (padAll.pressed & 0x200) {
-            arg0[2] = (arg0[2] <= 0) ? 0x7D : arg0[2] - 1;
+            task[2] = (task[2] <= 0) ? 0x7D : task[2] - 1;
         }
-        if ((arg0[2] & 1) == 0) {
+        if ((task[2] & 1) == 0) {
             saved = sysWork.language;
             sysWork.language = 0;
         } else {
             saved = sysWork.language;
             sysWork.language = 1;
         }
-        switch ((u32)arg0[2]) {
+        switch ((u32)task[2]) {
         case 0x0: case 0x1: mcDrawMessage(0, 0, 8); break;
         case 0x2: case 0x3: mcDrawMessage(0, 1, 8); break;
         case 0x4: case 0x5: mcDrawMessage(0, 2, 8); break;
@@ -538,11 +538,11 @@ s32 messageTestCardTask(s32 *arg0, u32 arg1) {
         sysWork.language = saved;
         break;
     case 0xF0:
-        *arg0 = 0xF1;
+        *task = 0xF1;
         break;
     case 0xF1:
-        *arg0 = -1;
-        taskDelete(arg0);
+        *task = -1;
+        taskDelete(task);
         break;
     }
     return 0;

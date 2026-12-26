@@ -44,15 +44,15 @@ void viewDrawGrid(void);
 void viewCamUpdate(HSD_GObj *gobj);
 void viewCamFree(void);
 void viewLightFree(void);
-void viewModelLoad(void *arg0, s32 arg1, s32 arg2);
-s32 viewMenuModel(ViewMenu *menu, u16 arg1);
+void viewModelLoad(void *path, s32 modelNo, s32 motionSource);
+s32 viewMenuModel(ViewMenu *menu, u16 itemNo);
 void viewMenuFree(void *data);
 void viewMenuUpdate(HSD_GObj *gobj);
 void viewMenuDraw(HSD_GObj *gobj, u32 pass);
-s32 viewMenuMotion(ViewMenu *menu, u16 arg1);
-s32 viewMenuTexture(ViewMenu *menu, u16 arg1);
+s32 viewMenuMotion(ViewMenu *menu, u16 item);
+s32 viewMenuTexture(ViewMenu *menu, u16 item);
 s32 viewMenuTxg(ViewMenu *menu, u16 cmd);
-s32 viewRun(s32 arg0);
-s32 fightTestRun(u32 arg0);
+s32 viewRun(s32 mode);
+s32 fightTestRun(u32 flags);
 
 #endif

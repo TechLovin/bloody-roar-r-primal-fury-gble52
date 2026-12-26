@@ -68,7 +68,7 @@ s32 movieMenuRun(s32 unused0) {
 }
 
 
-s32 movieMenuProc(MovieMenu *menu, u16 arg1);
+s32 movieMenuProc(MovieMenu *menu, u16 item);
 
 s32 movieMenuUpdate(MovieMenu *menu, u32 msg) {
     if (msg != 0) {
@@ -99,9 +99,9 @@ s32 movieMenuUpdate(MovieMenu *menu, u32 msg) {
     return 0;
 }
 
-s32 movieMenuProc(MovieMenu *menu, u16 arg1) {
+s32 movieMenuProc(MovieMenu *menu, u16 item) {
     s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
-    switch (arg1) {
+    switch (item) {
     case 0x100:
         dbgPrintf("    MOVIE MENU\n\n");
         break;

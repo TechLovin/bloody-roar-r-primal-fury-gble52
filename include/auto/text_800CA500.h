@@ -45,11 +45,11 @@ typedef struct FxOwner {
     /* 0x64 */ ListNode sharedMats;
 } FxOwner; /* size: 0x70 */
 
-FxOwner *fxCreateModels(Model *source, u32 *script, s32 arg2, s32 arg3, s32 arg4);
-FxOwner *fxCreate(u32 *script, s32 arg1, s32 arg2, s32 arg3);
+FxOwner *fxCreateModels(Model *source, u32 *script, s32 scriptCount, s32 modelCount, s32 listNo);
+FxOwner *fxCreate(u32 *script, s32 scriptCount, s32 modelCount, s32 listNo);
 s32 fxSetModel(FxOwner *obj, Model *source, u32 index);
 void fxRunAnims(ListNode *list);
-s32 fxTask(FxOwner *obj, u32 arg1);
+s32 fxTask(FxOwner *obj, u32 msg);
 u32 *fxGetTwoOperands(FxScript *script, u32 ***o1, u32 **o2, u32 *p);
 u32 *fxOpDebug(FxOwner *obj, FxScript *script, u32 *p);
 u32 *fxOpInt(FxOwner *obj, FxScript *script, u32 *p);

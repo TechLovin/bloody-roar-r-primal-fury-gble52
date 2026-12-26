@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-void perfGraphAddSorted(u32 arg0, s32 arg1);
-void perfGraphAdd(u32 arg0);
-void perfGraphRemove(u32 arg0);
+void perfGraphAddSorted(u32 func, s32 order);
+void perfGraphAdd(u32 func);
+void perfGraphRemove(u32 func);
 void perfGraphDraw(void);
 
 #endif

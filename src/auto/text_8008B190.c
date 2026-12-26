@@ -59,27 +59,27 @@ void versusTestExit(void) {
 }
 
 void versusTestCreate(void) {
-    s32 *temp_r3;
+    s32 *task;
 
-    temp_r3 = taskCreate(0xF, versusTestTask, 8);
-    if (temp_r3 != NULL) {
-        memset(temp_r3, 0, 8);
-        *temp_r3 = 0;
+    task = taskCreate(0xF, versusTestTask, 8);
+    if (task != NULL) {
+        memset(task, 0, 8);
+        *task = 0;
     }
 }
 
-s32 versusTestTask(s32 *arg0, u32 arg1) {
+s32 versusTestTask(s32 *task, u32 msg) {
 
-    if (arg1 != 0) {
-        if (arg1 & 1) {
-            *arg0 = 0xF0;
+    if (msg != 0) {
+        if (msg & 1) {
+            *task = 0xF0;
             return 1;
         }
         return 0;
     }
-    switch (*arg0) {
+    switch (*task) {
     case 0:
-        *arg0 = 2;
+        *task = 2;
         break;
     case 2:
         if (padAll.pressed & 0x10) {
@@ -169,11 +169,11 @@ s32 versusTestTask(s32 *arg0, u32 arg1) {
         }
         break;
     case 0xF0:
-        *arg0 = 0xF1;
+        *task = 0xF1;
         break;
     case 0xF1:
-        *arg0 = -1;
-        taskDelete(arg0);
+        *task = -1;
+        taskDelete(task);
         break;
     }
     return 0;
@@ -366,14 +366,14 @@ void versusTestCamGetUp(DebugCam *cam, void *up) {
     PSVECNormalize((Vec *) q, up);
 }
 
-void versusTestCamGetRight(DebugCam *cam, void *arg1) {
+void versusTestCamGetRight(DebugCam *cam, void *right) {
     f32 up[3];
     f32 dir[3];
 
     versusTestCamGetDir(cam, (Vec *) dir);
     versusTestCamGetUp(cam, up);
-    PSVECCrossProduct((Vec *) up, (Vec *) dir, arg1);
-    PSVECNormalize(arg1, arg1);
+    PSVECCrossProduct((Vec *) up, (Vec *) dir, right);
+    PSVECNormalize(right, right);
 }
 
 void versusTestCamGetDir(DebugCam *cam, Vec *dir) {
@@ -441,13 +441,13 @@ void fn_8008C3C8(HSD_GObj *unused0) {
 }
 
 void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
-    u8 sp14[0x30];
+    u8 mtx[0x30];
     s32 i;
     f32 lim, nlim, x;
     if (versusTestGridFrame > 10) {
         HSD_StateInitDirect(0, 2);
-        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
-        GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
+        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+        GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
         HSD_StateSetLineWidth(0xC, 5);
         GXBegin(0xA8, 0, 6);
         PV_80091CEC(-5.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
@@ -458,8 +458,8 @@ void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
         PV_80091CEC(0.0f, 0.0f, 5.0f, 0, 0, 0xFF, 0xFF)
         HSD_StateInitDirect(0, 2);
         HSD_StateSetZMode(1, 3, 1);
-        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
-        GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
+        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+        GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
         HSD_StateSetLineWidth(6, 5);
         GXBegin(0xA8, 0, 0x54);
         lim = 100.0f;
@@ -827,7 +827,7 @@ void versusTestEditPlate2(void) {
     dbgPrintf("  size   : %f | %f\n", versusTestPlate2W, versusTestPlate2H);
 }
 
-void versusTestDrawChr(s32 arg0) {
+void versusTestDrawChr(s32 side) {
     f32 pos[18][3];
     f32 dy[18];
     f32 a[2];
@@ -836,7 +836,7 @@ void versusTestDrawChr(s32 arg0) {
     f32 x, y, z;
     s32 i;
 
-    if (arg0 != 0) {
+    if (side != 0) {
         x = versusTestChr2X; y = versusTestChr2Y; z = versusTestChr2Z;
         e0 = versusTestChr2W; e1 = versusTestChr2H;
         sx = versusTestChr2RotX; sy = versusTestChr2RotY; sz = versusTestChr2RotZ; sw = versusTestChr2Angle;
@@ -866,7 +866,7 @@ void versusTestDrawChr(s32 arg0) {
     }
 }
 
-void versusTestDrawChrMirror(s32 arg0) {
+void versusTestDrawChrMirror(s32 side) {
     f32 pos[18][3];
     f32 dy[18];
     f32 a[2];
@@ -875,7 +875,7 @@ void versusTestDrawChrMirror(s32 arg0) {
     f32 x, y, z;
     s32 i;
 
-    if (arg0 != 0) {
+    if (side != 0) {
         x = versusTestChr2X; y = versusTestChr2Y; z = versusTestChr2Z;
         e0 = -versusTestChr2W; e1 = versusTestChr2H;
         sx = versusTestChr2RotX; sy = versusTestChr2RotY; sz = versusTestChr2RotZ; sw = versusTestChr2Angle;
@@ -905,10 +905,10 @@ void versusTestDrawChrMirror(s32 arg0) {
     }
 }
 
-void versusTestDrawName(s32 arg0) {
+void versusTestDrawName(s32 side) {
     f32 b[2];
     f32 a[3];
-    if (arg0 != 0) {
+    if (side != 0) {
         a[0] = versusTestName2X;
         a[1] = versusTestName2Y;
         a[2] = versusTestName2Z;
@@ -924,10 +924,10 @@ void versusTestDrawName(s32 arg0) {
     primAddSprite(0x61, a, b, -1, 0x6A, 0x10000, 0, 0.0f, 0x214);
 }
 
-void versusTestDrawNameMirror(s32 arg0) {
+void versusTestDrawNameMirror(s32 side) {
     f32 b[2];
     f32 a[3];
-    if (arg0 != 0) {
+    if (side != 0) {
         a[0] = -versusTestName2X;
         a[1] = versusTestName2Y;
         a[2] = versusTestName2Z;
@@ -943,10 +943,10 @@ void versusTestDrawNameMirror(s32 arg0) {
     primAddSprite(0x61, a, b, -1, 0x6A, 0x11010, 0, 0.0f, 0x214);
 }
 
-void versusTestDrawPlate(s32 arg0) {
+void versusTestDrawPlate(s32 side) {
     f32 b[2];
     f32 a[3];
-    if (arg0 != 0) {
+    if (side != 0) {
         a[0] = versusTestPlate2X;
         a[1] = versusTestPlate2Y;
         a[2] = versusTestPlate2Z;
@@ -962,10 +962,10 @@ void versusTestDrawPlate(s32 arg0) {
     primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0.0f, 0x214);
 }
 
-void versusTestDrawPlateMirror(s32 arg0) {
+void versusTestDrawPlateMirror(s32 side) {
     f32 b[2];
     f32 a[3];
-    if (arg0 != 0) {
+    if (side != 0) {
         a[0] = -versusTestPlate2X;
         a[1] = versusTestPlate2Y;
         a[2] = versusTestPlate2Z;
@@ -1006,7 +1006,7 @@ void versusTestDrawStage(void) {
 static f32 versusTestBackRot1[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 static f32 versusTestBackRot2[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
-void versusTestDrawBack(s32 arg0) {
+void versusTestDrawBack(s32 halves) {
     s32 j;
     s32 i;
     s32 a[4][2] = {{3, 0}, {3, 1}, {2, 0}, {1, 0}};
@@ -1039,8 +1039,8 @@ void versusTestDrawBack(s32 arg0) {
         spriteCurFlagsOr(0x4000);
         spriteCurClear();
     }
-    if (arg0 == 0) return;
-    if (arg0 == 1) {
+    if (halves == 0) return;
+    if (halves == 1) {
         spriteBegin(0x6A, 5);
         spriteCurSetTex(2, 0, 0);
         spriteCurSetPos(0x140, 0);
@@ -1050,7 +1050,7 @@ void versusTestDrawBack(s32 arg0) {
         spriteCurSetRotZ(0.0f);
         spriteCurFlagsOr(0x4000);
         spriteCurClear();
-    } else if (arg0 == 2) {
+    } else if (halves == 2) {
         spriteBegin(0x6A, 5);
         spriteCurSetTex(2, 0, 0);
         spriteCurSetPos(0x140, 0);
@@ -1060,7 +1060,7 @@ void versusTestDrawBack(s32 arg0) {
         spriteCurSetRotZ(0.0f);
         spriteCurFlagsOr(0x4000);
         spriteCurClear();
-    } else if (arg0 == 3) {
+    } else if (halves == 3) {
         spriteBegin(0x6A, 5);
         spriteCurSetTex(2, 0, 0);
         spriteCurSetPos(0x140, 0);

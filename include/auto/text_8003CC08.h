@@ -218,9 +218,9 @@ typedef struct Chr {
     /* 0x824 */ s32 attackScale;
     /* 0x828 */ s32 damageScale;
 } Chr;void chrInitWork(Chr *p, struct Player *player, struct ScrTask *script, s32 unused3);
-void *chrCreateForPlayer(struct Player *player, s32 arg1);
-void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-void chrInitRound(Chr *p, s32 arg1);
+void *chrCreateForPlayer(struct Player *player, s32 unused1);
+void *chrCreate(s32 index, s32 control, s32 type, s32 body, s32 chrFlags, s32 life, s32 mode);
+void chrInitRound(Chr *p, s32 mode);
 void chrUpdateInput(Chr *chr, s32 unused1);
 void chrUpdateAction(Chr *chr, s32 unused1);
 void chrUpdateMotion(Chr *chr, s32 unused1);
@@ -231,9 +231,9 @@ void fn_8003D618(s32 unused0, s32 unused1);
 
 void chrDebugPrint(Chr *chr, s32 unused1);
 void chrFree(Chr *obj);
-s32 chrFindOther(Chr *a0, s32 arg1);
-s32 chrFindAttacker(Chr *chr, s32 arg1);
-void chrSetEnemy(Chr *chr, Chr *arg1);
+s32 chrFindOther(Chr *chr, s32 n);
+s32 chrFindAttacker(Chr *chr, s32 n);
+void chrSetEnemy(Chr *chr, Chr *enemy);
 s32 chrCount(s32 unused);
 
 #endif

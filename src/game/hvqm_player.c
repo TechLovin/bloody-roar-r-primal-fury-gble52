@@ -107,8 +107,8 @@ static inline s32 hvqmAudioHasRoom(MoviePlayer *movie, s32 samples) {
     return 0;
 }
 
-void hvqmDecodeVideo(MoviePlayer *movie, u16 arg1, s32 arg2) {
-    s32 sp14;
+void hvqmDecodeVideo(MoviePlayer *movie, u16 format, s32 size) {
+    s32 msg;
     MovieFrame **list;
     MovieFrame *s;
     s32 *p;
@@ -116,15 +116,15 @@ void hvqmDecodeVideo(MoviePlayer *movie, u16 arg1, s32 arg2) {
     s32 base;
     s32 idx;
 
-    hvqmRead(movie->readBuf, arg2);
+    hvqmRead(movie->readBuf, size);
     p = movie->readBuf;
     list = movie->frameList;
     base = *p;
     data = p + 1;
     while ((idx = hvqmGetFreeFrame(movie, list, movie->frameNo)) < 0) {
-        OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) &sp14, 1);
+        OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) &msg, 1);
     }
-    switch (arg1) {
+    switch (format) {
     case 0x10:
         s = list[idx];
         list[idx] = list[0];
@@ -159,7 +159,7 @@ void hvqmDecodeVideo(MoviePlayer *movie, u16 arg1, s32 arg2) {
     movie->videoFramesDone += 1;
 }
 
-void hvqmDecodeAudio(MoviePlayer *movie, u16 first, s32 arg2) {
+void hvqmDecodeAudio(MoviePlayer *movie, u16 first, s32 size) {
     s32 msg;
     s32 *data;
     s32 samples;
@@ -168,7 +168,7 @@ void hvqmDecodeAudio(MoviePlayer *movie, u16 first, s32 arg2) {
     s32 rem;
     s32 i;
 
-    hvqmRead((u8 *)movie->readBuf, arg2);
+    hvqmRead((u8 *)movie->readBuf, size);
     samples = *movie->readBuf;
     data = movie->readBuf + 1;
     while (hvqmAudioHasRoom(movie, samples) == 0) {
@@ -270,7 +270,7 @@ s32 hvqmDecodeStop(OSThread *thread) {
 }
 
 OSThread *hvqmDecodeStart(MoviePlayer *p, u32 n) {
-    u8 sp10[4];
+    u8 msg[4];
     u32 c, total, d, size;
     u8 *cur;
     s32 i;
@@ -345,9 +345,9 @@ OSThread *hvqmDecodeStart(MoviePlayer *p, u32 n) {
     p->blockWrite = 0;
     p->blockRead = 0;
     HVQM4SetBuffer(&p->seqObj, (SeqWork *) ((u8 *) p->blocks + ROUND_UP_32(p->blockMax * sizeof(MovieBlock))));
-    while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeQueue, (OSMessage *) sp10, 0) != 0) {
+    while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeQueue, (OSMessage *) msg, 0) != 0) {
     }
-    while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) sp10, 0) != 0) {
+    while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) msg, 0) != 0) {
     }
     if (OSCreateThread((OSThread *) hvqmDecodeOSThread, (void *(*)(void *)) hvqmDecodeThread, 0, hvqmDecodeStack + 0x2000, 0x2000, 0x18, 1) == 0) {
         return NULL;
@@ -361,28 +361,28 @@ void hvqmDecodeInit(void) {
     OSInitMessageQueue((OSMessageQueue *) hvqmDecodeWakeQueue, hvqmDecodeWakeMsgs, 0x10);
 }
 
-s32 hvqmAudioCheck(MoviePlayer *movie, u32 arg1) {
-    s32 var_r4;
-    u16 temp_r6;
+s32 hvqmAudioCheck(MoviePlayer *movie, u32 size) {
+    s32 blockCount;
+    u16 state;
 
     if (movie->flags & 8) {
-        temp_r6 = movie->state;
-        if (!(temp_r6 & 0x3C)) {
+        state = movie->state;
+        if (!(state & 0x3C)) {
             if (movie->blocks[movie->blockRead].frameNo == 0) {
-                movie->state = temp_r6 | 0x38;
+                movie->state = state | 0x38;
                 return 2;
             }
-        } else if (temp_r6 & 0x20) {
+        } else if (state & 0x20) {
             return 2;
         }
     }
     if (hvqmAudioFreeQueue != 0) {
-        if ((movie->audioRead < movie->audioWrite && movie->audioWrite - movie->audioRead > arg1) || (movie->audioRead > movie->audioWrite && (movie->audioEnd + (movie->audioWrite - movie->audioBuf)) - movie->audioRead > arg1)) {
-            var_r4 = movie->blockWrite - movie->blockRead;
-            if (var_r4 < 0) {
-                var_r4 += movie->blockMax;
+        if ((movie->audioRead < movie->audioWrite && movie->audioWrite - movie->audioRead > size) || (movie->audioRead > movie->audioWrite && (movie->audioEnd + (movie->audioWrite - movie->audioBuf)) - movie->audioRead > size)) {
+            blockCount = movie->blockWrite - movie->blockRead;
+            if (blockCount < 0) {
+                blockCount += movie->blockMax;
             }
-            if (var_r4 > 2) {
+            if (blockCount > 2) {
                 return 1;
             }
         }
@@ -391,10 +391,10 @@ s32 hvqmAudioCheck(MoviePlayer *movie, u32 arg1) {
     return 0;
 }
 
-s32 hvqmCheckFrame(MoviePlayer* obj, u32 arg1) {
+s32 hvqmCheckFrame(MoviePlayer* obj, u32 frameNo) {
     u32 count = obj->frameMax;
     u32 i;
-    if (!(obj->flags & 8) && !(obj->state & 0x1E) && arg1 >= obj->header.frameCount) {
+    if (!(obj->flags & 8) && !(obj->state & 0x1E) && frameNo >= obj->header.frameCount) {
         obj->state |= 0x1A;
     }
     if (obj->state & 2) {
@@ -416,15 +416,15 @@ s32 hvqmCheckFrame(MoviePlayer* obj, u32 arg1) {
         hvqmStartDelay++;
         return 1;
     }
-    if (arg1 >= obj->header.frameCount) {
-        arg1 = 0;
+    if (frameNo >= obj->header.frameCount) {
+        frameNo = 0;
     }
-    if ((obj->state & 8) && arg1 != 0 && arg1 <= 4) {
+    if ((obj->state & 8) && frameNo != 0 && frameNo <= 4) {
         obj->state &= ~8;
     }
     for (i = 0; i < count; i++) {
         u32 t = obj->frames[i].state;
-        if ((t == 1 || t == 2) && arg1 == obj->frames[i].frameNo) {
+        if ((t == 1 || t == 2) && frameNo == obj->frames[i].frameNo) {
             return 2;
         }
     }
@@ -455,7 +455,7 @@ void hvqmAudioGetTime(MoviePlayer *movie, MovieAudioNode *node) {
     }
 }
 
-void hvqmAudioFill(MoviePlayer *movie, u32 arg1) {
+void hvqmAudioFill(MoviePlayer *movie, u32 size) {
     MovieAudioNode *node;
     s16 *src;
     s16 *dst;
@@ -464,7 +464,7 @@ void hvqmAudioFill(MoviePlayer *movie, u32 arg1) {
     s32 v;
     node = q_pop(&hvqmAudioFreeQueue);
     n = movie->audioEnd - movie->audioRead;
-    if (n > arg1) n = arg1;
+    if (n > size) n = size;
     src = (s16 *)movie->audioRead;
     dst = node->samples;
     for (i = 0; (s32)i < (s32)n; i += 4) {
@@ -476,7 +476,7 @@ void hvqmAudioFill(MoviePlayer *movie, u32 arg1) {
         *dst++ = v;
     }
     src = (s16 *)movie->audioBuf;
-    for (; i < arg1; i += 4) {
+    for (; i < size; i += 4) {
         v = (*src++ * hvqmVolumeRight) >> 8;
         if (v > 0x7FFF) v = 0x7FFF; else if (v < -0x8000) v = -0x8000;
         *dst++ = v;
@@ -486,17 +486,17 @@ void hvqmAudioFill(MoviePlayer *movie, u32 arg1) {
     }
     hvqmAudioGetTime(movie, node);
     q_push(&hvqmAudioFilledQueue, node);
-    movie->audioRead += arg1;
+    movie->audioRead += size;
     if (movie->audioRead >= movie->audioEnd) {
         movie->audioRead = movie->audioBuf + (movie->audioRead - movie->audioEnd);
     }
 }
 
-s32 hvqmShowFrame(MoviePlayer *o, u8 *arg1, u32 arg2) {
+s32 hvqmShowFrame(MoviePlayer *o, u8 *frameBuffer, u32 frameNo) {
     u32 n;
     s32 i;
     MovieFrame *e;
-    o->frameNo = arg2;
+    o->frameNo = frameNo;
     n = o->frameMax;
     if (!(o->flags & 8)) {
         if (o->frameNo >= o->header.frameCount) {
@@ -519,7 +519,7 @@ s32 hvqmShowFrame(MoviePlayer *o, u8 *arg1, u32 arg2) {
             case 0:
                 break;
             case 1:
-                o->output(o, o->frames[i].buf, arg1);
+                o->output(o, o->frames[i].buf, frameBuffer);
                 o->frames[i].state = 2;
                 return 1;
             case 2:
@@ -530,7 +530,7 @@ s32 hvqmShowFrame(MoviePlayer *o, u8 *arg1, u32 arg2) {
     return 0;
 }
 
-void hvqmAudioCopyLeft(s16 *arg0, u32 arg1) {
+void hvqmAudioCopyLeft(s16 *out, u32 size) {
     s32 intr;
     s16 *dst;
     s32 i;
@@ -540,11 +540,11 @@ void hvqmAudioCopyLeft(s16 *arg0, u32 arg1) {
     intr = OSDisableInterrupts();
     if (hvqmWork != 0) {
         if (hvqmAudioHalfQueue != NULL) {
-            dst = arg0;
+            dst = out;
             for (i = 0; i < 4; i++) {
                 if ((node = q_pop(&hvqmAudioHalfQueue)) != NULL) {
                     src = node->samples;
-                    for (j = 0; j < arg1; j += 4) {
+                    for (j = 0; j < size; j += 4) {
                         *dst++ = src[1];
                         src += 2;
                     }
@@ -552,11 +552,11 @@ void hvqmAudioCopyLeft(s16 *arg0, u32 arg1) {
                 }
             }
         } else {
-            dst = arg0;
+            dst = out;
             for (i = 0; i < 4; i++) {
                 if ((node = q_pop(&hvqmAudioFilledQueue)) != NULL) {
                     src = node->samples;
-                    for (j = 0; j < arg1; j += 4) {
+                    for (j = 0; j < size; j += 4) {
                         *dst++ = src[1];
                         src += 2;
                     }
@@ -568,7 +568,7 @@ void hvqmAudioCopyLeft(s16 *arg0, u32 arg1) {
     OSRestoreInterrupts(intr);
 }
 
-void hvqmAudioCopyRight(s16 *arg0, u32 arg1) {
+void hvqmAudioCopyRight(s16 *out, u32 size) {
     s32 intr;
     s16 *dst;
     s32 i;
@@ -578,11 +578,11 @@ void hvqmAudioCopyRight(s16 *arg0, u32 arg1) {
     intr = OSDisableInterrupts();
     if (hvqmWork != 0) {
         if (hvqmAudioHalfQueue != NULL) {
-            dst = arg0;
+            dst = out;
             for (i = 0; i < 4; i++) {
                 if ((node = q_pop(&hvqmAudioHalfQueue)) != NULL) {
                     src = node->samples;
-                    for (j = 0; j < arg1; j += 4) {
+                    for (j = 0; j < size; j += 4) {
                         *dst++ = *src;
                         src += 2;
                     }
@@ -590,11 +590,11 @@ void hvqmAudioCopyRight(s16 *arg0, u32 arg1) {
                 }
             }
         } else {
-            dst = arg0;
+            dst = out;
             for (i = 0; i < 4; i++) {
                 if ((node = q_pop(&hvqmAudioFilledQueue)) != NULL) {
                     src = node->samples;
-                    for (j = 0; j < arg1; j += 4) {
+                    for (j = 0; j < size; j += 4) {
                         *dst++ = *src;
                         src += 2;
                     }
@@ -639,7 +639,7 @@ void hvqmRetrace(void) {
     }
 }
 
-s32 hvqmUpdate(u8 *arg0) {
+s32 hvqmUpdate(u8 *frameBuffer) {
     extern void hvqmDecodeWake(void);
     MoviePlayer *p;
     s32 r;
@@ -683,15 +683,15 @@ s32 hvqmUpdate(u8 *arg0) {
             case 2:
                 switch (p->flags & 0x70) {
                 case 0x10:
-                    if (VIGetNextField() == 1) ret = hvqmShowFrame(p, arg0, v);
+                    if (VIGetNextField() == 1) ret = hvqmShowFrame(p, frameBuffer, v);
                     else ret = 2;
                     break;
                 case 0x30:
-                    if (VIGetNextField() == 0) ret = hvqmShowFrame(p, arg0, v);
+                    if (VIGetNextField() == 0) ret = hvqmShowFrame(p, frameBuffer, v);
                     else ret = 2;
                     break;
                 default:
-                    ret = hvqmShowFrame(p, arg0, v);
+                    ret = hvqmShowFrame(p, frameBuffer, v);
                     break;
                 }
                 break;
@@ -755,20 +755,20 @@ s32 hvqmGetHeight(void) {
     return hvqmWork->height;
 }
 
-void hvqmSetVolume(f32 farg0, f32 farg1) {
+void hvqmSetVolume(f32 left, f32 right) {
 
-    if (farg0 < 0.0f) {
-        farg0 = 0.0f;
-    } else if (farg0 > 2.0f) {
-        farg0 = 2.0f;
+    if (left < 0.0f) {
+        left = 0.0f;
+    } else if (left > 2.0f) {
+        left = 2.0f;
     }
-    if (farg1 < 0.0f) {
-        farg1 = 0.0f;
-    } else if (farg1 > 2.0f) {
-        farg1 = 2.0f;
+    if (right < 0.0f) {
+        right = 0.0f;
+    } else if (right > 2.0f) {
+        right = 2.0f;
     }
-    hvqmVolumeLeft = (s16)(256.0f * farg0 + 0.5f);
-    hvqmVolumeRight = (s16)(256.0f * farg1 + 0.5f);
+    hvqmVolumeLeft = (s16)(256.0f * left + 0.5f);
+    hvqmVolumeRight = (s16)(256.0f * right + 0.5f);
 }
 
 s32 hvqmClose(void) {

@@ -24,7 +24,7 @@
 #include "string.h"
 
 void *cpuCreate(Chr *chr, s32 unused1) {
-    f64 sp10[0x20];
+    f64 path[0x20];
     ScrTask *p;
 
     if (chr->mode != 0) {
@@ -32,8 +32,8 @@ void *cpuCreate(Chr *chr, s32 unused1) {
     }
     if (!(chr->chrState & 4)) {
         chr->cpu = NULL;
-        assetMakePath((char *) sp10, 1, chr->type, 0, 0xA, "");
-        p = scrCreate((s32) sp10, 0xB, 0);
+        assetMakePath((char *) path, 1, chr->type, 0, 0xA, "");
+        p = scrCreate((s32) path, 0xB, 0);
         if (p == NULL) {
             return p;
         }
@@ -47,7 +47,7 @@ void *cpuCreate(Chr *chr, s32 unused1) {
     return chr->cpu;
 }
 
-s32 chrGetPadHeld(Chr *chr, s32 arg1) {
+s32 chrGetPadHeld(Chr *chr, s32 unused1) {
     Cpu *cpu = chr->cpu;
     if (cpu == NULL) {
         return padStates[chr->playerId].held;
@@ -70,7 +70,7 @@ s32 lcgNext(Cpu *cpu) {
     return (cpu->seed / 65536) & 0x7FFF;
 }
 
-s32 cpuRandRange(Cpu *cpu, s32 arg1, s32 arg2) {
+s32 cpuRandRange(Cpu *cpu, s32 min, s32 max) {
     cpu->seed = cpu->seed * 0x41C64E6D + 0x3039;
-    return arg1 + ((u32)(((cpu->seed / 65536) & 0x7FFF) * (arg2 - arg1)) >> 15);
+    return min + ((u32)(((cpu->seed / 65536) & 0x7FFF) * (max - min)) >> 15);
 }

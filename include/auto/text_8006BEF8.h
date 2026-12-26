@@ -129,10 +129,10 @@ u32 *scrOpGame(Script *script, ScrThread *thread, u32 *pc);
 u32 *scrOpPlayer(Script *script, ScrThread *thread, u32 *pc);
 u32 *scrOpFight(Script *script, ScrThread *thread, u32 *pc);
 u32 *scrOpChr(Script *script, ScrThread *thread, u32 *pc);
-u32 *scrOpAttack(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpAttack(Script *owner, ScrThread *thread, u32 *pc);
 u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *pc);
 u32 *scrOpStage(Script *script, ScrThread *thread, u32 *pc);
-u32 *scrOpAction(Script *script, ScrThread *thread, u32 *pc);
+u32 *scrOpAction(Script *owner, ScrThread *thread, u32 *pc);
 u32 *scrOpReplay(Script *script, ScrThread *thread, u32 *pc);
 u32 *cpuRunOp(Script *script, ScrThread *thread, u32 *pc);
 

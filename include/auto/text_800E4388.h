@@ -109,8 +109,8 @@ FxBolt *fxBoltCreate(s32 flags, Chr *owner, Txg *tex, MtxPtr posMtx, MtxPtr dirM
 s32 fxBoltTask(FxBolt *fx, u32 msg);
 struct FxBoltBranch;
 void fxBoltRemoveBranch(struct FxBoltBranch *bolt);
-void fxBoltUpdateBranch(void *arg0);
-void fxBoltSetupGX(s32 arg0);
+void fxBoltUpdateBranch(void *branch);
+void fxBoltSetupGX(s32 flags);
 void fxBoltGXProc(HSD_GObj *gobj, u32 pass);
 void fxBoltFree(void *data);
 FxSpark *fxSparkCreate(Chr *owner, Txg *tex, s32 jointCount, s32 itemCount, s32 maxPoints);

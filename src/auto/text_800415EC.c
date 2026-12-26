@@ -16,7 +16,7 @@ typedef struct CmdStep {
     /* 0x8 */ u16 value;
 } CmdStep;
 
-void spAtkUpdate(Chr *p, int arg1) {
+void spAtkUpdate(Chr *p, int unused1) {
     CmdStep *n;
     int i;
     u16 inp;

@@ -35,9 +35,9 @@ void HSD_PerfSetTotalTime(void) {
     perfStat.total_time = __cvt_sll_flt(t - perfStartTime) / (float)((*(unsigned int *)0x800000F8 / 4) / 60);
 }
 
-void HSD_PerfCountEnvelopeBlending(int arg0) {
-    if (arg0 >= 0x20) {
+void HSD_PerfCountEnvelopeBlending(int n) {
+    if (n >= 0x20) {
         __assert("perf.c", 0xA4, "n < 32");
     }
-    perfStat.nb_envelope_blending[arg0]++;
+    perfStat.nb_envelope_blending[n]++;
 }

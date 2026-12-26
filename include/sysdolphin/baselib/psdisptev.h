@@ -5,6 +5,6 @@
 
 void psSetupTevCommon(void);
 void psSetupTevInvalidState(void);
-void psSetupTev(int *arg0);
+void psSetupTev(int *particle);
 
 #endif

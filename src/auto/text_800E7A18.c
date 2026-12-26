@@ -91,9 +91,9 @@ void movieAudioDMACallback(void) {
     hvqmAudioStartBlocks();
 }
 
-void movieRetraceCallback(s32 arg0) {
+void movieRetraceCallback(s32 retraceCount) {
     hvqmRetrace();
-    padRetraceCallback(arg0);
+    padRetraceCallback(retraceCount);
 }
 
 typedef struct MovieInfo {
@@ -223,7 +223,7 @@ static inline void waitMovieFile(char *name) {
 #define MOVIE_REPORT (void)
 
 /* Plays a movie; returns 1 if the player skipped it. */
-s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
+s32 moviePlay(s32 id, s32 control, s32 flags) {
     extern s32 discErrorCheck(); /* takes the status, but with it the registers change */
     s32 flip;
     s32 drops;
@@ -235,13 +235,13 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
     s32 fb[2];
 
     skipped = 0;
-    if (!(arg2 & 1)) {
+    if (!(flags & 1)) {
         drawInit(0x100, 1);
         frameInit(0);
         frameLoopBegin();
     }
     HSD_VISetBlack(1);
-    movie = &movieInfos[arg0];
+    movie = &movieInfos[id];
     waitMovieFile(movie->name);
     HSD_VISetBlack(0);
     HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) movieRetraceCallback);
@@ -250,12 +250,12 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
     }
     hvqmInit();
     started = 0;
-    if (hvqmOpen(movie->name, movieInfos[arg0].readBlockSize, movieInfos[arg0].readBlockCount, movieInfos[arg0].frameMax, movieInfos[arg0].output, movieInfos[arg0].flags) == NULL) {
+    if (hvqmOpen(movie->name, movieInfos[id].readBlockSize, movieInfos[id].readBlockCount, movieInfos[id].frameMax, movieInfos[id].output, movieInfos[id].flags) == NULL) {
         /* GUESS: a report compiled out of the release build; without it the guard's lone branch goes. */
         MOVIE_REPORT(movie->name);
         goto end;
     }
-    flip = movieInfos[(int)arg0].flip;
+    flip = movieInfos[(int)id].flip;
     movieAudioInit();
     drops = 0;
     movieFrameBuffers[1] = 0;
@@ -337,7 +337,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
             break;
         }
         if (frame > 10) {
-            switch (arg1) {
+            switch (control) {
             case 0:
                 if (padAll.pressed & 0x100) {
                     if (hvqmGetState() == 0) {
@@ -387,7 +387,7 @@ end:
         padUpdate();
         frameDraw();
     }
-    if (!(arg2 & 1)) {
+    if (!(flags & 1)) {
         frameLoopEnd();
         frameExit();
         drawExit();
@@ -408,11 +408,11 @@ u16 movieGetHeight(void) {
     return movieHeight;
 }
 
-void *movieGetInfo(s32 arg0) {
-    if (arg0 < 0 || arg0 >= 0x3C) {
+void *movieGetInfo(s32 id) {
+    if (id < 0 || id >= 0x3C) {
         return NULL;
     }
-    return &movieInfos[arg0];
+    return &movieInfos[id];
 }
 
 /* The tasks of a movie: one plays it, the other draws its pictures. */
@@ -428,10 +428,10 @@ typedef struct MovieTask {
     /* 0x28 */ s32 unk28[4];
 } MovieTask; /* size 0x38 */
 
-s32 movieDrawTask(MovieTask *task, u32 arg1) {
+s32 movieDrawTask(MovieTask *task, u32 msg) {
     s32 r;
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+    if (msg != 0) {
+        if (msg & 1) {
             task->state = 0xF0;
             return 1;
         }
@@ -473,13 +473,13 @@ s32 movieDrawTask(MovieTask *task, u32 arg1) {
     return 0;
 }
 
-s32 moviePlayTask(void *arg0, s32 arg1) {
-    MovieTask *p = (MovieTask *) arg0;
+s32 moviePlayTask(void *task, s32 msg) {
+    MovieTask *p = (MovieTask *) task;
     MovieInfo *base = movieInfos;
     MovieInfo *e;
     u32 *gf;
-    if ((u32)arg1 != 0) {
-        if (arg1 & 1) {
+    if ((u32)msg != 0) {
+        if (msg & 1) {
             if (p->state == 0) {
                 p->state = -1;
             } else {
@@ -700,13 +700,13 @@ void movieCheckDiscError(void) {
     }
 }
 
-void *movieStart(s32 arg0, s32 arg1) {
+void *movieStart(s32 id, s32 flags) {
     MovieTask *play = NULL;
     s32 state;
     MovieTask *task;
 
-    if (arg0 < 0x1E) {
-        arg0 += 0x1E;
+    if (id < 0x1E) {
+        id += 0x1E;
     }
     if (taskFind(moviePlayTask) != 0) {
         return NULL;
@@ -723,7 +723,7 @@ void *movieStart(s32 arg0, s32 arg1) {
         state = 0;
     }
     if (state == 0) {
-        if (!(arg0 & 0x100)) {
+        if (!(id & 0x100)) {
             task = (MovieTask *) taskCreate(0x13, movieDrawTask, sizeof(MovieTask));
             task->state = 0;
             task->flags = 0;
@@ -732,8 +732,8 @@ void *movieStart(s32 arg0, s32 arg1) {
         task = (MovieTask *) taskCreate(0, moviePlayTask, sizeof(MovieTask));
         task->state = 0;
         play = task;
-        task->flags = arg1;
-        task->movie = (u8)arg0;
+        task->flags = flags;
+        task->movie = (u8)id;
     }
     return play;
 }

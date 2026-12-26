@@ -143,16 +143,16 @@ static FxOp fxScriptOps[18] = {
 
 #undef memcpy
 
-FxOwner *fxCreateModels(Model *source, u32 *script, s32 arg2, s32 arg3, s32 arg4) {
+FxOwner *fxCreateModels(Model *source, u32 *script, s32 scriptCount, s32 modelCount, s32 listNo) {
     Model *trees[8];
     FxOwner *obj;
     s32 i;
     s32 j;
     void **list;
 
-    if (arg2 > 8) return 0;
-    if (arg3 > 8) return 0;
-    for (i = 0; i < arg3; i++) {
+    if (scriptCount > 8) return 0;
+    if (modelCount > 8) return 0;
+    for (i = 0; i < modelCount; i++) {
         if ((trees[i] = modelGetChild(source, -1)) == 0) {
             for (i--; i >= 0; i--) {
                 trees[i]->flags &= 0xFFFDFFFF;
@@ -165,20 +165,20 @@ FxOwner *fxCreateModels(Model *source, u32 *script, s32 arg2, s32 arg3, s32 arg4
         trees[i]->flags &= ~1;
     }
     list = fxTaskPool;
-    obj = (void *) taskCreateFromPool(arg4, fxTask, list);
+    obj = (void *) taskCreateFromPool(listNo, fxTask, list);
     if (obj == 0) {
-        fx_release_trees(trees, arg3);
+        fx_release_trees(trees, modelCount);
         return 0;
     }
     memset(obj, 0, 0x70);
-    for (i = 0; i < arg2 + 1; i++) {
+    for (i = 0; i < scriptCount + 1; i++) {
         if ((obj->scripts[i] = (FxScript *)fl_pop(fxScriptPool)) == 0) goto fail;
         memset(obj->scripts[i], 0, 0x70);
         obj->scripts[i]->owner = obj;
         obj->scriptCount++;
     }
     obj->scripts[0]->pc = script;
-    for (i = 0; i < arg3; i++) {
+    for (i = 0; i < modelCount; i++) {
         if ((obj->models[i] = (FxModel *)fl_pop(fxModelPool)) == 0) goto fail;
         obj->modelCount++;
         obj->models[i]->flags = 1;
@@ -206,28 +206,28 @@ fail:
     for (i = 0; i < obj->modelCount; i++) {
         fl_push(fxModelPool, (s32 *)obj->models[i]);
     }
-    fx_release_trees(trees, arg3);
+    fx_release_trees(trees, modelCount);
     taskDelete(obj);
     return 0;
 }
 
-FxOwner *fxCreate(u32 *script, s32 arg1, s32 arg2, s32 arg3) {
+FxOwner *fxCreate(u32 *script, s32 scriptCount, s32 modelCount, s32 listNo) {
     s32 i;
     FxOwner *obj;
 
-    if (arg1 > 8) return 0;
-    if (arg2 > 8) return 0;
-    obj = (void *) taskCreateFromPool(arg3, fxTask, fxTaskPool);
+    if (scriptCount > 8) return 0;
+    if (modelCount > 8) return 0;
+    obj = (void *) taskCreateFromPool(listNo, fxTask, fxTaskPool);
     if (obj == 0) return 0;
     memset(obj, 0, 0x70);
-    for (i = 0; i < arg1 + 1; i++) {
+    for (i = 0; i < scriptCount + 1; i++) {
         if ((obj->scripts[i] = (FxScript *)fl_pop(fxScriptPool)) == 0) goto fail;
         memset(obj->scripts[i], 0, 0x70);
         obj->scripts[i]->owner = obj;
         obj->scriptCount++;
     }
     obj->scripts[0]->pc = script;
-    for (i = 0; i < arg2; i++) {
+    for (i = 0; i < modelCount; i++) {
         if ((obj->models[i] = (FxModel *)fl_pop(fxModelPool)) == 0) goto fail;
         obj->modelCount++;
         obj->models[i]->flags = 0;
@@ -554,17 +554,17 @@ void fxRunAnims(ListNode *list) {
     }
 }
 
-s32 fxTask(FxOwner *obj, u32 arg1) {
+s32 fxTask(FxOwner *obj, u32 msg) {
     FxScript *script;
     u32 *pc;
     s32 i;
 
-    if (arg1 != 0) {
-        if (arg1 & 1) {
+    if (msg != 0) {
+        if (msg & 1) {
             obj->state = 0xF1;
             return 1;
         }
-        if (arg1 & 0x800) {
+        if (msg & 0x800) {
             s32 *g = &sysWork.msg;
             if (*g == 0x3E9 && !(obj->flags & 2)) {
                 obj->state = 0xF0;
@@ -1012,8 +1012,8 @@ u32 *fxOpDebug(FxOwner *obj, FxScript *script, u32 *p) {
 
 
 /* spawn an effect that inherits from owner and becomes the script's result; the parameter order sets the operand loads */
-static inline void fx_spawn(s32 arg3, s32 arg2, s32 arg1, void *data, FxScript *script, FxOwner *owner) {
-    FxOwner *obj = fxCreate(data, arg1, arg2, arg3);
+static inline void fx_spawn(s32 listNo, s32 modelCount, s32 scriptCount, void *data, FxScript *script, FxOwner *owner) {
+    FxOwner *obj = fxCreate(data, scriptCount, modelCount, listNo);
     if (obj != NULL) {
         obj->target = owner->target;
         obj->targetNo = owner->targetNo;
@@ -3363,9 +3363,9 @@ static inline void d8_hit_set(ColShape *hit, f32 (*mtx)[4], s32 size) {
     (((p)->actionFlags & 0x40000) || ((D8_IS_DOWN(p) && D8_IS_OPEN(p)) != 0))
 
 u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
-    s32 *sp1C;
+    s32 *modelNo;
     s32 *sp18;
-    Vec *sp14;
+    Vec *vec;
     u32 *q;
     u32 kind;
 
@@ -3375,9 +3375,9 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
     case 1:
     case 2: {
         s32 i, end;
-        q = fxGetTwoOperands(script, (u32 ***)&sp1C, (u32 **)&sp18, p);
-        i = *sp1C;
-        p = fxGetOperand(script->regs, (s32 **)&sp14, q);
+        q = fxGetTwoOperands(script, (u32 ***)&modelNo, (u32 **)&sp18, p);
+        i = *modelNo;
+        p = fxGetOperand(script->regs, (s32 **)&vec, q);
         if (i < 0) {
             end = obj->modelCount;
             i = 0;
@@ -3386,11 +3386,11 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
         }
         for (; i < end; i++) {
             if (kind == 0) {
-                d4_vec_copy(&obj->models[i]->model->joints[*sp18].translate, sp14);
+                d4_vec_copy(&obj->models[i]->model->joints[*sp18].translate, vec);
             } else if (kind == 1) {
-                d4_vec_copy(&obj->models[i]->model->joints[*sp18].scale, sp14);
+                d4_vec_copy(&obj->models[i]->model->joints[*sp18].scale, vec);
             } else if (kind == 2) {
-                d4_vec_scale(&obj->models[i]->model->joints[*sp18].rotate, sp14, 0.017453292f);
+                d4_vec_scale(&obj->models[i]->model->joints[*sp18].rotate, vec, 0.017453292f);
             }
         }
         break;
@@ -3398,8 +3398,8 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
     case 3: {
         s32 i, end, j, jend;
         s32 n;
-        q = fxGetTwoOperands(script, (u32 ***)&sp1C, (u32 **)&sp18, p);
-        i = n = *sp1C;
+        q = fxGetTwoOperands(script, (u32 ***)&modelNo, (u32 **)&sp18, p);
+        i = n = *modelNo;
         if (n < 0) {
             end = obj->modelCount;
             i = 0;
@@ -3425,8 +3425,8 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
     case 4: {
         s32 i, end;
         s32 n;
-        q = fxGetTwoOperands(script, (u32 ***)&sp1C, (u32 **)&sp18, p);
-        i = n = *sp1C;
+        q = fxGetTwoOperands(script, (u32 ***)&modelNo, (u32 **)&sp18, p);
+        i = n = *modelNo;
         if (n < 0) {
             end = obj->modelCount;
             i = 0;

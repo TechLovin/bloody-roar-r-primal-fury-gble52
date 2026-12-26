@@ -396,8 +396,8 @@ s32 fileReqLoadAram(s32 path, s32 cacheFlags) {
     return -1;
 }
 
-void fileReqInit(s32 arg0) {
-    if (arg0 == 0) {
+void fileReqInit(s32 max) {
+    if (max == 0) {
         fileReqs.count = 0;
         fileReqs.max = 0;
         fileReqs.pool = NULL;
@@ -406,7 +406,7 @@ void fileReqInit(s32 arg0) {
         fileReqs.head.next = &fileReqs.head;
     } else {
         fileReqs.count = 0;
-        fileReqs.max = arg0;
+        fileReqs.max = max;
         fileReqs.pool = (u32 **) poolCreate(fileReqs.max, sizeof(FileReq));
         fileReqs.head.item = (u32 *) 1;
         fileReqs.head.prev = &fileReqs.head;

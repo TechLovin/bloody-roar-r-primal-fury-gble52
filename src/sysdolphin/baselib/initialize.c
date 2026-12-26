@@ -80,7 +80,7 @@ void HSD_DVDInit(void) {
 
 }
 
-u32 *HSD_AllocateXFB(s32 arg0, GXRenderModeObj *mode) {
+u32 *HSD_AllocateXFB(s32 count, GXRenderModeObj *mode) {
     u32 lo;
     u32 hi;
     u32 size;
@@ -91,13 +91,13 @@ u32 *HSD_AllocateXFB(s32 arg0, GXRenderModeObj *mode) {
     size = (u16)((mode->fbWidth + 0xF) & ~0xF) * mode->xfbHeight * 2;
     lo = ((u32) OSGetArenaLo() + 0x1F) & ~0x1F;
     hi = (u32) OSGetArenaHi() & ~0x1F;
-    MemReport.xfb = size * arg0;
+    MemReport.xfb = size * count;
     if (lo == hi) {
-        for (i = 0; i < arg0; i++) {
+        for (i = 0; i < count; i++) {
             FrameBuffer[i] = (u32) OSAllocFromHeap(__OSCurrHeap, size);
         }
     } else {
-        for (i = 0; i < arg0; i++) {
+        for (i = 0; i < count; i++) {
             FrameBuffer[i] = lo;
             lo = (lo + size + 0x1F) & ~0x1F;
         }
@@ -106,7 +106,7 @@ u32 *HSD_AllocateXFB(s32 arg0, GXRenderModeObj *mode) {
         }
         OSSetArenaLo((void *) lo);
     }
-    for (i = arg0; i < 3; i++) {
+    for (i = count; i < 3; i++) {
         FrameBuffer[i] = 0;
     }
     return FrameBuffer;
@@ -136,15 +136,15 @@ u32 HSD_AllocateFifo(s32 size) {
 
 void HSD_GXInit(void) {
     static GXColor lightColor = { 0, 0, 0, 0 };
-    u8 spC[0x40];
+    u8 lightObj[0x40];
     s32 i;
-    GXInitLightPos((GXLightObj *) spC, 1.0f, 0.0f, 0.0f);
-    GXInitLightDir((GXLightObj *) spC, 1.0f, 0.0f, 0.0f);
-    GXInitLightAttn((GXLightObj *) spC, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    GXInitLightColor((GXLightObj *) spC, lightColor);
+    GXInitLightPos((GXLightObj *) lightObj, 1.0f, 0.0f, 0.0f);
+    GXInitLightDir((GXLightObj *) lightObj, 1.0f, 0.0f, 0.0f);
+    GXInitLightAttn((GXLightObj *) lightObj, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    GXInitLightColor((GXLightObj *) lightObj, lightColor);
     i = 0;
     do {
-        GXLoadLightObjImm((GXLightObj *) spC, HSD_Index2LightID(i));
+        GXLoadLightObjImm((GXLightObj *) lightObj, HSD_Index2LightID(i));
         i++;
     } while (i < 8);
     HSD_StateInvalidate(-1);
@@ -183,9 +183,9 @@ s32 HSD_GetCurrentRenderPass(void) {
     return hsdRenderPass;
 }
 
-void HSD_StartRender(s32 arg0) {
+void HSD_StartRender(s32 pass) {
     GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;
-    hsdRenderPass = arg0;
+    hsdRenderPass = pass;
     if (rmode->aa != 0) {
         GXSetPixelFmt(2, hsdZFormat);
     } else {
@@ -220,8 +220,8 @@ void HSD_SetPixelFormat(s32 pix_fmt, s32 z_fmt) {
     hsdZFormat = z_fmt;
 }
 
-void hsdInvalidateCache(s32 arg0) {
-    hsdInvalidateFlags |= arg0;
+void hsdInvalidateCache(s32 flags) {
+    hsdInvalidateFlags |= flags;
 }
 
 void HSD_ObjInit(void) {

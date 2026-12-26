@@ -30,7 +30,7 @@ s32 colCapsuleSphere(ColShape *a, ColShape *b, f32 *out);
 s32 colCapsuleBox(ColShape *a, ColShape *b, f32 *out);
 s32 colCapsuleBox2(ColShape *a, ColShape *b, f32 *out);
 void fn_8001A3A4(ColShape *unused0, f32 *unused1, void *unused2);
-s32 txgLoad(s32 arg0, s32 arg1);
+s32 txgLoad(s32 path, s32 flags);
 void txgRelocate(Txg *tbl);
 
 #endif

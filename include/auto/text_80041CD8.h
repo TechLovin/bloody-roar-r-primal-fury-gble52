@@ -5,7 +5,7 @@
 #include "auto/text_8003B800.h"
 #include "auto/text_8003CC08.h"
 
-f32 throwGetDistance(Chr *chr, Chr *arg1);
+f32 throwGetDistance(Chr *chr, Chr *other);
 void throwUpdate(Chr *self, s32 unused);
 
 #endif

@@ -228,7 +228,7 @@ s32 heapCountUsed(Heap *heap) {
 }
 
 void heapDrawMap(Heap *heap, s32 x0, s32 y) {
-    char sp14[0x30];
+    char mtx[0x30];
     u32 unit;
     HeapBlk *n;
     char *base;
@@ -237,8 +237,8 @@ void heapDrawMap(Heap *heap, s32 x0, s32 y) {
     base = (char *) heap->list.next;
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
-    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
     HSD_SetupRenderMode(0x68000002);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
@@ -263,11 +263,11 @@ void heapDrawMap(Heap *heap, s32 x0, s32 y) {
     } while (n != &heap->list);
 }
 
-s32 fn_80007D6C(Heap *heap, void *ptr, s32 arg2) {
+s32 fn_80007D6C(Heap *heap, void *ptr, s32 unused2) {
     if (ptr == NULL) {
         return 0;
     }
-    return fn_8000BB90(arg2, (s32) ptr, ((HeapBlk *) ptr - 2)->size - 0x20);
+    return fn_8000BB90(unused2, (s32) ptr, ((HeapBlk *) ptr - 2)->size - 0x20);
 }
 
 s32 heapGetBlockSize(Heap *heap, s32 ptr) {

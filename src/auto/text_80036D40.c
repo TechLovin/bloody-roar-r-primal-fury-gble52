@@ -115,41 +115,41 @@ static char *dbgKidsNames[8] = {
     "---", "--D", "-T-", "-TD", "U--", "U-D", "UT-", "UTD",
 };
 
-void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5) {
-    switch (arg1) {
+void assetMakePath(char *path, s32 dir, s32 type, s32 body, s32 no, char *ext) {
+    switch (dir) {
     case 0:
-        sprintf(arg0, "cmn/%02d%02d", (arg3 + (arg4 / 100)) % 100, arg4 % 100);
+        sprintf(path, "cmn/%02d%02d", (body + (no / 100)) % 100, no % 100);
         break;
     case 4:
-        sprintf(arg0, "game/%02d%02d", (arg3 + (arg4 / 100)) % 100, arg4 % 100);
+        sprintf(path, "game/%02d%02d", (body + (no / 100)) % 100, no % 100);
         break;
     case 1:
-        if (arg2 < 0x12) {
-            sprintf(arg0, "chr/%s", assetChrNames[arg2]);
+        if (type < 0x12) {
+            sprintf(path, "chr/%s", assetChrNames[type]);
         } else {
-            sprintf(arg0, "chr/%03d");
+            sprintf(path, "chr/%03d", type);
         }
         break;
     case 2:
-        if (arg2 == 0) {
-            sprintf(arg0, "stg/cmn");
+        if (type == 0) {
+            sprintf(path, "stg/cmn");
         } else {
-            sprintf(arg0, "stg/%03d");
+            sprintf(path, "stg/%03d", type);
         }
         break;
     case 3:
-        if (arg2 < 0x12) {
-            sprintf(arg0, "chr/%s", assetChrNames[arg2]);
+        if (type < 0x12) {
+            sprintf(path, "chr/%s", assetChrNames[type]);
         } else {
-            sprintf(arg0, "chr/%03d");
+            sprintf(path, "chr/%03d", type);
         }
         break;
     }
-    if (arg1 != 0 && arg1 != 4) {
-        sprintf(arg0 + 7, "/%02d%02d", (arg3 + (arg4 / 100)) % 100, arg4 % 100);
+    if (dir != 0 && dir != 4) {
+        sprintf(path + 7, "/%02d%02d", (body + (no / 100)) % 100, no % 100);
     }
-    if (arg5 != 0) {
-        strcat(arg0, arg5);
+    if (ext != 0) {
+        strcat(path, ext);
     }
 }
 
@@ -193,13 +193,13 @@ void packMakePath(char *buf, int mode, int idx, int a, int b, char *name) {
     strcat(buf, ".fpk");
 }
 
-void dbgInitGameMenu(s32 arg0, s32 arg1, s32 arg2) {
-    dbgOptions.type[0] = arg1;
+void dbgInitGameMenu(s32 stage, s32 type1, s32 type2) {
+    dbgOptions.type[0] = type1;
     dbgOptions.body[0] = 0;
     dbgOptions.life[0] = 0x64;
     dbgOptions.cpu[0] = 0;
     dbgOptions.chrFlags[0] = 1;
-    dbgOptions.type[1] = arg2;
+    dbgOptions.type[1] = type2;
     dbgOptions.body[1] = 0;
     dbgOptions.life[1] = 0x64;
     dbgOptions.cpu[1] = 0;
@@ -216,7 +216,7 @@ void dbgInitGameMenu(s32 arg0, s32 arg1, s32 arg2) {
     dbgOptions.chrFlags[3] = 1;
     dbgOptions.unk2C = 0;
     dbgOptions.stageTouch = 0;
-    dbgOptions.stage = arg0;
+    dbgOptions.stage = stage;
     dbgOptions.difficulty = 0x80;
     dbgOptions.escapeKey = 0xD;
     dbgOptions.escapeTime = 0xA;
@@ -225,11 +225,11 @@ void dbgInitGameMenu(s32 arg0, s32 arg1, s32 arg2) {
     dbgOptions.hyperCancel = 0xA;
 }
 
-s32 dbgRunGameMenu(s32 arg0) {
+s32 dbgRunGameMenu(s32 page) {
     DbgGameMenu s;
 
     s.state = 0;
-    s.page = arg0;
+    s.page = page;
     frameInit(0);
     frameLoopBegin();
     sysWork.result = 0;
@@ -580,11 +580,11 @@ void dbgInitViewerMenu(s32 unused0) {
     dbgOptions.viewMotionType = 1;
 }
 
-s32 dbgRunViewerMenu(s32 arg0) {
+s32 dbgRunViewerMenu(s32 page) {
     DbgViewerMenu s;
 
     s.state = 0;
-    s.page = arg0;
+    s.page = page;
     frameInit(0);
     frameLoopBegin();
     sysWork.result = 0;
@@ -756,11 +756,11 @@ s32 dbgViewerMenuItem(DbgViewerMenu *p, u16 item) {
     return 0;
 }
 
-s32 dbgRunPadMenu(s32 arg0) {
+s32 dbgRunPadMenu(s32 page) {
     DbgPadMenu s;
 
     s.state = 0;
-    s.page = arg0;
+    s.page = page;
     frameInit(0);
     frameLoopBegin();
     sysWork.result = 0;

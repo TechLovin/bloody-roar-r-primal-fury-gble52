@@ -9,23 +9,23 @@
 static GXColor perfGraphBackColor = { 64, 64, 64, 0 };
 static HSD_SList *perfGraphs;
 
-void perfGraphAddSorted(u32 arg0, s32 arg1) {
+void perfGraphAddSorted(u32 func, s32 order) {
     HSD_SList *prev = NULL;
     HSD_SList *n = perfGraphs;
     u32 *p;
     while (n != NULL) {
         u32 *d = n->data;
-        if (arg0 == d[0]) {
+        if (func == d[0]) {
             return;
         }
-        if ((s32)d[1] <= arg1) {
+        if ((s32)d[1] <= order) {
             prev = n;
         }
         n = n->next;
     }
     p = (u32 *)HSD_MemAlloc(8);
-    p[0] = arg0;
-    p[1] = arg1;
+    p[0] = func;
+    p[1] = order;
     if (prev != NULL) {
         HSD_SListAllocAndAppend(prev, p);
     } else {
@@ -33,16 +33,16 @@ void perfGraphAddSorted(u32 arg0, s32 arg1) {
     }
 }
 
-void perfGraphAdd(u32 arg0) {
-    perfGraphAddSorted(arg0, 0x80);
+void perfGraphAdd(u32 func) {
+    perfGraphAddSorted(func, 0x80);
 }
 
-void perfGraphRemove(u32 arg0) {
+void perfGraphRemove(u32 func) {
     HSD_SList *n = perfGraphs;
     HSD_SList *prev = NULL;
     while (n != NULL) {
         u32 *d = n->data;
-        if (arg0 == d[0]) {
+        if (func == d[0]) {
             HSD_Free(d);
             if (prev != NULL) {
                 prev->next = (HSD_SList *)HSD_SListRemove(n);

@@ -20,6 +20,6 @@ void HSD_PerfSetStartTime(void);
 void HSD_PerfSetCPUTime(void);
 void HSD_PerfSetDrawTime(void);
 void HSD_PerfSetTotalTime(void);
-void HSD_PerfCountEnvelopeBlending(int arg0);
+void HSD_PerfCountEnvelopeBlending(int n);
 
 #endif

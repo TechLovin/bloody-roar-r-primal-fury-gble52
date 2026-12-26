@@ -41,17 +41,17 @@ extern HSD_ClassInfo hsdClass;
 #define HSD_CLASS_INFO(info) ((HSD_ClassInfo *) (info))
 #define HSD_PARENT_INFO(info) (HSD_CLASS_INFO(info)->head.parent)
 
-void hsdInitClassInfo(void *info, void *parent, char *library_name, char *class_name, int info_size, int obj_size);
-char *GetMemoryEntry(s32 arg0);
-void *hsdAllocMemPiece(int arg0);
-void hsdFreeMemPiece(void *arg0, int arg1);
+void hsdInitClassInfo(void *class_info, void *parent_info, char *library_name, char *class_name, int info_size, int obj_size);
+char *GetMemoryEntry(s32 idx);
+void *hsdAllocMemPiece(int size);
+void hsdFreeMemPiece(void *mem, int size);
 s32 _hsdClassInit(void *self);
 void _hsdClassRelease(void *self);
 void _hsdClassDestroy(void *self);
 void _hsdClassInfoInit(void);
-void *hsdNew(void *info);
+void *hsdNew(void *class_info);
 HSD_ClassInfo *hsdSearchClassInfo(char *class_name);
-void hsdDumpClassStat(HSD_ClassInfo *info, s32 rec, s32 ind);
+void hsdDumpClassStat(HSD_ClassInfo *info, s32 recursive, s32 level);
 
 static inline void hsdDelete(void *o) {
     if (o != NULL) {

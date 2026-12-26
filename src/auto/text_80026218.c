@@ -68,12 +68,12 @@ static inline s32 stateIsPlayerSelected(EditWork *s, Chr *p) {
     return 0;
 }
 
-static inline s32 stateFindEntry(EditWork *s, u32 *arg0) {
+static inline s32 stateFindEntry(EditWork *s, u32 *entry) {
     s32 i;
     if (editFoundIndex >= 0 && (s->flags & 2)) {
         s->flags |= 4;
         for (i = 0; i < s->keyCount; i++) {
-            if ((u32)editWork.keys[i] == (u32)arg0) {
+            if ((u32)editWork.keys[i] == (u32)entry) {
                 return i + 1;
             }
         }
@@ -176,16 +176,16 @@ static inline void packHalves2(u32 *entry, s32 *v) {
     entry[0] = (v[0] << 16) | (u16)v[1];
 }
 
-s32 editAddKey(u32 arg0) {
+s32 editAddKey(u32 key) {
     EditWork *s = &editWork;
     u32 v;
     s32 i, j, n;
     editWaitFrames();
     for (i = 0; i < editWork.keyCount; i++) {
-        if ((u32)editWork.keys[i] == arg0) return i;
+        if ((u32)editWork.keys[i] == key) return i;
     }
     s->keyCount++;
-    s->keys[i] = arg0;
+    s->keys[i] = key;
     v = s->keys[i];
     n = s->keyCount - 1;
     for (i = 0; i < n; i++) {
@@ -236,7 +236,7 @@ void editWaitFrames(void) {
     }
 }
 
-void editPrintText(s32 arg0) {
+void editPrintText(s32 clear) {
     EditWork *s = &editWork;
     if ((s->flags & 0x30) && s->text != NULL) {
         s32 i;
@@ -255,7 +255,7 @@ void editPrintText(s32 arg0) {
             }
         }
         dbgPrintf("%s", s->text + i * 0x100);
-        if (arg0 != 0) {
+        if (clear != 0) {
             *s->text = 0;
         }
         dbgSetCharSize(12.0f, 12.0f);
@@ -277,11 +277,11 @@ void fn_80026594(void) {
     editFoundIndex = -1;
 }
 
-void editLeave(s32 arg0) {
+void editLeave(s32 reset) {
     EditWork *s = &editWork;
     u32 i;
 
-    if (!(s->flags & 0x40) && editFoundIndex >= 0 && (s->flags & 2) && (s->flags & 4) && arg0 != 0) {
+    if (!(s->flags & 0x40) && editFoundIndex >= 0 && (s->flags & 2) && (s->flags & 4) && reset != 0) {
         s->attack = -1;
         s->flags &= ~0x8F;
         s->keyCount = 0;
@@ -361,7 +361,7 @@ static inline void packValues5(u32 *entry, s32 *v) {
     entry[3] = (u16)((v[4] << 8) / 100) << 16;
 }
 
-void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
+void editAtkTouch(Script *script, ScrThread *unused1, u32 *entry) {
     EditWork *s;
     char buf[0x80];
     u8 *e;
@@ -374,16 +374,16 @@ void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
     s32 r;
 
     s = &editWork;
-    if (stateIsSelected(s, arg0)) {
-        a = (s16)(arg2[1] >> 16);
-        b = getAtkTouchLcm(arg2);
+    if (stateIsSelected(s, script)) {
+        a = (s16)(entry[1] >> 16);
+        b = getAtkTouchLcm(entry);
         editBeginAction();
         if (editWork.flags & 0x30) {
             sprintf(buf, "anm_atktouch(%d,LCM(%d))\n", a, b);
             editAppendText(buf);
             return;
         }
-        r = editFindEntry(arg2);
+        r = editFindEntry(entry);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, "\tanm_atktouch(%d,LCM(%d));", a, b);
@@ -392,7 +392,7 @@ void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            e = editEntryBase(arg2);
+            e = editEntryBase(entry);
             orig = packAtkTouch(a, b);
             while (chk80029284(s, &padAll.pressed)) {
                 dbgSetPos(0x10, 0x60, 0);
@@ -413,13 +413,13 @@ void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
                                 a++;
                             }
                         }
-                        arg2[1] = packAtkTouch(a, b);
+                        entry[1] = packAtkTouch(a, b);
                         e[0x420] |= 1;
                     }
                 } else if (padAll.pressed & 3) {
                     sel ^= 1;
                 } else if (padAll.pressed & 0x800) {
-                    arg2[1] = orig;
+                    entry[1] = orig;
                     a = a0;
                     b = b0;
                     e[0x420] &= ~1;
@@ -454,7 +454,7 @@ void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
     }
 }
 
-void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
+void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *entry) {
     EditWork *s;
     s32 orig[5];
     s32 v[5];
@@ -467,14 +467,14 @@ void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
 
     s = &editWork;
     if (stateIsSelected(s, script)) {
-        unpackValues5(v, arg2);
+        unpackValues5(v, entry);
         editBeginAction();
         if (editWork.flags & 0x30) {
             sprintf(buf, "anm_atktouchofs(%d,LCM(%d),LCM(%d),LCM(%d),LCM(%d))\n", v[0], v[1], v[2], v[3], v[4]);
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, arg2);
+        r = stateFindEntry(s, entry);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, "\tanm_atktouchofs(%d,LCM(%d),LCM(%d),LCM(%d),LCM(%d));", v[0], v[1], v[2], v[3], v[4]);
@@ -483,7 +483,7 @@ void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
             vp = v;
             copyValues5(orig, v);
             sel = 0;
-            e = editAddEntry(arg2);
+            e = editAddEntry(entry);
             while (chk80029284(s, &padAll.pressed)) {
                 dbgSetPos(0x10, 0x60, 0);
                 dbgSetCharSize(9.0f, 12.0f);
@@ -495,7 +495,7 @@ void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
                         } else {
                             vp[sel]++;
                         }
-                        packValues5(arg2, v);
+                        packValues5(entry, v);
                         e[0x420] |= 1;
                     }
                 } else if (padAll.pressed & 1) {
@@ -510,7 +510,7 @@ void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
                     }
                 } else if (padAll.pressed & 0x800) {
                     copyValues5(v, orig);
-                    packValues5(arg2, v);
+                    packValues5(entry, v);
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
@@ -546,7 +546,7 @@ void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
     }
 }
 
-void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
+void editAtkTime(Script *script, ScrThread *thread, u32 *entry) {
     EditWork *s;
     char buf[0x80];
     s32 kind;
@@ -562,9 +562,9 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
 
     s = &editWork;
     if (stateIsSelected(s, script)) {
-        kind = (s8)(arg2[0] >> 8);
-        a = (s16)(arg2[1] >> 16) + 1;
-        b = (s16)arg2[1] + 1;
+        kind = (s8)(entry[0] >> 8);
+        a = (s16)(entry[1] >> 16) + 1;
+        b = (s16)entry[1] + 1;
         editBeginAction();
         if (editWork.flags & 0x30) {
             switch (kind) {
@@ -578,7 +578,7 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, arg2);
+        r = stateFindEntry(s, entry);
         if (r != 0) {
             if (r > 0) {
                 switch (kind) {
@@ -594,7 +594,7 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            e = editAddEntry(arg2);
+            e = editAddEntry(entry);
             orig = packHalves(a - 1, b - 1);
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
@@ -616,13 +616,13 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
                                 a++;
                             }
                         }
-                        arg2[1] = packHalves(a - 1, b - 1);
+                        entry[1] = packHalves(a - 1, b - 1);
                         e[0x420] |= 1;
                     }
                 } else if (*in10 & 3) {
                     sel ^= 1;
                 } else if (*in10 & 0x800) {
-                    arg2[1] = orig;
+                    entry[1] = orig;
                     a = a0;
                     b = b0;
                     e[0x420] &= ~1;
@@ -664,7 +664,7 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
     }
 }
 
-void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
+void editAtkPow(Script *script, ScrThread *unused1, FrameCmd *cmd) {
     EditWork *s;
     char buf[0x80];
     s32 kind;
@@ -679,7 +679,7 @@ void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
     s32 r;
 
     s = &editWork;
-    if (stateIsSelected(s, arg0)) {
+    if (stateIsSelected(s, script)) {
         kind = getFrameCmdType(cmd);
         a = getFrameCmdFrom(cmd);
         b = getFrameCmdTo(cmd);
@@ -853,7 +853,7 @@ void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
     }
 }
 
-void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
+void editSetCamRot(Script *script, ScrThread *thread, f32 *entry) {
     EditWork *s;
     s32 *tmp;
     s32 gap;
@@ -868,24 +868,24 @@ void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
     s32 i;
 
     s = &editWork;
-    if (isCurrent80026(s, arg0)) {
-        arg2 = (f32 *)scrGetOperand(arg0, arg1, &tmp, (u32 *)arg2);
+    if (isCurrent80026(s, script)) {
+        entry = (f32 *)scrGetOperand(script, thread, &tmp, (u32 *)entry);
         editBeginAction();
         if (editWork.flags & 0x30) {
-            sprintf(buf, "cam_setCAMROTI( cam_p,%f,%f,%f)\n", arg2[0], arg2[1], arg2[2]);
+            sprintf(buf, "cam_setCAMROTI( cam_p,%f,%f,%f)\n", entry[0], entry[1], entry[2]);
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, (u32 *)arg2);
+        r = stateFindEntry(s, (u32 *)entry);
         if (r != 0) {
             if (r > 0) {
-                sprintf(buf, "\tcam_setCAMROTI( cam_p,%f,%f,%f);", arg2[0], arg2[1], arg2[2]);
+                sprintf(buf, "\tcam_setCAMROTI( cam_p,%f,%f,%f);", entry[0], entry[1], entry[2]);
             }
         } else {
             vp = v;
-            copyFloats3Both(orig, v, arg2);
+            copyFloats3Both(orig, v, entry);
             sel = 0;
-            e = editEntryBase((u32 *)arg2);
+            e = editEntryBase((u32 *)entry);
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
@@ -898,7 +898,7 @@ void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
                         } else {
                             vp[sel] += 1.0f;
                         }
-                        copyFloats3(arg2, v);
+                        copyFloats3(entry, v);
                         e[0x420] |= 1;
                     }
                 } else if (*in10 & 1) {
@@ -912,7 +912,7 @@ void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
                         sel = 0;
                     }
                 } else if (*in10 & 0x800) {
-                    copyFloats3Both(arg2, v, orig);
+                    copyFloats3Both(entry, v, orig);
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
@@ -952,7 +952,7 @@ void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
     }
 }
 
-void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
+void editSetTarRot(Script *script, ScrThread *thread, f32 *entry) {
     EditWork *s;
     s32 *tmp;
     s32 gap;
@@ -967,24 +967,24 @@ void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
     s32 i;
 
     s = &editWork;
-    if (isCurrent80026(s, arg0)) {
-        arg2 = (f32 *)scrGetOperand(arg0, arg1, &tmp, (u32 *)arg2);
+    if (isCurrent80026(s, script)) {
+        entry = (f32 *)scrGetOperand(script, thread, &tmp, (u32 *)entry);
         editBeginAction();
         if (editWork.flags & 0x30) {
-            sprintf(buf, "cam_setTARROTI( cam_p,%f,%f,%f)\n", arg2[0], arg2[1], arg2[2]);
+            sprintf(buf, "cam_setTARROTI( cam_p,%f,%f,%f)\n", entry[0], entry[1], entry[2]);
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, (u32 *)arg2);
+        r = stateFindEntry(s, (u32 *)entry);
         if (r != 0) {
             if (r > 0) {
-                sprintf(buf, "\tcam_setTARROTI( cam_p,%f,%f,%f);", arg2[0], arg2[1], arg2[2]);
+                sprintf(buf, "\tcam_setTARROTI( cam_p,%f,%f,%f);", entry[0], entry[1], entry[2]);
             }
         } else {
             vp = v;
-            copyFloats3Both(orig, v, arg2);
+            copyFloats3Both(orig, v, entry);
             sel = 0;
-            e = editEntryBase((u32 *)arg2);
+            e = editEntryBase((u32 *)entry);
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
@@ -997,7 +997,7 @@ void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
                         } else {
                             vp[sel] += 1.0f;
                         }
-                        copyFloats3(arg2, v);
+                        copyFloats3(entry, v);
                         e[0x420] |= 1;
                     }
                 } else if (*in10 & 1) {
@@ -1011,7 +1011,7 @@ void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
                         sel = 0;
                     }
                 } else if (*in10 & 0x800) {
-                    copyFloats3Both(arg2, v, orig);
+                    copyFloats3Both(entry, v, orig);
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
@@ -1051,7 +1051,7 @@ void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
     }
 }
 
-void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
+void editMoveCam(Script *script, ScrThread *thread, u32 *entry) {
     EditWork *s;
     s32 *tmp;
     s32 gap;
@@ -1067,15 +1067,15 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
 
     s = &editWork;
     if (isCurrent80026(s, script)) {
-        arg2 = scrGetOperand(script, thread, &tmp, arg2);
-        unpackHalves4(v, arg2);
+        entry = scrGetOperand(script, thread, &tmp, entry);
+        unpackHalves4(v, entry);
         editBeginAction();
         if (editWork.flags & 0x30) {
             sprintf(buf, "cam_moveCAMI( cam_p,%d,%d,%d,%d)\n", v[0], v[1], v[2], v[3]);
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, arg2);
+        r = stateFindEntry(s, entry);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, "\tcam_moveCAMI( cam_p,%d,%d,%d,%d);", v[0], v[1], v[2], v[3]);
@@ -1084,7 +1084,7 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
             vp = v;
             copyValues4(orig, v);
             sel = 0;
-            e = editAddEntry(arg2);
+            e = editAddEntry(entry);
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
@@ -1097,7 +1097,7 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
                         } else {
                             vp[sel]++;
                         }
-                        packHalves4(arg2, v);
+                        packHalves4(entry, v);
                         e[0x420] |= 1;
                     }
                 } else if (*in10 & 1) {
@@ -1112,7 +1112,7 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
                     }
                 } else if (*in10 & 0x800) {
                     copyValues4(v, orig);
-                    packHalves4(arg2, v);
+                    packHalves4(entry, v);
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
@@ -1152,7 +1152,7 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
     }
 }
 
-void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
+void editMoveTar(Script *script, ScrThread *thread, u32 *entry) {
     EditWork *s;
     s32 *tmp;
     s32 gap;
@@ -1168,15 +1168,15 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
 
     s = &editWork;
     if (isCurrent80026(s, script)) {
-        arg2 = scrGetOperand(script, thread, &tmp, arg2);
-        unpackHalves4(v, arg2);
+        entry = scrGetOperand(script, thread, &tmp, entry);
+        unpackHalves4(v, entry);
         editBeginAction();
         if (editWork.flags & 0x30) {
             sprintf(buf, "cam_moveTARI( cam_p,%d,%d,%d,%d)\n", v[0], v[1], v[2], v[3]);
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, arg2);
+        r = stateFindEntry(s, entry);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, "\tcam_moveTARI( cam_p,%d,%d,%d,%d);", v[0], v[1], v[2], v[3]);
@@ -1185,7 +1185,7 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
             vp = v;
             copyValues4(orig, v);
             sel = 0;
-            e = editAddEntry(arg2);
+            e = editAddEntry(entry);
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
@@ -1198,7 +1198,7 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
                         } else {
                             vp[sel]++;
                         }
-                        packHalves4(arg2, v);
+                        packHalves4(entry, v);
                         e[0x420] |= 1;
                     }
                 } else if (*in10 & 1) {
@@ -1213,7 +1213,7 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
                     }
                 } else if (*in10 & 0x800) {
                     copyValues4(v, orig);
-                    packHalves4(arg2, v);
+                    packHalves4(entry, v);
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
@@ -1253,7 +1253,7 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
     }
 }
 
-void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
+void editReversal(Script *script, ScrThread *thread, u32 *entry) {
     EditWork *s;
     s32 *tmp;
     s32 gap;
@@ -1269,15 +1269,15 @@ void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
 
     s = &editWork;
     if (stateIsSelected(s, script)) {
-        arg2 = scrGetOperand(script, thread, &tmp, arg2);
-        unpackHalves2(v, arg2);
+        entry = scrGetOperand(script, thread, &tmp, entry);
+        unpackHalves2(v, entry);
         editBeginAction();
         if (editWork.flags & 0x30) {
             sprintf(buf, "act_reversal( plr_p,%d,%d)\n", v[0], v[1]);
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, arg2);
+        r = stateFindEntry(s, entry);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, "\tact_reversal( plr_p,%d,%d);", v[0], v[1]);
@@ -1286,7 +1286,7 @@ void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
             vp = v;
             copyValues2(orig, v);
             sel = 0;
-            e = editAddEntry(arg2);
+            e = editAddEntry(entry);
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
@@ -1299,7 +1299,7 @@ void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
                         } else {
                             vp[sel]++;
                         }
-                        packHalves2(arg2, v);
+                        packHalves2(entry, v);
                         e[0x420] |= 1;
                     }
                 } else if (*in10 & 1) {
@@ -1314,7 +1314,7 @@ void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
                     }
                 } else if (*in10 & 0x800) {
                     copyValues2(v, orig);
-                    packHalves2(arg2, v);
+                    packHalves2(entry, v);
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
@@ -1354,7 +1354,7 @@ void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
     }
 }
 
-void editBra(Script *script, ScrThread *thread, u32 *arg2) {
+void editBra(Script *script, ScrThread *thread, u32 *entry) {
     Chr *p = SCR_MAIN(script)->chr;
     EditWork *s;
     char buf[0x80];
@@ -1366,7 +1366,7 @@ void editBra(Script *script, ScrThread *thread, u32 *arg2) {
 
     s = &editWork;
     if (stateIsPlayerSelected(s, p)) {
-        t = (s8)(arg2[0] >> 8);
+        t = (s8)(entry[0] >> 8);
         if ((u32)p->form & 0xF) {
             a = 1;
             strcpy(nameA, "BEAST");
@@ -1413,7 +1413,7 @@ void editBra(Script *script, ScrThread *thread, u32 *arg2) {
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, arg2);
+        r = stateFindEntry(s, entry);
         if (r != 0) {
             if (r > 0) {
                 switch (t) {
@@ -1441,12 +1441,12 @@ void editBra(Script *script, ScrThread *thread, u32 *arg2) {
                 }
             }
         } else {
-            editAddIndex(arg2);
+            editAddIndex(entry);
         }
     }
 }
 
-void editSe(Script *script, ScrThread *thread, u32 *arg2) {
+void editSe(Script *script, ScrThread *thread, u32 *entry) {
     EditWork *s;
     char buf[0x80];
     s32 x, y;
@@ -1455,9 +1455,9 @@ void editSe(Script *script, ScrThread *thread, u32 *arg2) {
 
     s = &editWork;
     if (stateIsSelected(s, script)) {
-        t = (s8)(arg2[0] >> 8);
-        x = (s16)(arg2[1] >> 16);
-        y = (s16)arg2[1];
+        t = (s8)(entry[0] >> 8);
+        x = (s16)(entry[1] >> 16);
+        y = (s16)entry[1];
         editBeginAction();
         if (editWork.flags & 0x30) {
             switch (t) {
@@ -1477,7 +1477,7 @@ void editSe(Script *script, ScrThread *thread, u32 *arg2) {
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, arg2);
+        r = stateFindEntry(s, entry);
         if (r != 0) {
             if (r > 0) {
                 switch (t) {
@@ -1496,12 +1496,12 @@ void editSe(Script *script, ScrThread *thread, u32 *arg2) {
                 }
             }
         } else {
-            editAddIndex(arg2);
+            editAddIndex(entry);
         }
     }
 }
 
-void editZan(Script *script, ScrThread *thread, u32 *arg2) {
+void editZan(Script *script, ScrThread *thread, u32 *entry) {
     EditWork *s;
     char buf[0x88];
     s32 a, b, c, d;
@@ -1509,28 +1509,28 @@ void editZan(Script *script, ScrThread *thread, u32 *arg2) {
 
     s = &editWork;
     if (stateIsSelected(s, script)) {
-        a = (s16)(arg2[1] >> 16);
-        b = (s16)arg2[1];
-        c = (s16)(arg2[2] >> 16);
-        d = (s16)arg2[2];
+        a = (s16)(entry[1] >> 16);
+        b = (s16)entry[1];
+        c = (s16)(entry[2] >> 16);
+        d = (s16)entry[2];
         editBeginAction();
         if (editWork.flags & 0x30) {
             sprintf(buf, "br2_zan(%d,%d,%d,%d)\n", a, b, c, d);
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, arg2);
+        r = stateFindEntry(s, entry);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, "\tbr2_zan(%d,%d,%d,%d);", a, b, c, d);
             }
         } else {
-            editAddIndex(arg2);
+            editAddIndex(entry);
         }
     }
 }
 
-void editAttackFlags(Script *script, ScrThread *thread, u32 *arg2) {
+void editAttackFlags(Script *script, ScrThread *thread, u32 *entry) {
     s32 *dst;
     s32 *src;
     Chr *p = SCR_MAIN(script)->chr;
@@ -1539,16 +1539,16 @@ void editAttackFlags(Script *script, ScrThread *thread, u32 *arg2) {
     s32 op;
 
     if (stateIsPlayerSelected(s, p)) {
-        scrGetTwoOperands(script, thread, &dst, &src, arg2);
-        op = (u8)(*arg2 >> 16);
+        scrGetTwoOperands(script, thread, &dst, &src, entry);
+        op = (u8)(*entry >> 16);
         /* GUESS: target is set here: compared directly, or set before the if, dst gets the register of op */
         if ((target = dst) == (s32 *) &p->attackFlags) {
-            editAttackFlagsPrint(src, *src, op, arg2);
+            editAttackFlagsPrint(src, *src, op, entry);
         }
     }
 }
 
-void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
+void editAttackFlagsPrint(s32 *src, u32 mask, u32 op, u32 *entry) {
     EditWork *s;
     s32 sel;
     char buf[512];
@@ -1596,7 +1596,7 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
         editAppendText(out);
         return;
     }
-    r = editFindEntry(arg3);
+    r = editFindEntry(entry);
     if (r != 0) {
         s32 n;
         buf[0] = 0;
@@ -1632,7 +1632,7 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     } else {
         sel = 0;
         orig = mask;
-        idx = editAddIndex(arg3);
+        idx = editAddIndex(entry);
         while (chk80029284(s, &padAll.pressed)) {
             dbgSetPos(0x10, 0x60, 0);
             dbgSetCharSize(9.0f, 12.0f);
@@ -1652,10 +1652,10 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
             }
             if (padAll.pressed & 0x100) {
                 mask ^= 1 << sel;
-                *arg0 = mask;
+                *src = mask;
                 editWork.edited[idx] |= 1;
             } else if (padAll.pressed & 0x800) {
-                *arg0 = orig;
+                *src = orig;
                 mask = orig;
                 editWork.edited[idx] &= ~1;
             }
@@ -1765,9 +1765,9 @@ void fxSendClear(void) {
     taskSendAll(0x800);
 }
 
-void fxSendBeastEnd(Chr *arg0, s32 unused1) {
-    sysWork.msgPtrs[0] = arg0;
-    sysWork.msgPtrs[1] = modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
+void fxSendBeastEnd(Chr *chr, s32 unused1) {
+    sysWork.msgPtrs[0] = chr;
+    sysWork.msgPtrs[1] = modelGetMappedJointMtx(chr->motion, chr->model, 5);
     sysWork.msgTarget = 0;
     sysWork.msg = 0x10;
     taskSendList(0x10, 0x800, 1);

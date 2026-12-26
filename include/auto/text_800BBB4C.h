@@ -3,16 +3,16 @@
 
 #include "common.h"
 
-BOOL hostEnumCallback(s32 arg0);
-void hostPushEvent(s32 arg0);
+BOOL hostEnumCallback(s32 device);
+void hostPushEvent(s32 event);
 void hostInit(void);
 void hostCheck(s32 unused0);
-s32 hostOpen(s32 arg0);
+s32 hostOpen(s32 channel);
 void hostExit(void);
 s32 hostUpdate(void);
-s32 hostLoadFile(char *path, void **arg1, u32 *arg2);
-s32 hostSaveFile(u8 *name, void *arg1, u32 size, s32 arg3);
-s32 hostSelectFile(char *dst, s32 arg1, s32 arg2);
+s32 hostLoadFile(char *path, void **out, u32 *outSize);
+s32 hostSaveFile(u8 *name, void *buf, u32 size, s32 step);
+s32 hostSelectFile(char *dst, s32 ext, s32 flags);
 void hostForgetDir(void);
 s32 dvdSelectFile(char *out, s32 unused, u32 flags);
 void dvdForgetDir(void);

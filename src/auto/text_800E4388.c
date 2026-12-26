@@ -541,12 +541,12 @@ void fxBoltRemoveBranch(FxBoltBranch *bolt) {
     *pool = ent;
 }
 
-void fxBoltUpdateBranch(void *arg0) {
+void fxBoltUpdateBranch(void *branch) {
     FxBoltPoint *pt;
     FxBoltPoint *prev;
     FxBolt *owner;
     FxBoltParam *param;
-    FxBoltBranch *bolt = arg0;
+    FxBoltBranch *bolt = branch;
     Vec dir;
     Vec v;
     f32 ang;
@@ -596,21 +596,21 @@ void fxBoltUpdateBranch(void *arg0) {
 static GXColor fxBoltAmbient = { 0, 0, 0, 0xFF };
 static GXColor fxBoltColor = { 0xFF, 0xFF, 0xFF, 0 };
 
-void fxBoltSetupGX(s32 arg0) {
-    s32 sp14[12];
-    u32 temp_r3;
+void fxBoltSetupGX(s32 flags) {
+    s32 mtx[12];
+    u32 zTest;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
     GXSetChanAmbColor(4, fxBoltAmbient);
     GXSetChanMatColor(0, fxBoltColor);
-    temp_r3 = arg0 & 1;
-    if ((temp_r3 != 0) && (arg0 & 2)) {
+    zTest = flags & 1;
+    if ((zTest != 0) && (flags & 2)) {
         GXSetZMode(1, 1, 1);
-    } else if (temp_r3 != 0) {
+    } else if (zTest != 0) {
         GXSetZMode(1, 1, 0);
-    } else if (arg0 & 2) {
+    } else if (flags & 2) {
         GXSetZMode(0, 7, 1);
     } else {
         GXSetZMode(0, 7, 0);
@@ -628,10 +628,10 @@ void fxBoltSetupGX(s32 arg0) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    PSMTXIdentity((f32 (*)[4]) sp14);
-    GXLoadTexMtxImm((f32 (*)[4]) sp14, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
-    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
+    PSMTXIdentity((f32 (*)[4]) mtx);
+    GXLoadTexMtxImm((f32 (*)[4]) mtx, 0x1E, 1);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();
@@ -1112,18 +1112,18 @@ void fxSparkSetupGX() {
     /* the unused stack space below the colours does not come out with GXColor by value */
     extern void GXSetChanAmbColor(s32, GXColor *);
     extern void GXSetChanMatColor(s32, GXColor *);
-    s32 sp14[12];
-    GXColor sp10;
-    GXColor spC;
+    s32 mtx[12];
+    GXColor ambColor;
+    GXColor matColor;
     s32 sp8;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
-    sp10 = fxSparkAmbient;
-    GXSetChanAmbColor(4, &sp10);
-    spC = fxSparkColor;
-    GXSetChanMatColor(0, &spC);
+    ambColor = fxSparkAmbient;
+    GXSetChanAmbColor(4, &ambColor);
+    matColor = fxSparkColor;
+    GXSetChanMatColor(0, &matColor);
     GXSetZMode(1, 1, 0);
     GXSetBlendMode(1, 4, 1, 0);
     GXSetNumTexGens(1);
@@ -1138,10 +1138,10 @@ void fxSparkSetupGX() {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    PSMTXIdentity((f32 (*)[4]) sp14);
-    GXLoadTexMtxImm((f32 (*)[4]) sp14, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
-    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
+    PSMTXIdentity((f32 (*)[4]) mtx);
+    GXLoadTexMtxImm((f32 (*)[4]) mtx, 0x1E, 1);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
+    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();

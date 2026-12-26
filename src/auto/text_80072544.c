@@ -1479,11 +1479,11 @@ u32 *scrOpSnd(Script *script, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpDebugFile(Script *script, ScrThread *thread, u32 *pc) {
-    u32 sp14[64];
+    u32 fileName[64];
     switch ((*pc >> 16) & 0xFF) {
     case 0:
         pc++;
-        strcpy((char *) sp14, (const char *) pc);
+        strcpy((char *) fileName, (const char *) pc);
         {
             s32 *p = &SCR_MAIN(script)->unk30;
             if (*p < 0) {
@@ -1514,7 +1514,7 @@ u32 *scrOpDebugFile(Script *script, ScrThread *thread, u32 *pc) {
 
 u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *pc) {
     s32 *sp18;
-    s32 *sp14;
+    s32 *flags;
     s32 r;
     switch ((*pc >> 16) & 0xFF) {
     case 0:
@@ -1533,8 +1533,8 @@ u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *pc) {
         pc++;
         break;
     case 1:
-        pc = scrGetTwoOperands(script, thread, &sp18, &sp14, pc);
-        r = txgLoad((s32) ((u32 *)*sp18), *sp14 | 8);
+        pc = scrGetTwoOperands(script, thread, &sp18, &flags, pc);
+        r = txgLoad((s32) ((u32 *)*sp18), *flags | 8);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
@@ -1894,7 +1894,7 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
 
 u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc) {
     u32 *sp18;
-    u32 *sp14;
+    u32 *flags;
     s32 r;
     switch ((*pc >> 16) & 0xFF) {
     case 0:
@@ -1913,8 +1913,8 @@ u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc) {
         pc++;
         break;
     case 1:
-        pc = scrGetTwoOperands(script, thread, (s32 **) &sp18, (s32 **) &sp14, pc);
-        r = camLoad(*sp18, *sp14 | 1);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &sp18, (s32 **) &flags, pc);
+        r = camLoad(*sp18, *flags | 1);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
