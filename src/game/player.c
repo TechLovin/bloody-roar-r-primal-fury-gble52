@@ -53,7 +53,7 @@ void playerStartGame(Player *p, int unused1) {
 
 /* not in the game, but its strings are; GUESS: name and code */
 void playerDebugPrint(Player *p) {
-    dbgPrintf("flag%x id%d step%d mode%d\n", p->flags, p->index, p->state, p->stateTime);
+    dbgPrintf("flag%x id%d step%d mode%d\n", p->flags, p->index, p->state, p->mode);
     dbgPrintf("win%d cpu_win%d total_win%d max_win%d\n", p->winStreak, p->cpuWins, p->wins, p->bestStreak);
     dbgPrintf("perfect%d total_match%d\n cont_cnt%d\n", p->straightWins, p->fightCount, p->continueCount);
     dbgPrintf("round_time%d cpu_time%d\n", p->fightTime, p->totalTime);

@@ -1040,15 +1040,15 @@ charRecord	8	humanWins		CharRecord: counted by recordAddWin, recordAddLoss and r
 charRecord	A	humanFights		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions
 charRecord	C	maxStreak		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions
 charRecord	E	winsAgainst		CharRecord: counted by recordAddWin, recordAddLoss and recordAddUse; shown by the statsShow functions; another player's character
-chr	0	chrState	f0/flags0	bits: 1 exists, 0x10 locked, 0x800 and 0x1000 start the pending action, 0x4000 keeps the form
-chr	4	index	f4/unk4	chrCreate stores the player number
+chr	0	chrState	f0/flags0	bits: 1 exists, 0x10 locked, 0x800 and 0x1000 start the pending action, 0x4000 keeps the form; printed as "flag" (chrDebugPrint)
+chr	4	index	f4/unk4	chrCreate stores the player number; printed as "id" (chrDebugPrint)
 chr	8	step	-	printed as step by chrDebugPrint
 chr	C	mode	-	printed as mode by chrDebugPrint; last argument of chrCreate
-chr	10	control	f10/unk10	chrCreate; 0 reads the player's pad (chrGetPadHeld, inputUpdate), otherwise the computer plays
-chr	14	playerId	-	printed as plr_id by chrDebugPrint; selects the pad
+chr	10	control	f10/unk10	chrCreate; 0 reads the player's pad (chrGetPadHeld, inputUpdate), otherwise the computer plays; printed as "cpu" (chrDebugPrint)
+chr	14	playerId	-	printed as plr_id by chrDebugPrint; selects the pad; printed as "plr_id" (chrDebugPrint)
 chr	18	type	-	printed as type by chrDebugPrint; character number, from chrCreate
 chr	1C	body	-	printed as body by chrDebugPrint; costume, from chrCreate
-chr	20	form	f20/flags20/unk20	high digit: 0 human, 2 beast, 3 hyper beast; chrSetForm stores it
+chr	20	form	f20/flags20/unk20	high digit: 0 human, 2 beast, 3 hyper beast; chrSetForm stores it; printed as "beast" (chrDebugPrint)
 chr	24	loseCount	-	printed as lose by chrDebugPrint; fightJudge adds one for the loser of a round
 chr	28	lifePercent	unk28/startLife	lifeReset: maxLife = maxLife * it / 100, 100 without a player; from Player.life or the parameter life of chrCreate
 chr	2C	player	-	chrInitWork stores the entry of gameWork.players the fighter was created from
@@ -1191,11 +1191,11 @@ chr	808	voiceTime	unk808	chrUpdateTimers counts it down
 chr	80C	damageVoice	unk80C	chrSetAttackPower sets the enemy's, by the kind of attack
 chr	810	attackVoice	unk810	chrSetAttackPower chooses 0x110, 0x111 or 0x112 by the power
 chr	814	attackVoiceTime	f814/unk814	chrUpdateTimers requests attackVoice when it runs out
-chr	818	formFlags	f818/flags818/unk818	chrSetForm and chrRequestForm: 1 human, 4 beast, 8 hyper; higher bits change the attacks
+chr	818	formFlags	f818/flags818/unk818	chrSetForm and chrRequestForm: 1 human, 4 beast, 8 hyper; higher bits change the attacks; printed as "hflag" (chrDebugPrint)
 chr	81C	weight	unk81C	hitApply and hitSpeed*: divides the speed of a character that is hit
-chr	820	motionRate	-	printed as mrate by chrDebugPrint; chrSetRate copies it to rate
-chr	824	attackScale	unk824	hitApply: damage dealt, 256 is normal
-chr	828	damageScale	unk828	hitApply: damage taken, 256 is normal
+chr	820	motionRate	-	printed as mrate by chrDebugPrint; chrSetRate copies it to rate; printed as "mrate" (chrDebugPrint)
+chr	824	attackScale	unk824	hitApply: damage dealt, 256 is normal; printed as "prate" (chrDebugPrint)
+chr	828	damageScale	unk828	hitApply: damage taken, 256 is normal; printed as "drate" (chrDebugPrint)
 chrForm	0	flags	-	chrSetForm adds them to formFlags
 chrForm	4	model	model0-3/unk0	chrFree: modelFreeTree
 chrForm	C	motion	formData/formData0-3/unk8	chrSetForm copies it to motion of the fighter
@@ -1485,9 +1485,9 @@ fightCam	3C	atHeightScale	unk3C	scales the height of the target above the ground
 fightCam	40	roll		the fight camera's update and scrOpFightCam use it
 fightCam	48	angle		the fight camera's update and scrOpFightCam use it
 fightCam	4C	angleSpeed		the fight camera's update and scrOpFightCam use it
-fightCam	50	moveFlags		1 eye, 2 it moves, 4 it has an end, 8 turned with the joint, 0x800 set the start; the same for the target: 0x10 to 0x80, 0x1000; 0x100: matrix kept upright
-fightCam	54	moveRate		part of the way to the new position made in a frame
-fightCam	58	moveSpeed		the fight camera's update and scrOpFightCam use it
+fightCam	50	moveFlags		1 eye, 2 it moves, 4 it has an end, 8 turned with the joint, 0x800 set the start; the same for the target: 0x10 to 0x80, 0x1000; 0x100: matrix kept upright; printed as "M_FLAG" (fightCamPrint)
+fightCam	54	moveRate		part of the way to the new position made in a frame; printed as "M_RATE" (fightCamPrint)
+fightCam	58	moveSpeed		the fight camera's update and scrOpFightCam use it; printed as "M_SPD" (fightCamPrint)
 fightCam	5C	eyeBegin		times
 fightCam	60	atBegin		the fight camera's update and scrOpFightCam use it
 fightCam	64	eyeEnd		the fight camera's update and scrOpFightCam use it
@@ -1527,15 +1527,15 @@ fightWork	0	flags		FightWork: fightPrint prints most of these names
 fightWork	4	mode		FightWork: fightPrint prints most of these names
 fightWork	8	step		FightWork: fightPrint prints most of these names
 fightWork	C	result		FightWork: fightPrint prints most of these names
-fightWork	10	timeLeft		FightWork: fightPrint prints most of these names; -1: no limit
-fightWork	14	stageNo		FightWork: fightPrint prints most of these names
+fightWork	10	timeLeft		FightWork: fightPrint prints most of these names; -1: no limit; printed as "time" (fightPrint)
+fightWork	14	stageNo		FightWork: fightPrint prints most of these names; printed as "stage" (fightPrint)
 fightWork	18	round		FightWork: fightPrint prints most of these names
-fightWork	1C	difficulty		FightWork: fightPrint prints most of these names
-fightWork	20	walls		FightWork: fightPrint prints most of these names
+fightWork	1C	difficulty		FightWork: fightPrint prints most of these names; printed as "diffic" (fightPrint)
+fightWork	20	walls		FightWork: fightPrint prints most of these names; printed as "wall" (fightPrint)
 fightWork	24	setup		FightWork: fightPrint prints most of these names
 fightWork	28	blood		FightWork: fightPrint prints most of these names
-fightWork	2C	stage		FightWork: fightPrint prints most of these names
-fightWork	30	camera		FightWork: fightPrint prints most of these names
+fightWork	2C	stage		FightWork: fightPrint prints most of these names; printed as "stg_p" (fightPrint)
+fightWork	30	camera		FightWork: fightPrint prints most of these names; printed as "cam_p" (fightPrint)
 fightWork	34	msg		FightWork: fightPrint prints most of these names
 fightWork	38	msgArg		FightWork: fightPrint prints most of these names
 fightWork	3C	msgArg2	unk3C	set together with msg and msgArg before taskSendAll; GUESS
@@ -2490,13 +2490,13 @@ obj2d	38	scaleTime	f38/unk38	frames left of the scale interpolation
 obj2d	3C	sizeTime	f3C/unk3C	frames left of the size interpolation
 obj2d	40	uvTime	f40/unk40	frames left of the texture coordinate interpolation
 obj2d	44	handle	unk44	obj2dCreate stores the caller's variable; obj2dTask clears it when the object is deleted
-obj2d	48	drawFlags	unk48	obj2dDraw passes it to textPutFlagsOr, spriteCurFlagsOr and primAddSprite
+obj2d	48	drawFlags	unk48	obj2dDraw passes it to textPutFlagsOr, spriteCurFlagsOr and primAddSprite; printed as "dput_flag" (script command 95)
 obj2d	4C	x	f4C/u4C/unk4C	obj2dDraw: position, 16.16 fixed point
 obj2d	50	destX	f50/u50/unk50	target of x
 obj2d	54	y	f54/u54/unk54	obj2dDraw: position, 16.16 fixed point
 obj2d	58	destY	f58/u58/unk58	target of y
-obj2d	5C	color	f5C/unk5C	obj2dDraw passes it to textPutColor and spriteCurSetColor
-obj2d	60	destColor	f60/unk60	target of color
+obj2d	5C	color	f5C/unk5C	obj2dDraw passes it to textPutColor and spriteCurSetColor; printed as "rgba[0]" (script command 95)
+obj2d	60	destColor	f60/unk60	target of color; printed as "rgba[1]" (script command 95)
 obj2d	64	w	f64/u64/unk64	obj2dDraw passes it to textPutSizeDepth and spriteCurSetSize
 obj2d	68	destW	f68/unk68	target of w
 obj2d	6C	h	f6C/u6C/unk6C	obj2dDraw passes it to textPutSizeDepth and spriteCurSetSize
@@ -2507,7 +2507,7 @@ obj2d	7C	rotX	unk7C	spriteCurSetRot with 0x200, which spriteDraw rotates around 
 obj2d	80	destRotX	unk80	target of rotX
 obj2d	84	rotY	unk84	spriteCurSetRot with 0x400, which spriteDraw rotates around y
 obj2d	88	destRotY	unk88	target of rotY
-obj2d	8C	rotZ	unk8C	spriteCurSetRot with 0x800, which spriteDraw rotates around z
+obj2d	8C	rotZ	unk8C	spriteCurSetRot with 0x800, which spriteDraw rotates around z; printed as "rollz" (script command 95)
 obj2d	90	destRotZ	unk90	target of rotZ
 obj2d	94	uv	u0/unk94/u3/unkAC	spriteCurSetUV takes the eight values: u and v of each corner
 obj2d	B4	destUv	destU0..destV3/fB4..fD0/unkB4..unkD0	target of uv
@@ -2523,13 +2523,13 @@ obj2d	EB	texFlags	unkEB	spriteCurSetTexFlags
 obj2d	EC	z	unkEC	spriteCurSetZ
 obj2d	F0	scale	fF0/unkF0	spriteCurSetScale
 obj2d	F4	destScale	fF4/unkF4	target of scale
-obj2d	F8	primFlags	unkF8	first argument of primAddSprite
+obj2d	F8	primFlags	unkF8	first argument of primAddSprite; printed as "q_flag" (script command 95)
 obj2d	FC	pos3d	unkFC	position argument of primAddSprite
 obj2d	108	destPos3d	unk108	target of pos3d
 obj2d	114	size3d	width3d/unk114	size arguments of primAddSprite
 obj2d	11C	destSize3d	unk11C	target of size3d
-obj2d	124	primTex	unk124	fifth argument of primAddSprite: texture group and flags
-obj2d	128	primImage	unk128	sixth argument of primAddSprite: texture, image and palette bytes for texLoad
+obj2d	124	primTex	unk124	fifth argument of primAddSprite: texture group and flags; printed as "tex_id" (script command 95)
+obj2d	128	primImage	unk128	sixth argument of primAddSprite: texture, image and palette bytes for texLoad; printed as "txg" (script command 95)
 obj2d	12C	values	unk12C	obj2dUpdate sends them to the tasks with the number
 obj2d	13C	destValues	unk13C	target of values
 objHeap	0	top		ObjHeap: descriptive, from the code that uses it; GUESS
@@ -2756,8 +2756,8 @@ planeDesc	32	blocksX		PlaneDesc: setHVQPlaneDesc fills it; blocks that cover 8x8
 planeDesc	33	blocksY		PlaneDesc: setHVQPlaneDesc fills it
 planeDesc	34	blockCount		PlaneDesc: setHVQPlaneDesc fills it
 player	0	flags	f0/f4C/s0	bits: 1 exists, 2 joined, 4 winner, 0x40 character chosen
-player	4	index	f4	playerInit stores the player number
-player	6	state	f6/s6	playerUpdate switches on it: 0 absent, 1 joining, 2 playing, 3 continue
+player	4	index	f4	playerInit stores the player number; printed as "id" (playerDebugPrint)
+player	6	state	f6/s6	playerUpdate switches on it: 0 absent, 1 joining, 2 playing, 3 continue; printed as "step" (playerDebugPrint)
 player	8	mode	f8	mode of the game when the player joined
 player	A	chr	fA	gamePreload and chrCreateForPlayer take the character from it
 player	C	color	fC/fc	costume, next to chr
@@ -2772,15 +2772,15 @@ player	2E	keptDamage	unk2E	lifeReset moves it to the character's damage
 player	30	keptForm	unk30	lifeReset moves it to the character's form
 player	32	keptBeast	unk32	lifeReset moves it to the character's beast gauge
 player	34	opponentIndex	idx/f34	opponentsSetCurrent: which opponent is next
-player	38	bestStreak	f38	highest value of winStreak
-player	3C	winStreak	f3C	the ranking of fights won in a row uses it
-player	44	cpuWins	f44	wins against the computer
-player	48	wins	f48	the ranking of wins uses it
-player	4C	fightCount	-	counted for every fight
-player	50	straightWins	f50	opponentsNext: 4 without a lost round bring a special opponent
-player	54	continueCount	f54	counted for every continue
-player	58	totalTime	f58	the rankings by time use it
-player	5C	fightTime	f5C	time of the current fight
+player	38	bestStreak	f38	highest value of winStreak; printed as "max_win" (playerDebugPrint)
+player	3C	winStreak	f3C	the ranking of fights won in a row uses it; printed as "win" (playerDebugPrint)
+player	44	cpuWins	f44	wins against the computer; printed as "cpu_win" (playerDebugPrint)
+player	48	wins	f48	the ranking of wins uses it; printed as "total_win" (playerDebugPrint)
+player	4C	fightCount	-	counted for every fight; printed as "total_match" (playerDebugPrint)
+player	50	straightWins	f50	opponentsNext: 4 without a lost round bring a special opponent; printed as "perfect" (playerDebugPrint)
+player	54	continueCount	f54	counted for every continue; printed as "cont_cnt" (playerDebugPrint)
+player	58	totalTime	f58	the rankings by time use it; printed as "cpu_time" (playerDebugPrint)
+player	5C	fightTime	f5C	time of the current fight; printed as "round_time" (playerDebugPrint)
 player	60	loseCount	f60	gameNextState: members[loseCount] is the next member of the team
 player	64	members	f64	characters of the team, from dbgSelectDecide
 player	88	memberColors	f88	costumes of the team, from dbgSelectDecide
