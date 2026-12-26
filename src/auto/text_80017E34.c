@@ -908,9 +908,8 @@ void colProjectPointSide(ColShape *obj, f32 *point, f32 *dst) {
     }
 }
 
-void fn_8001A3A4(ColShape *unused0, f32 *unused1, void *unused2) {
-    void colProjectPointSide();
-    colProjectPointSide();
+void fn_8001A3A4(ColShape *shape, f32 *point, f32 *dst) {
+    colProjectPointSide(shape, point, dst);
 }
 
 s32 txgLoad(s32 path, s32 flags) {

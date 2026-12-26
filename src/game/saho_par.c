@@ -304,9 +304,8 @@ s32 parFollow(HSD_Particle *pp) {
 }
 
 s32 parSplash(HSD_Particle *pp) {
-    u16 HSD_Rand();
     if (pp->pos.y < *(f32 *) &pp->userdata) {
-        if ((s32) (HSD_Rand() * 0x64) / 65536 < 0x28) {
+        if ((u16) HSD_Rand() * 0x64 / 65536 < 0x28) {
             sysWork.msgTarget = 0;
             sysWork.msg = 0x17;
             sysWork.msgFloats[1] = 2.0f;

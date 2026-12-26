@@ -668,11 +668,10 @@ void texSetIndirect(s32 shift) {
 }
 
 void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
-    extern void GXInitTexObj(void *, s32, u16, u16, s32, s32, s32, s32);
     static s16 texSizes[8] = { 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400 };
-    u8 tlutObj[0xC];
-    u8 texObj[0x20];
-    u8 chromaTexObj[0x20];
+    GXTlutObj tlutObj;
+    GXTexObj texObj;
+    GXTexObj chromaTexObj;
     Txg *p0 = (Txg *)file;
     TxgEntry *obj;
     s32 f1, f2, i;
@@ -727,27 +726,27 @@ void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
             {
                 u32 fl = (obj->type == 8) ? 0x10 : 0x100;
                 if (texFlags & 0x20) {
-                    GXInitTlutObj((GXTlutObj *) tlutObj, (void *) (((s32 *)w)[palette + image * (obj->paletteCount + 1)]), obj->tlutFormat, (u16)fl);
+                    GXInitTlutObj(&tlutObj, (void *) (((s32 *)w)[palette + image * (obj->paletteCount + 1)]), obj->tlutFormat, (u16)fl);
                 } else {
-                    GXInitTlutObj((GXTlutObj *) tlutObj, (void *) (((s32 *)w)[palette]), obj->tlutFormat, (u16)fl);
+                    GXInitTlutObj(&tlutObj, (void *) (((s32 *)w)[palette]), obj->tlutFormat, (u16)fl);
                 }
             }
-            GXLoadTlut((GXTlutObj *) tlutObj, 0);
-            GXInitTexObjCI((GXTexObj *) texObj, (void *) obj->data[image], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0, 0);
+            GXLoadTlut(&tlutObj, 0);
+            GXInitTexObjCI(&texObj, (void *) obj->data[image], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0, 0);
             break;
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-            GXInitTexObj(texObj, obj->data[image], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0);
+            GXInitTexObj(&texObj, (void *) obj->data[image], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0);
             break;
         default:
             __assert("d_put.c", 0x2D6, "0");
             break;
         }
         if (texFlags & 0x40) {
-            GXInitTexObjLOD((GXTexObj *) texObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXInitTexObjLOD(&texObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         } else {
-            GXInitTexObjLOD((GXTexObj *) texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         }
-        GXLoadTexObj((GXTexObj *) texObj, 0);
+        GXLoadTexObj(&texObj, 0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0, 0, 4);
         texSetTevMode(texFlags);
@@ -762,9 +761,9 @@ void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(texFlags);
-            GXInitTexObj(texObj, drawScreenCopy(0xB), 0x280, 0x1E0, 4, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) texObj, 0);
+            GXInitTexObj(&texObj, (void *) drawScreenCopy(0xB), 0x280, 0x1E0, 4, 0, 0, 0);
+            GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj(&texObj, 0);
             return;
         case 0x20:
             GXSetTexCoordGen2(0, 0, 4, 0x3C, 0, 0x7D);
@@ -773,9 +772,9 @@ void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(texFlags);
-            GXInitTexObj(texObj, drawScreenCopy(0xC), 0x280, 0x1E0, 0, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) texObj, 0);
+            GXInitTexObj(&texObj, (void *) drawScreenCopy(0xC), 0x280, 0x1E0, 0, 0, 0, 0);
+            GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj(&texObj, 0);
             return;
         case 0x30:
             GXSetTexCoordGen2(0, 0, 4, 0x3C, 0, 0x7D);
@@ -784,22 +783,22 @@ void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(texFlags);
-            GXInitTexObj(texObj, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) texObj, 0);
+            GXInitTexObj(&texObj, movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
+            GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj(&texObj, 0);
             texSetIndirect(1);
             return;
         case 0x40:
             texSetTevYuv();
-            GXInitTexObj(texObj, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
-            GXInitTexObj(texObj, (s32) movieGetFrame(), movieGetWidth(), movieGetHeight(), 1, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) texObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) texObj, 1);
+            GXInitTexObj(&texObj, movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
+            GXInitTexObj(&texObj, movieGetFrame(), movieGetWidth(), movieGetHeight(), 1, 0, 0, 0);
+            GXInitTexObjLOD(&texObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj(&texObj, 1);
             c = (u16)((s32)movieGetHeight() / 2);
             b = (u16)((s32)movieGetWidth() / 2);
-            GXInitTexObj(chromaTexObj, (s32) movieGetFrame() + movieGetWidth() * movieGetHeight(), b, c, 3, 0, 0, 0);
-            GXInitTexObjLOD((GXTexObj *) chromaTexObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            GXLoadTexObj((GXTexObj *) chromaTexObj, 0);
+            GXInitTexObj(&chromaTexObj, (u8 *) movieGetFrame() + movieGetWidth() * movieGetHeight(), b, c, 3, 0, 0, 0);
+            GXInitTexObjLOD(&chromaTexObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXLoadTexObj(&chromaTexObj, 0);
             return;
         }
     } else {
@@ -1277,7 +1276,7 @@ void spriteCurSetRot(f32 angle, s32 axis) {
 }
 
 void spriteCurSetUV(f32 *uv) {
-    void *frameHeapAlloc(s32, s32);
+    void *frameHeapAlloc(u32 size, u32 counted); /* keeps it from being inlined */
     Sprite *p = spriteCur;
     s32 i;
     if (p != NULL) {
@@ -4155,11 +4154,10 @@ void dbgDrawCross(void *unused, f32 *pos, s32 arg, f32 r) {
 }
 
 void dbgDrawBox(s32 unused, void *m, f32 *a, f32 *b, u32 color, u32 flags) {
-    extern void primAddTriStrip(void *, void *, s32, s32, s32, s32, s32, s32, s32);
     f32 p[10][3];
     f32 q[12];
     u32 i;
-    u32 v = 0x317;
+    u16 v = 0x317;
     PrimLine *e;
 
     p[0][0] = a[0]; p[0][1] = a[1]; p[0][2] = a[2];
@@ -4212,7 +4210,7 @@ void dbgDrawBox(s32 unused, void *m, f32 *a, f32 *b, u32 color, u32 flags) {
             flags &= ~0x100000;
             Q(0,0) Q(3,1) Q(6,5) Q(9,6)
         }
-        primAddTriStrip(q, (void *)color, 0, 0, 0, 4, 0, 0, v);
+        primAddTriStrip(q, (void *)color, NULL, NULL, NULL, 4, 0, 0, v);
     }
 }
 
@@ -4248,10 +4246,9 @@ void dbgDrawQuad(s32 unused, void *m, void *colors, f32 a, f32 b) {
 }
 
 void dbgDrawTriangle(s32 unused, void *m, void *colors, f32 a, f32 b) {
-    extern void primAddTriStrip(void *, void *, s32, s32, s32, s32, s32, s32, s32);
     Vec v[3];
     u32 i;
-    s32 k = 0x300;
+    u16 k = 0x300;
     for (i = 0; i < 3; i++) {
         vecZero((f32 *)&v[i]);
     }
@@ -4260,7 +4257,7 @@ void dbgDrawTriangle(s32 unused, void *m, void *colors, f32 a, f32 b) {
     for (i = 0; i < 3; i++) {
         PSMTXMultVec(m, (Vec *) &v[i], (Vec *) &v[i]);
     }
-    primAddTriStrip(v, colors, 0, 0, 0, 3, 0, 0, k);
+    primAddTriStrip(v, colors, NULL, NULL, NULL, 3, 0, 0, k);
 }
 
 void dbgDrawDisc(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {

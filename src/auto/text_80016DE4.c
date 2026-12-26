@@ -403,8 +403,8 @@ f32 colProjectPoint(f32 *point, ColList *list) {
             if ((s->flags & 3) == 0) {
                 ret = s->depth;
                 if (0.0f != ret) {
-                    if (s->flags & 0x10) colProjectPointSide(s, point, dst);
-                    else if (s->flags & 0x20) fn_8001A3A4(s, point, dst);
+                    if (s->flags & 0x10) colProjectPointSide(s, point, (f32 *) dst);
+                    else if (s->flags & 0x20) fn_8001A3A4(s, point, (f32 *) dst);
                     else { dst->x = src->x; dst->y = src->y; dst->z = src->z; dst->w = src->w; }
                 }
             }

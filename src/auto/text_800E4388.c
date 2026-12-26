@@ -1108,22 +1108,14 @@ void fxSparkMove(FxSpark *fx, FxSparkItem *item) {
 static GXColor fxSparkAmbient = { 0, 0, 0, 0 };
 static GXColor fxSparkColor = { 0xFF, 0xFF, 0xFF, 0 };
 
-void fxSparkSetupGX() {
-    /* the unused stack space below the colours does not come out with GXColor by value */
-    extern void GXSetChanAmbColor(s32, GXColor *);
-    extern void GXSetChanMatColor(s32, GXColor *);
-    s32 mtx[12];
-    GXColor ambColor;
-    GXColor matColor;
-    s32 sp8;
+void fxSparkSetupGX(FxSpark *unused0) {
+    Mtx mtx;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
-    ambColor = fxSparkAmbient;
-    GXSetChanAmbColor(4, &ambColor);
-    matColor = fxSparkColor;
-    GXSetChanMatColor(0, &matColor);
+    GXSetChanAmbColor(4, fxSparkAmbient);
+    GXSetChanMatColor(0, fxSparkColor);
     GXSetZMode(1, 1, 0);
     GXSetBlendMode(1, 4, 1, 0);
     GXSetNumTexGens(1);
@@ -1138,10 +1130,10 @@ void fxSparkSetupGX() {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    PSMTXIdentity((f32 (*)[4]) mtx);
-    GXLoadTexMtxImm((f32 (*)[4]) mtx, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) mtx);
-    GXLoadPosMtxImm((f32 (*)[4]) mtx, 0);
+    PSMTXIdentity(mtx);
+    GXLoadTexMtxImm(mtx, 0x1E, 1);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+    GXLoadPosMtxImm(mtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();

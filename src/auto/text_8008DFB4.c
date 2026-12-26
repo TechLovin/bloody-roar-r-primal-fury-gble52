@@ -577,7 +577,6 @@ s32 sePlay(s32 se, s32 effect) {
 }
 
 s32 seCommand(u32 op, s32 arg, s32 a, s32 b) {
-    extern void audioStopSound(s32);
     s32 hi;
     switch (op) {
     case 0:

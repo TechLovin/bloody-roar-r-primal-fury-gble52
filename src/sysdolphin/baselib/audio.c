@@ -61,11 +61,11 @@ void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     AISetDSPSampleRate(0);
 }
 
-void audioStopSound(u16 key) {
+void audioStopSound(u32 key) {
     AudioSound *n = audioSounds->next;
     while (n != NULL) {
         AudioSound *next = n->next;
-        if (n->key == key) {
+        if (n->key == (u16) key) {
             if ((u32)(sndFXCheck(n->id) + 0x10000) == 0xffff) {
                 AudioSound **pp = &audioSounds->next;
                 while (*pp != NULL) {

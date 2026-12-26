@@ -3,9 +3,11 @@
 
 #include "common.h"
 
-void fileInit(s32 unused0);
+void fileInit(s32 mode);
+void F_SetMode(s32 mode);
 s32 fileGetMode(void);
 s32 F_Load(s32 name, s32 dst);
+s32 dvdFileLoad(s32 path, s32 addr);
 s32 F_LoadSize(s32 name, s32 addr, s32 offset, s32 size);
 s32 dvdFileLoadSize(s32 path, s32 addr, s32 offset, s32 size);
 s32 fn_8000BB90(s32 unused0, s32 unused1, s32 unused2);

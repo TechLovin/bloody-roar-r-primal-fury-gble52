@@ -639,7 +639,7 @@ void hvqmRetrace(void) {
 }
 
 s32 hvqmUpdate(u8 *frameBuffer) {
-    extern void hvqmDecodeWake(void);
+    extern void hvqmDecodeWake(void); /* keeps it from being inlined */
     MoviePlayer *p;
     s32 r;
     u32 v;

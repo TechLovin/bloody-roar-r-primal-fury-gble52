@@ -29,9 +29,8 @@
 static s16 fileAccessMode;
 s32 osHeapBlockCount;
 
-void fileInit(s32 unused0) {
-    void F_SetMode();
-    F_SetMode();
+void fileInit(s32 mode) {
+    F_SetMode(mode);
     fcacheInit(0, 0);
     packInit(0);
     aramFileInit(0);
@@ -58,7 +57,7 @@ s32 fileGetMode(void) {
 }
 
 s32 F_Load(s32 name, s32 dst) {
-    extern s32 dvdFileLoad(s32, s32);
+    extern s32 dvdFileLoad(s32 path, s32 addr); /* keeps F_Load from being inlined */
     void *entry;
 
     entry = (void *) packLoadFile((const char *) name, (void *) dst);

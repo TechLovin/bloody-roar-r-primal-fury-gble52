@@ -1640,7 +1640,7 @@ s32 viewMenuTxg(ViewMenu *menu, u16 cmd) {
 }
 
 s32 viewRun(s32 mode) {
-    extern void viewCamCreate(void);
+    extern void viewCamCreate(void); /* keeps it from being inlined */
     char path[0x100];
     HSD_GObj *gobj;
 
