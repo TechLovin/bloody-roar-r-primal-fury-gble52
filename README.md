@@ -9,7 +9,7 @@ for byte.
 
 ## Status
 
-Complete since 2026-12-25: all 3935 functions match, and all 315 units are linked from source with their data, so nothing
+Complete since 2026-12-25: all 3935 functions match, and all 316 units are linked from source with their data, so nothing
 in the rebuilt `main.dol` comes from an original object. Two unused test models and the sound chip's program are game
 content and not in this repository; the build takes them from your copy of the game. What is left is cleaning up: names
 that are guesses are marked `GUESS`.

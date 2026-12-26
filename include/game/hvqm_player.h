@@ -118,9 +118,6 @@ typedef struct MoviePlayer {
 
 extern MoviePlayer *hvqmWork;
 
-void hvqmDecodeVideo(MoviePlayer *movie, u16 format, s32 size);
-void hvqmDecodeThread(void);
-OSThread *hvqmDecodeStart(MoviePlayer *p, u32 frameMax);
 void hvqmAudioCopyLeft(s16 *out, u32 size);
 void hvqmAudioCopyRight(s16 *out, u32 size);
 void hvqmAudioStartBlocks(void);

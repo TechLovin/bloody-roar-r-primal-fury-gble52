@@ -564,9 +564,12 @@ auto/text_800E8D34.c:
 	.data       start:0x8019E280 end:0x8019E298
 	.sdata      start:0x801FEEF0 end:0x801FEEF8
 
-game/hvqm_player.c:
-	.text       start:0x800E9068 end:0x800EB0AC
+game/hvqm_decode.c:
+	.text       start:0x800E9068 end:0x800E9D28
 	.bss        start:0x801CA390 end:0x801CC760
+
+game/hvqm_player.c:
+	.text       start:0x800E9D28 end:0x800EB0AC
 	.sbss       start:0x801FF898 end:0x801FF8C0
 	.sdata2     start:0x80201578 end:0x80201590
 

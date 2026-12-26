@@ -88,5 +88,6 @@ start	end	functions	unit	start_choices	earliest_start	latest_start	evidence
 0x800E4388	0x800E7A18	17	auto/text_800E4388.c	3	fn_800E435C	fn_800E44B4	pool+assert+padding
 0x800E7A18	0x800E8D34	16	auto/text_800E7A18.c	7	fn_800E79A4	fn_800E7D4C	pool+assert+padding
 0x800E8D34	0x800E9068	3	auto/text_800E8D34.c	-	-	-	its data sections start anew here (alignment gap, repeated constant or base address)
-0x800E9068	0x800EB0AC	29	game/hvqm_player.c	26	fn_800E9068	fn_800EADC0	pool+padding
+0x800E9068	0x800E9D28	8	game/hvqm_decode.c	26	fn_800E9068	fn_800EADC0	pool+padding
+0x800E9D28	0x800EB0AC	21	game/hvqm_player.c	1	hvqmAudioCheck	hvqmAudioCheck	the functions before it use only the decode thread's static variables, those from here on only the audio ones; hvqmDecodeInit, hvqmDecodeWake and hvqmDecodeStop are called, not expanded as they would be in one file
 0x800EB0AC	0x800EBEF4	11	game/exhvqm4read.c	1	fn_800EB0AC	fn_800EB0AC	assert+bss

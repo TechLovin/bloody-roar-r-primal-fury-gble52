@@ -412,6 +412,7 @@ config.libs = [
             Object(Matching, "auto/text_800E4388.c"),
             Object(Matching, "auto/text_800E7A18.c"),
             Object(Matching, "auto/text_800E8D34.c"),
+            Object(Matching, "game/hvqm_decode.c"),
             Object(Matching, "game/hvqm_player.c"),
             Object(Matching, "game/exhvqm4read.c"),
             Object(Matching, "sysdolphin/baselib/dobj.c"),
