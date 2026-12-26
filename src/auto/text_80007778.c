@@ -278,7 +278,7 @@ s32 heapGetBlockSize(Heap *heap, void *ptr) {
 }
 
 void poolInit(Pool *pool, u32 count, s32 blockSize);
-void *poolCreate(s32 count, s32 blockSize) {
+Pool *poolCreate(s32 count, s32 blockSize) {
     Pool *r = heapAlloc(&mainHeap, (((blockSize + 0x1F) & ~0x1F) + 4) * count + 0x10);
     poolInit(r, count, blockSize);
     return r;
@@ -340,21 +340,15 @@ s32 *taskCreate(s32 list, void *func, s32 size) {
     return (s32 *) (task + 1);
 }
 
-void *taskPoolCreate(s32 count, s32 size) {
-    poolCreate(count, size + sizeof(Task));
+Pool *taskPoolCreate(s32 count, s32 size) {
+    return poolCreate(count, size + sizeof(Task));
 }
 
-void *taskCreateFromPool(s32 list, void *func, void **pool) {
+void *taskCreateFromPool(s32 list, void *func, Pool *pool) {
     Task *task;
     Task *tail;
     Task *next;
-    void **head = *pool;
-    if (head == NULL) {
-        task = NULL;
-    } else {
-        task = (Task *) (head + 1);
-        *pool = *head;
-    }
+    task = poolGet(pool);
     if (task == NULL) {
         return NULL;
     }
@@ -520,7 +514,7 @@ s32 taskSendList(s32 list, u32 msg, s32 maxReplies) {
 
 void taskDelete(void *data) {
     Task *task = (Task *) data - 1;
-    void **pool;
+    Pool *pool;
     void **node;
     Task *prev;
     Task *next;
@@ -531,8 +525,8 @@ void taskDelete(void *data) {
     pool = ((Task *) data)[-1].pool;
     if (pool != NULL) {
         node = (void **) data - 5; /* a pooled task has the link to the next free one before it */
-        *node = *pool;
-        *pool = node;
+        *node = pool->free;
+        pool->free = node;
     } else {
         heapFree(&mainHeap, task);
     }

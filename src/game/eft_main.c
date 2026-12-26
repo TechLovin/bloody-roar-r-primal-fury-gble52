@@ -26,25 +26,24 @@ typedef struct FxCam {
 } FxCam;
 
 static FxCam *fxCam;
-void **fxTaskPool;
-void **fxTrailTaskPool;
-void **fxTrailMultiTaskPool;
-void **fxTrailClawTaskPool;
-void **fxTrailGlowTaskPool;
-void **fxTrailBoltTaskPool;
-void **fxSparkTaskPool;
-void **fxBoltTaskPool;
-void **fxBoltEntryPool;
-void **fxBoltPool;
-s32 **fxSparkPool;
-s32 **fxScriptPool;
-s32 **fxModelPool;
-void **fxOpModelPool;
-s32 **fxAnimPool;
-void **parFollowPool;
-s32 **fxHitPool;
+Pool *fxTaskPool;
+Pool *fxTrailTaskPool;
+Pool *fxTrailMultiTaskPool;
+Pool *fxTrailClawTaskPool;
+Pool *fxTrailGlowTaskPool;
+Pool *fxTrailBoltTaskPool;
+Pool *fxSparkTaskPool;
+Pool *fxBoltTaskPool;
+Pool *fxBoltEntryPool;
+Pool *fxBoltPool;
+Pool *fxSparkPool;
+Pool *fxScriptPool;
+Pool *fxModelPool;
+Pool *fxOpModelPool;
+Pool *fxAnimPool;
+Pool *parFollowPool;
+Pool *fxHitPool;
 
-void *poolCreate(s32 count, s32 blockSize);
 void fxInit(void) {
     fxPoolInit();
     parInit(0x4B0, 0x78, 0x78);

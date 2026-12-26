@@ -23,10 +23,9 @@ typedef struct AramFiles {
     /* 0x02 */ s16 max;
     /* 0x04 */ u32 pos;
     /* 0x08 */ s32 flags;
-    /* 0x0C */ u32 **pool;
+    /* 0x0C */ Pool *pool;
     /* 0x10 */ ListNode head;
 } AramFiles;
-void *poolCreate(s32 count, s32 blockSize);
 
 static AramFiles aramFiles;
 static char aramRequest[0x20];
@@ -99,15 +98,12 @@ s32 aramFileFree(AramFile *file) {
     AramFiles *files = &aramFiles;
     ListNode *prev;
     ListNode *next;
-    u32 *link;
-    u32 *head;
-    u32 *pool;
+    ListNode *head;
     if (file == NULL) {
         return 0;
     }
-    link = (u32 *) file - 1;
     files->count--;
-    head = (u32 *) file->node.next;
+    head = file->node.next;
     file->flags = 0;
     file->name[0] = 0;
     file->offset = 0;
@@ -115,10 +111,8 @@ s32 aramFileFree(AramFile *file) {
     next = file->node.next;
     prev->next = next;
     next->prev = prev;
-    pool = (u32 *) files->pool;
-    *link = *pool;
-    *pool = (u32) link;
-    return *head;
+    poolPut(files->pool, file);
+    return (s32) head->item;
 }
 
 AramFile *aramFileLoad(char *name, s32 flags) {
@@ -201,17 +195,8 @@ AramFile *aramFileAdd(const char *name, void *buf, s32 size, s32 flags) {
     return addFile(name, buf, size, flags);
 }
 
-/* Takes an object from its pool. */
-static inline void *poolGet(Pool *pool) {
-    void **obj = pool->free;
-    void *data;
-    if (obj == NULL) {
-        data = NULL;
-    } else {
-        data = obj + 1;
-        pool->free = *obj;
-    }
-    return data;
+static inline AramFile *aramFileFromPool(void) {
+    return poolGet(aramFiles.pool);
 }
 
 AramFile *aramFileNew(s32 offset, const char *name) {
@@ -222,7 +207,7 @@ AramFile *aramFileNew(s32 offset, const char *name) {
     const char *s;
 
     files->count += 1;
-    file = poolGet((Pool *) files->pool);
+    file = aramFileFromPool();
     s = name;
     head = files->head.prev;
     head->next->prev = &file->node;

@@ -25,12 +25,30 @@ typedef struct Pool {
     /* 0x0C */ s32 size;
 } Pool;
 
+/* GUESS: that these two are inlines of this header; six files have the same code. */
+/* Takes an object from its pool. */
+static inline void *poolGet(Pool *pool) {
+    void **obj = pool->free;
+    if (obj == NULL) {
+        return NULL;
+    }
+    pool->free = *obj;
+    return obj + 1;
+}
+
+/* Gives an object back to its pool. */
+static inline void poolPut(Pool *pool, void *data) {
+    void **obj = (void **) data - 1;
+    *obj = pool->free;
+    pool->free = obj;
+}
+
 /* What precedes a task's own data. taskLists has one without a function at the start of each list. */
 typedef struct Task {
     /* 0x00 */ struct Task *next;
     /* 0x04 */ struct Task *prev;
     /* 0x08 */ s32 (*func)(void *data, u32 msg);
-    /* 0x0C */ void **pool; /* where taskDelete returns it to, NULL for the heap */
+    /* 0x0C */ Pool *pool; /* where taskDelete returns it to, NULL for the heap */
 } Task;
 
 /* A node of a ring. The start of the ring has LIST_END as its item. */
@@ -55,8 +73,9 @@ s32 fn_80007D6C(Heap *heap, void *ptr, s32 unused2);
 s32 heapGetBlockSize(Heap *heap, void *ptr);
 s32 *taskCreateFirst(s32 list, void *func, s32 size);
 s32 *taskCreate(s32 list, void *func, s32 size);
-void *taskPoolCreate(s32 count, s32 size);
-void *taskCreateFromPool(s32 list, void *func, void **pool);
+Pool *poolCreate(s32 count, s32 blockSize);
+Pool *taskPoolCreate(s32 count, s32 size);
+void *taskCreateFromPool(s32 list, void *func, Pool *pool);
 void taskInit(void);
 void taskRunAll(void);
 void taskRunLists(s32 first, s32 end);

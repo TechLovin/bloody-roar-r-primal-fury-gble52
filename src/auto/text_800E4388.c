@@ -108,23 +108,6 @@ static inline void advancePoints_E4C50(FxBoltPoint **pt, FxBoltPoint **prev, int
     }
 }
 
-/* Give an object (its pool link sits just before it) back to its pool. */
-static inline void poolFree_E4C50(void **pool, void *obj) {
-    void **ent = (void **)obj - 1;
-    *ent = *pool;
-    *pool = ent;
-}
-
-/* Take an object (its pool link sits just before it) from its pool. */
-static inline void *poolAlloc_E4768(void **pool) {
-    void **ent = *pool;
-    if (ent == NULL) {
-        return NULL;
-    }
-    *pool = *ent;
-    return ent + 1;
-}
-
 static inline void vecSub_E4768(Vec *a, Vec *b, Vec *out) {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
@@ -263,7 +246,7 @@ static inline void releaseBolt_E4C50(FxBoltBranch *bolt) {
         next = e->next;
         prev->next = next;
         next->prev = prev;
-        poolFree_E4C50(fxBoltEntryPool, e);
+        poolPut(fxBoltEntryPool, e);
         n = n->next;
     }
     {
@@ -271,7 +254,7 @@ static inline void releaseBolt_E4C50(FxBoltBranch *bolt) {
         ListNode *boltNext = bolt->node.next;
         boltPrev->next = boltNext;
         boltNext->prev = boltPrev;
-        poolFree_E4C50(fxBoltPool, bolt);
+        poolPut(fxBoltPool, bolt);
     }
 }
 
@@ -408,7 +391,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
     s32 n;
     FxBoltPoint *pt;
 
-    bolt = poolAlloc_E4768(fxBoltPool);
+    bolt = poolGet(fxBoltPool);
     if (bolt == NULL) {
         return NULL;
     }
@@ -438,7 +421,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
         bolt->param.length = param->length;
         bolt->param.branchRate = param->branchRate;
         for (i = 0; i < bolt->param.maxPoints;) {
-            ent = poolAlloc_E4768(fxBoltEntryPool);
+            ent = poolGet(fxBoltEntryPool);
             if (ent == NULL) {
                 bolt->param.maxPoints = i;
                 break;
@@ -478,7 +461,7 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
         bolt->param.length = randRange_E4C50(param->length, param->length / 4.0f);
         bolt->param.branchRate = 0.6f * param->branchRate;
         for (i = 0; i < bolt->param.maxPoints;) {
-            ent = poolAlloc_E4768(fxBoltEntryPool);
+            ent = poolGet(fxBoltEntryPool);
             if (ent == NULL) {
                 bolt->param.maxPoints = i;
                 break;
@@ -517,7 +500,7 @@ void fxBoltRemoveBranch(FxBoltBranch *bolt) {
     ListNode *prev;
     ListNode *next;
     void **ent;
-    void **pool;
+    Pool *pool;
     ListNode *n;
     n = (ListNode *) bolt->points;
     while ((e = n->item) != LIST_END) {
@@ -527,8 +510,8 @@ void fxBoltRemoveBranch(FxBoltBranch *bolt) {
         prev->next = next;
         next->prev = prev;
         pool = fxBoltEntryPool;
-        ent[0] = *pool;
-        *pool = ent;
+        *ent = pool->free;
+        pool->free = ent;
         n = n->next;
     }
     prev = bolt->node.prev;
@@ -537,8 +520,8 @@ void fxBoltRemoveBranch(FxBoltBranch *bolt) {
     prev->next = next;
     next->prev = prev;
     pool = fxBoltPool;
-    ent[0] = *pool;
-    *pool = ent;
+    *ent = pool->free;
+    pool->free = ent;
 }
 
 void fxBoltUpdateBranch(void *branch) {
@@ -787,15 +770,8 @@ FxSpark *fxSparkCreate(Chr *owner, Txg *tex, s32 jointCount, s32 itemCount, s32 
     p->fadeTime = maxPoints;
     p->life = -1;
     for (i = 0; i < itemCount; i++) {
-        s32 **l = fxSparkPool;
-        s32 *t = *l;
         void *m;
-        if (t == NULL) {
-            n = NULL;
-        } else {
-            n = (FxSparkItem *)(t + 1);
-            *l = (s32 *)*t;
-        }
+        n = poolGet(fxSparkPool);
         if ((m = n) == NULL) break;
         memset(m, 0, sizeof(FxSparkItem));
         p->list.next->prev = &n->node;
@@ -1305,10 +1281,7 @@ void fxSparkFree(void *data) {
     FxSpark *fx = data;
     ListNode *node = fx->list.next;
     while (node->item != LIST_END) {
-        s32 *p = node->item;
-        s32 **l = fxSparkPool;
-        *--p = (s32)*l;
-        *l = p;
+        poolPut(fxSparkPool, node->item);
         node = node->next;
     }
     if (fx->buf != NULL) {

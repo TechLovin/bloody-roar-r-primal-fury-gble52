@@ -178,15 +178,7 @@ void parTaskFree(void *data) {
 }
 
 s32 parFollowInit(HSD_Particle *pp) {
-    void **pool = parFollowPool;
-    void **head = *pool;
-    ParFollow *follow;
-    if (head == NULL) {
-        follow = NULL;
-    } else {
-        follow = (ParFollow *) (head + 1);
-        *pool = *head;
-    }
+    ParFollow *follow = poolGet(parFollowPool);
     if (follow != NULL) {
         u8 *cmd;
         f32 (*mtx)[4];
@@ -204,17 +196,10 @@ s32 parFollowInit(HSD_Particle *pp) {
     return 0;
 }
 
-static inline void fl_push(s32 **head, s32 *n) {
-    *--n = (s32)*head;
-    *head = n;
-}
-
 s32 parFollowFree(HSD_Particle *pp) {
-    s32 *follow = pp->userdata;
-    s32 **head;
+    ParFollow *follow = pp->userdata;
     if (follow != NULL) {
-        head = parFollowPool;
-        fl_push(head, follow);
+        poolPut(parFollowPool, follow);
         pp->userdata = NULL;
     }
     return 0;

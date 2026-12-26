@@ -22,24 +22,13 @@
 #include "dolphin/dvd.h"
 #include "string.h"
 
-static inline void *pool_get(s32 **fl) {
-    s32 *n = *fl;
-    void *r;
-    if (n == 0) {
-        r = 0;
-    } else {
-        r = n + 1;
-        *fl = (s32 *)*n;
-    }
-    return r;
-}
 
 
 
 typedef struct FileReqList {
     /* 0x00 */ s16 count;
     /* 0x02 */ s16 max;
-    /* 0x04 */ u32 **pool;
+    /* 0x04 */ Pool *pool;
     /* 0x08 */ ListNode head;
 } FileReqList;
 static FileReqList fileReqs;
@@ -47,12 +36,9 @@ static FileReqWork fileReqWork;
 
 /* Unlinks a request from the list and returns its slot to the pool. */
 static inline void releaseFileReq(FileReq *item) {
-    u32 *link;
     ListNode *prev;
     ListNode *next;
-    u32 *pool;
     if (item != NULL) {
-        link = (u32 *)item - 1;
         fileReqs.count--;
         item->flags = 0;
         item->wait = 0;
@@ -62,13 +48,10 @@ static inline void releaseFileReq(FileReq *item) {
         next = item->node.next;
         prev->next = next;
         next->prev = prev;
-        pool = (u32 *)fileReqs.pool;
-        *link = *pool;
-        *pool = (u32)link;
+        poolPut(fileReqs.pool, item);
     }
 }
 
-void *poolCreate(s32 count, s32 blockSize);
 
 s32 fileUpdate(s32 unused) {
     s32 ret = 0;
@@ -424,15 +407,12 @@ s32 fileReqFree(FileReq *req) {
     FileReqList *list = &fileReqs;
     ListNode *prev;
     ListNode *next;
-    u32 *link;
-    u32 *head;
-    u32 *pool;
+    ListNode *head;
     if (req == NULL) {
         return 0;
     }
-    link = (u32 *) req - 1;
     list->count--;
-    head = (u32 *) req->node.next;
+    head = req->node.next;
     req->flags = 0;
     req->wait = 0;
     req->name[0] = 0;
@@ -441,10 +421,8 @@ s32 fileReqFree(FileReq *req) {
     next = req->node.next;
     prev->next = next;
     next->prev = prev;
-    pool = (u32 *) list->pool;
-    *link = *pool;
-    *pool = (u32) link;
-    return *head;
+    poolPut(list->pool, req);
+    return (s32) head->item;
 }
 
 void fileReqFreeAll(void) {
@@ -464,6 +442,10 @@ void fileReqFreeAll(void) {
     }
 }
 
+static inline FileReq *fileReqFromPool(void) {
+    return poolGet(fileReqs.pool);
+}
+
 FileReq *fileReqNew(const char *name) {
     FileReqList *list = &fileReqs;
     FileReq *req;
@@ -473,7 +455,7 @@ FileReq *fileReqNew(const char *name) {
     s32 s;
 
     list->count += 1;
-    req = pool_get((s32 **) list->pool);
+    req = fileReqFromPool();
     head = list->head.prev;
     head->next->prev = &req->node;
     req->node.item = req;

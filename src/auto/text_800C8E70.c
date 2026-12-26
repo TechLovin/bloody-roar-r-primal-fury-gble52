@@ -39,7 +39,7 @@ static Pool *fxViewControlPool;
 void fxViewControlInit(void) {
     HSD_GObj *h;
     FxControlList *list;
-    fxViewControlPool = (Pool *) poolCreate(0x20, sizeof(FxControl));
+    fxViewControlPool = poolCreate(0x20, sizeof(FxControl));
     h = GObj_Create(0xB, 0xA, 0);
     HSD_GObj_SetupProc(h, fxViewControlUpdate, 0);
     list = (FxControlList *) heapAlloc(&mainHeap, sizeof(FxControlList));
@@ -81,17 +81,8 @@ static inline void linkItem(FxControlList *list, FxControl *item) {
     list->count++;
 }
 
-/* Takes an object from its pool. */
-static inline void *poolGet(Pool *pool) {
-    void **obj = pool->free;
-    void *data;
-    if (obj == NULL) {
-        data = NULL;
-    } else {
-        data = obj + 1;
-        pool->free = *obj;
-    }
-    return data;
+static inline FxControl *fxControlFromPool(void) {
+    return poolGet(fxViewControlPool);
 }
 
 FxControl *fxViewAddControl(s32 flags, char *name, void *arg, FxControlFunc update, FxControlFunc free) {
@@ -108,7 +99,7 @@ FxControl *fxViewAddControl(s32 flags, char *name, void *arg, FxControlFunc upda
         return NULL;
     }
     list = HSD_GObjGetUserData(gobj);
-    item = poolGet(fxViewControlPool);
+    item = fxControlFromPool();
     if (item == NULL) {
         return NULL;
     }

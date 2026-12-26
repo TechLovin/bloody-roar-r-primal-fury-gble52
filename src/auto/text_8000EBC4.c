@@ -14,14 +14,13 @@ typedef struct AssetList {
     /* 0x00 */ u32 flags; /* added to those given to assetLoad */
     /* 0x04 */ s16 count;
     /* 0x06 */ s16 max;
-    /* 0x08 */ u32 *pool;
+    /* 0x08 */ Pool *pool;
     /* 0x0C */ ListNode list;
 } AssetList;
 
 /* Debug reports are compiled out; their arguments are still evaluated. */
 #define SCENE_REPORT (void)
 
-void *poolCreate(s32 count, s32 blockSize);
 
 static AssetList assetList;
 
@@ -117,8 +116,8 @@ u32 assetFree(Asset *e) {
     ListNode *ret;
     ListNode *b;
     ListNode *a;
-    u32 **head;
-    u32 *q;
+    Pool *pool;
+    void **obj;
     if (e == NULL) {
         return (u32)e;
     }
@@ -173,10 +172,10 @@ u32 assetFree(Asset *e) {
     b = e->node.next;
     a->next = b;
     b->prev = a;
-    q = (u32 *)e - 1;
-    head = (u32 **)assetList.pool;
-    *q = (u32)*head;
-    *head = q;
+    obj = (void **) e - 1;
+    pool = assetList.pool;
+    *obj = pool->free;
+    pool->free = obj;
     return (u32)ret->item;
 }
 
@@ -184,19 +183,6 @@ s32 assetSetDefaultFlags(s32 flags) {
     s32 old = assetList.flags;
     assetList.flags = flags;
     return old;
-}
-
-/* Takes an object from its pool. */
-static inline void *poolGet(Pool *pool) {
-    void **obj = pool->free;
-    void *data;
-    if (obj == NULL) {
-        data = NULL;
-    } else {
-        data = obj + 1;
-        pool->free = *obj;
-    }
-    return data;
 }
 
 /* Puts a node behind another one of the list. GUESS: an inline. */
@@ -214,11 +200,15 @@ static inline void listAppend(ListNode *head, ListNode *node, void *item) {
     listInsert(prev, node, item);
 }
 
+static inline Asset *assetFromPool(void) {
+    return poolGet(assetList.pool);
+}
+
 Asset *assetNew(const char *name) {
     AssetList *h = &assetList;
     Asset *e;
     h->count++;
-    e = poolGet((Pool *) h->pool);
+    e = assetFromPool();
     if (e == NULL) {
         *(u32 *)1 = 0;
     }

@@ -29,33 +29,11 @@
 #include "sysdolphin/baselib/random.h"
 #include "auto/text_800E4388.h"
 
-static inline s32 *fl_pop(s32 **head) {
-    s32 *n = *head;
-    s32 *r;
-    if (n == 0) {
-        r = 0;
-    } else {
-        r = n + 1;
-        *head = (s32 *)*n;
-    }
-    return r;
-}
-
-static inline void fl_push(s32 **head, s32 *n) {
-    *--n = (s32)*head;
-    *head = n;
-}
-
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-
-static inline void push_free(s32 **head, s32 *n) {
-    *--n = (s32) *head;
-    *head = n;
-}
 
 /* state of one effect script; names are a GUESS from fxOpFlow */
 /* material shared by several objects; remembers the materials it replaced (0xA4 bytes) */
@@ -73,13 +51,6 @@ static inline void fx_release_trees(Model **trees, s32 count) {
         trees[i]->flags &= 0xFFFDFFFF;
         trees[i]->flags |= 1;
     }
-}
-
-/* give an entry back to its pool: the free-list link sits in the word before it */
-static inline void fx_pool_free(s32 **head, void *entry) {
-    s32 *n = entry;
-    *--n = (s32)*head;
-    *head = n;
 }
 
 
@@ -148,7 +119,7 @@ FxOwner *fxCreateModels(Model *source, u32 *script, s32 scriptCount, s32 modelCo
     FxOwner *obj;
     s32 i;
     s32 j;
-    void **list;
+    Pool *list;
 
     if (scriptCount > 8) return 0;
     if (modelCount > 8) return 0;
@@ -172,14 +143,14 @@ FxOwner *fxCreateModels(Model *source, u32 *script, s32 scriptCount, s32 modelCo
     }
     memset(obj, 0, 0x70);
     for (i = 0; i < scriptCount + 1; i++) {
-        if ((obj->scripts[i] = (FxScript *)fl_pop(fxScriptPool)) == 0) goto fail;
+        if ((obj->scripts[i] = poolGet(fxScriptPool)) == 0) goto fail;
         memset(obj->scripts[i], 0, 0x70);
         obj->scripts[i]->owner = obj;
         obj->scriptCount++;
     }
     obj->scripts[0]->pc = script;
     for (i = 0; i < modelCount; i++) {
-        if ((obj->models[i] = (FxModel *)fl_pop(fxModelPool)) == 0) goto fail;
+        if ((obj->models[i] = poolGet(fxModelPool)) == 0) goto fail;
         obj->modelCount++;
         obj->models[i]->flags = 1;
         obj->models[i]->model = trees[i];
@@ -201,10 +172,10 @@ FxOwner *fxCreateModels(Model *source, u32 *script, s32 scriptCount, s32 modelCo
     return obj;
 fail:
     for (i = 0; i < obj->scriptCount; i++) {
-        fl_push(fxScriptPool, (s32 *)obj->scripts[i]);
+        poolPut(fxScriptPool, obj->scripts[i]);
     }
     for (i = 0; i < obj->modelCount; i++) {
-        fl_push(fxModelPool, (s32 *)obj->models[i]);
+        poolPut(fxModelPool, obj->models[i]);
     }
     fx_release_trees(trees, modelCount);
     taskDelete(obj);
@@ -221,14 +192,14 @@ FxOwner *fxCreate(u32 *script, s32 scriptCount, s32 modelCount, s32 listNo) {
     if (obj == 0) return 0;
     memset(obj, 0, 0x70);
     for (i = 0; i < scriptCount + 1; i++) {
-        if ((obj->scripts[i] = (FxScript *)fl_pop(fxScriptPool)) == 0) goto fail;
+        if ((obj->scripts[i] = poolGet(fxScriptPool)) == 0) goto fail;
         memset(obj->scripts[i], 0, 0x70);
         obj->scripts[i]->owner = obj;
         obj->scriptCount++;
     }
     obj->scripts[0]->pc = script;
     for (i = 0; i < modelCount; i++) {
-        if ((obj->models[i] = (FxModel *)fl_pop(fxModelPool)) == 0) goto fail;
+        if ((obj->models[i] = poolGet(fxModelPool)) == 0) goto fail;
         obj->modelCount++;
         obj->models[i]->flags = 0;
         obj->models[i]->hit = NULL;
@@ -244,10 +215,10 @@ FxOwner *fxCreate(u32 *script, s32 scriptCount, s32 modelCount, s32 listNo) {
     return obj;
 fail:
     for (i = 0; i < obj->scriptCount; i++) {
-        fl_push(fxScriptPool, (s32 *)obj->scripts[i]);
+        poolPut(fxScriptPool, obj->scripts[i]);
     }
     for (i = 0; i < obj->modelCount; i++) {
-        fl_push(fxModelPool, (s32 *)obj->models[i]);
+        poolPut(fxModelPool, obj->models[i]);
     }
     taskDelete(obj);
     return 0;
@@ -275,14 +246,14 @@ s32 fxSetModel(FxOwner *obj, Model *source, u32 index) {
         return 1;
     }
     for (i = 0; i < obj->scriptCount; i++) {
-        fx_pool_free(fxScriptPool, obj->scripts[i]);
+        poolPut(fxScriptPool, obj->scripts[i]);
     }
     for (i = 0; i < obj->modelCount; i++) {
         if (obj->models[i]->flags != 0) {
             obj->models[i]->model->flags &= 0xFFFDFFFF;
             obj->models[i]->model->flags |= 1;
         }
-        fx_pool_free(fxModelPool, obj->models[i]);
+        poolPut(fxModelPool, obj->models[i]);
     }
     taskDelete(obj);
     return 0;
@@ -332,17 +303,17 @@ void fxFree(FxOwner *obj) {
 
     node = obj->anims.next;
     while (node->item != LIST_END) {
-        push_free(fxAnimPool, node->item);
+        poolPut(fxAnimPool, node->item);
         node = node->next;
     }
     for (i = 0; i < obj->scriptCount; i++) {
-        push_free(fxScriptPool, (s32 *) obj->scripts[i]);
+        poolPut(fxScriptPool, obj->scripts[i]);
     }
     for (j = 0; j < obj->modelCount; j++) {
-        push_free(fxModelPool, (s32 *) obj->models[j]);
+        poolPut(fxModelPool, obj->models[j]);
         hit = obj->models[j]->hit;
         if (hit != NULL) {
-            push_free(fxHitPool, (s32 *) hit);
+            poolPut(fxHitPool, hit);
         }
     }
     taskDelete(obj);
@@ -446,15 +417,19 @@ static inline void fx_mtx_add_pos(f32 (*m)[4], Vec *v) {
     m[2][3] += v->z;
 }
 
+static inline FxAnim *fxAnimNew(void) {
+    return poolGet(fxAnimPool);
+}
+
 /* unlink a finished entry from its list and give it back to the free list */
-static inline void release_entry(FxAnim *e) {
+static inline void fxAnimFree(FxAnim *e) {
+    Pool *pool;
     ListNode *prev = e->node.prev;
     ListNode *next = e->node.next;
-    s32 **head;
     prev->next = next;
     next->prev = prev;
-    head = fxAnimPool;
-    push_free(head, (s32 *)e);
+    pool = fxAnimPool;
+    poolPut(pool, e);
 }
 
 void fxRunAnims(ListNode *list) {
@@ -465,40 +440,40 @@ void fxRunAnims(ListNode *list) {
         case 0: {
             FxAnimVec *a = (FxAnimVec *)e;
             fx_vec_add(a->target, &a->vel);
-            if (--a->time == 0) release_entry(e);
+            if (--a->time == 0) fxAnimFree(e);
             break;
         }
         case 1: {
             FxAnimInt *a = (FxAnimInt *)e;
             *a->target += a->vel;
-            if (--a->time == 0) release_entry(e);
+            if (--a->time == 0) fxAnimFree(e);
             break;
         }
         case 2: {
             FxAnimFloat *a = (FxAnimFloat *)e;
             *a->target += a->vel;
-            if (--a->time == 0) release_entry(e);
+            if (--a->time == 0) fxAnimFree(e);
             break;
         }
         case 3: {
             FxAnimIntAccel *a = (FxAnimIntAccel *)e;
             *a->target += a->vel;
             a->vel += a->accel;
-            if (--a->time == 0) release_entry(e);
+            if (--a->time == 0) fxAnimFree(e);
             break;
         }
         case 4: {
             FxAnimFloatAccel *a = (FxAnimFloatAccel *)e;
             *a->target += a->vel;
             a->vel += a->accel;
-            if (--a->time == 0) release_entry(e);
+            if (--a->time == 0) fxAnimFree(e);
             break;
         }
         case 5: {
             FxAnimVecAccel *a = (FxAnimVecAccel *)e;
             fx_vec_add(a->target, &a->vel);
             fx_vec_add(&a->vel, &a->accel);
-            if (--a->time == 0) release_entry(e);
+            if (--a->time == 0) fxAnimFree(e);
             break;
         }
         case 6: {
@@ -510,7 +485,7 @@ void fxRunAnims(ListNode *list) {
             color[1] = a->cur.g;
             color[2] = a->cur.b;
             color[3] = a->cur.a;
-            if (--a->time == 0) release_entry(e);
+            if (--a->time == 0) fxAnimFree(e);
             break;
         }
         case 7: {
@@ -519,14 +494,14 @@ void fxRunAnims(ListNode *list) {
             a->speed += a->accel;
             a->target[0][3] = a->radius * sinTable[(((a->angle + 2) >> 2) + 0x1000) & 0x3FFF] + a->center[0];
             a->target[2][3] = a->radius * sinTable[((a->angle + 2) >> 2) & 0x3FFF] + a->center[2];
-            if (--a->time == 0) release_entry(e);
+            if (--a->time == 0) fxAnimFree(e);
             break;
         }
         case 8: {
             FxAnimPos *a = (FxAnimPos *)e;
             fx_mtx_add_pos(a->target, &a->vel);
             fx_vec_add(&a->vel, &a->accel);
-            if (--a->time == 0) release_entry(e);
+            if (--a->time == 0) fxAnimFree(e);
             break;
         }
         case 9: {
@@ -547,7 +522,7 @@ void fxRunAnims(ListNode *list) {
                     }
                 }
             }
-            if (--a->time == 0) release_entry(e);
+            if (--a->time == 0) fxAnimFree(e);
             break;
         }
         }
@@ -1883,15 +1858,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     }
     case 3: {
-        s32 **pool = (s32 **) fxOpModelPool;
-        s32 *head = *pool;
-        FxSharedMat *shared;
-        if (head == NULL) {
-            shared = NULL;
-        } else {
-            shared = (FxSharedMat *)(head + 1);
-            *pool = (s32 *)*head;
-        }
+        FxSharedMat *shared = poolGet(fxOpModelPool);
         if (shared != NULL) {
             memset(shared, 0, sizeof(FxSharedMat));
             memcpy(shared, p + 1, sizeof(HSD_Material));
@@ -3319,17 +3286,6 @@ u32 *fxOpPart(FxOwner *obj, FxScript *script, u32 *p) {
 }
 
 
-static inline ColShape *d8_hit_alloc(s32 **head) {
-    s32 *n = *head;
-    if (n == NULL) {
-        n = NULL;
-    } else {
-        *head = (s32 *)*n;
-        n++;
-    }
-    return (ColShape *)n;
-}
-
 static inline void d8_hit_clear(ColShape *hit) {
     hit->id = 0;
     hit->mtx = NULL;
@@ -3487,11 +3443,11 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         FxAnimFloat *e2;
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         mat = (HSD_Material *)*b;
-        e1 = (FxAnimInt *)fl_pop(fxAnimPool);
+        e1 = (void *) fxAnimNew();
         if (e1 == NULL) {
             return p += 2;
         }
-        e2 = (FxAnimFloat *)fl_pop(fxAnimPool);
+        e2 = (void *) fxAnimNew();
         if (e2 == NULL) {
             return p += 2;
         }
@@ -3543,7 +3499,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
                     if (dobj == NULL) {
                         continue;
                     }
-                    e = (FxAnimFloat *)fl_pop(fxAnimPool);
+                    e = (void *) fxAnimNew();
                     if ((last = e) == NULL) {
                         return p += 3;
                     }
@@ -3567,7 +3523,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
                 }
                 for (; j < jend; j++) {
                     for (dobj = obj->models[i]->model->joints[j].dobj; dobj != NULL; dobj = dobj->next) {
-                        FxAnimFloat *e = (FxAnimFloat *)fl_pop(fxAnimPool);
+                        FxAnimFloat *e = (void *) fxAnimNew();
                         if ((last = e) == NULL) {
                             return p += 3;
                         }
@@ -3620,7 +3576,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
                     if (dobj == NULL) {
                         continue;
                     }
-                    e = (FxAnimColor *)fl_pop(fxAnimPool);
+                    e = (void *) fxAnimNew();
                     if ((last = e) == NULL) {
                         return p += 3;
                     }
@@ -3647,7 +3603,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
                 }
                 for (; j < jend; j++) {
                     for (dobj = obj->models[i]->model->joints[j].dobj; dobj != NULL; dobj = dobj->next) {
-                        FxAnimColor *e = (FxAnimColor *)fl_pop(fxAnimPool);
+                        FxAnimColor *e = (void *) fxAnimNew();
                         if ((last = e) == NULL) {
                             return p += 3;
                         }
@@ -3682,7 +3638,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimVec *e = (FxAnimVec *)fl_pop(fxAnimPool);
+            FxAnimVec *e = (void *) fxAnimNew();
             if ((last = e) == NULL) {
                 return p += 4;
             }
@@ -3717,7 +3673,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimVec *e = (FxAnimVec *)fl_pop(fxAnimPool);
+            FxAnimVec *e = (void *) fxAnimNew();
             if ((last = e) == NULL) {
                 return p;
             }
@@ -3760,7 +3716,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             d4_vec_normalize((Vec *)p, (Vec *)accel);
             fx_vec_scale((Vec *)accel, (Vec *)accel, ((f32 *)p)[3]);
             for (; i < end; i++) {
-                FxAnimVecAccel *e = (FxAnimVecAccel *)fl_pop(fxAnimPool);
+                FxAnimVecAccel *e = (void *) fxAnimNew();
                 if ((last = e) == NULL) {
                     return p += 4;
                 }
@@ -3803,7 +3759,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
                         if (!(mask & 4)) continue;
                         break;
                     }
-                    e = (FxAnimFloatAccel *)fl_pop(fxAnimPool);
+                    e = (void *) fxAnimNew();
                     if ((last = e) == NULL) {
                         return p += 4;
                     }
@@ -3859,7 +3815,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             d4_vec_normalize((Vec *)vel, (Vec *)accel);
             fx_vec_scale((Vec *)accel, (Vec *)accel, *acc);
             for (; i < end; i++) {
-                FxAnimVecAccel *e = (FxAnimVecAccel *)fl_pop(fxAnimPool);
+                FxAnimVecAccel *e = (void *) fxAnimNew();
                 if ((last = e) == NULL) {
                     return p;
                 }
@@ -3902,7 +3858,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
                         if (!(mask & 4)) continue;
                         break;
                     }
-                    e = (FxAnimFloatAccel *)fl_pop(fxAnimPool);
+                    e = (void *) fxAnimNew();
                     if ((last = e) == NULL) {
                         return p;
                     }
@@ -3933,7 +3889,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
     case 9: {
         FxAnimInt *e;
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        e = (FxAnimInt *)fl_pop(fxAnimPool);
+        e = (void *) fxAnimNew();
         if (e == NULL) {
             return p;
         }
@@ -3948,7 +3904,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
     case 10: {
         FxAnimFloat *e;
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        e = (FxAnimFloat *)fl_pop(fxAnimPool);
+        e = (void *) fxAnimNew();
         if (e == NULL) {
             return p;
         }
@@ -3964,7 +3920,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
     case 11: {
         FxAnimIntAccel *e;
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        e = (FxAnimIntAccel *)fl_pop(fxAnimPool);
+        e = (void *) fxAnimNew();
         if (e == NULL) {
             return p += 2;
         }
@@ -3981,7 +3937,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
     case 12: {
         FxAnimFloatAccel *e;
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        e = (FxAnimFloatAccel *)fl_pop(fxAnimPool);
+        e = (void *) fxAnimNew();
         if (e == NULL) {
             return p += 2;
         }
@@ -4026,7 +3982,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
                 *(s32 *)1 = 0;
             }
             aobj = dobj->mobj->tobj->aobj;
-            e = (FxAnimFloat *)fl_pop(fxAnimPool);
+            e = (void *) fxAnimNew();
             if ((last = e) == NULL) {
                 return p += 2;
             }
@@ -4050,7 +4006,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         p = fxGetOperand(script->regs, &a, p);
         for (node = obj->anims.next; (e = node->item) != LIST_END; node = node->next) {
             if ((s32)e == *a) {
-                release_entry(e);
+                fxAnimFree(e);
                 break;
             }
         }
@@ -4060,7 +4016,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         ListNode *node;
         FxAnim *e;
         for (node = obj->anims.next; (e = node->item) != LIST_END; node = node->next) {
-            release_entry(e);
+            fxAnimFree(e);
         }
         p++;
         break;
@@ -4092,7 +4048,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimCircle *e = (FxAnimCircle *)fl_pop(fxAnimPool);
+            FxAnimCircle *e = (void *) fxAnimNew();
             if ((last = e) == NULL) {
                 return p;
             }
@@ -4151,7 +4107,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
                     if (!(mask & 4)) continue;
                     break;
                 }
-                e = (FxAnimFloatAccel *)fl_pop(fxAnimPool);
+                e = (void *) fxAnimNew();
                 if ((last = e) == NULL) {
                     return p;
                 }
@@ -4203,7 +4159,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimPos *e = (FxAnimPos *)fl_pop(fxAnimPool);
+            FxAnimPos *e = (void *) fxAnimNew();
             if ((last = e) == NULL) {
                 return p += 4;
             }
@@ -4251,7 +4207,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimPos *e = (FxAnimPos *)fl_pop(fxAnimPool);
+            FxAnimPos *e = (void *) fxAnimNew();
             if ((last = e) == NULL) {
                 return p;
             }
@@ -4297,7 +4253,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimPos *e = (FxAnimPos *)fl_pop(fxAnimPool);
+            FxAnimPos *e = (void *) fxAnimNew();
             if ((last = e) == NULL) {
                 return (u32 *)(range + 2);
             }
@@ -4349,7 +4305,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimBounce *e = (FxAnimBounce *)fl_pop(fxAnimPool);
+            FxAnimBounce *e = (void *) fxAnimNew();
             if ((last = e) == NULL) {
                 return p + 3;
             }
@@ -4398,7 +4354,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimVec *e = (FxAnimVec *)fl_pop(fxAnimPool);
+            FxAnimVec *e = (void *) fxAnimNew();
             if ((last = e) == NULL) {
                 return p;
             }
@@ -4429,7 +4385,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         FxAnimVec *e;
         f32 delta[3];
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        e = (FxAnimVec *)fl_pop(fxAnimPool);
+        e = (void *) fxAnimNew();
         if (e == NULL) {
             return p += 3;
         }
@@ -4567,7 +4523,7 @@ u32 *fxOpHit(FxOwner *obj, FxScript *script, u32 *p) {
         }
         for (; i < end; i++) {
             if (obj->models[i]->hit == NULL) {
-                hit = d8_hit_alloc(fxHitPool);
+                hit = poolGet(fxHitPool);
                 if (hit == NULL) {
                     return r + 2;
                 }

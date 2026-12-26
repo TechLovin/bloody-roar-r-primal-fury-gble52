@@ -7,23 +7,23 @@
 #include "dolphin/mtx.h"
 #include "sysdolphin/baselib/cobj.h"
 
-extern void **parFollowPool;
-extern void **fxOpModelPool;
-extern void **fxBoltPool;
-extern void **fxBoltEntryPool;
-extern void **fxBoltTaskPool;
-extern void **fxSparkTaskPool;
-extern void **fxTrailBoltTaskPool;
-extern void **fxTrailGlowTaskPool;
-extern void **fxTrailClawTaskPool;
-extern void **fxTrailMultiTaskPool;
-extern void **fxTrailTaskPool;
-extern void **fxTaskPool;
-extern s32 **fxModelPool;
-extern s32 **fxScriptPool;
-extern s32 **fxHitPool;
-extern s32 **fxAnimPool;
-extern s32 **fxSparkPool;
+extern Pool *parFollowPool;
+extern Pool *fxOpModelPool;
+extern Pool *fxBoltPool;
+extern Pool *fxBoltEntryPool;
+extern Pool *fxBoltTaskPool;
+extern Pool *fxSparkTaskPool;
+extern Pool *fxTrailBoltTaskPool;
+extern Pool *fxTrailGlowTaskPool;
+extern Pool *fxTrailClawTaskPool;
+extern Pool *fxTrailMultiTaskPool;
+extern Pool *fxTrailTaskPool;
+extern Pool *fxTaskPool;
+extern Pool *fxModelPool;
+extern Pool *fxScriptPool;
+extern Pool *fxHitPool;
+extern Pool *fxAnimPool;
+extern Pool *fxSparkPool;
 
 void fxInit(void);
 void fxExit(void);
