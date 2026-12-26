@@ -23,7 +23,7 @@ void chrClearState(Chr *p, s32 unused1);
 void chrRumble(Chr *chr, int pattern, int duration);
 void chrUpdateInputTimers(Chr *arg0, int unused);
 void chrClearStatusFlags(Chr *chr, s32 unused1);
-s32 chrCheckGround(); /* no parameter list: callers pass different arguments */
+s32 chrCheckGround(struct Chr *p, s32 unused1);
 s32 chrCheckRingOut(Chr *arg0, s32 unused1);
 void chrUpdateEnemyFlags(Chr *arg0, s32 unused1);
 

@@ -403,15 +403,16 @@ static inline void getObjPos(Chr *chr, Vec *v) {
     v->z = pos->z;
 }
 
-static inline void getJointPos(Model *model, s32 idx, Vec *v) {
-    MtxPtr m = model->joints[idx].jobj->mtx;
+/* GUESS, like modelGetBodyY: chrCheckGround's frame has room for just these variables. */
+static inline void mtxGetTrans(MtxPtr m, Vec *v) {
     v->x = m[0][3];
     v->y = m[1][3];
     v->z = m[2][3];
 }
 
-static inline f32 getJointY(Model *model, s32 idx) {
-    return model->joints[idx].jobj->mtx[1][3];
+static inline f32 modelGetBodyY(Model *model) {
+    f32 y = model->joints[3].jobj->mtx[1][3];
+    return y;
 }
 
 static inline void sendEvent(Chr *p, s32 arg) {
@@ -422,7 +423,7 @@ static inline void sendEvent(Chr *p, s32 arg) {
     taskSendAll(0x200);
 }
 
-s32 chrCheckGround(Chr *p) {
+s32 chrCheckGround(Chr *p, s32 unused1) {
     s32 res;
     s32 ret = 0;
     s32 was;
@@ -434,7 +435,7 @@ s32 chrCheckGround(Chr *p) {
 
     was = p->stateFlags & 0x80000;
     p->stateFlags &= ~0x80000;
-    getJointPos(p->model, 5, &v);
+    mtxGetTrans(p->model->joints[5].jobj->mtx, &v);
     v.y += 10.0;
     if (!stageFindGround((f32 *) &v, &out, 0)) {
         ok = 0;
@@ -442,7 +443,7 @@ s32 chrCheckGround(Chr *p) {
     } else {
         best = out;
     }
-    getJointPos(p->model, 3, &v);
+    mtxGetTrans(p->model->joints[3].jobj->mtx, &v);
     v.y += 10.0;
     if (!stageFindGround((f32 *) &v, &out, 0)) {
         ok = 0;
@@ -500,7 +501,7 @@ s32 chrCheckGround(Chr *p) {
         if ((p->effectFlags & 0x80000) && !(old0 & 0x20000) && (old0 & 0x40000)) {
             fn_8001C1B8(p, 0x40, 0);
         }
-        if ((!(p->stateFlags & 0x80) || getJointY(p->model, 3) <= best - 20.0) &&
+        if ((!(p->stateFlags & 0x80) || modelGetBodyY(p->model) <= best - 20.0) &&
             !(p->chrFlags & 2)) {
             p->chrState |= 0x10;
             p->damage = -1;

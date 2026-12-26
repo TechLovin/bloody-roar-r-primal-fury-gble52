@@ -2606,14 +2606,13 @@ static inline void cpuDebugMenuUpdate(CpuDebugMenu *m, Cpu *e) {
 }
 
 s32 cpuDebugMenuRun(Script *ctx, s32 unused1) {
-    extern void testMenuInit(void *, void (*)(), s32, s32); /* used differently here than in its header */
     CpuDebugMenu menu;
     CpuDebugMenu *m = &menu;
     Chr *o = SCR_MAIN(ctx)->chr;
     Cpu *e = (Cpu *)ctx->globals;
-    s32 x = o->index * 0x140 + 8;
+    s16 x = o->index * 0x140 + 8;
 
-    testMenuInit(m, cpuDebugMenuDraw, x, 0x3C);
+    testMenuInit((TestMenu *) m, cpuDebugMenuDraw, x, 0x3C);
     m->range = e->range;
     while (1) {
         cpuDebugMenuUpdate(m, e);

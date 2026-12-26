@@ -3909,7 +3909,6 @@ static inline void effDrawLine(PrimLine *node, MtxPtr mtx, u8 prev) {
 }
 
 void primGXProc(HSD_GObj *gobj, u32 pass) {
-    /* used differently here than defined: with a third parameter in the definition its frame would grow */
     PrimList *list;
     Prim *node;
     u8 prev;
