@@ -1,5 +1,6 @@
 /* 0x8000B108-0x8000B850. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80164754.h"
 #include "stdarg.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
@@ -46,7 +47,7 @@ static GXColor memGraphColorSystem = { 0xFF, 0xFF, 0xFF, 0xFF };
 static GXColor memGraphColorXfb = { 0x60, 0x60, 0x60, 0xFF };
 static GXColor memGraphColorFifo = { 0xFF, 0, 0, 0xFF };
 static GXColor memGraphColorHeap = { 0, 0xFF, 0, 0xFF };
-static s32 dbgMemGraph[102];
+static StatNode dbgMemGraph[3];
 static u32 randState;
 
 void dbgReportStats(s32 level) {
@@ -124,25 +125,27 @@ void dbgPanic(void *fmt, ...) {
     *(s32 *)1 = 0;
 }
 
-void *dbgInitMemGraph(void) {
+/* Two StatNodes, a bar and its keys, filled in as words: with the struct's fields the second one's
+   address gets another register. */
+StatNode *dbgInitMemGraph(void) {
     GXColor color;
     f32 frac;
     f32 sum;
     u32 osHeapFree;
     s32 total;
-    u32 *mem;
-    s32 *ip = dbgMemGraph;
+    HSD_MemReport *mem;
+    s32 *ip = (s32 *) dbgMemGraph;
     f32 *fp = (f32 *)dbgMemGraph;
     s32 *p88;
 
     if (dbgOptions.debug <= 1) {
-        return 0;
+        return NULL;
     }
     mem = hsdGetMemReport();
     osHeapFree = OSCheckHeap(HSD_GetHeap());
-    total = (mem[0] + 0xFFFFF) >> 20;
+    total = (mem->total + 0xFFFFF) >> 20;
     if (total == 0) {
-        return 0;
+        return NULL;
     }
     ip[1] = 1;
     ip[2] = total;
@@ -152,28 +155,28 @@ void *dbgInitMemGraph(void) {
     p88 = &ip[0x22];
     ip[0] = (s32)p88;
     ip[0x23] = 2;
-    frac = (mem[1] + 0x80000) / 1048576.0f / total;
+    frac = (mem->system + 0x80000) / 1048576.0f / total;
     sum = frac;
     if (sum > 1.0f) {
         sum = 1.0f;
     }
     fp[0x24] = sum;
     ip[0x25] = *(s32 *)&color;
-    frac = mem[2] / 1048576.0f / total;
+    frac = mem->xfb / 1048576.0f / total;
     sum += frac;
     if (sum > 1.0f) {
         sum = 1.0f;
     }
     fp[0x26] = sum;
     ip[0x27] = *(s32 *) &memGraphColorXfb;
-    frac = mem[3] / 1048576.0f / total;
+    frac = mem->gxfifo / 1048576.0f / total;
     sum += frac;
     if (sum > 1.0f) {
         sum = 1.0f;
     }
     fp[0x28] = sum;
     ip[0x29] = *(s32 *) &memGraphColorFifo;
-    frac = (mem[4] - osHeapFree) / 1048576.0f / total;
+    frac = (mem->heap - osHeapFree) / 1048576.0f / total;
     sum += frac;
     if (sum > 1.0f) {
         sum = 1.0f;
@@ -182,36 +185,36 @@ void *dbgInitMemGraph(void) {
     ip[0x2B] = *(s32 *) &memGraphColorHeap;
     fp[0x2C] = -1.0f;
     *p88 = 0;
-    return ip;
+    return dbgMemGraph;
 }
 
 void dbgPrintMemory(void) {
-    u32 *p;
+    HSD_MemReport *p;
     u32 total;
     s32 n;
     s32 blk;
     u32 v;
     if (dbgOptions.debug > 1) {
         p = hsdGetMemReport();
-            total = OSCheckHeap(HSD_GetHeap());
-        v = p[0] >> 10;
+        total = OSCheckHeap(HSD_GetHeap());
+        v = p->total >> 10;
         if (v > 99999) v = 99999;
         dbgPrintf("TOTAL     %5.5dKB\n", v);
-        v = (p[1] + 0x80000) >> 10;
+        v = (p->system + 0x80000) >> 10;
         if (v > 99999) v = 99999;
         dbgPrintf("SYSTEM    %5.5dKB\n", v);
-        v = p[2] >> 10;
+        v = p->xfb >> 10;
         if (v > 99999) v = 99999;
         dbgPrintf("XFB       %5.5dKB\n", v);
-        v = p[3] >> 10;
+        v = p->gxfifo >> 10;
         if (v > 99999) v = 99999;
         dbgPrintf("GXINFO    %5.5dKB\n", v);
-        v = p[4] >> 10;
+        v = p->heap >> 10;
         if (v > 99999) v = 99999;
-        dbgPrintf("HEAPTOTAL %5.5dKB (%d)\n", v, p[4]);
-        v = (p[4] - total) >> 10;
+        dbgPrintf("HEAPTOTAL %5.5dKB (%d)\n", v, p->heap);
+        v = (p->heap - total) >> 10;
         if (v > 99999) v = 99999;
-        dbgPrintf("HEAPUSE   %5.5dKB (%d)\n", v, p[4] - total);
+        dbgPrintf("HEAPUSE   %5.5dKB (%d)\n", v, p->heap - total);
         v = total >> 10;
         if (v > 99999) v = 99999;
         dbgPrintf("HEAPFREE  %5.5dKB (%d)\n", v, total);
@@ -231,17 +234,17 @@ void dbgPrintMemory(void) {
 #define HEAP_REPORT (void)
 
 void dbgReportMemory(void) {
-    u32 *p;
+    HSD_MemReport *p;
     u32 total;
     if (dbgOptions.debug > 1) {
         p = hsdGetMemReport();
-            total = OSCheckHeap(HSD_GetHeap());
-        HEAP_REPORT(p[0] >> 10);
-        HEAP_REPORT((p[1] + 0x80000) >> 10);
-        HEAP_REPORT(p[2] >> 10);
-        HEAP_REPORT(p[3] >> 10);
-        HEAP_REPORT(p[4] >> 10, p[4]);
-        HEAP_REPORT((p[4] - total) >> 10, p[4] - total);
+        total = OSCheckHeap(HSD_GetHeap());
+        HEAP_REPORT(p->total >> 10);
+        HEAP_REPORT((p->system + 0x80000) >> 10);
+        HEAP_REPORT(p->xfb >> 10);
+        HEAP_REPORT(p->gxfifo >> 10);
+        HEAP_REPORT(p->heap >> 10, p->heap);
+        HEAP_REPORT((p->heap - total) >> 10, p->heap - total);
         HEAP_REPORT(total >> 10);
         HEAP_REPORT(osHeapGetCount());
     }

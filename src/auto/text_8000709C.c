@@ -177,8 +177,8 @@ static inline void createScreenCObj(void) {
 void frameInit(s32 unused0) {
     createScreenCObj();
     perfSetGraph(2, 1, 0);
-    perfGraphAdd((u32) &dbgInitMemGraph);
-    perfGraphAdd((u32) &perfGetGraph);
+    perfGraphAdd(dbgInitMemGraph);
+    perfGraphAdd(perfGetGraph);
     dbgTextInit(0, 0x100);
 }
 
@@ -186,8 +186,8 @@ void frameExit(void) {
     HSD_CObj *cobj;
 
     dbgTextExit();
-    perfGraphRemove((u32) &dbgInitMemGraph);
-    perfGraphRemove((u32) &perfGetGraph);
+    perfGraphRemove(dbgInitMemGraph);
+    perfGraphRemove(perfGetGraph);
     if ((cobj = dbgScreenCObj) != NULL) {
         if (ref_DEC(cobj)) {
             hsdDelete(cobj);

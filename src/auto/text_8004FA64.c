@@ -53,7 +53,7 @@ static s32 dbgSelectStage = -1;
 
 /* not in the game, but its string is; GUESS: name and code */
 void dbgSelectLoad(void) {
-    scrCreate((s32) "game/select00", 0xB, 0);
+    scrCreate("game/select00", 0xB, 0);
 }
 
 s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
@@ -76,7 +76,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
         viewLightCreate(0, 0, 0);
         gameWork.fight = (FightWork *)heapAlloc(&mainHeap, sizeof(FightWork));
         memset(gameWork.fight, 0, sizeof(FightWork));
-        r = scrCreate((s32)"game/player00", 0xC, 0);
+        r = scrCreate("game/player00", 0xC, 0);
         if (r != 0) {
             r->script.threads[1].regs[0] = (s32)gameWork.fight;
         }
@@ -623,7 +623,7 @@ s32 dbgSelectUpdate(SelectWork *obj, s32 unused1) {
     return 1;
 }
 
-void textPrintf(u32 a, u32 b, s32 c, s32 fmt, ...) {
+void textPrintf(u32 a, u32 b, s32 c, char *fmt, ...) {
     struct { char b[0x100]; } buf;
     struct { va_list ap; } v;
     va_start(v.ap, fmt);
@@ -638,16 +638,16 @@ void textPrintf(u32 a, u32 b, s32 c, s32 fmt, ...) {
 static inline void dbgSelectDrawChars(SelectWork *obj) {
     int i;
     textPutPos(0x32, 0x64);
-    textPrintf(12, 12, -1, (s32) "SELECT CHARACTER\n");
+    textPrintf(12, 12, -1, "SELECT CHARACTER\n");
     textPutPos(0x32, 0x96);
     for (i = 0; i < obj->charCount; i++) {
         u32 f = obj->chars[i];
         if (f & 0x1000) {
-            textPrintf(12, 12, -1, (s32) "-\n", i);
+            textPrintf(12, 12, -1, "-\n", i);
         } else if ((f & 0xFF) == 0) {
-            textPrintf(12, 12, -1, (s32) "RANDAM\n", i);
+            textPrintf(12, 12, -1, "RANDAM\n", i);
         } else {
-            textPrintf(12, 12, -1, (s32) "%s\n", chrNames[f & 0xFF]);
+            textPrintf(12, 12, -1, "%s\n", chrNames[f & 0xFF]);
         }
     }
 }
@@ -655,16 +655,16 @@ static inline void dbgSelectDrawChars(SelectWork *obj) {
 static inline void dbgSelectDrawStages(SelectWork *obj) {
     int i;
     textPutPos(0x190, 0x64);
-    textPrintf(12, 12, -1, (s32) "SELECT STAGE\n");
+    textPrintf(12, 12, -1, "SELECT STAGE\n");
     textPutPos(0x190, 0x96);
     for (i = 0; i < obj->stageCount; i++) {
         u32 f = obj->stages[i];
         if (f & 0x1000) {
-            textPrintf(12, 12, -1, (s32) "-\n", i);
+            textPrintf(12, 12, -1, "-\n", i);
         } else if ((f & 0xFF) == 0) {
-            textPrintf(12, 12, -1, (s32) "RANDAM\n", i);
+            textPrintf(12, 12, -1, "RANDAM\n", i);
         } else {
-            textPrintf(12, 12, -1, (s32) "%s\n", stageNames[f & 0xFF]);
+            textPrintf(12, 12, -1, "%s\n", stageNames[f & 0xFF]);
         }
     }
 }
@@ -684,22 +684,22 @@ void dbgSelectDrawCursor(SelectWork *obj, int n, s32 unused) {
             if (obj->playerFlags[n] & 9) {
                 switch (obj->decided[n]) {
                 case -1: break;
-                case 0: textPrintf(12, 12, -1, (s32)"<%dP> ", n + 1); break;
-                case 1: textPrintf(12, 12, -1, (s32)"%dP", n + 1); break;
+                case 0: textPrintf(12, 12, -1, "<%dP> ", n + 1); break;
+                case 1: textPrintf(12, 12, -1, "%dP", n + 1); break;
                 }
             }
             if (obj->playerFlags[n] & 6) {
                 switch (obj->decided[n]) {
                 case -1: break;
-                case 0: textPrintf(12, 12, -1, (s32)"<CPU>"); break;
-                case 1: textPrintf(12, 12, -1, (s32)"CPU"); break;
+                case 0: textPrintf(12, 12, -1, "<CPU>"); break;
+                case 1: textPrintf(12, 12, -1, "CPU"); break;
                 }
             }
             if (obj->playerFlags[n] & 0x10) {
                 switch (obj->decided[n]) {
                 case -1: break;
                 case 0:
-                    textPrintf(12, 12, -1, (s32)"<%dP>\n", n + 1);
+                    textPrintf(12, 12, -1, "<%dP>\n", n + 1);
                     continue;
                 }
             }
@@ -708,12 +708,12 @@ void dbgSelectDrawCursor(SelectWork *obj, int n, s32 unused) {
             int j;
             for (j = 0; j < gameWork.winsNeeded; j++) {
                 if (i == obj->members[n][j]) {
-                    textPrintf(12, 12, -1, (s32)"%dP-%d", n + 1, j + 1);
+                    textPrintf(12, 12, -1, "%dP-%d", n + 1, j + 1);
                     break;
                 }
             }
         }
-        textPrintf(12, 12, -1, (s32)"\n");
+        textPrintf(12, 12, -1, "\n");
     }
 }
 
@@ -723,12 +723,12 @@ static inline void dbgSelectDrawStageCursor(SelectWork *obj) {
     for (j = 0; j < obj->stageCount; j++) {
         if (j == obj->stage) {
             if (obj->stageDecided == 0) {
-                textPrintf(12, 12, -1, (s32) "<%dP>", obj->decider + 1);
+                textPrintf(12, 12, -1, "<%dP>", obj->decider + 1);
             } else {
-                textPrintf(12, 12, -1, (s32) "%dP", obj->decider + 1);
+                textPrintf(12, 12, -1, "%dP", obj->decider + 1);
             }
         }
-        textPrintf(12, 12, -1, (s32) "\n");
+        textPrintf(12, 12, -1, "\n");
     }
 }
 
@@ -737,7 +737,7 @@ s32 dbgSelectDraw(SelectWork *obj, s32 unused1) {
 
     if (obj->workFlags & 1) {
         textPutPos(0x190, 0x190);
-        textPrintf(12, 12, -1, (s32)("Z BUTTON:QUIT\n"));
+        textPrintf(12, 12, -1, "Z BUTTON:QUIT\n");
     }
     switch (obj->state) {
     case 0:

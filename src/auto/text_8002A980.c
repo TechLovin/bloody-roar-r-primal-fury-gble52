@@ -259,7 +259,7 @@ void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32
         r->life = life;
         r->fadeTime = fadeTime;
     }
-    bolt = fxTrailBoltCreate(9, txgLoad((s32)"chr/cmn/1100", 0), chr, 3, 0x10, 2);
+    bolt = fxTrailBoltCreate(9, txgLoad("chr/cmn/1100", 0), chr, 3, 0x10, 2);
     if (bolt != NULL) {
         u8 *p;
         f32 *g;
@@ -301,7 +301,7 @@ void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32
 }
 
 void chrTrailClaw(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5) {
-    s32 h = txgLoad((s32) fxTrailTexNames[chr->type], 0);
+    Txg *h = txgLoad(fxTrailTexNames[chr->type], 0);
     MtxPtr x = modelGetMappedJointMtx((void *) (s32) chr->motion, (Model *) (s32) chr->model, joint);
     FxTrailClaw *r;
     Vec *s;
@@ -341,7 +341,7 @@ void chrTrailClaw(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 un
 }
 
 void chrTrailBolt(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5) {
-    FxTrailBolt *r = fxTrailBoltCreate(9, txgLoad((s32)"chr/cmn/1100", 0), chr, 3, 0x10, 2);
+    FxTrailBolt *r = fxTrailBoltCreate(9, txgLoad("chr/cmn/1100", 0), chr, 3, 0x10, 2);
     if (r != NULL) {
         u8 *p;
         f32 *f;
@@ -410,7 +410,7 @@ void chrTrailPlain(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 u
 }
 
 void chrTrailGlow(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 unused5) {
-    FxTrailGlow *r = fxTrailGlowCreate(chr, txgLoad((s32) fxTrailTexNames[chr->type], 0), 1, 0xC, 5);
+    FxTrailGlow *r = fxTrailGlowCreate(chr, txgLoad(fxTrailTexNames[chr->type], 0), 1, 0xC, 5);
     if (r != NULL) {
         MtxPtr mtx;
         u8 *p;

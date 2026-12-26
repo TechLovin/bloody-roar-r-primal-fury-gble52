@@ -1518,13 +1518,13 @@ void fxViewTxgMenu(FileMenu *menu) {
 }
 
 int fxViewTxgCreate(FileMenu *menu) {
-    s32 r;
+    Txg *txg;
     TxgViewer *p;
-    r = txgLoad((s32)(menu->path), 0);
-    if (r != 0) {
+    txg = txgLoad(menu->path, 0);
+    if (txg != NULL) {
         p = (TxgViewer *)heapAlloc(&mainHeap, sizeof(TxgViewer));
         memset(p, 0, sizeof(TxgViewer));
-        p->txg = (Txg *)r;
+        p->txg = txg;
         p->gobj = GObj_Create(0xA, 0xE, 0);
         GObj_SetupGXLink(p->gobj, fn_800C89D8, 0xC, 0);
         p->control = fxViewAddControl(2, menu->path, p, (FxControlFunc) fn_800C89D4, fxViewTxgFree);
@@ -1561,7 +1561,7 @@ static char sCharBankNames[17][0x10] = {
 };
 
 static inline ParticleFiles *getParticleBank(char *name) {
-    Asset *asset = assetLoad((s32)name, 4);
+    Asset *asset = assetLoad(name, 4);
     if (asset == NULL) {
         return NULL;
     }
@@ -1645,12 +1645,12 @@ char fxViewCharFiles[34][32] = {
 };
 
 void thunderTestLoad(void) {
-    assetLoad((s32) "chr/cmn/1100.txg", 0);
+    assetLoad("chr/cmn/1100.txg", 0);
 }
 
 void boneThunderTestCreate(void) {
     fxViewAddControl(0, "BONE THUNDER", NULL, (FxControlFunc) thunderTestUpdate, NULL);
-    assetLoad((s32) "chr/cmn/1103.txg", 0);
+    assetLoad("chr/cmn/1103.txg", 0);
 }
 
 void thunderTestUpdate(s32 *params) {
@@ -1756,11 +1756,11 @@ void fxViewParticleFree(void *ptr) {
 
 /* From here on: not in the game, but their strings are; GUESS: names and code */
 void smpSahoCreate(void) {
-    assetLoad((s32) "/saho/smp_saho", 0);
+    assetLoad("/saho/smp_saho", 0);
 }
 
 void texViewCreate(void) {
-    assetLoad((s32) "/saho/tex_view", 0);
+    assetLoad("/saho/tex_view", 0);
 }
 
 void appSrtTestUpdate(s32 *params);

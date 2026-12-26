@@ -134,11 +134,11 @@ static inline void read_slot_count(s16 *table, s32 *count, s32 *max) {
 }
 
 /* Entry idx's two slot tables, if the owner has any. */
-static inline void get_slot_tables(s32 ***tables, s32 idx, s16 **a, s16 **b) {
+static inline void get_slot_tables(ModelTables **tables, s32 idx, s16 **a, s16 **b) {
     if (tables != NULL) {
-        s32 **e = tables[idx];
-        *a = (s16 *)e[0];
-        *b = (s16 *)e[1];
+        ModelTables *e = tables[idx];
+        *a = e->joints;
+        *b = e->dobjs;
     }
 }
 
@@ -174,13 +174,13 @@ Model *modelCreate(void *name, s32 index, s32 flags) {
     HSD_JObj *jobj;
     s32 joints;
     s32 dobjs;
-    s32 ***tables;
+    ModelTables **tables;
     u32 *entry;
     s16 *jointTable;
     s16 *dobjTable;
     s32 count;
 
-    asset = assetLoad((s32) name, flags | 1);
+    asset = assetLoad(name, flags | 1);
     if (asset == NULL) {
         return NULL;
     }
@@ -189,7 +189,7 @@ Model *modelCreate(void *name, s32 index, s32 flags) {
     }
     entry = get_list_entry((u32 **) asset->sceneData, index);
     jobj = HSD_JObjLoadJoint(((ModelDesc *) *entry)->joint);
-    tables = (s32 ***) asset->jcv;
+    tables = asset->jcv;
     jointTable = NULL;
     dobjTable = NULL;
     joints = -1;
@@ -1215,41 +1215,42 @@ void modelShowOtherDObjs(Model *model, s32 idx, s32 mode) {
     HSD_JObjWalkTree(model->jobj, jobjShowOtherDObjs, NULL);
 }
 
-static inline HSD_CObj *camLoadDesc(void *desc) {
-    HSD_CObj *cobj = HSD_CObjLoadDesc(desc);
+/* GUESS: takes the scene, for the frame. */
+static inline HSD_CObj *camLoadDesc(SceneData *scene) {
+    HSD_CObj *cobj = HSD_CObjLoadDesc(scene->cameras[0]);
     HSD_CObjSetAspect(cobj, 1.27f);
     psSetCamera(cobj);
     return cobj;
 }
 
-s32 camCreate(s32 model, s32 unused1) {
+HSD_CObj *camCreate(Model *model, s32 unused1) {
     void **cameras;
     Asset *asset;
 
-    asset = ((Model *) model)->asset;
+    asset = model->asset;
     if (asset == NULL) {
-        return 0;
+        return NULL;
     }
     cameras = asset->sceneData->cameras;
     if (cameras == NULL) {
-        return 0;
+        return NULL;
     }
-    return (s32) camLoadDesc(cameras[0]);
+    return camLoadDesc(asset->sceneData);
 }
 
-s32 camLoad(s32 name, s32 flags) {
+HSD_CObj *camLoad(char *name, s32 flags) {
     void **cameras;
     Asset *asset;
 
     asset = assetLoad(name, flags | 1);
     if (asset == NULL) {
-        return 0;
+        return NULL;
     }
     cameras = asset->sceneData->cameras;
     if (cameras == NULL) {
-        return 0;
+        return NULL;
     }
-    return (s32) camLoadDesc(cameras[0]);
+    return camLoadDesc(asset->sceneData);
 }
 
 s32 fn_80013258(u32 unused0) {

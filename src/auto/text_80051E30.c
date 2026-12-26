@@ -101,16 +101,16 @@ ScrTask *selectCreate(s32 scriptArg) {
     ScrTask *r;
     aramFileSetCacheFlags(0x2000);
     a = packOpen("fpack/game0000.fpk", 0);
-    texIdSet(txgLoad((s32)("game/0010.txg"), 0x800), 0x6A);
+    texIdSet(txgLoad("game/0010.txg", 0x800), 0x6A);
     packClose(a);
     aramFileSetCacheFlags(0);
     aramFileSetCacheFlags(0x2000);
     a = packOpen("fpack/game0003.fpk", 0);
-    texIdSet(txgLoad((s32)("game/0070.txg"), 0x800), 0x6B);
-    texIdSet(txgLoad((s32)("game/0160.txg"), 0x800), 0x69);
+    texIdSet(txgLoad("game/0070.txg", 0x800), 0x6B);
+    texIdSet(txgLoad("game/0160.txg", 0x800), 0x69);
     packClose(a);
     aramFileSetCacheFlags(0);
-    r = scrCreate((s32)("game/select01"), 3, 0);
+    r = scrCreate("game/select01", 3, 0);
     if (r != 0) {
         r->script.threads[1].regs[0] = scriptArg;
     }
@@ -138,7 +138,7 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
         selectLightCreate(0, 0, 0);
         gameWork.fight = (FightWork *)heapAlloc(&mainHeap, sizeof(FightWork));
         memset(gameWork.fight, 0, sizeof(FightWork));
-        r = scrCreate((s32) "game/player00", 0xC, 0);
+        r = scrCreate("game/player00", 0xC, 0);
         if (r != 0) {
             r->script.threads[1].regs[0] = (s32)gameWork.fight;
         }

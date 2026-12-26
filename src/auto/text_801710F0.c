@@ -42,10 +42,10 @@ typedef struct MCPlane {
     /* 0x04 */ s32 value;
     /* 0x08 */ BlockData *blocks;
     /* 0x0C */ BlockData *rowBlocks;
-    /* 0x10 */ s32 rowPos;
-    /* 0x14 */ s32 pos;
-    /* 0x18 */ s32 ref;
-    /* 0x1C */ s32 refs[2]; /* past, future */
+    /* 0x10 */ u8 *rowPos;
+    /* 0x14 */ u8 *pos;
+    /* 0x18 */ u8 *ref;
+    /* 0x1C */ u8 *refs[2]; /* past, future */
     /* 0x24 */ u16 colPosStep;
     /* 0x28 */ s32 rowPosStep;
     /* 0x2C */ s32 colBlockStep;
@@ -826,7 +826,7 @@ void IpicPlaneDec(SeqWork *ctx, s32 idx, u8 *dst) {
     IpicLineDec(ctx, dst, w, &st, cols);
 }
 
-void initMCHandler(SeqWork *ctx, MCPlane *mcplane, s32 dst, s32 past, s32 future) {
+void initMCHandler(SeqWork *ctx, MCPlane *mcplane, u8 *dst, u8 *past, u8 *future) {
     PlaneDesc *plane = ctx->planes;
     s32 i;
     for (i = 0; i < 3; i++) {
@@ -1078,10 +1078,10 @@ void MotionComp(PlaneDesc *planes, MCPlane *mcplanes, s32 dx, s32 dy) {
         s32 px = dx >> (pl->shiftX + 1);
         s32 py = dy >> (pl->shiftY + 1);
         s32 pos = py * pl->width + px;
-        s32 src = mcplane->ref + pos;
+        u8 *src = mcplane->ref + pos;
         for (i = 0; i < count; i++) {
             s32 off = *offsets++;
-            MotionCompBlock(fn, (u8 *)mcplane->pos + off, (u8 *)(src + off), pl->width, pl->width);
+            MotionCompBlock(fn, mcplane->pos + off, src + off, pl->width, pl->width);
         }
     }
 }
@@ -1161,7 +1161,7 @@ void decode_PB_cc(SeqWork *ctx, MCPlane *mcplanes, s32 proc, s32 ref) {
     }
 }
 #pragma pop
-void prediAotBlock0(SeqWork *ctx, u8 *dst, s32 src, s32 stride, s32 unused1, u16 unused2, s32 plane, s32 sel) {
+void prediAotBlock0(SeqWork *ctx, u8 *dst, u8 *src, s32 stride, u8 *unused1, u16 unused2, s32 plane, s32 sel) {
     s32 q[16];
     s32 b;
     s32 c;
@@ -1170,7 +1170,7 @@ void prediAotBlock0(SeqWork *ctx, u8 *dst, s32 src, s32 stride, s32 unused1, u16
     s32 scale;
     u8 *t;
 
-    motionCompStatsFuncs[sel](q, &b, &c, (u8 *) src, stride);
+    motionCompStatsFuncs[sel](q, &b, &c, src, stride);
     shift = ctx->dcShift;
     base = BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale << shift;
     scale = hvqm4McdivTable[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
@@ -1255,7 +1255,7 @@ static inline s32 ReadNestMulti(SeqWork *ctx, s32 *out, u8 count, u8 *nest, s32 
     return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
 }
 
-void PrediAotBlock(SeqWork *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest, s32 nestStride, s32 plane, s32 sel) {
+void PrediAotBlock(SeqWork *ctx, u8 *dst, u8 *src, s32 stride, s32 cnt, u8 *nest, s32 nestStride, s32 plane, s32 sel) {
     s32 w[16];
     s32 q[16];
     s32 b;
@@ -1271,7 +1271,7 @@ void PrediAotBlock(SeqWork *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest
     } else {
         avg = ReadNestMulti(ctx, w, cnt - 1, nest, nestStride, plane);
     }
-    motionCompStatsFuncs[sel](q, &b, &c, (u8 *) src, stride);
+    motionCompStatsFuncs[sel](q, &b, &c, src, stride);
     shift = ctx->dcShift;
     base = (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale << shift) - avg;
     scale = hvqm4McdivTable[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
@@ -1398,12 +1398,12 @@ void MCBlockDecMCNest(SeqWork *ctx, MCPlane *mcplanes, s32 dx, s32 dy) {
     MCPlane *mcplane = mcplanes;
     PlaneDesc *pl = ctx->planes;
     s32 i;
-    u32 base;
+    u8 *base;
     u16 *blockIdx;
     s32 *offsets;
     s32 plane;
     s32 sel;
-    u32 nest;
+    u8 *nest;
     s32 count;
     MotionCompFunc *fn;
     s32 px;
@@ -1418,27 +1418,26 @@ void MCBlockDecMCNest(SeqWork *ctx, MCPlane *mcplanes, s32 dx, s32 dy) {
         count = pl->blockCount;
         px = dx >> (pl->shiftX + 1);
         py = dy >> (pl->shiftY + 1);
-        base = py * pl->width + px;
-        base = mcplane->ref + base;
+        base = mcplane->ref + (py * pl->width + px);
         for (i = 0; i < count; i++) {
             u32 type = mcplane->blocks[*blockIdx++].type & 0xF;
             if (type == 0) {
                 s32 off = *offsets++;
-                MotionCompBlock(fn, (u8 *)mcplane->pos + off, (u8 *)(base + off), pl->width, pl->width);
+                MotionCompBlock(fn, mcplane->pos + off, base + off, pl->width, pl->width);
             } else if (type == 1) {
                 s32 off = *offsets++;
-                u8 *dst = (u8 *)mcplane->pos + off;
-                s32 src = base + off;
+                u8 *dst = mcplane->pos + off;
+                u8 *src = base + off;
                 prediAotBlock0(ctx, dst, src, pl->width, nest, ctx->planes[0].width, plane, sel);
             } else if (type == 6) {
                 s32 off = *offsets++;
-                u8 *dst = (u8 *)mcplane->pos + off;
+                u8 *dst = mcplane->pos + off;
                 RawBlock(ctx, dst, pl->width, plane);
             } else {
                 s32 off = *offsets++;
-                u8 *dst = (u8 *)mcplane->pos + off;
-                s32 src = base + off;
-                PrediAotBlock(ctx, dst, src, pl->width, type, (u8 *)nest, ctx->planes[0].width, plane, sel);
+                u8 *dst = mcplane->pos + off;
+                u8 *src = base + off;
+                PrediAotBlock(ctx, dst, src, pl->width, type, nest, ctx->planes[0].width, plane, sel);
             }
         }
         mcplane++;
@@ -1500,7 +1499,7 @@ void MCBlockDecDCNest(SeqWork *ctx, MCPlane *mcplanes) {
         for (i = 0; i < count; i++) {
             u16 idx = *blockIdx++;
             BlockData *block = &blocks[idx];
-            u8 *dst = (u8 *)mcplanes[plane].pos + *offsets++;
+            u8 *dst = mcplanes[plane].pos + *offsets++;
             u8 type = block->type & 0xF;
             if (type == 0) {
                 u8 value = block->value;
@@ -1713,12 +1712,12 @@ static inline void getMVector(s32 *mv, BitReader *r, s32 residualBits) {
 #pragma push
 /* needs the vector decoding expanded down to the bit reader: 56 instructions less without this */
 #pragma inline_depth(3)
-void BpicPlaneDec(SeqObj *obj, s32 dst, s32 past, s32 future) {
+void BpicPlaneDec(SeqObj *obj, u8 *dst, u8 *past, u8 *future) {
     SeqWork *ctx = obj->work;
     s32 mvx, mvy;
     s32 ref;
     s32 x, y;
-    s32 pos;
+    u8 *pos;
     s32 i;
     MCPlane planes[3];
 
@@ -1902,11 +1901,11 @@ void HVQM4DecodeIpic(SeqObj *obj, FrameHead *head, u8 *dst) {
     }
 }
 
-void HVQM4DecodePpic(SeqObj *obj, FrameHead *head, s32 dst, s32 past) {
+void HVQM4DecodePpic(SeqObj *obj, FrameHead *head, u8 *dst, u8 *past) {
     HVQM4DecodeBpic(obj, head, dst, past, dst);
 }
 
-void HVQM4DecodeBpic(SeqObj *obj, FrameHead *head, s32 dst, s32 past, s32 future) {
+void HVQM4DecodeBpic(SeqObj *obj, FrameHead *head, u8 *dst, u8 *past, u8 *future) {
     SeqWork *ctx = obj->work;
     u32 hdr = (u32) head + sizeof(FrameHead);
     ctx->dcShift = head->dcShift;

@@ -7,7 +7,7 @@
 typedef struct HSD_HashEntry {
     /* 0x0 */ struct HSD_HashEntry *next;
     /* 0x4 */ void *key;
-    /* 0x8 */ s32 data;
+    /* 0x8 */ void *data;
 } HSD_HashEntry;
 
 typedef struct HSD_Hash {
@@ -23,6 +23,6 @@ typedef struct HSD_HashInfo {
     /* 0x40 */ s32 (*compare)(HSD_Hash *hash, void *key1, void *key2); /* 0: equal */
 } HSD_HashInfo;
 
-s32 HSD_HashSearch(HSD_Hash *hash, void *key, s32 *found);
+void *HSD_HashSearch(HSD_Hash *hash, void *key, s32 *found);
 
 #endif

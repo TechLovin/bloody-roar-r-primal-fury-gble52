@@ -12,9 +12,9 @@ void hostExit(void);
 s32 hostUpdate(void);
 s32 hostLoadFile(char *path, void **out, u32 *outSize);
 s32 hostSaveFile(u8 *name, void *buf, u32 size, s32 step);
-s32 hostSelectFile(char *dst, s32 ext, s32 flags);
+s32 hostSelectFile(char *dst, char *ext, s32 flags);
 void hostForgetDir(void);
-s32 dvdSelectFile(char *out, s32 unused, u32 flags);
+s32 dvdSelectFile(char *out, char *unused1, u32 flags);
 void dvdForgetDir(void);
 void fileSelectFree(void);
 

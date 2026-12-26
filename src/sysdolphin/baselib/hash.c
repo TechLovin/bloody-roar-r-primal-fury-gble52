@@ -34,7 +34,7 @@ HSD_HashEntry *HashSearchEntry(HSD_Hash *hash, u32 idx, void *key, HSD_HashEntry
     return NULL;
 }
 
-s32 HSD_HashSearch(HSD_Hash *hash, void *key, s32 *found) {
+void *HSD_HashSearch(HSD_Hash *hash, void *key, s32 *found) {
     u32 idx;
     HSD_HashEntry *entry;
     idx = hash->info->hash(hash, key);
@@ -46,5 +46,5 @@ s32 HSD_HashSearch(HSD_Hash *hash, void *key, s32 *found) {
     if (entry != NULL) {
         return entry->data;
     }
-    return 0;
+    return NULL;
 }

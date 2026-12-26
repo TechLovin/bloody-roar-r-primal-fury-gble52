@@ -43,10 +43,10 @@ void *rankViewCreate(s32 scriptArg) {
 
     aramFileSetCacheFlags(0x2000);
     t = packOpen("fpack/game0003.fpk", 0);
-    texIdSet(txgLoad((s32)"game/0150.txg", 0x800), 0x6E);
+    texIdSet(txgLoad("game/0150.txg", 0x800), 0x6E);
     packClose(t);
     aramFileSetCacheFlags(0);
-    p = scrCreate((s32)"cmn/m_rank", 5, 0);
+    p = scrCreate("cmn/m_rank", 5, 0);
     if (p != NULL) {
         p->script.threads[1].regs[0] = scriptArg;
     }

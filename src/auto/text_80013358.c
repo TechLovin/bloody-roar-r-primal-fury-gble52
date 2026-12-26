@@ -74,7 +74,7 @@ HSD_LObj *lightLoad(void *file, s32 index, s32 flags) {
     HSD_LObj *p;
     LightSetDesc **lights;
 
-    asset = assetLoad((s32) file, flags | 1);
+    asset = assetLoad(file, flags | 1);
     if (asset == NULL) {
         return NULL;
     }
@@ -260,7 +260,7 @@ HSD_Fog *fogCreate(void *model, s32 unused1) {
 }
 
 HSD_Fog *fogLoad(void *file, s32 flags) {
-    Asset *asset = assetLoad((s32) file, flags | 1);
+    Asset *asset = assetLoad(file, flags | 1);
     HSD_FogDesc **descs;
     HSD_Fog *fog;
     if (asset == NULL) {

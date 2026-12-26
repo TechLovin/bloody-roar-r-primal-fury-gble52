@@ -87,10 +87,10 @@ void chrInitWork(Chr *p, Player *player, ScrTask *script, s32 unused3) {
 }
 
 void *chrCreateForPlayer(Player *player, s32 unused1) {
-    u8 path[0x100];
+    char path[0x100];
     Chr *r31;
     ScrTask *r30;
-    assetMakePath((char *) path, 1, player->chr, 0, 0, "");
+    assetMakePath(path, 1, player->chr, 0, 0, "");
     if (player->chr == 0) {
         return NULL;
     }
@@ -108,7 +108,7 @@ void *chrCreateForPlayer(Player *player, s32 unused1) {
         assetSetDefaultFlags(0x20002000);
         break;
     }
-    r30 = scrCreate((s32) path, 0xD, 0);
+    r30 = scrCreate(path, 0xD, 0);
     assetSetDefaultFlags(0);
     if (r30 == NULL) {
         return r30;
@@ -122,10 +122,10 @@ void *chrCreateForPlayer(Player *player, s32 unused1) {
 }
 
 void *chrCreate(s32 index, s32 control, s32 type, s32 body, s32 chrFlags, s32 life, s32 mode) {
-    u8 path[0x100];
+    char path[0x100];
     Chr *r24;
     ScrTask *r23;
-    assetMakePath((char *) path, 1, type, 0, 0, "");
+    assetMakePath(path, 1, type, 0, 0, "");
     if (type == 0) {
         return NULL;
     }
@@ -143,7 +143,7 @@ void *chrCreate(s32 index, s32 control, s32 type, s32 body, s32 chrFlags, s32 li
         assetSetDefaultFlags(0x20002000);
         break;
     }
-    r23 = scrCreate((s32) path, 0xD, 0);
+    r23 = scrCreate(path, 0xD, 0);
     assetSetDefaultFlags(0);
     if (r23 == NULL) {
         return r23;
@@ -436,12 +436,12 @@ void chrFree(Chr *obj) {
 }
 
 /* gameGetChr (another file) is expanded in place here, so it was probably an inline in a header. GUESS */
-static inline s32 gameGetChrInline(s32 idx) {
-    return (s32) gameWork.chrs[idx];
+static inline Chr *gameGetChrInline(s32 idx) {
+    return gameWork.chrs[idx];
 }
 
-s32 chrFindOther(Chr *chr, s32 n) {
-    s32 res = 0;
+Chr *chrFindOther(Chr *chr, s32 n) {
+    Chr *res = NULL;
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -456,8 +456,8 @@ s32 chrFindOther(Chr *chr, s32 n) {
     return res;
 }
 
-s32 chrFindAttacker(Chr *chr, s32 n) {
-    s32 res = 0;
+Chr *chrFindAttacker(Chr *chr, s32 n) {
+    Chr *res = NULL;
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {

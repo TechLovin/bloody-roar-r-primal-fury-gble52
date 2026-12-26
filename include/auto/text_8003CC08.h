@@ -231,8 +231,8 @@ void fn_8003D618(s32 unused0, s32 unused1);
 
 void chrDebugPrint(Chr *chr, s32 unused1);
 void chrFree(Chr *obj);
-s32 chrFindOther(Chr *chr, s32 n);
-s32 chrFindAttacker(Chr *chr, s32 n);
+Chr *chrFindOther(Chr *chr, s32 n);
+Chr *chrFindAttacker(Chr *chr, s32 n);
 void chrSetEnemy(Chr *chr, Chr *enemy);
 s32 chrCount(s32 unused);
 

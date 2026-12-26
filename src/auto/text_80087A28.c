@@ -32,7 +32,7 @@ static f32 drawTestScroll;
 void drawTestCreate(void) {
     s32 *task;
 
-    texIdSet(txgLoad((s32)"game/0030.txg", 0x800), 0x69);
+    texIdSet(txgLoad("game/0030.txg", 0x800), 0x69);
     task = taskCreate(6, drawTestTask, 8);
     if (task != NULL) {
         memset(task, 0, 8);
@@ -335,7 +335,7 @@ s32 messageTestCreate(s32 kind) {
         p = taskCreate(5, messageTestUnlockTask, 0x10);
         aramFileSetCacheFlags(0x2000);
         t = packOpen("fpack/game0003.fpk", 0);
-        texIdSet(txgLoad((s32)"game/0160.txg", 0x800), 0x69);
+        texIdSet(txgLoad("game/0160.txg", 0x800), 0x69);
         packClose(t);
         aramFileSetCacheFlags(0);
         break;

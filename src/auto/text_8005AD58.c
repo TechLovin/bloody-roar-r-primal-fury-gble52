@@ -212,7 +212,7 @@ s32 bootLoadTask(s32 *w, u32 msg) {
             break;
         case 3:
             sndLoadCommonBanks(0, 0);
-            txgLoad((s32)("cmn/0000"), 0x10800);
+            txgLoad("cmn/0000", 0x10800);
             mcLoadTexture("cmn/banner.tpl", 0);
             mcLoadTexture("cmn/icon.tpl", 1);
             packClose(-1);

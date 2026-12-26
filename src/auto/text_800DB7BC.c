@@ -1022,7 +1022,7 @@ static inline Vec *Trail_AllocBuffers(s32 count, s32 points, s32 steps) {
 }
 
 void fxTrailClawGXProc(HSD_GObj *gobj, u32 pass);
-FxTrailClaw *fxTrailClawCreate(s32 tex, Chr *owner, MtxPtr mtx, s32 count, s32 points, s32 steps) {
+FxTrailClaw *fxTrailClawCreate(Txg *txg, Chr *owner, MtxPtr mtx, s32 count, s32 points, s32 steps) {
     Vec *buf;
     Vec *next;
     HSD_GObj *id;
@@ -1041,7 +1041,7 @@ FxTrailClaw *fxTrailClawCreate(s32 tex, Chr *owner, MtxPtr mtx, s32 count, s32 p
     o->flags = 9;
     o->state = 0;
     o->gobj = id;
-    o->tex = (Txg *)tex;
+    o->tex = txg;
     o->owner = owner;
     if (owner != 0) {
         o->ownerModel = owner->model;
@@ -1382,7 +1382,7 @@ static inline FxTrailItem *Trail_AllocGlowItems(s32 count, s32 points, s32 steps
     return items;
 }
 
-FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 steps) {
+FxTrailGlow *fxTrailGlowCreate(Chr *owner, Txg *txg, s32 count, s32 points, s32 steps) {
     FxTrailItem *n;
     HSD_GObj *h;
     FxTrailGlow *p;
@@ -1400,7 +1400,7 @@ FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 s
     Trail_InitList(&p->list);
     p->flags = 9;
     p->state = 0;
-    p->tex = (Txg *)tex;
+    p->tex = txg;
     p->owner = owner;
     if (owner != NULL) {
         p->targetNo = owner->playerId + 1;
@@ -1707,7 +1707,7 @@ static inline FxTrailItem *Trail_AllocBoltItems(s32 count, s32 points) {
     return items;
 }
 
-FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 points, s32 steps) {
+FxTrailBolt *fxTrailBoltCreate(s32 flags, Txg *txg, Chr *owner, s32 count, s32 points, s32 steps) {
     FxTrailItem *n;
     HSD_GObj *h;
     FxTrailBolt *p;
@@ -1725,7 +1725,7 @@ FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 po
     Trail_InitList(&p->list);
     p->flags = flags;
     p->state = 0;
-    p->tex = (Txg *)tex;
+    p->tex = txg;
     p->owner = owner;
     if (owner != NULL) {
         p->targetNo = owner->playerId + 1;

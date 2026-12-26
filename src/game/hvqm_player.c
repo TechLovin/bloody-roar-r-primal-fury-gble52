@@ -142,7 +142,7 @@ void hvqmDecodeVideo(MoviePlayer *movie, u16 format, s32 size) {
         list[0] = list[1];
         list[1] = s;
         s->state = 0;
-        HVQM4DecodePpic(&movie->seqObj, (FrameHead *) data, (s32)s->buf, (s32)list[0]->buf);
+        HVQM4DecodePpic(&movie->seqObj, (FrameHead *) data, s->buf, list[0]->buf);
         s->frameNo = base + movie->blockFrameNo;
         s->loopNo = movie->decodeLoopNo;
         s->state = 1;
@@ -150,7 +150,7 @@ void hvqmDecodeVideo(MoviePlayer *movie, u16 format, s32 size) {
     case 0x30:
         s = list[idx];
         s->state = 0;
-        HVQM4DecodeBpic(&movie->seqObj, (FrameHead *) data, (s32)s->buf, (s32)list[0]->buf, (s32)list[1]->buf);
+        HVQM4DecodeBpic(&movie->seqObj, (FrameHead *) data, s->buf, list[0]->buf, list[1]->buf);
         s->frameNo = base + movie->blockFrameNo;
         s->loopNo = movie->decodeLoopNo;
         s->state = 1;

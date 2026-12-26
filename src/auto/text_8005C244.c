@@ -259,11 +259,11 @@ void *titleCreate(s32 scriptArg) {
     ScrTask *p;
     aramFileSetCacheFlags(0x2000);
     h = packOpen("fpack/game0003.fpk", 0);
-    texIdSet(txgLoad((s32)("game/0030.txg"), 0x800), 0x6F);
-    texIdSet(txgLoad((s32)("game/0160.txg"), 0x800), 0x69);
+    texIdSet(txgLoad("game/0030.txg", 0x800), 0x6F);
+    texIdSet(txgLoad("game/0160.txg", 0x800), 0x69);
     packClose(h);
     aramFileSetCacheFlags(0);
-    p = scrCreate((s32)("cmn/m_title"), 5, 0);
+    p = scrCreate("cmn/m_title", 5, 0);
     if (p != 0) {
         p->script.threads[1].regs[0] = scriptArg;
     }
@@ -4167,7 +4167,7 @@ void *padConfigCreate(s32 scriptArg) {
     ScrTask *p;
     sysWork.menuResult = 0;
     menuLoadPage(2);
-    p = scrCreate((s32)"cmn/m_pad", 5, 0);
+    p = scrCreate("cmn/m_pad", 5, 0);
     if (p != NULL) {
         p->script.threads[1].regs[0] = scriptArg;
     }

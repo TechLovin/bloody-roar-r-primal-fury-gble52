@@ -47,7 +47,7 @@ void assetInit(s32 maxAssets) {
     }
 }
 
-s32 assetFreeByData(u32 address, u32 types) {
+s32 assetFreeByData(void *data, u32 types) {
     ListNode *n;
     Asset *e;
     u32 item;
@@ -60,16 +60,16 @@ s32 assetFreeByData(u32 address, u32 types) {
     while ((item = (u32)n->item) != (u32)LIST_END) {
         next = n->next;
         e = (Asset *)item;
-        if ((types & 2) && e->motion == address) { assetFree(e); i++; }
-        if ((types & 4) && (u32) e->particles == address) { assetFree(e); i++; }
-        if ((types & 8) && e->textures == address) { assetFree(e); i++; }
-        if ((types & 0x10) && e->sequence == address) { assetFree(e); i++; }
+        if ((types & 2) && e->motion == data) { assetFree(e); i++; }
+        if ((types & 4) && e->particles == data) { assetFree(e); i++; }
+        if ((types & 8) && e->textures == data) { assetFree(e); i++; }
+        if ((types & 0x10) && e->sequence == data) { assetFree(e); i++; }
         n = next;
     }
     return i;
 }
 
-s32 assetFreeByName(s32 name, u32 include, u32 exclude) {
+s32 assetFreeByName(char *name, u32 include, u32 exclude) {
     ListNode *n;
     u32 item;
     Asset *it;
@@ -82,7 +82,7 @@ s32 assetFreeByName(s32 name, u32 include, u32 exclude) {
     while ((item = (u32)n->item) != (u32)LIST_END) {
         next = n->next;
         it = (Asset *)item;
-        if (assetCompareName(it->name, (const char *) name) == 0 && (include == 0 || (it->flags & include)) && !(it->flags & exclude)) {
+        if (assetCompareName(it->name, name) == 0 && (include == 0 || (it->flags & include)) && !(it->flags & exclude)) {
             assetFree(it);
             i++;
         }
@@ -137,13 +137,13 @@ u32 assetFree(Asset *e) {
     if (e->sceneData != NULL) {
         e->sceneData = NULL;
     }
-    if (e->jcv != 0U) {
-        heapFree(&mainHeap, (void *)e->jcv);
-        e->jcv = 0;
+    if (e->jcv != NULL) {
+        heapFree(&mainHeap, e->jcv);
+        e->jcv = NULL;
     }
-    if (e->motion != 0U) {
-        heapFree(&mainHeap, (void *)e->motion);
-        e->motion = 0;
+    if (e->motion != NULL) {
+        heapFree(&mainHeap, e->motion);
+        e->motion = NULL;
     }
     if (e->particles != NULL) {
         if (e->particles->ptl != NULL) {
@@ -161,13 +161,13 @@ u32 assetFree(Asset *e) {
         heapFree(&mainHeap, e->particles);
         e->particles = NULL;
     }
-    if (e->textures != 0U) {
-        heapFree(&mainHeap, (void *)e->textures);
-        e->sequence = 0;
+    if (e->textures != NULL) {
+        heapFree(&mainHeap, e->textures);
+        e->sequence = NULL;
     }
-    if (e->sequence != 0U) {
-        heapFree(&mainHeap, (void *)e->sequence);
-        e->sequence = 0;
+    if (e->sequence != NULL) {
+        heapFree(&mainHeap, e->sequence);
+        e->sequence = NULL;
     }
     a = e->node.prev;
     b = e->node.next;
@@ -228,11 +228,11 @@ Asset *assetNew(const char *name) {
     e->unk4 = 0;
     e->archive = NULL;
     e->sceneData = NULL;
-    e->jcv = 0;
-    e->motion = 0;
+    e->jcv = NULL;
+    e->motion = NULL;
     e->particles = NULL;
-    e->sequence = 0;
-    e->textures = 0;
+    e->sequence = NULL;
+    e->textures = NULL;
     return e;
 }
 
@@ -292,7 +292,7 @@ s32 assetCompareName(const char *entryName, const char *name) {
     return strcmp(entryName, tail);
 }
 
-s32 assetGetType(u8 *name) {
+s32 assetGetType(char *name) {
     u8 *ext;
 
     ext = (u8 *)strchr((char *)name, 0x2E);
@@ -352,29 +352,29 @@ static inline void setExtension(char *path, const char *name, char *newExt) {
     strcat(path, newExt);
 }
 
-void *assetLoad(s32 name, s32 flags) {
+Asset *assetLoad(char *name, s32 flags) {
     char path[0x100];
     Asset *ent = NULL;
     void *data;
 
     flags |= assetList.flags;
     if (flags & 1) {
-        setExtension(path, (const char *)name, ".dat");
+        setExtension(path, name, ".dat");
     }
     if (flags & 2) {
-        setExtension(path, (const char *)name, ".mot");
+        setExtension(path, name, ".mot");
     }
     if (flags & 4) {
-        setExtension(path, (const char *)name, "ptl");
+        setExtension(path, name, "ptl");
     }
     if (flags & 8) {
-        setExtension(path, (const char *)name, ".txg");
+        setExtension(path, name, ".txg");
     }
     if (flags & 0x10) {
-        setExtension(path, (const char *)name, ".seq");
+        setExtension(path, name, ".seq");
     }
     if ((flags & 0x1FU) == 0) {
-        strcpy(path, (const char *) name);
+        strcpy(path, name);
     }
     if (!(flags & 0x2000)) {
         ent = findEntry(path);
@@ -383,11 +383,11 @@ void *assetLoad(s32 name, s32 flags) {
         }
     }
     if ((flags & 0x1FU) == 0) {
-        flags |= assetGetType((u8 *)name);
+        flags |= assetGetType(name);
     }
     if (flags & 1) {
         SceneData *scene;
-        data = assetLoadArchive((s32) path, flags & 0x800);
+        data = assetLoadArchive(path, flags & 0x800);
         if (data == NULL) {
             return NULL;
         }
@@ -400,19 +400,19 @@ void *assetLoad(s32 name, s32 flags) {
         ent->archive = data;
         ent->sceneData = scene;
         ent->flags = flags;
-        ent->jcv = 0;
-        setExtension(path, (const char *)name, ".jcv");
+        ent->jcv = NULL;
+        setExtension(path, name, ".jcv");
         if (F_IsFile(path) == 0) {
             s32 i;
             s32 cnt = 0;
-            ent->jcv = (u32)assetLoadFile(path, flags & 0x800);
+            ent->jcv = assetLoadFile(path, flags & 0x800);
             for (i = 0; ((u32 *)ent->jcv)[i] != 0; i++) {
-                ((u32 *)ent->jcv)[i] += ent->jcv;
+                ((u32 *) ent->jcv)[i] += (u32) ent->jcv;
                 cnt++;
             }
             for (i = 0; i < cnt; i++) {
-                ((u32 **)ent->jcv)[i][0] += ent->jcv;
-                ((u32 **)ent->jcv)[i][1] += ent->jcv;
+                ((u32 **) ent->jcv)[i][0] += (u32) ent->jcv;
+                ((u32 **) ent->jcv)[i][1] += (u32) ent->jcv;
             }
         }
         GXInvalidateVtxCache();
@@ -425,7 +425,7 @@ void *assetLoad(s32 name, s32 flags) {
         }
         motRelocate(data);
         ent = assetNew(path);
-        ent->motion = (u32)data;
+        ent->motion = data;
         ent->flags = flags;
     }
     if (flags & 4) {
@@ -433,20 +433,20 @@ void *assetLoad(s32 name, s32 flags) {
         if (ptl == NULL) {
             return NULL;
         }
-        setExtension(path, (const char *)name, ".ptl");
+        setExtension(path, name, ".ptl");
         ptl->ptl = assetLoadFile(path, flags & 0x800);
         if (ptl->ptl == NULL) {
             heapFree(&mainHeap, ptl);
             return NULL;
         }
-        setExtension(path, (const char *)name, ".txg");
+        setExtension(path, name, ".txg");
         ptl->txg = assetLoadFile(path, flags & 0x800);
         if (ptl->txg == NULL) {
             heapFree(&mainHeap, ptl->ptl);
             heapFree(&mainHeap, ptl);
             return NULL;
         }
-        setExtension(path, (const char *)name, ".ref");
+        setExtension(path, name, ".ref");
         ptl->ref = assetLoadFile(path, flags & 0x800);
         if (ptl->ref == NULL) {
             heapFree(&mainHeap, ptl->ptl);
@@ -454,9 +454,9 @@ void *assetLoad(s32 name, s32 flags) {
             heapFree(&mainHeap, ptl);
             return NULL;
         }
-        setExtension(path, (const char *)name, ".txf");
+        setExtension(path, name, ".txf");
         ptl->txf = assetLoadFile(path, flags & 0x800);
-        setExtension(path, (const char *)name, ".ptl");
+        setExtension(path, name, ".ptl");
         ent = assetNew(path);
         ent->particles = ptl;
         ent->flags = flags;
@@ -467,7 +467,7 @@ void *assetLoad(s32 name, s32 flags) {
             return NULL;
         }
         ent = assetNew(path);
-        ent->textures = (u32)data;
+        ent->textures = data;
         txgRelocate(ent->textures, 0);
         ent->flags = flags;
     }
@@ -477,15 +477,15 @@ void *assetLoad(s32 name, s32 flags) {
             return NULL;
         }
         ent = assetNew(path);
-        ent->sequence = (u32)data;
+        ent->sequence = data;
         ent->flags = flags;
     }
     return ent;
 }
 
-HSD_Archive *assetLoadArchive(s32 a, u32 flags) {
+HSD_Archive *assetLoadArchive(char *path, u32 flags) {
     s32 i;
-    HSD_Archive *archive = assetParseArchive(a, flags & 0x800);
+    HSD_Archive *archive = assetParseArchive(path, flags & 0x800);
     char *name;
     if (archive == NULL) {
         return NULL;
@@ -512,16 +512,16 @@ void assetReport(s32 detailed) {
         if (e->sceneData != NULL) {
             SCENE_REPORT(e->sceneData);
         }
-        if (e->motion != 0) {
+        if (e->motion != NULL) {
             SCENE_REPORT(e->motion);
         }
         if (e->particles != NULL) {
             SCENE_REPORT(e->particles);
         }
-        if (e->sequence != 0) {
+        if (e->sequence != NULL) {
             SCENE_REPORT(e->sequence);
         }
-        if (e->textures != 0) {
+        if (e->textures != NULL) {
             SCENE_REPORT(e->textures);
         }
         if (detailed != 0 && e->archive != NULL) {
@@ -530,8 +530,8 @@ void assetReport(s32 detailed) {
         if (detailed != 0 && e->sceneData != NULL) {
             assetReportScene(e->sceneData);
         }
-        if (detailed != 0 && e->motion != 0) {
-            assetReportMot((void *)e->motion);
+        if (detailed != 0 && e->motion != NULL) {
+            assetReportMot(e->motion);
         }
         if (detailed != 0 && e->particles != NULL) {
             assetReportPtl(e->particles);
@@ -585,9 +585,9 @@ void *assetAlloc(s32 size, u32 atEnd) {
 void *assetLoadFile(void *path, u32 atEnd) {
     void *mem;
     if (atEnd == 0) {
-        mem = (void *) fileLoadAlloc(path);
+        mem = fileLoadAlloc(path);
     } else {
-        mem = (void *) fileLoadAllocEnd(path);
+        mem = fileLoadAllocEnd(path);
     }
     return mem;
 }
@@ -609,7 +609,7 @@ void assetFreeArchive(HSD_Archive *archive) {
     }
 }
 
-HSD_Archive *assetParseArchive(s32 path, u32 atEnd) {
+HSD_Archive *assetParseArchive(char *path, u32 atEnd) {
     void *data;
     s32 size;
     HSD_Archive *archive;

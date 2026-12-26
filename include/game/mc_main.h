@@ -75,7 +75,7 @@ s32 mcReadStat(s32 chan);
 s32 mcWriteStat(s32 chan);
 void mcFillHeader(CARDStat *p, CardHeader *b, u32 flags, u8 *dst);
 s32 mcBuildHeader(s32 chan, CardHeader *header, u32 flags, void *dst, s32 size);
-s32 mcGetFree(s32 chan, s32 byteNotUsed, s32 filesNotUsed);
+s32 mcGetFree(s32 chan, s32 *byteNotUsed, s32 *filesNotUsed);
 s32 mcFlagsAnd(s32 mask);
 s32 mcFlagsTest(s32 mask);
 u32 mcGetHeaderBlocks(s32 format);

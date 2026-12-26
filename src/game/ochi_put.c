@@ -636,7 +636,7 @@ void viewModelLoad(void *path, s32 modelNo, s32 motionSource) {
         HSD_JObj *p;
         HSD_GObj *r;
         ViewModel *w;
-        u32 *q;
+        Asset *q;
         s32 *gy;
         s32 *gz;
         s32 x;
@@ -673,16 +673,16 @@ void viewModelLoad(void *path, s32 modelNo, s32 motionSource) {
             if (*c == '.') *c = 0;
             strcat(name, ".");
             strcat(name, "mot");
-            q = assetLoad((s32)name, 0x800);
-            if (q != NULL) motSetBank(w->motions, 4, 0, (MotBank *)((Asset *) q)->motion);
+            q = assetLoad(name, 0x800);
+            if (q != NULL) motSetBank(w->motions, 4, 0, q->motion);
             break;
         }
         case 1:
             assetMakePath(name, 3, dbgOptions.viewMotionType, 0, 0, ".mot");
-            q = assetLoad((s32)name, 0x800);
-            if (q != NULL) motSetBank(w->motions, 4, 0, (MotBank *)((Asset *) q)->motion);
-            q = assetLoad((s32)"chr/cmn/0000.mot", 0x800);
-            if (q != NULL) motSetBank(w->motions, 4, 1, (MotBank *)((Asset *) q)->motion);
+            q = assetLoad(name, 0x800);
+            if (q != NULL) motSetBank(w->motions, 4, 0, q->motion);
+            q = assetLoad("chr/cmn/0000.mot", 0x800);
+            if (q != NULL) motSetBank(w->motions, 4, 1, q->motion);
             break;
         }
         x = grid[0];
@@ -702,31 +702,31 @@ void viewModelLoad(void *path, s32 modelNo, s32 motionSource) {
 }
 
 void viewLoad(void) {
-    u8 path[0x100];
+    char path[0x100];
 
     viewModelGrid[0] = 0;
     viewModelGrid[1] = 0;
     viewModelGrid[2] = 0;
     switch (viewPad) {
     case 0:
-        assetMakePath((char *) path, dbgOptions.viewDir, dbgOptions.viewType, dbgOptions.viewBody, dbgOptions.viewNo, ".dat");
+        assetMakePath(path, dbgOptions.viewDir, dbgOptions.viewType, dbgOptions.viewBody, dbgOptions.viewNo, ".dat");
         viewModelLoad(path, -1, 0);
         viewLightCreate(path, -1, 0);
         break;
     case 1:
-        assetMakePath((char *) path, dbgOptions.viewDir, dbgOptions.viewType, dbgOptions.viewBody, dbgOptions.viewNo, ".dat");
+        assetMakePath(path, dbgOptions.viewDir, dbgOptions.viewType, dbgOptions.viewBody, dbgOptions.viewNo, ".dat");
         viewModelLoad(path, -1, 1);
         viewLightCreate(path, -1, 0);
         break;
     case 2:
-        assetMakePath((char *) path, 1, dbgOptions.type[0], dbgOptions.body[0], 0, ".dat");
+        assetMakePath(path, 1, dbgOptions.type[0], dbgOptions.body[0], 0, ".dat");
         viewModelLoad(path, -1, 0);
         viewLightCreate(path, -1, 0);
-        assetMakePath((char *) path, 1, dbgOptions.type[1], dbgOptions.body[1], 0, ".dat");
+        assetMakePath(path, 1, dbgOptions.type[1], dbgOptions.body[1], 0, ".dat");
         viewModelLoad(path, -1, 0);
-        assetMakePath((char *) path, 1, dbgOptions.type[2], dbgOptions.body[2], 0, ".dat");
+        assetMakePath(path, 1, dbgOptions.type[2], dbgOptions.body[2], 0, ".dat");
         viewModelLoad(path, -1, 0);
-        assetMakePath((char *) path, 1, dbgOptions.type[3], dbgOptions.body[3], 0, ".dat");
+        assetMakePath(path, 1, dbgOptions.type[3], dbgOptions.body[3], 0, ".dat");
         viewModelLoad(path, -1, 0);
         break;
     case -1:
@@ -1652,7 +1652,7 @@ s32 viewRun(s32 mode) {
         break;
     case 3:
         assetMakePath(path, dbgOptions.viewDir, dbgOptions.viewType, dbgOptions.viewBody, dbgOptions.viewNo, ".txg");
-        txgLoad((s32)path, 0x800);
+        txgLoad(path, 0x800);
         break;
     }
     viewCamCreate();

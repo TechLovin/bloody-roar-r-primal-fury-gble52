@@ -1,5 +1,6 @@
 /* 0x80164C90-0x80165028. File name from function sizes that match Melee's sysdolphin. GUESS */
 #include "common.h"
+#include "auto/text_80164754.h"
 #include "auto/text_80163B40.h"
 #include "auto/text_80164C90.h"
 #include "sysdolphin/baselib/perf.h"
@@ -73,7 +74,7 @@ static GXColor lbl_801FF404 = { 0, 255, 255, 255 };
 static GXColor lbl_801FF408 = { 0, 128, 128, 255 };
 static GXColor lbl_801FF40C = { 192, 192, 0, 255 };
 
-void *perfGetGraph(void) {
+StatNode *perfGetGraph(void) {
     s32 n = 0;
 
     if (lbl_801FF3F0 != 0) {

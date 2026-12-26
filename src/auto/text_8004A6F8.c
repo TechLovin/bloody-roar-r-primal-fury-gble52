@@ -376,7 +376,7 @@ s32 pauseScreenItem(void *menuArg, u32 itemNo) {
         break;
     case 0x104:
         dbgPrintf("Z LIST     ");
-        dbgPrintOnOff((s32)work, menu->zList);
+        dbgPrintOnOff(work, menu->zList);
         break;
     case 5:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->zSort, 0, 1, 1)) {
@@ -385,7 +385,7 @@ s32 pauseScreenItem(void *menuArg, u32 itemNo) {
         break;
     case 0x105:
         dbgPrintf("Z SORT     ");
-        dbgPrintOnOff((s32)work, menu->zSort);
+        dbgPrintOnOff(work, menu->zSort);
         break;
     case 6:
         if (!(padAll.held & 0xF)) {
@@ -625,7 +625,7 @@ s32 pauseGameItem(GameMenu *p, u16 item) {
         break;
     case 0x107:
         dbgPrintf("GAUGE   ");
-        dbgPrintOnOff((s32)p, p->gauge);
+        dbgPrintOnOff(p, p->gauge);
         break;
     case 8:
         if (menuAdjustValue(&p->effect, 0, 1, 1)) {
@@ -634,7 +634,7 @@ s32 pauseGameItem(GameMenu *p, u16 item) {
         break;
     case 0x108:
         dbgPrintf("EFFECT  ");
-        dbgPrintOnOff((s32)p, p->effect);
+        dbgPrintOnOff(p, p->effect);
         break;
     case 9:
         if (menuAdjustValue(&p->moji, 0, 1, 1)) {
@@ -643,7 +643,7 @@ s32 pauseGameItem(GameMenu *p, u16 item) {
         break;
     case 0x109:
         dbgPrintf("MOJI    ");
-        dbgPrintOnOff((s32)p, p->moji);
+        dbgPrintOnOff(p, p->moji);
         break;
     case 10:
         if (menuAdjustValue(&p->shadow, 0, 1, 1)) {
@@ -652,7 +652,7 @@ s32 pauseGameItem(GameMenu *p, u16 item) {
         break;
     case 0x10a:
         dbgPrintf("SHADOW  ");
-        dbgPrintOnOff((s32)p, p->shadow);
+        dbgPrintOnOff(p, p->shadow);
         break;
     case 11:
         if (menuAdjustValue(&p->light, 0, 1, 1)) {
@@ -662,7 +662,7 @@ s32 pauseGameItem(GameMenu *p, u16 item) {
         break;
     case 0x10b:
         dbgPrintf("LIGHT   ");
-        dbgPrintOnOff((s32)p, p->light);
+        dbgPrintOnOff(p, p->light);
         break;
     case 12:
         if (menuAdjustValue(&p->fog, 0, 1, 1)) {
@@ -671,7 +671,7 @@ s32 pauseGameItem(GameMenu *p, u16 item) {
         break;
     case 0x10c:
         dbgPrintf("FOG     ");
-        dbgPrintOnOff((s32)p, p->fog);
+        dbgPrintOnOff(p, p->fog);
         break;
     case 13:
         if (menuAdjustValue(&p->cpu, 0, 1, 1)) {
@@ -680,7 +680,7 @@ s32 pauseGameItem(GameMenu *p, u16 item) {
         break;
     case 0x10d:
         dbgPrintf("CPU     ");
-        dbgPrintOnOff((s32)p, p->cpu);
+        dbgPrintOnOff(p, p->cpu);
         break;
     case 0x1ff:
         break;

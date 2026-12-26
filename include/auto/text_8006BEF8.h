@@ -29,7 +29,7 @@ typedef struct Script {
     /* 0x14 */ s32 *globals;
     /* 0x18 */ s32 *stacks;
     /* 0x1C */ struct Asset *asset;
-    /* 0x20 */ s32 code;
+    /* 0x20 */ char *code;
 } Script; /* size: 0x24 */
 
 /* Thread 0, which only runs the others. The operands 0x18 to 0x2F are its words. */
@@ -68,17 +68,17 @@ typedef struct ScrTask {
 
 /* An address in the script's own file. */
 static inline void *scrGetData(Script *script, u32 offset) {
-    return (void *) (SCR_MAIN(script)->script.code + offset);
+    return SCR_MAIN(script)->script.code + offset;
 }
 
 typedef u32 *(*ScrOp)(Script *script, ScrThread *thread, u32 *pc);
 
 s32 unlockRun(s32 unused0);
-ScrTask *scrCreateFrom(s32 code, s32 offset, s32 list, s32 arg);
-ScrTask *scrCreateFromFirst(s32 code, s32 offset, s32 list, s32 arg);
-ScrTask *scrCreate(s32 path, s32 list, s32 arg);
-ScrTask *scrCreateFirst(s32 path, s32 list, s32 arg);
-void scrDebugPrint(Script *script, s32 fmt);
+ScrTask *scrCreateFrom(char *code, s32 offset, s32 list, s32 arg);
+ScrTask *scrCreateFromFirst(char *code, s32 offset, s32 list, s32 arg);
+ScrTask *scrCreate(char *path, s32 list, s32 arg);
+ScrTask *scrCreateFirst(char *path, s32 list, s32 arg);
+void scrDebugPrint(Script *script, char *text);
 void fn_8006CB4C(Script *unused0, s32 unused1);
 void fn_8006CB50(Script *unused0, s32 unused1);
 u32 *scrGetOperand(Script *script, ScrThread *thread, s32 **out, u32 *pc);

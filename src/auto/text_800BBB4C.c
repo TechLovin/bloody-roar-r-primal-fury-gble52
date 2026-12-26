@@ -342,7 +342,7 @@ s32 hostSaveFile(u8 *name, void *buf, u32 size, s32 step) {
 
 HostDir *hostReadDir(char *dir, char *ext, s32 isSubDir);
 void hostFreeDir(DirNode *node);
-s32 hostSelectFile(char *dst, s32 ext, s32 flags) {
+s32 hostSelectFile(char *dst, char *ext, s32 flags) {
     HostDir *node;
     FIOFindData *entries;
     HostDir *t;
@@ -350,7 +350,7 @@ s32 hostSelectFile(char *dst, s32 ext, s32 flags) {
     char *c;
     char buf[0x100];
     if (hostDirRoot == NULL && !(flags & 1)) {
-        hostDirRoot = hostReadDir("", (char *) ext, 0);
+        hostDirRoot = hostReadDir("", ext, 0);
     }
     node = hostDirRoot;
     y = 0x1C;
@@ -533,7 +533,7 @@ void hostFreeDir(DirNode *node) {
 
 MenuNode *dvdReadDir(char *dirPath, char *ext, s32 isSubDir);
 void dvdFreeDir(DirNode *node);
-s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
+s32 dvdSelectFile(char *out, char *unused1, u32 flags) {
     MenuNode *node;
     DvdEntry *entries;
     MenuNode *t;
@@ -542,7 +542,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     char buf[0x100];
 
     if (dvdDirRoot == NULL && !(flags & 1)) {
-        dvdDirRoot = dvdReadDir("", (char *) unused, 0);
+        dvdDirRoot = dvdReadDir("", unused1, 0);
     }
     node = dvdDirRoot;
     y = 0x1c;

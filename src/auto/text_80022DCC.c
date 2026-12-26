@@ -24,7 +24,7 @@
 #include "string.h"
 
 void *cpuCreate(Chr *chr, s32 unused1) {
-    f64 path[0x20];
+    char path[0x100];
     ScrTask *p;
 
     if (chr->mode != 0) {
@@ -32,8 +32,8 @@ void *cpuCreate(Chr *chr, s32 unused1) {
     }
     if (!(chr->chrState & 4)) {
         chr->cpu = NULL;
-        assetMakePath((char *) path, 1, chr->type, 0, 0xA, "");
-        p = scrCreate((s32) path, 0xB, 0);
+        assetMakePath(path, 1, chr->type, 0, 0xA, "");
+        p = scrCreate(path, 0xB, 0);
         if (p == NULL) {
             return p;
         }

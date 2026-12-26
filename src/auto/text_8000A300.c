@@ -291,7 +291,7 @@ s32 menuAdjustValueDir(s16 *value, s16 min, s16 max, s32 flags) {
     return 0;
 }
 
-void dbgPrintOnOff(s32 unused, s32 a) {
+void dbgPrintOnOff(void *unused0, s32 a) {
     switch (a) {
     case 0:
         dbgPrintf("Off\n");

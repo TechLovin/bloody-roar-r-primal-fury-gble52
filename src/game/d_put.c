@@ -54,7 +54,7 @@ Glyph textGlyph ATTRIBUTE_ALIGN(32) = {
     { { 0, 0 }, { 0x80, 0 }, { 0x80, 0x80 }, { 0, 0x80 } },
 };
 /* GUESS: left and right margin per width class, two fonts */
-f32 textMargins[2][14][2] = {
+EffGlyphWidth textMargins[2][14] = {
     { { 0.0f, 1.0f }, { 0.166f, 0.792f }, { 0.166f, 0.875f }, { 0.166f, 0.958f }, { 0.208f, 0.792f },
       { 0.208f, 0.875f }, { 0.25f, 0.708f }, { 0.25f, 0.792f }, { 0.25f, 0.833f }, { 0.25f, 0.875f },
       { 0.291f, 0.708f }, { 0.291f, 0.75f }, { 0.333f, 0.708f }, { 0.333f, 0.792f } },
@@ -105,18 +105,14 @@ HSD_VtxDescList primVtxDesc[4] = {
 typedef struct SpriteWork {
     /* 0x00 */ u16 cap;
     /* 0x02 */ u16 count;
-    /* 0x04 */ u32 *vals;
+    /* 0x04 */ Txg **vals;
     /* 0x08 */ u16 *ids;
     /* 0x0C */ Sprite *head[8];
     /* 0x2C */ Sprite *tail[8];
 } SpriteWork; /* 0x4C */
 static SpriteWork spriteWork;
-typedef struct EffGlyphWidth {
-    /* 0x0 */ f32 left;
-    /* 0x4 */ f32 right;
-} EffGlyphWidth;
 typedef struct FontTable {
-    /* 0x00 */ u32 tex[2];
+    /* 0x00 */ Txg *tex[2];
     /* 0x08 */ u8 cell[2][4]; /* cell width, cell height, cells per row, one texture per glyph */
     /* 0x10 */ EffGlyphWidth *widths[2];
 } FontTable;
@@ -226,9 +222,9 @@ static inline void EffVecCopy(f32 *dst, f32 *src) {
 
 
 
-static inline u32 SpriteWork_find(SpriteWork *t, u16 id) {
+static inline Txg *SpriteWork_find(SpriteWork *t, u16 id) {
     u16 *p;
-    u32 ret = 0;
+    Txg *ret = NULL;
     u32 i;
     if (id != 0) {
         p = t->ids;
@@ -443,9 +439,9 @@ void drawInit(u16 numTextures, s32 flags) {
     textCreate(0x3000);
     primInit(1);
     if (!(flags & 0xF)) {
-        s32 u = txgLoad((s32) "cmn/0000.txg", 0x800);
-        textDefineFont(0, u, 0x100800, (s32) textMargins[0]);
-        texIdAdd(u, 0x8000);
+        Txg *txg = txgLoad("cmn/0000.txg", 0x800);
+        textDefineFont(0, txg, 0x100800, textMargins[0]);
+        texIdAdd(txg, 0x8000);
     }
     drawScreenCopy(4);
     {
@@ -667,12 +663,11 @@ void texSetIndirect(s32 shift) {
     texTevChanged |= 0x40;
 }
 
-void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
+void texLoad(Txg *file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
     static s16 texSizes[8] = { 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400 };
     GXTlutObj tlutObj;
     GXTexObj texObj;
     GXTexObj chromaTexObj;
-    Txg *p0 = (Txg *)file;
     TxgEntry *obj;
     s32 f1, f2, i;
     s32 w;
@@ -686,11 +681,11 @@ void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
         GXSetTevDirect(0);
         texTevChanged &= ~0x40;
     }
-    if (p0 != NULL) {
-        if (p0->count <= texIdx) {
+    if (file != NULL) {
+        if (file->count <= texIdx) {
             texIdx = 0;
         }
-        obj = ((TxgEntry **)p0)[texIdx + 1];
+        obj = ((TxgEntry **) file)[texIdx + 1];
         if (obj->count <= image) {
             image = image % obj->count;
         }
@@ -761,7 +756,7 @@ void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(texFlags);
-            GXInitTexObj(&texObj, (void *) drawScreenCopy(0xB), 0x280, 0x1E0, 4, 0, 0, 0);
+            GXInitTexObj(&texObj, drawScreenCopy(0xB), 0x280, 0x1E0, 4, 0, 0, 0);
             GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj(&texObj, 0);
             return;
@@ -772,7 +767,7 @@ void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(texFlags);
-            GXInitTexObj(&texObj, (void *) drawScreenCopy(0xC), 0x280, 0x1E0, 0, 0, 0, 0);
+            GXInitTexObj(&texObj, drawScreenCopy(0xC), 0x280, 0x1E0, 0, 0, 0, 0);
             GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj(&texObj, 0);
             return;
@@ -809,15 +804,15 @@ void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
     }
 }
 
-s32 texIdGetTexture(u16 id, u32 idx) {
-    u32 *p = (u32 *)texIdFind(id);
+TxgEntry *texIdGetTexture(u16 id, u32 idx) {
+    Txg *p = texIdFind(id);
     if (p != NULL) {
-        if (*p <= idx) {
+        if (p->count <= idx) {
             idx = 0;
         }
-        return p[idx + 1];
+        return p->entries[idx];
     }
-    return 0;
+    return NULL;
 }
 
 /* Allocates a 640x480 texture buffer of the given format. */
@@ -842,7 +837,7 @@ static inline void freeScreenTex(void **tex) {
     }
 }
 
-s32 drawScreenCopy(s32 op) {
+void *drawScreenCopy(s32 op) {
     void *ret = 0;
     switch (op) {
     case 0:
@@ -875,7 +870,7 @@ s32 drawScreenCopy(s32 op) {
         freeScreenTex(&drawScreenTexI4);
         break;
     }
-    return (s32) ret;
+    return ret;
 }
 
 void texSetTevMode(s32 mode) {
@@ -999,7 +994,7 @@ void texIdTableInit(SpriteWork *p, u16 n) {
     s32 i;
     p->cap = n;
     p->count = 0;
-    p->vals = (u32 *) heapAlloc(&mainHeap, n * sizeof(u32));
+    p->vals = heapAlloc(&mainHeap, n * sizeof(Txg *));
     p->ids = (u16 *) heapAlloc(&mainHeap, n * sizeof(u16));
     for (i = 0; i < 8; i++) {
         p->tail[i] = NULL;
@@ -1026,14 +1021,14 @@ void texInitColors(FontTable *p) {
     }
 }
 
-s32 texIdAdd(u32 tex, u16 id) {
+s32 texIdAdd(Txg *txg, u16 id) {
     u32 i;
-    if (tex != 0 && id != 0) {
+    if (txg != NULL && id != 0) {
         if (spriteWork.count < spriteWork.cap) {
             for (i = 0; i < spriteWork.count; i++) {
                 if (id == spriteWork.ids[i]) return 2;
             }
-            spriteWork.vals[i] = tex;
+            spriteWork.vals[i] = txg;
             spriteWork.ids[i] = id;
             spriteWork.count++;
             return 0;
@@ -1043,9 +1038,9 @@ s32 texIdAdd(u32 tex, u16 id) {
     return -1;
 }
 
-s32 texIdSet(s32 tex, s32 id) {
+s32 texIdSet(Txg *txg, s32 id) {
     u32 i;
-    if ((u32)tex != 0 && (u16)id != 0) {
+    if (txg != NULL && (u16) id != 0) {
         for (i = 0; i < spriteWork.count; i++) {
             if ((u16)id == spriteWork.ids[i]) break;
         }
@@ -1054,14 +1049,14 @@ s32 texIdSet(s32 tex, s32 id) {
             spriteWork.ids[i] = id;
             spriteWork.count++;
         }
-        spriteWork.vals[i] = tex;
+        spriteWork.vals[i] = txg;
         return 0;
     }
     return -1;
 }
 
-s32 texIdFind(u16 id) {
-    s32 ret = 0;
+Txg *texIdFind(u16 id) {
+    Txg *ret = NULL;
     u16 *p;
     u32 i;
     SpriteWork *t = &spriteWork;
@@ -1311,7 +1306,8 @@ void spriteDraw(Sprite *obj, HSD_CObj *cobj) {
     if (obj == NULL || cobj == NULL || obj->unk6 != 0) {
         return;
     }
-    grp = (Txg *)SpriteWork_find(t, obj->id);
+    /* needs the cast: without it grp gets another register */
+    grp = (Txg *) (u32) SpriteWork_find(t, obj->id);
     if (grp != NULL) {
         u8 k = obj->idx;
         if (grp->count <= k) {
@@ -1332,7 +1328,7 @@ void spriteDraw(Sprite *obj, HSD_CObj *cobj) {
         h = obj->h << 5;
     }
     if (obj->scale && w && h) {
-        texLoad((u32)grp, obj->texFlags, x, obj->image, obj->palette);
+        texLoad(grp, obj->texFlags, x, obj->image, obj->palette);
         if ((u8)obj->flags != 0) {
             drawSetRenderMode((u8)obj->flags, -1);
         } else if (!(texTevChanged & 0x80)) {
@@ -1423,7 +1419,7 @@ void textReset(void) {
     }
 }
 
-void textDefineFont(u8 font, s32 tex, u32 layout, s32 widths) {
+void textDefineFont(u8 font, Txg *tex, u32 layout, EffGlyphWidth *widths) {
     if (textCur != NULL) {
         u8 perRow;
         if (font >= 2) {
@@ -1435,7 +1431,7 @@ void textDefineFont(u8 font, s32 tex, u32 layout, s32 widths) {
         fontTable.cell[font][1] = 0x80 / (u8)(layout >> 8);
         fontTable.cell[font][2] = perRow;
         fontTable.cell[font][3] = layout;
-        fontTable.widths[font] = (EffGlyphWidth *)widths;
+        fontTable.widths[font] = widths;
     }
 }
 
@@ -1681,15 +1677,15 @@ void textPutDepth(u8 depth) {
     }
 }
 
-void textPutFontDef(s8 font, u32 tex, u32 layout, u32 widths) {
+void textPutFontDef(s8 font, Txg *tex, u32 layout, EffGlyphWidth *widths) {
     u8 *q;
     if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x86;
-            textBuf_putWord(&textCur, tex);
+            textBuf_putWord(&textCur, (u32) tex);
             *(u32 *)textCur->cur = layout;
             textCur->cur += 4;
-            textBuf_putWord(&textCur, widths);
+            textBuf_putWord(&textCur, (u32) widths);
             if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
@@ -2352,7 +2348,7 @@ u8 *textRunCommand(TextObj *ctx, u8 *str, u8 base, HSD_CObj *cobj) {
         str += 2;
         break;
     case 0x86:
-        textDefineFont(str[1], readBytesBE(str + 2, 4), str[6], readBytesBE(str + 10, 4));
+        textDefineFont(str[1], (Txg *) readBytesBE(str + 2, 4), str[6], (EffGlyphWidth *) readBytesBE(str + 10, 4));
         str += 14;
         break;
     case 0x87:

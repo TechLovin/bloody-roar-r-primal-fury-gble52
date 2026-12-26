@@ -26,10 +26,10 @@ void *nameEntryCreate(Player *player, s32 kind) {
 
     aramFileSetCacheFlags(0x2000);
     t = packOpen("fpack/game0002.fpk", 0);
-    texIdSet(txgLoad((s32)"game/0140.txg", 0x800), 0x6D);
+    texIdSet(txgLoad("game/0140.txg", 0x800), 0x6D);
     packClose(t);
     aramFileSetCacheFlags(0);
-    p = scrCreate((s32)"game/entry00", 5, 0);
+    p = scrCreate("game/entry00", 5, 0);
     if (p != NULL) {
         p->script.threads[1].regs[0] = kind;
     }
@@ -824,7 +824,7 @@ void fightInit(FightWork *fight, s32 arg1) {
 
 void fightCreate(s32 unused0) {
     *(u32 *)&gameWork |= 0x80;
-    taskRun(scrCreate((s32) "game/game00", 3, 0));
+    taskRun(scrCreate("game/game00", 3, 0));
 }
 
 void fightSend(s32 msg) {

@@ -44,9 +44,9 @@ static inline f32 debugCam_getFovRad(DebugCam *cam) {
 }
 
 void versusTestInit(void) {
-    texIdSet(txgLoad((s32) "game/0010.txg", 0x800), 0x6A);
-    texIdSet(txgLoad((s32) "game/0070.txg", 0x800), 0x6B);
-    texIdSet(txgLoad((s32) "game/0080.txg", 0x800), 0x69);
+    texIdSet(txgLoad("game/0010.txg", 0x800), 0x6A);
+    texIdSet(txgLoad("game/0070.txg", 0x800), 0x6B);
+    texIdSet(txgLoad("game/0080.txg", 0x800), 0x69);
     versusTestCamCreate();
     versusTestGridCreate();
     versusTestCreate();

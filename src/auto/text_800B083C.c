@@ -459,10 +459,10 @@ void jobjCountTree(HSD_JObj *jobj, s32 mode) {
         break;
     case 0x10: {
         char buf[0x100] = "";
-        s32 names;
+        char **names;
         countDObjs(jobj);
-        names = (s32) objFlagNames[0];
-        strcatFlagNames((s32) buf, (s32 *) names, HSD_JObjGetFlags(jobj));
+        names = objFlagNames[0];
+        strcatFlagNames(buf, names, HSD_JObjGetFlags(jobj));
         break;
     }
     case 0xFF:
@@ -498,16 +498,16 @@ s32 gobjFreeByClass(u16 classifier) {
     return n;
 }
 
-void strcatFlagNames(s32 dst, s32 *names, u32 flags) {
+void strcatFlagNames(char *dst, char **names, u32 flags) {
     u8 i;
     u8 first = 0;
     u8 bit = 1;
     for (i = 0; i < 0x20; i++) {
         if (flags & bit) {
             if (first) {
-                strcat((char *) dst, "|");
+                strcat(dst, "|");
             }
-            strcat((char *) dst, (void *)names[i]);
+            strcat(dst, names[i]);
             first = 1;
         }
         bit <<= 1;
@@ -899,9 +899,9 @@ s32 testTxgTask(TexTest *obj, u32 taskMsg) {
     f32 *rot = &obj->rot;
     f32 st[8];
     char name[0x100];
-    u32 *tex;
+    Txg *tex;
     TxgEntry *info;
-    s32 file;
+    Txg *file;
     f32 s0, t0, s1, t1;
 
     if (taskMsg != 0) {
@@ -932,7 +932,7 @@ s32 testTxgTask(TexTest *obj, u32 taskMsg) {
         obj->state++;
         break;
     case 1:
-        tex = (u32 *) texIdFind(*no);
+        tex = texIdFind(*no);
         dbgSetPos(0x10, 0x158, 0);
         if (!(padAll.held & 0x10)) {
             dbgPrintf("TEX_ID %x:GROUP %d:TEX %d:TLUT %d:", *no, *idx, *pal, *lod);
@@ -1013,7 +1013,7 @@ s32 testTxgTask(TexTest *obj, u32 taskMsg) {
             }
         }
         if (tex != NULL) {
-            info = (TxgEntry *) texIdGetTexture(*no, *idx);
+            info = texIdGetTexture(*no, *idx);
             s0 = uv->x / (f32)info->width;
             t0 = uv->y / (f32)info->height;
             s1 = (uv->x + size->x) / (f32)info->width;
@@ -1064,10 +1064,10 @@ s32 testTxgTask(TexTest *obj, u32 taskMsg) {
                     spriteCurSetSize(size->x, size->y);
                     spriteCurClear();
                 }
-                if (*tex <= *idx) {
-                    dbgPrintfColor(0xFF0000FF, "%d ", *tex);
+                if (tex->count <= *idx) {
+                    dbgPrintfColor(0xFF0000FF, "%d ", tex->count);
                 } else {
-                    dbgPrintf("%d ", *tex);
+                    dbgPrintf("%d ", tex->count);
                 }
                 if (info->count <= *pal) {
                     dbgPrintfColor(0xFF0000FF, "%d ", info->count);
@@ -1094,9 +1094,9 @@ s32 testTxgTask(TexTest *obj, u32 taskMsg) {
             if (padAll.held & 0x100) {
                 if (padAll.pressed & 0x400) {
                     *timer = 0xB4;
-                    if (dvdSelectFile(name, (s32) "txg", 0x10) != 0) {
-                        file = txgLoad((s32) name, 0x800);
-                        if (file != 0) {
+                    if (dvdSelectFile(name, "txg", 0x10) != 0) {
+                        file = txgLoad(name, 0x800);
+                        if (file != NULL) {
                             for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
                             }
                             *msg = 0x10;
@@ -1106,9 +1106,9 @@ s32 testTxgTask(TexTest *obj, u32 taskMsg) {
                     }
                 } else if (padAll.pressed & 0x200) {
                     *timer = 0xB4;
-                    if (hostSelectFile(name, (s32) "txg", 0x10) != 0) {
-                        file = txgLoad((s32) name, 0x800);
-                        if (file != 0) {
+                    if (hostSelectFile(name, "txg", 0x10) != 0) {
+                        file = txgLoad(name, 0x800);
+                        if (file != NULL) {
                             for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
                             }
                             *msg = 0;
@@ -1211,12 +1211,12 @@ s32 testTxgTask(TexTest *obj, u32 taskMsg) {
             if (padAll.repeat & 0x200) {
                 do {
                     (*no)--;
-                } while ((u32 *) texIdFind(*no) == NULL);
+                } while (texIdFind(*no) == NULL);
             }
             if (padAll.repeat & 0x400) {
                 do {
                     (*no)++;
-                } while ((u32 *) texIdFind(*no) == NULL);
+                } while (texIdFind(*no) == NULL);
             }
         }
         break;

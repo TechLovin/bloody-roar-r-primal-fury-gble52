@@ -80,7 +80,7 @@ u32 *scrOpText(Script *script, ScrThread *thread, u32 *p) {
         t = thread->sp;
         dst = a;
         src = b;
-        textPutFontDef(t[1], (u32)dst, t[0], (u32)src);
+        textPutFontDef(t[1], (Txg *) dst, t[0], (EffGlyphWidth *) src);
         thread->sp += 2;
         break;
     }
@@ -805,8 +805,8 @@ static inline void setSpriteDigit(Obj2d *obj, u8 digit, u8 row) {
 }
 
 /* Load a texture group file and register it under a group number. */
-static inline s32 loadTexGroup(char *name, s32 group) {
-    s32 tex = txgLoad((s32) name, 0x800);
+static inline Txg *loadTexGroup(char *name, s32 group) {
+    Txg *tex = txgLoad(name, 0x800);
     texIdSet(tex, group);
     return tex;
 }
@@ -827,8 +827,8 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
     switch (op) {
     case 0:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = txgLoad((s32) p, *a);
-        texIdSet(r, (u16)*b);
+        r = (s32) txgLoad((char *) p, *a);
+        texIdSet((Txg *) r, (u16) *b);
         thread->result = r;
         for (;;) {
             if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {
@@ -1440,13 +1440,13 @@ u32 *scrOpChr(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 9:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = chrFindOther((Chr *) *a, *b);
+        r = (s32) chrFindOther((Chr *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;
     case 10:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = chrFindAttacker((Chr *) *a, *b);
+        r = (s32) chrFindAttacker((Chr *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;

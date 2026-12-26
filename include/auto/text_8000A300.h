@@ -170,7 +170,7 @@ void dbgMenuRun(DbgMenu *o);
 s32 menuAdjustValue(s16 *value, s16 min, s16 max, s32 flags);
 s32 menuAdjustNumber(s16 *value, s16 min, s16 max, s32 flags);
 s32 menuAdjustValueDir(s16 *value, s16 min, s16 max, s32 flags);
-void dbgPrintOnOff(s32 unused, s32 a);
+void dbgPrintOnOff(void *unused0, s32 a);
 void sysClearState(void);
 s16 fn_8000ABE8(s32 a);
 void pauseHold(s32 frames);

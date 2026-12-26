@@ -38,13 +38,6 @@ static s32 hsdHeapMaxNum = 4;
 static s32 hsdAudioHeapSize = 0x80000;
 
 
-typedef struct HSD_MemReport {
-    /* 0x00 */ u32 total;
-    /* 0x04 */ u32 system;
-    /* 0x08 */ u32 xfb;
-    /* 0x0C */ u32 gxfifo;
-    /* 0x10 */ u32 heap;
-} HSD_MemReport;
 static u32 FrameBuffer[3];     /* lbl_801F9A68 */
 static HSD_MemReport MemReport; /* lbl_801F9A74 */
 void HSD_InitComponent(void) {
@@ -176,7 +169,7 @@ int HSD_GetHeap(void) {
     return hsdHeap;
 }
 
-void *hsdGetMemReport(void) {
+HSD_MemReport *hsdGetMemReport(void) {
     return &MemReport;
 }
 

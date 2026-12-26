@@ -501,7 +501,7 @@ u32 *scrOpAsset(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
-        r = (s32)assetLoad((s32) p, *a);
+        r = (s32)assetLoad((char *) p, *a);
         thread->result = r;
         thread->cond = r;
         for (;;) {
@@ -515,7 +515,7 @@ u32 *scrOpAsset(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 1:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = (s32)assetLoad(*a, *b);
+        r = (s32)assetLoad((char *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;
@@ -525,7 +525,7 @@ u32 *scrOpAsset(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = assetFreeByName((s32) p, *a, *b);
+        r = assetFreeByName((char *) p, *a, *b);
         thread->result = r;
         thread->cond = r;
         for (;;) {
@@ -540,7 +540,7 @@ u32 *scrOpAsset(Script *script, ScrThread *thread, u32 *p) {
     case 4:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         q = thread->sp;
-        r = assetFreeByName(*a, *b, *q);
+        r = assetFreeByName((char *) *a, *b, *q);
         thread->result = r;
         thread->cond = r;
         thread->sp += 1;
@@ -781,7 +781,7 @@ u32 *scrOpModel(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 24:
         p = scrGetTwoOperands(script, task, &a, &b, p);
-        task->cond = task->result = camCreate(*a, *b);
+        task->cond = task->result = (s32) camCreate((Model *) *a, *b);
         break;
     case 25:
         p = scrGetTwoOperands(script, task, &a, &b, p);
@@ -831,7 +831,7 @@ u32 *scrOpMot(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 2:
         p = scrGetTwoOperands(script, task, &a, &b, p);
-        *a = ((Asset *) assetLoad((s32) p, *b | 2))->motion;
+        *a = (s32) assetLoad((char *) p, *b | 2)->motion;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -844,7 +844,7 @@ u32 *scrOpMot(Script *script, ScrThread *thread, u32 *p) {
     case 3:
         p = scrGetTwoOperands(script, task, &a, &b, p);
         q = task->sp;
-        *a = ((Asset *) assetLoad(*b, *q | 2))->motion;
+        *a = (s32) assetLoad((char *) *b, *q | 2)->motion;
         task->sp++;
         break;
     case 4:
@@ -939,7 +939,7 @@ u32 *scrOpMot(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 16:
         p = scrGetOperand(script, task, &a, p);
-        r = assetFreeByData(*a, 2);
+        r = assetFreeByData((void *) *a, 2);
         task->result = r;
         task->cond = r;
         break;
@@ -1518,7 +1518,7 @@ u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *pc) {
     switch ((*pc >> 16) & 0xFF) {
     case 0:
         pc = scrGetOperand(script, thread, &sp18, pc);
-        r = txgLoad((s32) pc, *sp18 | 8);
+        r = (s32) txgLoad((char *) pc, *sp18 | 8);
         thread->result = r;
         thread->cond = r;
         while (1) {
@@ -1533,7 +1533,7 @@ u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *pc) {
         break;
     case 1:
         pc = scrGetTwoOperands(script, thread, &sp18, &flags, pc);
-        r = txgLoad((s32) (*sp18), *flags | 8);
+        r = (s32) txgLoad((char *) *sp18, *flags | 8);
         thread->result = r;
         thread->cond = r;
         break;
@@ -1898,7 +1898,7 @@ u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc) {
     switch ((*pc >> 16) & 0xFF) {
     case 0:
         pc = scrGetOperand(script, thread, (void *)&sp18, pc);
-        r = camLoad((u32)pc, *sp18 | 1);
+        r = (s32) camLoad((char *) pc, *sp18 | 1);
         thread->result = r;
         thread->cond = r;
         while (1) {
@@ -1913,7 +1913,7 @@ u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc) {
         break;
     case 1:
         pc = scrGetTwoOperands(script, thread, (s32 **) &sp18, (s32 **) &flags, pc);
-        r = camLoad(*sp18, *flags | 1);
+        r = (s32) camLoad((char *) *sp18, *flags | 1);
         thread->result = r;
         thread->cond = r;
         break;

@@ -108,8 +108,8 @@ void menuTestOpen(u32 item) {
     case 7:
         aramFileSetCacheFlags(0x2000);
         h = packOpen("fpack/game0003.fpk", 0);
-        texIdSet(txgLoad((s32)"game/0160.txg", 0x800), 0x69);
-        texIdSet(txgLoad((s32)"game/0120.txg", 0x800), 0x68);
+        texIdSet(txgLoad("game/0160.txg", 0x800), 0x69);
+        texIdSet(txgLoad("game/0120.txg", 0x800), 0x68);
         packClose(h);
         aramFileSetCacheFlags(0);
         padConfigCreate(0);

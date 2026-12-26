@@ -26,14 +26,14 @@
 #include "sysdolphin/baselib/lobj.h"
 #include "string.h"
 
-static s32 howToTexture;
+static Txg *howToTexture;
 
 s32 howToLoad(s32 unused) {
     s32 h;
     if (gameWork.mode != 1) {
         aramFileSetCacheFlags(0x2000);
         h = packOpen("fpack/game0003.fpk", 0);
-        howToTexture = txgLoad((s32)"game/0150.txg", 0x800);
+        howToTexture = txgLoad("game/0150.txg", 0x800);
         texIdSet(howToTexture, 0x6e);
         packClose(h);
         aramFileSetCacheFlags(0);

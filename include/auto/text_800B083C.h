@@ -115,7 +115,7 @@ HSD_JObj *jobjFindNth(HSD_JObj *jobj, u32 index, s32 unused2);
 void jobjCountTree(HSD_JObj *jobj, s32 mode);
 s32 gobjFreeList(u8 pLink);
 s32 gobjFreeByClass(u16 classifier);
-void strcatFlagNames(s32 dst, s32 *names, u32 flags);
+void strcatFlagNames(char *dst, char **names, u32 flags);
 void testMenuInit(TestMenu *p, void (*draw)(), s16 x, s16 y);
 s32 padAdjustWrapV(s32 *value, s32 step, s32 count);
 s32 padAdjustClampH(s32 *value, s32 step, s32 count);

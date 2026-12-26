@@ -437,7 +437,7 @@ u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
         break;
     case 21:
         c = scrGetOperand(script, thread, &p58, c);
-        r = txgLoad((s32)c, *p58);
+        r = (s32) txgLoad((char *) c, *p58);
         thread->result = r;
         thread->cond = r;
         while (1) {
@@ -545,7 +545,7 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *pc) {
     switch ((*pc >> 16) & 0xFF) {
     case 0:
         pc = scrGetOperand(script, thread, &sp18, pc);
-        t = assetLoad((s32) pc, *sp18 | 4);
+        t = assetLoad((char *) pc, *sp18 | 4);
         if (t == 0) {
             r = 0;
         } else {

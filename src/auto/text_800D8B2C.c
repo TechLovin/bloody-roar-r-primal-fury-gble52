@@ -258,7 +258,7 @@ s32 *fxSendJointAlpha(s32 unused, Chr *chr, s32 *args) {
 
 s32 *fxStartSpark(s32 unused, Chr *chr, s32 *args) {
     s32 kind = args[0];
-    s32 h;
+    Txg *h;
     s16 *s;
     s32 *p = args;
     FxSpark *r;
@@ -273,7 +273,7 @@ s32 *fxStartSpark(s32 unused, Chr *chr, s32 *args) {
         return p;
     }
     p++;
-    h = txgLoad((s32)("chr/cmn/1100"), 0);
+    h = txgLoad("chr/cmn/1100", 0);
     {
         s32 idx = ((FxSparkArgs *)p)->path;
         if (idx >= 100) {
@@ -282,7 +282,7 @@ s32 *fxStartSpark(s32 unused, Chr *chr, s32 *args) {
         s = fxSparkPaths[idx];
     }
     for (;;) {
-        r = fxSparkCreate(chr, (Txg *) h, *s, ((FxSparkArgs *)p)->itemCount, ((FxSparkArgs *)p)->maxPoints);
+        r = fxSparkCreate(chr, h, *s, ((FxSparkArgs *)p)->itemCount, ((FxSparkArgs *)p)->maxPoints);
         if (r == NULL) {
             break;
         }
@@ -371,11 +371,11 @@ s32 *fxStartFlare(Script *script, s32 unused, s32 *args) {
     s32 *color;
     FxFlarePart *part;
     ListNode *n;
-    s32 tex;
+    Txg *tex;
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         return args + 4;
     }
-    tex = txgLoad((s32)p, 0);
+    tex = txgLoad((char *) p, 0);
     while (1) {
         s32 v = *p;
         if (!(v & 0xFF000000) || !(v & 0xFF0000) || !(v & 0xFF00) || !(v & 0xFF)) {
@@ -383,7 +383,7 @@ s32 *fxStartFlare(Script *script, s32 unused, s32 *args) {
         }
         p++;
     }
-    flare = fxFlareCreate((Txg *)tex, p[1], p[2]);
+    flare = fxFlareCreate(tex, p[1], p[2]);
     if (flare != NULL) {
         image = (s16 *)(p + 4);
         dist = (f32 *)image;
@@ -536,7 +536,7 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *args) {
     s32 flags;
     FxBolt *e;
     s32 kind = args[0];
-    s32 a;
+    Txg *a;
     MtxPtr b;
     s32 *p = args + 1;
     s32 d;
@@ -547,7 +547,7 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *args) {
         }
         return p;
     }
-    a = txgLoad((s32)("chr/cmn/1100"), 0);
+    a = txgLoad("chr/cmn/1100", 0);
     b = modelGetMappedJointMtx(chr->motion, chr->model, p[0]);
     {
         MtxPtr c = modelGetMappedJointMtx(chr->motion, chr->model, p[1]);
@@ -563,7 +563,7 @@ s32 *fxStartBolt(s32 unused, Chr *chr, s32 *args) {
             flags = 0x120001;
             break;
         }
-        e = fxBoltCreate(flags, chr, (Txg *) a, b, c);
+        e = fxBoltCreate(flags, chr, a, b, c);
     }
     if (e != NULL) {
         s32 look;
@@ -606,7 +606,7 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args) {
     s32 *q;
     s32 kind = args[0];
     s32 r;
-    s32 a;
+    Txg *a;
     s32 step;
     u32 i;
     s32 look;
@@ -618,7 +618,7 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args) {
         }
         return p;
     }
-    a = txgLoad((s32)("chr/cmn/1100"), 0);
+    a = txgLoad("chr/cmn/1100", 0);
     b = (f32 *)modelGetMappedJointMtx(chr->motion, chr->model, p[0]);
     switch (kind) {
     case 0:
@@ -629,7 +629,7 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *args) {
     n = p[1];
     step = 0x10000 / n;
     for (i = 0; i < n; i++) {
-        e = fxBoltCreate(r, chr, (Txg *) a, NULL, NULL);
+        e = fxBoltCreate(r, chr, a, NULL, NULL);
         if (e == NULL) break;
         q = p;
         switch (kind) {
@@ -702,7 +702,7 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *args) {
     FxTrailNode *n;
     FxTrailBolt *r;
     s32 i;
-    s32 id;
+    Txg *id;
 
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (*args) {
@@ -725,7 +725,7 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *args) {
         args += 2;
         break;
     }
-    id = txgLoad((s32)("chr/cmn/1100"), 0);
+    id = txgLoad("chr/cmn/1100", 0);
     r = fxTrailBoltCreate(e->flags, id, chr, e->count, e->points, e->steps);
     if (r != NULL) {
         TrailBoltDef *base = e;

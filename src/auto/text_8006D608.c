@@ -34,7 +34,7 @@ u32 *scrOpSys(Script *ctx, ScrThread *thread, u32 *p) {
         break;
     case 3:
         sprintf(buf, "sys_bp(): seq_p%08x reg_p%08x pc%08x\n", ctx, thread, p);
-        scrDebugPrint(ctx, (s32)buf);
+        scrDebugPrint(ctx, buf);
         if (SCR_MAIN(ctx)->unk30 > 0) {
             fn_8006CB4C(ctx, 0);
             fn_8006CB50(ctx, -1);
@@ -44,7 +44,7 @@ u32 *scrOpSys(Script *ctx, ScrThread *thread, u32 *p) {
         break;
     case 4:
         p += 1;
-        scrDebugPrint(ctx, (s32)p);
+        scrDebugPrint(ctx, (char *) p);
         while (1) {
             w = *p;
             if ((w & 0xFF000000) == 0 || (w & 0xFF0000) == 0 || (w & 0xFF00) == 0 || (w & 0xFF) == 0) {
@@ -92,7 +92,7 @@ static inline u32 *SeqAddr(Script *ctx, s32 offset) {
 }
 
 static inline s32 SeqOffset(Script *ctx, s32 addr) {
-    return addr - SCR_MAIN(ctx)->script.code;
+    return addr - (s32) SCR_MAIN(ctx)->script.code;
 }
 
 u32 *scrOpFlow(Script *ctx, ScrThread *task, u32 *p) {
@@ -340,7 +340,7 @@ u32 *scrOpTask(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 2:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = (s32)scrCreateFirst((s32)p, *a, *b);
+        r = (s32)scrCreateFirst((char *) p, *a, *b);
         thread->result = r;
         thread->cond = r;
         for (;;) {
@@ -353,7 +353,7 @@ u32 *scrOpTask(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = (s32)scrCreate((s32)p, *a, *b);
+        r = (s32)scrCreate((char *) p, *a, *b);
         thread->result = r;
         thread->cond = r;
         for (;;) {
@@ -367,7 +367,7 @@ u32 *scrOpTask(Script *script, ScrThread *thread, u32 *p) {
     case 4:
         t = thread->sp;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = (s32)scrCreateFirst(*a, *b, *t);
+        r = (s32)scrCreateFirst((char *) *a, *b, *t);
         thread->result = r;
         thread->cond = r;
         thread->sp += 1;
@@ -375,7 +375,7 @@ u32 *scrOpTask(Script *script, ScrThread *thread, u32 *p) {
     case 5:
         t = thread->sp;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = (s32)scrCreate(*a, *b, *t);
+        r = (s32)scrCreate((char *) *a, *b, *t);
         thread->result = r;
         thread->cond = r;
         thread->sp += 1;
@@ -480,12 +480,12 @@ u32 *scrOpInt(Script *script, ScrThread *thread, u32 *p) {
     s32 *b;
     switch ((*p >> 16) & 0xFF) {
     case 0: {
-        f64 buf[0x20];
+        char buf[0x100];
         s32 v;
         p = scrGetOperand(script, thread, &a, p);
         v = *a;
-        sprintf((char *)buf, "0x%x(%d) ", v, v);
-        scrDebugPrint(script, (s32) buf);
+        sprintf(buf, "0x%x(%d) ", v, v);
+        scrDebugPrint(script, buf);
         break;
     }
     case 1:
@@ -595,12 +595,11 @@ u32 *scrOpInt(Script *script, ScrThread *thread, u32 *p) {
         break;
     }
     case 21: {
-        s32 lo;
+        s32 lo; /* unused, but it takes 4 bytes of frame (GUESS: a leftover like this one) */
         s32 *t;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         t = thread->sp;
-        lo = *b;
-        *a = lo + (((*t - lo) * (u16)HSD_Rand()) / 65536);
+        *a = *b + (((*t - *b) * (u16)HSD_Rand()) / 65536);
         thread->cond = *a;
         thread->sp += 1;
         break;
@@ -617,7 +616,7 @@ u32 *scrOpChar(Script *script, ScrThread *thread, u32 *p) {
         char buf[0x100];
         p = scrGetOperand(script, thread, (s32 **) &a, p);
         sprintf(buf, "0x%x(%d) ", *a, *a);
-        scrDebugPrint(script, (s32) buf);
+        scrDebugPrint(script, buf);
         break;
     }
     case 1:
@@ -765,7 +764,7 @@ u32 *scrOpShort(Script *script, ScrThread *thread, u32 *pc) {
     case 0:
         pc = scrGetOperand(script, thread, &a, pc);
         n = sprintf(buf, "0x%x(%d) ", *(s16 *)a, *(s16 *)a);
-        scrDebugPrint(script, (s32) buf);
+        scrDebugPrint(script, buf);
         break;
     case 1:
         pc = scrGetTwoOperands(script, thread, &a, &b, pc);
@@ -909,7 +908,7 @@ u32 *scrOpInt64(Script *script, ScrThread *thread, u32 *pc) {
     case 0:
         pc = scrGetOperand(script, thread, (s32 **) &a, pc);
         n = sprintf(buf, "0x%x(%d) ", *a, *a);
-        scrDebugPrint(script, (s32) buf);
+        scrDebugPrint(script, buf);
         break;
     case 1:
         pc = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, pc);
@@ -1022,7 +1021,7 @@ u32 *scrOpFloat(Script *script, ScrThread *thread, u32 *p) {
     case 0:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
         sprintf(buf, "%4.2f ", *a);
-        scrDebugPrint(script, (s32) buf);
+        scrDebugPrint(script, buf);
         break;
     case 1: {
         s32 *ia;
@@ -1137,7 +1136,7 @@ u32 *scrOpPointer(Script *ctx, ScrThread *task, u32 *p) {
     case 0:
         p = scrGetOperand(ctx, task, &a, p);
         sprintf(buf, "0x%08x ", *a);
-        scrDebugPrint(ctx, (s32)buf);
+        scrDebugPrint(ctx, buf);
         break;
     case 1:
         p = scrGetTwoOperands(ctx, task, &a, &b, p);
@@ -1302,7 +1301,7 @@ u32 *scrOpIntVec(Script *script, ScrThread *thread, u32 *p) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
         sprintf(buf, "(%d,%d,%d)", a[0], a[1], a[2]);
-        scrDebugPrint(script, (s32)buf);
+        scrDebugPrint(script, buf);
         break;
     case 1:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
@@ -1514,7 +1513,7 @@ u32 *scrOpVec(Script *ctx, ScrThread *task, u32 *p) {
     case 0:
         p = scrGetOperand(ctx, task, (s32 **) &a, p);
         sprintf(buf, "(%4.2f,%4.2f,%4.2f)", a->x, a->y, a->z);
-        scrDebugPrint(ctx, (s32) buf);
+        scrDebugPrint(ctx, buf);
         break;
     case 1:
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
@@ -1713,11 +1712,11 @@ u32 *scrOpMtx(Script *ctx, ScrThread *task, u32 *p) {
     case 0:
         p = scrGetOperand(ctx, task, (s32 **) &a, p);
         sprintf(buf, "[%4.2f,%4.2f,%4.2f,%4.2f]", a[0][0], a[0][1], a[0][2], a[0][3]);
-        scrDebugPrint(ctx, (s32) buf);
+        scrDebugPrint(ctx, buf);
         sprintf(buf, "[%4.2f,%4.2f,%4.2f,%4.2f]", a[1][0], a[1][1], a[1][2], a[1][3]);
-        scrDebugPrint(ctx, (s32) buf);
+        scrDebugPrint(ctx, buf);
         sprintf(buf, "[%4.2f,%4.2f,%4.2f,%4.2f]", a[2][0], a[2][1], a[2][2], a[2][3]);
-        scrDebugPrint(ctx, (s32) buf);
+        scrDebugPrint(ctx, buf);
         break;
     case 1:
         p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);

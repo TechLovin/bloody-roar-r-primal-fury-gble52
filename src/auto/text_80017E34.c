@@ -909,10 +909,10 @@ void fn_8001A3A4(ColShape *shape, f32 *point, f32 *dst) {
     colProjectPointSide(shape, point, dst);
 }
 
-s32 txgLoad(s32 path, s32 flags) {
+Txg *txgLoad(char *path, s32 flags) {
     Asset *r = assetLoad(path, flags | 8);
     if (r == NULL) {
-        return 0;
+        return NULL;
     }
     return r->textures;
 }

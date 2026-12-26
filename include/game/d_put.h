@@ -2,9 +2,16 @@
 #define GAME_D_PUT_H
 
 #include "common.h"
+#include "auto/text_80017E34.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/pobj.h"
+
+/* The free columns at the sides of a character. */
+typedef struct EffGlyphWidth {
+    /* 0x0 */ f32 left;
+    /* 0x4 */ f32 right;
+} EffGlyphWidth;
 
 /* A sprite of the current frame, in a list per layer (spriteAlloc) or in a task's own list (spriteListAdd). */
 typedef struct Sprite {
@@ -154,17 +161,17 @@ void drawExit(void);
 void drawSetVtxDesc(HSD_VtxDescList *p);
 void texSetTevYuv(void);
 void texSetIndirect(s32 shift);
-void texLoad(u32 file, s32 texFlags, u32 texIdx, u32 image, u32 palette);
-s32 texIdGetTexture(u16 id, u32 idx);
-s32 drawScreenCopy(s32 op);
+void texLoad(Txg *file, s32 texFlags, u32 texIdx, u32 image, u32 palette);
+TxgEntry *texIdGetTexture(u16 id, u32 idx);
+void *drawScreenCopy(s32 op);
 void texSetTevMode(s32 mode);
 void drawSetRenderMode(u32 renderMode, s32 tevChange);
 void texIdTableInit(struct SpriteWork *p, u16 n);
 void texIdTableFree(struct SpriteWork *p);
 void texInitColors(struct FontTable *p);
-s32 texIdAdd(u32 tex, u16 id);
-s32 texIdSet(s32 tex, s32 id);
-s32 texIdFind(u16 id);
+s32 texIdAdd(Txg *txg, u16 id);
+s32 texIdSet(Txg *txg, s32 id);
+Txg *texIdFind(u16 id);
 void fn_800A5C18(void);
 Sprite *spriteAlloc(u32 layer, u32 noInit);
 void spriteClearLayer(u32 layer);
@@ -191,7 +198,7 @@ void spriteDraw(Sprite *obj, HSD_CObj *cobj);
 void textInit(void);
 void textExit(void);
 void textReset(void);
-void textDefineFont(u8 font, s32 tex, u32 layout, s32 widths);
+void textDefineFont(u8 font, Txg *tex, u32 layout, EffGlyphWidth *widths);
 void textFlagsAnd(u32 mask);
 void textFlagsOr(u32 flags);
 void textSetFont(u8 font);
@@ -202,7 +209,7 @@ void textPutNumber(s32 value, s32 format);
 void textPutSizeDepth(u8 width, u8 height, s8 depth);
 void textPutSize(u8 width, u8 height);
 void textPutDepth(u8 depth);
-void textPutFontDef(s8 font, u32 tex, u32 layout, u32 widths);
+void textPutFontDef(s8 font, Txg *tex, u32 layout, EffGlyphWidth *widths);
 void textPutColor(u32 color);
 void textPutRGB(u8 r, u8 g, u8 b);
 void textPutAlpha(u8 alpha);

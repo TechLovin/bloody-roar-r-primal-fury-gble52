@@ -846,7 +846,7 @@ static inline HSD_LightAnim **getLightAnims(LightSetDesc *desc) {
     return anims;
 }
 
-s32 testLightLoad(u8 gx_link, s32 name, u32 params) {
+s32 testLightLoad(u8 gx_link, char *name, u32 params) {
     LightSetDesc **p;
     HSD_GObj *w;
     HSD_LObj *lobj;
@@ -1031,7 +1031,7 @@ static inline void mobj_addFlags(HSD_MObj *mobj, u32 flags) {
     HSD_MObjCompileTev(mobj);
 }
 
-void testModelLoad(u8 gx_link, s32 name, u32 arg2) {
+void testModelLoad(u8 gx_link, char *name, u32 arg2) {
     s32 polygons[2];
     s32 vertices;
     TestModel *list;
@@ -2058,11 +2058,11 @@ static HSD_VtxDescList testCardIconVtx[4] = {
     { 0xFF, 2, 0, 4, 0, 0, NULL },
 };
 
-s32 testCardDrawBanner(s32 x, s32 y, s32 buffer, CARDStat *stat) {
+s32 testCardDrawBanner(s32 x, s32 y, u8 *buffer, CARDStat *stat) {
     Mtx mtx;
     GXTlutObj tlutObj;
     GXTexObj texObj;
-    s32 image;
+    u8 *image;
 
     if (!(stat->bannerFormat & 3)) {
         return 1;
@@ -2075,11 +2075,11 @@ s32 testCardDrawBanner(s32 x, s32 y, s32 buffer, CARDStat *stat) {
     GXInvalidateTexAll();
     image = buffer + stat->offsetBanner;
     if ((stat->bannerFormat & 3) == 1) {
-        GXInitTlutObj(&tlutObj, (void *) (buffer + stat->offsetBannerTlut), 2, 0x100);
+        GXInitTlutObj(&tlutObj, buffer + stat->offsetBannerTlut, 2, 0x100);
         GXLoadTlut(&tlutObj, 0);
-        GXInitTexObjCI(&texObj, (void *) image, 0x60, 0x20, 9, 0, 0, 0, 0);
+        GXInitTexObjCI(&texObj, image, 0x60, 0x20, 9, 0, 0, 0, 0);
     } else {
-        GXInitTexObj(&texObj, (void *) image, 0x60, 0x20, 5, 0, 0, 0);
+        GXInitTexObj(&texObj, image, 0x60, 0x20, 5, 0, 0, 0);
     }
     GXLoadTexObj(&texObj, 0);
     GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
@@ -2108,11 +2108,11 @@ s32 testCardDrawBanner(s32 x, s32 y, s32 buffer, CARDStat *stat) {
     return 0;
 }
 
-s32 testCardDrawIcon(s32 x, s32 y, s32 index, s32 buffer, CARDStat *stat) {
+s32 testCardDrawIcon(s32 x, s32 y, s32 index, u8 *buffer, CARDStat *stat) {
     Mtx mtx;
     GXTlutObj tlutObj;
     GXTexObj texObj;
-    s32 image;
+    u8 *image;
     u16 speed;
     s32 n;
 
@@ -2134,11 +2134,11 @@ s32 testCardDrawIcon(s32 x, s32 y, s32 index, s32 buffer, CARDStat *stat) {
     GXInvalidateTexAll();
     image = buffer + stat->offsetIcon[index];
     if (((stat->iconFormat >> (index * 2)) & 3) == 1) {
-        GXInitTlutObj(&tlutObj, (void *) (buffer + stat->offsetIconTlut), 2, 0x100);
+        GXInitTlutObj(&tlutObj, buffer + stat->offsetIconTlut, 2, 0x100);
         GXLoadTlut(&tlutObj, 0);
-        GXInitTexObjCI(&texObj, (void *) image, 0x20, 0x20, 9, 0, 0, 0, 0);
+        GXInitTexObjCI(&texObj, image, 0x20, 0x20, 9, 0, 0, 0, 0);
     } else {
-        GXInitTexObj(&texObj, (void *) image, 0x20, 0x20, 5, 0, 0, 0);
+        GXInitTexObj(&texObj, image, 0x20, 0x20, 5, 0, 0, 0);
     }
     GXLoadTexObj(&texObj, 0);
     GXInitTexObjLOD(&texObj, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
@@ -2489,7 +2489,7 @@ s32 testCardTask(CardMenu *m, u32 msg) {
             if (m->flags & 1) {
                 switch (m->mode) {
                 case 0:
-                    if (mcGetFree(m->chan, (s32) &m->freeBytes, (s32) &m->freeFiles) != 0) {
+                    if (mcGetFree(m->chan, &m->freeBytes, &m->freeFiles) != 0) {
                         if (testCardStats != NULL) {
                             heapFree(&mainHeap, (void *) testCardStats);
                             testCardStats = NULL;
@@ -2554,14 +2554,14 @@ s32 testCardTask(CardMenu *m, u32 msg) {
                                         testCardBuffer = NULL;
                                         m->result = 0;
                                     } else if (m->op == 3) {
-                                        if (testCardDrawBanner(0x80, 0xF0, (s32)testCardBuffer, &testCardStats[m->sel]) != 0) {
+                                        if (testCardDrawBanner(0x80, 0xF0, testCardBuffer, &testCardStats[m->sel]) != 0) {
                                             heapFree(&mainHeap, testCardBuffer);
                                             testCardBuffer = NULL;
                                             m->flags &= ~2;
                                             m->result = 0;
                                         }
                                     } else {
-                                        for (n = 0; testCardDrawIcon(n * 64 + 64, 0xF0, n, (s32)testCardBuffer, &testCardStats[m->sel]) == 0; n++) {
+                                        for (n = 0; testCardDrawIcon(n * 64 + 64, 0xF0, n, testCardBuffer, &testCardStats[m->sel]) == 0; n++) {
                                         }
                                     }
                                 } else if (--m->timer < 0) {
@@ -2672,7 +2672,7 @@ s32 testCardTask(CardMenu *m, u32 msg) {
                     }
                     break;
                 case 1:
-                    if (mcGetFree(m->chan, (s32) &m->freeBytes, (s32) &m->freeFiles) == 0) {
+                    if (mcGetFree(m->chan, &m->freeBytes, &m->freeFiles) == 0) {
                         if (m->flags & 2) {
                             if (m->result != 0) {
                                 if (--m->timer < 0) {
@@ -3512,8 +3512,8 @@ s32 testNormal(void) {
 }
 
 /* Load a texture file and register it under an id. */
-static inline s32 loadTexFile(char *name, s32 id) {
-    s32 tex = txgLoad((s32)name, 0x800);
+static inline Txg *loadTexFile(char *name, s32 id) {
+    Txg *tex = txgLoad(name, 0x800);
     texIdAdd(tex, id);
     return tex;
 }
@@ -3558,8 +3558,8 @@ void testNormalInit(void) {
     testLightCreate(1, 0x80);
     testLightCreate(2, 0x80);
     testLightCreate(3, 0x80);
-    testLightLoad(0, (s32) "stg/001/0000.dat", 0x80);
-    testModelLoad(0x14, (s32) "stg/001/0000.dat", 0);
+    testLightLoad(0, "stg/001/0000.dat", 0x80);
+    testModelLoad(0x14, "stg/001/0000.dat", 0);
     testLoadTextures();
     *taskCreate(0xF, testPrimTask, 8) = 0;
     *taskCreate(0xF, testTextTask, 8) = 0;

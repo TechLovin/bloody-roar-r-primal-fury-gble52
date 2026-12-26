@@ -18,7 +18,7 @@
 #include "game/d_put.h"
 #include "string.h"
 
-void scrInit(ScrTask *task, s32 code, s32 asset, s32 offset);
+void scrInit(ScrTask *task, char *code, Asset *asset, s32 offset);
 s32 scrTask(ScrTask *p, s32 flags);
 s32 unlockRun(s32 unused0) {
     char *str = 0;
@@ -99,7 +99,7 @@ s32 unlockRun(s32 unused0) {
         s32 ioff;
         aramFileSetCacheFlags(0x2000);
         ioff = packOpen("fpack/game0003.fpk", 0);
-        texIdSet(txgLoad((s32)"game/0160.txg", 0x800), 0x69);
+        texIdSet(txgLoad("game/0160.txg", 0x800), 0x69);
         packClose(ioff);
     }
     aramFileSetCacheFlags(0);
@@ -237,29 +237,29 @@ s32 unlockRun(s32 unused0) {
     return 1;
 }
 
-ScrTask *scrCreateFrom(s32 code, s32 offset, s32 list, s32 arg) {
+ScrTask *scrCreateFrom(char *code, s32 offset, s32 list, s32 arg) {
     ScrTask *p = (ScrTask *)taskCreate(list, scrTask, sizeof(ScrTask));
     if (p == NULL) {
         return NULL;
     }
     p->state = 0;
     p->arg = arg;
-    scrInit(p, code, 0, offset);
+    scrInit(p, code, NULL, offset);
     return p;
 }
 
-ScrTask *scrCreateFromFirst(s32 code, s32 offset, s32 list, s32 arg) {
+ScrTask *scrCreateFromFirst(char *code, s32 offset, s32 list, s32 arg) {
     ScrTask *p = (ScrTask *)taskCreateFirst(list, scrTask, sizeof(ScrTask));
     if (p == NULL) {
         return NULL;
     }
     p->state = 0;
     p->arg = arg;
-    scrInit(p, code, 0, offset);
+    scrInit(p, code, NULL, offset);
     return p;
 }
 
-ScrTask *scrCreate(s32 path, s32 list, s32 arg) {
+ScrTask *scrCreate(char *path, s32 list, s32 arg) {
     ScrTask *p = (ScrTask *)taskCreate(list, scrTask, sizeof(ScrTask));
     Asset *q;
     if (p == NULL) {
@@ -272,11 +272,11 @@ ScrTask *scrCreate(s32 path, s32 list, s32 arg) {
         taskDelete(p);
         return NULL;
     }
-    scrInit(p, q->sequence, (s32)q, 0);
+    scrInit(p, q->sequence, q, 0);
     return p;
 }
 
-ScrTask *scrCreateFirst(s32 path, s32 list, s32 arg) {
+ScrTask *scrCreateFirst(char *path, s32 list, s32 arg) {
     ScrTask *p = (ScrTask *)taskCreateFirst(list, scrTask, sizeof(ScrTask));
     Asset *q;
     if (p == NULL) {
@@ -289,18 +289,18 @@ ScrTask *scrCreateFirst(s32 path, s32 list, s32 arg) {
         taskDelete(p);
         return NULL;
     }
-    scrInit(p, q->sequence, (s32)q, 0);
+    scrInit(p, q->sequence, q, 0);
     return p;
 }
 
 void scrAlloc(Script *script, s32 threadCount, s32 globalCount, s32 stackSize);
-void scrInit(ScrTask *task, s32 code, s32 asset, s32 offset) {
+void scrInit(ScrTask *task, char *code, Asset *asset, s32 offset) {
     s32 *p = (s32 *)(code + offset);
     Script *script = &task->script;
     ScrMain *main;
     int i;
     script->code = code;
-    script->asset = (Asset *)asset;
+    script->asset = asset;
     scrAlloc(script, p[0], p[1], p[2]);
     for (i = 1; i < script->threadCount; i++) {
         script->threads[i].sp = script->stacks + script->stackSize * (script->threadCount - i);
@@ -334,10 +334,10 @@ void scrAlloc(Script *script, s32 threadCount, s32 globalCount, s32 stackSize) {
     memset(script->threads, 0, (script->threadCount * sizeof(ScrThread)) & ~3);
 }
 
-void scrDebugPrint(Script *script, s32 fmt) {
+void scrDebugPrint(Script *script, char *text) {
     ScrMain *main = SCR_MAIN(script);
     if (main->unk30 <= 0 && (main->flags & 4)) {
-        dbgPrintf((const char *)fmt);
+        dbgPrintf(text);
     }
 }
 
@@ -532,7 +532,7 @@ s32 scrTask(ScrTask *p, s32 flags) {
             assetFree(p->script.asset);
         }
         p->script.asset = NULL;
-        p->script.code = 0;
+        p->script.code = NULL;
         if (p->script.threads != NULL) {
             heapFree(&mainHeap, p->script.threads);
         }

@@ -86,7 +86,7 @@ void fightCamFindTargets(FightCam *cam, s32 unused1) {
     s32 i;
     cam->targetCount = chrCount(0);
     for (i = 0; i < cam->targetCount; i++) {
-        cam->targets[i] = (Chr *) chrFindOther(NULL, i + 1);
+        cam->targets[i] = chrFindOther(NULL, i + 1);
     }
 }
 

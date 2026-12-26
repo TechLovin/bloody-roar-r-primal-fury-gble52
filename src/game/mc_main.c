@@ -1042,7 +1042,7 @@ s32 mcBuildHeader(s32 chan, CardHeader *header, u32 flags, void *dst, s32 size) 
     return 0;
 }
 
-s32 mcGetFree(s32 chan, s32 byteNotUsed, s32 filesNotUsed) {
+s32 mcGetFree(s32 chan, s32 *byteNotUsed, s32 *filesNotUsed) {
     s32 *error;
     s32 *state;
     s32 tries;
