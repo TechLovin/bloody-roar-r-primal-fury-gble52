@@ -337,7 +337,6 @@ static inline void setExtension(char *path, const char *name, char *newExt) {
 }
 
 void *assetLoad(s32 arg0, s32 flags) {
-    extern void txgRelocate(void *, s32);
     char path[0x100];
     Asset *ent = NULL;
     void *data;

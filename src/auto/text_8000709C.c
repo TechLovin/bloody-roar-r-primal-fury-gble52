@@ -25,7 +25,6 @@
 static HSD_CObj *dbgScreenCObj;
 
 void frameLoopBegin(void) {
-    void padFlush();
     padFlush(0);
     HSD_VISetBlack(0);
     HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) padRetraceCallback);

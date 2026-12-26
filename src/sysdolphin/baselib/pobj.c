@@ -244,7 +244,6 @@ void resolveEnvelope(HSD_SList *list, HSD_EnvelopeDesc **edesc_p) {
 
 void HSD_PObjResolveRefsAll(HSD_PObj *pobj, HSD_PObjDesc *desc) {
     /* keeps the function from being inlined */
-    extern void resolveEnvelope(HSD_SList *list, HSD_EnvelopeDesc **edesc_p);
     while (pobj != NULL && desc != NULL) {
         if (pobj != NULL && desc != NULL) {
             switch (pobj->flags & 0x3000) {

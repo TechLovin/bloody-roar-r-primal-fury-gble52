@@ -332,8 +332,7 @@ Obj801657 *psStartParticleSub(void **list, s32 linkNo, s32 bank, s32 id, s32 fla
 }
 
 void psEmitParticle(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, f32 f) {
-    extern void psGenerateParticle0(s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
-    psGenerateParticle0(0, a0, a1, a2, a3, a4, a5, a6, f1, f2, f3, f4, f5, f6, f7, f8, f, a7, 1);
+    psGenerateParticle0(0, a0, a1, a2, a3, a4, a5, a6, f1, f2, f3, f4, f5, f6, f7, f8, f, (Par801657 *) a7, 1);
 }
 
 Obj801657 *psStartParticle(s32 linkNo, s32 bank, s32 id) {

@@ -58,7 +58,6 @@ static u32 drawTestColors[16] = {
     0x00FF00C0, 0x00FF00A0, 0x00FF00FF, 0x00FF00E0,
 };
 
-extern void primAddTriStrip(void *, void *, void *, void *, void *, u16, u32, s32, u16);
 
 
 s32 drawTestTask(s32 *arg0, u32 arg1) {

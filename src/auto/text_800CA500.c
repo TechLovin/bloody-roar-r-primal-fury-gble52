@@ -690,8 +690,6 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
 }
 
 u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
-    extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
-    extern u32 HSD_Rand();
     s32 *x;
     s32 *y;
     u32 *r;
@@ -898,7 +896,6 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
 }
 
 u32 *fxOpDebug(void *a, void *ctx, u32 *p) {
-    extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
     HSD_CObj *cobj;
     s32 *o1;
     u32 *o2;
@@ -1027,9 +1024,7 @@ u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p) {
     return p;
 }
 
-extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
 u32 *fxOpInt(void *unused, u8 *a1, u32 *p) {
-    extern u32 HSD_Rand(); /* used differently here than in its header */
     u32 *x;
     u32 *y;
     u32 *z;
@@ -1318,7 +1313,6 @@ u32 *fxOpChar(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *fxOpFloat(void *unused, s32 *ctx, u32 *ip) {
-    extern u32 HSD_Rand(); /* used differently here than in its header */
     f32 *a;
     f32 *b;
     f32 *c;
@@ -1466,7 +1460,6 @@ static inline void fx_vec_normalize_safe(FxVec *out, FxVec *in) {
 }
 
 static inline void fx_vec_random_dir(FxVec *out) {
-    extern u32 HSD_Rand(); /* used differently here than in its header */
     out->x = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
     out->y = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
     out->z = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
@@ -1519,8 +1512,6 @@ u32 *fxOpPointer(void *unused, void *ctx, u32 *p) {
 }
 
 u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
-    extern u32 HSD_Rand(); /* used differently here than in its header */
-    extern u32 *fxGetOperand();
     FxVec *a;
     FxVec *b;
     FxVec *c3;
@@ -1649,7 +1640,6 @@ u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
 }
 
 u32 *fxOpMtx(void *unused, void *ctx, u32 *p) {
-    extern u32 *fxGetOperand();
     FxMtxArg *a;
     FxMtxArg *b;
     FxMtxArg *c6;
@@ -1774,9 +1764,6 @@ static inline HSD_DObj *fx_part_first_dobj(ModelJoint *part) {
 }
 
 u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
-    extern s32 modelGetMappedJointMtx(void *arg0, Model *arg1, s32 arg2); /* used differently here than in its header */
-    extern void modelUpdate(void *);
-    extern void modelSetupMtx(void *);
     s32 *a;
     s32 *b;
     u32 *q;
@@ -2418,7 +2405,6 @@ static inline void d4_vec4_mul(D4Vec4 *d, f32 k) {
 }
 
 static inline void d4_vec4_random(D4Vec4 *d, f32 lo, f32 hi) {
-    extern u32 HSD_Rand(); /* used differently here than in its header */
     d->x = lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
     d->y = lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
     d->z = lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
@@ -2472,8 +2458,6 @@ static inline void d4_mtx_add_col(f32 (*m)[4], s32 col, D4Vec *v) {
 }
 
 u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
-    extern s32 modelGetMappedJointMtx(void *arg0, Model *arg1, s32 arg2); /* used differently here than in its header */
-    extern u32 HSD_Rand(); /* used differently here than in its header */
     s32 *a;
     f32 *b;
     f32 pos[3];
@@ -3471,7 +3455,6 @@ static inline void d4_slot_mark_used(D4Slot *slot) {
 }
 
 u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
-    extern u32 HSD_Rand(); /* used differently here than in its header */
     s32 *a;
     s32 *b;
     u32 kind;
@@ -4446,7 +4429,6 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
 }
 
 u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
-    extern s32 psStartGenerator();
     D4Obj *obj = (D4Obj *)arg0;
     u32 kind = (*p >> 16) & 0xFF;
     D7DE4Obj *o;
@@ -4464,7 +4446,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     case 0:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         p = fxGetOperand((s32 *)ctx, (s32 **)&c, p);
-        r = psStartGenerator(*a, *b, *c);
+        r = (s32) psStartGenerator(*a, *b, *c);
         *(s32 *)(ctx + 0x5C) = r;
         *(s32 *)(ctx + 0x58) = r;
         break;

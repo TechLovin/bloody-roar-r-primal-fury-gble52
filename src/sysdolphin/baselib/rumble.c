@@ -186,7 +186,6 @@ s32 HSD_PadRumbleInterpret1(SeqState *s, u8 *out) {
     return 0;
 }
 void HSD_PadRumbleInterpret(void) {
-    extern s32 HSD_PadRumbleInterpret1(N151 *, u8 *);
     N151 **pool;
     E151 *e;
     N151 *n;
@@ -200,7 +199,7 @@ void HSD_PadRumbleInterpret(void) {
         e->prev = e->raw;
         for (n = e->list; n != NULL; n = next) {
             next = n->next;
-            if (HSD_PadRumbleInterpret1(n, &e->prev) != 0) {
+            if (HSD_PadRumbleInterpret1((SeqState *) n, &e->prev) != 0) {
                 q = (N151 *)&e->list;
                 while (q->next != n) {
                     q = q->next;

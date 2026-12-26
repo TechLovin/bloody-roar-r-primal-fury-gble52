@@ -55,7 +55,7 @@ void padInit(void);
 void padRetraceCallback(s32 unused0);
 void padSetDefaultConfig(PadConfig *arg0);
 PadConfig *padSetConfig(); /* no parameter list: callers pass different arguments */
-void padFlush(void);
+void padFlush(s32 unused0);
 void padClear(void);
 void padUpdate(void);
 void dbgPrintPad(PadInput *pad);

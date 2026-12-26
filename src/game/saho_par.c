@@ -147,7 +147,6 @@ s32 parTask(St588 *arg0, u32 arg1) {
 }
 
 void parKillGame(void) {
-    extern void psKillParticle(); /* used differently here than in its header */
     void *next;
     void *nextGen;
     int i;

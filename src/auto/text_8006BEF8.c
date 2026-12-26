@@ -19,7 +19,7 @@
 #include "string.h"
 
 void scrInit(ScrTask *task, s32 code, s32 asset, s32 offset);
-extern s32 scrTask();
+s32 scrTask(ScrTask *p, s32 flags);
 s32 unlockRun(s32 unused0) {
     char *str = 0;
     s32 cnt = 0;

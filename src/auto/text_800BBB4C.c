@@ -333,9 +333,9 @@ s32 hostSaveFile(u8 *arg0, void *arg1, u32 arg2, s32 arg3) {
     return 0;
 }
 
+BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2);
+void hostFreeDir(FNode *arg0);
 s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
-    extern BcNode *hostReadDir(char *, s32, s32);
-    extern void hostFreeDir(BcNode *);
     typedef struct {
         u32 flags;
         char pad[0x20];
@@ -348,7 +348,7 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
     char *c;
     char buf[0x100];
     if (hostDirRoot == NULL && !(arg2 & 1)) {
-        hostDirRoot = hostReadDir("", arg1, 0);
+        hostDirRoot = hostReadDir((char *) (""), (char *) arg1, 0);
     }
     node = hostDirRoot;
     y = 0x1C;
@@ -415,7 +415,7 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
                 strcpy(arg0, node->name);
                 strcat(arg0, entries[node->sel].name);
                 if (!(arg2 & 0x10)) {
-                    hostFreeDir(hostDirRoot);
+                    hostFreeDir((FNode *) hostDirRoot);
                     hostForgetDir();
                 }
                 return 1;
@@ -529,9 +529,9 @@ void hostFreeDir(FNode *arg0) {
     }
 }
 
+MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2);
+void dvdFreeDir(FNode *arg0);
 s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
-    extern MenuNode *dvdReadDir(const char *, s32, s32);
-    extern void dvdFreeDir(MenuNode *);
     typedef struct {
         s32 unk0;
         s32 type;
@@ -545,7 +545,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     char buf[0x100];
 
     if (dvdDirRoot == NULL && !(flags & 1)) {
-        dvdDirRoot = dvdReadDir("", unused, 0);
+        dvdDirRoot = dvdReadDir((char *) (""), (char *) unused, 0);
     }
     node = dvdDirRoot;
     y = 0x1c;
@@ -612,7 +612,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                 strcpy(out, (const char *) node->path);
                 strcat(out, entries[node->sel].name);
                 if (!(flags & 0x10)) {
-                    dvdFreeDir(dvdDirRoot);
+                    dvdFreeDir((FNode *) dvdDirRoot);
                     dvdForgetDir();
                 }
                 return 1;

@@ -143,8 +143,8 @@ static inline FxTrail *FxTrail_setBuffers(FxTrail *p, s32 items) {
     return p;
 }
 
+s32 fxTrailTask(FxTrail *arg0, u32 arg1);
 FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps) {
-    extern void fxTrailTask(void);
     HSD_GObj *h;
     f32 z;
     s32 pad[6];
@@ -203,8 +203,8 @@ static void Trail_SplinePoint(Vec *prev, Vec *cur, Vec *pos, Vec *o, f32 t, f32 
     Trail_VecAdd((Vec *)&v, (Vec *)&w, o);
 }
 
+void fxTrailAddPoint(FxTrail *a);
 s32 fxTrailTask(FxTrail *arg0, u32 arg1) {
-    extern void fxTrailAddPoint(FxTrail *);
     if (arg1 != 0) {
         u32 f;
         if (arg1 & 1) {
@@ -625,7 +625,7 @@ void fxTrailFree(void *data) {
     taskDelete(data);
 }
 
-extern s32 fxTrailMultiTask(FxTrailMulti *, u32);
+s32 fxTrailMultiTask(FxTrailMulti *arg0, u32 arg1);
 FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s32 points, s32 steps) {
     s32 off;
     HSD_GObj *temp;
@@ -1043,9 +1043,9 @@ static inline Vec *Trail_AllocBuffers(s32 count, s32 points, s32 steps) {
     return buf;
 }
 
+void fxTrailClawGXProc(HSD_GObj *gobj, u32 pass);
 #pragma scheduling on
 FxTrailClaw *fxTrailClawCreate(s32 tex, Chr *owner, MtxPtr mtx, s32 count, s32 points, s32 steps) {
-    extern void fxTrailClawGXProc();
     Vec *buf;
     Vec *next;
     HSD_GObj *id;
@@ -1088,9 +1088,9 @@ FxTrailClaw *fxTrailClawCreate(s32 tex, Chr *owner, MtxPtr mtx, s32 count, s32 p
     }
     return o;
 }
+void fxTrailClawAddPoint(FxTrailClaw *o);
 #pragma scheduling reset
 s32 fxTrailClawTask(FxTrailClaw *o, u32 flags) {
-    extern void fxTrailClawAddPoint(FxTrailClaw *);
     Vec dir;
     Vec unit;
     Vec cur;
@@ -1300,8 +1300,7 @@ void fxTrailClawSetupGX(s32 arg0, FxTrailClaw *ctx) {
     fogOff();
 }
 
-extern void fxTrailClawSetupGX(s32, FxTrailClaw *);
-extern void fxTrailClawDraw(FxTrailClaw *);
+void fxTrailClawDraw(FxTrailClaw *ctx);
 void fxTrailClawGXProc(HSD_GObj *gobj, u32 pass) {
     FxTrailClaw *ctx;
     FxTrailClaw *p;
@@ -1381,8 +1380,8 @@ void fxTrailClawFree(void *data) {
     taskDelete(data);
 }
 
+s32 fxTrailGlowTask(FxTrailGlow *arg0, u32 arg1);
 FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 steps) {
-    extern void fxTrailGlowTask(void);
     FxTrailItem *n;
     HSD_GObj *h;
     FxTrailGlow *p;
@@ -1437,8 +1436,8 @@ FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 s
     return p;
 }
 
+void fxTrailGlowAddPoint(FxTrailGlow *a, FxTrailItem *b);
 s32 fxTrailGlowTask(FxTrailGlow *arg0, u32 arg1) {
-    extern void fxTrailGlowAddPoint(FxTrailGlow *, FxTrailItem *);
     FxTrailNode *n;
 
     if (arg1 != 0) {
@@ -1712,8 +1711,8 @@ void fxTrailGlowFree(void *data) {
     taskDelete(data);
 }
 
+s32 fxTrailBoltTask(FxTrailBolt *arg0, u32 arg1);
 FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 points, s32 steps) {
-    extern void fxTrailBoltTask(void);
     FxTrailItem *n;
     HSD_GObj *h;
     FxTrailBolt *p;
@@ -1768,8 +1767,8 @@ FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 po
     return p;
 }
 
+void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b);
 s32 fxTrailBoltTask(FxTrailBolt *arg0, u32 arg1) {
-    extern void fxTrailBoltAddPoint(FxTrailBolt *, FxTrailItem *);
     FxTrailItem *it;
     f32 *py;
     f32 *pz;
@@ -2137,7 +2136,7 @@ FxTrailParticle *fxTrailParticleCreate(Chr *owner, s32 linkNo, s32 bank, s32 id)
     return r;
 }
 
-extern void fxTrailParticleAdd();
+void fxTrailParticleAdd(FxTrailParticle *s);
 s32 fxTrailParticleTask(FxTrailParticle *o, u32 arg1) {
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -2285,7 +2284,7 @@ void fxTrailParticleAdd(FxTrailParticle *s) {
 }
 
 void fxTrailParticleAddGenerator(FxTrailParticle *s) {
-    void *psStartGenerator(s16, s16, s16);
+
     HSD_Generator *gen;
 
     gen = psStartGenerator(s->linkNo, s->bank, s->id);

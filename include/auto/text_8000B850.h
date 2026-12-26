@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-void fileInit(void);
+void fileInit(s32 unused0);
 s32 fileGetMode(void);
 s32 F_Load(s32 arg0, s32 arg1);
 s32 F_LoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

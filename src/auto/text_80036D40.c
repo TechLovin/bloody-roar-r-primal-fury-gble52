@@ -509,7 +509,7 @@ s32 dbgGameMenu1(u8 *arg0, u16 arg1) {
     return 0;
 }
 
-void dbgInitViewerMenu() {
+void dbgInitViewerMenu(s32 unused0) {
     dbgOptions[0x2B] = 1;
     dbgOptions[0x2C] = 1;
     dbgOptions[0x2D] = 0;
@@ -693,8 +693,8 @@ s32 dbgViewerMenuItem(char *p, u16 cmd) {
     return 0;
 }
 
+s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1);
 s32 dbgRunPadMenu(s32 arg0) {
-    extern void dbgPadMenu(void *, s32);
     S38A74 s;
 
     s.a = 0;
@@ -707,7 +707,7 @@ s32 dbgRunPadMenu(s32 arg0) {
         sysWork.padCount = frameWait();
         while (sysWork.padCount != 0) {
             padUpdate();
-            dbgPadMenu(&s, 0);
+            dbgPadMenu((Obj38B48 *) &s, 0);
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);

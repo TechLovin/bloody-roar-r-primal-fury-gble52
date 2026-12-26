@@ -43,8 +43,7 @@ s32 objHeapGetFree(void) {
     if (objHeap.top != 0) {
         return objHeap.remain;
     }
-    HSD_GetHeap();
-    return OSCheckHeap();
+    return OSCheckHeap(HSD_GetHeap());
 }
 
 s32 objAllocGetUsed(void) {
@@ -121,8 +120,7 @@ void *HSD_ObjAlloc(HSD_ObjAllocData *data) {
             if (heap->top != 0) {
                 remain = heap->remain;
             } else {
-                HSD_GetHeap();
-                remain = OSCheckHeap();
+                remain = OSCheckHeap(HSD_GetHeap());
             }
             if (remain <= data->heap_limit_size) {
                 data->heap_limit_num = data->used + data->free;
@@ -131,8 +129,7 @@ void *HSD_ObjAlloc(HSD_ObjAllocData *data) {
             if (heap->top != 0) {
                 remain = heap->remain;
             } else {
-                HSD_GetHeap();
-                remain = OSCheckHeap();
+                remain = OSCheckHeap(HSD_GetHeap());
             }
             if (remain > data->heap_limit_size) {
                 data->heap_limit_num = -1;

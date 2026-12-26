@@ -31,12 +31,6 @@
 static s32 attractMovieToggle;
 
 void main(void) {
-    extern s32 fxViewRun(); /* used differently here than in its header */
-    extern s32 menuTestRun(); /* used differently here than in its header */
-    extern s32 movieMenuRun(); /* used differently here than in its header */
-    extern s32 sndMenuRun(); /* used differently here than in its header */
-    extern void dbgInitViewerMenu(); /* used differently here than in its header */
-    extern void fileInit(); /* used differently here than in its header */
     s32 *state;
     SysWork *g;
     s16 *p;

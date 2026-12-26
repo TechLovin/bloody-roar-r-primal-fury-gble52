@@ -9,7 +9,7 @@ void dbgInitGameMenu(s32 arg0, s32 arg1, s32 arg2);
 s32 dbgRunGameMenu(s32 arg0);
 s32 dbgGameMenu0(void *arg0, u16 arg1);
 s32 dbgGameMenu1(u8 *arg0, u16 arg1);
-void dbgInitViewerMenu(void);
+void dbgInitViewerMenu(s32 unused0);
 s32 dbgRunViewerMenu(s32 arg0);
 s32 dbgViewerMenu(u8 *arg0, u32 arg1);
 s32 dbgViewerMenuItem(char *p, u16 cmd);

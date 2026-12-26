@@ -2674,7 +2674,6 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
     SelA *p = (SelA *)((u8 *)arg0 + 0xAC);
     u8 *rt = (u8 *)&menuWork;
     s32 sel;
-    extern s32 menuHighlightItem(void *, s32, s32);
     if (FLD(arg0, 0x1DC, u32) & 1) {
         optionsLoadVoices(arg0, arg1);
         return 1;
@@ -2692,7 +2691,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
                 p->cursor = p->cursor - 1;
                 if (p->cursor < 1) p->cursor = 9;
             } while (p->cursor == 5);
-            menuHighlightItem(arg0, 0, arg1);
+            menuHighlightItem(arg0, 0, (void *) arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
             if (p->cursor == 7) {
@@ -2710,7 +2709,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
                 p->cursor = p->cursor + 1;
                 if (p->cursor > 9) p->cursor = 1;
             } while (p->cursor == 5);
-            menuHighlightItem(arg0, 0, arg1);
+            menuHighlightItem(arg0, 0, (void *) arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
             if (p->cursor == 7) {
@@ -2740,7 +2739,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
         sndRequest(0x303, -1, 0x7F00, 0);
         sndRequest(0x300, 5, 0x7F00, 0);
         p->cursor = 9;
-        menuHighlightItem(arg0, 0, arg1);
+        menuHighlightItem(arg0, 0, (void *) arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
         q = p->f4C;

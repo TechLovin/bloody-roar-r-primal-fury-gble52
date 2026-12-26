@@ -30,7 +30,7 @@ typedef struct { u8 pad[0x34]; u32 length; u8 pad2[4]; } FileInfoTmp;
 static s16 fileAccessMode;
 s32 osHeapBlockCount;
 
-void fileInit() {
+void fileInit(s32 unused0) {
     M2C_UNK F_SetMode();
     F_SetMode();
     fcacheInit(0, 0);
@@ -289,7 +289,7 @@ s32 osHeapGetCount(void) {
 #pragma push
 #pragma dont_inline on
 s32 osHeapAlloc(s32 arg0) {
-    s32 r = (s32) (OSAllocFromHeap((OSHeapHandle) HSD_GetHeap(), arg0));
+    s32 r = (s32) (OSAllocFromHeap(HSD_GetHeap(), arg0));
     osHeapBlockCount++;
     return r;
 }
@@ -299,7 +299,7 @@ s32 osHeapAlloc(s32 arg0) {
 #pragma dont_inline on
 void osHeapRelease(void *arg0) {
     osHeapBlockCount -= 1;
-    OSFreeToHeap((OSHeapHandle) HSD_GetHeap(), arg0);
+    OSFreeToHeap(HSD_GetHeap(), arg0);
 }
 #pragma pop
 

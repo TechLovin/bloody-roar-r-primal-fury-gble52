@@ -25,11 +25,9 @@
 #include "dolphin/vi.h"
 #include "string.h"
 
-s32 movieMenuRun() {
+s32 movieMenuRun(s32 unused0) {
     struct { s32 w[7]; s32 a; s32 tail[2]; } s;
-    s32 pad;
 
-    pad = 0;
     s.a = 0;
     drawInit(0x100, 0);
     frameInit(0);

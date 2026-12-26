@@ -1140,7 +1140,6 @@ void modelDrawFlat(HSD_GObj *gobj, u8 r, u8 g, u8 b, u8 a, s32 mode) {
     HSD_JObjDispAll((HSD_JObj *) jobj, 0, 5, 0x4000000);
 }
 
-extern s32 gobjGetRenderPass(s32);
 
 static inline void dispJObj(HSD_GObj *gobj, u32 pass) {
     u32 jobj = (u32) gobj->hsd_obj;

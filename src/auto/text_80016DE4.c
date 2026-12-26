@@ -393,7 +393,6 @@ f32 colSumPush(ColList *list) {
     return v;
 }
 
-extern void colProjectPointSide();
 f32 colProjectPoint(f32 *point, ColList *list) {
     V4_17 *dst = (V4_17 *) &sysWork.workVec[0];
     V4_17 *src = (V4_17 *)&point;

@@ -57,7 +57,6 @@ static s32 dbgMemGraph[102];
 static u32 randState;
 
 void dbgReportStats(s32 arg0) {
-    extern int OSCheckHeap(void);
     s32 var_r30;
     char sp10[4];
     char spC[4];
@@ -84,8 +83,7 @@ void dbgReportStats(s32 arg0) {
         aramFileReport(0);
         packReport(0);
     }
-    HSD_GetHeap();
-    if (OSCheckHeap() > 0) {
+    if (OSCheckHeap(HSD_GetHeap()) > 0) {
         heapCountUsed((Heap *) ((s32)mainHeap));
         heapCountFree((Heap *) mainHeap);
     }
@@ -134,7 +132,6 @@ void dbgPanic(void *fmt, ...) {
 }
 
 void *dbgInitMemGraph(void) {
-    extern u32 OSCheckHeap();
     GXColor sp8;
     f32 frac;
     f32 sum;
@@ -149,8 +146,7 @@ void *dbgInitMemGraph(void) {
         return 0;
     }
     mem = hsdGetMemReport();
-    HSD_GetHeap();
-    osHeapFree = OSCheckHeap();
+    osHeapFree = OSCheckHeap(HSD_GetHeap());
     total = (u32)(mem[0] + 0xFFFFF) >> 20;
     if (total == 0) {
         return 0;
@@ -197,7 +193,6 @@ void *dbgInitMemGraph(void) {
 }
 
 void dbgPrintMemory(void) {
-    extern u32 OSCheckHeap(void);
     u32 *p;
     u32 total;
     s32 n;
@@ -205,8 +200,7 @@ void dbgPrintMemory(void) {
     u32 v;
     if (dbgOptions[0] > 1) {
         p = hsdGetMemReport();
-        HSD_GetHeap();
-        total = OSCheckHeap();
+            total = OSCheckHeap(HSD_GetHeap());
         v = p[0] >> 10;
         if (v > 99999) v = 99999;
         dbgPrintf("TOTAL     %5.5dKB\n", v);
@@ -244,13 +238,11 @@ void dbgPrintMemory(void) {
 #define HEAP_REPORT (void)
 
 void dbgReportMemory(void) {
-    extern u32 OSCheckHeap(void);
     u32 *p;
     u32 total;
     if (dbgOptions[0] > 1) {
         p = hsdGetMemReport();
-        HSD_GetHeap();
-        total = OSCheckHeap();
+            total = OSCheckHeap(HSD_GetHeap());
         HEAP_REPORT(p[0] >> 10);
         HEAP_REPORT((p[1] + 0x80000) >> 10);
         HEAP_REPORT(p[2] >> 10);

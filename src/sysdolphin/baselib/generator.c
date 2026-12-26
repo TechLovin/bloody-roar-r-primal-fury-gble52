@@ -725,9 +725,8 @@ void psRunGenerators(u32 mask) {
     }
 }
 
-extern void *psStartGenerator();
 void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
-    u8 *r = (u8 *)psStartGenerator();
+    u8 *r = (u8 *)psStartGenerator(a, b, c);
     if (r == NULL) {
         return NULL;
     }
@@ -746,7 +745,7 @@ void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
     return r;
 }
 
-void *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
+HSD_Generator *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
     HSD_Generator *gp;
     HSD_psTexGroup *group;
     f32 len;
@@ -887,9 +886,8 @@ void *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
     return gp;
 }
 
-extern void *psStartGenerator();
 void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
-    u8 *r = (u8 *)psStartGenerator();
+    u8 *r = (u8 *)psStartGenerator(a, b, c);
     if (r == NULL) {
         return NULL;
     }

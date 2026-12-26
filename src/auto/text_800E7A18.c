@@ -72,7 +72,6 @@ s32 movieAudioStreamRight(u16 *arg0, u32 arg1) {
 extern s32 sndStreamAllocEx(s32, void *, s32, s32, s32, u8, s32, s32, s32, s32, s32, void *, s32, s32);
 extern void sndStreamMixParameterEx(s32, s32, u8, s32, s32, s32);
 void movieAudioInit(void) {
-    extern void (*movieOldDMACallback)();
     s32 ints;
     s32 v2, v1;
     s32 i;
@@ -183,7 +182,6 @@ static inline s32 currentBuffer(s32 *fb) {
 
 /* Undoes movieAudioInit: frees the streams and their buffers, restores the DMA callback. */
 static inline void stopMovieAudio(void) {
-    extern void sndStreamFree();
     s32 ints;
 
     sndStreamFree(movieStreamLeft);
@@ -231,7 +229,6 @@ static inline void waitMovieFile(char *name) {
 
 /* Plays a movie; returns 1 if the player skipped it. */
 s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
-    extern void sndStreamFree();
     extern s32 discErrorCheck();
     s32 flip;
     s32 drops;
@@ -470,7 +467,6 @@ s32 movieDrawTask(s32 *arg0, u32 arg1) {
 
 s32 moviePlayTask(void *arg0, s32 arg1) {
     typedef struct S { s32 state; u32 flags; s16 h; s16 pad; s32 pad2[3]; s32 idx; s32 pad3; s32 c20; s32 c24; } S;
-    extern void sndStreamFree();
     S *p = (S *)arg0;
     MovieInfo *base = movieInfos;
     MovieInfo *e;

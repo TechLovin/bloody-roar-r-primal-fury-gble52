@@ -63,8 +63,6 @@ void dbgSelectLoad(void) {
 }
 
 s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
-    extern void viewCamCreate();
-    extern void viewLightCreate();
     SelectLoader *loader = (SelectLoader *)self;
     s32 i;
 

@@ -445,7 +445,6 @@ s32 pauseUpdate(PadInput *pad) {
 }
 
 void sysInitHSD(void) {
-    extern void GXInit(void *, s32);
     u8 sp[4];
     GXRenderModeObj *p = &GXNtsc480IntDf;
     HSD_SetInitParameter(0, 0x40000);

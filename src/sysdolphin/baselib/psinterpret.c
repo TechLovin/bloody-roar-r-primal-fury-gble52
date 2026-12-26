@@ -90,7 +90,6 @@ void psUpdateParticleJObj(void *arg0) {
     }
 }
 
-extern double __frsqrte(double);
 
 static inline f32 ps_fabsf(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
@@ -160,7 +159,6 @@ typedef union psFloatBuf {
 } psFloatBuf;
 
                     /* user callbacks */
-extern void *psStartGenerator(s32, s32, s32);
 
 static inline f32 HSD_ClampFloat(f32 value, f32 min, f32 max) {
     if (value < min) {

@@ -26,7 +26,7 @@
 
 WinWork saveData;
 
-void saveDataClearDirty() {
+void saveDataClearDirty(s32 unused0) {
     saveData.dirty = 0;
 }
 

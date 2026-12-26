@@ -822,7 +822,6 @@ void replayStop(s32 arg0) {
 }
 
 void replayStart(s32 arg0, s32 arg1) {
-    extern void padFlush(); /* used differently here than in its header */
     ReplayEntry *b = replayData;
     ReplayCtrl *g = &replayCtrl;
     g->state = 3;
@@ -861,7 +860,6 @@ void replayStart(s32 arg0, s32 arg1) {
 
 
 void replayRestart(s32 arg0, s32 arg1) {
-    extern void padFlush(); /* used differently here than in its header */
     ReplayEntry *entries = replayData;
     ReplayCtrl *ctrl = &replayCtrl;
     ctrl->state = 3;
@@ -902,7 +900,6 @@ void fn_8003FF2C(s32 arg0) {
 }
 
 void replayEnd(void) {
-    extern void padFlush(); /* used differently here than in its header */
     s32 pad[2];
     replayCtrl.state = 0;
     replayCtrl.pos = replayLoadAll(4, 0);
@@ -1296,7 +1293,6 @@ void opponentsInit(Player *arg0, s32 arg1) {
 }
 
 void opponentsSetCurrent(s32 arg0) {
-    extern void gameFixOpponent(); /* used differently here than in its header */
     GSt *g = &gameWork;
     Player *p;
     s32 cur;
@@ -1311,7 +1307,7 @@ void opponentsSetCurrent(s32 arg0) {
     g->opponent = &p->opponents[cur];
     g->stage = g->opponent->stage;
     g->cpuChr = g->opponent->chr;
-    gameFixOpponent(arg0);
+    gameFixOpponent((s32) arg0);
 }
 
 int opponentsNext(s32 arg0) {

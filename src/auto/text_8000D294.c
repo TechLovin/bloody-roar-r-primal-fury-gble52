@@ -425,7 +425,6 @@ s32 fileReqLoadAram(s32 arg0, s32 arg1) {
 }
 
 void fileReqInit(s32 arg0) {
-    extern s32 poolCreate(s16, s32);
     if (arg0 == 0) {
         fileReqs.count = 0;
         fileReqs.max = 0;

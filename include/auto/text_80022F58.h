@@ -152,7 +152,7 @@ void gameApplyDebugMenu(u8 *arg0);
 void gameClear(s32 arg0);
 void gameStart(s32 arg0);
 void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-void gameFixOpponent(void);
+void gameFixOpponent(s32 unused0);
 void gamePreloadFight(s32 arg0);
 void gameCreateFighters(s32 arg0);
 struct Chr *gameGetChr(s32 arg0);

@@ -44,7 +44,6 @@ typedef struct __va_list_struct {
     char *reg_save_area;
 } __va_list[1];
 typedef __va_list va_list;
-extern void *__va_arg(va_list, int);
 
 #define va_start(ap, fmt) ((void)fmt, __builtin_va_info(&ap))
 
@@ -185,8 +184,8 @@ void HSD_OSInit(void) {
     OSSetArenaLo((void *) b);
 }
 
-void *HSD_GetHeap(void) {
-    return (void *) hsdHeap;
+int HSD_GetHeap(void) {
+    return hsdHeap;
 }
 
 void *hsdGetMemReport(void) {

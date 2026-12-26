@@ -251,9 +251,9 @@ HSD_CObj *versusTestCamLoad(void) {
     return o;
 }
 
+void versusTestCamOrbit(HSD_CObj *arg0, DebugCam *cam, f32 dx, f32 dy);
+void versusTestCamTrack(HSD_CObj *arg0, DebugCam *cam, f32 dx, f32 dy);
 void versusTestCamUpdate(HSD_GObj *gobj) {
-    extern void versusTestCamOrbit(HSD_CObj *, void *, f32, f32);
-    extern void versusTestCamTrack(HSD_CObj *, void *, f32, f32);
     DebugCam *cam = gobj->user_data;
     HSD_CObj *a = gobj->hsd_obj;
     s16 v;

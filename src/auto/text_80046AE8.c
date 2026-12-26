@@ -252,7 +252,7 @@ void fn_800470B0(s32 arg0, s32 unused1) {
     taskSendAll(0x200);
 }
 
-extern s32 stageCheckWall(Model *, s32, s32, s32);
+s32 stageCheckWall(Model *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 static inline void *getEntMtx(HSD_JObj *obj) {
     return obj->mtx;

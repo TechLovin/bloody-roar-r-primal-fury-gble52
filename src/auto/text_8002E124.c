@@ -215,7 +215,7 @@ s32 nameEntryScroll(ResultCtx *arg0) {
     return 0;
 }
 
-extern s32 nameEntryMoveLetters(F164Ctx *, s32);
+s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1);
 extern s32 nameEntryScroll();
 s32 nameEntryPutLetter(u8 *arg0, s32 arg1) {
     s32 t = *(s32 *)(arg0 + 0xD8);
@@ -415,7 +415,6 @@ char *nameEntryFormatResult(void *arg0, s32 arg1) {
 #pragma pop
 
 int nameEntrySetSizes(UnkD* p, int idx) {
-    extern s32 strlen(const char *); /* used differently here than in its header */
     Obj2d* e;
     int n;
     int m;

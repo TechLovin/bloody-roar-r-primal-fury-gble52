@@ -652,8 +652,8 @@ s32 JObjLoad(HSD_JObj *jobj, HSD_Joint *joint, HSD_JObj *parent) {
     return 0;
 }
 
+void HSD_JObjResolveRefsAll(HSD_JObj *jobj, HSD_Joint *joint);
 HSD_JObj *HSD_JObjLoadJoint(HSD_Joint *joint) {
-    extern void HSD_JObjResolveRefsAll(HSD_JObj *jobj, HSD_Joint *joint);
     HSD_JObj *jobj = jobjLoadJointSub(joint, NULL);
     HSD_JObjResolveRefsAll(jobj, joint);
     return jobj;
@@ -727,8 +727,8 @@ void HSD_JObjUnrefThis(HSD_JObj *jobj) {
     }
 }
 
+HSD_JObj *HSD_JObjGetPrev(HSD_JObj *jobj);
 void HSD_JObjRemoveAll(HSD_JObj *jobj) {
-    extern HSD_JObj *HSD_JObjGetPrev(HSD_JObj *jobj);
     HSD_JObj *prev;
     HSD_JObj *next;
     if (jobj == NULL) {

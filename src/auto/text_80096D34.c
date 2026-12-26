@@ -1268,7 +1268,6 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
 }
 
 s32 testTextTask(s32 *arg0, u32 arg1) {
-    extern void primAddDisc(void *, s32, f32 *, s32, s32, s32, s32, f32, f32);
     f32 sp10[2];
 
     if (arg1 != 0) {
@@ -1338,7 +1337,7 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
         sp10[0] = 0.9f;
         sp10[1] = 0.9f;
         primFlagsOr(1);
-        primAddDisc(&testTextDiscPos, -1, sp10, 0x20, 0x10000000, 0, 0x700, 16.0f, 0.0f);
+        primAddDisc((f32 *) &testTextDiscPos, (u32 *) (-1), sp10, 0x20, 0x10000000, 0, 0x700, 16.0f, 0.0f);
         primFlagsAnd(-2);
         if (padAll.held & 0x10) {
             if (padAll.pressed & 4) {
@@ -1396,7 +1395,6 @@ static u8 testBoneAlpha1 = 0xFF;
 static u8 testBoneAlpha2 = 0xFF;
 
 s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
-    extern void primAddDisc(f32 *, u32 *, f32 *, u8, u32, s32, u16, f32, f32);
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -2180,7 +2178,6 @@ s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
 }
 
 void testCardMenuDraw(void *arg0) {
-    extern s32 mcIsAbsent(s32);
     u8 *p = arg0;
     s32 t, n;
     CardFileEntry *e;
@@ -2948,7 +2945,6 @@ s32 hitMarkTask(S9D098 *arg0, u32 arg1) {
     return 0;
 }
 
-extern s32 hitMarkTask(S9D098 *, u32);
 void *hitMarkCreate(s32 arg0, f32 *arg1, f32 *arg2, f32 farg0, f32 farg1, f32 farg2) {
     f32 *p = (f32 *)taskCreate(0xF, hitMarkTask, 0x48);
     if (arg1 != NULL && arg2 != NULL) {
@@ -3430,7 +3426,6 @@ void *testJointCallback(u8 arg0, HSD_GObj *arg1) {
 }
 
 s32 testModelCallback(u8 arg0, HSD_GObj *arg1) {
-    extern void testModelInitData(HSD_GObj *, s32);
     s32 var_r31;
     switch (arg0) {
     case 0:
@@ -3440,13 +3435,13 @@ s32 testModelCallback(u8 arg0, HSD_GObj *arg1) {
     case 4:
         var_r31 = (s32) (HSD_ObjAlloc(&testModelAllocData));
         if (var_r31 != 0) {
-            testModelInitData(arg1, var_r31);
+            testModelInitData((u8 *) arg1, (Out98 *) var_r31);
         }
         break;
     case 5:
         var_r31 = (s32) (HSD_ObjAlloc(&testModelAllocData));
         if (var_r31 != 0) {
-            testModelInitData(arg1, var_r31);
+            testModelInitData((u8 *) arg1, (Out98 *) var_r31);
             if (arg1 != 0U) {
                 GObj_InitUserData(arg1, 3, testModelFreeData, (void *) var_r31);
             }
@@ -3675,8 +3670,6 @@ s32 testGame(void) {
 }
 
 void testGameInit(void) {
-    extern void testBoneMenuTask(void);
-    extern void testBoneTask(void);
     s32 buf[6];
     HSD_GObj *h;
     s32 *p;
@@ -3760,7 +3753,6 @@ s32 testTxgViewer(void) {
 }
 
 s32 testMemoryCard(void) {
-    extern void testCardTask(void);
     s32 *st = &sysWork.result;
     u32 *cnt;
     s32 i;
@@ -3824,7 +3816,6 @@ s32 testMemoryCard(void) {
 }
 
 s32 testMovie(void) {
-    extern void OSCheckActiveThreads(void);
     s32 *st = &sysWork.result;
     s32 i;
 
@@ -4811,7 +4802,6 @@ s32 testFaceEdit(void) {
 }
 
 void testFaceEditInit(void) {
-    extern void testBoneMenuTask(void);
     HSD_GObj *h;
     s32 *p;
     h = GObj_Create(0x9000, 0x14, 0);
@@ -5004,7 +4994,6 @@ s32 testSeqEdit(void) {
 }
 
 void testSeqEditInit(void) {
-    extern void testBoneMenuTask(void);
     HSD_GObj *h;
     s32 *p;
     h = GObj_Create(0x9000, 0x14, 0);

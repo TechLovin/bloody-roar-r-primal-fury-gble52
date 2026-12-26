@@ -16,7 +16,7 @@
  /* size 0x3C */
 
 
-extern void fightLightUpdate();
+void fightLightUpdate(LightSet *set, s32 arg1);
 void *fightLightCreate(u8 *arg0, s32 arg1) {
     extern void fightLightInit();
     s32 *p = taskCreate(0xF, fightLightTask, 0xC);
@@ -43,7 +43,7 @@ s32 fightLightTask(s32 *arg0, u32 arg1) {
         arg0[0]++;
     case 1:
         if (pauseState.active == 0) {
-            fightLightUpdate(arg0[2], arg0[1]);
+            fightLightUpdate((LightSet *) arg0[2], arg0[1]);
         }
         break;
     case 0xF0:

@@ -51,8 +51,8 @@ typedef struct Fn8004BEF4Obj { s32 state; s32 unk4; s32 timer; u8 *unkC; } Fn800
 
 typedef struct A4C328 { u8 p0[2]; u8 state; u8 locked; u8 cursorKind; u8 f5; u8 itemCount; u8 cursor; u8 p8[8]; void *arg; u8 p14[8]; s32 step; s32 f20; s32 f24; s32 f28; } A4C328;
 
+s16 pauseDebugUpdate(void *arg0, PadInput *b);
 s32 pauseDebugInit(void) {
-    extern void pauseDebugUpdate(void);
     char *p = (char *) heapAlloc((Blk **) mainHeap, 0x28);
     pauseState.update = (s32 (*)(void *, PadInput *)) pauseDebugUpdate;
     pauseState.data = p;
@@ -759,8 +759,8 @@ s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
     return 0;
 }
 
+s16 pauseMenuUpdate(A4C328 *a, PadInput *b);
 s32 pauseMenuInit(void) {
-    extern void pauseMenuUpdate(void);
     char *p = (char *) heapAlloc((Blk **) mainHeap, 0x2C);
     pauseState.update = (s32 (*)(void *, PadInput *)) pauseMenuUpdate;
     pauseState.data = p;
@@ -769,8 +769,6 @@ s32 pauseMenuInit(void) {
 }
 
 s16 pauseMenuUpdate(A4C328 *a, PadInput *b) {
-    extern void pausePadConfigTask(void);
-    extern void pauseQuitTask(void);
     DbgMenu *menu = (DbgMenu *)a;
 
     switch (a->step) {
@@ -957,8 +955,9 @@ s32 pauseMenuItem(void *arg0, u16 arg1) {
     return 0;
 }
 
+s16 trainingMenuUpdate(BRCtx *a0, PadInput *a1);
+s32 trainingMenuItem(BRCtx *a, u16 arg1);
 s32 trainingMenuInit(void) {
-    extern void trainingMenuUpdate(void);
     char *p = (char *) heapAlloc((Blk **) mainHeap, 0x44);
     pauseState.update = (s32 (*)(void *, PadInput *)) trainingMenuUpdate;
     pauseState.data = p;
@@ -979,7 +978,6 @@ s32 trainingMenuInit(void) {
 
 s16 trainingMenuUpdate(BRCtx *a0, PadInput *a1)
 {
-    extern void trainingMenuItem(void);
     DbgMenu *menu = (DbgMenu *)a0;
 
     switch (a0->step) {
@@ -1341,7 +1339,6 @@ static s32 trainingArrowAnim;
 static u16 trainingLastItem;
 
 s32 trainingMenuItem(BRCtx *a, u16 arg1) {
-    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     char buf[0x100];
     f32 size[2];
     s32 id = arg1;
@@ -1668,7 +1665,6 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
 }
 
 void trainingMenuHelp(u8 *arg0, s32 arg1, s32 arg2) {
-    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     u32 color = 0xC0C0C0FF;
     char buf[512];
 

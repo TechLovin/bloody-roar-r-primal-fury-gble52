@@ -22,7 +22,6 @@ static inline void Vec3_set(f32 *v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v
 
 static inline void Vec4_set(f32 *v, f32 x, f32 y, f32 z, f32 w) { v[0] = x; v[1] = y; v[2] = z; v[3] = w; }
 
-extern void colProjectPointSide();
 s32 colTestSet(ColSet *set, ColSet *unused, ColShape *shape) {
     s32 count = 0;
     ColShape *p = set->shapes;

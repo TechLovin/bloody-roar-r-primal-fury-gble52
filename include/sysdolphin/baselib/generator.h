@@ -154,4 +154,6 @@ void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj);
 void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj);
 void psSetCamera(HSD_CObj *cobj);
 
+HSD_Generator *psStartGenerator(s32 linkNo, s32 bank, s32 id);
+
 #endif

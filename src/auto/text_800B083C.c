@@ -906,13 +906,12 @@ void testCamSetTarget(void *arg0, void *arg1) {
 }
 
 void testCamControl(s32 arg0, s32 arg1) {
-    extern void fightCamPan(s32, f32, f32);
     s32 obj = arg0;
     if (arg1 & 1) {
         if (!(padStates[0].held & 0x10)) {
             fightCamOrbit(obj, padStates[0].stickX, padStates[0].stickY);
         } else {
-            fightCamPan(obj, 0.5 * padStates[0].stickX, 0.5 * padStates[0].stickY);
+            fightCamPan((Camera430E8 *) obj, 0.5 * padStates[0].stickX, 0.5 * padStates[0].stickY);
         }
         if (!(arg1 & 0x10)) {
             fightCamDolly(obj, 0.0f, padStates[0].analogR + padStates[1].analogR - padStates[0].analogL - padStates[1].analogL);
@@ -921,7 +920,7 @@ void testCamControl(s32 arg0, s32 arg1) {
         if (!(padStates[0].held & 0x10)) {
             fightCamOrbit(obj, padStates[0].subStickX, padStates[0].subStickY);
         } else {
-            fightCamPan(obj, 0.5 * padStates[0].subStickX, 0.5 * padStates[0].subStickY);
+            fightCamPan((Camera430E8 *) obj, 0.5 * padStates[0].subStickX, 0.5 * padStates[0].subStickY);
         }
         if (!(arg1 & 0x10)) {
             fightCamDolly(obj, 0.0f, padStates[0].analogR + padStates[1].analogR - padStates[0].analogL - padStates[1].analogL);
@@ -1298,9 +1297,8 @@ void keyRecClear(BufState *s) {
 }
 
 void keyRecAlloc(BufState *s, s32 size, u32 flags, s32 alloc) {
-    extern int heapAlloc(); /* used differently here than in its header */
     if (alloc != 0) {
-        s->data = (u32 *)heapAlloc(mainHeap, size + 4);
+        s->data = (u32 *)heapAlloc((Blk **) mainHeap, size + 4);
         s->count = size / 4;
     }
     s->flags = flags;

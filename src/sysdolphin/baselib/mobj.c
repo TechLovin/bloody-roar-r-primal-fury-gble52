@@ -140,8 +140,8 @@ void HSD_MObjSetDefaultClass(HSD_MObjInfo *info) {
     mobjDefaultClass = HSD_CLASS_INFO(info);
 }
 
+void HSD_MObjCompileTev(HSD_MObj *mobj);
 HSD_MObj *HSD_MObjLoadDesc(HSD_MObjDesc *desc) {
-    extern void HSD_MObjCompileTev(HSD_MObj *mobj);
     HSD_MObj *mobj;
     HSD_ClassInfo *info;
 

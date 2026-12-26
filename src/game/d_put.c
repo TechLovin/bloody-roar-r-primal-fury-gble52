@@ -684,13 +684,11 @@ void texMakeRipple(u8 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
 }
 
 void texSetIndirect(s32 arg0) {
-    extern void GXInitTexObj(void *, s32, u16, u16, u16, s32, s32, s32);
-    extern void GXInitTexObjLOD(void *, s32, s32, s32, s32, s32, f32, f32, f32);
     f32 m[3][4];
     f32 ind[2][3];
     f32 tmp[3][4];
 
-    GXInitTexObj(&texRippleTexObj, (s32) texRippleData, 0x40, 0x3C, 3, 0, 0, 0);
+    GXInitTexObj(&texRippleTexObj, (void *) texRippleData, 0x40, 0x3C, 3, 0, 0, 0);
     GXInitTexObjLOD(&texRippleTexObj, 1, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
     GXLoadTexObj(&texRippleTexObj, 1);
     texMakeRipple(texRippleParams[0].value, texRipplePhase, texRippleParams[2].value, texRippleParams[3].value, texRippleParams[5].value);
@@ -2904,7 +2902,6 @@ void drawSetViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 }
 
 void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    extern s32 __cvt_fp2unsigned(f32);
     f32 sx, sy, y, x, w, h, w2, h2;
     s32 pad[2];
     if (arg1 == 0) {
@@ -3053,7 +3050,6 @@ static inline s32 makeProjectionMtx(HSD_CObj *cobj, Mtx44Ptr mtx) {
 }
 
 s32 camSetupScaled(HSD_CObj *cobj) {
-    extern s32 __cvt_fp2unsigned(f32);
     GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;
     f32 mtx[4][4];
     f32 sx, sy, top, left, w, right;
@@ -4327,7 +4323,6 @@ void dbgDrawQuad(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
     primAddLineStrip((f32 *) v, arg2, 4, 6, 0x300);
 }
 
-extern void primAddTriStrip(void *, void *, void *, void *, void *, u16, u32, s32, u16);
 void dbgDrawTriangle(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
     extern void primAddTriStrip(void *, void *, s32, s32, s32, s32, s32, s32, s32);
     Vec3_ v[3];

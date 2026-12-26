@@ -160,7 +160,6 @@ void dbgSetCharSize(f32 a, f32 b) {
 #pragma push
 #pragma dont_inline on
 s32 dbgPrintf(const char *fmt, ...) {
-    extern void vsprintf(void *, const char *, void *); /* used differently here than in its header */
     Ent8D70 *e;
     VaList ap;
     if (dbgText.count >= dbgText.max - 1) {
@@ -191,7 +190,6 @@ s32 dbgPrintf(const char *fmt, ...) {
 #pragma pop
 
 s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
-    extern void vsprintf(void *, const char *, void *); /* used differently here than in its header */
     VaList ap;
     Ent8D70 *e;
     if (dbgText.count >= dbgText.max - 1) {
@@ -218,7 +216,6 @@ s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
 }
 
 s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...) {
-    extern void vsprintf(void *, const char *, void *); /* used differently here than in its header */
     VaList ap;
     Ent8D70 *e;
     if (dbgText.count >= dbgText.max - 1) {
@@ -248,7 +245,6 @@ s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...) {
 }
 
 s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
-    extern void vsprintf(void *, const char *, void *); /* used differently here than in its header */
     VaList ap;
     Ent8D70 *e;
     if (dbgText.count >= dbgText.max - 1) {

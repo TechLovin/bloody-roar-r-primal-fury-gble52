@@ -284,7 +284,6 @@ void chrUpdateModel(Chr *p, s32 arg1) {
 }
 
 void chrUpdateContact(Chr *a) {
-    extern void moveSnapToEnemy();
     Chr *b = a->enemy;
     if (b != 0 && b->model != NULL) {
         if (!(a->chrState & 0x400) && !(b->chrState & 0x400)) {

@@ -247,7 +247,6 @@ static inline void applyDrawState(u32 *d, u32 indexed) {
 }
 
 u32 *scrOpSprite(Script *script, ScrThread *thread, u32 *p) {
-    extern void spriteCurSetTex(s32, s32, s32);
     u32 *q;
     u32 *t;
     u32 *a;
@@ -405,11 +404,9 @@ static inline void SetPrimColor(u32 i, u8 r, u8 g, u8 b) {
 }
 
 u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
-    extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
     extern u32 primAddLine(PrimVec *, PrimVec *, u32, u32, u8, u16);
     extern u32 primAddSprite(u16, PrimVec *, f32 *, u32, u32, u32, void *, f32, u16);
-    extern u32 primAddTriStrip(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
     extern u32 primAddCircle(PrimVec *, u32, f32, u8, u8, u16);
     extern u32 primAddDisc(PrimVec *, u32 *, void *, f32, f32, u8, u32, u32, u16);
     u32 *d;
@@ -689,7 +686,6 @@ static inline s32 digitRow(u32 kind) {
 }
 
 u32 *scrOpMenu2D(Script *script, ScrThread *thread, u32 *p) {
-    extern void obj2dUpdate(void *);
     s32 *a;
     u32 *b;
     s32 r;
@@ -714,7 +710,7 @@ u32 *scrOpMenu2D(Script *script, ScrThread *thread, u32 *p) {
         t[4] = r;
         t[6] = 0;
         if (*b != 0) {
-            obj2dUpdate(t);
+            obj2dUpdate((Obj2d *) t);
         }
         p++;
         break;
@@ -829,7 +825,6 @@ static inline s32 loadTexGroup(char *name, s32 group) {
 }
 
 u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
-    extern s32 padConfigUpdate(s32, s32);
     s32 *a;
     s32 *b;
     s32 r;
@@ -1111,7 +1106,7 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 71:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = padConfigUpdate(*a, *b);
+        thread->cond = thread->result = padConfigUpdate((SelMenu2P *) *a, (void *) *b);
         break;
     case 72:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
@@ -1416,7 +1411,6 @@ u32 *scrOpFight(Script *script, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpChr(Script *script, ScrThread *thread, u32 *p) {
-    extern void chrFree();
     s32 *a;
     s32 *b;
     s32 r;

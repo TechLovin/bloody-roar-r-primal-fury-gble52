@@ -59,7 +59,6 @@ void hitEffectGuard(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3) {
 }
 
 void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern u8 *psStartGenerator(s32, s32, s32);
     f32 *y;
     f32 *z;
     f32 *dir;
@@ -68,7 +67,7 @@ void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     f32 *dirZ;
     f32 v;
     s32 st;
-    u8 *t;
+    HSD_Generator *t;
     LightSet *set;
     LightSlot *slot;
     HSD_LObj *lobj;
@@ -101,34 +100,34 @@ void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
                     scale = &sysWork.msgFloats[0];
                     dirY = &dir[1];
                     dirZ = &dir[2];
-                    *(f32 *)(t + 8) = *scale / 2.0f;
-                    *(f32 *)(t + 8) *= 1.8f;
-                    *(f32 *)(t + 0x24) = arg1[0];
-                    *(f32 *)(t + 0x28) = *y;
-                    *(f32 *)(t + 0x2C) = *z;
-                    *(f32 *)(t + 0x30) = *dir;
-                    *(f32 *)(t + 0x34) = *dirY;
-                    *(f32 *)(t + 0x38) = *dirZ;
+                    t->random = *scale / 2.0f;
+                    t->random *= 1.8f;
+                    t->pos.x = arg1[0];
+                    t->pos.y = *y;
+                    t->pos.z = *z;
+                    t->vel.x = *dir;
+                    t->vel.y = *dirY;
+                    t->vel.z = *dirZ;
                     t = psStartGenerator(0, 0, 3);
-                    *(f32 *)(t + 8) = *scale;
-                    *(f32 *)(t + 8) *= 1.2f;
-                    *(f32 *)(t + 0x24) = arg1[0];
-                    *(f32 *)(t + 0x28) = *y;
-                    *(f32 *)(t + 0x2C) = *z;
-                    *(f32 *)(t + 0x30) = *dir;
-                    *(f32 *)(t + 0x34) = *dirY;
-                    *(f32 *)(t + 0x38) = *dirZ;
+                    t->random = *scale;
+                    t->random *= 1.2f;
+                    t->pos.x = arg1[0];
+                    t->pos.y = *y;
+                    t->pos.z = *z;
+                    t->vel.x = *dir;
+                    t->vel.y = *dirY;
+                    t->vel.z = *dirZ;
                 }
             } else {
                 t = psStartGenerator(0, 5, 0);
                 if (t != 0) {
-                    *(f32 *)(t + 8) = sysWork.msgFloats[0];
-                    *(f32 *)(t + 0x24) = arg1[0];
-                    *(f32 *)(t + 0x28) = *y;
-                    *(f32 *)(t + 0x2C) = *z;
-                    *(f32 *)(t + 0x30) = dir[0];
-                    *(f32 *)(t + 0x34) = dir[1];
-                    *(f32 *)(t + 0x38) = dir[2];
+                    t->random = sysWork.msgFloats[0];
+                    t->pos.x = arg1[0];
+                    t->pos.y = *y;
+                    t->pos.z = *z;
+                    t->vel.x = dir[0];
+                    t->vel.y = dir[1];
+                    t->vel.z = dir[2];
                 }
             }
         }
@@ -151,12 +150,12 @@ void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void hitEffectSpark(Chr *self, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
-    extern u8 *psStartGenerator(s32, s32, s32);
     f32 *y;
     f32 *z;
     f32 *dir;
     f32 *pos = arg1;
-    u8 *t;
+    HSD_Generator *t;
+    u8 *cmd;
     LightSet *set;
     LightSlot *slot;
     HSD_LObj *lobj;
@@ -174,15 +173,15 @@ void hitEffectSpark(Chr *self, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
         if (self->actionFlags & 0x80000000) {
             t = psStartGenerator(0, 5, 8);
             if (t != 0) {
-                *(f32 *)(t + 0x24) = pos[0];
-                *(f32 *)(t + 0x28) = *y;
-                *(f32 *)(t + 0x2C) = *z;
-                *(f32 *)(t + 0x30) = dir[0];
-                *(f32 *)(t + 0x34) = dir[1];
-                *(f32 *)(t + 0x38) = dir[2];
-                t = *(u8 **)(t + 0x20);
-                t[0] = 0xE1;
-                t[1] = 1;
+                t->pos.x = pos[0];
+                t->pos.y = *y;
+                t->pos.z = *z;
+                t->vel.x = dir[0];
+                t->vel.y = dir[1];
+                t->vel.z = dir[2];
+                cmd = t->cmdList;
+                cmd[0] = 0xE1;
+                cmd[1] = 1;
             }
         } else {
             set = (LightSet *) gameWork.fight;
@@ -458,7 +457,6 @@ void chrTrailGlow(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5
 }
 
 void chrTrailParticle(Chr *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    HSD_Generator *psStartGenerator(s32, s32, s32);
     s32 pad[2];
     ChrTrailParticle *e;
     FxTrailParticle *r;

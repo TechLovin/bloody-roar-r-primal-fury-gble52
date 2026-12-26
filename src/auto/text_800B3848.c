@@ -2800,7 +2800,6 @@ void boneEnableShapes(char *arg0, s32 arg1) {
 }
 
 void boneUpdate(Model *model, Chr *arg1) {
-    extern void boneUpdatePart(void *, void *, s32, s32);
     f32 *src = boneWindForce;
     f32 *p1;
     f32 *p2;
@@ -2857,7 +2856,7 @@ void boneUpdate(Model *model, Chr *arg1) {
                     s32 wind = (s16)(arg1->index * 4 + ((s32)((u16)HSD_Rand() * 4) / 65536));
                     *(s16 *)(c + 0x58) = wind;
                 }
-                boneUpdatePart(model, chan, s, n);
+                boneUpdatePart(model, (BoneSlot *) chan, (ModelJoint *) s, n);
             }
             c += 0x80;
         }

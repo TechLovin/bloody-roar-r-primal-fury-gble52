@@ -10,7 +10,7 @@ u32 *HSD_AllocateXFB(s32 arg0, void *arg1);
 u32 HSD_AllocateFifo(s32 arg0);
 void HSD_GXInit(void);
 void HSD_OSInit(void);
-void *HSD_GetHeap(void);
+int HSD_GetHeap(void);
 void *hsdGetMemReport(void);
 s32 HSD_GetCurrentRenderPass(void);
 void HSD_StartRender(s32 arg0);

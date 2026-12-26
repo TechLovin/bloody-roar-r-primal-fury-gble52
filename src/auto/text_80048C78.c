@@ -14,6 +14,7 @@
 #include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/psinterpret.h"
 #include "sysdolphin/baselib/random.h"
@@ -214,7 +215,6 @@ static inline void normalizeVec(ShardVec *dst, ShardVec *src) {
 }
 
 s32 shardTask(ShardWork *work, u32 arg1) {
-    extern void *psStartGenerator(s32, s32, s32);
     s32 state;
     f32 mtx[3][4];
     ShardVec push;
@@ -294,13 +294,13 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                             work->rotX[n] = -work->rotX[n];
                             work->rotZ[n] = -work->rotZ[n];
                         } else if (work->bounces[n] != 0x3E8) {
-                            char *e;
+                            HSD_Generator *e;
                             work->bounces[n] = 0x3E8;
                             e = psStartGenerator(0, 0, 0xE);
-                            *(f32 *)(e + 0x24) = bone->mtx[0][3];
-                            *(f32 *)(e + 0x28) = bone->mtx[1][3];
-                            *(f32 *)(e + 0x2C) = bone->mtx[2][3];
-                            *(f32 *)(e + 8) = -6.0f;
+                            e->pos.x = bone->mtx[0][3];
+                            e->pos.y = bone->mtx[1][3];
+                            e->pos.z = bone->mtx[2][3];
+                            e->random = -6.0f;
                             psSetUserFunc((void *) ((s32)e), (s32) parUserFuncs[1]);
                             game->msgTarget = 0;
                             game->msg = 0x16;
@@ -407,7 +407,7 @@ static inline f32 absf(f32 x) {
     return result;
 }
 
-extern s32 stageBreakTask();
+s32 stageBreakTask(ShardWork *work, u32 arg1);
 s32 stageBreakCreate(char *arg0, Model *model, f32 *arg2) {
     Fx498EC *work;
     s32 i;

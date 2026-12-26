@@ -315,7 +315,6 @@ u32 packGetLength(s32 unused0) {
 }
 
 u32 packLoadFile(const char *name, void *dst) {
-    extern s32 osHeapAlloc();
     E5AC *e = (E5AC *)packFindFile(name);
     s32 heap;
     s32 buf;

@@ -323,13 +323,13 @@ void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     }
 }
 
-void gameFixOpponent() {
+void gameFixOpponent(s32 unused0) {
     GSt *g = &gameWork;
     Player *p;
     s32 a = -1;
     s32 b = -1;
     s32 cur, flag, i, found;
-    s32 pad[2];
+    s32 pad;
     if (g->players[0].state == 2) {
         a = g->players[0].chr;
         p = &g->players[0];

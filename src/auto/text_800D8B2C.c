@@ -84,7 +84,6 @@ s32 fxSendNone(s32 a, s32 b, s32 arg2) {
 }
 
 s32 *fxSendJoint(s32 a, u8 *arg1, s32 *arg2) {
-    extern u32 modelGetMappedJointMtx(void *, void *, s32);
     u32 r;
     sysWork.msgArgs[0] = *arg2;
     r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
@@ -96,7 +95,6 @@ s32 *fxSendJoint(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fxSendJointValue(s32 a, u8 *arg1, s32 *arg2) {
-    extern u32 modelGetMappedJointMtx(void *, void *, s32);
     u32 r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
     sysWork.msgPtrs[1] = (void *) r;
     if (r != 0) {
@@ -109,7 +107,6 @@ s32 *fxSendJointValue(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fxSendTwoJoints(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     sysWork.msgPtrs[2] = (void *) modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
     if ((u32) sysWork.msgPtrs[1] != 0 && (u32) sysWork.msgPtrs[2] != 0) {
@@ -147,7 +144,6 @@ static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
 }
 
 u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
-    extern u8 *psStartGenerator(s32, s32, s32);
     f32 *y;
     f32 *z;
     f32 *dir;
@@ -155,7 +151,7 @@ u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
     f32 *dirZ;
     f32 *pos;
     f32 *t;
-    u8 *o;
+    HSD_Generator *o;
     if (!(((EffFlags *)dbgOptions)->flags & 8)) {
         return b + 0xC;
     }
@@ -177,20 +173,20 @@ u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
             o = psStartGenerator(0, 0, 2);
             dirY = &dir[1];
             dirZ = &dir[2];
-            *(f32 *)(o + 8) = sysWork.msgFloats[0] / 2.0f;
-            *(f32 *)(o + 8) *= 1.8f;
-            setVector((f32 *)(o + 0x24), pos, y, z);
-            setVector((f32 *)(o + 0x30), dir, dirY, dirZ);
+            o->random = sysWork.msgFloats[0] / 2.0f;
+            o->random *= 1.8f;
+            setVector(&o->pos.x, pos, y, z);
+            setVector(&o->vel.x, dir, dirY, dirZ);
             o = psStartGenerator(0, 0, 3);
-            *(f32 *)(o + 8) = sysWork.msgFloats[0];
-            *(f32 *)(o + 8) *= 1.2f;
-            setVector((f32 *)(o + 0x24), pos, y, z);
-            setVector((f32 *)(o + 0x30), dir, dirY, dirZ);
+            o->random = sysWork.msgFloats[0];
+            o->random *= 1.2f;
+            setVector(&o->pos.x, pos, y, z);
+            setVector(&o->vel.x, dir, dirY, dirZ);
         } else {
             o = psStartGenerator(0, 5, 0);
-            *(f32 *)(o + 8) = sysWork.msgFloats[0];
-            setVector((f32 *)(o + 0x24), pos, y, z);
-            setVector((f32 *)(o + 0x30), dir, &dir[1], &dir[2]);
+            o->random = sysWork.msgFloats[0];
+            setVector(&o->pos.x, pos, y, z);
+            setVector(&o->vel.x, dir, &dir[1], &dir[2]);
         }
     }
     return b + 0xC;
@@ -795,13 +791,12 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
 #pragma pop
 
 u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
-    extern u8 *psStartGenerator(s32, s32, s32);
     s32 t = *(s32 *)arg2;
     u8 *c28 = sysWork.msgPtrs[2];
     u8 *c31 = sysWork.msgPtrs[3];
     u8 *c29 = sysWork.msgPtrs[4];
     u8 *p = arg2 + 4;
-    u8 *o;
+    HSD_Generator *o;
     u8 *s;
     f32 sp20[3];
     f32 sp14[3];
@@ -825,26 +820,26 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
     case 0:
         o = psStartGenerator(0, 0, 2);
         s = (u8 *)modelGetMappedJointMtx(*(void **)(c28 + 0x10C), *(void **)(c28 + 0x108), *(s32 *)p);
-        *(f32 *)(o + 0x24) = *(f32 *)(s + 0xC);
-        *(f32 *)(o + 0x28) = *(f32 *)(s + 0x1C);
-        *(f32 *)(o + 0x2C) = *(f32 *)(s + 0x2C);
-        vecFromPolar((f32 *)(o + 0x30), -(*(s32 *)(c31 + 0x280) + 0x8000), -((((*(s32 *)(c31 + 0x278) + (*(s32 *)(c31 + 0x190) + *(s32 *)(c31 + 0x19C))) << 16) >> 16) - 0x4000));
+        o->pos.x = *(f32 *)(s + 0xC);
+        o->pos.y = *(f32 *)(s + 0x1C);
+        o->pos.z = *(f32 *)(s + 0x2C);
+        vecFromPolar(&o->vel.x, -(*(s32 *)(c31 + 0x280) + 0x8000), -((((*(s32 *)(c31 + 0x278) + (*(s32 *)(c31 + 0x190) + *(s32 *)(c31 + 0x19C))) << 16) >> 16) - 0x4000));
         p += 4;
-        *(f32 *)(o + 8) = -(1.5f * (f32)*(s32 *)(c31 + 0x27C) + 10.0f);
-        *(f32 *)(o + 8) *= 1.8f;
+        o->random = -(1.5f * (f32)*(s32 *)(c31 + 0x27C) + 10.0f);
+        o->random *= 1.8f;
         break;
     case 1:
         o = psStartGenerator(0, 0, 2);
         s = (u8 *)modelGetMappedJointMtx(*(void **)(c28 + 0x10C), *(void **)(c28 + 0x108), *(s32 *)p);
-        *(f32 *)(o + 0x24) = *(f32 *)(s + 0xC);
-        *(f32 *)(o + 0x28) = *(f32 *)(s + 0x1C);
-        *(f32 *)(o + 0x2C) = *(f32 *)(s + 0x2C);
+        o->pos.x = *(f32 *)(s + 0xC);
+        o->pos.y = *(f32 *)(s + 0x1C);
+        o->pos.z = *(f32 *)(s + 0x2C);
         c29 = (u8 *) (*(Model **)(c29 + 0x108))->joints[0].jobj->mtx;
         vecFromPolarX(sp20, -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
-        PSMTXMultVecSR((f32 (*)[4]) c29, (Vec *) sp20, (Vec *) (o + 0x30));
-        *(f32 *)(o + 8) = -(f32)*(u32 *)(p + 0xC);
+        PSMTXMultVecSR((f32 (*)[4]) c29, (Vec *) sp20, &o->vel);
+        o->random = -(f32)*(u32 *)(p + 0xC);
         p += 0x10;
-        *(f32 *)(o + 8) *= 1.8f;
+        o->random *= 1.8f;
         break;
     case 2: {
         s16 *tbl;
@@ -864,11 +859,11 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
         }
         joint = &(*(Model **)(c29 + 0x108))->joints[v];
         o = psStartGeneratorJObj(0, 0, 2, joint->jobj);
-        *(f32 *)(o + 0x24) = *(f32 *)(o + 0x28) = *(f32 *)(o + 0x2C) = 0.0f;
-        vecFromPolarX((f32 *)(o + 0x30), -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
-        *(f32 *)(o + 8) = -*(f32 *)(p + 0xC);
-        *(f32 *)(o + 8) *= 1.8f;
-        *(u16 *)(o + 0x14) = (u16)*(u32 *)(p + 0x10);
+        o->pos.x = o->pos.y = o->pos.z = 0.0f;
+        vecFromPolarX(&o->vel.x, -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
+        o->random = -*(f32 *)(p + 0xC);
+        o->random *= 1.8f;
+        o->genLife = (u16)*(u32 *)(p + 0x10);
         p += 0x14;
         break;
     }
@@ -1067,13 +1062,12 @@ s32 *fxSendEnemyJoint(s32 a, u8 *arg1, s32 *arg2) {
     }
 
 u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
-    extern u8 *psStartGenerator(s32, s32, s32);
     u8 *mtx;
     s32 n;
-    u8 *appGen;
+    HSD_Generator *appGen;
     s32 type = args[0];
     s32 sub = args[2];
-    u8 *gen;
+    HSD_Generator *gen;
     u8 *srt;
     u32 *p = args + 1;
     s32 event;
@@ -1097,27 +1091,27 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
             gen = psStartGeneratorJObj(0, p[2], p[3], (HSD_JObj *) (modelGetMappedPart(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0])));
         } else {
             gen = psStartGenerator(0, p[2], p[3]);
-            *(f32 *)(gen + 0x24) = *(f32 *)(mtx + 0xC);
-            *(f32 *)(gen + 0x28) = *(f32 *)(mtx + 0x1C);
-            *(f32 *)(gen + 0x2C) = *(f32 *)(mtx + 0x2C);
+            gen->pos.x = *(f32 *)(mtx + 0xC);
+            gen->pos.y = *(f32 *)(mtx + 0x1C);
+            gen->pos.z = *(f32 *)(mtx + 0x2C);
         }
         if (sub == 3) {
-            *(f32 *)(gen + 0x28) = *(f32 *)(obj + 0x154);
+            gen->pos.y = *(f32 *)(obj + 0x154);
         }
         if (p[4] != 0) {
-            *(u16 *)(gen + 0x14) = p[4];
+            gen->genLife = p[4];
         }
         if (0.0f != *(f32 *)&p[5]) {
-            *(f32 *)(gen + 8) = *(f32 *)&p[5];
+            gen->random = *(f32 *)&p[5];
         }
         if (0.0f != *(f32 *)&p[6]) {
-            *(f32 *)(gen + 0x44) = *(f32 *)&p[6];
+            gen->size = *(f32 *)&p[6];
         }
         if (type % 3 == 1) {
             f32 dir[3];
             u8 *m = (u8 *)modelGetMappedJointMtx(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[7]);
             vecFromPolarX(dir, -((s32)p[8] * 16 - 0x8000), (s32)p[9] * 16 + 0x4000);
-            PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) dir, (Vec *) (gen + 0x30));
+            PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) dir, &gen->vel);
         }
         if (type >= 9) {
             if (type < 12) {
@@ -1133,7 +1127,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
                     n = 7;
                     break;
                 }
-                cmd = *(u8 **)(gen + 0x20);
+                cmd = gen->cmdList;
                 cmd[0] = 0xE1;
                 cmd[1] = p[n];
             } else {
@@ -1173,7 +1167,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
         case 4:
             event = n;
             event += sub;
-            *(u16 *)(gen + 0x14) = 0;
+            gen->genLife = 0;
             sysWork.msgPtrs[1] = gen;
             sysWork.msgArgs[0] = p[0];
             sysWork.msgArgs[1] = event + 4;
@@ -1209,10 +1203,10 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
             *(f32 *)(srt + 0xC) = *(f32 *)(obj + 0x154);
         }
         if (p[4] != 0) {
-            *(u16 *)(appGen + 0x14) = p[4];
+            appGen->genLife = p[4];
         }
         if (0.0f != *(f32 *)&p[5]) {
-            *(f32 *)(appGen + 8) = *(f32 *)&p[5];
+            appGen->random = *(f32 *)&p[5];
         }
         if (0.0f != *(f32 *)&p[6]) {
             f32 scale = *(f32 *)&p[6];
@@ -1239,7 +1233,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
         case 5:
             event = n;
             event += sub;
-            *(u16 *)(appGen + 0x14) = 0;
+            appGen->genLife = 0;
             sysWork.msgPtrs[1] = appGen;
             sysWork.msgPtrs[2] = srt;
             sysWork.msgPtrs[3] = mtx;

@@ -594,8 +594,8 @@ void fightCamDebugDraw(CamDebug *cam, s32 arg1) {
     dbgPrintf("ANG%4.2f\n", 0.0054931640625f * cam->fov);
 }
 
+void fightCamReset(Camera430E8 *cam, s32 arg1);
 s32 fightCamCheckTargets(Fn4463C *a, char *b, char *c) {
-    extern void fightCamReset(void *, s32);
     if (b == NULL) {
         return 0;
     }
@@ -647,7 +647,7 @@ s32 fightCamCheckTargets(Fn4463C *a, char *b, char *c) {
     } else {
         if (a->flags & 0x100) {
             a->flags &= 0xFFFFFEFF;
-            fightCamReset(a, 0);
+            fightCamReset((Camera430E8 *) a, 0);
             a->eyeHeightScale = 1.0f;
             a->i48 = 0;
         }
@@ -960,13 +960,11 @@ void fightCamSetMode(void *arg0, s32 arg1) {
 
 void fightCamRun(s32 *p, s32 arg1) {
     extern void fightCamDebugMove(void *, s32);
-    extern void fightCamDebugDraw(void *, s32);
     extern void fightCamUpdate(void *, s32);
-    extern void fightCamReset(void *, s32);
     if (dbgOptions[0] >= 3) {
         switch (p[1]) {
         case 2:
-            fightCamDebugDraw(p, arg1);
+            fightCamDebugDraw((CamDebug *) p, arg1);
             break;
         case 0:
         case 1:
@@ -979,7 +977,7 @@ void fightCamRun(s32 *p, s32 arg1) {
             p[0] ^= 0x20;
         }
         if (pauseState.active == 0xF || (p[0] & 0x20)) {
-            fightCamReset(p, 1);
+            fightCamReset((Camera430E8 *) p, 1);
             fightCamDebugMove(p, arg1);
             return;
         }
@@ -989,7 +987,7 @@ void fightCamRun(s32 *p, s32 arg1) {
             p[2]++;
             switch (p[1]) {
             case 3:
-                fightCamReset(p, 0);
+                fightCamReset((Camera430E8 *) p, 0);
                 break;
             case 0:
             case 1:

@@ -23,7 +23,7 @@ typedef struct WinWork {
     s32 unk8F4;
     u8 pad8F8[0x954 - 0x8F8];
 } WinWork;
-void saveDataClearDirty(void);
+void saveDataClearDirty(s32 unused0);
 void fn_80021D74(void *unused, s32 unused2);
 void recordEndGame(struct Player *p, s32 arg1);
 void recordAddWin(struct Player *p, s32 b);

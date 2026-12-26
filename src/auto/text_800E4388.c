@@ -683,7 +683,7 @@ void fxBoltSetupGX(s32 arg0) {
     fogOff();
 }
 
-extern void fxBoltDraw();
+void fxBoltDraw(Bolt *bolt, BoltVec *dir);
 void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
     f32 v[3];
     u8 *p = gobj->user_data;
@@ -716,7 +716,7 @@ void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
         }
         n = *(u8 **)(p + 0xc);
         while (*(u32 *)n != 1) {
-            fxBoltDraw(*(u32 *)n, v);
+            fxBoltDraw((Bolt *) (*(u32 *)n), (BoltVec *) v);
             n = *(u8 **)(n + 8);
         }
         HSD_StateInvalidate(-1);
@@ -801,7 +801,7 @@ void fxBoltFree(void *data) {
     taskDelete(data);
 }
 
-extern s32 fxSparkTask(E5B4C_Obj *, u32);
+s32 fxSparkTask(E5B4C_Obj *this, u32 arg1);
 
 E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     void *head;
@@ -857,9 +857,9 @@ E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return p;
 }
 
+void fxSparkInitPath(E5Owner *arg0);
+void fxSparkMove(FxSegA *a, FxSegB *b);
 s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
-    extern void fxSparkInitPath(void *);
-    extern void fxSparkMove(void *, void *);
     s32 i;
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -896,7 +896,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
     case 0: {
         E5B4C_It *it;
         E5B4C_Node *n;
-        fxSparkInitPath(this);
+        fxSparkInitPath((E5Owner *) this);
         for (n = this->list; (it = n->it) != (E5B4C_It *)1; n = n->next) {
             f32 max, min;
             if (this->flags & 0x10000) {
@@ -945,7 +945,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
         i = 0;
         for (n = this->list; (it = n->it) != (E5B4C_It *)1; n = n->next) {
             if (it->a != 0) {
-                fxSparkMove(this, it);
+                fxSparkMove((FxSegA *) this, (FxSegB *) it);
                 i++;
             }
         }
@@ -969,7 +969,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
         i = 0;
         for (n = this->list; (it = n->it) != (E5B4C_It *)1; n = n->next) {
             if (it->a != 0) {
-                fxSparkMove(this, it);
+                fxSparkMove((FxSegA *) this, (FxSegB *) it);
                 i++;
             }
         }
@@ -1153,7 +1153,7 @@ void fxSparkMove(FxSegA *a, FxSegB *b) {
 static GXColor fxSparkAmbient = { 0, 0, 0, 0 };
 static GXColor fxSparkColor = { 0xFF, 0xFF, 0xFF, 0 };
 
-void fxSparkSetupGX(void) {
+void fxSparkSetupGX() {
     /* the unused stack space below the colours does not come out with GXColor by value */
     extern void GXSetChanAmbColor(s32, GXColor *);
     extern void GXSetChanMatColor(s32, GXColor *);
@@ -1192,9 +1192,8 @@ void fxSparkSetupGX(void) {
     fogOff();
 }
 
+void fxSparkDraw(FxSegB *seg, BoltVec *dir);
 void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
-    extern void fxSparkSetupGX(void *);
-    extern void fxSparkDraw();
     f32 v[3];
     u8 *p;
     HSD_CObj *cobj;
@@ -1233,7 +1232,7 @@ void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
             n = *(u8 **)(p + 0x10);
             while ((u32)(h = *(s16 **)n) != 1) {
                 if (*h != 0) {
-                    fxSparkDraw(h, v);
+                    fxSparkDraw((FxSegB *) h, (BoltVec *) v);
                 }
                 n = *(u8 **)(n + 8);
             }

@@ -2371,7 +2371,6 @@ c2:
 #pragma push
 #pragma inline_depth(0)
 s32 mcStepSave(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
-    extern void saveDataClearDirty(); /* used differently here than in its header */
     s32 r;
     switch (arg1) {
     case 0:
@@ -2477,7 +2476,6 @@ c2:
 #pragma push
 #pragma auto_inline off
 s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
-    extern void saveDataClearDirty(); /* used differently here than in its header */
     s32 r;
     switch (arg1) {
     case 0:
@@ -2618,7 +2616,6 @@ s32 mcStepSaveAll(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
 #pragma push
 #pragma auto_inline off
 s32 mcStepCreate(McTask *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
-    extern void saveDataClearDirty(); /* used differently here than in its header */
     s32 r;
     u32 btn;
     switch (arg1) {

@@ -82,7 +82,6 @@ static inline s32 eobj_check3(HSD_JObj *o) {
     return r;
 }
 
-extern s32 gobjGetRenderPass(s32);
 
 typedef struct FileMenu {
     char names[24][24];
@@ -1031,7 +1030,7 @@ void fxViewModelMenu(u8 *arg0) {
     }
 }
 
-extern void fxViewModelUpdate();
+void fxViewModelUpdate(JointViewer *arg0);
 void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
     Model *h;
     Model *o;

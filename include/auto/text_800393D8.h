@@ -21,7 +21,7 @@ void moveUpdateTurn(Chr *arg0, s32 arg1);
 void moveUpdateJump(); /* no parameter list: callers pass different arguments */
 void moveCheckLanding(Chr *arg0, s32 arg1);
 void moveUpdateSpeed(Chr *arg0, s32 unused1);
-void moveSnapToEnemy(Chr *arg0);
+void moveSnapToEnemy(); /* no parameter list: one caller passes an extra argument */
 void movePrintPos(Chr *arg0, s32 unused);
 void movePrintSpeed(Chr *arg0, s32 unused);
 void movePrintMtx(Chr *arg0, s32 unused);

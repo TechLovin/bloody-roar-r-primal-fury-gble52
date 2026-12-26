@@ -36,9 +36,7 @@ typedef struct SND_HOOKS {
     void *(*malloc)(u32 size);
     void (*free)(void *ptr);
 } SND_HOOKS;
-extern void sndSetHooks(SND_HOOKS *hooks);
 extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize);
-extern void sndVolume(u8 volume, u16 time, u8 volGroup);
 
 void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     SND_HOOKS hooks = { HSD_AudioMalloc, HSD_AudioFree };
@@ -114,7 +112,6 @@ void audioSetVolume(s8 arg0, s32 arg1) {
     audioApplyVolume(arg1);
 }
 
-extern void sndMasterVolume(int, int, int, int);
 
 static f32 audioVolumeScale = 1.0f;
 u8 audioVolume = 127;

@@ -53,7 +53,6 @@ void aramFileTransferDone(void) {
 }
 
 void aramFileInit(s32 arg0) {
-    extern s32 poolCreate(s16, s32);
     char *p = (char *) &aramFiles;
     if (arg0 == 0) {
         char *n;

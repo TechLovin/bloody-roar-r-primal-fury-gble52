@@ -163,11 +163,8 @@ s32 sndLoadCommonBanks(s32 unused0, s32 unused1) {
     return 0;
 }
 
-extern void sndAuxCallbackPrepareReverbHI(void *);
-extern void sndAuxCallbackPrepareDelay(void *);
 extern void sndAuxCallbackReverbHI(void);
 extern void sndAuxCallbackDelay(void);
-extern void sndSetAuxProcessingCallbacks(s32, void *, void *, s32, s32, void *, void *, s32, s32);
 void sndReverbInit(void) {
     char *p = sndRequests;
     sndReverbLevel = 0;
@@ -198,7 +195,6 @@ void sndReverbOff(void) {
     sndChorusLevel = 0;
 }
 
-extern void sndAuxCallbackUpdateSettingsReverbHI(void *);
 void sndReverbSetMode(s32 arg0, s32 arg1, s32 arg2) {
     char *p = sndRequests;
     f32 t;
@@ -410,9 +406,7 @@ s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
     return arg1;
 }
 
-extern s32 sndPopGroup(s32);
 s32 sndBankUnload(void) {
-    extern s32 sndPopGroup(s32);
     void **p;
     s32 r;
     s32 pad[4];

@@ -654,7 +654,7 @@ void ipicWeightImBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     st->prevValue = value;
 }
 
-extern s32 GetAot1();
+s32 GetAot1(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx);
 void ipicAot1Block(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 sp[16];
     s32 a;
@@ -663,7 +663,7 @@ void ipicAot1Block(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 w = *(s32 *)arg3;
     u8 b = arg3[0x12];
     u8 shift = arg0[0x6CD0];
-    a = (b << shift) - GetAot1(arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
+    a = (b << shift) - GetAot1((BasisCtx *) arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
     t = hvqm4ClipTable + 0x80;
     p = dst;
     p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];

@@ -348,7 +348,6 @@ s32 chrChooseDamage(Chr *arg0, s32 arg1) {
 }
 
 s32 chrChooseGuardReaction(Chr *a, s32 arg1) {
-    extern s32 chrChooseGuard(Chr *);
     Chr *t;
     s32 r;
     if (!(a->actionFlags & 0x80000000)) {
@@ -729,7 +728,6 @@ s32 chrChooseQuick(Chr *arg0, s32 arg1) {
 }
 
 s32 chrChooseNeutral(Chr *p, s32 arg1) {
-    extern s32 chrChooseGuard();
     s32 r;
     p->stateFlags |= 0x10000000;
     if (p->moveSetFlags & 1) {
@@ -1175,7 +1173,6 @@ standing:
 }
 
 static inline s32 checkPendingAttack(Chr *p) {
-    extern s32 chrChooseGuard();
     s32 r;
     if (!(p->effectFlags & 0x80000)) {
         return -2;
