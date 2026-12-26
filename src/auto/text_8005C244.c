@@ -210,7 +210,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 typedef struct PageRange {
     /* 0x0 */ s16 start, end;
 } PageRange;
-s32 padConfigHide();
 
 #define UNLOCKS (optionData.unlockedChrs)
 /* slot 5 is never listed; 4, 7, 9 and 14 only once their bit is set */
@@ -4443,7 +4442,7 @@ s32 padConfigShow(PadPage *page, s32 unused1) {
     return 0;
 }
 
-s32 padConfigHide(PadPage *o) {
+s32 padConfigHide(PadPage *o, s32 unused1) {
     int i, j;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 13; j++) {

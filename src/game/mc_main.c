@@ -458,7 +458,7 @@ clear:
     return result;
 }
 
-void mcCheck(s32 chan) {
+s32 mcCheck(s32 chan) {
     s32 *error;
     s32 *state;
     s32 start;
@@ -500,16 +500,17 @@ void mcCheck(s32 chan) {
             break;
         }
     } while (tries != 0);
+    return result;
 }
 
-s32 mcOpen(s32 chan, s32 fileName) {
+s32 mcOpen(s32 chan, char *fileName) {
     s32 retry = 0x7FFFFFFF;
     s32 result;
     s32 fileNo;
 
     do {
         retry -= 1;
-        result = CARDOpen(chan, (char *) fileName, &mcFileInfos[chan]);
+        result = CARDOpen(chan, fileName, &mcFileInfos[chan]);
         switch (result) {
         case -4:
             mcErrors[chan] = 0x10;
@@ -585,7 +586,7 @@ s32 mcCheckFree(s32 chan, s32 blocks) {
     return result;
 }
 
-s32 mcCreate(s32 chan, s32 fileName, s32 blocks) {
+s32 mcCreate(s32 chan, char *fileName, s32 blocks) {
     CARDFileInfo *fileInfo;
     u32 *sectorSize;
     s32 *fileNo;
@@ -604,7 +605,7 @@ s32 mcCreate(s32 chan, s32 fileName, s32 blocks) {
     start = 1;
     do {
         if (start != 0) {
-            result = CARDCreateAsync(chan, (const char *) fileName, blocks * *sectorSize, fileInfo, 0);
+            result = CARDCreateAsync(chan, fileName, blocks * *sectorSize, fileInfo, 0);
         } else {
             result = CARDGetResultCode(chan);
         }
@@ -682,7 +683,7 @@ s32 mcClose(s32 chan) {
     return result;
 }
 
-void mcDelete(s32 chan, char *name) {
+s32 mcDelete(s32 chan, char *name) {
     s32 *error;
     s32 start;
     s32 tries;
@@ -721,6 +722,7 @@ void mcDelete(s32 chan, char *name) {
             break;
         }
     } while (tries != 0);
+    return result;
 }
 
 
@@ -900,7 +902,7 @@ s32 mcReadStat(s32 chan) {
     return result;
 }
 
-void mcWriteStat(s32 chan) {
+s32 mcWriteStat(s32 chan) {
     s32 *fileNo;
     s32 *error;
     s32 start;
@@ -941,6 +943,7 @@ void mcWriteStat(s32 chan) {
             break;
         }
     } while (tries != 0);
+    return result;
 }
 
 void mcFillHeader(CARDStat *p, CardHeader *b, u32 flags, u8 *dst) {
@@ -1240,7 +1243,6 @@ void mcFreeTextures(void) {
 }
 
 int mcRunStartup(s32 inFrame) {
-    extern s32 mcIsAbsent(s32); /* keeps it from being inlined */
     McTask *st;
     s32 msg;
     s32 r;
@@ -1453,7 +1455,6 @@ int mcRunStartup(s32 inFrame) {
 }
 
 s32 mcLoadTask(McTask *mc, u32 msg) {
-    extern s32 mcIsAbsent(s32); /* keeps it from being inlined */
     s32 *p = &mc->result;
     s32 r;
     CARDStat *q;
@@ -1658,7 +1659,6 @@ void mcStartLoad(s32 autoSave) {
 }
 
 s32 mcRunSave(s32 autoSave) {
-    extern s32 mcIsAbsent(s32); /* keeps it from being inlined */
     s32 msg;
     McTask *p;
     s32 *r24;
@@ -1918,7 +1918,6 @@ s32 mcRunSave(s32 autoSave) {
 }
 
 s32 mcSaveTask(void *p, u32 msg) {
-    extern s32 mcIsAbsent(s32); /* keeps it from being inlined */
     s32 *r31;
     McTask *mc;
     s32 *r29;
@@ -3229,27 +3228,24 @@ s32 mcChecksum(u8 *data, u32 size) {
     return sum;
 }
 
-s32 mcProbeFailed(s32 unused0) {
-    s32 mcProbe();
-    if (mcProbe() == 1) {
+s32 mcProbeFailed(s32 chan) {
+    if (mcProbe(chan) == 1) {
         return 0;
     }
     return 1;
 }
 
-s32 mcProbeUpdateFailed(s32 unused0) {
-    s32 mcProbeUpdate();
-    if (mcProbeUpdate() == 1) {
+s32 mcProbeUpdateFailed(s32 chan) {
+    if (mcProbeUpdate(chan) == 1) {
         return 0;
     }
     return 1;
 }
 
 s32 mcMountMsg(s32 chan) {
-    s32 mcIsAbsent(void);
     s32 e;
     s32 i;
-    if (mcIsAbsent() != 0) {
+    if (mcIsAbsent(chan) != 0) {
         return 0x42;
     }
     e = mcMount(chan);
@@ -3348,8 +3344,7 @@ s32 mcFormatMsg(s32 chan) {
 }
 
 s32 mcCheckMsg(s32 chan) {
-    s32 mcCheck(void);
-    s32 e = mcCheck();
+    s32 e = mcCheck(chan);
     switch (mcGetError(chan)) {
     case 0:
         return 0;
@@ -3368,9 +3363,8 @@ s32 mcCheckMsg(s32 chan) {
     }
 }
 
-s32 mcOpenMsg(s32 chan, char *unused1, s32 unused2) {
-    s32 mcOpen(void);
-    s32 e = mcOpen();
+s32 mcOpenMsg(s32 chan, char *fileName, s32 unused2) {
+    s32 e = mcOpen(chan, fileName);
     switch (mcGetError(chan)) {
     case 0:
         return 0;
@@ -3392,11 +3386,10 @@ s32 mcOpenMsg(s32 chan, char *unused1, s32 unused2) {
     }
 }
 
-s32 mcCreateMsg(s32 chan, char *unused1, s32 unused2) {
-    int mcCreate();
+s32 mcCreateMsg(s32 chan, char *fileName, s32 blocks) {
     s32 result;
 
-    result = mcCreate();
+    result = mcCreate(chan, fileName, blocks);
     switch (mcGetError(chan)) {
     case 0:
         result = 0;

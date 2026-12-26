@@ -224,7 +224,6 @@ s32 hvqmRead(void *dst, s32 size) {
 }
 
 s32 hvqmReadStop(OSThread *thread) {
-    void heapFree(void *, void *);
     s32 sp;
     if (hvqmWork == 0) {
         return 0;

@@ -1057,9 +1057,6 @@ void SetupEnvelopeModelMtx(HSD_PObj *pobj, Mtx vmtx) {
 
 void PObjSetupMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx, u32 rendermode) {
     /* keep the functions from being inlined */
-    void SetupRigidModelMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx);
-    void SetupSharedVtxModelMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx);
-    void SetupEnvelopeModelMtx(HSD_PObj *pobj, Mtx vmtx);
 
     switch (pobj->flags & 0x3000) {
     case 0:

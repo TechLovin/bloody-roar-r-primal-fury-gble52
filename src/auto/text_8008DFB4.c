@@ -314,7 +314,7 @@ s32 sndBankReset(void) {
     return 0;
 }
 
-s32 sndBankGetName(void *name, s32 bankNo, s32 kind) {
+s32 sndBankGetName(void *name, s32 bankNo, s32 kind, s32 unused3) {
     s32 off = 0;
     sndBankGroup = -1;
     sndBankNo[kind] = bankNo;

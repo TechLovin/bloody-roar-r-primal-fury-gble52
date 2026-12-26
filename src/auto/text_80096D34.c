@@ -2406,8 +2406,6 @@ static inline void CardMenu_SelectMode(CardMenu *m) {
 
 s32 testCardTask(CardMenu *m, u32 msg) {
     /* both return nothing, but this test reads a result */
-    extern s32 mcDelete(s32, char *);
-    extern s32 mcWriteStat(s32);
     s32 size;
     OSCalendarTime td;
     s32 i;

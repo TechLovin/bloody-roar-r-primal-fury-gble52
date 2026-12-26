@@ -341,7 +341,6 @@ s32 *taskCreate(s32 list, void *func, s32 size) {
 }
 
 s32 taskPoolCreate(s32 count, s32 size) {
-    void poolCreate(s32, s32);
     poolCreate(count, size + sizeof(Task));
 }
 

@@ -132,7 +132,6 @@ void HSD_GObj_LObjCallback(HSD_GObj *gobj, u32 pass) {
 }
 
 void HSD_GObj_JObjCallback(HSD_GObj *gobj, u32 pass) {
-    s32 gobjGetRenderPass(s32); /* keeps it from being inlined */
     void *jobj;
 
     jobj = gobj->hsd_obj;

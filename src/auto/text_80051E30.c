@@ -1276,7 +1276,7 @@ end:
     return 0;
 }
 
-s32 selectAnimRandom();
+s32 selectAnimRandom(SelectWork *obj, SelectView *par, s32 unused2);
 
 static inline s32 checkAbort55BD0(SelectWork *work, SelectView *view) {
     if (work->workFlags & 0x20) {
@@ -3131,7 +3131,7 @@ s32 selectSlideStage(SelectWork *work, SelectView *view, s32 dir) {
     return 0;
 }
 
-s32 selectAnimRandom(SelectWork *obj, SelectView *par) {
+s32 selectAnimRandom(SelectWork *obj, SelectView *par, s32 unused2) {
 
     if (par->flags & 0x10) {
         s32 cnt, i, target;
@@ -3140,7 +3140,7 @@ s32 selectAnimRandom(SelectWork *obj, SelectView *par) {
         i = 0;
         for (;;) {
             if (i >= obj->charCount) i = 0;
-            if (getCharaId(obj, i) != 0 && !(obj->chars[i] & 0x1000) && getCharaId(obj, i) != 0x12) {
+            if ((obj->chars[i] & 0xFF) != 0 && !(obj->chars[i] & 0x1000) && (obj->chars[i] & 0xFF) != 0x12) {
                 if (!isTeamPick(obj, 0, i)) {
                     if (cnt == target) {
                         par->picks[0][obj->memberCount[0]]->image = charPicks[i];

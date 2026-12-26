@@ -641,23 +641,24 @@ void fxGetGlobal(s32 c, s32 *out) {
     }
 }
 
-u32 *fxGetOperand(s32 *regs, s32 **out, u32 *p) {
+/* out: the address of a pointer of any type, which gets the address of the operand */
+u32 *fxGetOperand(s32 *regs, void *out, u32 *p) {
     u32 op = *p & 0xFF;
     if ((s32)op < 0x1C) {
-        *out = (s32 *)((u8 *)regs + op * 4);
+        *(s32 **)out = (s32 *)((u8 *)regs + op * 4);
         p += 1;
     } else if ((s32)op < 0x25) {
         fxGetGlobal(op, (s32 *)out);
         p += 1;
     } else if ((s32)op == 0x26) {
-        *out = (s32 *)(p + 1);
+        *(s32 **)out = (s32 *)(p + 1);
         p += 2;
     } else if ((s32)op == 0x27) {
         u32 r = p[2];
         if (r < 0x1C) {
             s32 off = p[1];
             p += 3;
-            *out = (s32 *)(off + regs[r]);
+            *(s32 **)out = (s32 *)(off + regs[r]);
         } else if (r < 0x25) {
             s32 off;
             fxGetGlobal(r, (s32 *)out);
@@ -667,12 +668,12 @@ u32 *fxGetOperand(s32 *regs, s32 **out, u32 *p) {
         } else {
             u32 *q = p;
             p = fxGetOperand(regs, out, p + 2);
-            *(s32 *)out = q[1] + **out;
+            *(s32 *)out = q[1] + **(s32 **)out;
         }
     } else if ((s32)op == 0x28) {
         sysWork.msgFloats[200] = 0.1 * *(f32 *)(p + 1);
         p += 2;
-        *out = (s32 *) &sysWork.msgFloats[200];
+        *(s32 **)out = (s32 *) &sysWork.msgFloats[200];
     }
     return p;
 }
@@ -700,7 +701,7 @@ u32 *fxGetTwoOperands(FxScript *script, u32 ***o1, u32 **o2, u32 *p) {
             p += 3;
         } else {
             u32 *q = p;
-            p = fxGetOperand(script->regs, (s32 **)o1, p + 2);
+            p = fxGetOperand(script->regs, o1, p + 2);
             *(s32 *)o1 = q[1] + **(s32 **)o1;
         }
         op = *p >> 24;
@@ -729,7 +730,7 @@ u32 *fxGetTwoOperands(FxScript *script, u32 ***o1, u32 **o2, u32 *p) {
             p += 3;
         } else {
             u32 *q = p;
-            p = fxGetOperand(script->regs, (s32 **)o2, p + 2);
+            p = fxGetOperand(script->regs, o2, p + 2);
             *(s32 *)o2 = q[1] + **(s32 **)o2;
         }
     } else if (op == 0x28) {
@@ -990,8 +991,8 @@ u32 *fxOpDebug(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 10:
         p = fxGetTwoOperands(script, (void *)&o1, &o2, p);
-        p = fxGetOperand(script->regs, (void *)&o3, p);
-        p = fxGetOperand(script->regs, (void *)&o4, p);
+        p = fxGetOperand(script->regs, &o3, p);
+        p = fxGetOperand(script->regs, &o4, p);
         break;
     case 11:
         GXSetZMode(1, 1, 0);
@@ -1084,7 +1085,7 @@ u32 *fxOpInt(FxOwner *obj, FxScript *script, u32 *p) {
     f32 f;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fxGetOperand(script->regs, (s32 **)&x, p);
+        p = fxGetOperand(script->regs, &x, p);
         break;
     case 1:
         p = fxGetTwoOperands(script, (u32 ***)&x, (u32 **)&y, p);
@@ -1154,13 +1155,13 @@ u32 *fxOpInt(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 17:
         p = fxGetTwoOperands(script, (u32 ***)&x, (u32 **)&y, p);
-        p = fxGetOperand(script->regs, (s32 **)&z, p);
+        p = fxGetOperand(script->regs, &z, p);
         script->cmp = (*x = (*x < *y ? *y : (*x > *z ? *z : *x)));
         break;
     case 18: {
         u32 lo;
         p = fxGetTwoOperands(script, (u32 ***)&x, (u32 **)&y, p);
-        p = fxGetOperand(script->regs, (s32 **)&w, p);
+        p = fxGetOperand(script->regs, &w, p);
         lo = *y;
         script->cmp = (*x = lo + (((*w - lo) * (u16)HSD_Rand()) >> 16));
         break;
@@ -1175,7 +1176,7 @@ u32 *fxOpInt(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 21: {
         u32 off;
-        p = fxGetOperand(script->regs, (s32 **)&x, p);
+        p = fxGetOperand(script->regs, &x, p);
         if (*x == 0) {
             off = *p;
             script->loopStart = NULL;
@@ -1206,7 +1207,7 @@ u32 *fxOpShort(FxOwner *obj, FxScript *script, u32 *p) {
     f32 f;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fxGetOperand(script->regs, (s32 **)&x, p);
+        p = fxGetOperand(script->regs, &x, p);
         break;
     case 1:
         p = fxGetTwoOperands(script, (u32 ***)&x, (u32 **)&y, p);
@@ -1276,14 +1277,14 @@ u32 *fxOpShort(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 17:
         p = fxGetTwoOperands(script, (u32 ***)&x, (u32 **)&y, p);
-        p = fxGetOperand(script->regs, (s32 **)&z, p);
+        p = fxGetOperand(script->regs, &z, p);
         script->cmp = (*x = (*x < *y ? *y : (*x > *z ? *z : *x)));
         break;
     case 18: {
         s32 lo;
         s32 r;
         p = fxGetTwoOperands(script, (u32 ***)&x, (u32 **)&y, p);
-        p = fxGetOperand(script->regs, (s32 **)&w, p);
+        p = fxGetOperand(script->regs, &w, p);
         lo = *y;
         r = (s16)(lo + ((*w - lo) * (u16) HSD_Rand()) / 65536);
         *x = r;
@@ -1314,7 +1315,7 @@ u32 *fxOpChar(FxOwner *obj, FxScript *script, u32 *p) {
     f32 f;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fxGetOperand(script->regs, (s32 **)&x, p);
+        p = fxGetOperand(script->regs, &x, p);
         break;
     case 1:
         p = fxGetTwoOperands(script, (u32 ***)&x, (u32 **)&y, p);
@@ -1371,7 +1372,7 @@ u32 *fxOpFloat(FxOwner *obj, FxScript *script, u32 *ip) {
     f32 *c11;
     switch ((*ip >> 16) & 0xFF) {
     case 0:
-        ip = fxGetOperand(script->regs, (s32 **)&a, ip);
+        ip = fxGetOperand(script->regs, &a, ip);
         break;
     case 1: {
         f32 v;
@@ -1393,22 +1394,22 @@ u32 *fxOpFloat(FxOwner *obj, FxScript *script, u32 *ip) {
         break;
     case 3:
         ip = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fxGetOperand(script->regs, (s32 **)&c, ip);
+        ip = fxGetOperand(script->regs, &c, ip);
         *a = *b + *c;
         break;
     case 4:
         ip = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fxGetOperand(script->regs, (s32 **)&c, ip);
+        ip = fxGetOperand(script->regs, &c, ip);
         *a = *b - *c;
         break;
     case 5:
         ip = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fxGetOperand(script->regs, (s32 **)&c, ip);
+        ip = fxGetOperand(script->regs, &c, ip);
         *a = *b * *c;
         break;
     case 6:
         ip = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fxGetOperand(script->regs, (s32 **)&c, ip);
+        ip = fxGetOperand(script->regs, &c, ip);
         *a = *b / *c;
         break;
     case 7:
@@ -1417,13 +1418,13 @@ u32 *fxOpFloat(FxOwner *obj, FxScript *script, u32 *ip) {
         break;
     case 8:
         ip = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fxGetOperand(script->regs, (s32 **)&c8, ip);
+        ip = fxGetOperand(script->regs, &c8, ip);
         *a = *a < *b ? *b : (*a > *c8 ? *c8 : *a);
         break;
     case 9: {
         f32 lo;
         ip = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fxGetOperand(script->regs, (s32 **)&c9, ip);
+        ip = fxGetOperand(script->regs, &c9, ip);
         lo = *b;
         *a = lo + ((*c9 - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
         break;
@@ -1436,7 +1437,7 @@ u32 *fxOpFloat(FxOwner *obj, FxScript *script, u32 *ip) {
     }
     case 11:
         ip = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fxGetOperand(script->regs, (s32 **)&c11, ip);
+        ip = fxGetOperand(script->regs, &c11, ip);
         *a = 0.0054931640625f * (f32)mathAtan2(*b, *c11);
         break;
     case 12:
@@ -1531,7 +1532,6 @@ static inline void fx_vec_lerp(Vec *b, Vec *a, Vec *out, f32 t) {
     out->z = t * (b->z - a->z) + a->z;
 }
 
-u32 *fxGetOperand();
 u32 *fxOpPointer(FxOwner *obj, FxScript *script, u32 *p) {
     u32 **dst;
     u32 *val;
@@ -1540,7 +1540,7 @@ u32 *fxOpPointer(FxOwner *obj, FxScript *script, u32 *p) {
 
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fxGetOperand(script->regs, &dst);
+        p = fxGetOperand(script->regs, &dst, p);
         break;
     case 1:
         p = fxGetTwoOperands(script, &dst, &val, p);
@@ -1553,7 +1553,7 @@ u32 *fxOpPointer(FxOwner *obj, FxScript *script, u32 *p) {
         *dst = val;
         break;
     case 3:
-        q = fxGetOperand(script->regs, &dst);
+        q = fxGetOperand(script->regs, &dst, p);
         p = q + 1;
         *dst = (u32 *)((u8 *)q + *q);
         break;
@@ -1590,27 +1590,27 @@ u32 *fxOpVec(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 3:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c3, p);
+        p = fxGetOperand(script->regs, &c3, p);
         fx_vec_sum(b, c3, a);
         break;
     case 4:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c4, p);
+        p = fxGetOperand(script->regs, &c4, p);
         fx_vec_sub(b, c4, a);
         break;
     case 5:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c5, p);
+        p = fxGetOperand(script->regs, &c5, p);
         fx_vec_mul(b, c5, a);
         break;
     case 6:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c6, p);
+        p = fxGetOperand(script->regs, &c6, p);
         fx_vec_scale(b, a, 1.0f / *c6);
         break;
     case 7:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c7, p);
+        p = fxGetOperand(script->regs, &c7, p);
         fx_vec_scale(b, a, *c7);
         break;
     case 8:
@@ -1622,7 +1622,7 @@ u32 *fxOpVec(FxOwner *obj, FxScript *script, u32 *p) {
         fx_vec_normalize_safe(a, b);
         break;
     case 10:
-        imm = (f32 *)fxGetOperand(script->regs, (s32 **) &a, p);
+        imm = (f32 *)fxGetOperand(script->regs, &a, p);
         vecFromPolar((Vec *) a, (s32)(182.04445f * imm[0]), (s32)(182.04445f * imm[1]));
         p = (u32 *)(imm + 2);
         break;
@@ -1634,8 +1634,8 @@ u32 *fxOpVec(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 12:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c12, p);
-        p = fxGetOperand(script->regs, (s32 **) &t12, p);
+        p = fxGetOperand(script->regs, &c12, p);
+        p = fxGetOperand(script->regs, &t12, p);
         fx_vec_lerp(b, c12, a, *t12);
         break;
     case 13:
@@ -1643,12 +1643,12 @@ u32 *fxOpVec(FxOwner *obj, FxScript *script, u32 *p) {
         axisToEuler((f32 *) a, (f32 *) b);
         break;
     case 14:
-        p = fxGetOperand(script->regs, (s32 **) &a, p);
+        p = fxGetOperand(script->regs, &a, p);
         fx_vec_random_dir(a);
         break;
     case 15:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c15, p);
+        p = fxGetOperand(script->regs, &c15, p);
         fx_vec_copy(a, b);
         vecBounce((f32 *) a, (f32 *) c15, *(f32 *)p);
         p++;
@@ -1661,7 +1661,7 @@ u32 *fxOpVec(FxOwner *obj, FxScript *script, u32 *p) {
         s32 type;
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
         type = *p;
-        p = fxGetOperand(script->regs, (s32 **) &c17, p + 1);
+        p = fxGetOperand(script->regs, &c17, p + 1);
         switch (type) {
         case 0:
             vecFromPolarX((Vec *) a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
@@ -1674,7 +1674,7 @@ u32 *fxOpVec(FxOwner *obj, FxScript *script, u32 *p) {
     }
     case 18:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c18, p);
+        p = fxGetOperand(script->regs, &c18, p);
         fx_vec_cross(b, c18, a);
         break;
     case 19:
@@ -1729,18 +1729,18 @@ u32 *fxOpMtx(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 6:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c6, p);
+        p = fxGetOperand(script->regs, &c6, p);
         m = c6->mtx;
         PSMTXConcat(b->mtx, m, a->mtx);
         break;
     case 7:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c7, p);
+        p = fxGetOperand(script->regs, &c7, p);
         PSMTXMultVec(b->mtx, (Vec *) c7, (Vec *) a);
         break;
     case 8:
         p = fxGetTwoOperands(script, (u32 ***) &a, (u32 **) &b, p);
-        p = fxGetOperand(script->regs, (s32 **) &c8, p);
+        p = fxGetOperand(script->regs, &c8, p);
         PSMTXMultVecSR(b->mtx, (Vec *) c8, (Vec *) a);
         break;
     case 9:
@@ -3377,7 +3377,7 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
         s32 i, end;
         q = fxGetTwoOperands(script, (u32 ***)&modelNo, (u32 **)&sp18, p);
         i = *modelNo;
-        p = fxGetOperand(script->regs, (s32 **)&vec, q);
+        p = fxGetOperand(script->regs, &vec, q);
         if (i < 0) {
             end = obj->modelCount;
             i = 0;
@@ -3709,7 +3709,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         Vec *goal;
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         i = *b;
-        p = fxGetOperand(script->regs, (s32 **)&goal, p);
+        p = fxGetOperand(script->regs, &goal, p);
         if (i < 0) {
             end = obj->modelCount;
             i = 0;
@@ -3841,8 +3841,8 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         f32 accel[3];
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         i = *b;
-        p = fxGetOperand(script->regs, (s32 **)&vel, p);
-        p = fxGetOperand(script->regs, (s32 **)&acc, p);
+        p = fxGetOperand(script->regs, &vel, p);
+        p = fxGetOperand(script->regs, &acc, p);
         joint = (u16)(p[0] >> 16);
         flags = p[0] & 0xFFFF;
         mask = p[1];
@@ -4079,10 +4079,10 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         i = *b;
         joint = p[0];
-        p = fxGetOperand(script->regs, (s32 **)&center, p + 1);
-        p = fxGetOperand(script->regs, (s32 **)&start, p);
-        p = fxGetOperand(script->regs, (s32 **)&stop, p);
-        p = fxGetOperand(script->regs, (s32 **)&accel, p);
+        p = fxGetOperand(script->regs, &center, p + 1);
+        p = fxGetOperand(script->regs, &start, p);
+        p = fxGetOperand(script->regs, &stop, p);
+        p = fxGetOperand(script->regs, &accel, p);
         lo = (s32)(182.04445f * *start);
         hi = (s32)(182.04445f * *stop);
         if (i < 0) {
@@ -4129,9 +4129,9 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         joint = (u16)(p[0] >> 16);
         flags = p[0] & 0xFFFF;
         mask = p[1];
-        p = fxGetOperand(script->regs, (s32 **)&min, p + 2);
-        p = fxGetOperand(script->regs, (s32 **)&max, p);
-        p = fxGetOperand(script->regs, (s32 **)&accel, p);
+        p = fxGetOperand(script->regs, &min, p + 2);
+        p = fxGetOperand(script->regs, &max, p);
+        p = fxGetOperand(script->regs, &accel, p);
         if (i < 0) {
             end = obj->modelCount;
             i = 0;
@@ -4193,9 +4193,9 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         i = *b;
         joint = p[0];
-        p = fxGetOperand(script->regs, (s32 **)&min, p + 1);
-        p = fxGetOperand(script->regs, (s32 **)&max, p);
-        p = fxGetOperand(script->regs, (s32 **)&accel, p);
+        p = fxGetOperand(script->regs, &min, p + 1);
+        p = fxGetOperand(script->regs, &max, p);
+        p = fxGetOperand(script->regs, &accel, p);
         if (i < 0) {
             end = obj->modelCount;
             i = 0;
@@ -4239,10 +4239,10 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         i = *b;
         joint = p[0];
-        p = fxGetOperand(script->regs, (s32 **)&min, p + 1);
-        p = fxGetOperand(script->regs, (s32 **)&max, p);
-        p = fxGetOperand(script->regs, (s32 **)&accel, p);
-        p = fxGetOperand(script->regs, (s32 **)&axis, p);
+        p = fxGetOperand(script->regs, &min, p + 1);
+        p = fxGetOperand(script->regs, &max, p);
+        p = fxGetOperand(script->regs, &accel, p);
+        p = fxGetOperand(script->regs, &axis, p);
         d4_vec_normalize(axis, (Vec *)dir);
         if (i < 0) {
             end = obj->modelCount;
@@ -4285,10 +4285,10 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         i = *b;
         joint = p[0];
-        p = fxGetOperand(script->regs, (s32 **)&min, p + 1);
-        p = fxGetOperand(script->regs, (s32 **)&max, p);
-        p = fxGetOperand(script->regs, (s32 **)&accel, p);
-        range = (f32 *)fxGetOperand(script->regs, (s32 **)&axis, p);
+        p = fxGetOperand(script->regs, &min, p + 1);
+        p = fxGetOperand(script->regs, &max, p);
+        p = fxGetOperand(script->regs, &accel, p);
+        range = (f32 *)fxGetOperand(script->regs, &axis, p);
         mtxFromYDir(mtx[0], (f32 *)axis);
         if (i < 0) {
             end = obj->modelCount;
@@ -4335,12 +4335,12 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         i = *b;
         joint = p[0];
-        p = fxGetOperand(script->regs, (s32 **)&min, p + 1);
-        p = fxGetOperand(script->regs, (s32 **)&max, p);
-        p = fxGetOperand(script->regs, (s32 **)&accel, p);
-        p = fxGetOperand(script->regs, (s32 **)&axis, p);
-        p = fxGetOperand(script->regs, (s32 **)&offset, p);
-        p = fxGetOperand(script->regs, (s32 **)&floor, p);
+        p = fxGetOperand(script->regs, &min, p + 1);
+        p = fxGetOperand(script->regs, &max, p);
+        p = fxGetOperand(script->regs, &accel, p);
+        p = fxGetOperand(script->regs, &axis, p);
+        p = fxGetOperand(script->regs, &offset, p);
+        p = fxGetOperand(script->regs, &floor, p);
         d4_vec_normalize(axis, (Vec *)dir);
         if (i < 0) {
             end = obj->modelCount;
@@ -4390,7 +4390,7 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
         i = *b;
         p = fxGetOperand(script->regs, &joint, p);
-        p = fxGetOperand(script->regs, (s32 **)&goal, p);
+        p = fxGetOperand(script->regs, &goal, p);
         if (i < 0) {
             end = obj->modelCount;
             i = 0;
@@ -4463,15 +4463,15 @@ u32 *fxOpParticle(FxOwner *obj, FxScript *script, u32 *p) {
     switch (kind) {
     case 0:
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        p = fxGetOperand(script->regs, (s32 **)&c, p);
+        p = fxGetOperand(script->regs, &c, p);
         r = (s32) psStartGenerator(*a, *b, *c);
         script->value = r;
         script->cmp = r;
         break;
     case 1:
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        p = fxGetOperand(script->regs, (s32 **)&d, p);
-        p = fxGetOperand(script->regs, (s32 **)&e, p);
+        p = fxGetOperand(script->regs, &d, p);
+        p = fxGetOperand(script->regs, &e, p);
         if (*p == 0) {
             r = (s32) psStartGeneratorJObj(*a, *b, *d, (HSD_JObj *) *e);
             script->value = r;
@@ -4484,7 +4484,7 @@ u32 *fxOpParticle(FxOwner *obj, FxScript *script, u32 *p) {
         p += 1;
         break;
     case 2:
-        q = fxGetOperand(script->regs, (s32 **)&a, p);
+        q = fxGetOperand(script->regs, &a, p);
         r = (s32) psAddGeneratorAppSRT_begin((HSD_Generator *) *a, (u8)*q);
         script->value = r;
         p = q + 1;
@@ -4501,7 +4501,7 @@ u32 *fxOpParticle(FxOwner *obj, FxScript *script, u32 *p) {
     }
     case 4: {
         u8 *cmd;
-        p = fxGetOperand(script->regs, (s32 **)&a, p);
+        p = fxGetOperand(script->regs, &a, p);
         gp = (HSD_Generator *) *a;
         cmd = gp->cmdList;
         cmd[0] = 0xE1;
@@ -4527,7 +4527,7 @@ u32 *fxOpParticle(FxOwner *obj, FxScript *script, u32 *p) {
         break;
     case 9:
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        p = fxGetOperand(script->regs, (s32 **)&g, p);
+        p = fxGetOperand(script->regs, &g, p);
         r = (s32) psStartParticle(*a, *b, *g);
         script->value = r;
         script->cmp = r;

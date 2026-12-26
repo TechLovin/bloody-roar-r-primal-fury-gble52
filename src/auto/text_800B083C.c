@@ -1494,7 +1494,6 @@ s32 objListLoadJObj(HSD_Joint *joint) {
 }
 
 u8 testFrameWait(void) {
-    s32 HSD_PadGetRawQueueCount();
     u8 r;
 
     if (dbgOptions.debug != 0) {
@@ -1514,8 +1513,6 @@ u8 testFrameWait(void) {
 }
 
 void testFrameStart(void) {
-    s32 HSD_PadGetRawQueueCount();
-
     if (dbgOptions.debug != 0) {
         HSD_PerfSetTotalTime();
     }

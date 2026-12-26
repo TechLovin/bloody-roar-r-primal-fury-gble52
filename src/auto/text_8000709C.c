@@ -37,7 +37,6 @@ void frameLoopEnd(void) {
 }
 
 s32 frameWait(void) {
-    s32 HSD_PadGetRawQueueCount();
     u8 r;
 
     if (dbgOptions.debug != 0) {
@@ -56,10 +55,8 @@ s32 frameWait(void) {
 }
 
 void frameRender(void) {
-    s32 t = sysWork.renderCount;
-    void fn_80007624();
-    sysWork.renderCount = t + 1;
-    fn_80007624(0, t, &sysWork);
+    sysWork.renderCount++;
+    fn_80007624(0);
     if (fn_80150484() != 0) {
         hsdRandSeedPtr = &renderRandSeed;
         if (HSD_VIData.current.vi.rmode.xfbHeight <= 0x108 || HSD_VIData.current.vi.rmode.aa == 0) {
@@ -105,7 +102,6 @@ void framePresent(void) {
 }
 
 void frameDraw(void) {
-    void fn_80007624();
     SysWork *p = &sysWork;
     p->renderCount++;
     if (dbgOptions.debug != 0) {
@@ -199,8 +195,7 @@ void frameExit(void) {
     }
 }
 
-void fn_80007624() {
-
+void fn_80007624(s32 unused0) {
 }
 
 void frameDrawScene(s32 hideFlags) {

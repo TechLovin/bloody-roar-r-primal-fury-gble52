@@ -106,7 +106,7 @@ s32 padConfigUpdate(PadPage *menu, void *slide);
 s32 fn_80069380(s32 unused0, s32 unused1);
 s32 padConfigEnd(s32 unused0, s32 unused1);
 s32 padConfigShow(PadPage *page, s32 unused1);
-s32 padConfigHide(PadPage *o);
+s32 padConfigHide(PadPage *o, s32 unused1);
 s32 moviePlayerOpen(TitleWork *work, s32 unused1);
 s32 moviePlayerIsUnlocked(u32 id);
 s32 moviePlayerUpdate(TitleWork *work, void *slide);

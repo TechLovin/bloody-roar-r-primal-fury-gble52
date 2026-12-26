@@ -1489,7 +1489,6 @@ void fxViewEditColor(u8 *color) {
 }
 
 void fxViewModelDraw(HSD_GObj *gobj, u32 pass) {
-    s32 gobjGetRenderPass(s32);
     s32 jobj;
 
     GXSetZMode(1, 1, 1);

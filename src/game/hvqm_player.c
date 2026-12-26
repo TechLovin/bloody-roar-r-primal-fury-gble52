@@ -204,7 +204,6 @@ void hvqmDecodeAudio(MoviePlayer *movie, u16 first, s32 size) {
 }
 
 void hvqmDecodeThread(void) {
-    void hvqmDecodeAudio();
     u8 *b = hvqmDecodeOSThread;
     MoviePlayer *p = hvqmWork;
     s32 sp;

@@ -11,7 +11,7 @@ void framePresent(void);
 void frameDraw(void);
 void frameInit(); /* no parameter list: callers pass different arguments */
 void frameExit(void);
-void fn_80007624(void);
+void fn_80007624(s32 unused0);
 void frameDrawScene(s32 hideFlags);
 void frameDrawDebug(s32 hideFlags);
 
