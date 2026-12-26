@@ -207,7 +207,6 @@ s32 hostUpdate(void) {
 }
 
 s32 hostLoadFile(char *path, void **out, u32 *outSize) {
-    extern void hostPushEvent(s32); /* keeps MWCC from inlining it */
     s32 start;
     s32 fd;
     u32 size;
@@ -266,7 +265,6 @@ s32 hostLoadFile(char *path, void **out, u32 *outSize) {
 }
 
 s32 hostSaveFile(u8 *name, void *buf, u32 size, s32 step) {
-    extern void hostPushEvent(s32); /* keeps MWCC from inlining it */
     u32 written;
     u32 i;
     s32 v, r;

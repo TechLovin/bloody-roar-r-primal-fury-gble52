@@ -236,7 +236,6 @@ void resolveEnvelope(HSD_SList *list, HSD_EnvelopeDesc **edesc_p) {
 }
 
 void HSD_PObjResolveRefsAll(HSD_PObj *pobj, HSD_PObjDesc *desc) {
-    /* keeps the function from being inlined */
     while (pobj != NULL && desc != NULL) {
         if (pobj != NULL && desc != NULL) {
             switch (pobj->flags & 0x3000) {
@@ -1056,8 +1055,6 @@ void SetupEnvelopeModelMtx(HSD_PObj *pobj, Mtx vmtx) {
 }
 
 void PObjSetupMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx, u32 rendermode) {
-    /* keep the functions from being inlined */
-
     switch (pobj->flags & 0x3000) {
     case 0:
         if (pobj->u.jobj == NULL) {

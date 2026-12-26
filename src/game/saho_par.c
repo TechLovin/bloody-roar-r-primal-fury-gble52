@@ -69,7 +69,6 @@ void parLoad(void *ptl, void *txg, void *ref) {
 }
 
 void parInit(s32 numParticles, s32 numGenerators, s32 num) {
-    s32 parTask(); /* keeps it from being inlined */
     parActive = 1;
     psInit(numParticles);
     psInitGenerators(numGenerators);

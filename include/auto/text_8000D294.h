@@ -38,6 +38,7 @@ void *fileReqLoadAllocEnd(char *path);
 void *fileReqLoadOSAlloc(char *path);
 s32 fileReqLoadAram(char *path, s32 cacheFlags);
 void fileReqInit(s32 max);
+s32 fileReqFree(struct FileReq *req);
 void fileReqFreeAll(void);
 FileReq *fileReqNew(const char *name);
 FileReq *fileReqFind(char *name);

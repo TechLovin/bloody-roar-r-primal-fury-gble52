@@ -225,7 +225,6 @@ int fileReqGetCount() {
 }
 
 s32 fileReqLoadSize(char *path, void *data, s32 offset, s32 size) {
-    s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     s32 ret;
     s32 flags;
     FileReq *req;
@@ -255,7 +254,6 @@ s32 fileReqLoadSize(char *path, void *data, s32 offset, s32 size) {
 }
 
 void *fileReqLoadAlloc(char *path) {
-    s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     void *ret;
     s32 flags;
     FileReq *req;
@@ -285,7 +283,6 @@ void *fileReqLoadAlloc(char *path) {
 }
 
 void *fileReqLoadAllocEnd(char *path) {
-    s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     void *ret;
     s32 flags;
     FileReq *req;
@@ -315,7 +312,6 @@ void *fileReqLoadAllocEnd(char *path) {
 }
 
 void *fileReqLoadOSAlloc(char *path) {
-    s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     void *ret;
     s32 flags;
     FileReq *req;
@@ -345,7 +341,6 @@ void *fileReqLoadOSAlloc(char *path) {
 }
 
 s32 fileReqLoadAram(char *path, s32 cacheFlags) {
-    s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     s32 ret;
     s32 flags;
     FileReq *req;

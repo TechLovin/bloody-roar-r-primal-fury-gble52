@@ -341,7 +341,6 @@ static inline s32 getCommandArg(u32 *p) {
 
 
 u32 *scrOpGObj(Script *script, ScrThread *thread, u32 *p) {
-    extern GObj_RenderFunc gobjGetGXProc(HSD_GObj *, s32); /* keeps MWCC from inlining it */
     s32 *a;
     s32 *b;
     HSD_GObj *r;

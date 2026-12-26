@@ -5,9 +5,12 @@
 #include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/gobj.h"
 
+struct ParTask;
+
 extern HSD_psUserFunc *parUserFuncs[]; /* without a size: it is in .data, not .sdata */
 
 void parInit(s32 numParticles, s32 numGenerators, s32 num);
+s32 parTask(struct ParTask *task, u32 msg);
 void parDraw(HSD_GObj *gobj);
 void parExit(void);
 void parKillRange(u32 lo, u32 hi);

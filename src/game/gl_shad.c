@@ -26,8 +26,8 @@ static inline f32 fabs_bits(f32 v) {
     return v;
 }
 
-HSD_Shadow *shadowCreate();
-void shadowRender();
+HSD_Shadow *shadowCreate(HSD_LObj *lobj, s32 unused1);
+void shadowRender(HSD_Shadow *shadow, HSD_JObj *jobj, s32 intensity, s32 unused3);
 
 /* shadow.h accessors */
 static inline void HSD_ShadowSetIntensity(HSD_Shadow *shadow, u8 intensity) {
@@ -40,9 +40,8 @@ static inline HSD_LObj *HSD_ShadowGetUserData(HSD_Shadow *shadow) {
     return shadow->user_data;
 }
 
-static inline u32 getLightType(HSD_LObj *light) {
-    return light->flags & 3;
-}
+/* GUESS: a macro; as an inline it takes 4 bytes of shadowRender's frame. */
+#define LIGHT_TYPE(light) ((u32) ((light)->flags & 3))
 
 static inline int getLuminance(HSD_LObj *light) {
     f32 t = 0.114f * light->color.b + (0.299f * light->color.r + 0.587f * light->color.g);
@@ -119,12 +118,10 @@ static inline void HSD_ShadowSetUserData(HSD_Shadow *shadow, void *user_data) {
     shadow->user_data = user_data;
 }
 
-HSD_Shadow *shadowCreate(lobj)
-HSD_LObj *lobj;
-{
+HSD_Shadow *shadowCreate(HSD_LObj *lobj, s32 unused1) {
     HSD_Shadow *shadow = HSD_ShadowAlloc();
     HSD_ShadowSetUserData(shadow, lobj);
-    switch (lobj->flags & 3) {
+    switch (LIGHT_TYPE(lobj)) {
     case 1:
         HSD_CObjSetProjectionType(shadow->camera, PROJ_ORTHO);
         break;
@@ -185,11 +182,7 @@ void shadowSetFrustum(HSD_Shadow *shadow, f32 top, f32 bottom, f32 left, f32 rig
     }
 }
 
-void shadowRender(shadow, jobj, intensity)
-HSD_Shadow *shadow;
-HSD_JObj *jobj;
-s32 intensity;
-{
+void shadowRender(HSD_Shadow *shadow, HSD_JObj *jobj, s32 intensity, s32 unused3) {
     Vec interest;
     HSD_ViewingRect rect;
     Vec eye;
@@ -207,7 +200,7 @@ s32 intensity;
         HSD_CObjGetEyePosition(shadow->camera, &eye);
         shadowSetupCamera(shadow, lobj, 100.0f);
         HSD_CObjGetUpVector(shadow->camera, &up);
-        HSD_ViewingRectInit(&rect, &eye, &interest, &up, getLightType(lobj) == 1 ? 0 : 1);
+        HSD_ViewingRectInit(&rect, &eye, &interest, &up, LIGHT_TYPE(lobj) == 1 ? 0 : 1);
         shadowSetFrustum(shadow, 15.0f, -12.0f, -10.0f, 10.0f);
         if (intensity < 0) {
             v = getLuminance(lobj);
