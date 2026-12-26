@@ -80,7 +80,8 @@ void viewSpeedTest(void) {
     s32 i;
     f32 sum;
     u32 start;
-    volatile f32 v; /* open function (AGENTS.md 4.5) */
+    s32 j; /* also the sums of the integer tests */
+    volatile f32 v;
     s16 s;
     s32 pad; /* needs 4 more bytes of frame below s: s and v sit 4 too low without it */
 
@@ -115,30 +116,24 @@ void viewSpeedTest(void) {
         sum += v;
     }
     start = OSTicksToMicroseconds(OSGetTick()) - start;
-    {
-        s32 sum = 0;
-        start = OSTicksToMicroseconds(OSGetTick());
-        for (i = 0; i < 20000; i++) {
-            sum += rand();
-        }
-        start = OSTicksToMicroseconds(OSGetTick()) - start;
+    j = 0;
+    start = OSTicksToMicroseconds(OSGetTick());
+    for (i = 0; i < 20000; i++) {
+        j += rand();
     }
-    {
-        s32 sum = 0;
-        start = OSTicksToMicroseconds(OSGetTick());
-        for (i = 0; i < 20000; i++) {
-            sum += randGet();
-        }
-        start = OSTicksToMicroseconds(OSGetTick()) - start;
+    start = OSTicksToMicroseconds(OSGetTick()) - start;
+    j = 0;
+    start = OSTicksToMicroseconds(OSGetTick());
+    for (i = 0; i < 20000; i++) {
+        j += randGet();
     }
-    {
-        s32 sum = 0;
-        start = OSTicksToMicroseconds(OSGetTick());
-        for (i = 0; i < 20000; i++) {
-            sum += HSD_Rand();
-        }
-        start = OSTicksToMicroseconds(OSGetTick()) - start;
+    start = OSTicksToMicroseconds(OSGetTick()) - start;
+    j = 0;
+    start = OSTicksToMicroseconds(OSGetTick());
+    for (i = 0; i < 20000; i++) {
+        j += HSD_Rand();
     }
+    start = OSTicksToMicroseconds(OSGetTick()) - start;
 
     sum = 0.0f;
     start = OSTicksToMicroseconds(OSGetTick());
@@ -160,7 +155,6 @@ void viewSpeedTest(void) {
     start = OSTicksToMicroseconds(OSGetTick()) - start;
     {
         s32 min = 0;
-        s32 j;
         s32 max = 0;
         for (j = 0; j < 100000; j++) {
             s32 r = HSD_Rand();
@@ -174,7 +168,6 @@ void viewSpeedTest(void) {
     }
     {
         s32 min = 0;
-        s32 j;
         s32 max = 0;
         for (j = 0; j < 100000; j++) {
             s32 r = (HSD_Rand() & 0xFFFF) * 20000 / 65536 - 10000;
@@ -189,7 +182,6 @@ void viewSpeedTest(void) {
     {
         f32 min = 0.0f;
         f32 max = 0.0f;
-        s32 j;
         for (j = 0; j < 100000; j++) {
             f32 r = HSD_Rand() / 65536.0f;
             if (r < min) {
@@ -203,7 +195,6 @@ void viewSpeedTest(void) {
     {
         f32 min = 0.0f;
         f32 max = 0.0f;
-        s32 j;
         for (j = 0; j < 100000; j++) {
             f32 r = (HSD_Rand() - 0x8000) / 32768.0f;
             if (r < min) {
@@ -217,7 +208,6 @@ void viewSpeedTest(void) {
     {
         f32 min = 0.0f;
         f32 max = 0.0f;
-        s32 j;
         for (j = 0; j < 100000; j++) {
             f32 r = -1.0f + 2.0f * HSD_Rand() / 65536.0f;
             if (r < min) {
@@ -230,7 +220,6 @@ void viewSpeedTest(void) {
     }
     {
         f32 r;
-        s32 j;
         start = OSTicksToMicroseconds(OSGetTick());
         for (j = 0; j <= 100000; j++) {
             r = rand();
@@ -239,7 +228,6 @@ void viewSpeedTest(void) {
     }
     {
         f32 r;
-        s32 j;
         start = OSTicksToMicroseconds(OSGetTick());
         for (j = 0; j <= 100000; j++) {
             r = randGet();
@@ -248,7 +236,6 @@ void viewSpeedTest(void) {
     }
     {
         f32 r;
-        s32 j;
         seedMT(1234);
         start = OSTicksToMicroseconds(OSGetTick());
         for (j = 0; j <= 100000; j++) {

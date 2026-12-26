@@ -5,9 +5,19 @@
 #define NIB(o, off) { u32 t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
 
 /* Reads one row of four basis pixels, `s` apart, tracking the lowest and highest value seen. */
-#define BASIS_PX(o, off) t = src[off]; buf[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
-#define BASIS_ROW0(s) t = src[0]; buf[0] = t; lo = 1 << t; hi = 0x80000000U >> t; BASIS_PX(1, s) BASIS_PX(2, 2 * s) BASIS_PX(3, 3 * s)
-#define BASIS_ROW(r, s) BASIS_PX(r, 0) BASIS_PX(r + 1, s) BASIS_PX(r + 2, 2 * s) BASIS_PX(r + 3, 3 * s)
+#define BASIS_PX(src, t, lo, hi, o, off) t = src[off]; buf[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
+#define BASIS_ROW0(src, t, lo, hi, s) \
+    t = src[0]; buf[0] = t; lo = 1 << t; hi = 0x80000000U >> t; \
+    BASIS_PX(src, t, lo, hi, 1, s) BASIS_PX(src, t, lo, hi, 2, 2 * s) BASIS_PX(src, t, lo, hi, 3, 3 * s)
+#define BASIS_ROW(src, t, lo, hi, r, s) \
+    BASIS_PX(src, t, lo, hi, r, 0) BASIS_PX(src, t, lo, hi, r + 1, s) \
+    BASIS_PX(src, t, lo, hi, r + 2, 2 * s) BASIS_PX(src, t, lo, hi, r + 3, 3 * s)
+/* All four rows, `step` apart */
+#define BASIS_READ(src, step, t, lo, hi, s) \
+    BASIS_ROW0(src, t, lo, hi, s) src += step; \
+    BASIS_ROW(src, t, lo, hi, 4, s) src += step; \
+    BASIS_ROW(src, t, lo, hi, 8, s) src += step; \
+    BASIS_ROW(src, t, lo, hi, 12, s)
 
 /* The same, for basis pixels stored in the high nibble. */
 #define NEST_PX(o, off) out[o] = t = (src[off] >> 4) & 0xF; lo |= 1 << t; hi |= 0x80000000U >> t;
@@ -580,7 +590,7 @@ void ipicAot1Block(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
 
 
 #pragma push
-/* needs getBit called: MWCC expands it without this */
+/* GetAot1 and GetAotSum need getBit called: MWCC expands it without this */
 #pragma dont_inline on
 s32 GetAot1(SeqWork *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u8 buf[16];
@@ -616,15 +626,9 @@ s32 GetAot1(SeqWork *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
         flag = 0x1000;
     }
     if (!(v & flag)) {
-        BASIS_ROW0(1) src += step;
-        BASIS_ROW(4, 1) src += step;
-        BASIS_ROW(8, 1) src += step;
-        BASIS_ROW(12, 1)
+        BASIS_READ(src, step, t, lo, hi, 1)
     } else {
-        BASIS_ROW0(2) src += step;
-        BASIS_ROW(4, 2) src += step;
-        BASIS_ROW(8, 2) src += step;
-        BASIS_ROW(12, 2)
+        BASIS_READ(src, step, t, lo, hi, 2)
     }
     asm {
         cntlzw a, hi
@@ -662,74 +666,6 @@ s32 GetAot1(SeqWork *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     val = m * buf[15]; out[15] = val; s += val;
     return s >> 4;
 }
-#pragma pop
-/* Reads the next 4x4 basis of a plane from the nest into buf, adds its scale to *sum and returns the
- * factor for its pixels. */
-static inline s32 ReadNextBasis(SeqWork *ctx, u8 *buf, s32 *sum, u8 *base, s32 stride, s32 idx) {
-    u16 flag;
-    HuffTree *tree;
-    BitReader *rd;
-    u8 *src;
-    register s32 z;
-    s32 n;
-    register s32 a;
-    s32 b;
-    u32 v;
-    s32 step;
-    u32 t;
-    register u32 lo, hi;
-    SeqWork *c16; /* ctx moved on to the stream of the plane; ctx->fixed[idx] uses other registers */
-    s32 x, row;
-    s32 dc;
-    u16 code;
-
-    c16 = (SeqWork *) ((ByteStream *) ctx + idx);
-    v = *c16->fixed[0].ptr++ << 8;
-    v |= *c16->fixed[0].ptr++;
-    if (ctx->landscape != 0) {
-        row = (((u16)v >> 6) & 0x1F) * stride;
-        step = stride << (((u16)v >> 12) & 1);
-        x = (u16)v & 0x3F;
-        src = base + (x + row);
-        flag = 0x800;
-    } else {
-        row = ((u16)v & 0x3F) * stride;
-        step = stride << (((u16)v >> 11) & 1);
-        x = ((u16)v >> 6) & 0x1F;
-        src = base + (x + row);
-        flag = 0x1000;
-    }
-    if (!((u16)v & flag)) {
-        BASIS_ROW0(1) src += step;
-        BASIS_ROW(4, 1) src += step;
-        BASIS_ROW(8, 1) src += step;
-        BASIS_ROW(12, 1)
-    } else {
-        BASIS_ROW0(2) src += step;
-        BASIS_ROW(4, 2) src += step;
-        BASIS_ROW(8, 2) src += step;
-        BASIS_ROW(12, 2)
-    }
-    asm {
-        cntlzw a, hi
-        cntlzw z, lo
-    }
-    b = 31 - z;
-    rd = &ctx->scales[idx];
-    tree = ctx->scales[idx].tree;
-    n = tree->root;
-    while (n >= 0x100) {
-        n = tree->child[getBit(rd)][n];
-    }
-    dc = tree->child[0][n];
-    *sum += dc;
-    code = v;
-    if (v & 0x8000) {
-        return (*sum + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
-    } else {
-        return (*sum + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b - a];
-    }
-}
 
 void ipicAotSumBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
     s32 sp[16];
@@ -753,13 +689,76 @@ void ipicAotSumBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
     st->prevValue = st->next.value;
 }
 
+/* Adds up `count` bases of a plane from the nest, each scaled, and returns the average. */
 s32 GetAotSum(SeqWork *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     u8 buf[16];
-    s32 m;
-    s32 sum;
+    register u32 hi, lo;
+    u32 t;
+    s32 step;
+    u8 *src;
+    u16 v;
+    u16 flag;
+    u16 code;
+    s32 row, x;
+    register s32 z;
+    s32 n;
+    BitReader *rd;
+    HuffTree *tree;
+    SeqWork *streamCtx; /* ctx moved on to the stream of the plane; ctx->fixed[idx] uses other registers */
+    s32 b;
+    register s32 a;
+    /* GUESS: the same for the bases after the first. Second variables are the only form found that
+     * matches; the order of all these decides the registers */
+    register u32 hi2, lo2;
+    u32 t2;
+    s32 step2;
+    u8 *src2;
+    u16 v2;
+    s32 b2;
+    register s32 a2;
+    s32 n2;
+    BitReader *rd2;
+    HuffTree *tree2;
+    s32 dc, m, sum;
 
-    sum = 0;
-    m = ReadNextBasis(ctx, buf, &sum, base, stride, idx);
+    v = (*ctx->fixed[idx].ptr++ << 8) | *ctx->fixed[idx].ptr++;
+    if (ctx->landscape != 0) {
+        row = ((v >> 6) & 0x1F) * stride;
+        step = stride << ((v >> 12) & 1);
+        x = v & 0x3F;
+        src = base + (x + row);
+        flag = 0x800;
+    } else {
+        row = (v & 0x3F) * stride;
+        step = stride << ((v >> 11) & 1);
+        x = (v >> 6) & 0x1F;
+        src = base + (x + row);
+        flag = 0x1000;
+    }
+    if (!(v & flag)) {
+        BASIS_READ(src, step, t, lo, hi, 1)
+    } else {
+        BASIS_READ(src, step, t, lo, hi, 2)
+    }
+    asm {
+        cntlzw a, hi
+        cntlzw z, lo
+    }
+    b = 31 - z;
+    rd = &ctx->scales[idx];
+    tree = ctx->scales[idx].tree;
+    n = tree->root;
+    while (n >= 0x100) {
+        n = tree->child[getBit(rd)][n];
+    }
+    dc = tree->child[0][n];
+    sum = dc;
+    code = v;
+    if (v & 0x8000) {
+        m = (sum + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
+    } else {
+        m = (sum + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b - a];
+    }
     out[0] = m * buf[0];
     out[1] = m * buf[1];
     out[2] = m * buf[2];
@@ -777,7 +776,45 @@ s32 GetAotSum(SeqWork *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     out[14] = m * buf[14];
     out[15] = m * buf[15];
     while (--count != 0) {
-        m = ReadNextBasis(ctx, buf, &sum, base, stride, idx);
+        streamCtx = (SeqWork *) ((ByteStream *) ctx + idx);
+        v2 = (*streamCtx->fixed[0].ptr++ << 8) | *streamCtx->fixed[0].ptr++;
+        if (ctx->landscape != 0) {
+            row = ((v2 >> 6) & 0x1F) * stride;
+            step2 = stride << ((v2 >> 12) & 1);
+            x = v2 & 0x3F;
+            src2 = base + (x + row);
+            flag = 0x800;
+        } else {
+            row = (v2 & 0x3F) * stride;
+            step2 = stride << ((v2 >> 11) & 1);
+            x = (v2 >> 6) & 0x1F;
+            src2 = base + (x + row);
+            flag = 0x1000;
+        }
+        if (!(v2 & flag)) {
+            BASIS_READ(src2, step2, t2, lo2, hi2, 1)
+        } else {
+            BASIS_READ(src2, step2, t2, lo2, hi2, 2)
+        }
+        asm {
+            cntlzw a2, hi2
+            cntlzw z, lo2
+        }
+        b2 = 31 - z;
+        rd2 = &ctx->scales[idx];
+        tree2 = ctx->scales[idx].tree;
+        n2 = tree2->root;
+        while (n2 >= 0x100) {
+            n2 = tree2->child[getBit(rd2)][n2];
+        }
+        dc = tree2->child[0][n2];
+        sum += dc;
+        code = v2;
+        if (v2 & 0x8000) {
+            m = (sum + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b2 - a2];
+        } else {
+            m = (sum + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b2 - a2];
+        }
         out[0] += m * buf[0];
         out[1] += m * buf[1];
         out[2] += m * buf[2];
@@ -797,6 +834,8 @@ s32 GetAotSum(SeqWork *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     }
     return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
 }
+#pragma pop
+
 void ipicOrgBlock(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st) {
     u32 d, c, b, a;
     u32 **pp = (u32 **)&ctx->fixed[st->plane].ptr;
