@@ -80,7 +80,7 @@ void mtxFromAxisDir(f32 *mtx, s32 axis, f32 *dir);
 MtxPtr modelGetMappedJointMtx(Motion *motion, Model *model, s32 joint);
 HSD_JObj *modelGetMappedPart(Motion *motion, Model *model, s32 joint);
 void modelSetupMtx(Model *p);
-s32 fxViewRun(void);
+s32 fxViewRun(s32 unused0);
 void fxViewInit(void);
 void fxViewFree(void);
 void fxViewCamCreate(void);

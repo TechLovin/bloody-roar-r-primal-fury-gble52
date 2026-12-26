@@ -4,6 +4,6 @@
 #include "common.h"
 
 void bgmCheckDiscError(void);
-s32 sndMenuRun(void);
+s32 sndMenuRun(s32 unused0);
 
 #endif

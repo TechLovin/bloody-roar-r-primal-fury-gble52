@@ -917,7 +917,7 @@ s32 txgLoad(s32 path, s32 flags) {
     return r->textures;
 }
 
-void txgRelocate(Txg *tbl) {
+void txgRelocate(Txg *tbl, s32 unused1) {
     u32 i, j;
     TxgEntry *e;
     for (i = 1; i <= tbl->count; i++) {

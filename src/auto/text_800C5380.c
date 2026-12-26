@@ -358,11 +358,10 @@ void modelAnimJoints(Model *p, s32 unused1) {
     }
 }
 
-s32 fxViewRun() {
+s32 fxViewRun(s32 unused0) {
     SysWork *g;
     u32 *cnt;
     s32 *res;
-    s32 neg;
 
     fxInit();
     pauseInit(0);
@@ -376,12 +375,11 @@ s32 fxViewRun() {
     cnt = &g->padCount;
     while (*res >= 0) {
         *cnt = HSD_PadGetRawQueueCount();
-        neg = -1;
         while (*cnt != 0) {
             padUpdate();
             if (pauseUpdate(&padAll) < 0) {
                 taskSendAll(1);
-                *res = neg;
+                *res = -1;
             }
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();

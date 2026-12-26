@@ -542,7 +542,7 @@ s32 scrTask(ScrTask *p, s32 flags) {
     return 0;
 }
 
-int scrRun(Script *script) {
+int scrRun(Script *script, s32 unused1) {
     ScrMain *ctx = SCR_MAIN(script);
     ScrOp *tbl = scrHandlers;
     ScrThread *slot;

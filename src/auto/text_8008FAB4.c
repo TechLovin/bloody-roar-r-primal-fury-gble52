@@ -47,11 +47,9 @@ void bgmCheckDiscError(void) {
     }
 }
 
-s32 sndMenuRun() {
+s32 sndMenuRun(s32 unused0) {
     SoundMenu s;
-    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
-    pad = 0;
     s.state = 0;
     drawInit(0x100, 0);
     frameInit(0);

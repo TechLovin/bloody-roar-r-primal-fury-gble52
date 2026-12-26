@@ -352,7 +352,7 @@ static s32 selectUnused;
 static s32 selectCount; /* times this screen was opened */
 
 s32 selectInit(SelectWork *obj, SelectView *par, s32 unused2) {
-    int selectInitSprites();
+    s32 selectInitSprites(SelectWork *obj, SelectView *par, s32 unused2);
     int i, j;
 
     if (selectStage < 0) {
@@ -1782,7 +1782,8 @@ static char *selectDeciderNames[3] = {
 };
 
 /* Sets up the character select sprites for the current mode. */
-s32 selectInitSprites(SelectWork *obj, SelectView *par) {
+s32 selectInitSprites(SelectWork *obj, SelectView *par, s32 unused2) {
+    u16 image;
     int i, j, n;
     int count;
     Vec *ring;
@@ -1917,7 +1918,8 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
                             n--;
                         } else {
                             icon = par->icons[side][idx];
-                            setIconChara(icon, charIcons[idx]);
+                            image = charIcons[idx];
+                            icon->primImage = image | (image << 8);
                             copyPos(&ring[n], (Vec *) icon->pos3d);
                             icon->color = selectRingColors[n];
                         }
@@ -1929,7 +1931,8 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par) {
                             n--;
                         } else {
                             icon = par->icons[side][idx];
-                            setIconChara(icon, charIcons[idx]);
+                            image = charIcons[idx];
+                            icon->primImage = image | (image << 8);
                             copyPos(&ring[n], (Vec *) icon->pos3d);
                             icon->color = selectRingColors[n];
                         }

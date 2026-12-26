@@ -241,7 +241,7 @@ int fileReqGetCount() {
 }
 
 s32 fileReqLoadSize(s32 path, s32 data, s32 offset, s32 size) {
-    s32 fileReqFree(); /* keeps it from being inlined */
+    s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     s32 ret;
     s32 flags;
     FileReq *req;
@@ -257,7 +257,7 @@ s32 fileReqLoadSize(s32 path, s32 data, s32 offset, s32 size) {
             return -1;
         }
         ret = req->size;
-        fileReqFree();
+        fileReqFree(req);
         return ret;
     }
     new = fileReqNew((const char *) path);
@@ -271,7 +271,7 @@ s32 fileReqLoadSize(s32 path, s32 data, s32 offset, s32 size) {
 }
 
 s32 fileReqLoadAlloc(s32 path) {
-    s32 fileReqFree(); /* keeps it from being inlined */
+    s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     s32 ret;
     s32 flags;
     FileReq *req;
@@ -287,7 +287,7 @@ s32 fileReqLoadAlloc(s32 path) {
             return -1;
         }
         ret = (s32) req->data;
-        fileReqFree();
+        fileReqFree(req);
         return ret;
     }
     new = fileReqNew((const char *) path);
@@ -301,7 +301,7 @@ s32 fileReqLoadAlloc(s32 path) {
 }
 
 s32 fileReqLoadAllocEnd(s32 path) {
-    s32 fileReqFree(); /* keeps it from being inlined */
+    s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     s32 ret;
     s32 flags;
     FileReq *req;
@@ -317,7 +317,7 @@ s32 fileReqLoadAllocEnd(s32 path) {
             return -1;
         }
         ret = (s32) req->data;
-        fileReqFree();
+        fileReqFree(req);
         return ret;
     }
     new = fileReqNew((const char *) path);
@@ -331,7 +331,7 @@ s32 fileReqLoadAllocEnd(s32 path) {
 }
 
 s32 fileReqLoadOSAlloc(s32 path) {
-    s32 fileReqFree(); /* keeps it from being inlined */
+    s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     s32 ret;
     s32 flags;
     FileReq *req;
@@ -347,7 +347,7 @@ s32 fileReqLoadOSAlloc(s32 path) {
             return -1;
         }
         ret = (s32) req->data;
-        fileReqFree();
+        fileReqFree(req);
         return ret;
     }
     new = fileReqNew((const char *) path);
@@ -361,7 +361,7 @@ s32 fileReqLoadOSAlloc(s32 path) {
 }
 
 s32 fileReqLoadAram(s32 path, s32 cacheFlags) {
-    s32 fileReqFree(); /* keeps it from being inlined */
+    s32 fileReqFree(FileReq *req); /* keeps it from being inlined */
     s32 ret;
     s32 flags;
     FileReq *req;
@@ -378,7 +378,7 @@ s32 fileReqLoadAram(s32 path, s32 cacheFlags) {
             return -1;
         }
         ret = req->size;
-        fileReqFree();
+        fileReqFree(req);
         return ret;
     }
     entry = aramFileFind(path);
