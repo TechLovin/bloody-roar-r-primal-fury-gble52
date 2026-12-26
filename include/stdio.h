@@ -36,6 +36,12 @@ enum __file_orientation {
     __wide_oriented,
 };
 
+enum __open_modes {
+    __must_exist,
+    __create_if_necessary,
+    __create_or_truncate,
+};
+
 enum __io_results {
     __no_io_error,
     __io_error,

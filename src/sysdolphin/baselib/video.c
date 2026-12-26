@@ -7,7 +7,7 @@
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
 
-static u8 garbage[0x1400]; /* the lines of the antialiased bottom half that are drawn twice */
+static u8 garbage[0x1400] ATTRIBUTE_ALIGN(32); /* the lines of the antialiased bottom half that are drawn twice */
 HSD_VIInfo HSD_VIData;
 
 static s32 viPerfCount;

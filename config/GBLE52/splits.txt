@@ -463,7 +463,7 @@ auto/text_80096D34.c:
 game/d_put.c:
 	.text       start:0x800A3C58 end:0x800B083C
 	.rodata     start:0x8017A138 end:0x8017A208
-	.data       start:0x80196940 end:0x80196DD0
+	.data       start:0x80196940 end:0x80196DD0 align:32
 	.bss        start:0x801AEEC0 end:0x801B0D60
 	.sdata      start:0x801FECD8 end:0x801FECF8
 	.sbss       start:0x801FF700 end:0x801FF758
@@ -504,7 +504,7 @@ game/mc_main.c:
 
 auto/text_800C5380.c:
 	.text       start:0x800C5380 end:0x800C8E70
-	.data       start:0x80198EC0 end:0x8019A830
+	.data       start:0x80198EC0 end:0x8019A830 align:32
 	.bss        start:0x801C62E0 end:0x801C6390
 	.sdata      start:0x801FEE00 end:0x801FEE88
 	.sbss       start:0x801FF818 end:0x801FF820
@@ -576,6 +576,9 @@ game/exhvqm4read.c:
 	.bss        start:0x801CC760 end:0x801CDBE8
 	.sbss       start:0x801FF8C0 end:0x801FF8E8
 
+MSL/ansi_files.c:
+	.data       start:0x8019E2C0 end:0x8019E398
+
 Runtime.PPCEABI.H/__va_arg.c:
 	.text       start:0x800EBEF4 end:0x800EBFE8
 
@@ -602,6 +605,9 @@ MSL/abort_exit.c:
 	.text       start:0x800EC77C end:0x800EC888
 	.bss        start:0x801CDBF8 end:0x801CDDF8
 	.sbss       start:0x801FF8F0 end:0x801FF908
+
+MSL/errno.c:
+	.sbss       start:0x801FF908 end:0x801FF910
 
 MSL/ansi_fp.c:
 	.text       start:0x800EC888 end:0x800ECC3C
@@ -642,6 +648,7 @@ MSL/printf.c:
 
 MSL/rand.c:
 	.text       start:0x800EEEB0 end:0x800EEEDC
+	.sdata      start:0x801FEF08 end:0x801FEF10
 
 MSL/strfind.c:
 	.text       start:0x800EEEDC end:0x800EEF24
@@ -698,8 +705,16 @@ MSL/trigf.c:
 	.data       start:0x8019E5C0 end:0x8019E5D0
 	.sdata2     start:0x80201720 end:0x80201738
 
+MSL/float_tables.c:
+	.rodata     start:0x8017A6B0 end:0x8017B010
+
 MSL/math.c:
-	.text       start:0x800F06AC end:0x800F10D0
+	.text       start:0x800F06AC end:0x800F0F64
+	.sdata2     start:0x80201738 end:0x80201798
+
+MSL/logf.c:
+	.text       start:0x800F0F64 end:0x800F10D0
+	.sdata2     start:0x80201798 end:0x802017B8
 
 TRK_MINNOW_DOLPHIN/Portable/mainloop.c:
 	.text       start:0x800F10D0 end:0x800F1238
@@ -838,7 +853,9 @@ dolphin/os/OSError.c:
 
 dolphin/os/OSFont.c:
 	.text       start:0x800F8EF4 end:0x800F9EAC
+	.data       start:0x8019F420 end:0x8019FF30
 	.sdata      start:0x801FEF38 end:0x801FEF40
+	.sbss       start:0x801FF970 end:0x801FF980
 	.sdata2     start:0x802017B8 end:0x802017C0
 
 dolphin/os/OSInterrupt.c:
@@ -1064,7 +1081,7 @@ dolphin/hio/hio.c:
 dolphin/mcc/mcc.c:
 	.text       start:0x801132A4 end:0x80115734
 	.data       start:0x801A1520 end:0x801A1560
-	.bss        start:0x801D1120 end:0x801D1340
+	.bss        start:0x801D1120 end:0x801D1340 align:32
 	.sdata      start:0x801FEFA8 end:0x801FEFB0
 	.sbss       start:0x801FFC00 end:0x801FFC20
 
@@ -1281,7 +1298,7 @@ musyx/runtime/hardware.c:
 	.sdata2     start:0x80201A40 end:0x80201A58
 
 musyx/runtime/dsp_import.c:
-	.data       start:0x801A39A0 end:0x801A5380
+	.data       start:0x801A39A0 end:0x801A5380 align:32
 	.sdata      start:0x801FF028 end:0x801FF030
 
 musyx/runtime/hw_aramdma.c:
@@ -1295,7 +1312,7 @@ musyx/runtime/hw_dolphin.c:
 	extab       start:0x80005B40 end:0x80005BA0
 	extabindex  start:0x80006530 end:0x800065C0
 	.text       start:0x80137968 end:0x80137DF8
-	.bss        start:0x801F78A0 end:0x801F9900
+	.bss        start:0x801F78A0 end:0x801F9900 align:32
 	.sbss       start:0x801FFE20 end:0x801FFE48
 
 musyx/runtime/hw_memory.c:
@@ -1405,7 +1422,7 @@ sysdolphin/baselib/jobj.c:
 
 sysdolphin/baselib/displayfunc.c:
 	.text       start:0x8014DDDC end:0x8014F034
-	.data       start:0x801A69E0 end:0x801A6AC0
+	.data       start:0x801A69E0 end:0x801A6AC0 align:32
 	.bss        start:0x801F9A38 end:0x801F9A68
 	.sdata      start:0x801FF180 end:0x801FF1A0
 	.sbss       start:0x801FFF40 end:0x801FFF60
@@ -1423,7 +1440,7 @@ sysdolphin/baselib/initialize.c:
 sysdolphin/baselib/video.c:
 	.text       start:0x8014F9A8 end:0x801507F8
 	.data       start:0x801A6BE0 end:0x801A6C68
-	.bss        start:0x801F9AA0 end:0x801FB098
+	.bss        start:0x801F9AA0 end:0x801FB098 align:32
 	.sdata      start:0x801FF228 end:0x801FF230
 	.sbss       start:0x801FFF80 end:0x801FFF88
 	.sdata2     start:0x80201C48 end:0x80201C58
@@ -1644,7 +1661,7 @@ sysdolphin/baselib/generator.c:
 sysdolphin/baselib/psdisp.c:
 	.text       start:0x8016C470 end:0x8016FCF4
 	.rodata     start:0x8017B3B8 end:0x8017B3E8
-	.data       start:0x801A8460 end:0x801A84F0
+	.data       start:0x801A8460 end:0x801A84F0 align:32
 	.bss        start:0x801FCC98 end:0x801FCD48
 	.sdata      start:0x801FF440 end:0x801FF446
 	.sbss       start:0x80200088 end:0x802000D0

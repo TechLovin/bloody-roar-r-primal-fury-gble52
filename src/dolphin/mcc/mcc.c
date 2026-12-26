@@ -41,10 +41,10 @@ static char mccTargetCode[] = "HUDSON/USB2EXI/INITCODE/TARGET";
 static char mccHostCode[] = "HUDSON/USB2EXI/INITCODE/HOST";
 
 static MCCChannel mccChannels[MCC_MAX_CHANNELS];
-static u32 mccStreamHeader[8]; /* [0]: number of blocks that follow */
-static u8 mccInitFlags[0x20];
-static char mccInitCode[0x20];
-static u32 mccChannelInfoBuf[MCC_MAX_CHANNELS]; /* for HIO */
+static u32 mccStreamHeader[8] ATTRIBUTE_ALIGN(32); /* [0]: number of blocks that follow */
+static u8 mccInitFlags[0x20] ATTRIBUTE_ALIGN(32);
+static char mccInitCode[0x20] ATTRIBUTE_ALIGN(32);
+static u32 mccChannelInfoBuf[MCC_MAX_CHANNELS] ATTRIBUTE_ALIGN(32); /* for HIO */
 
 static volatile BOOL mccChannelInfoDirty = TRUE;
 

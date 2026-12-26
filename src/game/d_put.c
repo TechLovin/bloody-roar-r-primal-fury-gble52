@@ -47,7 +47,8 @@ typedef struct Glyph {
     /* 0x08 */ u32 color;
     /* 0x0C */ U8Vec2 uv[4];
 } Glyph;
-Glyph textGlyph = {
+/* the data of this file starts on a 32-byte boundary; that it is because of this variable is a GUESS */
+Glyph textGlyph ATTRIBUTE_ALIGN(32) = {
     { { 0, 0 }, { 0x10, 0 }, { 0x10, 0x10 }, { 0, 0x10 } },
     0xFFFFFFFF,
     { { 0, 0 }, { 0x80, 0 }, { 0x80, 0x80 }, { 0, 0x80 } },

@@ -41,7 +41,7 @@ static const f64 ivln2 = 1.44269504088896338700e+00;   /* 1/ln2 */
 static const f64 ivln2_h = 1.44269502162933349609e+00; /* 24b 1/ln2 */
 static const f64 ivln2_l = 1.92596299112661746887e-08; /* 1/ln2 tail */
 
-extern s32 lbl_801FF908;
+extern int errno;
 f64 powSqrt(f64 x);
 
 f64 __ieee754_pow(f64 x, f64 y) {
@@ -141,7 +141,7 @@ f64 __ieee754_pow(f64 x, f64 y) {
 
     /* (x < 0)**(non-integer) is NaN */
     if ((((hx >> 31) + 1) | yisint) == 0) {
-        lbl_801FF908 = 33;
+        errno = 33; /* EDOM */
         return __float_nan[0];
     }
 

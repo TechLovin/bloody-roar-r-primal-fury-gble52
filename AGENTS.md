@@ -47,7 +47,7 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 |---|---|---|---|
 | `0x80006680–0x800EBEF4` | game (Hudson/Eighting), 91 units listed in `docs/game_files.tsv`; `main` is at `0x8005A7A4` | GC/1.2.5 | same epilogue mix as GDL's 1.2.5 game code (80% / 20%); assert strings name eight of the files (§5 S3) |
 | `0x800EBEF4–0x800F06AC` | Metrowerks runtime and MSL: `src/Runtime*`, `src/MSL` | GC/1.2.5, `cflags_runtime` | functions identical to GDL's |
-| `0x800F06AC–0x800F10D0` | MSL float math: `src/MSL/math.c` (`powf`, `logf`, `expf`; the file name is a `GUESS`) | GC/1.2.5 | `logf` identical to Melee's; `powf` and `expf` by their callers |
+| `0x800F06AC–0x800F10D0` | MSL float math: `src/MSL/math.c` (`powf`, `expf`), `logf.c` and their tables in `float_tables.c` (all three file names are a `GUESS`; the pools show three files) | GC/1.2.5 | `logf` identical to Melee's; `powf` and `expf` by their callers |
 | `0x800F10D0–0x800F5998` | MetroTRK: `src/TRK_MINNOW_DOLPHIN` | GC/1.1p1, `cflags_trk` | functions identical to GDL's |
 | `0x800F5998–0x8011E9C0` | Dolphin SDK: `src/dolphin`. No AX found | GC/1.2.5n, `cflags_dolphin` (`-fp_contract off`); SI/EXI `cflags_inline1` | functions identical to GDL's or to the SDK source in doldecomp/melee; `GXPixel.c` and `mtx.c` need `-fp_contract off`, nothing needs it on |
 | `0x801125C4–0x80116B30` | SDK host I/O: `dolphin/hio/hio.c`, `dolphin/mcc/mcc.c`, `dolphin/mcc/fio.c` | GC/1.2.5n | 65 of 66 functions identical to the source in doldecomp/melee; all three link with their data since 2026-12-25 |
@@ -108,8 +108,16 @@ Pragmas, `pad` locals, `volatile` casts, `(void)x;` and `M2C_*` macros are allow
 ### 4.4 Stopping
 After about four compiles without improvement, release the function with a note: best score, what differs, what was tried, what is untried. No note claims "impossible"; many GDL notes that did were wrong.
 
+### 4.6 Looking into the compiler
+When only registers or stack slots differ, do not try variants blindly: look at the compiler's own allocation. cadmic's `mwcc-debugger` (github.com/cadmic/mwcc-debugger) dumps it for GC/1.1; its addresses for 1.2.5 and 1.2.5n are the same code a few hundred bytes away, and a small `ptrace` program can stand in for gdb (the user has this in `../tools/mwcc-trace`, with a guide in `GUIDE.md`; not part of the repo). What it shows:
+- The arguments get the virtual registers from r32 up, then the variables: the last declared local of a function comes before the first. Temporaries get higher numbers.
+- Nodes are visited in ascending number. One with fewer than 29 remaining neighbours is taken out, which lowers the count of its neighbours. Registers are then given in the reverse order: r31 to the one taken out last, a volatile register or one already in use if possible.
+- So the levers are the order of the declarations, a named variable instead of a temporary (it has a lower number and is taken out earlier), and what is live at the same time.
+
+Example: `aramFileAdd` resisted 9,555 blind variants. In the dump, `src` had to come before `offset`, so it is declared after it; `offset` then had 29 neighbours instead of 28, until `offset + size` became a variable of its own.
+
 ### 4.5 The functions still open (2026-12-25)
-All other 3,928 functions match. None of these is a compiler or flag question: every GC compiler version, the usual flags and C++ were tried, and nothing beats GC/1.2.5 with the current flags. In all but `psDispParticles` only the choice of registers differs.
+All other 3,929 functions match. None of these is a compiler or flag question: every GC compiler version, the usual flags and C++ were tried, and nothing beats GC/1.2.5 with the current flags. In all but `psDispParticles` only the choice of registers differs.
 
 | Function | Unit | % | What differs | Tried without success |
 |---|---|---|---|---|
@@ -135,7 +143,7 @@ Inline `asm` in a function turns off MWCC's global optimizer for all of it. That
 
 **S1/S2 result.** 2,456 → 2,985 functions and 491,884 → 626,212 bytes matched; 289 of 438 units linked from source. 1.2.5n was chosen because all 451 framed SDK functions checked have its `mtlr`/`addi r1` order.
 
-**S2 leftovers:** none; every library function matches, and every library file but `MSL/math.c` links from source since 2026-12-25 (its tables in `.rodata` are still `extern`). `OdemuExi2/DebuggerDriver.c` needs `-inline deferred`, which reverses the order of its functions.
+**S2 leftovers:** none; every library function matches and every library file links from source since 2026-12-25. `OdemuExi2/DebuggerDriver.c` needs `-inline deferred`, which reverses the order of its functions.
 
 To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `OK`. An imported file may hold functions this game lacks; the linker drops them.
 
@@ -151,7 +159,7 @@ To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `
 **S3 result, sysdolphin.** `text_801391C8.c` became 55 units (`docs/sysdolphin_files.tsv`): 39 named by asserts, 11 by functions identical to Melee's in the file of that name, `gobj.c` by a `GUESS`, 4 unnamed. Every function that is identical to exactly one Melee function sits in the file Melee has it in; this moved four boundaries (`cobj.c`, `pobj.c`, `rumble.c`, `gobjobject.c`), each within its allowed range. The names and the constant pools are independent and never contradict each other. Of the 54 starts, 26 are exact and the rest have 2 to 9 choices, except three with `content` evidence only, placed by what the code does: `0x8016155C` (`debug.c`), `0x801616E4` and `0x801710F0`.
 - 611 functions carry Melee's names. The `gobj*` files are the weakest part: some names there may be the Melee project's own. 80391xxx-style names were not used.
 
-**S3 result, data.** 303 of 327 units link from source (89.9% of the code, 96.4% of the data; the game 99.4%). Not linked: the seven units of §4.5 and `MSL/math.c`; the report's other 16 are ranges of data without a file (`auto_07_80188658_data` and the like). How MWCC and the linker lay data out, which is also evidence for boundaries:
+**S3 result, data.** Every byte of data belongs to a unit, and 309 of 315 units link from source; the six others are those of §4.5. A gap before a 32-byte boundary means that the next file has a variable with `ATTRIBUTE_ALIGN(32)`: write `align:32` in its line of `splits.txt` (dtk then makes no unit for the gap) and give the variable the attribute. If `report.json` then fails with `gap_... size out of section bounds`, define that gap symbol in `symbols.txt` with the size up to the end of the unit's section. How MWCC and the linker lay data out, which is also evidence for boundaries:
 - `.data`, `.sdata`: in source order. The strings of a pointer table come just before the table, a function's strings and jump tables where the function stands. Objects of up to 8 bytes go to `.sdata`, unless an earlier `extern T x[];` hides the size. A global set to `0` goes to `.sbss`, an array or struct set to `{0}` to `.sdata`.
 - `.sbss`: statics in the order of their definition, then globals in reverse. `.bss`: statics, then globals in the order of first use.
 - A section start aligned to 8 with a gap before it, or the same string or constant twice, means a new file. So does the base address from which a function reaches its data: with real definitions MWCC makes the shared base pointer by itself, and it points to the start of the file's data.

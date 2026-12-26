@@ -58,7 +58,8 @@ static inline f32 mtx_col_len(Mtx m, s32 col) {
     return sqrtf(m[2][col] * m[2][col] + (m[1][col] * m[1][col] + m[0][col] * m[0][col]));
 }
 
-static Vec billboardAxisV = { 0.0f, 0.0f, 1.0f };
+/* the data of this file starts on a 32-byte boundary; that it is because of this variable is a GUESS */
+static Vec billboardAxisV ATTRIBUTE_ALIGN(32) = { 0.0f, 0.0f, 1.0f };
 static Vec billboardAxisH = { 0.0f, 1.0f, 0.0f };
 static Vec billboardAxis = { 0.0f, 0.0f, 1.0f };
 
