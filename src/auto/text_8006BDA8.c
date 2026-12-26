@@ -1,6 +1,6 @@
 /* 0x8005C244-0x8006BEF8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
@@ -16,6 +16,8 @@
 #include "game/mc_main.h"
 #include "stdio.h"
 #include "string.h"
+
+static s32 rankViewPage;
 
 /* per-character record: wins[n] counts the wins against character n */
 /* one row of a ranking table (rankingGetEntry) */
@@ -33,7 +35,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
-
 
 void *rankViewCreate(s32 arg0) {
     s32 t;
@@ -60,7 +61,6 @@ s32 rankViewInit(s32 arg0, s32 unused1) {
 }
 
 s32 rankViewUpdate(s32 a, s32 unused1) {
-    extern s32 rankViewPage;
     if (!(*(u32 *)&gameWork & 0x81)) {
         rankViewStart((void *) a, rankViewPage);
         rankViewPage += 1;

@@ -1,9 +1,9 @@
 /* 0x8008DFB4-0x8008FAB4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
-#include "auto/text_8000B108.h"
+#include "auto/text_8000B850.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_80036D40.h"
 #include "auto/text_8008DFB4.h"
@@ -16,26 +16,30 @@
 #include "dolphin/os.h"
 #include "stdio.h"
 
-extern char sndRequests[];
-extern s32 bgmTrack;
-extern s32 lbl_801FF618;
-extern s32 lbl_801FF61C;
-extern s32 sndBankCount;
-extern s32 sndBankGroup;
-extern s32 sndChorusLevel;
-extern s32 sndGroupCount;
-extern s32 sndRequestCount;
-extern s32 sndReverbLevel;
-extern void **sndGroupList;
-
 s32 sndFXStartPara(s32, ...);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
+
+static char sndRequests[1048];
+static u32 seGroupBase[12];
+static u8 lbl_801ACD50[256];
+static char sndAramBlocks[1104];
+static Unk911F8 bgmTrackInfo[4];
+static s32 sndRequestCount;
+static s32 lbl_801FF618;
+static s32 lbl_801FF61C;
+static s32 bgmTrack;
+static s32 bgmRepeat;
+static s32 lbl_801FF628;
+static s32 lbl_801FF62C;
+static s32 sndBankCount;
+static s32 sndReverbLevel;
+static s32 sndChorusLevel;
+static void **sndGroupList;
+static s32 sndGroupCount;
+static s32 lbl_801FF644;
+static s32 sndBankGroup;
+
 s32 sndLoadGroup(s32 arg0, s32 arg1) {
-    extern char lbl_801FEA40[8];
-    extern char lbl_801FEA48[8];
-    extern char lbl_801FEA50[8];
-    extern char lbl_801FEA58[8];
-    extern s32 lbl_801FF644;
     s32 a, b, c, d;
     s32 *node;
     s32 r27;
@@ -44,22 +48,22 @@ s32 sndLoadGroup(s32 arg0, s32 arg1) {
 
     sndGroupCount += 1;
     lbl_801FF644 += 1;
-    sprintf(sp20, lbl_801FEA40, arg0);
+    sprintf(sp20, "%s.poo", arg0);
     a = fileLoadAudioAlloc((s32) sp20);
     if (a == 0) {
         return 0;
     }
-    sprintf(sp20, lbl_801FEA48, arg0);
+    sprintf(sp20, "%s.pro", arg0);
     b = fileLoadAudioAlloc((s32) sp20);
     if (b == 0) {
         return 0;
     }
-    sprintf(sp20, lbl_801FEA50, arg0);
+    sprintf(sp20, "%s.sdi", arg0);
     c = fileLoadAudioAlloc((s32) sp20);
     if (c == 0) {
         return 0;
     }
-    sprintf(sp20, lbl_801FEA58, arg0);
+    sprintf(sp20, "%s.sam", arg0);
     d = fileLoadAlloc((s32)sp20);
     if (d == 0) {
         return 0;
@@ -117,11 +121,7 @@ void seSetModelSounds(s32 arg0) {
 }
 
 s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern char sndAramBlocks[];
-    extern u8 lbl_801ACD50[0x100];
     extern s32 sndFlags;
-    extern s32 lbl_801FF628;
-    extern s32 lbl_801FF62C;
     u32 i;
 
     if (arg3 == 0) {
@@ -307,7 +307,6 @@ s32 sndBankReset(void) {
 }
 
 s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
-    extern char lbl_801FEA60;
     char *p = sndRequests;
     s32 i4 = arg2 * 4;
     s32 off = 0;
@@ -319,21 +318,21 @@ s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
         case 0:
             sndBankGroup = 0;
             off = 0;
-            assetMakePath(arg0, 0, 0, 0x1e, 0, &lbl_801FEA60);
+            assetMakePath(arg0, 0, 0, 0x1e, 0, "");
             break;
         }
         break;
     case 5:
         sndBankGroup = 1;
         off = 0x10;
-        assetMakePath(arg0, 4, 0, 0x1e, 1, &lbl_801FEA60);
+        assetMakePath(arg0, 4, 0, 0x1e, 1, "");
         break;
     case 1:
         switch (arg1) {
         case 0:
             sndBankGroup = 2;
             off = 0xc0;
-            assetMakePath(arg0, 4, 0, 0x1e, 0, &lbl_801FEA60);
+            assetMakePath(arg0, 4, 0, 0x1e, 0, "");
             break;
         }
         break;
@@ -353,7 +352,7 @@ s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
         case 0:
         default: sndBankGroup = 0x1c; off = 0xa80; x = 9; break;
         }
-        assetMakePath(arg0, 2, x, 0x1e, 0, &lbl_801FEA60);
+        assetMakePath(arg0, 2, x, 0x1e, 0, "");
         break;
     }
     case 2:
@@ -380,7 +379,7 @@ s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
         case 0:
         default: sndBankGroup = 7; off = 0x300; x = 0x11; break;
         }
-        assetMakePath(arg0, 1, x, 0x1e, 0, &lbl_801FEA60);
+        assetMakePath(arg0, 1, x, 0x1e, 0, "");
         break;
     }
     }
@@ -432,33 +431,6 @@ s32 sndBankUnload(void) {
 }
 
 s32 bgmPlay(u32 arg0) {
-    extern char lbl_801FEA64[4];
-    extern char lbl_801FEA68[4];
-    extern char lbl_801FEA6C[4];
-    extern char lbl_801FEA70[4];
-    extern char lbl_801FEA74[4];
-    extern char lbl_801FEA78[4];
-    extern char lbl_801FEA7C[4];
-    extern char lbl_801FEA80[4];
-    extern char lbl_801FEA84[4];
-    extern char lbl_801FEA88[4];
-    extern char lbl_801FEA8C[4];
-    extern char lbl_801FEA90[4];
-    extern char lbl_801FEA94[4];
-    extern char lbl_801FEA98[4];
-    extern char lbl_801FEA9C[4];
-    extern char lbl_801FEAA0[4];
-    extern char lbl_801FEAA4[4];
-    extern char lbl_801FEAA8[4];
-    extern char lbl_801FEAAC[4];
-    extern char lbl_801FEAB0[4];
-    extern char lbl_801FEAB4[4];
-    extern char lbl_801FEAB8[4];
-    extern char lbl_801FEABC[4];
-    extern char lbl_801FEAC0[4];
-    extern char lbl_801886EC[];
-    extern Unk911F8 bgmTrackInfo[];
-    extern s32 bgmRepeat;
     char buf[0xFC];
     char pad[4];
     char *name = NULL;
@@ -475,33 +447,33 @@ s32 bgmPlay(u32 arg0) {
     lbl_801FF618 = 0;
     lbl_801FF61C = 0;
     switch (arg0) {
-    case 0: bgmRepeat = 0; name = lbl_801FEA64; break;
-    case 1: bgmRepeat = 1; name = lbl_801FEA68; break;
-    case 2: bgmRepeat = 1; name = lbl_801FEA6C; break;
-    case 3: bgmRepeat = 1; name = lbl_801FEA70; break;
-    case 4: bgmRepeat = 1; name = lbl_801FEA74; break;
-    case 5: bgmRepeat = 1; name = lbl_801FEA78; break;
-    case 6: bgmRepeat = 1; name = lbl_801FEA7C; break;
-    case 7: bgmRepeat = 1; name = lbl_801FEA80; break;
-    case 8: bgmRepeat = 1; name = lbl_801FEA84; break;
-    case 9: bgmRepeat = 1; name = lbl_801FEA88; break;
-    case 10: bgmRepeat = 1; name = lbl_801FEA8C; break;
-    case 11: bgmRepeat = 1; name = lbl_801FEA90; break;
-    case 12: bgmRepeat = 0; name = lbl_801FEA94; break;
-    case 13: bgmRepeat = 0; name = lbl_801FEA98; break;
-    case 14: bgmRepeat = 1; name = lbl_801FEA9C; break;
-    case 15: bgmRepeat = 0; name = lbl_801FEAA0; break;
-    case 16: bgmRepeat = 0; name = lbl_801FEAA4; break;
-    case 17: bgmRepeat = 0; name = lbl_801FEAA8; break;
-    case 18: bgmRepeat = 0; name = lbl_801FEAAC; break;
-    case 19: bgmRepeat = 0; name = lbl_801FEAB0; break;
-    case 20: bgmRepeat = 0; name = lbl_801FEAB4; break;
-    case 21: bgmRepeat = 1; name = lbl_801FEAB8; break;
-    case 22: bgmRepeat = 0; name = lbl_801FEABC; break;
-    case 23: name = lbl_801FEAC0; bgmRepeat = 0; break;
+    case 0: bgmRepeat = 0; name = "m01"; break;
+    case 1: bgmRepeat = 1; name = "m02"; break;
+    case 2: bgmRepeat = 1; name = "m03"; break;
+    case 3: bgmRepeat = 1; name = "m04"; break;
+    case 4: bgmRepeat = 1; name = "m05"; break;
+    case 5: bgmRepeat = 1; name = "m06"; break;
+    case 6: bgmRepeat = 1; name = "m07"; break;
+    case 7: bgmRepeat = 1; name = "m08"; break;
+    case 8: bgmRepeat = 1; name = "m09"; break;
+    case 9: bgmRepeat = 1; name = "m10"; break;
+    case 10: bgmRepeat = 1; name = "m11"; break;
+    case 11: bgmRepeat = 1; name = "m12"; break;
+    case 12: bgmRepeat = 0; name = "m13"; break;
+    case 13: bgmRepeat = 0; name = "m14"; break;
+    case 14: bgmRepeat = 1; name = "m15"; break;
+    case 15: bgmRepeat = 0; name = "m16"; break;
+    case 16: bgmRepeat = 0; name = "m17"; break;
+    case 17: bgmRepeat = 0; name = "m18"; break;
+    case 18: bgmRepeat = 0; name = "m19"; break;
+    case 19: bgmRepeat = 0; name = "m20"; break;
+    case 20: bgmRepeat = 0; name = "m21"; break;
+    case 21: bgmRepeat = 1; name = "m22"; break;
+    case 22: bgmRepeat = 0; name = "m23"; break;
+    case 23: name = "m24"; bgmRepeat = 0; break;
     }
     if (name != NULL) {
-        sprintf(buf, lbl_801886EC, name);
+        sprintf(buf, "audio/bgm/%s.trk", name);
         DTKQueueTrack((char *) ((s32)buf), (DTKTrack *) bgmTrackInfo, 0, 0);
         if (bgmRepeat == 0) {
             DTKSetRepeatMode(0);
@@ -534,7 +506,6 @@ s32 bgmResume(void) {
     return 1;
 }
 
-extern u32 seGroupBase[];
 s32 bgmFadeOut(void) {
     return 1;
 }

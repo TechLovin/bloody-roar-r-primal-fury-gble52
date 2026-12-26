@@ -1,10 +1,10 @@
 /* 0x8000B108-0x8000E92C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
-#include "auto/text_8000B108.h"
+#include "auto/text_8000B850.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
 #include "sysdolphin/baselib/class.h"
@@ -16,10 +16,6 @@
 #include "dolphin/os.h"
 #include "string.h"
 
-extern char lbl_801FD8C0;
-extern s32 packCount;
-
-
 #define LZ_GETBIT(bit) \
     do { \
         if (mask == 0x8000) { \
@@ -29,7 +25,6 @@ extern s32 packCount;
         mask <<= 1; \
     } while (0)
 
-
 typedef struct {
     char gpr;
     char fpr;
@@ -38,13 +33,15 @@ typedef struct {
     char *reg_save_area;
 } VaList[1];
 
-
 typedef struct { char pad0[0x14]; u32 offset; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 count; E20 *entries; } E4;
 typedef struct { s32 flags; E4 *archive; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 offset; u32 packedSize; u32 size; } E5AC;
-extern E88 *packTable;
-extern E88 *packFound;
+
+static s32 packMax;
+static s32 packCount;
+static E88 *packTable;
+static E88 *packFound;
 
 void packInit(s32 n) {
     s32 i;
@@ -79,7 +76,7 @@ s32 packLoad(void *arg0, s32 flags) {
     if (dot != 0 && *dot == 0x2E) {
         *dot = 0;
     }
-    strcat(buf, &lbl_801FD8C0);
+    strcat(buf, ".fpk");
     if (packCount + 1 > packMax) {
         *(s32 *)1 = 0;
     }
@@ -160,7 +157,7 @@ s32 packOpen(void *arg0, s32 flags) {
     if (dot != 0 && *dot == 0x2E) {
         *dot = 0;
     }
-    strcat(buf, &lbl_801FD8C0);
+    strcat(buf, ".fpk");
     if (packCount + 1 > packMax) {
         *(s32 *)1 = 0;
     }

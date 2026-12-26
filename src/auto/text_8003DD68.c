@@ -1,7 +1,7 @@
 /* 0x8003DD68-0x800415EC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
@@ -71,7 +71,6 @@ static s16 sTbl_8017F18C[8][16] = {
 };
 
 void rankingInitTable(void *arg0, s32 arg1) {
-    extern u32 lbl_801FE120;
     extern s32 rankingDefaults[];
     s32 *p = arg0;
     s32 i;
@@ -92,7 +91,7 @@ void rankingInitTable(void *arg0, s32 arg1) {
             *(s16 *)&p[6] = rankingDefaults[idx + 0x50 / 4];
         }
         *((s16 *)&p[6] + 1) = 0;
-        strcpy((char *) p, (const char *) &lbl_801FE120);
+        strcpy((char *) p, "HUD");
     }
 }
 

@@ -1,7 +1,7 @@
 /* 0x80051E30-0x8005A7A4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
@@ -436,8 +436,6 @@ s32 fn_80053D18(s32 unused0, s32 unused1, s32 unused2) {
     return 0;
 }
 
-extern char lbl_80180D48[];
-extern char lbl_80180D5C[];
 extern s32 howToTexture;
 s32 fn_80053D20(void) {
     switch (gameWork.mode) {
@@ -3160,8 +3158,8 @@ s32 howToLoad(void) {
     s32 pad[2];
     if (gameWork.mode != 1) {
         aramFileSetCacheFlags(0x2000);
-        h = packOpen(lbl_80180D48, 0);
-        howToTexture = txgLoad((s32)lbl_80180D5C, 0x800);
+        h = packOpen("fpack/game0003.fpk", 0);
+        howToTexture = txgLoad((s32)"game/0150.txg", 0x800);
         texIdSet(howToTexture, 0x6e);
         packClose(h);
         aramFileSetCacheFlags(0);

@@ -13,11 +13,10 @@
 #include "dolphin/mtx.h"
 #include "math.h"
 
-extern f32 lbl_80201EF4;
 
 extern HSD_JObj *psPointJObjs[8];
-extern char lbl_801A838C[];
-extern char lbl_801FF420;
+
+HSD_psTexGroup **psTexBanks[64];
 
 static inline E2 *psNextParticle(E2 *pp) {
     return pp->next;
@@ -65,8 +64,6 @@ void psSetUserFunc(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x58) = arg1;
 }
 
-extern char lbl_801FF410[8];
-extern char lbl_801FF418[8];
 void psUpdateParticleJObj(void *arg0) {
     char *p = arg0;
     HSD_JObj *o;
@@ -75,7 +72,7 @@ void psUpdateParticleJObj(void *arg0) {
             u32 fl;
             s32 r;
             if (o == NULL) {
-                __assert(lbl_801FF410, 0x232, lbl_801FF418);
+                __assert("jobj.h", 0x232, "jobj");
             }
             fl = o->flags;
             r = (!(fl & 0x800000) && (fl & 0x40));
@@ -160,17 +157,14 @@ void psSpreadVelocity(HSD_Particle *pp, f32 angle) {
     pp->vel.z = cy * (z * cx) + (sy * (-angle * cx) - vz * sx);
 }
 
-
 /* Bytes of the command list are gathered here to read a float. */
 typedef union psFloatBuf {
     u8 b[4];
     f32 f;
 } psFloatBuf;
 
-extern psFloatBuf psReadBuffer;
                     /* user callbacks */
 extern s32 *lbl_801FC678[64];               /* reference numbers of each bank */
-extern HSD_psTexGroup **psTexBanks[64];
 extern void *psStartGenerator(s32, s32, s32);
 
 static inline f32 HSD_ClampFloat(f32 value, f32 min, f32 max) {
@@ -186,7 +180,7 @@ static inline f32 HSD_ClampFloat(f32 value, f32 min, f32 max) {
 static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
     BOOL result;
     if (jobj == NULL) {
-        __assert(lbl_801FF410, 0x232, lbl_801FF418);
+        __assert("jobj.h", 0x232, "jobj");
     }
     result = FALSE;
     if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
@@ -209,7 +203,7 @@ static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
 #define JOBJ_ADDER(name, field, line) \
 static inline void name(HSD_JObj *jobj, f32 value) { \
     if (jobj == NULL) { \
-        __assert(lbl_801FF410, line, lbl_801FF418); \
+        __assert("jobj.h", line, "jobj"); \
     } \
     jobj->field += value; \
     if (!(jobj->flags & 0x02000000)) { \
@@ -220,7 +214,6 @@ static inline void name(HSD_JObj *jobj, f32 value) { \
 JOBJ_ADDER(HSD_JObjAddTranslationX, translate.x, 0x44C)
 JOBJ_ADDER(HSD_JObjAddTranslationY, translate.y, 0x458)
 JOBJ_ADDER(HSD_JObjAddTranslationZ, translate.z, 0x464)
-
 
 static inline void ref_INC(void *o) {
     if (o != NULL) {
@@ -240,6 +233,8 @@ static inline void psSetGeneratorJObj(HSD_Generator *gp, HSD_JObj *jobj) {
     }
 }
 
+static psFloatBuf psReadBuffer;
+
 static inline u8 *psReadFloat(u8 *list) {
     psReadBuffer.b[0] = *list++;
     psReadBuffer.b[1] = *list++;
@@ -247,7 +242,6 @@ static inline u8 *psReadFloat(u8 *list) {
     psReadBuffer.b[3] = *list++;
     return list;
 }
-
 
 /* A frame count takes one byte, or two when its top bit is set. */
 static inline u8 *psReadCount(u8 *list, u16 *count) {
@@ -339,7 +333,6 @@ static inline void psTurnToJObj(HSD_Particle *pp, HSD_JObj *jobj) {
     pp->vel.z = dz * speed;
 }
 
-
 /* Turns on texturing if the particle's current texture exists. */
 static inline void psCheckTexture(HSD_Particle *pp) {
     if (psTexBanks[pp->bank][pp->texGroup] != NULL &&
@@ -391,17 +384,16 @@ static inline f32 absf(f32 x) {
     return x;
 }
 
-
 s32 applyForceJObj(void *arg0, void *arg1, f32 farg0, f32 farg1) {
     f32 dx, dy, dz, d, t;
     s32 flags;
     s32 r;
-    if (arg1 == NULL || farg1 < lbl_80201EF4) {
+    if (arg1 == NULL || farg1 < 0.0f) {
         return 0;
     }
     if (arg1 != NULL) {
         if (arg1 == NULL) {
-            __assert(lbl_801FF410, 0x232, lbl_801FF418);
+            __assert("jobj.h", 0x232, "jobj");
         }
         flags = *(s32 *)((char *)arg1 + 0x14);
         r = (!(flags & 0x800000) && (flags & 0x40));
@@ -416,7 +408,7 @@ s32 applyForceJObj(void *arg0, void *arg1, f32 farg0, f32 farg1) {
     if (d <= farg1 * farg1) {
         return 1;
     }
-    if (lbl_80201EF4 == d) {
+    if (0.0f == d) {
         return 0;
     }
     t = farg0 / d;
@@ -1369,7 +1361,6 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
     return pp->next;
 }
 
-
 void psRunParticles(u32 arg0) {
     HSD_Particle *next;
     HSD_Particle *cur;
@@ -1391,7 +1382,7 @@ void psRunParticles(u32 arg0) {
                         prev = r;
                         while (prev->next != next) {
                             if (prev == NULL) {
-                                __assert(lbl_801A838C, 0x5A4, &lbl_801FF420);
+                                __assert("psinterpret.c", 0x5A4, "lastPP");
                             }
                             prev = prev->next;
                         }

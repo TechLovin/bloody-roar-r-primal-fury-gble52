@@ -13,20 +13,23 @@
 #include "sysdolphin/baselib/psappsrt.h"
 #include "sysdolphin/baselib/random.h"
 #include "sysdolphin/baselib/psinterpret.h"
-extern char lbl_801A83FC[];
-extern char lbl_801A8408[];
-extern u16 psNextID;
 
-extern char lbl_801FF42C;
-extern char lbl_801FF434;
 typedef Vec A2FC_V;
 typedef struct { u8 p0[4]; void *owner; f32 transX, transY, transZ; } A2FC_P;
 typedef struct { u8 p0[0x10]; HSD_JObj *jobj; u8 p14[2]; u16 type; u8 p18[0xC]; f32 x, y, z, vx, vy, vz; u8 p3C[0x18]; A2FC_P *appsrt; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
 
+static u16 psNextID = 256;
+s32 psCmdCounts[64];
+HSD_psCmdList **psCmdBanks[64];
+static HSD_CObj *psCamera;
+static HSD_SList *psDelayedList;
+static void *lbl_80200078;
+static void *psGeneratorFree;
+
 static inline s32 flg2FC(HSD_JObj *o) {
     s32 r;
     if (o == 0) {
-        __assert(&lbl_801FF42C, 0x232, &lbl_801FF434);
+        __assert("jobj.h", 0x232, "jobj");
     }
     r = 0;
     if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
@@ -39,10 +42,6 @@ extern s16 psGeneratorPeak;
 extern u16 psGeneratorCount;
 extern void (*lbl_80200068)(void *, Mtx);
 extern void (*psStartCallback)(void *);
-extern HSD_CObj *psCamera;
-extern HSD_SList *psDelayedList;
-extern void *lbl_80200078;
-extern void *psGeneratorFree;
 typedef struct PoolObj {
     struct PoolObj *next;
     s32 unk4;
@@ -55,7 +54,6 @@ typedef struct PoolObj {
     s16 unkA0;
     u8 unkA2;
 } PoolObj;
-
 
 u16 psGetNewIDNum(void) {
     psNextID += 1;
@@ -105,7 +103,6 @@ void psFreeGenerators(void) {
 }
 
 void *psUnlinkGenerator(void *self, void *prev) {
-    extern f32 lbl_80201F48;
     char *p = self;
     u32 f;
     void *t;
@@ -113,7 +110,7 @@ void *psUnlinkGenerator(void *self, void *prev) {
         psKillGeneratorParticles(self);
     }
     if (*(u32 *)(p + 0x50) != 0) {
-        *(f32 *)(p + 8) = lbl_80201F48;
+        *(f32 *)(p + 8) = 0.0f;
         *(u16 *)(p + 0x14) = 1;
         return p;
     }
@@ -121,7 +118,7 @@ void *psUnlinkGenerator(void *self, void *prev) {
     if ((f & 0x200) && *(u32 *)(p + 0x10) != 0 && (f & 0x100)) {
         t = *(void **)(p + 0x54);
         if (t != 0 && *(void **)((char *)t + 4) == p && *(u16 *)((char *)t + 0x32) != 1) {
-            *(f32 *)(p + 8) = lbl_80201F48;
+            *(f32 *)(p + 8) = 0.0f;
             *(u16 *)(p + 0x14) = 1;
             return p;
         }
@@ -265,8 +262,6 @@ void *psAllocGenerator(void) {
 
 f32 psEmitParticles(void *arg)
 {
-    extern char lbl_801A83A0[];
-    extern char lbl_801A83AC[];
     HSD_Generator *gp = arg;
     f32 len;
     Vec dir;
@@ -325,7 +320,7 @@ f32 psEmitParticles(void *arg)
         Vec up;
         Vec right;
         if (psCamera == NULL) {
-            __assert(lbl_801A83A0, 0x204, lbl_801A83AC);
+            __assert("generator.c", 0x204, "psCamera");
         }
         eye.x = psCamera->eyepos->pos.x - gp->pos.x;
         eye.y = psCamera->eyepos->pos.y - gp->pos.y;
@@ -745,7 +740,7 @@ void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
             if (jobj != NULL) {
                 jobj->object.ref_count++;
                 if (jobj->object.ref_count == 0xFFFF) {
-                    __assert(lbl_801A83FC, 0x5D, lbl_801A8408);
+                    __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
                 }
             }
         }
@@ -755,8 +750,6 @@ void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
 }
 
 void *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
-    extern s32 psCmdCounts[];
-    extern HSD_psCmdList **psCmdBanks[];
     extern HSD_psTexGroup **psTexBanks[];
     HSD_Generator *gp;
     HSD_psTexGroup *group;
@@ -910,7 +903,7 @@ void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
             if (jobj != NULL) {
                 jobj->object.ref_count++;
                 if (jobj->object.ref_count == 0xFFFF) {
-                    __assert(lbl_801A83FC, 0x5D, lbl_801A8408);
+                    __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
                 }
             }
         }
@@ -925,7 +918,7 @@ static inline void ref_INC(void *o) {
     if (o != NULL) {
         HSD_OBJ(o)->ref_count++;
         if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
-            __assert(lbl_801A83FC, 0x5D, lbl_801A8408);
+            __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
         }
     }
 }

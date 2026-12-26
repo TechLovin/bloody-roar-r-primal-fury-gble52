@@ -6,19 +6,19 @@
 #include "dolphin/ar.h"
 #include "dolphin/os.h"
 
-extern u8 audioVolume;
-
 s32 sndFXKeyOff(s32);
 s32 sndFXCheck(s32);
-extern M2C_UNK lbl_801FF3B4;
-extern M2C_UNK lbl_801FF3BC;
-extern char lbl_801A7C18[];
+
+s32 hsdAudioHeap = -1;
+Node161 *audioSounds;
+Node161 *audioFreeSounds;
+static s32 lbl_801FC0E0[128];
 
 void *HSD_AudioMalloc(u32 size) {
     void *p = OSAllocFromHeap(hsdAudioHeap, size);
     if (p == NULL) {
-        OSReport(lbl_801A7C18);
-        __assert(&lbl_801FF3B4, 0x37, &lbl_801FF3BC);
+        OSReport("audio heap overflow.\n");
+        __assert("audio.c", 0x37, "p");
     }
     return p;
 }
@@ -39,7 +39,6 @@ typedef struct SND_HOOKS {
 extern void sndSetHooks(SND_HOOKS *hooks);
 extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize);
 extern void sndVolume(u8 volume, u16 time, u8 volGroup);
-extern s32 lbl_801FC0E0[0x80];
 
 void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     SND_HOOKS hooks = { HSD_AudioMalloc, HSD_AudioFree };
@@ -115,8 +114,11 @@ void audioSetVolume(s8 arg0, s32 arg1) {
     audioApplyVolume(arg1);
 }
 
-extern f32 audioVolumeScale;
 extern void sndMasterVolume(int, int, int, int);
+
+static f32 audioVolumeScale = 1.0f;
+u8 audioVolume = 127;
+
 void audioApplyVolume(int arg) {
     sndMasterVolume((int)(audioVolume * audioVolumeScale), arg, 0, 1);
 }

@@ -1,7 +1,7 @@
 /* 0x8000984C-0x8000B108. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8004A6F8.h"
@@ -25,27 +25,38 @@
 #include "math.h"
 #include "string.h"
 
-extern u8 *padConfigCur;
-extern u8 *padConfigDefault;
-extern u8 lbl_8017B838[];
-extern u8 lbl_8017B858[];
-
 u8 padQueue[0x284];
 u8 padConfig[0x20];
 PadInput padAll;
 typedef struct Blk32 { s32 w[8]; } Blk32;
-extern char lbl_801FD888;
-extern char lbl_801FD890;
-extern char lbl_801FD898;
-extern char lbl_801FD88C;
-extern char lbl_801FD868;
-extern char lbl_801FD870;
-extern char lbl_801FD878;
-extern char lbl_801FD880;
 void dbgMenuDraw(DbgMenu *);
 void dbgMenuPrintCursor(DbgMenu *);
 void dbgMenuPrintBlank(DbgMenu *);
 void dbgMenuMove(DbgMenu *);
+
+static char lbl_8017B818[32] = {
+    0, 0, 0, 15, 0, 0, 0, 2, 0, 40, 0, 0, 0, 0, 0, 0, 0, 1, 87, 15, 72, 1, 15, 0, 15, 1, -86, 40,
+    -126, 3, 0, 0,
+};
+static u8 lbl_8017B838[32] = {
+    0x00, 0x00, 0x00, 0x1E, 0x00, 0x00, 0x00, 0x04, 0x00, 0x28, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x01, 0x57, 0x0F, 0x48, 0x01, 0x0F, 0x00, 0x0F, 0x01, 0xAA, 0x28, 0x82, 0x03, 0x00, 0x00,
+};
+static u8 lbl_8017B858[96] = {
+    0x00, 0x00, 0x00, 0x0F, 0x00, 0x00, 0x00, 0x02, 0x00, 0x28, 0x00, 0x00, 0x3F, 0x1C, 0x61, 0xAA,
+    0x00, 0x01, 0x57, 0x0F, 0x48, 0x01, 0x0F, 0x00, 0x0F, 0x01, 0xAA, 0x28, 0x82, 0x00, 0x00, 0x00,
+    0x25, 0x30, 0x38, 0x78, 0x20, 0x25, 0x30, 0x38, 0x78, 0x20, 0x25, 0x30, 0x38, 0x78, 0x20, 0x25,
+    0x30, 0x38, 0x78, 0x20, 0x25, 0x64, 0x0A, 0x00, 0x28, 0x25, 0x2B, 0x31, 0x2E, 0x32, 0x66, 0x20,
+    0x25, 0x2B, 0x31, 0x2E, 0x32, 0x66, 0x29, 0x20, 0x00, 0x00, 0x00, 0x00, 0x25, 0x2B, 0x31, 0x2E,
+    0x32, 0x66, 0x20, 0x25, 0x2B, 0x31, 0x2E, 0x32, 0x66, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+static char lbl_801FD868 = 96;
+static char lbl_801FD870 = 32;
+static char lbl_801FD878 = 32;
+static char lbl_801FD880 = 32;
+static u8 *padConfigCur;
+static u8 *padConfigDefault;
+
 void padInit(void) {
     HSD_PadInit(5, (s32) padQueue, 0xC, (s32) (padQueue + 0x104));
     rumbleSetMax(3);
@@ -61,7 +72,6 @@ void padRetraceCallback(s32 unused0) {
     HSD_PadRenewRawStatus(v, &sysWork);
 }
 
-extern u8 padQueue[];
 void padSetDefaultConfig(u8 *arg0) {
     if (arg0 == (u8 *)1) {
         arg0 = lbl_8017B838;
@@ -414,7 +424,6 @@ void padUpdate(void) {
     }
 }
 
-extern char lbl_8017B818[];
 void dbgPrintPad(PadInput *pad) {
     char *s = lbl_8017B818;
     dbgPrintf(s + 0x60, pad->held, pad->pressed, pad->released, pad->repeat, pad->err);
@@ -578,7 +587,7 @@ void dbgMenuMove(DbgMenu *o) {
 void dbgMenuPrintCursor(DbgMenu *o) {
     switch (o->cursorKind) {
     case 0:
-        dbgPrintf(&lbl_801FD888);
+        dbgPrintf("> ");
         break;
     }
 }
@@ -586,7 +595,7 @@ void dbgMenuPrintCursor(DbgMenu *o) {
 void dbgMenuPrintBlank(DbgMenu *o) {
     switch (o->cursorKind) {
     case 0:
-        dbgPrintf(&lbl_801FD88C);
+        dbgPrintf("  ");
         break;
     }
 }
@@ -722,10 +731,10 @@ s32 menuAdjustValueDir(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
 void dbgPrintOnOff(s32 unused, s32 a) {
     switch (a) {
     case 0:
-        dbgPrintf(&lbl_801FD890);
+        dbgPrintf("Off\n");
         break;
     case 1:
-        dbgPrintf(&lbl_801FD898);
+        dbgPrintf("On \n");
         break;
     }
 }
@@ -814,7 +823,6 @@ void pauseExit(void) {
 }
 
 s32 pauseUpdate(PadInput *pad) {
-    extern char lbl_801FD8A0;
     s16 *p = pauseState;
 
     if (pauseState[2] < 0) {
@@ -848,7 +856,7 @@ s32 pauseUpdate(PadInput *pad) {
     } else if (pauseState[1] > 0) {
         pauseState[2] = 0;
         if (!(pad->held & 0x60)) {
-            dbgPrintf(&lbl_801FD8A0);
+            dbgPrintf("PAUSE\n");
         }
         if (pad->pressed & 0x1000) {
             padSetConfig(*(u8 **)&p[8]);

@@ -3,8 +3,10 @@
 #include "sysdolphin/baselib/class.h"
 #include "sysdolphin/baselib/object.h"
 
+void ObjInfoInit(void);
+
+HSD_ObjInfo hsdObj = { ObjInfoInit };
+
 void ObjInfoInit(void) {
-    extern char lbl_801A71EC[];
-    extern char lbl_801FF308[4];
-    hsdInitClassInfo(&hsdObj, &hsdClass, lbl_801A71EC, lbl_801FF308, sizeof(HSD_ObjInfo), sizeof(HSD_Obj));
+    hsdInitClassInfo(&hsdObj, &hsdClass, "sysdolphin_base_library", "hsd_obj", sizeof(HSD_ObjInfo), sizeof(HSD_Obj));
 }

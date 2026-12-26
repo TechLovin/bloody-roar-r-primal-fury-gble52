@@ -2,7 +2,8 @@
 #include "common.h"
 
 #include <dolphin/gx.h>
-#include "auto/text_8000709C.h"
+#include "auto/text_80006680.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000EBC4.h"
@@ -18,17 +19,14 @@
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
 #include "game/ochi_put.h"
+#include "sysdolphin/baselib/class.h"
 #include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/video.h"
 #include "stdio.h"
 #include "string.h"
-#include "auto/text_80006680.h"
-#include "sysdolphin/baselib/gobj.h"
-#include "sysdolphin/baselib/class.h"
 extern char lbl_8017F578[];
-extern char lbl_801FE284[8];
-extern char lbl_801FE2A4[8];
 extern s16 dbgSelectVoices[];
 extern s32 dbgSelectStage;
 extern u8 lbl_801801E8[];
@@ -66,26 +64,6 @@ typedef struct {
 
 typedef struct A4C328 { u8 p0[2]; u8 state; u8 locked; u8 cursorKind; u8 f5; u8 itemCount; u8 cursor; u8 p8[8]; void *arg; u8 p14[8]; s32 step; s32 f20; s32 f24; s32 f28; } A4C328;
 
-/* objalloc.h */
-typedef struct ObjAllocData4A748 { u32 flags; void *freehead; u32 used; u32 free; u32 peak; } ObjAllocData4A748;
-static inline u32 ObjAllocGetUsing_8004A748(ObjAllocData4A748 *data) {
-    if (data == NULL) {
-        __assert("objalloc.h", 0xCD, "data");
-    }
-    return data->used;
-}
-static inline u32 ObjAllocGetFreed_8004A748(ObjAllocData4A748 *data) {
-    if (data == NULL) {
-        __assert("objalloc.h", 0xDD, "data");
-    }
-    return data->free;
-}
-static inline u32 ObjAllocGetPeak_8004A748(ObjAllocData4A748 *data) {
-    if (data == NULL) {
-        __assert("objalloc.h", 0xED, "data");
-    }
-    return data->peak;
-}
 s32 pauseDebugInit(void) {
     extern void pauseDebugUpdate(void);
     char *p = (char *) heapAlloc((Blk **) mainHeap, 0x28);
@@ -175,9 +153,9 @@ s16 pauseDebugUpdate(void *arg0, PadInput *b) {
                         break;
                     case 6:
                         hsdDumpClassStat(0, 1, 1);
-                        ObjAllocGetUsing_8004A748((ObjAllocData4A748 *) &gobjProcAllocData);
-                        ObjAllocGetFreed_8004A748((ObjAllocData4A748 *) &gobjProcAllocData);
-                        ObjAllocGetPeak_8004A748((ObjAllocData4A748 *) &gobjProcAllocData);
+                        HSD_ObjAllocGetUsing(&gobjProcAllocData);
+                        HSD_ObjAllocGetFreed(&gobjProcAllocData);
+                        HSD_ObjAllocGetPeak(&gobjProcAllocData);
                         HSD_ObjDumpStat();
                         a->state = 0;
                         break;
@@ -491,45 +469,11 @@ s32 pauseGameTask(u8 *arg0, u32 arg1) {
 }
 
 s32 pauseGameItem(s16 *p, u16 arg1) {
-    extern char lbl_801FE174;
-    extern char lbl_801FE17C;
-    extern char lbl_801FE184;
-    extern char lbl_801FE18C;
-    extern char lbl_801FE194;
-    extern char lbl_801FE19C;
-    extern char lbl_801FE1A4;
-    extern char lbl_801FE1AC;
-    extern char lbl_801FE1B4;
-    extern char lbl_801FE1BC;
-    extern char lbl_801FE1C4;
-    extern char lbl_801FE1CC;
-    extern char lbl_801FE1D4;
-    extern char lbl_801FE1DC;
-    extern char lbl_801FE1E4;
-    extern char lbl_801FE1EC;
-    extern char lbl_801FE1F4;
-    extern char lbl_801FE1FC;
-    extern char lbl_801FE204;
-    extern char lbl_801FE20C;
-    extern char lbl_801FE214;
-    extern char lbl_801FE21C;
-    extern char lbl_801FE224;
-    extern char lbl_801FE22C;
-    extern char lbl_801FE234;
-    extern char lbl_801FE23C;
-    extern char lbl_801FE244;
-    extern char lbl_801FE24C;
-    extern char lbl_801FE254;
-    extern char lbl_801FE25C;
-    extern char lbl_801FE264;
-    extern char lbl_801FE26C;
-    extern char lbl_801FE274;
-    char *s = lbl_8017F578;
 #define FLG_ (*(u32 *)((u8 *)dbgOptions + 4))
     pauseGameLoad(p);
     switch (arg1) {
     case 0x100:
-        dbgPrintf(s + 0x1b0);
+        dbgPrintf("  GAME DISP\n");
         break;
     case 1:
         if (!(padAll.held & 0xf)) {
@@ -538,7 +482,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x101:
-        dbgPrintf(s + 0x1c0, p[0x1b]);
+        dbgPrintf("PLAYER  %d\n", p[0x1b]);
         break;
     case 2:
         if (!(padAll.held & 0xf)) {
@@ -547,12 +491,12 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x102:
-        dbgPrintf(s + 0x1cc);
+        dbgPrintf("DISP    ");
         switch (p[0x1c]) {
-        case 0: dbgPrintf(&lbl_801FE174); break;
-        case 1: dbgPrintf(&lbl_801FE17C); break;
-        case 2: dbgPrintf(&lbl_801FE184); break;
-        case 3: dbgPrintf(s + 0x1d8); break;
+        case 0: dbgPrintf("OFF\n"); break;
+        case 1: dbgPrintf("MODEL\n"); break;
+        case 2: dbgPrintf("PIVOT\n"); break;
+        case 3: dbgPrintf("MODEL&PIVOT\n"); break;
         }
         break;
     case 3:
@@ -562,24 +506,24 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x103:
-        dbgPrintf(s + 0x1e8);
+        dbgPrintf("MESS    ");
         switch (p[0x1d]) {
-        case 0: dbgPrintf(&lbl_801FE18C); break;
-        case 1: dbgPrintf(&lbl_801FE194); break;
-        case 2: dbgPrintf(&lbl_801FE19C); break;
-        case 3: dbgPrintf(&lbl_801FE1A4); break;
-        case 4: dbgPrintf(&lbl_801FE1AC); break;
-        case 5: dbgPrintf(&lbl_801FE1B4); break;
-        case 6: dbgPrintf(&lbl_801FE1BC); break;
-        case 7: dbgPrintf(&lbl_801FE1C4); break;
-        case 8: dbgPrintf(&lbl_801FE1CC); break;
-        case 9: dbgPrintf(&lbl_801FE1D4); break;
-        case 10: dbgPrintf(&lbl_801FE1DC); break;
-        case 11: dbgPrintf(&lbl_801FE1E4); break;
-        case 12: dbgPrintf(&lbl_801FE1EC); break;
-        case 13: dbgPrintf(&lbl_801FE1F4); break;
-        case 14: dbgPrintf(&lbl_801FE1FC); break;
-        default: dbgPrintf(&lbl_801FE18C); break;
+        case 0: dbgPrintf("-----\n"); break;
+        case 1: dbgPrintf("GAME \n"); break;
+        case 2: dbgPrintf("POS  \n"); break;
+        case 3: dbgPrintf("PAD  \n"); break;
+        case 4: dbgPrintf("MOVE \n"); break;
+        case 5: dbgPrintf("SPATK\n"); break;
+        case 6: dbgPrintf("COMBO\n"); break;
+        case 7: dbgPrintf("FLAG \n"); break;
+        case 8: dbgPrintf("ACT  \n"); break;
+        case 9: dbgPrintf("ATK  \n"); break;
+        case 10: dbgPrintf("LIFE \n"); break;
+        case 11: dbgPrintf("HIT  \n"); break;
+        case 12: dbgPrintf("CPU  \n"); break;
+        case 13: dbgPrintf("MOT  \n"); break;
+        case 14: dbgPrintf("ATK2 \n"); break;
+        default: dbgPrintf("-----\n"); break;
         }
         break;
     case 4:
@@ -589,16 +533,16 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x104:
-        dbgPrintf(s + 0x1f4);
+        dbgPrintf("TOUCH   ");
         switch (p[0x1e]) {
-        case 0: dbgPrintf(&lbl_801FE204); break;
-        case 1: dbgPrintf(&lbl_801FE20C); break;
-        case 2: dbgPrintf(&lbl_801FE214); break;
-        case 3: dbgPrintf(&lbl_801FE21C); break;
-        case 4: dbgPrintf(&lbl_801FE224); break;
-        case 5: dbgPrintf(&lbl_801FE22C); break;
-        case 6: dbgPrintf(&lbl_801FE234); break;
-        case 7: dbgPrintf(&lbl_801FE23C); break;
+        case 0: dbgPrintf("(---)\n"); break;
+        case 1: dbgPrintf("(--A)\n"); break;
+        case 2: dbgPrintf("(-D-)\n"); break;
+        case 3: dbgPrintf("(-DA)\n"); break;
+        case 4: dbgPrintf("(B--)\n"); break;
+        case 5: dbgPrintf("(B-A)\n"); break;
+        case 6: dbgPrintf("(BD-)\n"); break;
+        case 7: dbgPrintf("(BDA)\n"); break;
         }
         break;
     case 5:
@@ -608,12 +552,12 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x105:
-        dbgPrintf(s + 0x200);
+        dbgPrintf("STAGE   ");
         switch (p[0x12]) {
-        case 0: dbgPrintf(&lbl_801FE174); break;
-        case 1: dbgPrintf(&lbl_801FE17C); break;
-        case 2: dbgPrintf(&lbl_801FE184); break;
-        case 3: dbgPrintf(s + 0x1d8); break;
+        case 0: dbgPrintf("OFF\n"); break;
+        case 1: dbgPrintf("MODEL\n"); break;
+        case 2: dbgPrintf("PIVOT\n"); break;
+        case 3: dbgPrintf("MODEL&PIVOT\n"); break;
         }
         break;
     case 6:
@@ -623,16 +567,16 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x106:
-        dbgPrintf(s + 0x1f4);
+        dbgPrintf("TOUCH   ");
         switch (p[0x13]) {
-        case 0: dbgPrintf(&lbl_801FE204); break;
-        case 1: dbgPrintf(&lbl_801FE244); break;
-        case 2: dbgPrintf(&lbl_801FE24C); break;
-        case 3: dbgPrintf(&lbl_801FE254); break;
-        case 4: dbgPrintf(&lbl_801FE25C); break;
-        case 5: dbgPrintf(&lbl_801FE264); break;
-        case 6: dbgPrintf(&lbl_801FE26C); break;
-        case 7: dbgPrintf(&lbl_801FE274); break;
+        case 0: dbgPrintf("(---)\n"); break;
+        case 1: dbgPrintf("(--R)\n"); break;
+        case 2: dbgPrintf("(-W-)\n"); break;
+        case 3: dbgPrintf("(-WR)\n"); break;
+        case 4: dbgPrintf("(O--)\n"); break;
+        case 5: dbgPrintf("(O-R)\n"); break;
+        case 6: dbgPrintf("(OW-)\n"); break;
+        case 7: dbgPrintf("(OWR)\n"); break;
         }
         break;
     case 7:
@@ -641,7 +585,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x107:
-        dbgPrintf(s + 0x20c);
+        dbgPrintf("GAUGE   ");
         dbgPrintOnOff((s32)p, p[0x14]);
         break;
     case 8:
@@ -650,7 +594,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x108:
-        dbgPrintf(s + 0x218);
+        dbgPrintf("EFFECT  ");
         dbgPrintOnOff((s32)p, p[0x15]);
         break;
     case 9:
@@ -659,7 +603,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x109:
-        dbgPrintf(s + 0x224);
+        dbgPrintf("MOJI    ");
         dbgPrintOnOff((s32)p, p[0x16]);
         break;
     case 10:
@@ -668,7 +612,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x10a:
-        dbgPrintf(s + 0x230);
+        dbgPrintf("SHADOW  ");
         dbgPrintOnOff((s32)p, p[0x17]);
         break;
     case 11:
@@ -678,7 +622,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x10b:
-        dbgPrintf(s + 0x23c);
+        dbgPrintf("LIGHT   ");
         dbgPrintOnOff((s32)p, p[0x18]);
         break;
     case 12:
@@ -687,7 +631,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x10c:
-        dbgPrintf(s + 0x248);
+        dbgPrintf("FOG     ");
         dbgPrintOnOff((s32)p, p[0x1a]);
         break;
     case 13:
@@ -696,7 +640,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 0x10d:
-        dbgPrintf(s + 0x254);
+        dbgPrintf("CPU     ");
         dbgPrintOnOff((s32)p, p[0x19]);
         break;
     case 0x1ff:
@@ -752,9 +696,6 @@ s32 pausePadConfigTask(Fn8004BEF4Obj *arg0, u32 arg1) {
 }
 
 s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
-    extern char lbl_801FE27C;
-    extern char lbl_801FE28C;
-    extern char lbl_801FE294;
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     char buf[0x50];
     s32 sp10[2];
@@ -773,28 +714,28 @@ s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
         }
         break;
     case 1:
-        sprintf(buf, &lbl_801FE27C);
+        sprintf(buf, "YES   ");
         len = strlen(buf);
         textPutSprite(0, (s32)(textMeasureString(buf, 0x12, 0x12, 0, 0, (f32 *) sp10) - 9.0f), 0x58, 0xA0, (len + 1) * 0x12, 0x3A, 0);
         textPutFlagsOr(2);
         textPutColor(-1);
         textPutSize(0x12, 0x12);
         textPutPos(0x125, 0x60);
-        textPutStringPtr((u32)&lbl_801FE284);
+        textPutStringPtr((u32)"QUIT\n");
         col = 0xA0A0A0FF;
         if (p->sel == 0) {
             col = 0xFF8020FF;
         }
         textPutColor(col);
         textPutPos(0x113, 0x76);
-        textPutStringPtr((u32)&lbl_801FE28C);
+        textPutStringPtr((u32)"YES   \n");
         col = 0xA0A0A0FF;
         if (p->sel != 0) {
             col = 0xFF8020FF;
         }
         textPutColor(col);
         textPutPos(0x113, 0x76);
-        textPutStringPtr((u32)&lbl_801FE294);
+        textPutStringPtr((u32)"    NO\n");
         textPutFlagsAnd(-3);
         if (p->pad->repeat & 0xC0003) {
             sndRequest(0x300, 8, 0x7F00, 0);
@@ -970,9 +911,6 @@ decide:
 
 s32 pauseMenuItem(void *arg0, u16 arg1) {
     M2C_UNK textPutSprite(M2C_UNK, s32, s32, M2C_UNK, s32, M2C_UNK, M2C_UNK);
-    extern char lbl_8017F854[];
-    extern M2C_UNK lbl_8017F870[];
-    extern M2C_UNK lbl_801FE29C;
     char buf[0x58];
     M2C_UNK size[2];
     s32 id = arg1;
@@ -998,27 +936,27 @@ s32 pauseMenuItem(void *arg0, u16 arg1) {
     textPutPos(x, y);
     switch (id) {
     case 0x100:
-        sprintf(buf, lbl_8017F854);
+        sprintf(buf, "CONTROLLER CONFIGURATION");
         len = strlen(buf);
         textPutSprite(0, (s32) (textMeasureString(buf, 0x12, 0x12, 0, 0, (f32 *) size) - 9.0f), y - 9, 0xA0, (len + 1) * 0x12, 0x5E, 0);
         textPutFlagsOr(2);
         textPutColor(-1);
-        textPutStringPtr(&lbl_801FE29C);
+        textPutStringPtr("PAUSE\n");
         textPutFlagsAnd(-3);
         break;
     case 0x101:
         textPutFlagsOr(2);
-        textPutStringPtr(&lbl_801FE2A4);
+        textPutStringPtr("RESUME\n");
         textPutFlagsAnd(-3);
         break;
     case 0x102:
         textPutFlagsOr(2);
-        textPutStringPtr(lbl_8017F870);
+        textPutStringPtr("CONTROLLER CONFIGURATION\n");
         textPutFlagsAnd(-3);
         break;
     case 0x103:
         textPutFlagsOr(2);
-        textPutStringPtr(&lbl_801FE284);
+        textPutStringPtr("QUIT\n");
         textPutFlagsAnd(-3);
         break;
     case 1:
@@ -1382,8 +1320,6 @@ decide:
     }
 
 s32 trainingMenuItem(BRCtx *a, u16 arg1) {
-    extern char lbl_801FE2E8[8];
-    extern char lbl_801FE300[8];
     extern char lbl_801FE2F0[4];
     extern char lbl_801FE2F4[4];
     extern char lbl_801FE2F8[4];
@@ -1397,7 +1333,7 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     char buf[0x100];
     f32 size[2];
     s32 id = arg1;
-    s32 *base = (s32 *) lbl_8017F578;
+    s32 *base = (s32 *) "objalloc.h";
     char *title = (char *)base + 0x3C8;
     char *arrows = (char *)base + 0x5B4;
     char *label = (char *)base + 0x5C8;
@@ -1456,7 +1392,7 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     case 1:
         break;
     case 0x101:
-        sprintf(buf, lbl_801FE2A4);
+        sprintf(buf, "RESUME\n");
         DRAW_CENTERED();
         break;
     case 2:
@@ -1476,7 +1412,7 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
         }
         break;
     case 0x102:
-        sprintf(buf, lbl_801FE2E8);
+        sprintf(buf, "ACTION ");
         len = strlen(buf);
         strcat(buf, arrows);
         x = textMeasureString(buf, 0x12, 0x12, 0, 0, size);
@@ -1655,7 +1591,7 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
         ADJUST(a->block, 2);
         break;
     case 0x10A:
-        sprintf(buf, lbl_801FE300);
+        sprintf(buf, "BLOCK ");
         DRAW_LABEL(trainingLabelWidth, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         if (a->block == 1) {
@@ -1713,7 +1649,7 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     case 15:
         break;
     case 0x10F:
-        sprintf(buf, lbl_801FE284);
+        sprintf(buf, "QUIT\n");
         DRAW_CENTERED();
         break;
     case 0x1FF:
@@ -1847,7 +1783,6 @@ void trainingMenuHelp(u8 *arg0, s32 arg1, s32 arg2) {
 s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     extern void viewCamCreate();
     extern void viewLightCreate();
-    extern u8 lbl_8018031C[];
     SelectLoader *loader = (SelectLoader *)self;
     s32 i;
 
@@ -1867,7 +1802,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
         viewLightCreate(0, 0, 0);
         gameWork.fight = (FightWork *)heapAlloc((Blk **) mainHeap, sizeof(FightWork));
         memset(gameWork.fight, 0, sizeof(FightWork));
-        r = scrCreate((s32)lbl_8018031C, 0xC, 0);
+        r = scrCreate((s32)"game/player00", 0xC, 0);
         if (r != 0) {
             r->script.threads[1].regs[0] = (s32)gameWork.fight;
         }
@@ -2430,13 +2365,6 @@ void textPrintf(u32 a, u32 b, s32 c, s32 fmt, ...) {
     textPutFlagsAnd(-2);
 }
 
-extern char lbl_801FE3E4;
-extern char lbl_801FE3EC;
-extern char lbl_801FE3F0;
-extern char lbl_801FE3F8;
-extern char lbl_801FE3FC;
-extern char lbl_801FE404;
-extern char lbl_801FE40C;
 void dbgSelectDrawCursor(SelectWork *obj, int n, s32 unused) {
     int i;
     if (obj->playerFlags[n] == 0) return;
@@ -2446,22 +2374,22 @@ void dbgSelectDrawCursor(SelectWork *obj, int n, s32 unused) {
             if (obj->playerFlags[n] & 9) {
                 switch (obj->decided[n]) {
                 case -1: break;
-                case 0: textPrintf(12, 12, -1, (s32)&lbl_801FE3E4, n + 1); break;
-                case 1: textPrintf(12, 12, -1, (s32)&lbl_801FE3EC, n + 1); break;
+                case 0: textPrintf(12, 12, -1, (s32)"<%dP> ", n + 1); break;
+                case 1: textPrintf(12, 12, -1, (s32)"%dP", n + 1); break;
                 }
             }
             if (obj->playerFlags[n] & 6) {
                 switch (obj->decided[n]) {
                 case -1: break;
-                case 0: textPrintf(12, 12, -1, (s32)&lbl_801FE3F0); break;
-                case 1: textPrintf(12, 12, -1, (s32)&lbl_801FE3F8); break;
+                case 0: textPrintf(12, 12, -1, (s32)"<CPU>"); break;
+                case 1: textPrintf(12, 12, -1, (s32)"CPU"); break;
                 }
             }
             if (obj->playerFlags[n] & 0x10) {
                 switch (obj->decided[n]) {
                 case -1: break;
                 case 0:
-                    textPrintf(12, 12, -1, (s32)&lbl_801FE3FC, n + 1);
+                    textPrintf(12, 12, -1, (s32)"<%dP>\n", n + 1);
                     continue;
                 }
             }
@@ -2470,19 +2398,15 @@ void dbgSelectDrawCursor(SelectWork *obj, int n, s32 unused) {
             int j;
             for (j = 0; j < gameWork.winsNeeded; j++) {
                 if (i == obj->members[n][j]) {
-                    textPrintf(12, 12, -1, (s32)&lbl_801FE404, n + 1, j + 1);
+                    textPrintf(12, 12, -1, (s32)"%dP-%d", n + 1, j + 1);
                     break;
                 }
             }
         }
-        textPrintf(12, 12, -1, (s32)&lbl_801FE40C);
+        textPrintf(12, 12, -1, (s32)"\n");
     }
 }
 
-extern char lbl_801FE3D4;
-extern char lbl_801FE3D8;
-extern char lbl_801FE3E0;
-extern char lbl_801FE410;
 static inline void dbgSelectDraw_chars(SelectWork *obj, s32 arg1, char *b) {
     int i;
     textPutPos(0x32, 0x64);
@@ -2491,11 +2415,11 @@ static inline void dbgSelectDraw_chars(SelectWork *obj, s32 arg1, char *b) {
     for (i = 0; i < obj->charCount; i++) {
         u32 f = obj->chars[i];
         if (f & 0x1000) {
-            textPrintf(12, 12, -1, (s32)&lbl_801FE3D4, i);
+            textPrintf(12, 12, -1, (s32)"-\n", i);
         } else if ((f & 0xFF) == 0) {
-            textPrintf(12, 12, -1, (s32)&lbl_801FE3D8, i);
+            textPrintf(12, 12, -1, (s32)"RANDAM\n", i);
         } else {
-            textPrintf(12, 12, -1, (s32)&lbl_801FE3E0, ((s32 *)(b + 0xB0))[f & 0xFF]);
+            textPrintf(12, 12, -1, (s32)"%s\n", ((s32 *)(b + 0xB0))[f & 0xFF]);
         }
     }
     for (i = 0; i < gameWork.playerMax; i++) {
@@ -2511,23 +2435,23 @@ static inline void dbgSelectDraw_stages(SelectWork *obj, char *b) {
     for (i = 0; i < obj->stageCount; i++) {
         u32 f = obj->stages[i];
         if (f & 0x1000) {
-            textPrintf(12, 12, -1, (s32)&lbl_801FE3D4, i);
+            textPrintf(12, 12, -1, (s32)"-\n", i);
         } else if ((f & 0xFF) == 0) {
-            textPrintf(12, 12, -1, (s32)&lbl_801FE3D8, i);
+            textPrintf(12, 12, -1, (s32)"RANDAM\n", i);
         } else {
-            textPrintf(12, 12, -1, (s32)&lbl_801FE3E0, ((s32 *)(b + 0xF8))[f & 0xFF]);
+            textPrintf(12, 12, -1, (s32)"%s\n", ((s32 *)(b + 0xF8))[f & 0xFF]);
         }
     }
     textPutPos(0x1F4, 0x96);
     for (j = 0; j < obj->stageCount; j++) {
         if (j == obj->stage) {
             if (obj->stageDecided == 0) {
-                textPrintf(12, 12, -1, (s32)&lbl_801FE410, obj->decider + 1);
+                textPrintf(12, 12, -1, (s32)"<%dP>", obj->decider + 1);
             } else {
-                textPrintf(12, 12, -1, (s32)&lbl_801FE3EC, obj->decider + 1);
+                textPrintf(12, 12, -1, (s32)"%dP", obj->decider + 1);
             }
         }
-        textPrintf(12, 12, -1, (s32)&lbl_801FE40C);
+        textPrintf(12, 12, -1, (s32)"\n");
     }
 }
 

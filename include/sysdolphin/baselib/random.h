@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern u32 frameRandSeed;
+extern u32 renderRandSeed;
 extern u32 *hsdRandSeedPtr;
 
 s32 HSD_Rand(void);

@@ -57,12 +57,10 @@ static inline void GObj_PLinkFirst(HSD_GObj *gobj) {
 }
 
 HSD_GObj *CreateGObj(s32 where, u16 classifier, u8 p_link, u8 priority, HSD_GObj *ref) {
-    extern char lbl_801A7C68[];
-    extern char lbl_801A7C74[];
     HSD_GObj *n;
     HSD_GObj *gobj;
     if (p_link > HSD_GObjLibInitData.p_link_max) {
-        __assert(lbl_801A7C68, 0xA8, lbl_801A7C74);
+        __assert("gobjplink.c", 0xA8, "p_link <= HSD_GObjLibInitData.p_link_max");
     }
     gobj = n = GObj_Alloc();
     if (gobj == NULL) {
@@ -141,8 +139,6 @@ void HSD_GObjFree(HSD_GObj *gobj) {
 }
 
 void gobjMovePLink(s32 where, HSD_GObj *gobj, u8 p_link, u8 priority, HSD_GObj *ref) {
-    extern char lbl_801A7C68[];
-    extern char lbl_801A7C74[];
     HSD_GObjProc *head;
     HSD_GObjProc *p;
     HSD_GObjProc *nx;
@@ -150,7 +146,7 @@ void gobjMovePLink(s32 where, HSD_GObj *gobj, u8 p_link, u8 priority, HSD_GObj *
     s32 new_;
 
     if (p_link > HSD_GObjLibInitData.p_link_max) {
-        __assert(lbl_801A7C68, 0x19F, lbl_801A7C74);
+        __assert("gobjplink.c", 0x19F, "p_link <= HSD_GObjLibInitData.p_link_max");
     }
     if (!gobjRunState.flushing && gobj == gobjProcCurrent) {
         gobjRunState.move_gobj = 1;

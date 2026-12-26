@@ -10,6 +10,26 @@
 #include "sysdolphin/baselib/memory.h"
 #include "sysdolphin/baselib/objalloc.h"
 
+u8 gobjKindCObj;
+u8 gobjKindLObj;
+u8 gobjKindJObj;
+u8 gobjKindFog;
+HSD_GObjProc **gobjProcLinkTable;
+HSD_GObjProc **gobjProcHeads;
+s32 gobjProcStamp;
+HSD_GObjProc *gobjProcRunning;
+s32 gobjProcPriority;
+HSD_GObjProc *gobjProcNext;
+HSD_GObj **gobjPLinkHeads;
+HSD_GObj **gobjPLinkTails;
+HSD_GObj **gobjGXLinkHeads;
+HSD_GObj **gobjGXLinkTails;
+HSD_GObj *gobjProcCurrent;
+HSD_GObj *gobjCameraCurrent;
+HSD_GObj *gobjDrawCurrent;
+void (**gobjRemoveFuncs)(void *obj);
+HSD_GObjLibInitDataType HSD_GObjLibInitData;
+
 void HSD_GObj_RunProcs(void) {
     s32 i;
     HSD_GObjProc *proc;
@@ -51,7 +71,7 @@ void HSD_GObj_RunProcs(void) {
     }
 }
 
-extern s32 gobjRenderPassTable[];
+static s32 gobjRenderPassTable[4] = { 1, 4, 2, 0 };
 
 s32 gobjGetRenderPass(s32 pass) {
     return gobjRenderPassTable[pass];
@@ -120,7 +140,6 @@ void HSD_GObj_JObjCallback(HSD_GObj *gobj, u32 pass) {
     HSD_JObjDispAll(jobj, 0, gobjGetRenderPass(pass), 0);
 }
 
-extern HSD_GObjLibInitDataType lbl_801FF3D0;
 void gobjUnrefCObj(void *arg0) {
     s32 var_r0;
     u16 temp_r4;
@@ -175,8 +194,12 @@ void gobjUnrefFog(void *arg0) {
 
 u8 gobjAddObjTable(HSD_GObjLibInitDataType *data, HSD_GObjObjTable *table);
 
+static void (*gobjLibRemoveFuncs[4])(void *obj) = {
+    gobjUnrefCObj, (void (*)(void *)) HSD_LObjRemoveAll, (void (*)(void *)) HSD_JObjRemoveAll, gobjUnrefFog,
+};
+static HSD_GObjObjTable gobjLibRemoveTable = { NULL, 4, gobjLibRemoveFuncs };
+
 void gobjInitObjKinds(HSD_GObjLibInitDataType *data) {
-    extern HSD_GObjObjTable gobjLibRemoveTable;
     u8 v;
 
     v = gobjAddObjTable(data, &gobjLibRemoveTable);
@@ -198,8 +221,10 @@ u8 gobjAddObjTable(HSD_GObjLibInitDataType *data, HSD_GObjObjTable *table) {
     return sum;
 }
 
+static HSD_GObjLibInitDataType gobjInitDefaults = { 63, 63, 2, 0, NULL };
+
 void gobjGetInitDefaults(HSD_GObjLibInitDataType *data) {
-    *data = lbl_801FF3D0;
+    *data = gobjInitDefaults;
 }
 
 #pragma push
@@ -252,3 +277,8 @@ void HSD_GObjInit(HSD_GObjLibInitDataType *data) {
     gobjDrawCurrent = NULL;
 }
 #pragma pop
+
+/* defined last: before their first use, MWCC addresses them from one base */
+GObjRunState gobjRunState;
+HSD_ObjAllocData gobjProcAllocData;
+HSD_ObjAllocData gobjAllocData;

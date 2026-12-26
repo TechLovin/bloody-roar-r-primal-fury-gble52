@@ -1,7 +1,7 @@
 /* 0x8003D61C-0x8003DD68. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
@@ -14,7 +14,7 @@
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
 #include "auto/text_800393D8.h"
-#include "auto/text_8003AA6C.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003D61C.h"
 #include "auto/text_800415EC.h"

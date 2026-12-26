@@ -17,4 +17,6 @@ void audioStopSound(u16 arg0);
 void audioSetVolume(s8 arg0, s32 arg1);
 void audioApplyVolume(int arg);
 
+extern u8 audioVolume;
+
 #endif

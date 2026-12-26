@@ -1,7 +1,7 @@
 /* 0x800A3C58-0x800B083C. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80017E34.h"
@@ -27,8 +27,6 @@
 #include "string.h"
 
 extern char lbl_80196940[];
-extern f32 lbl_8020114C;
-extern f32 lbl_80201160;
 extern s32 romFontGlyphSize;
 extern s32 textRomFlags;
 extern s32 textRomTexture;
@@ -694,7 +692,7 @@ void texSetIndirect(s32 arg0) {
     f32 *p;
 
     GXInitTexObj(a + 0x74, (s32)(a + 0xA0), 0x40, 0x3C, 3, 0, 0, 0);
-    GXInitTexObjLOD(a + 0x74, 1, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+    GXInitTexObjLOD(a + 0x74, 1, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
     GXLoadTexObj((GXTexObj *) (a + 0x74), 1);
     p = (f32 *)(b + 0x384);
     texMakeRipple((s32) *(f32 *)(b + 0x348), texRipplePhase, *(f32 *)(b + 0x370), *p, *(f32 *)(b + 0x3AC));
@@ -724,13 +722,13 @@ void texSetIndirect(s32 arg0) {
     if ((sysWork.frame >> 2) & 1) {
         if (texRippleBack & 1) {
             *p = *p + *(f32 *)(b + 0x390);
-            if (lbl_8020114C != *(f32 *)(b + 0x38C) && *p > *(f32 *)(b + 0x38C)) {
+            if (0.0f != *(f32 *)(b + 0x38C) && *p > *(f32 *)(b + 0x38C)) {
                 *p = *(f32 *)(b + 0x38C);
                 texRippleBack &= ~1;
             }
         } else {
             *p = *p - *(f32 *)(b + 0x390);
-            if (lbl_8020114C != *(f32 *)(b + 0x388) && *p < *(f32 *)(b + 0x388)) {
+            if (0.0f != *(f32 *)(b + 0x388) && *p < *(f32 *)(b + 0x388)) {
                 *p = *(f32 *)(b + 0x388);
                 texRippleBack |= 1;
             }
@@ -820,9 +818,9 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             break;
         }
         if (arg1 & 0x40) {
-            GXInitTexObjLOD(sp44, 0, 0, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+            GXInitTexObjLOD(sp44, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
         } else {
-            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
         }
         GXLoadTexObj((GXTexObj *) sp44, 0);
         GXSetNumTevStages(1);
@@ -840,7 +838,7 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(arg1);
             GXInitTexObj(sp44, drawScreenCopy(0xB), 0x280, 0x1E0, 4, 0, 0, 0);
-            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
             GXLoadTexObj((GXTexObj *) sp44, 0);
             return;
         case 0x20:
@@ -851,7 +849,7 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(arg1);
             GXInitTexObj(sp44, drawScreenCopy(0xC), 0x280, 0x1E0, 0, 0, 0, 0);
-            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
             GXLoadTexObj((GXTexObj *) sp44, 0);
             return;
         case 0x30:
@@ -862,7 +860,7 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXSetTevOrder(0, 0, 0, 4);
             texSetTevMode(arg1);
             GXInitTexObj(sp44, movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
-            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+            GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
             GXLoadTexObj((GXTexObj *) sp44, 0);
             texSetIndirect(1);
             return;
@@ -870,12 +868,12 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             texSetTevYuv();
             GXInitTexObj(sp44, movieGetFrame(), movieGetWidth(), movieGetHeight(), 6, 0, 0, 0);
             GXInitTexObj(sp44, movieGetFrame(), movieGetWidth(), movieGetHeight(), 1, 0, 0, 0);
-            GXInitTexObjLOD(sp44, 0, 0, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+            GXInitTexObjLOD(sp44, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
             GXLoadTexObj((GXTexObj *) sp44, 1);
             c = (u16)((s32)movieGetHeight() / 2);
             b = (u16)((s32)movieGetWidth() / 2);
             GXInitTexObj(sp24, movieGetFrame() + movieGetWidth() * movieGetHeight(), b, c, 3, 0, 0, 0);
-            GXInitTexObjLOD(sp24, 0, 0, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+            GXInitTexObjLOD(sp24, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
             GXLoadTexObj((GXTexObj *) sp24, 0);
             return;
         }
@@ -1225,8 +1223,8 @@ Sprite *spriteAlloc(u32 arg0, u32 arg1) {
             e->palette = 0;
             e->image = 0;
             e->idx = 0;
-            e->scale = lbl_80201160;
-            e->rz = e->ry = e->rx = lbl_8020114C;
+            e->scale = 1.0f;
+            e->rz = e->ry = e->rx = 0.0f;
         }
     }
     return e;
@@ -1599,7 +1597,6 @@ void textObjInit(SndO68D8 *arg0, s32 arg1) {
     extern S800B0598 *textCur;
     extern u8 lbl_80196B74[];
     extern void *heapAlloc(void *, s32);
-    f32 z;
     textCur = (S800B0598 *)arg0;
     if (arg1 != 0) {
         arg0->buf = heapAlloc(mainHeap, arg1);
@@ -1614,11 +1611,7 @@ void textObjInit(SndO68D8 *arg0, s32 arg1) {
         arg0->bufSize = 0;
     }
     arg0->flags = 0;
-    z = lbl_8020114C;
-    arg0->unk18 = z;
-    arg0->unk14 = z;
-    arg0->unk10 = z;
-    arg0->unkC = z;
+    arg0->unkC = arg0->unk10 = arg0->unk14 = arg0->unk18 = 0.0f;
     arg0->unk1C = 0;
     arg0->glyph = (SndSub68D8 *)lbl_80196940;
     arg0->unk24 = lbl_80196B74;
@@ -3791,8 +3784,8 @@ void primDrawLineStrip(u8 *arg0, s32 arg1, u8 arg2) {
         } else {
             GXWGFifoF.u32 = (u32)c;
         }
-        GXWGFifoF.f32 = lbl_8020114C;
-        GXWGFifoF.f32 = lbl_8020114C;
+        GXWGFifoF.f32 = 0.0f;
+        GXWGFifoF.f32 = 0.0f;
     }
 }
 
@@ -4588,7 +4581,7 @@ void textRomSetup(u8 *arg0, s32 arg1) {
         GXLoadTexMtxImm((f32 (*)[4]) &sp10, 0x1E, 1);
         GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
         GXInitTexObj(&sp40, (s32) arg0, *(u16 *)(romFontData + 0x10), *(u16 *)(romFontData + 0x12), *(u16 *)(romFontData + 0x18), 0, 0, 0);
-        GXInitTexObjLOD(&sp40, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+        GXInitTexObjLOD(&sp40, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
         GXLoadTexObj((GXTexObj *) &sp40, 0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0, 0, 4);
@@ -4615,7 +4608,7 @@ void textRomSetTexture(u32 arg0, s32 arg1) {
             GXLoadTexMtxImm((f32 (*)[4]) &sp10, 0x1E, 1);
             GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
             GXInitTexObj(&sp40, arg0, *(u16 *)(romFontData + 0x1E), *(u16 *)(romFontData + 0x20), *(u16 *)(romFontData + 0x18), 0, 0, 0);
-            GXInitTexObjLOD(&sp40, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+            GXInitTexObjLOD(&sp40, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
             GXLoadTexObj((GXTexObj *) &sp40, 0);
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);

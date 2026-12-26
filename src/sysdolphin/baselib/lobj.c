@@ -10,29 +10,26 @@
 #include "sysdolphin/baselib/wobj.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+
+void LObjInfoInit(void);
+
+HSD_LObjInfo hsdLObj = { LObjInfoInit };
 #include "dolphin/os.h"
 
-extern s32 lbl_801FF0D0;
-extern M2C_UNK lbl_801FF0D8;
-extern s32 lbl_801FF0E4;
-extern s32 lbl_801FF0EC;
-extern s32 lobjActiveCount;
-extern s32 lobjMaskAlpha;
-extern s32 lobjMaskAttnFunc;
-extern s32 lobjMaskDiffuse;
-extern s32 lobjMaskSpecular;
-extern Vec lbl_8017B2D0;
-extern Vec lbl_8017B2DC;
-
 static HSD_LObj *lobjActive[9];
+
+static s32 lobjActiveCount;
+static s32 lobjMaskDiffuse;
+static s32 lobjMaskSpecular;
+static s32 lobjMaskAttnFunc;
+static s32 lobjMaskAlpha;
 
 #define GXInitLightShininess(lobj, shininess) \
     (GXInitLightAttn(lobj, 0.0F, 0.0F, 1.0F, (shininess) / 2.0F, 0.0F, 1.0F - (shininess) / 2.0F))
 
 static inline u8 HSD_LObjGetPriority(HSD_LObj *lobj) {
-    extern u8 lbl_801FF0DC;
     if (lobj == NULL) {
-        __assert(&lbl_801FF0DC, 0x164, &lbl_801FF0E4);
+        __assert("lobj.h", 0x164, "lobj");
     }
     return lobj->priority;
 }
@@ -175,8 +172,8 @@ void HSD_LObjReqAnimAll(HSD_LObj *lobj, f32 frame) {
     }
 }
 void HSD_LObjGetLightVector(HSD_LObj *lobj, Vec *dir) {
-    Vec position = lbl_8017B2D0;
-    Vec interest = lbl_8017B2DC;
+    Vec position = { 0.0f, 0.0f, 0.0f };
+    Vec interest = { 0.0f, 0.0f, 0.0f };
     if (lobj != NULL) {
         HSD_LObjGetPosition(lobj, &position);
         HSD_LObjGetInterest(lobj, &interest);
@@ -242,7 +239,7 @@ void HSD_LObjSetupSpecularInit(Mtx pmtx) {
                 PSVECAdd(&lobj->lvec, &ncdir, &half);
                 break;
             default:
-                __assert(&lbl_801FF0D0, 0x26B, &lbl_801FF0D8);
+                __assert("lobj.c", 0x26B, "0");
                 break;
             }
             PSVECNormalize(&half, &half);
@@ -269,7 +266,7 @@ void setup_spec_lightobj(HSD_LObj *lobj, Mtx vmtx, GXLightID spec_id) {
             PSVECNormalize(&lobj->lvec, &lobj->lvec);
             break;
         default:
-            __assert(&lbl_801FF0D0, 0x2AB, &lbl_801FF0D8);
+            __assert("lobj.c", 0x2AB, "0");
             break;
         }
         lobj->flags |= 0x100;
@@ -372,7 +369,7 @@ static inline void setup_diffuse_lightobj(HSD_LObj *lobj) {
         lobjMaskAttnFunc |= lobj->id;
         break;
     default:
-        __assert(&lbl_801FF0D0, 0x283, &lbl_801FF0D8);
+        __assert("lobj.c", 0x283, "0");
         break;
     }
     if (lobj->flags & 4) {
@@ -452,12 +449,10 @@ void HSD_LObjSetupInit(u8 *cobj) {
     }
 }
 static inline void ref_INC(void *o) {
-    extern u8 lbl_801A6074[];
-    extern u8 lbl_801A6080[];
     if (o != NULL) {
         HSD_OBJ(o)->ref_count++;
         if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
-            __assert(lbl_801A6074, 0x5D, lbl_801A6080);
+            __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
         }
     }
 }
@@ -550,7 +545,7 @@ s32 HSD_LightID2Index(GXLightID id) {
     case 0x80: r = 7; break;
     case 0x100: r = 8; break;
     default:
-        __assert(&lbl_801FF0D0, 0x487, &lbl_801FF0D8);
+        __assert("lobj.c", 0x487, "0");
         break;
     }
     return r;
@@ -597,14 +592,13 @@ void HSD_LObjSetDistAttn(HSD_LObj *lobj, f32 ref_dist, f32 ref_br, GXDistAttnFn 
     }
 }
 void HSD_LObjSetPosition(HSD_LObj *lobj, Vec *pos) {
-    extern M2C_UNK lbl_801A60CC[];
     if (lobj == NULL) {
-        __assert(&lbl_801FF0D0, 0x54E, &lbl_801FF0E4);
+        __assert("lobj.c", 0x54E, "lobj");
     }
     if (lobj->position == NULL) {
         lobj->position = HSD_WObjAlloc();
         if (lobj->position == NULL) {
-            __assert(&lbl_801FF0D0, 0x551, lbl_801A60CC);
+            __assert("lobj.c", 0x551, "lobj->position");
         }
     }
     HSD_WObjSetPosition(lobj->position, pos);
@@ -617,14 +611,13 @@ s32 HSD_LObjGetPosition(HSD_LObj *lobj, Vec *pos) {
     return 0;
 }
 void HSD_LObjSetInterest(HSD_LObj *lobj, Vec *pos) {
-    extern M2C_UNK lbl_801A60DC[];
     if (lobj == NULL) {
-        __assert(&lbl_801FF0D0, 0x572, &lbl_801FF0E4);
+        __assert("lobj.c", 0x572, "lobj");
     }
     if (lobj->interest == NULL) {
         lobj->interest = HSD_WObjAlloc();
         if (lobj->interest == NULL) {
-            __assert(&lbl_801FF0D0, 0x575, lbl_801A60DC);
+            __assert("lobj.c", 0x575, "lobj->interest");
         }
     }
     HSD_WObjSetPosition(lobj->interest, pos);
@@ -636,12 +629,20 @@ s32 HSD_LObjGetInterest(HSD_LObj *lobj, Vec *pos) {
     }
     return 0;
 }
+/* not in the game, but its assert string is; GUESS: the line number */
+void HSD_LObjSetDefaultClass(HSD_LObjInfo *info) {
+    if (info != NULL) {
+        HSD_ASSERT("lobj.c", 0, hsdIsDescendantOf(info, &hsdLObj));
+    }
+    lobjDefaultClass = HSD_CLASS_INFO(info);
+}
+
 HSD_LObj *HSD_LObjAlloc(void) {
     HSD_LObj *lobj;
 
     lobj = hsdNew(lobjDefaultClass ? lobjDefaultClass : HSD_CLASS_INFO(&hsdLObj));
     if (lobj == NULL) {
-        __assert(&lbl_801FF0D0, 0x5BB, &lbl_801FF0EC);
+        __assert("lobj.c", 0x5BB, "new");
     }
     return lobj;
 }
@@ -688,8 +689,6 @@ static inline void HSD_LObjSetInterestWObj(HSD_LObj *lobj, HSD_WObj *wobj) {
     }
 }
 s32 LObjLoad(HSD_LObj *lobj, HSD_LObjDesc *desc) {
-    extern char lbl_801A6110[];
-    extern M2C_UNK lbl_801FF0F0;
 
     HSD_LObjSetColor(lobj, desc->color);
     HSD_LObjSetFlags(lobj, desc->flags);
@@ -720,14 +719,13 @@ s32 LObjLoad(HSD_LObj *lobj, HSD_LObjDesc *desc) {
         }
         break;
     default:
-        OSReport(lbl_801A6110, desc->flags);
-        HSD_Panic(&lbl_801FF0D0, 0x63F, &lbl_801FF0F0);
+        OSReport("unexpected lightdesc flags (%x)\n", desc->flags);
+        HSD_Panic("lobj.c", 0x63F, "");
         break;
     }
     return 0;
 }
 HSD_LObj *HSD_LObjLoadDesc(HSD_LObjDesc *desc) {
-    extern M2C_UNK lbl_801FF0F4;
     HSD_LObj *head;
     HSD_LObj **tail = &head;
     HSD_ClassInfo *info;
@@ -739,7 +737,7 @@ HSD_LObj *HSD_LObjLoadDesc(HSD_LObjDesc *desc) {
         } else {
             *tail = hsdNew(info);
             if (*tail == NULL) {
-                __assert(&lbl_801FF0D0, 0x661, &lbl_801FF0F4);
+                __assert("lobj.c", 0x661, "*p");
             }
         }
         HSD_LOBJ_METHOD(*tail)->load(*tail, desc);
@@ -785,7 +783,7 @@ void LObjAmnesia(HSD_ClassInfo *info) {
     HSD_PARENT_INFO(&hsdLObj)->amnesia(info);
 }
 void LObjInfoInit(void) {
-    hsdInitClassInfo(&hsdLObj, &hsdObj, (char *) &hsdLObj + 0x13C, (char *) &hsdLObj + 0x154, sizeof(HSD_LObjInfo), sizeof(HSD_LObj));
+    hsdInitClassInfo(&hsdLObj, &hsdObj, "sysdolphin_base_library", "hsd_lobj", sizeof(HSD_LObjInfo), sizeof(HSD_LObj));
     HSD_CLASS_INFO(&hsdLObj)->release = LObjRelease;
     HSD_CLASS_INFO(&hsdLObj)->amnesia = LObjAmnesia;
     hsdLObj.load = LObjLoad;

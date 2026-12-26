@@ -1,7 +1,7 @@
 /* 0x80022F58-0x80026218. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000D294.h"
@@ -9,7 +9,7 @@
 #include "auto/text_80022F58.h"
 #include "auto/text_8002E124.h"
 #include "auto/text_80036D40.h"
-#include "auto/text_8003AA6C.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80051E30.h"
@@ -18,6 +18,9 @@
 #include "auto/text_800E7A18.h"
 
 GSt gameWork;
+
+static char lbl_801FDE90 = 63;
+
 void gameInit(s32 arg0) {
     s32 *h;
     switch (arg0) {
@@ -477,7 +480,6 @@ void gameCreateFighters(s32 arg0) {
     }
 }
 
-extern char lbl_801FDE90;
 Chr *gameGetChr(s32 arg0) {
     return gameWork.chrs[arg0];
 }
@@ -1056,7 +1058,6 @@ void gameSend(s32 arg0) {
     taskSendAll(2);
 }
 
-
 s32 gameTask(s32 *arg0, u32 arg1) {
     GSt *g = &gameWork;
     s32 *mode;
@@ -1187,7 +1188,6 @@ void gameUpdatePlayers(s32 unused0) {
         break;
     }
 }
-
 
 static inline void ResetRound(void) {
     gameSetLife(&optionData);

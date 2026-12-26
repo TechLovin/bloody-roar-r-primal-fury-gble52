@@ -8,6 +8,7 @@
 #include "sysdolphin/baselib/memory.h"
 #include "sysdolphin/baselib/mobj.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/perf.h"
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/shadow.h"
 #include "sysdolphin/baselib/state.h"
@@ -17,8 +18,7 @@
 #include "dolphin/mtx.h"
 #include "string.h"
 
-extern HSD_ObjAllocData shadowAllocData;
-
+static HSD_ObjAllocData shadowAllocData;
 
 HSD_ObjAllocData *HSD_ShadowGetAllocData(void) {
     return &shadowAllocData;
@@ -115,12 +115,10 @@ void HSD_ShadowSetSize(HSD_Shadow *shadow, u16 width, u16 height) {
 
 void drawBackgroundRect(HSD_Shadow *shadow) {
     extern Mtx lbl_801A6CF0; /* identity */
-    struct S7120 { s32 a; s32 b; s32 c; s32 d; };
-    extern struct S7120 perfStat;
     HSD_CObj *cobj = shadow->camera;
     f32 top, bottom, left, right, z;
     GXLoadPosMtxImm(lbl_801A6CF0, GX_PNMTX0);
-    perfStat.d++;
+    perfStat.nb_mtx_load++;
     GXSetCurrentMtx(0);
     HSD_ClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -289,6 +287,22 @@ void HSD_ShadowDeleteObject(HSD_Shadow *shadow, HSD_JObj *jobj) {
             }
         }
     }
+}
+
+/* The next three are not in the game, but their assert strings are; GUESS: names and code */
+void HSD_ShadowSetScale(HSD_Shadow *shadow, f32 scale) {
+    HSD_ASSERT("shadow.c", 0, scale > 0.0F);
+    shadow->scaleS = shadow->scaleT = scale;
+}
+
+void HSD_ViewingRectAddSphere(HSD_ViewingRect *rect, Vec *position, f32 radius) {
+    HSD_ASSERT("shadow.c", 0, position);
+    HSD_ASSERT("shadow.c", 0, radius > 0.0F);
+}
+
+static f32 viewingRectSolve(f32 a) {
+    HSD_ASSERT("shadow.c", 0, a > 0.0F);
+    return a;
 }
 
 void makeMatrix(HSD_Shadow *shadow) {

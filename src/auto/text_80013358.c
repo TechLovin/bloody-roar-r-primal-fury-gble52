@@ -10,7 +10,7 @@
 #include "sysdolphin/baselib/lobj.h"
 #include "dolphin/gx.h"
 
-extern HSD_Fog *fogCurrent;
+static HSD_Fog *fogCurrent;
 
 static inline s32 cnt80013(u32 *p) {
     s32 n = 0;
@@ -208,9 +208,8 @@ HSD_LObj *lightCreateAmbient(void) {
 }
 
 HSD_LObj *lightCreateInfinite(void) {
-    extern Vec lbl_80178880;
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
-    Vec pos = lbl_80178880;
+    Vec pos = { 0.0f, 0.0f, 0.0f };
     HSD_LObj *lobj;
 
     lobj = lightNew(5, &color);
@@ -219,11 +218,10 @@ HSD_LObj *lightCreateInfinite(void) {
 }
 
 HSD_LObj *lightCreatePoint(void) {
-    extern Vec lbl_8017888C;
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     f32 ref_br = 0.0f;
     f32 ref_dist = 100.0f;
-    Vec pos = lbl_8017888C;
+    Vec pos = { 0.0f, 0.0f, 0.0f };
     HSD_LObj *lobj;
 
     lobj = lightNew(6, &color);
@@ -233,14 +231,12 @@ HSD_LObj *lightCreatePoint(void) {
 }
 
 HSD_LObj *lightCreateSpot(void) {
-    extern Vec lbl_80178898;
-    extern Vec lbl_801788A4;
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     f32 cutoff = 90.0f;
     f32 ref_br = 0.0f;
-    Vec pos = lbl_80178898;
+    Vec pos = { 0.0f, 0.0f, 0.0f };
     f32 ref_dist = 100.0f;
-    Vec interest = lbl_801788A4;
+    Vec interest = { 1.0f, 1.0f, 1.0f };
     HSD_LObj *lobj;
 
     lobj = lightNew(7, &color);

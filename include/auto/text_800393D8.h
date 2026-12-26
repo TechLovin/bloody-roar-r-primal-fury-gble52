@@ -24,8 +24,5 @@ void moveSnapToEnemy(Chr *arg0);
 void movePrintPos(Chr *arg0, s32 unused);
 void movePrintSpeed(Chr *arg0, s32 unused);
 void movePrintMtx(Chr *arg0, s32 unused);
-void inputResetConfig(s32 arg0);
-u16 inputMapButtons(void *p, s32 arg1);
-void inputClear(Chr *arg0);
 
 #endif

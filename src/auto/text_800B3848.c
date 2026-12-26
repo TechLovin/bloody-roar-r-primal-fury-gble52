@@ -1,7 +1,8 @@
 /* 0x800B3848-0x800BBB4C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80006718.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80016DE4.h"
@@ -16,20 +17,10 @@
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
 
-extern char lbl_801FED58;
-extern char lbl_801FED60;
-extern f32 boneGroundY;
-extern f32 lbl_80197548[4];
-extern f32 lbl_802011F8;
-extern f32 lbl_80201200;
-extern f32 lbl_80201218;
-extern f32 lbl_80201248;
-extern f32 lbl_80201288;
-extern f32 lbl_8020128C;
-extern f64 lbl_80201290;
-extern f64 lbl_80201298;
-extern s32 boneOptions;
-extern Chr *boneChr;
+static Chr *boneChr;
+static f32 boneGroundY;
+static s32 boneOptions;
+static f32 boneWindForce[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 
 static inline f32 fabs_bits(f32 v) {
@@ -60,6 +51,157 @@ static inline void copyVec4(f32 *d, f32 *s) { d[0] = s[0]; d[1] = s[1]; d[2] = s
 /* one step of a bone's motion script */
 typedef struct BoneCmd { u8 op; u8 flags; s16 idx; f32 x, y, z; } BoneCmd;
 typedef struct BonePose { Vec4F pos; Vec4F rot; Vec4F scale; } BonePose;
+
+static Vec4F boneWind[8];
+
+static f32 boneAxisX[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
+static f32 boneAxisNegX[4] = { -1.0f, 0.0f, 0.0f, 0.0f };
+
+/* Commands for single joints and the list of them; nothing uses the list. */
+static BoneCmd boneCmds4[2] = {
+    { 0x02, 0, 5, 0.0f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds6[2] = {
+    { 0x03, 0, 5, 0.0f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds21[2] = {
+    { 0x02, 0, 6, 0.0f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds30[4] = {
+    { 0x01, 0, 8, 0.25f, 0.5f, 0.5f },
+    { 0x80, 0, 8, -0.2f, 0.0f, 0.0f },
+    { 0xC1, 0, 8, -0.2f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds31[2] = {
+    { 0x01, 0, 8, -0.33333f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds32[3] = {
+    { 0x01, 0, 9, 0.0f, 0.5f, 0.5f },
+    { 0xC0, 0, 9, -0.1f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds33[2] = {
+    { 0x01, 0, 10, 0.16667f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds34[2] = {
+    { 0x01, 0, 10, 0.66667f, 0.5f, 0.5f },
+    { 0 },
+};
+static BoneCmd boneCmds35[4] = {
+    { 0x01, 0, 12, 0.25f, 0.5f, 0.5f },
+    { 0x80, 0, 12, -0.2f, 0.0f, 0.0f },
+    { 0xC1, 0, 12, -0.2f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds36[2] = {
+    { 0x01, 0, 12, -0.33333f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds37[3] = {
+    { 0x01, 0, 13, 0.0f, 0.5f, 0.5f },
+    { 0xC0, 0, 13, -0.1f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds38[2] = {
+    { 0x01, 0, 14, 0.16667f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds39[2] = {
+    { 0x01, 0, 14, 0.66667f, 0.5f, 0.5f },
+    { 0 },
+};
+static BoneCmd boneCmds40[3] = {
+    { 0x01, 0, 15, 0.25f, 0.5f, 0.5f },
+    { 0x83, 0, 15, -1.0f, -40.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds41[2] = {
+    { 0x01, 0, 15, -0.5f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds42[3] = {
+    { 0x01, 0, 16, 0.0f, 0.5f, 0.5f },
+    { 0x40, 0, 16, 0.0f, 0.0f, 0.125f },
+    { 0 },
+};
+static BoneCmd boneCmds43[2] = {
+    { 0x01, 0, 16, -0.5f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds44[2] = {
+    { 0x01, 0, 17, 0.5f, 0.76923f, 0.76923f },
+    { 0 },
+};
+static BoneCmd boneCmds45[2] = {
+    { 0x04, 0, 0, 0.0f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds46[3] = {
+    { 0x01, 0, 18, 0.25f, 0.5f, 0.5f },
+    { 0x83, 0, 18, -1.0f, -40.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds47[2] = {
+    { 0x01, 0, 18, -0.5f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds48[3] = {
+    { 0x01, 0, 19, 0.0f, 0.5f, 0.5f },
+    { 0x40, 0, 19, 0.0f, 0.0f, 0.125f },
+    { 0 },
+};
+static BoneCmd boneCmds49[2] = {
+    { 0x01, 0, 19, -0.5f, 0.0f, 0.0f },
+    { 0 },
+};
+static BoneCmd boneCmds50[2] = {
+    { 0x01, 0, 20, 0.5f, 0.76923f, 0.76923f },
+    { 0 },
+};
+static BoneCmd boneCmds51[2] = {
+    { 0x04, 0, 0, 0.0f, 0.0f, 0.0f },
+    { 0 },
+};
+
+/* GUESS: name */
+static struct BoneCmdEntry {
+    s32 joint;
+    BoneCmd *cmds;
+} boneCmdList[] = {
+    { 4, boneCmds4 },
+    { 6, boneCmds6 },
+    { 21, boneCmds21 },
+    { 30, boneCmds30 },
+    { 31, boneCmds31 },
+    { 32, boneCmds32 },
+    { 33, boneCmds33 },
+    { 34, boneCmds34 },
+    { 35, boneCmds35 },
+    { 36, boneCmds36 },
+    { 37, boneCmds37 },
+    { 38, boneCmds38 },
+    { 39, boneCmds39 },
+    { 40, boneCmds40 },
+    { 41, boneCmds41 },
+    { 42, boneCmds42 },
+    { 43, boneCmds43 },
+    { 44, boneCmds44 },
+    { 45, boneCmds45 },
+    { 46, boneCmds46 },
+    { 47, boneCmds47 },
+    { 48, boneCmds48 },
+    { 49, boneCmds49 },
+    { 50, boneCmds50 },
+    { 51, boneCmds51 },
+    { -1, NULL },
+};
+static s16 boneUnusedJoints[6] = { 92, 93, 94, 95, 102, 0 };
 
 
 static inline void wrapAngleP(f32 *a) {
@@ -112,7 +254,7 @@ void boneRunCommands(Model *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
     f32 dir[4];
     f32 a;
     f32 b;
-    f32 *g = lbl_80197548;
+    f32 *g = boneWindForce;
     ModelJoint *q = &ents[idx];
     BoneSlot *p = &bones[idx];
     BoneCmd *cmd = (BoneCmd *)p->commands;
@@ -1255,14 +1397,14 @@ void boneSetShort(Model *model, s32 i, s32 k, s16 v) {
 }
 
 f32 vecGetRollDeg(void *arg0) {
-    return lbl_80201288 * (f32) mathAtan2(M2C_FIELD(arg0, f32 *, 4), M2C_FIELD(arg0, f32 *, 0));
+    return 0.005493164f * (f32) mathAtan2(M2C_FIELD(arg0, f32 *, 4), M2C_FIELD(arg0, f32 *, 0));
 }
 
 void vecFromRollDeg(f32 *out, f32 x) {
     s32 a;
-    out[0] = sinTable[((a = ((s32)(lbl_8020128C * x) + 2) >> 2) + 0x1000) & 0x3FFF];
+    out[0] = sinTable[((a = ((s32)(182.04445f * x) + 2) >> 2) + 0x1000) & 0x3FFF];
     out[1] = sinTable[a & 0x3FFF];
-    out[2] = out[3] = lbl_802011F8;
+    out[2] = out[3] = 0.0f;
 }
 
 s32 boneClearRObj(Model *model, s32 arg1, s32 arg2) {
@@ -1280,7 +1422,7 @@ s32 boneClearRObj(Model *model, s32 arg1, s32 arg2) {
     }
     if (p != NULL) {
         if (p == NULL) {
-            __assert(&lbl_801FED58, 0x193, &lbl_801FED60);
+            __assert("jobj.h", 0x193, "jobj");
         }
         if ((q = p->robj) != NULL) {
             fn_801544DC(q);
@@ -1369,21 +1511,19 @@ void boneModeClear(Model *model, s32 arg1, s32 arg2) {
     bones[arg1].mode &= ~arg2;
 }
 
-extern Vec4F boneWind[8];
 
 void boneSetWind(f32 x, f32 y, f32 z) {
-    Vec4F *wind = boneWind;
     int i;
 
-    lbl_80197548[0] = x;
-    lbl_80197548[1] = y;
-    lbl_80197548[2] = z;
+    boneWindForce[0] = x;
+    boneWindForce[1] = y;
+    boneWindForce[2] = z;
     for (i = 0; i < 8; i++) {
-        Vec4F *d = &wind[i];
-        d->x = lbl_80197548[0];
-        d->y = lbl_80197548[1];
-        d->z = lbl_80197548[2];
-        d->w = lbl_80197548[3];
+        Vec4F *d = &boneWind[i];
+        d->x = boneWindForce[0];
+        d->y = boneWindForce[1];
+        d->z = boneWindForce[2];
+        d->w = boneWindForce[3];
     }
 }
 
@@ -1393,7 +1533,7 @@ void boneInitSlots(char *p, s32 n, s32 unused) {
     f32 tmp[6];
     char *q = p;
     s32 i = 0;
-    f32 z = lbl_802011F8;
+    f32 z = 0.0f;
     tmp[0] = z;
     for (; i < n; i++, q += 0x80) {
         *(s32 *)(q + 0x0) = 0;
@@ -1501,7 +1641,7 @@ u32 boneFindParent(s32 a0, u8 *a1) {
     u32 v;
     if (a0 != 0) {
         if (a0 == 0) {
-            __assert(&lbl_801FED58, 0x476, &lbl_801FED60);
+            __assert("jobj.h", 0x476, "jobj");
         }
         jobjSetupDirtyMtx((HSD_JObj *) a0);
         if ((u32)a0 == 0) {
@@ -1520,11 +1660,11 @@ u32 boneFindParent(s32 a0, u8 *a1) {
 
 s32 boneCountDown(f32 *a, f32 *b, f32 f) {
     *a -= f;
-    if (*a <= lbl_802011F8) {
-        *a = *b = lbl_802011F8;
+    if (*a <= 0.0f) {
+        *a = *b = 0.0f;
         return 1;
     }
-    *b = lbl_80201200 / *a;
+    *b = 1.0f / *a;
     return 0;
 }
 
@@ -1568,8 +1708,8 @@ void rotToAxis(f32 *out, f32 *in) {
     s32 a;
     s32 b;
     f32 c, d, e, f;
-    a = ((s32)(lbl_8020128C * in[0]) + 2) >> 2;
-    b = ((s32)(lbl_8020128C * in[1]) + 2) >> 2;
+    a = ((s32)(182.04445f * in[0]) + 2) >> 2;
+    b = ((s32)(182.04445f * in[1]) + 2) >> 2;
     tbl = sinTable;
     c = tbl[a & 0x3FFF];
     d = tbl[(a + 0x1000) & 0x3FFF];
@@ -1681,7 +1821,7 @@ void poseFromJoint(void *arg0, void *arg1) {
 
 s32 boneCountUp(f32 *a, f32 f1, f32 f2) {
     *a += f2;
-    if (*a >= f1 || f2 == lbl_802011F8) {
+    if (*a >= f1 || !f2) {
         return 1;
     }
     return 0;
@@ -1706,8 +1846,6 @@ void poseBlendJoint(f32 *o, f32 *s, f32 t) {
     ent->flags |= 0x1C0;
 }
 
-extern f32 lbl_802012A0;
-extern f64 lbl_802012A8;
 void boneSetupParentMtx(BoneSlot *p, ModelJoint *joint) {
     SysWork *g;
     MtxPtr m1;
@@ -1750,7 +1888,7 @@ void boneSetupParentMtx(BoneSlot *p, ModelJoint *joint) {
         g->workVec[9].x = p->vel[0] + g->workVec[8].x;
         g->workVec[9].y = p->vel[1] + g->workVec[8].y;
         g->workVec[9].z = p->vel[2] + g->workVec[8].z;
-        p->vel[0] = g->workVec[9].x * (s = lbl_802012A0);
+        p->vel[0] = g->workVec[9].x * (s = 0.4f);
         p->vel[1] = g->workVec[9].y * s;
         p->vel[2] = g->workVec[9].z * s;
     } else {
@@ -1759,7 +1897,7 @@ void boneSetupParentMtx(BoneSlot *p, ModelJoint *joint) {
         g->workVec[8].z = *az;
         g->workVec[8].w = ax[3];
     }
-    f = lbl_802012A8 * swing->unk8;
+    f = 10.0 * swing->unk8;
     {
         f32 *c = &sysWork.workVec[8].x;
         c[0] = c[0] * f;
@@ -1768,8 +1906,6 @@ void boneSetupParentMtx(BoneSlot *p, ModelJoint *joint) {
     }
 }
 
-extern f32 lbl_80201204;
-extern f32 lbl_80201208;
 void boneAddSpread(BoneSlot *slot, ModelJoint *joints, s32 arg2, f32 *arg3) {
     f32 a[3];
     f32 b[3];
@@ -1781,16 +1917,16 @@ void boneAddSpread(BoneSlot *slot, ModelJoint *joints, s32 arg2, f32 *arg3) {
         a[0] = a[0] + b[0];
         a[1] = a[1] + b[1];
         a[2] = a[2] + b[2];
-        a[0] = a[0] * lbl_80201204;
-        a[1] = a[1] * lbl_80201204;
-        a[2] = a[2] * lbl_80201204;
+        a[0] *= 0.5f;
+        a[1] *= 0.5f;
+        a[2] *= 0.5f;
         mtxGetTrans(jobjGetMtx(joints[arg2].jobj), b);
         a[0] = b[0] - a[0];
         a[1] = b[1] - a[1];
         a[2] = b[2] - a[2];
-        a[0] = a[0] * lbl_80201208;
-        a[1] = a[1] * lbl_80201208;
-        a[2] = a[2] * lbl_80201208;
+        a[0] *= 0.75f;
+        a[1] *= 0.75f;
+        a[2] *= 0.75f;
         arg3[0] = arg3[0] + a[0];
         arg3[1] = arg3[1] + a[1];
         arg3[2] = arg3[2] + a[2];
@@ -1832,26 +1968,26 @@ void boneLimitToJoint(BoneSlot *slot, ModelJoint *joints, s32 arg2) {
             vecNormalize(v, v, 0x78);
             mtxMultVec(v, sysWork.workMtx[1], v);
             y = v[1];
-            v[1] = lbl_80201288 * (f32) mathAtan2(v[2], y);
+            v[1] = 0.005493164f * (f32) mathAtan2(v[2], y);
             d = y * y + v[2] * v[2];
-            if (d > lbl_802011F8) {
+            if (d > 0.0f) {
                 f64 r = __frsqrte(d);
-                r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-                r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-                r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
+                r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
+                r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
+                r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
                 s = (f32) ((f64) d * r);
                 d = s;
             }
-            v[0] = lbl_80201288 * (f32) mathAtan2(d, v[0]);
-            v[2] = lbl_802011F8;
+            v[0] = 0.005493164f * (f32) mathAtan2(d, v[0]);
+            v[2] = 0.0f;
             slot->f54 = v[1];
         } else {
             f32 a;
             t = (f32) i;
             *(u32 *)&t &= 0x7FFFFFFF;
             a = t;
-            if (a > lbl_80201218) {
-                a -= lbl_80201248;
+            if (a > 180.0f) {
+                a -= 360.0f;
             }
             slot->f54 = a;
         }
@@ -1870,12 +2006,12 @@ static inline void angleToDir(f32 *out, s32 a, s32 b) {
 }
 
 static inline f32 sqrtf_800B86AC(f32 x) {
-    if (x > lbl_802011F8) {
+    if (x > 0.0f) {
         f64 r = __frsqrte(x);
         volatile f32 y;
-        r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
-        r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
-        r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
+        r = 0.5 * r * -(((f64)x * (r * r)) - 3.0);
+        r = 0.5 * r * -(((f64)x * (r * r)) - 3.0);
+        r = 0.5 * r * -(((f64)x * (r * r)) - 3.0);
         y = (f32)((f64)x * r);
         return y;
     }
@@ -1884,13 +2020,23 @@ static inline f32 sqrtf_800B86AC(f32 x) {
 
 static inline void dirToAngle(f32 *out, f32 *in) {
     f32 y = in[1];
-    out[1] = lbl_80201288 * (f32)mathAtan2(in[2], y);
-    out[0] = lbl_80201288 * (f32)mathAtan2(sqrtf_800B86AC(y * y + in[2] * in[2]), in[0]);
-    out[2] = lbl_802011F8;
+    out[1] = 0.005493164f * (f32)mathAtan2(in[2], y);
+    out[0] = 0.005493164f * (f32)mathAtan2(sqrtf_800B86AC(y * y + in[2] * in[2]), in[0]);
+    out[2] = 0.0f;
+}
+
+/* not in the game, but its constant is; GUESS: name and code */
+f32 boneNegHalf(f32 x) {
+    return -0.5f * x;
+}
+
+static inline void boneVecScale(f32 *out, f32 *in, f32 scale) {
+    out[0] = in[0] * scale;
+    out[1] = in[1] * scale;
+    out[2] = in[2] * scale;
 }
 
 void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
-    extern f32 lbl_802012B4;
     s16 *p;
     ColList *q;
     MtxPtr m;
@@ -1921,24 +2067,22 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                     colSumPush(q);
                     g = &sysWork.workVec[0].x;
                     m = sysWork.workMtx[0];
-                    w[0] = g[0] * lbl_80201200;
-                    w[1] = g[1] * lbl_80201200;
-                    w[2] = g[2] * lbl_80201200;
+                    boneVecScale(w, g, 1.0f);
                     mtxMultVec(v, m, w);
                     len = PSVECMag((Vec *) v);
-                    if (lbl_802011F8 != len) {
-                        len = lbl_80201200 / len;
+                    if (0.0f != len) {
+                        len = 1.0f / len;
                         v[0] *= len;
                         v[1] *= len;
                         v[2] *= len;
                     }
                     dirToAngle(v, v);
-                    k = lbl_802012B4 * PSVECMag((Vec *) w);
+                    k = 10.0f * PSVECMag((Vec *) w);
                     if (!(*(u32 *)(arg1 + 4) & 0x20000000)) {
                         v[1] = *(f32 *)(arg1 + 0x54);
                     }
-                    xi = (s32)(lbl_8020128C * v[0]);
-                    yi = (s32)(lbl_8020128C * v[1]);
+                    xi = (s32)(182.04445f * v[0]);
+                    yi = (s32)(182.04445f * v[1]);
                     a = (xi + 2) >> 2;
                     b = (yi + 2) >> 2;
                     angleToDir(w, a, b);
@@ -2003,8 +2147,8 @@ void boneKeepAboveGround(BoneSlot *slot, ModelJoint *joint, f32 *arg2) {
                     t = 90.0f;
                 }
                 Vec4Set((Vec4F *)w, t, slot->f54, 0.0f, 0.0f);
-                a = ((s32)(lbl_8020128C * w[0]) + 2) >> 2;
-                b = ((s32)(lbl_8020128C * w[1]) + 2) >> 2;
+                a = ((s32)(182.04445f * w[0]) + 2) >> 2;
+                b = ((s32)(182.04445f * w[1]) + 2) >> 2;
                 angleToDir(arg2, a, b);
                 arg2[3] = w[3];
             } else {
@@ -2044,8 +2188,8 @@ void boneMove(BoneSlot *bones, ModelJoint *ents, s32 idx, f32 *in) {
 
     p->flags |= 0x80000000;
     if ((cfg->flags & 0xF) == 1) {
-        s32 a = ((s32)(lbl_8020128C * p->rot[0]) + 2) >> 2;
-        s32 b = ((s32)(lbl_8020128C * p->rot[1]) + 2) >> 2;
+        s32 a = ((s32)(182.04445f * p->rot[0]) + 2) >> 2;
+        s32 b = ((s32)(182.04445f * p->rot[1]) + 2) >> 2;
         angleToDir_B8CBC(p->pos, a, b);
         p->pos[3] = p->rot[3];
         p->pos[3] = 0.0f;
@@ -2079,8 +2223,8 @@ void boneMove(BoneSlot *bones, ModelJoint *ents, s32 idx, f32 *in) {
 /* direction vector -> pitch, yaw (degrees), keeping the twist */
 static inline void dirToAngle4(f32 *out, f32 *in) {
     f32 y = in[1];
-    out[1] = lbl_80201288 * (f32)mathAtan2(in[2], y);
-    out[0] = lbl_80201288 * (f32)mathAtan2(sqrtf_800B7AA0(y * y + in[2] * in[2]), in[0]);
+    out[1] = 0.005493164f * (f32)mathAtan2(in[2], y);
+    out[0] = 0.005493164f * (f32)mathAtan2(sqrtf_800B7AA0(y * y + in[2] * in[2]), in[0]);
     out[2] = 0.0f;
     out[3] = in[3];
 }
@@ -2138,8 +2282,8 @@ void boneLimitAngles(BoneSlot *p, ModelJoint *joints, s32 idx, void *dirs) {
                 out[1] = p->f54;
             }
         }
-        pitch = ((s32)(lbl_8020128C * out[0]) + 2) >> 2;
-        yaw = ((s32)(lbl_8020128C * out[1]) + 2) >> 2;
+        pitch = ((s32)(182.04445f * out[0]) + 2) >> 2;
+        yaw = ((s32)(182.04445f * out[1]) + 2) >> 2;
         angleToDir(p->pos, pitch, yaw);
         p->pos[3] = out[3];
         p->flags |= 0x80000000;
@@ -2332,8 +2476,8 @@ void boneLimitAngles(BoneSlot *p, ModelJoint *joints, s32 idx, void *dirs) {
                 v[1] = p->pos[1];
                 v[2] = p->pos[2];
                 v[3] = p->pos[3];
-                pitch = ((s32)(lbl_8020128C * out[0]) + 2) >> 2;
-                yaw = ((s32)(lbl_8020128C * out[1]) + 2) >> 2;
+                pitch = ((s32)(182.04445f * out[0]) + 2) >> 2;
+                yaw = ((s32)(182.04445f * out[1]) + 2) >> 2;
                 angleToDir(p->pos, pitch, yaw);
                 p->pos[3] = out[3];
                 v[0] = p->pos[0] - v[0];
@@ -2343,8 +2487,8 @@ void boneLimitAngles(BoneSlot *p, ModelJoint *joints, s32 idx, void *dirs) {
                 p->vel[1] += v[1];
                 p->vel[2] += v[2];
             } else {
-                pitch = ((s32)(lbl_8020128C * out[0]) + 2) >> 2;
-                yaw = ((s32)(lbl_8020128C * out[1]) + 2) >> 2;
+                pitch = ((s32)(182.04445f * out[0]) + 2) >> 2;
+                yaw = ((s32)(182.04445f * out[1]) + 2) >> 2;
                 angleToDir(p->pos, pitch, yaw);
                 p->pos[3] = out[3];
                 p->flags |= 0x80000000;
@@ -2353,7 +2497,6 @@ void boneLimitAngles(BoneSlot *p, ModelJoint *joints, s32 idx, void *dirs) {
     }
 }
 
-extern f32 lbl_80197558[4];
 
 /* the current bone's direction in the work area */
 #define BONE_DIR &sysWork.workVec[8].x
@@ -2403,7 +2546,7 @@ void boneSwing(u8 *arg0, BoneSlot *bones, ModelJoint *ents, s32 idx) {
     q->flags |= 0x1C0;
     if (cfg->flags & 0x3000000) {
         boneSetupParentMtx(p, &ents[cfg->parent]);
-        mtxMultVec(v, sysWork.workMtx[0], lbl_80197558);
+        mtxMultVec(v, sysWork.workMtx[0], boneAxisX);
         V3_B8CBC_scale((V3_B8CBC *)v, cfg->unkC);
         V3_B8CBC_add((V3_B8CBC *)BONE_DIR, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)v);
         mtxMultVec(BONE_DIR, sysWork.workMtx[1], BONE_DIR);
@@ -2451,7 +2594,7 @@ void boneSwing(u8 *arg0, BoneSlot *bones, ModelJoint *ents, s32 idx) {
         boneAddSpread(p, ents, idx, BONE_DIR);
         boneLimitToJoint(p, ents, idx);
         bonePushOut((char *)arg0, (char *)p, (s32)ents, BONE_DIR);
-        mtxMultVec(v, sysWork.workMtx[0], lbl_80197558);
+        mtxMultVec(v, sysWork.workMtx[0], boneAxisX);
         if (p->flags & 0x100) {
             V3_B8CBC_scale((V3_B8CBC *)v, 0.5f * cfg->unkC);
         } else {
@@ -2477,8 +2620,8 @@ void boneSwing(u8 *arg0, BoneSlot *bones, ModelJoint *ents, s32 idx) {
                     Vec4Set((Vec4F *)v, p->rot[2], p->f54, 0.0f, 0.0f);
                 }
                 v[2] = 0.0f;
-                pitch = ((s32)(lbl_8020128C * v[0]) + 2) >> 2;
-                yaw = ((s32)(lbl_8020128C * v[1]) + 2) >> 2;
+                pitch = ((s32)(182.04445f * v[0]) + 2) >> 2;
+                yaw = ((s32)(182.04445f * v[1]) + 2) >> 2;
                 angleToDir(v, pitch, yaw);
                 axisToMtx(p->pos, m);
                 mtxMultVec(v, m, v);
@@ -2494,8 +2637,8 @@ void boneSwing(u8 *arg0, BoneSlot *bones, ModelJoint *ents, s32 idx) {
                     v[0] = -v[0];
                     v[1] += 180.0f;
                 }
-                pitch = ((s32)(lbl_8020128C * v[0]) + 2) >> 2;
-                yaw = ((s32)(lbl_8020128C * v[1]) + 2) >> 2;
+                pitch = ((s32)(182.04445f * v[0]) + 2) >> 2;
+                yaw = ((s32)(182.04445f * v[1]) + 2) >> 2;
                 angleToDir(p->pos, pitch, yaw);
                 p->pos[3] = v[3];
                 p->flags |= 0x80000000;
@@ -2519,7 +2662,7 @@ void boneSwing(u8 *arg0, BoneSlot *bones, ModelJoint *ents, s32 idx) {
 }
 
 void boneUpdatePart(Model *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
-    f32 *g = lbl_80197548;
+    f32 *g = boneWindForce;
     BoneSlot *p;
     BoneSwing *cfg;
     ModelJoint *q;
@@ -2658,7 +2801,7 @@ void boneEnableShapes(char *arg0, s32 arg1) {
 
 void boneUpdate(Model *model, Chr *arg1) {
     extern void boneUpdatePart(void *, void *, s32, s32);
-    f32 *src = lbl_80197548;
+    f32 *src = boneWindForce;
     f32 *p1;
     f32 *p2;
     s32 s = (s32) model->joints;

@@ -7,12 +7,11 @@
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
 
-extern s32 viPerfCount;
-extern s32 viPerfRenew;
-
-
 static u8 garbage[0x1400]; /* the lines of the antialiased bottom half that are drawn twice */
 HSD_VIInfo HSD_VIData;
+
+static s32 viPerfCount;
+static s32 viPerfRenew;
 
 static inline s32 HSD_VISearchXFBByStatus(HSD_VIInfo *info, s32 status) {
     s32 i;

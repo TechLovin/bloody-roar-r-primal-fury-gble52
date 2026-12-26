@@ -7,28 +7,6 @@
 #include "sysdolphin/baselib/util.h"
 #include "dolphin/gx.h"
 
-extern s32 stateAlphaComp0;
-extern s32 stateAlphaComp1;
-extern s32 stateAlphaOp;
-extern s32 stateBlendDst;
-extern s32 stateBlendOp;
-extern s32 stateBlendSrc;
-extern s32 stateBlendType;
-extern s32 stateCullMode;
-extern u8 stateAlphaRef0;
-extern u8 stateAlphaRef1;
-extern u8 stateAlphaUpdate;
-extern u8 stateColorUpdate;
-extern u8 stateDither;
-extern u8 stateLineWidth;
-extern u8 statePointSize;
-extern u8 stateZCompLoc;
-
-extern u8 stateZEnable;
-extern s32 stateZFunc;
-extern u8 stateZUpdate;
-extern u8 stateDstAlphaEnable;
-extern u8 stateDstAlpha;
 extern struct {
     /* 0x00 */ GXColor ambient;
     /* 0x04 */ GXColor diffuse;
@@ -37,6 +15,31 @@ extern struct {
     /* 0x10 */ f32 shininess;
 } lbl_801F9900;
 
+static GXColor lbl_801FF080 = { 0, 0, 0, 255 };
+static u8 stateLineWidth;
+static s32 stateLineTexOffset;
+static u8 statePointSize;
+static s32 statePointTexOffset;
+static s32 stateCullMode;
+static s32 stateBlendType;
+static s32 stateBlendSrc;
+static s32 stateBlendDst;
+static s32 stateBlendOp;
+static u8 stateZEnable;
+static s32 stateZFunc;
+static u8 stateZUpdate;
+static s32 stateAlphaComp0;
+static u8 stateAlphaRef0;
+static s32 stateAlphaOp;
+static s32 stateAlphaComp1;
+static u8 stateAlphaRef1;
+static u8 stateColorUpdate;
+static u8 stateAlphaUpdate;
+static u8 stateDstAlphaEnable;
+static u8 stateDstAlpha;
+static u8 stateZCompLoc;
+static u8 stateDither;
+
 void HSD_SetupChannelMode(u32 rendermode) {
     static HSD_Chan specular_chan = { NULL, 1, 1, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 1, 0, 0, 0, 2, 0, NULL };
     static HSD_Chan diffuse_chan = { NULL, 0, 0, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 1, 0, 0, 0, 2, 1, NULL };
@@ -44,7 +47,6 @@ void HSD_SetupChannelMode(u32 rendermode) {
     static HSD_Chan alpha_vtx_chan = { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 1, 0, 2, 1, NULL };
     static HSD_Chan color_const_chan = { NULL, 0, 0, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 0, 0, 1, 0, 0, 2, NULL };
     static HSD_Chan alpha_const_chan = { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 255 }, 0, 0, 1, 0, 0, 2, NULL };
-    extern GXColor lbl_801FF080;
     HSD_LObj *lobj;
     u32 color;
     u32 alpha;
@@ -210,7 +212,6 @@ void HSD_SetMaterialShininess(f32 shininess) {
 }
 
 void HSD_StateSetLineWidth(u8 arg0, s32 arg1) {
-    extern s32 stateLineTexOffset;
     if (stateLineWidth != arg0 || stateLineTexOffset != arg1) {
         GXSetLineWidth(arg0, arg1);
         stateLineWidth = arg0;
@@ -248,7 +249,6 @@ void HSD_StateSetZMode(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void HSD_StateSetPointSize(u8 arg0, s32 arg1) {
-    extern s32 statePointTexOffset;
     if (statePointSize != arg0 || statePointTexOffset != arg1) {
         GXSetPointSize(arg0, arg1);
         statePointSize = arg0;
@@ -343,7 +343,6 @@ void _HSD_StateInvalidateRenderMode(void) {
     stateZCompLoc = 0xFF;
     stateDither = 0xFF;
 }
-
 
 struct { s32 mask; void (*fn)(void); } stateInvalidateTable[] = {
     { 0x01, _HSD_StateInvalidatePrimitive },

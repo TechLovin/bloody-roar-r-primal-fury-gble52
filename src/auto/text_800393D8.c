@@ -1,6 +1,7 @@
-/* 0x800393D8-0x8003AA6C. Original file name unknown; boundaries from constant pools. */
+/* 0x800393D8-0x8003A81C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
+#include "auto/text_80006718.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
@@ -9,8 +10,6 @@
 #include "auto/text_8003B800.h"
 #include "auto/text_80046AE8.h"
 #include "dolphin/mtx.h"
-
-extern char lbl_8017EBA8[];
 
 typedef struct Fn3999CInfo { char pad0[0x30]; f32 f30; } Fn3999CInfo;
 typedef struct Fn3999CMid { char pad0[0x38]; Fn3999CInfo *f38; } Fn3999CMid;
@@ -150,7 +149,6 @@ static inline void flattenPoints(f32 *a, f32 *b) {
     a[1] = ground;
     b[1] = ground;
 }
-
 
 void moveUpdateTarget(Chr *self, int unused) {
     f32 a[3];
@@ -419,104 +417,51 @@ void moveSnapToEnemy(Chr *arg0) {
 /* Angle units to degrees: 360 / 65536. */
 #define ANGLE_TO_DEG 0.0054931640625f
 void movePrintPos(Chr *arg0, s32 unused) {
-    dbgPrintf(lbl_8017EBA8, arg0->pos[0], arg0->pos[1], arg0->pos[2], ANGLE_TO_DEG * arg0->angle, ANGLE_TO_DEG * arg0->modelAngle);
-    dbgPrintf(lbl_8017EBA8 + 0x2C, arg0->groundY, stageGetGroundY(0));
-    dbgPrintf(lbl_8017EBA8 + 0x4C, ANGLE_TO_DEG * arg0->angleDiff, ANGLE_TO_DEG * arg0->enemyPitch, arg0->enemyDist, arg0->heightDiff);
-    dbgPrintf(lbl_8017EBA8 + 0x70, ANGLE_TO_DEG * arg0->centerAngle, arg0->centerDist);
+    dbgPrintf("POS(%4.2f,%4.2f,%4.2f)DIR(%4.2f)ROT(%4.2f)\n", arg0->pos[0], arg0->pos[1], arg0->pos[2], ANGLE_TO_DEG * arg0->angle, ANGLE_TO_DEG * arg0->modelAngle);
+    dbgPrintf("FLOOR(%4.2f)RINGFLOOR(%4.2f)\n", arg0->groundY, stageGetGroundY(0));
+    dbgPrintf("TDIR(%4.2f,%4.2f)DIST(%4.2f,%4.2f)\n", ANGLE_TO_DEG * arg0->angleDiff, ANGLE_TO_DEG * arg0->enemyPitch, arg0->enemyDist, arg0->heightDiff);
+    dbgPrintf("CDIR(%4.2f)DIST(%4.2f)\n", ANGLE_TO_DEG * arg0->centerAngle, arg0->centerDist);
 }
 
-extern char lbl_801FE0D8;
 void movePrintSpeed(Chr *a, s32 unused) {
-    char *s = lbl_8017EBA8;
-    dbgPrintf(&lbl_801FE0D8, a->moveFlags);
-    dbgPrintf(s + 0x88, ANGLE_TO_DEG * a->moveDir, a->moveSpeed, a->moveAccel);
-    dbgPrintf(s + 0xA8, ANGLE_TO_DEG * a->damageDir, a->damageSpeed, a->damageBrake);
-    dbgPrintf(s + 0xC8, ANGLE_TO_DEG * a->jumpDir, a->jumpSpeed, a->jumpAccel);
-    dbgPrintf(s + 0xE8, a->speedY, a->accelY);
-    dbgPrintf(s + 0x100, ANGLE_TO_DEG * a->turnDir, ANGLE_TO_DEG * a->turnSpeed, a->turnTime);
-    dbgPrintf(s + 0x11C, ANGLE_TO_DEG * a->turnDelta, a->move[0], a->move[1], a->move[2]);
+    dbgPrintf("FLAG%x\n", a->moveFlags);
+    dbgPrintf("M(DIR%4.2f,SPD%4.2f,ACL%4.2f)\n", ANGLE_TO_DEG * a->moveDir, a->moveSpeed, a->moveAccel);
+    dbgPrintf("D(DIR%4.2f,SPD%4.2f,ACL%4.2f)\n", ANGLE_TO_DEG * a->damageDir, a->damageSpeed, a->damageBrake);
+    dbgPrintf("J(DIR%4.2f,SPD%4.2f,ACL%4.2f)\n", ANGLE_TO_DEG * a->jumpDir, a->jumpSpeed, a->jumpAccel);
+    dbgPrintf("Y(SPD%4.2f,ACL%4.2f)\n", a->speedY, a->accelY);
+    dbgPrintf("R(DIR%4.2f,SPD%4.2f,CNT%x)\n", ANGLE_TO_DEG * a->turnDir, ANGLE_TO_DEG * a->turnSpeed, a->turnTime);
+    dbgPrintf("ROLL%4.2f MOVE%4.2f,%4.2f,%4.2f\n", ANGLE_TO_DEG * a->turnDelta, a->move[0], a->move[1], a->move[2]);
 }
 
 void movePrintMtx(Chr *arg0, s32 unused) {
-    extern char lbl_801FE0E0;
-    extern char lbl_801FE0E4;
-    extern char lbl_801FE0EC;
-    extern char lbl_801FE0F4;
-    char *s = lbl_8017EBA8;
     f32 *p;
     f32 tmp[6];
-    dbgPrintf(&lbl_801FE0E0);
+    dbgPrintf("LM\n");
     p = arg0->model->mtx[0];
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
     p += 4;
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
     p += 4;
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
-    dbgPrintf(&lbl_801FE0E4);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
+    dbgPrintf("TSR_LM\n");
     p = arg0->model->poseMtx[0];
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
     p += 4;
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
     p += 4;
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
-    dbgPrintf(&lbl_801FE0EC);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
+    dbgPrintf("J_MOVE\n");
     p = arg0->model->joints[0].jobj->mtx[0];
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
     p += 4;
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
     p += 4;
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
-    dbgPrintf(&lbl_801FE0F4);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
+    dbgPrintf("J_HIP\n");
     p = arg0->model->joints[3].jobj->mtx[0];
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
     p += 4;
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
     p += 4;
-    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
-}
-
-extern u16 lbl_8017ED08[8];
-void inputResetConfig(s32 arg0) {
-    u16 *s = lbl_8017ED08;
-    u16 *d = (u16 *)&saveData;
-    int j;
-    for (j = 0; j < 8; j++) d[0x48A + j] = s[j];
-    for (j = 0; j < 8; j++) d[0x492 + j] = s[j];
-    for (j = 0; j < 8; j++) d[0x49A + j] = s[j];
-    for (j = 0; j < 8; j++) d[0x4A2 + j] = s[j];
-}
-
-u16 inputMapButtons(void *p, s32 arg1) {
-    u16 *arg0 = p;
-    u16 var_r0 = 0;
-    if (dbgOptions[0] != 0) {
-        if (arg1 & 0x80000) var_r0 |= 1;
-        if (arg1 & 0x40000) var_r0 |= 2;
-        if (arg1 & 0x10000) var_r0 |= 4;
-        if (arg1 & 0x20000) var_r0 |= 8;
-    } else {
-        if (arg1 & 0x80002) var_r0 |= 1;
-        if (arg1 & 0x40001) var_r0 |= 2;
-        if (arg1 & 0x10008) var_r0 |= 4;
-        if (arg1 & 0x20004) var_r0 |= 8;
-        if (arg1 & 0x10) var_r0 |= arg0[6];
-    }
-    if (arg1 & 0x200) var_r0 |= arg0[0];
-    if (arg1 & 0x100) var_r0 |= arg0[1];
-    if (arg1 & 0x400) var_r0 |= arg0[2];
-    if (arg1 & 0x800) var_r0 |= arg0[3];
-    if (arg1 & 0x40) var_r0 |= arg0[4];
-    if (arg1 & 0x20) var_r0 |= arg0[5];
-    return var_r0;
-}
-
-void inputClear(Chr *arg0) {
-    arg0->padPrev = 0;
-    arg0->padHeld = 0;
-    arg0->padPressed = 0;
-    arg0->padNew = 0;
-    arg0->padReleased = 0;
-    arg0->padRecent = 0;
-    arg0->padRepeat = 0;
-    arg0->padHolding = 0;
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
 }

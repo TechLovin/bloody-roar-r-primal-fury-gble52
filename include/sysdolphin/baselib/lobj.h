@@ -125,6 +125,7 @@ void HSD_LObjSetPosition(HSD_LObj *lobj, Vec *pos);
 s32 HSD_LObjGetPosition(HSD_LObj *lobj, Vec *pos);
 void HSD_LObjSetInterest(HSD_LObj *lobj, Vec *pos);
 s32 HSD_LObjGetInterest(HSD_LObj *lobj, Vec *pos);
+void HSD_LObjRemoveAll(HSD_LObj *lobj);
 HSD_LObj *HSD_LObjAlloc(void);
 HSD_WObj *HSD_LObjGetPositionWObj(HSD_LObj *lobj);
 HSD_WObj *HSD_LObjGetInterestWObj(HSD_LObj *lobj);

@@ -1,6 +1,6 @@
 /* 0x8001BE98-0x8001E430. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
@@ -11,7 +11,7 @@
 #include "auto/text_8002A980.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
-#include "auto/text_8003AA6C.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_8006BEF8.h"
@@ -22,6 +22,10 @@
 
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
+
+static Chr *chrTrailLastChr;
+static u32 chrTrailLastType;
+
 void chrDecideAction(Chr *arg0) {
     struct S { u8 pad[0x124]; u32 flags; u8 pad2[0x21C - 0x128]; s32 val; };
     s32 temp_r31;
@@ -392,8 +396,6 @@ void chrClearTrail(Chr *arg0) {
     arg0->trailLength = -1;
 }
 
-extern u32 chrTrailLastType;
-extern Chr *chrTrailLastChr;
 void chrMakeTrail(Chr *a, s32 b, s32 c) {
     extern void chrTrailClaw(); /* used differently here than in its header */
     s32 x, y, z;
@@ -735,12 +737,10 @@ typedef struct ComboHit8001D684 {
     s16 power;
 } ComboHit8001D684;
 
-
 /* Number of the last frame when a stretch has n frames. */
 
 /* Tenths of the damage left after n linked hits, at least one. */
 #define DAMAGE_SCALE(n) (10 - ((n) >= 9 ? 9 : (n)))
-
 
 static inline void printHitFlags(u32 flags) {
     if (flags & 0x40) {

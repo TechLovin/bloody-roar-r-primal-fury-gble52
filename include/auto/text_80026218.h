@@ -33,4 +33,6 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3);
 void fxSendClear(); /* no parameter list: callers pass different arguments */
 void fxSendBeastEnd(Chr *arg0, s32 unused1);
 
+extern s32 editFoundIndex;
+
 #endif

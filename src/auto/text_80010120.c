@@ -1,7 +1,8 @@
 /* 0x80010120-0x80013358. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80006718.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
@@ -28,15 +29,23 @@
 #include "dolphin/mtx.h"
 
 typedef struct ModelList { s16 count; ModelLink head; } ModelList;
-extern ModelList modelList;
-extern char lbl_801FD918;
-extern char lbl_801FD920;
+
+static ModelList modelList;
+static Mtx jobjShiftMtx;
+static s32 jobjFindIndex;
+static s32 jobjFindWanted;
+static HSD_JObj *jobjFindResult;
+static s32 jobjFindDObjIndex;
+static s32 jobjFindDObjWanted;
+static HSD_DObj *jobjFindDObjResult;
+static HSD_DObj *modelShowExceptObj;
+static s32 modelShowMode;
 
 /* jobj.h inlines */
 static inline int jobjMtxIsDirty(HSD_JObj *jobj) {
     int dirty;
     if (jobj == NULL) {
-        __assert(&lbl_801FD918, 0x232, &lbl_801FD920);
+        __assert("jobj.h", 0x232, "jobj");
     }
     dirty = 0;
     if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
@@ -59,17 +68,10 @@ static inline int jobjHasScale(HSD_JObj *jobj) {
     return has;
 }
 
-extern s32 jobjFindIndex;
-extern s32 jobjFindWanted;
-extern s32 jobjFindDObjIndex;
-extern s32 jobjFindDObjWanted;
-extern HSD_JObj *jobjFindResult;
-extern HSD_DObj *jobjFindDObjResult;
-
 static inline s32 eobj_check(HSD_JObj *o) {
     s32 r;
     if (o == NULL) {
-        __assert(&lbl_801FD918, 0x232, &lbl_801FD920);
+        __assert("jobj.h", 0x232, "jobj");
     }
     r = 0;
     if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
@@ -77,7 +79,6 @@ static inline s32 eobj_check(HSD_JObj *o) {
     }
     return r;
 }
-
 
 /* Links are { data, prev, next }; a list head holds 1 as its data. */
 static inline void init_list(ModelLink *head) {
@@ -443,7 +444,6 @@ void axisToMtxSRT(f32 *m, f32 *v, f32 *scale, f32 *pos, u32 unused) {
     m[7] = pos[1];
     m[11] = pos[2];
 }
-
 
 /* Copies a joint's pose to its JObj, unless the JObj keeps its own, and makes the matrix. */
 void jointMakeMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx) {
@@ -1037,7 +1037,6 @@ void modelCopyPose(Model *dst, Model *src, s32 count) {
     }
 }
 
-extern Mtx jobjShiftMtx;
 void jobjShiftPos(HSD_JObj *jobj) {
     MtxPtr shift = jobjShiftMtx;
     if (jobjFindIndex < 0) {
@@ -1209,8 +1208,6 @@ void modelFreeUserData(void *unused0) {
 
 }
 
-extern HSD_DObj *modelShowExceptObj;
-extern s32 modelShowMode;
 void modelSetGObjData(HSD_GObj *arg0, void *arg1) {
     GObj_InitUserData(arg0, 1, modelFreeUserData, arg1);
 }

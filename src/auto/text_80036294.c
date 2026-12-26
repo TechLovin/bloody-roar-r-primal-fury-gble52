@@ -1,6 +1,6 @@
 /* 0x80036294-0x80036D40. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80022F58.h"
@@ -9,6 +9,13 @@
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800C5380.h"
 #include "game/gl_shad.h"
+
+static char lbl_8017E4F0[72] = {
+    82, 69, 77, 65, 73, 78, 37, 100, 32, 84, 79, 84, 65, 76, 37, 100, 32, 82, 69, 67, 37, 100, 44,
+    37, 100, 44, 37, 100, 10, 0, 0, 0, 77, 65, 88, 37, 100, 32, 68, 77, 71, 37, 100, 44, 37, 100,
+    32, 76, 65, 83, 84, 37, 100, 10, 0, 0, 66, 69, 65, 83, 84, 37, 100, 44, 37, 100, 10, 0, 0, 0,
+    0, 0,
+};
 
 void gaugeAdd(Chr *arg0, s32 arg1) {
     s32 cur;
@@ -244,7 +251,6 @@ void lifeRecover(Chr *arg0, s32 arg1) {
     }
 }
 
-extern char lbl_8017E4F0[];
 void lifePrint(Chr *arg0, s32 unused) {
     char *s = lbl_8017E4F0;
     dbgPrintf(s, arg0->shownDamage, arg0->damage, arg0->fixedDamage, arg0->recoverRate, arg0->recoverCount);

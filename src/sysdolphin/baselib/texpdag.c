@@ -4,9 +4,6 @@
 #include "sysdolphin/baselib/texp.h"
 #include "sysdolphin/baselib/texpdag.h"
 
-extern u8 lbl_801A7B30[];
-
-extern HSD_TEArg lbl_801FF3A0;
 s32 assign_reg(s32 n, u32 *unused, HSD_TExpDag *list, s32 *order) {
     u8 a[4] = { 0 };
     u8 b[4] = { 0 };
@@ -225,6 +222,11 @@ static inline void make_dependency_mtx(s32 num, HSD_TExpDag *list, u32 *mtx) {
     }
 }
 
+/* The GX_CC_*, GX_CC_A* and GX_CA_* inputs that read a TEV register. */
+static s32 regToColorArg[4] = { 2, 4, 6, 0 };
+static s32 regToAlphaColorArg[4] = { 3, 5, 7, 1 };
+static s32 regToAlphaArg[5] = { 1, 2, 3, 0 }; /* GUESS: 5, there are 4 more zero bytes */
+
 void HSD_TExpSchedule(s32 num, HSD_TExpDag *list, HSD_TExp **result, HSD_TExpRes *resource) {
     s32 i, j;
     u32 dep_mtx[32];
@@ -232,7 +234,6 @@ void HSD_TExpSchedule(s32 num, HSD_TExpDag *list, HSD_TExp **result, HSD_TExpRes
     s32 path[32];
     s32 order[32];
     s32 min = 5;
-    u8 *tbl = lbl_801A7B30;
 
     memset(order, 0, sizeof(order));
     make_dependency_mtx(num, list, dep_mtx);
@@ -245,9 +246,9 @@ void HSD_TExpSchedule(s32 num, HSD_TExpDag *list, HSD_TExp **result, HSD_TExpRes
             for (j = 0; j < 4; j++) {
                 if (HSD_TExpGetType(result[i]->tev.c_in[j].exp) == 1) {
                     if (result[i]->tev.c_in[j].sel == 1) {
-                        result[i]->tev.c_in[j].arg = ((s32 *)(tbl + 0x44))[result[i]->tev.c_in[j].exp->tev.c_dst];
+                        result[i]->tev.c_in[j].arg = regToColorArg[result[i]->tev.c_in[j].exp->tev.c_dst];
                     } else {
-                        result[i]->tev.c_in[j].arg = ((s32 *)(tbl + 0x54))[result[i]->tev.c_in[j].exp->tev.c_dst];
+                        result[i]->tev.c_in[j].arg = regToAlphaColorArg[result[i]->tev.c_in[j].exp->tev.c_dst];
                     }
                 }
             }
@@ -256,12 +257,15 @@ void HSD_TExpSchedule(s32 num, HSD_TExpDag *list, HSD_TExp **result, HSD_TExpRes
             resource->reg[result[i]->tev.a_dst + 4].alpha = 1;
             for (j = 0; j < 4; j++) {
                 if (HSD_TExpGetType(result[i]->tev.a_in[j].exp) == 1) {
-                    result[i]->tev.a_in[j].arg = ((s32 *)(tbl + 0x64))[result[i]->tev.a_in[j].exp->tev.a_dst];
+                    result[i]->tev.a_in[j].arg = regToAlphaArg[result[i]->tev.a_in[j].exp->tev.a_dst];
                 }
             }
         }
     }
 }
+
+/* An input that is zero. */
+static HSD_TEArg texpArgZero = { 0, 7, 0xFF, NULL };
 
 s32 SimplifySrc(HSD_TETev *self) {
     s32 ret = 0;
@@ -278,7 +282,7 @@ s32 SimplifySrc(HSD_TETev *self) {
                 switch (s->c_op) {
                 case 0xFF:
                     HSD_TExpUnref((HSD_TExp *) s, sel);
-                    self->c_in[i] = lbl_801FF3A0;
+                    self->c_in[i] = texpArgZero;
                     ret = 1;
                     break;
                 case 0:
@@ -331,7 +335,7 @@ s32 SimplifySrc(HSD_TETev *self) {
                 switch (s->a_op) {
                 case 0xFF:
                     HSD_TExpUnref((HSD_TExp *) s, sel);
-                    self->c_in[i] = lbl_801FF3A0;
+                    self->c_in[i] = texpArgZero;
                     ret = 1;
                     break;
                 case 0:
@@ -348,7 +352,7 @@ s32 SimplifySrc(HSD_TETev *self) {
             switch (s->a_op) {
             case 0xFF:
                 HSD_TExpUnref((HSD_TExp *) s, sel);
-                self->a_in[i] = lbl_801FF3A0;
+                self->a_in[i] = texpArgZero;
                 ret = 1;
                 break;
             case 0:
@@ -426,7 +430,7 @@ s32 SimplifyThis(HSD_TExp *texp) {
                 tev->c_op = 0xff;
                 for (i = 0; i < 4; i++) {
                     HSD_TExpUnref(tev->c_in[i].exp, tev->c_in[i].sel);
-                    tev->c_in[i] = lbl_801FF3A0;
+                    tev->c_in[i] = texpArgZero;
                 }
                 changed = 1;
             }
@@ -436,12 +440,12 @@ s32 SimplifyThis(HSD_TExp *texp) {
                 if (tev->c_in[2].sel == 7) {
                     if (tev->c_in[1].sel != 7) {
                         HSD_TExpUnref(tev->c_in[1].exp, tev->c_in[1].sel);
-                        tev->c_in[1] = lbl_801FF3A0;
+                        tev->c_in[1] = texpArgZero;
                         changed = 1;
                     }
                     if (tev->c_op == 0 && tev->c_in[3].sel == 7) {
                         tev->c_in[3] = tev->c_in[0];
-                        tev->c_in[0] = lbl_801FF3A0;
+                        tev->c_in[0] = texpArgZero;
                         tev->c_clamp = 1;
                         changed = 1;
                     }
@@ -449,26 +453,26 @@ s32 SimplifyThis(HSD_TExp *texp) {
                 if (tev->c_in[2].sel == 8) {
                     if (tev->c_in[0].sel != 7) {
                         HSD_TExpUnref(tev->c_in[0].exp, tev->c_in[0].sel);
-                        tev->c_in[0] = lbl_801FF3A0;
+                        tev->c_in[0] = texpArgZero;
                         changed = 1;
                     }
                     if (tev->c_op == 0 && tev->c_in[3].sel == 7) {
                         tev->c_in[3] = tev->c_in[1];
-                        tev->c_in[1] = lbl_801FF3A0;
-                        tev->c_in[2] = lbl_801FF3A0;
+                        tev->c_in[1] = texpArgZero;
+                        tev->c_in[2] = texpArgZero;
                         changed = 1;
                     }
                 }
                 if (tev->c_in[0].sel == 7 && tev->c_in[1].sel == 8) {
                     tev->c_in[0] = tev->c_in[2];
-                    tev->c_in[1] = lbl_801FF3A0;
-                    tev->c_in[2] = lbl_801FF3A0;
+                    tev->c_in[1] = texpArgZero;
+                    tev->c_in[2] = texpArgZero;
                     changed = 1;
                 }
                 if (tev->c_in[0].sel == 7 && tev->c_in[1].sel == 7 && tev->c_in[3].sel == 7 && tev->c_bias == 0) {
                     tev->c_op = 0xff;
                     HSD_TExpUnref(tev->c_in[2].exp, tev->c_in[2].sel);
-                    tev->c_in[2] = lbl_801FF3A0;
+                    tev->c_in[2] = texpArgZero;
                     changed = 1;
                 }
                 break;
@@ -479,16 +483,16 @@ s32 SimplifyThis(HSD_TExp *texp) {
                 if (tev->c_in[2].sel == 7) {
                     tev->c_op = 0;
                     HSD_TExpUnref(tev->c_in[0].exp, tev->c_in[0].sel);
-                    tev->c_in[0] = lbl_801FF3A0;
+                    tev->c_in[0] = texpArgZero;
                     HSD_TExpUnref(tev->c_in[1].exp, tev->c_in[1].sel);
-                    tev->c_in[1] = lbl_801FF3A0;
+                    tev->c_in[1] = texpArgZero;
                     changed = 1;
                 } else if (tev->c_in[0].sel == 7) {
                     tev->c_op = 0;
                     HSD_TExpUnref(tev->c_in[1].exp, tev->c_in[1].sel);
-                    tev->c_in[1] = lbl_801FF3A0;
+                    tev->c_in[1] = texpArgZero;
                     HSD_TExpUnref(tev->c_in[2].exp, tev->c_in[2].sel);
-                    tev->c_in[2] = lbl_801FF3A0;
+                    tev->c_in[2] = texpArgZero;
                     changed = 1;
                 }
                 break;
@@ -499,14 +503,14 @@ s32 SimplifyThis(HSD_TExp *texp) {
                 if (tev->c_in[2].sel == 7) {
                     tev->c_op = 0;
                     HSD_TExpUnref(tev->c_in[0].exp, tev->c_in[0].sel);
-                    tev->c_in[0] = lbl_801FF3A0;
+                    tev->c_in[0] = texpArgZero;
                     HSD_TExpUnref(tev->c_in[1].exp, tev->c_in[1].sel);
-                    tev->c_in[1] = lbl_801FF3A0;
+                    tev->c_in[1] = texpArgZero;
                     changed = 1;
                 } else if (tev->c_in[0].sel == 7 && tev->c_in[1].sel == 7) {
                     tev->c_op = 0;
                     tev->c_in[0] = tev->c_in[2];
-                    tev->c_in[2] = lbl_801FF3A0;
+                    tev->c_in[2] = texpArgZero;
                     changed = 1;
                 }
                 break;
@@ -516,7 +520,7 @@ s32 SimplifyThis(HSD_TExp *texp) {
             tev->a_op = 0xff;
             for (i = 0; i < 4; i++) {
                 HSD_TExpUnref(tev->a_in[i].exp, tev->a_in[i].sel);
-                tev->a_in[i] = lbl_801FF3A0;
+                tev->a_in[i] = texpArgZero;
             }
             changed = 1;
         }
@@ -526,25 +530,25 @@ s32 SimplifyThis(HSD_TExp *texp) {
             if (tev->a_in[2].sel == 7) {
                 if (tev->a_in[1].sel != 7) {
                     HSD_TExpUnref(tev->a_in[1].exp, tev->a_in[1].sel);
-                    tev->a_in[1] = lbl_801FF3A0;
+                    tev->a_in[1] = texpArgZero;
                     changed = 1;
                 }
                 if (tev->a_op == 0 && tev->a_in[3].sel == 7) {
                     tev->a_in[3] = tev->a_in[0];
-                    tev->a_in[0] = lbl_801FF3A0;
+                    tev->a_in[0] = texpArgZero;
                     changed = 1;
                 }
             }
             if (tev->a_in[2].sel == 8) {
                 if (tev->a_in[0].sel != 7) {
                     HSD_TExpUnref(tev->a_in[0].exp, tev->a_in[0].sel);
-                    tev->a_in[0] = lbl_801FF3A0;
+                    tev->a_in[0] = texpArgZero;
                     changed = 1;
                 }
                 if (tev->a_op == 0 && tev->a_in[3].sel == 7) {
                     tev->a_in[3] = tev->a_in[1];
-                    tev->a_in[1] = lbl_801FF3A0;
-                    tev->a_in[2] = lbl_801FF3A0;
+                    tev->a_in[1] = texpArgZero;
+                    tev->a_in[2] = texpArgZero;
                     changed = 1;
                 }
             }
@@ -562,9 +566,9 @@ s32 SimplifyThis(HSD_TExp *texp) {
             if (tev->a_in[2].sel == 7) {
                 tev->a_op = 0;
                 HSD_TExpUnref(tev->a_in[0].exp, tev->a_in[0].sel);
-                tev->a_in[0] = lbl_801FF3A0;
+                tev->a_in[0] = texpArgZero;
                 HSD_TExpUnref(tev->a_in[1].exp, tev->a_in[1].sel);
-                tev->a_in[1] = lbl_801FF3A0;
+                tev->a_in[1] = texpArgZero;
                 changed = 1;
             }
             break;
@@ -572,16 +576,16 @@ s32 SimplifyThis(HSD_TExp *texp) {
             if (tev->a_in[2].sel == 7) {
                 tev->a_op = 0;
                 HSD_TExpUnref(tev->a_in[0].exp, tev->a_in[0].sel);
-                tev->a_in[0] = lbl_801FF3A0;
+                tev->a_in[0] = texpArgZero;
                 HSD_TExpUnref(tev->a_in[1].exp, tev->a_in[1].sel);
-                tev->a_in[1] = lbl_801FF3A0;
+                tev->a_in[1] = texpArgZero;
                 changed = 1;
             } else if (tev->a_in[0].sel == 7) {
                 tev->a_op = 0;
                 HSD_TExpUnref(tev->a_in[1].exp, tev->a_in[1].sel);
-                tev->a_in[1] = lbl_801FF3A0;
+                tev->a_in[1] = texpArgZero;
                 HSD_TExpUnref(tev->a_in[2].exp, tev->a_in[2].sel);
-                tev->a_in[2] = lbl_801FF3A0;
+                tev->a_in[2] = texpArgZero;
                 changed = 1;
             }
             break;
@@ -589,14 +593,14 @@ s32 SimplifyThis(HSD_TExp *texp) {
             if (tev->a_in[2].sel == 7) {
                 tev->a_op = 0;
                 HSD_TExpUnref(tev->a_in[0].exp, tev->a_in[0].sel);
-                tev->a_in[0] = lbl_801FF3A0;
+                tev->a_in[0] = texpArgZero;
                 HSD_TExpUnref(tev->a_in[1].exp, tev->a_in[1].sel);
-                tev->a_in[1] = lbl_801FF3A0;
+                tev->a_in[1] = texpArgZero;
                 changed = 1;
             } else if (tev->a_in[0].sel == 7 && tev->a_in[1].sel == 7) {
                 tev->a_op = 0;
                 tev->a_in[0] = tev->a_in[2];
-                tev->a_in[2] = lbl_801FF3A0;
+                tev->a_in[2] = texpArgZero;
                 changed = 1;
             }
             break;

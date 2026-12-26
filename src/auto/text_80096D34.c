@@ -2,6 +2,7 @@
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000B108.h"
@@ -54,12 +55,6 @@ extern char lbl_801FEBFC;
 extern char lbl_801FEC18[4];
 extern char lbl_801FEC54;
 extern f32 HSD_PadCopyStatus[];
-extern f32 lbl_80200FA8;
-extern f32 lbl_80200FBC;
-extern f32 lbl_80201080;
-extern f32 lbl_802010E4;
-extern f32 lbl_802010F4;
-extern f32 lbl_802010F8;
 extern f32 testCamWindowX;
 extern f32 testCamWindowY;
 extern s16 testCamCount;
@@ -67,7 +62,6 @@ extern s16 testCamSel;
 extern s32 testFrameCount;
 extern u8 lbl_801ADDE8[];
 
-extern f32 lbl_80200FB8;
 typedef struct {
     s32 state, flags, timer, fadeSpeed, alpha, flashTime;
     u8 pad18[0x10];
@@ -163,7 +157,6 @@ static inline void GXColor1u32_(u32 c) {
     GXWGFifoF.u32 = c;
 }
 
-
 /* CARDStat (dolphin/card/CARDStat.h); card.h conflicts with the prototypes in this file */
 typedef struct CardStat98 {
     /* 0x00 */ char fileName[0x20];
@@ -224,7 +217,6 @@ void testCamSelect(HSD_GObj *unused0) {
 }
 
 void testCamApply(HSD_GObj *gobj) {
-    extern f32 lbl_80200FB0;
     void *temp_r31;
     HSD_CObj *temp_r30;
     HSD_WObj *temp_r29;
@@ -239,8 +231,8 @@ void testCamApply(HSD_GObj *gobj) {
     temp_r31 = gobj->user_data;
     temp_r30 = gobj->hsd_obj;
     temp_r29 = HSD_CObjGetInterestWObj(M2C_FIELD(temp_r31, HSD_CObj **, 0x20));
-    v[1] = lbl_80200FA8;
-    v[0] = lbl_80200FA8;
+    v[1] = 0.0f;
+    v[0] = 0.0f;
     v[2] = M2C_FIELD(temp_r31, f32 *, 0x10);
     PSMTXRotRad((f32 (*)[4]) sp34, 0x78, M2C_FIELD(temp_r31, f32 *, 8));
     PSMTXMultVecSR((f32 (*)[4]) sp34, (Vec *) v, (Vec *) v);
@@ -249,23 +241,23 @@ void testCamApply(HSD_GObj *gobj) {
     var_r31 = 0;
     sp30 = HSD_WObjGetPositionX(temp_r29);
     *(u32 *)&sp30 &= 0x7FFFFFFF;
-    if (sp30 > lbl_80200FB0) {
+    if (sp30 > 16777215.0f) {
         var_r31 |= 1;
     }
     sp2C = HSD_WObjGetPositionX(temp_r29);
     *(u32 *)&sp2C &= 0x7FFFFFFF;
-    if (sp2C > lbl_80200FB0) {
+    if (sp2C > 16777215.0f) {
         var_r31 |= 2;
     }
     sp28 = HSD_WObjGetPositionX(temp_r29);
     *(u32 *)&sp28 &= 0x7FFFFFFF;
-    if (sp28 > lbl_80200FB0) {
+    if (sp28 > 16777215.0f) {
         var_r31 |= 4;
     }
     if (var_r31 != 0) {
-        HSD_WObjSetPositionX(temp_r29, lbl_80200FA8);
-        HSD_WObjSetPositionY(temp_r29, lbl_80200FA8);
-        HSD_WObjSetPositionZ(temp_r29, lbl_80200FA8);
+        HSD_WObjSetPositionX(temp_r29, 0.0f);
+        HSD_WObjSetPositionY(temp_r29, 0.0f);
+        HSD_WObjSetPositionZ(temp_r29, 0.0f);
     } else {
         v[0] += HSD_WObjGetPositionX(temp_r29);
         v[1] += HSD_WObjGetPositionY(temp_r29);
@@ -572,10 +564,9 @@ void testLightFreeData(void *data) {
 }
 
 HSD_GObj *testLightCreate(u8 arg0, u32 arg1) {
-    extern f32 lbl_80201068;
     extern u8 lbl_80179DA8[];
     HSD_WObjDesc sp64 = *(HSD_WObjDesc *)(lbl_80179DA8 + 0x60);
-    f32 sp60 = lbl_80201068;
+    f32 sp60 = 100.0f;
     HSD_LObjDesc sp44 = *(HSD_LObjDesc *)(lbl_80179DA8 + 0x74);
     HSD_LObjDesc sp28 = *(HSD_LObjDesc *)(lbl_80179DA8 + 0x90);
     HSD_GObj *h;
@@ -595,7 +586,7 @@ HSD_GObj *testLightCreate(u8 arg0, u32 arg1) {
     GObj_InitUserData(h, 5, testLightFreeData, pk);
     GObj_SetupGXLink(h, testLightGXProc, arg0, arg1 & 0xFF);
     HSD_LObjAddAnimAll(lobj, 0);
-    HSD_LObjReqAnimAll(lobj, lbl_80200FA8);
+    HSD_LObjReqAnimAll(lobj, 0.0f);
     switch ((arg1 >> 8) & 0xFF) {
     case 1: {
         GXColor color = { 0x80, 0x00, 0x00, 0xFF };
@@ -683,11 +674,11 @@ s32 testLightLoad(u8 arg0, s32 arg1, u32 arg2) {
             if (no - 1 < count) {
                 HSD_LObjAddAnimAll(lobj, getLightAnims(desc)[no - 1]);
             }
-            HSD_LObjReqAnimAll(lobj, lbl_80200FA8);
+            HSD_LObjReqAnimAll(lobj, 0.0f);
             HSD_GObj_SetupProc(w, gobjAnimAll, 0);
         } else {
             HSD_LObjAddAnimAll(lobj, 0);
-            HSD_LObjReqAnimAll(lobj, lbl_80200FA8);
+            HSD_LObjReqAnimAll(lobj, 0.0f);
             HSD_GObj_SetupProc(w, fn_800B1104, 0);
         }
     }
@@ -812,7 +803,6 @@ void testGridCallback(s32 arg0, s32 arg1) {
     }
 }
 
-
 /* Number of entries in the DObj list testModelCallback returns. */
 static inline u32 list_getCount(u8 *list) {
     return *(u32 *)(list + 0x14);
@@ -877,7 +867,7 @@ void testModelInitData(u8 *arg0, Out98 *arg1) {
     arg1->a = 0;
     arg1->d = 0;
     arg1->c = 0;
-    arg1->f = lbl_80200FA8;
+    arg1->f = 0.0f;
     arg1->u0 = 0;
     arg1->u1 = 0;
     if (arg0 != 0) {
@@ -1076,9 +1066,6 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
     extern char lbl_801FEBD4;
     extern u32 testTextFrame;
     extern f32 lbl_801FF6D8;
-    extern f32 lbl_802010A4;
-    extern f32 lbl_802010C0;
-    extern f32 lbl_802010C4;
     f32 sp10[2];
     char *b = lbl_80189460;
 
@@ -1092,7 +1079,7 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
     switch (*arg0) {
     case 0:
         testTextFrame = 0;
-        lbl_801FF6D8 = lbl_80200FA8;
+        lbl_801FF6D8 = 0.0f;
         *arg0 += 1;
         break;
     case 1:
@@ -1137,20 +1124,19 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
         spriteCurSetSize(0x2D0, 0x2D0);
         spriteCurSetZ(-0x2710);
         {
-            f32 t = lbl_802010C0;
+            f32 t = 75.0f;
             spriteCurSetRot(0x200, t);
         }
         spriteCurSetRot(0x800, (f32)(testTextFrame * 2));
         spriteCurClear();
         if (pauseState[0] == 0) {
-            f32 k = lbl_802010C4;
-            *(f32 *)(b + 0xC6C8) = k * padStates[0].stickX + *(f32 *)(b + 0xC6C8);
-            *(f32 *)(b + 0xC6D0) = -(k * padStates[0].stickY - *(f32 *)(b + 0xC6D0));
+            *(f32 *)(b + 0xC6C8) = 0.4f * padStates[0].stickX + *(f32 *)(b + 0xC6C8);
+            *(f32 *)(b + 0xC6D0) = -(0.4f * padStates[0].stickY - *(f32 *)(b + 0xC6D0));
         }
-        sp10[0] = lbl_80200FBC;
-        sp10[1] = lbl_80200FBC;
+        sp10[0] = 0.9f;
+        sp10[1] = 0.9f;
         primFlagsOr(1);
-        primAddDisc(b + 0xC6C8, -1, sp10, 0x20, 0x10000000, 0, 0x700, lbl_802010A4, lbl_80200FA8);
+        primAddDisc(b + 0xC6C8, -1, sp10, 0x20, 0x10000000, 0, 0x700, 16.0f, 0.0f);
         primFlagsAnd(-2);
         if (padAll.held & 0x10) {
             if (padAll.pressed & 4) {
@@ -1205,9 +1191,6 @@ static inline f32 getMarkerAngle(s32 time) {
 
 s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
     extern void primAddDisc(f32 *, u32 *, f32 *, u8, u32, s32, u16, f32, f32);
-    extern Strip98E58 lbl_8017A0AC;
-    extern char lbl_80195B84[];
-    extern char lbl_80195B90[];
     extern u8 lbl_801FEBD9;
     extern u8 lbl_801FEBDA;
     extern s32 testBoneFrame;
@@ -1384,12 +1367,25 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                     }
                 }
                 dbgMoveTo(0x10, 0x178);
-                dbgPrintf(lbl_80195B84, arg0->unk4, arg0->joint);
+                dbgPrintf("%d:Bone %d\n", arg0->unk4, arg0->joint);
                 dbgSetPos(0, 0, 1);
             } else {
                 if (testScreenFx & 0x40000) {
                     s32 degrees;
-                    Strip98E58 strip = lbl_8017A0AC;
+                    Strip98E58 strip = {
+                        {
+                            { 3.2f, 0.0f, 0.0f },
+                            { 0.0f, 1.6f, 0.0f },
+                            { 0.0f, 1.2f, 1.2f },
+                            { 0.0f, 0.0f, 1.6f },
+                            { 0.0f, -1.2f, 1.2f },
+                            { 0.0f, -1.6f, 0.0f },
+                            { 0.0f, -1.2f, -1.2f },
+                            { 0.0f, 0.0f, -1.6f },
+                            { 0.0f, 1.2f, -1.2f },
+                            { 0.0f, 1.6f, 0.0f },
+                        },
+                    };
                     f32 rot[4];
                     f32 centre[3];
                     f32 scale[2];
@@ -1431,7 +1427,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                     s32 mode;
                     dbgSetPos(0x10, 0xF0, 0);
                     dbgMoveTo(0x10, 0x168);
-                    dbgPrintf(lbl_80195B90, getEffectAlpha(testScreenFx), testScreenFx);
+                    dbgPrintf("Alpha %x %x\n", getEffectAlpha(testScreenFx), testScreenFx);
                     dbgSetPos(0, 0, 1);
                     spriteBegin(0, 3);
                     blend = testScreenFx & 0xF;
@@ -1528,12 +1524,6 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
     return 0;
 }
 
-extern f32 lbl_802010DC;
-extern f32 lbl_80201074;
-extern f32 lbl_80201018;
-extern f32 lbl_802010D4;
-extern f32 lbl_802010E0;
-extern f32 lbl_802010E8;
 s32 testFadeTask(s32 *p, u32 arg1) {
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -1555,34 +1545,34 @@ s32 testFadeTask(s32 *p, u32 arg1) {
                 p[1] = 0;
             case 0: case 1:
                 fadeStart(0, 0x1438);
-                fadeFromTo(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
-                fadeFromTo(2, lbl_80201074, lbl_80200FA8, lbl_80200FA8);
+                fadeFromTo(1, 255.0f, 0.0f, 0.0f);
+                fadeFromTo(2, 5.0f, 0.0f, 0.0f);
                 break;
             case 2: case 3:
                 fadeStart(0, 0x1438);
-                fadeFromTo(1, lbl_80201018, lbl_80200FA8, lbl_80200FA8);
-                fadeFromTo(2, lbl_80201074, lbl_80200FA8, lbl_80200FA8);
+                fadeFromTo(1, 240.0f, 0.0f, 0.0f);
+                fadeFromTo(2, 5.0f, 0.0f, 0.0f);
                 break;
             case 4: case 5:
                 fadeStart(0, 0x14B8);
-                fadeFromTo(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
-                fadeFromTo(2, lbl_80201074, lbl_80200FA8, lbl_80200FA8);
+                fadeFromTo(1, 255.0f, 0.0f, 0.0f);
+                fadeFromTo(2, 5.0f, 0.0f, 0.0f);
                 break;
             case 6: case 7:
                 fadeStart(0, 0x1428);
-                fadeFromTo(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
+                fadeFromTo(1, 255.0f, 0.0f, 0.0f);
                 break;
             case 8: case 9:
                 fadeStart(0, 0x1428);
-                fadeFromTo(1, lbl_80201018, lbl_80200FA8, lbl_80200FA8);
+                fadeFromTo(1, 240.0f, 0.0f, 0.0f);
                 break;
             case 10: case 11:
                 fadeStart(0, 0x14A8);
-                fadeFromTo(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
+                fadeFromTo(1, 255.0f, 0.0f, 0.0f);
                 break;
             }
-            fadeFromTo(0, lbl_80200FA8, lbl_802010DC, lbl_802010D4);
-            fadeFromTo(3, lbl_80201080, lbl_802010E0, lbl_802010E4);
+            fadeFromTo(0, 0.0f, 255.0f, 60.0f);
+            fadeFromTo(3, 1.0f, 1.1f, 30.0f);
             fadeSetLayer(2);
             fadeSetHold(0x78);
         }
@@ -1590,14 +1580,14 @@ s32 testFadeTask(s32 *p, u32 arg1) {
             if (!(fadeGetDone() & 1)) {
                 switch (p[1]) {
                 case 0: case 2: case 4: case 6: case 8: case 10:
-                    fadeTo(3, lbl_802010E8, lbl_802010E4);
+                    fadeTo(3, 0.99f, 30.0f);
                     break;
                 case 1: case 3: case 5: case 7: case 9:
                     break;
                 }
             } else if (fadeGetHold() <= 0x3C) {
-                fadeTo(3, lbl_80201080, lbl_802010D4);
-                fadeTo(0, lbl_80200FA8, lbl_802010D4);
+                fadeTo(3, 1.0f, 60.0f);
+                fadeTo(0, 0.0f, 60.0f);
                 fadeFlagsOr(0x800);
             }
         }
@@ -1614,8 +1604,6 @@ s32 testFadeTask(s32 *p, u32 arg1) {
 extern char lbl_801FEBDC;
 extern char lbl_801FEBE4;
 extern char lbl_801FEBEC;
-extern f32 lbl_802010EC;
-extern f32 lbl_802010F0;
 void testBoneMenuDraw(F9AA78 *p) {
     s32 i;
     s32 *pa = &p->player;
@@ -1625,7 +1613,7 @@ void testBoneMenuDraw(F9AA78 *p) {
     f32 *pq = p->vec;
     char *s = lbl_80189460;
     dbgSetPos(p->x, p->y, 0);
-    dbgSetCharSize(lbl_802010EC, lbl_802010F0);
+    dbgSetCharSize(9.0f, 12.0f);
     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
     dbgPrintf(s + 0xC76C);
     dbgPrintf(s + 0xC77C, *pf & 1);
@@ -1671,10 +1659,10 @@ void testBoneMenuDraw(F9AA78 *p) {
         }
     }
     if (p->mtx != NULL) {
-        dbgDrawAxes(0, p->mtx, lbl_802010F4);
+        dbgDrawAxes(0, p->mtx, 1.5f);
     }
     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-    dbgSetCharSize(lbl_802010F0, lbl_802010F0);
+    dbgSetCharSize(12.0f, 12.0f);
     dbgSetPos(0, 0, 1);
 }
 
@@ -1762,10 +1750,10 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model **model, s32 *player, s32 *jo
             case 6:
                 switch (k) {
                 case 0:
-                    padAdjustClampHF(&m->vec[m->cursor - 3], lbl_80201080, lbl_80200FA8);
+                    padAdjustClampHF(&m->vec[m->cursor - 3], 1.0f, 0.0f);
                     break;
                 default:
-                    padAdjustClampHF(&m->vec[m->cursor - 3], lbl_80200FB8, lbl_80200FA8);
+                    padAdjustClampHF(&m->vec[m->cursor - 3], 0.1f, 0.0f);
                     break;
                 }
                 break;
@@ -1868,7 +1856,7 @@ s32 testCardDrawBanner(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
         GXInitTexObj((GXTexObj *) sp20, (void *) temp_r31, 0x60, 0x20, 5, 0, 0, 0);
     }
     GXLoadTexObj((GXTexObj *) sp20, 0);
-    GXInitTexObjLOD(sp20, 5, 1, 0, 0, 0, lbl_80200FA8, lbl_80200FA8, lbl_80200FA8);
+    GXInitTexObjLOD(sp20, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0, 0, 4);
     texSetTevMode(0);
@@ -1877,7 +1865,7 @@ s32 testCardDrawBanner(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
     temp_f1 = (f32) arg1;
     sp4C[3] = temp_f2;
     sp4C[7] = temp_f1;
-    sp4C[11] = lbl_802010F8;
+    sp4C[11] = -100.0f;
     GXLoadPosMtxImm(sp4C, 0, temp_f1, temp_f2);
     GXSetCurrentMtx(0);
     GXBegin(0x80, 0, 4);
@@ -1943,7 +1931,7 @@ s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
         GXInitTexObj((GXTexObj *) sp24, (void *) image, 0x20, 0x20, 5, 0, 0, 0);
     }
     GXLoadTexObj((GXTexObj *) sp24, 0);
-    GXInitTexObjLOD(sp24, 5, 1, 0, 0, 0, lbl_80200FA8, lbl_80200FA8, lbl_80200FA8);
+    GXInitTexObjLOD(sp24, 5, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0, 0, 4);
     texSetTevMode(0);
@@ -1952,7 +1940,7 @@ s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
     temp_f1 = (f32) arg1;
     sp50[3] = temp_f2;
     sp50[7] = temp_f1;
-    sp50[11] = lbl_802010F8;
+    sp50[11] = -100.0f;
     GXLoadPosMtxImm(sp50, 0, temp_f1, temp_f2);
     GXSetCurrentMtx(0);
     GXBegin(0x80, 0, 4);
@@ -2653,8 +2641,6 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
     return 0;
 }
 
-extern f32 lbl_802010FC;
-extern f32 lbl_80201100;
 s32 hitMarkTask(S9D098 *arg0, u32 arg1) {
     extern void primAddDisc(void *, s32 *, void *, s32, s32, s32, f32, f32, s32);
     s32 buf[0x22];
@@ -2674,7 +2660,7 @@ s32 hitMarkTask(S9D098 *arg0, u32 arg1) {
         arg0->fadeSpeed = 0x89;
         arg0->alpha = 0xF00;
         if (arg0->flags & 0x400) {
-            arg0->shrinkSpeed = arg0->radius / lbl_802010FC;
+            arg0->shrinkSpeed = arg0->radius / 14.0f;
         }
         arg0->flashTime = 4;
         arg0->state++;
@@ -2722,11 +2708,11 @@ s32 hitMarkTask(S9D098 *arg0, u32 arg1) {
             break;
         }
         if (arg0->flags & 0x100) {
-            primAddDisc(arg0->pos, buf, arg0->angle, 0x20, 0x20000000, 0, arg0->radius, lbl_80200FA8, flags);
+            primAddDisc(arg0->pos, buf, arg0->angle, 0x20, 0x20000000, 0, arg0->radius, 0.0f, flags);
         } else if (arg0->flags & 0x200) {
-            primAddDisc(arg0->pos, buf, arg0->angle, 0x20, 0, 0, arg0->radius, lbl_80200FA8, flags);
+            primAddDisc(arg0->pos, buf, arg0->angle, 0x20, 0, 0, arg0->radius, 0.0f, flags);
         } else {
-            primAddDisc(arg0->pos, buf, arg0->angle, 0x20, 0x10000000, 0, arg0->radius, lbl_80200FA8, flags);
+            primAddDisc(arg0->pos, buf, arg0->angle, 0x20, 0x10000000, 0, arg0->radius, 0.0f, flags);
         }
         if ((arg0->flags & 0x1000) && arg0->flashTime != 0) {
             spriteBeginCentered(0, 0);
@@ -2749,7 +2735,7 @@ s32 hitMarkTask(S9D098 *arg0, u32 arg1) {
                 if (arg0->flags & 0x400) {
                     arg0->radius -= arg0->shrinkSpeed;
                 } else {
-                    arg0->radius *= lbl_80201100;
+                    arg0->radius *= 1.07f;
                 }
             }
         } else {
@@ -2766,14 +2752,12 @@ s32 hitMarkTask(S9D098 *arg0, u32 arg1) {
 }
 
 extern s32 hitMarkTask(S9D098 *, u32);
-extern f32 lbl_80201078;
 void *hitMarkCreate(s32 arg0, f32 *arg1, f32 *arg2, f32 farg0, f32 farg1, f32 farg2) {
     f32 *p = (f32 *)taskCreate(0xF, hitMarkTask, 0x48);
     if (arg1 != NULL && arg2 != NULL) {
-        f32 h = lbl_80201078;
-        p[10] = h * (arg1[0] + arg2[0]);
-        p[11] = h * (arg1[1] + arg2[1]);
-        p[12] = h * (arg1[2] + arg2[2]);
+        p[10] = 0.5f * (arg1[0] + arg2[0]);
+        p[11] = 0.5f * (arg1[1] + arg2[1]);
+        p[12] = 0.5f * (arg1[2] + arg2[2]);
     } else if (arg1 != NULL) {
         p[10] = arg1[0];
         p[11] = arg1[1];
@@ -2797,8 +2781,6 @@ s32 fn_8009E198(s32 unused0) {
 }
 
 s32 testMovieTask(s32 *arg0, u32 arg1) {
-    extern char lbl_80196078[];
-    extern char lbl_80196088[];
     void *r;
 
     if (arg1 != 0) {
@@ -2835,10 +2817,10 @@ s32 testMovieTask(s32 *arg0, u32 arg1) {
             }
         }
         dbgSetPos(0x10, 0x168, 0);
-        dbgPrintf(lbl_80196078, arg0[6]);
+        dbgPrintf("MOVIE NO : %d\n", arg0[6]);
         r = movieGetInfo(arg0[6]);
         if (r != 0) {
-            dbgPrintf(lbl_80196088, r);
+            dbgPrintf("NAME : %s\n", r);
         }
         dbgSetPos(0, 0, 1);
         break;
@@ -2880,7 +2862,7 @@ s32 testMenu(u32 *arg0) {
         *arg0 = (*arg0 & ~0xFF) | tmp;
         dbgMoveTo(0x10, 0x10);
         dbgPrintf(s + 0x10000 - 0x33CC);
-        dbgPrintf(&lbl_801FEBE4);
+        dbgPrintf("    ");
         switch (*arg0 & 0xFF) {
         case 0: dbgPrintf(s + 0x10000 - 0x33BC); break;
         case 1: dbgPrintf(s + 0x10000 - 0x33AC); break;
@@ -2889,7 +2871,7 @@ s32 testMenu(u32 *arg0) {
         case 4: dbgPrintf(s + 0x10000 - 0x3388); break;
         case 5: dbgPrintf(s + 0x10000 - 0x337C); break;
         case 6: dbgPrintf(s + 0x10000 - 0x336C); break;
-        case 7: dbgPrintf(&lbl_801FEC54); break;
+        case 7: dbgPrintf("EXIT\n"); break;
         }
         if (padClearFlagOnPress(arg0, 0x1000, 0) != 0) {
             *st = *st + 1;
@@ -3098,7 +3080,7 @@ void testDrawInterest(HSD_GObj *gobj, u32 pass) {
     temp_r3 = HSD_CObjGetCurrent();
     if ((pass == 0U) && (temp_r3 != NULL) && ((p = HSD_CObjGetInterestWObj(temp_r3)) != NULL)) {
         HSD_WObjGetPosition(p, &pos);
-        testDrawCross(&pos.x, -0x80, 0xFF000080, lbl_80201080);
+        testDrawCross(&pos.x, -0x80, 0xFF000080, 1.0f);
     }
 }
 
@@ -3128,7 +3110,6 @@ void testModelFreeData(void *data) {
 }
 
 void *testCamCallback(u8 arg0, HSD_GObj *arg1, s32 arg2) {
-    extern f32 lbl_80200FAC;
     u8 *q = lbl_801ADDE8;
     u16 *var_r31;
     f32 z;
@@ -3143,10 +3124,10 @@ void *testCamCallback(u8 arg0, HSD_GObj *arg1, s32 arg2) {
             var_r31[3] = 0;
             var_r31[1] = 0;
             var_r31[0] = 0;
-            z = lbl_80200FA8;
+            z = 0.0f;
             *(f32 *)(var_r31 + 4) = z;
             *(f32 *)(var_r31 + 6) = z;
-            *(f32 *)(var_r31 + 8) = lbl_80200FAC;
+            *(f32 *)(var_r31 + 8) = 50.0f;
             *(s32 *)(var_r31 + 16) = arg2;
         }
         break;
@@ -3156,10 +3137,10 @@ void *testCamCallback(u8 arg0, HSD_GObj *arg1, s32 arg2) {
             var_r31[3] = 0;
             var_r31[1] = 0;
             var_r31[0] = 0;
-            z = lbl_80200FA8;
+            z = 0.0f;
             *(f32 *)(var_r31 + 4) = z;
             *(f32 *)(var_r31 + 6) = z;
-            *(f32 *)(var_r31 + 8) = lbl_80200FAC;
+            *(f32 *)(var_r31 + 8) = 50.0f;
             *(s32 *)(var_r31 + 16) = arg2;
             if (arg1 != 0) {
                 GObj_InitUserData(arg1, 0, testCamFreeData, var_r31);
@@ -3173,7 +3154,6 @@ void *testCamCallback(u8 arg0, HSD_GObj *arg1, s32 arg2) {
 void *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
     u8 *q = lbl_801ADDE8;
     f32 *var_r31;
-    f32 z;
     switch (arg0) {
     case 0:
         HSD_ObjAllocInit((HSD_ObjAllocData *) (q + 0x50), 0x78, 4);
@@ -3182,13 +3162,8 @@ void *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
     case 4:
         var_r31 = HSD_ObjAlloc((HSD_ObjAllocData *) (q + 0x50));
         if (var_r31 != 0) {
-            z = lbl_80200FA8;
-            var_r31[2] = z;
-            var_r31[1] = z;
-            var_r31[0] = z;
-            var_r31[5] = z;
-            var_r31[4] = z;
-            var_r31[3] = z;
+            var_r31[0] = var_r31[1] = var_r31[2] = 0.0f;
+            var_r31[3] = var_r31[4] = var_r31[5] = 0.0f;
             mtxIdentity(var_r31 + 6);
             mtxIdentity(var_r31 + 18);
         }
@@ -3196,13 +3171,8 @@ void *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
     case 5:
         var_r31 = HSD_ObjAlloc((HSD_ObjAllocData *) (q + 0x50));
         if (var_r31 != 0) {
-            z = lbl_80200FA8;
-            var_r31[2] = z;
-            var_r31[1] = z;
-            var_r31[0] = z;
-            var_r31[5] = z;
-            var_r31[4] = z;
-            var_r31[3] = z;
+            var_r31[0] = var_r31[1] = var_r31[2] = 0.0f;
+            var_r31[3] = var_r31[4] = var_r31[5] = 0.0f;
             mtxIdentity(var_r31 + 6);
             mtxIdentity(var_r31 + 18);
             if (arg1 != 0) {
@@ -3755,7 +3725,6 @@ void faceEditDraw(u8 *arg0) {
     extern char lbl_801FECAC;
     extern char lbl_801FECB4;
     extern char lbl_801FECBC;
-    extern f32 lbl_80200FDC;
     char *s = lbl_80189460;
     Menu_800A0128 *m = (Menu_800A0128 *)arg0;
     u8 *o = (u8 *) gameWork.chrs[0]->model;
@@ -3792,13 +3761,13 @@ void faceEditDraw(u8 *arg0) {
                 dbgPrintf(s + 0xCE44);
             } else {
                 if (m->kind == 0) {
-                    dbgPrintf(s + 0xCE5C, m->joint + 0x5A, lbl_80200FDC * m->boneValue);
+                    dbgPrintf(s + 0xCE5C, m->joint + 0x5A, 10.0f * m->boneValue);
                 } else {
                     dbgPrintf(s + 0xCE5C, m->joint + 0x5A, m->boneValue);
                 }
                 e = (u8 *) &((Model *) o)->joints[m->joint + 0x5A];
                 if ((m->flags & 0x400) || m->msgTime != 0) {
-                    dbgDrawAxes(0, jobjGetMtx(((ModelJoint *) e)->jobj), lbl_802010F4);
+                    dbgDrawAxes(0, jobjGetMtx(((ModelJoint *) e)->jobj), 1.5f);
                     if (m->msgTime != 0) {
                         m->msgTime--;
                     }
@@ -3823,7 +3792,7 @@ void faceEditDraw(u8 *arg0) {
                         break;
                     }
                     if (m->kind == 0) {
-                        dbgDrawAxes(0, jobjGetMtx(((ModelJoint *) e)->jobj), lbl_802010F4);
+                        dbgDrawAxes(0, jobjGetMtx(((ModelJoint *) e)->jobj), 1.5f);
                     } else {
                         dbgPrintf(&lbl_801FEC68, v[0]);
                         dbgPrintf(&lbl_801FEC70, v[1]);
@@ -4427,9 +4396,6 @@ void faceEditUpdate(void *arg0) {
 }
 
 
-extern char lbl_801968B4[];
-extern f32 lbl_8020107C;
-
 #pragma push
 #pragma inline_depth(0)
 s32 faceEditTask(void *arg0, u32 arg1) {
@@ -4477,10 +4443,10 @@ s32 faceEditTask(void *arg0, u32 arg1) {
         if ((initObj = (u8 *) gameWork.chrs[0]->model) != NULL) {
             m->cur = (JointPose *)heapAlloc((Blk **) mainHeap, 0x270);
             m->moveTo = 0xF;
-            m->motTime = lbl_80200FA8;
-            m->motFrame = lbl_802010E4;
-            m->speed = lbl_80201080;
-            m->boneValue = lbl_8020107C;
+            m->motTime = 0.0f;
+            m->motFrame = 30.0f;
+            m->speed = 1.0f;
+            m->boneValue = 0.01f;
             for (i = 0; i < 13; i++) {
                 poseFromJoint(&m->cur[i], (u8 *) &((Model *) initObj)->joints[i + 0x5A]);
             }
@@ -4564,7 +4530,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                 }
             }
             if (m->flags & 0x100000) {
-                dbgPrintf(lbl_801968B4);
+                dbgPrintf("NO EYE0\n");
             }
         }
         break;
@@ -4614,7 +4580,7 @@ s32 testFaceEdit(void) {
         pauseInit(1);
         frameInit(0);
         frameLoopBegin();
-        boneSetWind(lbl_80200FA8, lbl_80200FA8, lbl_80200FA8);
+        boneSetWind(0.0f, 0.0f, 0.0f);
         t = *st;
         *st = t + 1;
         testFrameStart(t);
@@ -4811,7 +4777,7 @@ s32 testSeqEdit(void) {
         pauseInit(1);
         frameInit(0);
         frameLoopBegin();
-        boneSetWind(lbl_80200FA8, lbl_80200FA8, lbl_80200FA8);
+        boneSetWind(0.0f, 0.0f, 0.0f);
         t = *st;
         *st = t + 1;
         testFrameStart(t);

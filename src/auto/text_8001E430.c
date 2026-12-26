@@ -12,8 +12,7 @@
 #include "auto/text_8002A980.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_80036D40.h"
-#include "auto/text_800393D8.h"
-#include "auto/text_8003AA6C.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80046AE8.h"
@@ -23,11 +22,13 @@
 #include "sysdolphin/baselib/random.h"
 #include "string.h"
 
-extern s32 chrNextAction;
-extern s32 chrNextCommand;
-extern s32 cmdDirHeld;
-extern s32 cmdDirRepeat;
-extern s32 cmdRecent;
+static s8 *lbl_801FDE60 = (s8 *) "BRC20011212V000J";
+static s32 chrNextAction;
+static s32 chrNextCommand;
+static s32 cmdDirHeld;
+static s32 cmdRecent;
+static s32 cmdDirRepeat;
+static s32 cmdPressed;
 
 void chrSetForm(Chr *self, s32 arg1) {
     ChrForm *form;
@@ -1035,7 +1036,6 @@ skip:
     return -2;
 }
 
-
 /* Leaves stance 3 when the fighter is free to act; TRUE if it did. */
 static inline s32 leaveStance3(Chr *p) {
     s32 ret = 0;
@@ -1348,8 +1348,6 @@ standing:
     }
     return -2;
 }
-
-extern s32 cmdPressed;
 
 static inline s32 checkPendingAttack(Chr *p) {
     extern s32 chrChooseGuard();
@@ -1832,7 +1830,6 @@ void *saveDataCollect(void) {
 
 /* Number of leading key bytes that agree with the stored (inverted) key. */
 static inline int countKeyBytes(int i) {
-    extern s8 *lbl_801FDE60;
 
     for (; i < 16; i++) {
         if (saveData.key[i] != ((lbl_801FDE60[i] ^ 0xFF) & 0xFF)) {
@@ -1894,7 +1891,6 @@ void cmdClear(Chr *base) {
 void cmdSetScript(Chr *arg0, s32 arg1) {
     arg0->cmdScript = (u32 *) arg1;
 }
-
 
 void cmdUpdate(Chr *arg0, int arg1) {
     u16 *p;
@@ -2093,28 +2089,21 @@ void cmdUpdate(Chr *arg0, int arg1) {
     }
 }
 
-extern char lbl_8017D418[];
-extern char lbl_8017D434[];
-extern char lbl_801FDE70;
-extern char lbl_801FDE74;
-extern char lbl_801FDE7C;
-extern char lbl_801FDE80;
 void cmdDebugPrint(Chr *arg0, s32 unused) {
     s32 i;
-    dbgPrintf(lbl_8017D418, arg0->comboStep + 1, arg0->comboCount + 1, arg0->comboPower);
-    dbgPrintf(lbl_8017D434, arg0->bufferedStep);
+    dbgPrintf("COMBO(%02d,%02d)POWER(%3d)\n", arg0->comboStep + 1, arg0->comboCount + 1, arg0->comboPower);
+    dbgPrintf("SENKOU(%2d)", arg0->bufferedStep);
     if (arg0->stateFlags & 0x40) {
-        dbgPrintf(&lbl_801FDE70);
+        dbgPrintf("(");
         for (i = 0; i < arg0->comboCount; i++) {
-            dbgPrintf(&lbl_801FDE74, arg0->history[i]);
+            dbgPrintf(" %02X", arg0->history[i]);
         }
-        dbgPrintf(&lbl_801FDE7C);
+        dbgPrintf(" )");
     }
-    dbgPrintf(&lbl_801FDE80);
+    dbgPrintf("\n");
 }
 
 void *cpuCreate(Chr *arg0, s32 unused1) {
-    extern char lbl_801FDE88;
     f64 sp10[0x20];
     ScrTask *p;
 
@@ -2123,7 +2112,7 @@ void *cpuCreate(Chr *arg0, s32 unused1) {
     }
     if (!(arg0->chrState & 4)) {
         arg0->cpu = NULL;
-        assetMakePath((char *) sp10, 1, arg0->type, 0, 0xA, &lbl_801FDE88);
+        assetMakePath((char *) sp10, 1, arg0->type, 0, 0xA, "");
         p = scrCreate((s32) sp10, 0xB, 0);
         if (p == NULL) {
             return p;

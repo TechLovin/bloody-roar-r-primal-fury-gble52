@@ -1,6 +1,6 @@
 /* 0x8005C244-0x8006BEF8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
@@ -21,9 +21,6 @@
 #include "string.h"
 
 extern s16 menuWork[];
-extern s16 moviePlayerSel;
-extern s32 menuBarAlpha[];
-extern s32 menuTextAlpha[];
 
 /* per-character record: wins[n] counts the wins against character n */
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
@@ -46,9 +43,7 @@ typedef struct SelA {
     u8 pad50[0xD8]; s32 *cmdFlash; s32 *cmdPress; u32 flags; s32 cursor; s32 f138; s32 f13C; s32 f140; s32 moveWait;
 } SelA;
 
-
 #define RT ((s32 *)menuWork)
-
 
 #define S69984_SETUP(e) do { (e)->destY = ((e)->h * 4 + 0x1e0) << 16; (e)->posTime = 20; (e)->animFlags |= 0x2000000; } while (0)
 
@@ -58,6 +53,10 @@ typedef struct Menu69DF4 {
     char pad84[0x134 - 0x84];
     s32 sel134;
 } Menu69DF4;
+
+u8 lbl_80181170[14] = { 0x47, 0x41, 0x4D, 0x45, 0x20, 0x53, 0x45, 0x54, 0x54, 0x49, 0x4E, 0x47, 0x53, 0x00 };
+static s16 moviePlayerSel;
+static s32 moviePlayerWait;
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -81,7 +80,6 @@ typedef struct Lbl80178CE8 {
     s32 unkDCC[18];
     u8 rowShow[18];
 } Lbl80178CE8;
-extern Lbl80178CE8 lbl_80178CE8;
 typedef struct ColorItem {
     u8 pad[0x5C];
     u32 color;
@@ -107,8 +105,6 @@ typedef struct SelMenuB {
 /* one entry per player */
 /* two-player menu: same object as SelMenuB, one item list and cursor per player */
 s32 padConfigHide();
-extern u8 lbl_80181170[];
-extern u8 lbl_8018508C[];
 
 #define UNLOCKS (optionData.unlockedChrs)
 /* slot 5 is never listed; 4, 7, 9 and 14 only once their bit is set */
@@ -181,7 +177,6 @@ static inline void placeRow(Obj2d **items, s32 *sel, Lbl80178CE8 *tbl) {
     }
 }
 
-
 /* put the character icons above the columns, starting at slot *sel */
 static inline void placeIcons(Obj2d **items, s32 *sel, Lbl80178CE8 *tbl) {
     Obj2d *o;
@@ -214,7 +209,6 @@ static inline void placeIcons(Obj2d **items, s32 *sel, Lbl80178CE8 *tbl) {
     }
 }
 
-
 /* one line of the win count ranking: rank, name, character, wins */
 static inline void formatRankWins(RecordText *text, char **line, char **rank, RankEntry *e) {
     if (e->wins > 1) {
@@ -229,7 +223,6 @@ static inline void formatRankWins(RecordText *text, char **line, char **rank, Ra
 #define TEXT_RANKS(text) ((char **)((u8 *)(text) + 0x32BC))
 #define TEXT_NAMES(text) ((char **)((u8 *)(text) + 0x3344))
 #define TEXT_CELLS(text) ((char (*)[18][8])((u8 *)(text) + 0x338C))
-
 
 /* let an item slide in from below the screen to its position */
 #define SLIDE_IN(o) do { (o)->destY = (o)->y; (o)->y = ((o)->h * 4 + 0x1E0) << 16; (o)->posTime = 0x14; (o)->animFlags |= 0x02000000; } while (0)
@@ -261,11 +254,9 @@ static inline void showRankRow(B65 *b, Lbl80178CE8 *tbl, RecordText *text, int i
     }
 }
 
-
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
-
 
 void *titleCreate(s32 arg0) {
     u8 *b = lbl_80181170;
@@ -507,7 +498,6 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
     return ret;
 }
 
-
 s32 optionsUpdate(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
     s32 ret = 1;
@@ -703,6 +693,212 @@ const PageRange page9Ranges[10] = {
     { 0, 0 }, { 0, 2 }, { 0, 4 }, { 0, 4 }, { 0, 3 }, { 0, 2 }, { 0, 2 }, { 0, 2 }, { 0, 4 },
 };
 
+static const Lbl80178CE8 lbl_80178CE8 = {
+    { 0, 10, 11, 23, 19, 6, 2, 7, 3, 4, 5, 1, 8, 9, 21, 17, 20, 22, 15, 18, 13, 12, 14, 0 },
+    {
+        {
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+            273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289,
+            290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 0, 0,
+        },
+        {
+            1281, 1282, 1288, 1293, 1284, 1292, 1290, 1294, 1286, 1287, 1283, 1289, 1296, 1285,
+            1291, 1280, 1297, 1298, 1299, 1300, 1301, 1302, 1303, 1304, 1305, 1307, 1308, 1309,
+            1310, 1311, 1312, 1313, 1314, 1315, 1316, 1317, 1318, 1320, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0,
+        },
+        {
+            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            1024, 1025, 1026, 1027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 517, 519, 520, 521, 544, 545, 546, 547, 548, 549, 550, 551,
+            552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 523, 544, 545, 546, 547, 548,
+            549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565,
+            566, 567, 568, 569, 570, 571, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            287, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 523, 524, 544, 545, 546, 547,
+            548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564,
+            565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 518, 517, 519, 520, 521, 522, 523, 524, 525, 544, 545, 546,
+            547, 549, 548, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563,
+            564, 565, 566, 567, 568, 569, 570, 571, 572, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 523, 544, 545, 546, 547, 548,
+            549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 518, 517, 519, 520, 522, 523, 544, 545, 546, 547, 548, 549,
+            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566,
+            567, 568, 569, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            286, 512, 513, 514, 516, 517, 519, 520, 521, 522, 544, 545, 546, 547, 548, 549, 550,
+            551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567,
+            568, 569, 570, 571, 572, 573, 574, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 515, 516, 517, 518, 520, 521, 522, 523, 524, 525, 526, 544, 545,
+            546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562,
+            563, 564, 565, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 544, 545, 546, 547, 548, 549, 550,
+            551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567,
+            568, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 544, 545, 546, 547, 548, 549,
+            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 517, 518, 519, 520, 544, 545, 546, 547, 548, 549, 550, 551,
+            552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568,
+            569, 570, 571, 572, 573, 574, 575, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 544, 545, 546, 547, 548, 549,
+            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 544, 545, 546, 547, 548, 549,
+            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 544, 545, 546, 547, 548, 549,
+            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 552, 563, 564, 566, 567,
+            568, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 516, 517, 518, 519, 520, 521, 522, 523, 524, 544, 545, 546, 547,
+            548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            285, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 544, 545, 546, 547, 548, 549,
+            550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        },
+        {
+            18, 20, 1, 2, 3, 4, 0, 6, 7, 8, 0, 10, 12, 11, 13, 0, 14, 16, 17, 21, 0, 0, 0, 8, 0, 8,
+            0, 5, 1, 6, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7,
+        },
+        {
+            0, 7, 0, 7, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 6, 0, 18, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 20, 0, 0, 0, 9, 0, 48, 0, 38, 0, 4, 0, 4, 0, 4, 0, 4,
+        },
+        {
+            0, 4, 0, 4, 0, 4, 0, 4, 0, 4, 0, 4, 0, 32, 0, 40, 0, 44, 0, 43, 0, 32, 0, 38, 0, 41, 0,
+            37, 0, 36, 0, 31, 0, 41, 0, 30, 0, 34, 0, 36, 0, 33, 0, 32, 0, 0, 0, 0, 0, 2,
+        },
+    },
+    {
+        0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0,
+        0, 0,
+    },
+    {
+        { 1, 7 },
+        { 1, 8 },
+        { 2, 13 },
+        { 1, 10 },
+        { 1, 4 },
+        { 1, 5 },
+        { 0, 0 },
+        { 0, 0 },
+        { 1, 3 },
+        { 1, 10 },
+    },
+    {
+        0x00, 0x01, 0x04, 0x05, 0x0D, 0x10, 0x09, 0x0C, 0x06, 0x0F, 0x02, 0x08, 0x0A, 0x07, 0x03,
+        0x0E, 0x0B, 0x00, 0x00, 0x00,
+    },
+    {
+        { 0 },
+        { 1 },
+        { 4 },
+        { 5 },
+        { 13 },
+        { 16 },
+        { 9 },
+        { 12 },
+        { 6 },
+        { 15 },
+        { 2 },
+        { 10 },
+        { 8 },
+        { 7 },
+        { 14 },
+        { 3 },
+        { 11 },
+        { 0 },
+        { 0 },
+        { 0 },
+    },
+    {
+        0x00D00000, 0x01000000, 0x01300000, 0x01600000, 0x01900000, 0x01C00000, 0x01F00000,
+        0x02200000, 0x02500000, 0x02800000, 0x02800000, 0x02800000, 0x02800000, 0x02800000,
+        0x02800000, 0x02800000, 0x02800000, 0x02800000,
+    },
+    { 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0 },
+};
+
 /* bit 0: stages 3, 17 and 18 are unlocked */
 static inline u32 getStageUnlocks(void) {
     return optionData.unlockedModes;
@@ -743,7 +939,6 @@ typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
         PAD_VALUE(n) = end - 1; \
     } \
     o->text = text->table[row][PAD_VALUE(n)]
-
 
 typedef struct PadMap { s16 v[8]; } PadMap;
 typedef struct PadSave { u8 pad0[0x914]; PadMap maps[4]; } PadSave;
@@ -972,7 +1167,7 @@ s32 menuStorePage(s32 arg0) {
 
 s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
     s16 *rt = menuWork;
-    MenuValues *text = (MenuValues *)lbl_80181170;
+    MenuValues *text = (MenuValues *)"GAME SETTINGS";
     Obj2d **items;
     int i;
     s32 sel[13];
@@ -1116,7 +1311,6 @@ typedef struct GameOptions {
     ButtonConfig config[4];
 } GameOptions;
 
-
 static inline void resetButtonConfig(ButtonConfig *config) {
     config->button[1] = 0;
     config->button[0] = 1;
@@ -1259,7 +1453,7 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
     LabelMenuB *b = (LabelMenuB *)b0;
     LabelMenuA *p;
     u8 *rt = (u8 *)RT;
-    MenuLabels *text = (MenuLabels *)lbl_80181170;
+    MenuLabels *text = (MenuLabels *)"GAME SETTINGS";
     s32 page;
     s32 v;
     u32 sel;
@@ -1743,7 +1937,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
 #define EXTRA(n) (lbl_801AC798[n])
     extern void padRumbleSet(s32, s32);
     extern s32 statsShowVersus(void *, s32, void *);
-    MenuValues *text = (MenuValues *)lbl_80181170;
+    MenuValues *text = (MenuValues *)"GAME SETTINGS";
     SelMenuA *menu = (SelMenuA *)a;
     SelMenuB *menu2 = (SelMenuB *)b;
     u32 flags2, flags;
@@ -2384,7 +2578,6 @@ s32 optionsShowAudio(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-
 /* GUESS: file names of the sound test's voice banks, at lbl_80181170 */
 typedef struct BankText {
     u8 pad0[0x2B48];
@@ -2422,7 +2615,7 @@ static inline s32 loadVoiceBank(char *name, s32 bank, s32 group) {
 
 /* change the loaded voice bank to the selected one */
 s32 optionsLoadVoices(u8 *arg0, s32 arg1) {
-    BankText *text = (BankText *)lbl_80181170;
+    BankText *text = (BankText *)"GAME SETTINGS";
     SelA *p = (SelA *)(arg0 + 0xAC);
 
     switch (p->f138) {
@@ -2694,7 +2887,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
 s32 statsShowMatrix(u8 *arg0, s32 arg1) {
     CharRecord rec[18];
     Lbl80178CE8 *tbl = &lbl_80178CE8;
-    RecordText *text = (RecordText *)lbl_80181170;
+    RecordText *text = (RecordText *)"GAME SETTINGS";
     B65 *b = (B65 *)(arg0 + 0xAC);
     Obj2d *o;
     int i;
@@ -2838,7 +3031,7 @@ s32 statsMoveMatrix(u8 *arg0, s32 arg1, void *unused2) {
 s32 statsShowOverall(u8 *arg0) {
     CharRecord rec[18];
     int order[18];
-    RecordText *text = (RecordText *)lbl_80181170;
+    RecordText *text = (RecordText *)"GAME SETTINGS";
     B65 *b = (B65 *)(arg0 + 0xAC);
     Obj2d *o;
     CharRecord *p;
@@ -2947,7 +3140,7 @@ s32 statsShowOverall(u8 *arg0) {
 
 s32 statsShowVersus(u8 *arg0, s32 arg1) {
     CharRecord rec[18];
-    RecordText *text = (RecordText *)lbl_80181170;
+    RecordText *text = (RecordText *)"GAME SETTINGS";
     B65 *b = (B65 *)(arg0 + 0xAC);
     Obj2d *o;
     int i;
@@ -3025,7 +3218,7 @@ s32 statsShowPage(u8 *arg0, s32 arg1) {
     extern s32 statsShowMatrix(u8 *, s32, s32);
     Lbl80178CE8 *tbl = &lbl_80178CE8;
     s16 *rt = menuWork;
-    RecordText *text = (RecordText *)lbl_80181170;
+    RecordText *text = (RecordText *)"GAME SETTINGS";
     B65 *b = (B65 *)(arg0 + 0xAC);
     int i, j;
     RankEntry *e;
@@ -3329,7 +3522,6 @@ s32 optionsShowCard(u8 *arg0, s32 arg1) {
     *(s32 *)((u8 *)m + 0x140) = 0x14;
     return 0;
 }
-
 
 /* Fade a menu item to a colour over the given number of frames. */
 static inline void fadeItemColor(Obj2d *item, s32 color, s32 frames) {
@@ -3636,6 +3828,13 @@ static inline void setSpriteCmd(Obj2d *sprite, s32 *cmd) {
 }
 
 s32 titleInitRing();
+
+static u8 lbl_8018508C[44] = {
+    0x80, 0x1F, 0xE6, 0x78, 0x80, 0x1F, 0xE6, 0x80, 0x80, 0x18, 0x50, 0x40, 0x80, 0x18, 0x50, 0x4C,
+    0x80, 0x18, 0x50, 0x58, 0x80, 0x18, 0x50, 0x64, 0x80, 0x18, 0x50, 0x74, 0x80, 0x18, 0x50, 0x80,
+    0x80, 0x18, 0x28, 0x74, 0x80, 0x1F, 0xE5, 0x7C, 0x80, 0x1F, 0xE5, 0x58,
+};
+
 int titleOpenMenu(u8 *arg0, s32 arg1) {
     u8 *tbl = (u8 *)&lbl_80178CE8;
     u8 *s = (u8 *)menuWork;
@@ -4025,11 +4224,10 @@ s32 optionsSwitchCard(void *arg0, s32 arg1) {
 }
 
 void *padConfigCreate(s32 arg0) {
-    extern u8 lbl_801850B8[];
     ScrTask *p;
     sysWork.menuResult = 0;
     menuLoadPage(2);
-    p = scrCreate((s32)lbl_801850B8, 5, 0);
+    p = scrCreate((s32)"cmn/m_pad", 5, 0);
     if (p != NULL) {
         p->script.threads[1].regs[0] = arg0;
     }
@@ -4181,9 +4379,10 @@ s32 padConfigEnd(s32 unused0, s32 unused1) {
     return 0;
 }
 
+static const s32 lbl_80179B3C[7] = { 0x40FF40FF, 0xFF4040FF, 0x808080FF, 0x808080FF, 0x808080FF, 0x808080FF, 0x4040FFFF };
+static char *lbl_801850C4[7] = { "A", "B", "X", "Y", "L", "R", "Z" };
+
 s32 padConfigShow(u8 *arg0, s32 unused1) {
-    extern s32 lbl_80179B3C[];
-    extern char *lbl_801850C4[];
     extern u32 lbl_80200B64;
     extern u32 lbl_80200B68;
     Obj2d *it;
@@ -4505,8 +4704,6 @@ s32 moviePlayerIsUnlocked(u32 id) {
 }
 
 s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
-    extern s32 moviePlayerWait;
-    extern const s16 moviePlayerIds[];
     u8 *p = arg0 + 0xac;
     Obj2d *q;
     s32 *v;
@@ -4617,7 +4814,6 @@ s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
 }
 
 s32 cheatsShow(u8 *arg0, s32 arg1) {
-    extern s16 lbl_801AC798[];
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
     Obj2d *it;
     int n;

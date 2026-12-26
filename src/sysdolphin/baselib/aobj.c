@@ -11,10 +11,7 @@
 #include "sysdolphin/baselib/robj.h"
 #include "sysdolphin/baselib/wobj.h"
 
-extern HSD_ObjAllocData aobjAllocData;
-extern s32 aobjEndedCount;
-extern s32 aobjRunningCount;
-extern s32 lbl_801FF0C0;
+static HSD_ObjAllocData aobjAllocData;
 
 static inline int visible_8013FD34(HSD_JObj *jobj) {
     if (jobj->flags & 0x4020) return 0;
@@ -64,8 +61,11 @@ typedef struct AObjCallback {
     void (*func)(void);
 } AObjCallback;
 
+static AObjCallback *aobjCallbacks;
+s32 aobjEndedCount;
+s32 aobjRunningCount;
+
 void HSD_AObjInvokeCallBacks(void) {
-    extern AObjCallback *aobjCallbacks;
     AObjCallback *callback;
     void (*func)(void);
     if (aobjEndedCount != 0 && aobjRunningCount == 0) {
@@ -143,14 +143,11 @@ f32 aobjFmod(f32 x, f32 m) {
     return x - m * (f32)i;
 }
 
-extern u8 lbl_801A5EF0[];
-extern u8 lbl_801A5EFC[];
-
 static inline void ref_INC(void *o) {
     if (o != NULL) {
         HSD_OBJ(o)->ref_count++;
         if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
-            __assert(lbl_801A5EF0, 0x5D, lbl_801A5EFC);
+            __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
         }
     }
 }
@@ -215,10 +212,9 @@ void HSD_AObjRemove(HSD_AObj *aobj) {
 }
 
 HSD_AObj *HSD_AObjAlloc(void) {
-    extern M2C_UNK lbl_801FF0C8;
     HSD_AObj *aobj = HSD_ObjAlloc(&aobjAllocData);
     if (aobj == NULL) {
-        __assert(&lbl_801FF0C0, 0x1E9, &lbl_801FF0C8);
+        __assert("aobj.c", 0x1E9, "new");
     }
     memset(aobj, 0, sizeof(HSD_AObj));
     aobj->flags = 0x40000000;
@@ -251,8 +247,6 @@ void callbackForeachFunc(void *a, void *b, s32 c, HSD_ForeachAnimFunc fn, s32 id
     }
 }
 #pragma pop
-
-extern char lbl_801FF0CC;
 
 void TObjForeachAnim(FBNode *tobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     for (; tobj != NULL; tobj = tobj->child) {
@@ -288,7 +282,7 @@ void DObjForeachAnim(FBNode *dobj, s32 mask, HSD_ForeachAnimFunc func, s32 type,
 }
 
 void JObjForeachAnim(HSD_JObj *jobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
-    if (jobj == NULL) __assert(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
+    if (jobj == NULL) __assert("aobj.c", 0x2CB, "obj");
     if ((mask & 0x20) && jobj->aobj != NULL) callbackForeachFunc(jobj->aobj, jobj, 6, func, type, arg);
     if (visible_8013FD34(jobj)) DObjForeachAnim(jobj->u.dobj, mask, func, type, arg);
     RObjForeachAnim(jobj->robj, mask, func, type, arg);
@@ -352,7 +346,7 @@ void HSD_ForeachAnim(void *obj, u32 type, s32 mask, HSD_ForeachAnimFunc func, u3
     case 0: case 4: case 8:
         break;
     default:
-        HSD_Panic(&lbl_801FF0C0, 0x33a, "unexpected argument format.\n");
+        HSD_Panic("aobj.c", 0x33a, "unexpected argument format.\n");
         break;
     }
     switch (type) {
@@ -387,7 +381,7 @@ void HSD_ForeachAnim(void *obj, u32 type, s32 mask, HSD_ForeachAnimFunc func, u3
         FogForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     default:
-        HSD_Panic(&lbl_801FF0C0, 0x35e, "unexpected type of object.\n");
+        HSD_Panic("aobj.c", 0x35e, "unexpected type of object.\n");
         break;
     }
 }

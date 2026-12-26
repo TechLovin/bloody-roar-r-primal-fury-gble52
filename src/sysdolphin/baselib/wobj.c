@@ -8,19 +8,18 @@
 #include "sysdolphin/baselib/robj.h"
 #include "sysdolphin/baselib/spline.h"
 #include "sysdolphin/baselib/wobj.h"
+
+void WObjInfoInit(void);
+
+HSD_WObjInfo hsdWObj = { WObjInfoInit };
 #include "dolphin/mtx.h"
 
-extern char lbl_801FF298;
-extern char lbl_801FF2A4;
-extern HSD_ClassInfo *wobjDefaultClass;
-
-extern char lbl_801FF2AC;
-extern char lbl_801FF2B4;
+static HSD_ClassInfo *wobjDefaultClass;
 
 /* jobj.h inlines, with this file's copies of the header's strings */
 static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
     if (jobj == NULL) {
-        __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
+        __assert("jobj.h", 0x232, "jobj");
     }
     return !(jobj->flags & 0x800000) && (jobj->flags & 0x40);
 }
@@ -49,9 +48,6 @@ void HSD_WObjAddAnim(HSD_WObj *wobj, HSD_WObjAnim *anim) {
 }
 
 void WObjUpdateFunc(void *obj, s32 type, f32 *val) {
-    extern char lbl_801A6F14[];
-    extern char lbl_801A6F20[];
-    extern char lbl_801FF2A0;
     HSD_WObj *wobj = obj;
     Vec pos;
     HSD_JObj *jobj;
@@ -66,14 +62,14 @@ void WObjUpdateFunc(void *obj, s32 type, f32 *val) {
                 *val = 1.0f;
             }
             if (wobj->aobj == NULL) {
-                __assert(&lbl_801FF298, 0x98, lbl_801A6F14);
+                __assert("wobj.c", 0x98, "wobj->aobj");
             }
             jobj = wobj->aobj->hsd_obj;
             if (jobj == NULL) {
-                __assert(&lbl_801FF298, 0x9A, &lbl_801FF2A0);
+                __assert("wobj.c", 0x9A, "jp");
             }
             if (jobj->u.spline == NULL) {
-                __assert(&lbl_801FF298, 0x9B, lbl_801A6F20);
+                __assert("wobj.c", 0x9B, "jp->u.spline");
             }
             splArcLengthPoint(&pos, jobj->u.spline, *val);
             HSD_WObjSetPosition(wobj, &pos);
@@ -121,6 +117,14 @@ void HSD_WObjInit(HSD_WObj *wobj, HSD_WObjDesc *desc) {
     HSD_RObjResolveRefsAll(wobj->robj, desc->robjdesc);
 }
 
+/* not in the game, but its assert string is; GUESS: the line number */
+void HSD_WObjSetDefaultClass(HSD_WObjInfo *info) {
+    if (info != NULL) {
+        HSD_ASSERT("wobj.c", 0, hsdIsDescendantOf(info, &hsdWObj));
+    }
+    wobjDefaultClass = HSD_CLASS_INFO(info);
+}
+
 HSD_WObj *HSD_WObjLoadDesc(HSD_WObjDesc *desc) {
     HSD_WObj *wobj;
     HSD_ClassInfo *info;
@@ -131,7 +135,7 @@ HSD_WObj *HSD_WObjLoadDesc(HSD_WObjDesc *desc) {
         } else {
             wobj = hsdNew(info);
             if (wobj == NULL) {
-                __assert(&lbl_801FF298, 0x104, &lbl_801FF2A4);
+                __assert("wobj.c", 0x104, "wobj");
             }
         }
         HSD_WOBJ_METHOD(wobj)->load(wobj, desc);
@@ -243,7 +247,7 @@ HSD_WObj *HSD_WObjAlloc(void) {
 
     wobj = hsdNew(wobjDefaultClass ? wobjDefaultClass : HSD_CLASS_INFO(&hsdWObj));
     if (wobj == NULL) {
-        __assert(&lbl_801FF298, 0x257, &lbl_801FF2A4);
+        __assert("wobj.c", 0x257, "wobj");
     }
     return wobj;
 }
@@ -264,7 +268,7 @@ void WObjAmnesia(HSD_ClassInfo *info) {
 }
 
 void WObjInfoInit(void) {
-    hsdInitClassInfo(&hsdWObj, &hsdObj, (char *) &hsdWObj + 0x84, (char *) &hsdWObj + 0x9C, sizeof(HSD_WObjInfo), sizeof(HSD_WObj));
+    hsdInitClassInfo(&hsdWObj, &hsdObj, "sysdolphin_base_library", "had_wobj", sizeof(HSD_WObjInfo), sizeof(HSD_WObj));
     HSD_CLASS_INFO(&hsdWObj)->release = WObjRelease;
     HSD_CLASS_INFO(&hsdWObj)->amnesia = WObjAmnesia;
     hsdWObj.load = WObjLoad;

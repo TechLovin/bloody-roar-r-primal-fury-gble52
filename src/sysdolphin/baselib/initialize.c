@@ -20,18 +20,22 @@
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
 
-extern s32 hsdAudioHeapSize;
-extern s32 hsdFifoSize;
-extern s32 hsdHeap;
-extern s32 hsdHeapMaxNum;
-extern s32 hsdInitDone;
-extern s32 hsdInvalidateFlags;
-extern s32 hsdRenderPass;
-extern s32 lbl_801F9A68[];
-extern s32 lbl_801F9A74[];
+static s32 hsdHeapStart;
+static s32 hsdHeapEnd;
+static s32 hsdRenderPass;
+static s32 hsdFifoObj;
+static s32 hsdPixelFormat;
+static s32 hsdInitDone;
+static s32 hsdInitWarned;
+static s32 hsdInvalidateFlags;
+static s32 hsdHeap = -1;
+static GXRenderModeObj *iparamRmode = &GXNtsc480IntDf;
+static s32 hsdZFormat = 2;
+static s32 hsdFifoSize = 0x40000;
+static s32 iparamXfbNum = 2;
+static s32 hsdHeapMaxNum = 4;
+static s32 hsdAudioHeapSize = 0x80000;
 
-extern s32 *tbl;
-typedef struct Ent { u8 st; u8 b; u8 p[2]; void *ptr; } Ent;
 typedef struct __va_list_struct {
     char gpr;
     char fpr;
@@ -61,11 +65,9 @@ void HSD_InitComponent(void) {
     HSD_VIStatus vi;
     s32 pad;
     static const GXColor black = { 0, 0, 0, 0 };
-    extern GXRenderModeObj *lbl_801FF1A4;
-    s32 *p = lbl_801F9A68;
 
     HSD_OSInit();
-    vi.rmode = *lbl_801FF1A4;
+    vi.rmode = *iparamRmode;
     vi.black = 1;
     vi.vf = 1;
     vi.gamma = 0;
@@ -74,7 +76,7 @@ void HSD_InitComponent(void) {
     vi.update_clr = 1;
     vi.update_alpha = 1;
     vi.update_z = 1;
-    HSD_VIInit(&vi, (void *) p[0], (void *) p[1], (void *) p[2]);
+    HSD_VIInit(&vi, (void *) FrameBuffer[0], (void *) FrameBuffer[1], (void *) FrameBuffer[2]);
     HSD_GXInit();
     HSD_DVDInit();
     HSD_IDSetup();
@@ -84,8 +86,7 @@ void HSD_InitComponent(void) {
 }
 
 void HSD_GXSetFifoObj(s32 arg0) {
-    extern s32 hsdFifoObj;
-    lbl_801F9A74[3] = hsdFifoSize;
+    MemReport.gxfifo = hsdFifoSize;
     hsdFifoObj = arg0;
 }
 
@@ -147,14 +148,14 @@ u32 HSD_AllocateFifo(s32 arg0) {
     return ret;
 }
 
-extern s32 lbl_801FF1BC;
 void HSD_GXInit(void) {
+    static GXColor lightColor = { 0, 0, 0, 0 };
     u8 spC[0x40];
     s32 i;
     GXInitLightPos((GXLightObj *) spC, 1.0f, 0.0f, 0.0f);
     GXInitLightDir((GXLightObj *) spC, 1.0f, 0.0f, 0.0f);
     GXInitLightAttn((GXLightObj *) spC, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    GXInitLightColor((GXLightObj *) spC, *(GXColor *) &lbl_801FF1BC);
+    GXInitLightColor((GXLightObj *) spC, lightColor);
     i = 0;
     do {
         GXLoadLightObjImm((GXLightObj *) spC, HSD_Index2LightID(i));
@@ -163,15 +164,12 @@ void HSD_GXInit(void) {
     HSD_StateInvalidate(-1);
 }
 
-extern s32 hsdHeapStart;
-extern s32 hsdHeapEnd;
 void HSD_OSInit(void) {
     s32 a, lo, b, hi;
-    s32 *g = (s32 *)&lbl_801F9A68;
     lo = (u32) OSGetArenaLo();
     hi = (u32) OSGetArenaHi();
-    g[3] = OSGetPhysicalMemSize();
-    g[4] = g[3] - (u32) OSGetArenaHi() + (u32) OSGetArenaLo() - g[5] - g[6];
+    MemReport.total = OSGetPhysicalMemSize();
+    MemReport.system = MemReport.total - (u32) OSGetArenaHi() + (u32) OSGetArenaLo() - MemReport.xfb - MemReport.gxfifo;
     a = (s32) OSInitAlloc((void *) lo, (void *) hi, hsdHeapMaxNum);
     OSSetArenaLo((void *) a);
     a = (a + 0x1F) & ~0x1F;
@@ -182,7 +180,7 @@ void HSD_OSInit(void) {
     hsdHeapEnd = b;
     hsdHeap = OSCreateHeap((void *) a, (void *) b);
     OSSetCurrentHeap(hsdHeap);
-    g[7] = b - a;
+    MemReport.heap = b - a;
     HSD_ObjSetHeap(b - a, 0);
     OSSetArenaLo((void *) b);
 }
@@ -192,7 +190,7 @@ void *HSD_GetHeap(void) {
 }
 
 void *hsdGetMemReport(void) {
-    return lbl_801F9A74;
+    return &MemReport;
 }
 
 #pragma push
@@ -202,8 +200,6 @@ s32 HSD_GetCurrentRenderPass(void) {
 }
 #pragma pop
 
-extern s32 hsdPixelFormat;
-extern s32 hsdZFormat;
 void HSD_StartRender(s32 arg0) {
     GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;
     hsdRenderPass = arg0;
@@ -234,6 +230,17 @@ void hsdEndRender(void) {
 }
 #pragma pop
 
+/* The next two are not in the game, but their strings are; GUESS: names and code */
+char *HSD_GetLibraryName(void) {
+    return "sysdolphin_base_library";
+}
+
+void HSD_SetPixelFormat(s32 pix_fmt, s32 z_fmt) {
+    HSD_ASSERT("initialize.c", 0, pix_fmt != GX_PF_RGB565_Z16);
+    hsdPixelFormat = pix_fmt;
+    hsdZFormat = z_fmt;
+}
+
 void hsdInvalidateCache(s32 arg0) {
     hsdInvalidateFlags |= arg0;
 }
@@ -252,43 +259,40 @@ void HSD_ObjInit(void) {
 }
 
 void HSD_ObjDumpStat(void) {
-    typedef struct { int (*fn)(void); u32 id; } Ent;
-    typedef struct { Ent e[14]; } E14;
-    extern E14 lbl_8017B310;
-    extern char lbl_801A6AC0[];
-    extern char lbl_801FF21C;
-    char *g = lbl_801A6AC0;
-    E14 tbl = lbl_8017B310;
-    int pad[3];
-    char *o;
-    int a, b, c;
-    Ent *p = &tbl.e[0];
-    while (p->id != 0) {
-        o = (char *)p->fn();
-        if (o == NULL) __assert(g + 0xB0, 0xED, &lbl_801FF21C);
-        a = *(int *)(o + 0x10);
-        o = (char *)p->fn();
-        if (o == NULL) __assert(g + 0xB0, 0xDD, &lbl_801FF21C);
-        b = *(int *)(o + 0xC);
-        o = (char *)p->fn();
-        if (o == NULL) __assert(g + 0xB0, 0xCD, &lbl_801FF21C);
-        c = *(int *)(o + 8);
-        OSReport(g + 0xBC, p->id, c, b, a);
-        p++;
+    struct {
+        HSD_ObjAllocData *(*get)(void);
+        char *name;
+    } tbl[14] = {
+        { HSD_AObjGetAllocData, "aobj" },
+        { HSD_FObjGetAllocData, "fobj" },
+        { HSD_IDGetAllocData, "id" },
+        { HSD_SListGetAllocData, "slist" },
+        { HSD_DListGetAllocData, "dlist" },
+        { HSD_VecGetAllocData, "vec" },
+        { HSD_MtxGetAllocData, "mtx" },
+        { HSD_RObjGetAllocData, "robj" },
+        { HSD_RvalueObjGetAllocData, "rval" },
+        { HSD_ShadowGetAllocData, "shadow" },
+        { HSD_RenderGetAllocData, "render" },
+        { HSD_ChanGetAllocData, "chan" },
+        { HSD_TevRegGetAllocData, "tevreg" },
+        { NULL, NULL },
+    };
+    s32 i;
+
+    for (i = 0; tbl[i].name != NULL; i++) {
+        OSReport("objalloc: %s\tusing %d\tfreed %d\tpeak %d\n", tbl[i].name, HSD_ObjAllocGetUsing(tbl[i].get()),
+                 HSD_ObjAllocGetFreed(tbl[i].get()), HSD_ObjAllocGetPeak(tbl[i].get()));
     }
 }
 
 s32 HSD_SetInitParameter(s32 kind, ...) {
-    extern s32 hsdInitWarned;
-    extern char lbl_801A6BA4[];
-    extern s32 lbl_801FF1A4;
-    extern s32 lbl_801FF1B0;
     va_list args;
     s32 ret = 0;
     u32 v;
     if (hsdInitDone != 0) {
         if (hsdInitWarned == 0) {
-            OSReport(lbl_801A6BA4);
+            OSReport("init parameter should be set before invoking HSD_Init().\n");
             hsdInitWarned = 1;
         }
         return 0;
@@ -301,7 +305,7 @@ s32 HSD_SetInitParameter(s32 kind, ...) {
         break;
     case 1:
         v = va_arg(args, u32);
-        if (v != 0) { lbl_801FF1B0 = v; ret = 1; }
+        if (v != 0) { iparamXfbNum = v; ret = 1; }
         break;
     case 2:
         v = va_arg(args, u32);
@@ -313,7 +317,7 @@ s32 HSD_SetInitParameter(s32 kind, ...) {
         break;
     case 4:
         v = va_arg(args, u32);
-        if (v != 0) { lbl_801FF1A4 = v; ret = 1; }
+        if (v != 0) { iparamRmode = (GXRenderModeObj *) v; ret = 1; }
         break;
     }
     va_end(args);

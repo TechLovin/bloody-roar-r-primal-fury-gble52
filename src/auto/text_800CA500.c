@@ -1,7 +1,8 @@
 /* 0x800CA500-0x800D8D78. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80006718.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
@@ -107,14 +108,13 @@ static inline void fx_mtx_move_col(f32 (*dst)[4], s32 dstCol, f32 (*src)[4], s32
     dst[2][dstCol] = src[2][srcCol];
 }
 
-extern f32 lbl_80201404;
 
-/* sine table lookup, lbl_80201404 = 65536 / 360 */
+/* sine table lookup, 182.04445f = 65536 / 360 */
 #define FX_SIN(angle) (sinTable[(((angle) + 2) >> 2) & 0x3FFF])
 #define FX_COS(angle) (sinTable[((((angle) + 2) >> 2) + 0x1000) & 0x3FFF])
 
 static inline void fx_mtx_rot(f32 deg, f32 (*m)[4], char axis) {
-    s32 angle = lbl_80201404 * deg;
+    s32 angle = 182.04445f * deg;
     PSMTXRotTrig(m, axis, FX_SIN(angle), FX_COS(angle));
 }
 
@@ -597,7 +597,6 @@ void fxGetGlobal(s32 c, s32 *out) {
     }
 }
 
-extern f64 lbl_802013E0;
 u32 *fxGetOperand(s32 *regs, s32 **out, u32 *p) {
     u32 op = *p & 0xFF;
     if ((s32)op < 0x1C) {
@@ -627,7 +626,7 @@ u32 *fxGetOperand(s32 *regs, s32 **out, u32 *p) {
             *(s32 *)out = q[1] + **out;
         }
     } else if ((s32)op == 0x28) {
-        sysWork.msgFloats[200] = lbl_802013E0 * *(f32 *)(p + 1);
+        sysWork.msgFloats[200] = 0.1 * *(f32 *)(p + 1);
         p += 2;
         *out = (s32 *) &sysWork.msgFloats[200];
     }
@@ -662,7 +661,7 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
         }
         op = *p >> 24;
     } else if (op == 0x28) {
-        sysWork.msgFloats[200] = lbl_802013E0 * *(f32 *)(p + 1);
+        sysWork.msgFloats[200] = 0.1 * *(f32 *)(p + 1);
         p += 2;
         *(s32 **)o1 = (s32 *) &sysWork.msgFloats[200];
         op = *p >> 24;
@@ -690,7 +689,7 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
             *(s32 *)o2 = q[1] + **(s32 **)o2;
         }
     } else if (op == 0x28) {
-        sysWork.msgFloats[201] = lbl_802013E0 * *(f32 *)(p + 1);
+        sysWork.msgFloats[201] = 0.1 * *(f32 *)(p + 1);
         p += 2;
         *(s32 **)o2 = (s32 *) &sysWork.msgFloats[201];
     }
@@ -907,7 +906,6 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
 
 u32 *fxOpDebug(void *a, void *ctx, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
-    extern char lbl_801FEE98;
     HSD_CObj *cobj;
     s32 *o1;
     u32 *o2;
@@ -961,7 +959,7 @@ u32 *fxOpDebug(void *a, void *ctx, u32 *p) {
     case 12:
         cobj = camGetCObj(0);
         dbgMoveTo(0x1e, 0x30);
-        dbgPrintf(&lbl_801FEE98);
+        dbgPrintf("MTX \n");
         for (i = 0; i < 3; i++) {
             dbgPrintf("    { %8f %8f %8f %8f }\n", cobj->view_mtx[i][0], cobj->view_mtx[i][1], cobj->view_mtx[i][2], cobj->view_mtx[i][3]);
         }
@@ -1659,7 +1657,6 @@ u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
 
 u32 *fxOpMtx(void *unused, void *ctx, u32 *p) {
     extern u32 *fxGetOperand();
-    extern f32 lbl_802013D8;
     FxMtxArg *a;
     FxMtxArg *b;
     FxMtxArg *c6;
@@ -1689,7 +1686,7 @@ u32 *fxOpMtx(void *unused, void *ctx, u32 *p) {
         p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         fx_mtx_get_col(b->mtx, p[1], a->f);
         if (p[0] != 0) {
-            a->f[3] = lbl_802013D8;
+            a->f[3] = 0.0f;
         }
         p += 2;
         break;

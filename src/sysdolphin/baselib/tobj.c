@@ -18,13 +18,10 @@
 #include "dolphin/os.h"
 #include "string.h"
 
-extern char lbl_801FF064;
-extern s32 lbl_801FF048;
-extern s32 lbl_801FF060;
-extern HSD_TObj *tobjCurrentList;
-extern HSD_ClassInfo *tobjDefaultClass;
-
 HSD_TObjInfo hsdTObj = { { { { TObjInfoInit } } } };
+
+static HSD_ClassInfo *tobjDefaultClass;
+static HSD_TObj *tobjCurrentList;
 
 static inline MtxPtr HSD_CObjGetViewingMtxPtrDirect(HSD_CObj *cobj) {
     return cobj->view_mtx;
@@ -98,7 +95,7 @@ void TObjUpdateFunc(void *obj, s32 type, f32 *val) {
     switch (type) {
     case 1: {
         int n;
-        if (tobj->imagetbl == NULL) __assert(&lbl_801FF048, 0x115, "tobj->imagetbl");
+        if (tobj->imagetbl == NULL) __assert("tobj.c", 0x115, "tobj->imagetbl");
         n = (int) *val;
         if (tobj->imagetbl[(int) *val] != NULL) {
             tobj->imagedesc = tobj->imagetbl[n];
@@ -175,7 +172,6 @@ s32 TObjLoad(HSD_TObj *tobj, HSD_TObjDesc *desc) {
 }
 
 HSD_TObj *HSD_TObjLoadDesc(HSD_TObjDesc *desc) {
-    extern char lbl_801FF050;
     HSD_TObj *tobj;
     HSD_ClassInfo *info;
     if (desc != NULL) {
@@ -184,7 +180,7 @@ HSD_TObj *HSD_TObjLoadDesc(HSD_TObjDesc *desc) {
         } else {
             tobj = hsdNew(info);
             if (tobj == NULL) {
-                __assert(&lbl_801FF048, 0x1DE, &lbl_801FF050);
+                __assert("tobj.c", 0x1DE, "tobj");
             }
         }
         HSD_TOBJ_METHOD(tobj)->load(tobj, desc);
@@ -240,7 +236,7 @@ s32 HSD_TexMapID2PTTexMtx(s32 id) {
     case 6: return 0x52;
     case 7: return 0x55;
     }
-    HSD_Panic(&lbl_801FF048, 0x249, "unexpected texmap id.\n");
+    HSD_Panic("tobj.c", 0x249, "unexpected texmap id.\n");
     return 0;
 }
 
@@ -253,7 +249,7 @@ void MakeTextureMtx(HSD_TObj *tobj) {
     float scale_s, scale_t, scale_r, offset, trans;
     int ok = 0;
     if (tobj->repeat_s != 0 && tobj->repeat_t != 0) ok = 1;
-    if (ok == 0) __assert(&lbl_801FF048, 0x258, "tobj->repeat_s && tobj->repeat_t");
+    if (ok == 0) __assert("tobj.c", 0x258, "tobj->repeat_s && tobj->repeat_t");
     if (__fabsf(tobj->scale.x) < 1e-10f) scale_s = 0.0f; else scale_s = (float) tobj->repeat_s / tobj->scale.x;
     if (__fabsf(tobj->scale.y) < 1e-10f) scale_t = 0.0f; else scale_t = (float) tobj->repeat_t / tobj->scale.y;
     scale_r = tobj->scale.z;
@@ -270,7 +266,6 @@ void MakeTextureMtx(HSD_TObj *tobj) {
 }
 
 void TObjSetupMtx(HSD_TObj *tobj) {
-    extern char lbl_801FF058;
     f32 *row;
     s32 i;
 
@@ -308,7 +303,7 @@ void TObjSetupMtx(HSD_TObj *tobj) {
             MtxPtr vmtx;
             HSD_CObj *cobj = HSD_CObjGetCurrent();
             if (cobj == NULL) {
-                __assert(&lbl_801FF048, 0x2B3, &lbl_801FF058);
+                __assert("tobj.c", 0x2B3, "cobj");
             }
             vmtx = HSD_CObjGetViewingMtxPtrDirect(cobj);
             HSD_LObjGetLightVector(lobj, &ldir);
@@ -541,7 +536,7 @@ void MakeColorGenTExp(u32 unusedLightmap, HSD_TObj *tobj, HSD_TExp **c, HSD_TExp
                 sels[i] = 1; exps[i] = texp2;
                 break;
             default:
-                __assert(&lbl_801FF048, 0x4B2, &lbl_801FF060);
+                __assert("tobj.c", 0x4B2, "0");
                 break;
             }
         }
@@ -576,7 +571,7 @@ void MakeColorGenTExp(u32 unusedLightmap, HSD_TObj *tobj, HSD_TExp **c, HSD_TExp
                 sels[i] = 5; exps[i] = texp2;
                 break;
             default:
-                __assert(&lbl_801FF048, 0x4FB, &lbl_801FF060);
+                __assert("tobj.c", 0x4FB, "0");
                 break;
             }
         }
@@ -638,7 +633,7 @@ void TObjMakeTExp(HSD_TObj *tobj, u32 lightmap, u32 lightmap_done, HSD_TExp **c,
         HSD_TExpColorIn(texp, 1, c_src, 7, NULL, 7, NULL, 1, *c);
         break;
     default:
-        __assert(&lbl_801FF048, 0x567, &lbl_801FF060);
+        __assert("tobj.c", 0x567, "0");
         break;
     }
     *c = texp;
@@ -675,7 +670,7 @@ void TObjMakeTExp(HSD_TObj *tobj, u32 lightmap, u32 lightmap_done, HSD_TExp **c,
             HSD_TExpAlphaIn(texp, 5, a_src, 7, NULL, 7, NULL, 5, *a);
             break;
         default:
-            __assert(&lbl_801FF048, 0x5A1, &lbl_801FF060);
+            __assert("tobj.c", 0x5A1, "0");
             break;
         }
         *a = texp;
@@ -782,8 +777,8 @@ void HSD_TObjSetup(HSD_TObj *tobj) {
 
         if (tobj->id == 0xFF) continue;
         TObjSetupMtx(tobj);
-        if (image == NULL) __assert(&lbl_801FF048, 0x635, base + 0x2A8);
-        if (image->img_ptr == NULL) __assert(&lbl_801FF048, 0x636, base + 0x2B4);
+        if (image == NULL) __assert("tobj.c", 0x635, base + 0x2A8);
+        if (image->img_ptr == NULL) __assert("tobj.c", 0x636, base + 0x2B4);
         lod = tobj->lod ? tobj->lod : (HSD_TexLODDesc *)(base + 0x298);
         min_filt = lod->minFilt;
         switch (image->format) {
@@ -793,7 +788,7 @@ void HSD_TObjSetup(HSD_TObj *tobj) {
 
             if (tobj->tlut_no != 0xFF) tlut = tobj->tluttbl[tobj->tlut_no];
             else tlut = tobj->tlut;
-            if (tlut == NULL) __assert(&lbl_801FF048, 0x646, &lbl_801FF064);
+            if (tlut == NULL) __assert("tobj.c", 0x646, "tlut");
             for (i = 0; i < count; i++) {
                 if (!tlutcmp(list[i], tlut)) break;
             }
@@ -816,7 +811,7 @@ void HSD_TObjSetup(HSD_TObj *tobj) {
             GXInitTexObj(&texobj, image->img_ptr, image->width, image->height, image->format, tobj->wrap_s, tobj->wrap_t, image->mipmap ? GX_TRUE : GX_FALSE);
             break;
         default:
-            __assert(&lbl_801FF048, 0x682, &lbl_801FF060);
+            __assert("tobj.c", 0x682, "0");
             break;
         }
         if (image->mipmap == 0) min_filt &= 1;
@@ -836,7 +831,7 @@ s32 HSD_TGTex2Index(u32 arg0) {
     case 10: return 6;
     case 11: return 7;
     }
-    __assert(&lbl_801FF048, 0x6b0, &lbl_801FF060);
+    __assert("tobj.c", 0x6b0, "0");
     return 4;
 }
 
@@ -851,7 +846,7 @@ s32 HSD_TexCoordID2TexGenSrc(u32 arg0) {
     case 6: return 18;
     case 7: break;
     }
-    __assert(&lbl_801FF048, 0x6d5, &lbl_801FF060);
+    __assert("tobj.c", 0x6d5, "0");
     return 12;
 }
 
@@ -866,7 +861,7 @@ s32 HSD_TexCoord2Index(u32 arg0) {
     case 6: return 6;
     case 7: return 7;
     }
-    __assert(&lbl_801FF048, 0x6fb, &lbl_801FF060);
+    __assert("tobj.c", 0x6fb, "0");
     return 0;
 }
 
@@ -881,12 +876,11 @@ s32 HSD_Index2TexCoord(u32 arg0) {
     case 6: return 6;
     case 7: return 7;
     }
-    __assert(&lbl_801FF048, 0x713, &lbl_801FF060);
+    __assert("tobj.c", 0x713, "0");
     return 0;
 }
 
 s32 HSD_TexMtx2Index(s32 arg0) {
-    extern char lbl_801A580C[];
     switch (arg0) {
     case 30: return 0;
     case 33: return 1;
@@ -901,13 +895,11 @@ s32 HSD_TexMtx2Index(s32 arg0) {
     case 60: return 10;
     case 31: break;
     }
-    HSD_Panic(&lbl_801FF048, 0x740, lbl_801A580C);
+    HSD_Panic("tobj.c", 0x740, "specified texmtx id desn't exist.\n");
     return -1;
 }
 
 s32 HSD_Index2TexMtx(u32 arg0) {
-    extern M2C_UNK lbl_801FF06C;
-    extern char lbl_801A58AC[];
     switch (arg0) {
     case 0: return 30;
     case 1: return 33;
@@ -921,8 +913,8 @@ s32 HSD_Index2TexMtx(u32 arg0) {
     case 9: return 57;
     case 10: return 60;
     }
-    OSReport(lbl_801A58AC, arg0);
-    HSD_Panic(&lbl_801FF048, 0x760, &lbl_801FF06C);
+    OSReport("texmtx index exceed hardware limit (%d).\n", arg0);
+    HSD_Panic("tobj.c", 0x760, "");
     return 60;
 }
 
@@ -937,7 +929,7 @@ s32 HSD_Index2TexMap(u32 arg0) {
     case 6: return 6;
     case 7: return 7;
     }
-    __assert(&lbl_801FF048, 0x786, &lbl_801FF060);
+    __assert("tobj.c", 0x786, "0");
     return 0;
 }
 
@@ -952,7 +944,7 @@ s32 HSD_TexMap2Index(u32 arg0) {
     case 6: return 6;
     case 7: return 7;
     }
-    __assert(&lbl_801FF048, 0x79e, &lbl_801FF060);
+    __assert("tobj.c", 0x79e, "0");
     return 0;
 }
 
@@ -965,11 +957,18 @@ void HSD_TObjRemoveAll(HSD_TObj *tobj) {
     }
 }
 
+/* not in the game, but its assert string is; GUESS: the line number */
+void HSD_TObjSetDefaultClass(HSD_TObjInfo *info) {
+    if (info != NULL) {
+        HSD_ASSERT("tobj.c", 0, hsdIsDescendantOf(info, &hsdTObj));
+    }
+    tobjDefaultClass = HSD_CLASS_INFO(info);
+}
+
 HSD_TObj *HSD_TObjAlloc(void) {
-    extern char lbl_801FF070;
     HSD_TObj *tobj = hsdNew(tobjDefaultClass != NULL ? tobjDefaultClass : HSD_CLASS_INFO(&hsdTObj));
     if (tobj == NULL) {
-        __assert(&lbl_801FF048, 0x803, &lbl_801FF070);
+        __assert("tobj.c", 0x803, "new");
     }
     return tobj;
 }
@@ -983,7 +982,7 @@ void HSD_TObjFree(HSD_TObj *tobj) {
 HSD_Tlut *HSD_TlutAlloc(void) {
     HSD_Tlut *tlut = hsdAllocMemPiece(sizeof(HSD_Tlut));
     if (tlut == NULL) {
-        __assert(&lbl_801FF048, 0x820, &lbl_801FF064);
+        __assert("tobj.c", 0x820, "tlut");
     }
     memset(tlut, 0, sizeof(HSD_Tlut));
     return tlut;
@@ -996,20 +995,18 @@ void HSD_TlutRemove(HSD_Tlut *tlut) {
 }
 
 HSD_TObjTev *HSD_TObjTevAlloc(void) {
-    extern char lbl_801FF074;
     HSD_TObjTev *tev = hsdAllocMemPiece(sizeof(HSD_TObjTev));
     if (tev == NULL) {
-        __assert(&lbl_801FF048, 0x84B, &lbl_801FF074);
+        __assert("tobj.c", 0x84B, "tev");
     }
     memset(tev, 0, sizeof(HSD_TObjTev));
     return tev;
 }
 
 HSD_ImageDesc *HSD_ImageDescAlloc(void) {
-    extern char lbl_801FF078;
     HSD_ImageDesc *desc = hsdAllocMemPiece(sizeof(HSD_ImageDesc));
     if (desc == NULL) {
-        __assert(&lbl_801FF048, 0x876, &lbl_801FF078);
+        __assert("tobj.c", 0x876, "idesc");
     }
     memset(desc, 0, sizeof(HSD_ImageDesc));
     return desc;

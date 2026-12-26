@@ -23,7 +23,6 @@ typedef struct QPool {
     QNode *free;
 } QPool;
 QList padRumbleLists[4];
-extern QList lbl_801A6CE0;
 typedef struct N151 {
     struct N151 *next;
 } N151;
@@ -36,6 +35,9 @@ typedef struct E151 {
     u8 pad6[2];
     N151 *list;
 } E151;
+
+static QList lbl_801A6CE0 = { 0, 0, 0, NULL };
+
 #pragma push
 #pragma dont_inline on
 void HSD_PadRumbleFree(QList *q, QNode *n) {

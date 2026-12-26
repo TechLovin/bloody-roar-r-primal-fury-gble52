@@ -2,6 +2,7 @@
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000B108.h"
@@ -21,15 +22,16 @@
 #include "dolphin/vi.h"
 #include "string.h"
 
-extern char movieReadBuffer[];
-extern s32 movieBufferLeft;
-extern s32 movieBufferRight;
-extern s32 movieFlags;
-extern s32 movieStreamLeft;
-extern s32 movieStreamRight;
-extern u16 movieHeight;
-extern u16 movieWidth;
-extern u32 movieFrameBuffers[2];
+static u32 movieFrameBuffers[2] = { 0, 0 };
+static char movieReadBuffer[16384];
+static s32 moviePlaying;
+static s32 movieStreamLeft;
+static s32 movieStreamRight;
+static s32 movieBufferLeft;
+static s32 movieBufferRight;
+static u16 movieHeight;
+static u16 movieWidth;
+static s32 movieFlags;
 
 s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
     void sndStreamARAMUpdate(s32, u32, int, int, int);
@@ -108,7 +110,6 @@ typedef struct MovieInfo {
     s32 flip;
     s32 unk7C;
 } MovieInfo;
-
 
 /* The 30 movies, twice: the second half uses the other callback. */
 MovieInfo movieInfos[60] = {
@@ -415,7 +416,6 @@ u16 movieGetHeight(void) {
     return movieHeight;
 }
 
-extern MovieInfo movieInfos[];
 void *movieGetInfo(s32 arg0) {
     if (arg0 < 0 || arg0 >= 0x3C) {
         return NULL;
@@ -470,7 +470,6 @@ s32 movieDrawTask(s32 *arg0, u32 arg1) {
 
 s32 moviePlayTask(void *arg0, s32 arg1) {
     typedef struct S { s32 state; u32 flags; s16 h; s16 pad; s32 pad2[3]; s32 idx; s32 pad3; s32 c20; s32 c24; } S;
-    extern s32 moviePlaying;
     extern s32 movieOldDMACallback;
     extern void sndStreamFree();
     extern void AIRegisterDMACallback(s32);
@@ -812,7 +811,6 @@ typedef struct Arg800E8F4C { u8 pad[0x24]; s16 id; } Arg800E8F4C;
 #pragma opt_strength_reduction on
 #pragma auto_inline on
 s32 movieMenuProc(Arg800E8F4C *arg0, u16 arg1) {
-    extern char lbl_801FEEF0[8];
     s32 pad[2];
     switch (arg1) {
     case 0x100:
@@ -834,7 +832,7 @@ s32 movieMenuProc(Arg800E8F4C *arg0, u16 arg1) {
         }
         break;
     case 0x101:
-        dbgPrintf(lbl_801FEEF0, arg0->id);
+        dbgPrintf("NO %d\n", arg0->id);
         break;
     default:
         return 1;

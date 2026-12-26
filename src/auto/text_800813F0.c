@@ -2,6 +2,7 @@
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8001E430.h"
@@ -24,15 +25,12 @@ typedef struct CpuDebugMenu {
     f32 *range; u8 p88[0xC]; u8 *bytes; s16 *shorts; void *params; f32 *floats; void (*draw)(int);
 } CpuDebugMenu;
 typedef struct S836 { u32 cpuFlags; u32 autoFlags; s16 state; u8 guardCount; u8 padB[9]; u32 keys; s16 keyTime; s16 frames; s16 waitTime; s16 waitHalf; s16 enemyAct; s16 rangeKind; u16 tableFlags; u8 pad26[0xA]; f32 *range; s16 *waitTable; u8 *reactTable; u8 *guardTable; u8 *hguardTable; u8 *ukemiTable; u8 *escapeTable; u8 *fescapeTable; u8 *leverTable; u8 *throwTable; u8 *ukemiAtkTable; SeqBuf keyRec; } S836;
-extern u32 cpuDebugFlags;
 s32 cpuDebugMenuRun();
 
 void *cpuGetRate(S836 *a, s32 mode);
 void cpuDecide(Script *ctx, ScrThread *task);
 /* start and end of a waiting time, one pair per CPU level */
 typedef struct WaitRange { u16 min; u16 max; } WaitRange;
-/* tables of the CPU opponent, reached from the file's first .data object */
-typedef struct CpuTables { u8 p0[0x3C4]; u16 airKeys[8]; u16 wakeKeys[8]; s32 actFlags[25]; } CpuTables;
 void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2);
 
 /* Script words: opcode in bits 16-23, two byte operands below. */
@@ -42,6 +40,7 @@ void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2);
 #define SEQ_JUMP(ofs) if ((ofs) != 0) { p = SEQ_ADDR(ofs); } else { p = NULL; }
 #define SEQ_PUSH(v) seqPush(task, v)
 
+static u32 cpuDebugFlags;
 
 /* Saves a return address on the script stack. */
 static inline void seqPush(ScrThread *task, void *ret) {
@@ -1143,21 +1142,67 @@ void cpuInitTask(void *a, char *p) {
     *(s32 *)(p + 0x58) = 0;
 }
 
-extern char jumptable_80186C28[];
+/* The tables of the CPU opponent. Those with 16 entries have one for each level. */
+static u16 cpuAirKeys[8] = {
+    513, 517, 516, 518, 514, 512, 512, 512,
+};
+static u16 cpuWakeKeys[8] = {
+    16, 32, 17, 33, 64, 64, 65, 65,
+};
+static s32 cpuActFlags[25] = {
+    0, 0, 0, 0, 0, 0, 8, 1026, 1028, 18, 20, 2050,
+    2052, 2048, 4096, 2, 4, 0x10000000, 0x40000, 0x10000, 0x20000, 64, 0x8000, 32,
+    0x80000,
+};
+static f32 cpuRange[4] = { 15.0f, 25.0f, 35.0f, 0.0f };
+static WaitRange cpuWaitTable[16] = {
+    { 25, 60 }, { 20, 50 }, { 17, 45 }, { 15, 41 },
+    { 11, 37 }, { 10, 33 }, { 9, 29 }, { 9, 25 },
+    { 6, 21 }, { 6, 27 }, { 4, 23 }, { 4, 19 },
+    { 3, 15 }, { 3, 11 }, { 3, 7 }, { 3, 5 },
+};
+static u8 cpuReactTable[16] = {
+    16, 32, 64, 96, 128, 144, 160, 176, 192, 208, 224, 232, 240, 244, 248, 255,
+};
+static u8 cpuGuardTable[16] = {
+    0, 16, 32, 64, 96, 112, 128, 144, 160, 176, 192, 208, 216, 224, 228, 232,
+};
+static u8 cpuHguardTable[16] = {
+    64, 80, 96, 112, 128, 144, 160, 168, 176, 192, 200, 210, 218, 226, 230, 236,
+};
+static u8 cpuUkemiTable[16] = {
+    0, 16, 48, 80, 112, 120, 128, 136, 144, 152, 160, 168, 176, 192, 208, 224,
+};
+static u8 cpuEscapeTable[16] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 8, 12, 16, 20, 24, 28,
+};
+static u8 cpuFescapeTable[16] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 4, 8, 16, 24, 32, 40, 48, 64,
+};
+static u8 cpuLeverTable[16] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 4, 8, 12, 16, 20, 24, 28, 32,
+};
+static u8 cpuThrowTable[16] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 6, 8, 12, 16, 20, 22,
+};
+static u8 cpuUkemiAtkTable[16] = {
+    0, 0, 0, 0, 4, 4, 8, 16, 20, 24, 28, 32, 36, 40, 44, 48,
+};
+static u8 cpuParams[128] = { 0 };
+
 void cpuInitTables(void *unused, void **p) {
-    char *t = jumptable_80186C28;
-    p[0xB] = t + 0x528;
-    p[0xC] = t + 0x448;
-    p[0xD] = t + 0x458;
-    p[0xE] = t + 0x498;
-    p[0xF] = t + 0x4A8;
-    p[0x10] = t + 0x4B8;
-    p[0x11] = t + 0x4C8;
-    p[0x12] = t + 0x4D8;
-    p[0x13] = t + 0x4E8;
-    p[0x14] = t + 0x4F8;
-    p[0x15] = t + 0x508;
-    p[0x16] = t + 0x518;
+    p[0xB] = cpuParams;
+    p[0xC] = cpuRange;
+    p[0xD] = cpuWaitTable;
+    p[0xE] = cpuReactTable;
+    p[0xF] = cpuGuardTable;
+    p[0x10] = cpuHguardTable;
+    p[0x11] = cpuUkemiTable;
+    p[0x12] = cpuEscapeTable;
+    p[0x13] = cpuFescapeTable;
+    p[0x14] = cpuLeverTable;
+    p[0x15] = cpuThrowTable;
+    p[0x16] = cpuUkemiAtkTable;
 }
 
 void *cpuGetRate(S836 *a, s32 mode) {
@@ -1197,7 +1242,6 @@ void cpuDecide(Script *ctx, ScrThread *task) {
     Chr *me = SCR_MAIN(ctx)->chr;
     Chr *you = me->enemy;
     S836 *e = (S836 *)ctx->globals;
-    CpuTables *tbl = (CpuTables *)jumptable_80186C28;
     s32 *acts;
     s32 keys;
     u32 flags;
@@ -1308,9 +1352,9 @@ void cpuDecide(Script *ctx, ScrThread *task) {
                 r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)cpuGetRate(e, 0x100) > r) {
                     if (me->form != 0) {
-                        keys = tbl->wakeKeys[lcgNext((LcgObj *)e) & 7];
+                        keys = cpuWakeKeys[lcgNext((LcgObj *)e) & 7];
                     } else {
-                        keys = tbl->wakeKeys[lcgNext((LcgObj *)e) & 3];
+                        keys = cpuWakeKeys[lcgNext((LcgObj *)e) & 3];
                     }
                     if ((me->stateFlags & 0x400000) && (keys & 1)) {
                         keys &= ~1;
@@ -1352,7 +1396,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
             e->enemyAct = 5;
             goto act;
         }
-        acts = tbl->actFlags;
+        acts = cpuActFlags;
         {
             s32 mask;
             int n;
@@ -1750,7 +1794,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
             r = (u8)lcgNext((LcgObj *)e);
             if ((s32)cpuGetRate(e, 8) > r
                 && (!(you->actionFlags & 0x80000000) || you->attackDelay > you->rate * 5 || you->attackAfter > you->rate * 32)) {
-                keys = tbl->airKeys[lcgNext((LcgObj *)e) & 7];
+                keys = cpuAirKeys[lcgNext((LcgObj *)e) & 7];
                 e->state = 0;
             }
         }
@@ -1772,7 +1816,6 @@ void cpuDecide(Script *ctx, ScrThread *task) {
 }
 
 void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
-    char *text = jumptable_80186C28;
     Chr *o = SCR_MAIN(arg0)->chr;
     S836 *e = (S836 *)arg0->globals;
     s32 i;
@@ -1801,10 +1844,10 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
         dbgPrintf("RANGE :");
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-        dbgPrintf(text + 0x5CC, e->range[0], e->range[1], e->range[2]);
+        dbgPrintf("%3.3f,%3.3f,%3.3f\n", e->range[0], e->range[1], e->range[2]);
 
         cur = gameWork.fight->difficulty >> 4;
-        dbgPrintf(text + 0x5E0);
+        dbgPrintf("REACT_TBL:");
         for (i = 0; i < 0x10; i++) {
             if (e->tableFlags & 1) {
                 if (e->cpuFlags & 0x2000) {
@@ -1818,14 +1861,14 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             if (i != 0 && i % 8 == 0) {
-                dbgPrintf(text + 0x5EC);
+                dbgPrintf("\n         :");
             }
             dbgPrintf("%2x:", e->reactTable[i]);
         }
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
         dbgPrintf("\n");
 
-        dbgPrintf(text + 0x5F8);
+        dbgPrintf("GUARD_TBL:");
         for (i = 0; i < 0x10; i++) {
             if (e->tableFlags & 2) {
                 if (e->cpuFlags & 0x2000) {
@@ -1839,14 +1882,14 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             if (i != 0 && i % 8 == 0) {
-                dbgPrintf(text + 0x5EC);
+                dbgPrintf("\n         :");
             }
             dbgPrintf("%2x:", e->guardTable[i]);
         }
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
         dbgPrintf("\n");
 
-        dbgPrintf(text + 0x604);
+        dbgPrintf("HGUAR_TBL:");
         for (i = 0; i < 0x10; i++) {
             if (e->tableFlags & 4) {
                 if (e->cpuFlags & 0x2000) {
@@ -1860,7 +1903,7 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             if (i != 0 && i % 8 == 0) {
-                dbgPrintf(text + 0x5EC);
+                dbgPrintf("\n         :");
             }
             dbgPrintf("%2x:", e->hguardTable[i]);
         }
@@ -1893,7 +1936,7 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
             }
             dbgPrintf("%d", e->guardCount);
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-            dbgPrintf(text + 0x610);
+            dbgPrintf("\nESCAP_TBL:");
             cur = gameWork.fight->difficulty >> 4;
             for (i = 0; i < 0x10; i++) {
                 if ((!(o->stateFlags & 0x80) && (e->tableFlags & 0x10)) || ((o->stateFlags & 0x80) && (e->tableFlags & 0x20))) {
@@ -1908,7 +1951,7 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
                 if (i != 0 && i % 8 == 0) {
-                    dbgPrintf(text + 0x5EC);
+                    dbgPrintf("\n         :");
                 }
                 if (o->stateFlags & 0x80) {
                     dbgPrintf("%2x:", e->fescapeTable[i]);
@@ -1920,7 +1963,7 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
             dbgPrintf("\n");
             break;
         case 4:
-            dbgPrintf(text + 0x61C);
+            dbgPrintf("S_ACTI :");
             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
             dbgPrintf("%d:", e->waitTime);
             goto print_action;
@@ -1970,7 +2013,7 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
             dbgPrintf(" YORO :");
             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
             dbgPrintf("%d\n", o->leverTime);
-            dbgPrintf(text + 0x628);
+            dbgPrintf("LEVER_TBL:");
             for (i = 0; i < 0x10; i++) {
                 if (e->tableFlags & 0x40) {
                     if (e->cpuFlags & 0x2000) {
@@ -1984,7 +2027,7 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
                 if (i != 0 && i % 8 == 0) {
-                    dbgPrintf(text + 0x5EC);
+                    dbgPrintf("\n         :");
                 }
                 dbgPrintf("%2x:", e->leverTable[i]);
             }
@@ -1994,7 +2037,7 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
         case 8:
             dbgPrintf("FLOAT \n");
             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-            dbgPrintf(text + 0x634);
+            dbgPrintf("UKEMI_TBL:");
             for (i = 0; i < 0x10; i++) {
                 if (e->tableFlags & 8) {
                     if (e->cpuFlags & 0x2000) {
@@ -2008,7 +2051,7 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
                 if (i != 0 && i % 8 == 0) {
-                    dbgPrintf(text + 0x5EC);
+                    dbgPrintf("\n         :");
                 }
                 dbgPrintf("%2x:", e->ukemiTable[i]);
             }
@@ -2019,7 +2062,7 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
         if (((cpuDebugFlags & 2) && o->index == 0) || ((cpuDebugFlags & 0x200) && o->index != 0)) {
             e->keys &= ~0x480;
-            dbgPrintf(text + 0x640);
+            dbgPrintf(":NO GUARD\n");
         }
         dbgSetCharSize(12.0f, 12.0f);
         dbgSetPos(0, 0, 1);
@@ -2049,13 +2092,12 @@ void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
 
 void cpuDebugMenuDraw(CpuDebugMenu *m)
 {
-    char *text = jumptable_80186C28;
     s32 i;
     s32 n;
 
     dbgSetPos(m->x, m->y, 0);
     dbgSetCharSize(9.0f, 12.0f);
-    dbgPrintf(text + 0x6D4);
+    dbgPrintf("CPU SEQ TBL EDIT\n\n");
     if (m->flags & 1) {
         switch (m->page) {
         case 0: {
@@ -2122,7 +2164,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             break;
         }
         case 2:
-            dbgPrintf(text + 0x6E8);
+            dbgPrintf("REACTION\n");
             goto print_bytes;
         case 3:
             dbgPrintf("GUARD\n");
@@ -2137,7 +2179,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             dbgPrintf("ESCAPE\n");
             goto print_bytes;
         case 7:
-            dbgPrintf(text + 0x6F4);
+            dbgPrintf("FESCAPE\n");
             goto print_bytes;
         case 8:
             dbgPrintf("LEVER\n");
@@ -2146,7 +2188,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             dbgPrintf("THROW\n");
             goto print_bytes;
         case 10:
-            dbgPrintf(text + 0x700);
+            dbgPrintf("UKEMIATK\n");
         print_bytes:
             for (i = 0; i < 0x10; i++) {
                 if (i != 0 && i % 8 == 0) {
@@ -2212,7 +2254,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             if (flags & 0x2000) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    dbgPrintf(text + 0x70C);
+                    dbgPrintf("\n       ");
                 }
                 DBG_FLAG_NAME("TBLMAX");
             }
@@ -2224,10 +2266,10 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
                 switch (i) {
-                case 0: dbgPrintf(text + 0x718); break;
-                case 1: dbgPrintf(text + 0x724); break;
+                case 0: dbgPrintf("NOREACT "); break;
+                case 1: dbgPrintf("FGGUARD "); break;
                 case 2: dbgPrintf("LOWACT "); break;
-                case 3: dbgPrintf(text + 0x730); break;
+                case 3: dbgPrintf("MATK_GD "); break;
                 case 4: dbgPrintf("TBLMAX "); break;
                 }
             }
@@ -2236,7 +2278,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
         case 12: {
             s16 flags;
 
-            dbgPrintf(text + 0x73C);
+            dbgPrintf("TBL_FLAG : ");
             n = 0;
             flags = *m->shorts;
             if (flags & 1) {
@@ -2261,7 +2303,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             if (flags & 0x10) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    dbgPrintf(text + 0x748);
+                    dbgPrintf("\n           ");
                 }
                 DBG_FLAG_NAME("ESCAP");
                 n++;
@@ -2269,7 +2311,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             if (flags & 0x20) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    dbgPrintf(text + 0x748);
+                    dbgPrintf("\n           ");
                 }
                 DBG_FLAG_NAME("FESCA");
                 n++;
@@ -2277,7 +2319,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             if (flags & 0x40) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    dbgPrintf(text + 0x748);
+                    dbgPrintf("\n           ");
                 }
                 DBG_FLAG_NAME("LEVER");
                 n++;
@@ -2285,7 +2327,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             if (flags & 0x80) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    dbgPrintf(text + 0x748);
+                    dbgPrintf("\n           ");
                 }
                 DBG_FLAG_NAME("THROW");
                 n++;
@@ -2293,7 +2335,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             if (flags & 0x100) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    dbgPrintf(text + 0x748);
+                    dbgPrintf("\n           ");
                 }
                 DBG_FLAG_NAME("UKATK");
             }
@@ -2322,7 +2364,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             break;
         }
         case 13:
-            dbgPrintf(text + 0x758);
+            dbgPrintf("DIFFIC : ");
             if (DBG_BLINK) {
                 dbgSetColor(0xFF, 0, 0, 0xFF);
             } else {
@@ -2340,7 +2382,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
                     dbgPrintf("YES\n");
-                    dbgPrintf(text + 0x764);
+                    dbgPrintf("FILE SAVE\n");
                 } else {
                     if (DBG_BLINK) {
                         dbgSetColor(0xFF, 0, 0, 0xFF);
@@ -2378,17 +2420,17 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
             switch (i) {
             case 0: dbgPrintf("RANGE\n"); break;
             case 1: dbgPrintf("WAIT\n"); break;
-            case 2: dbgPrintf(text + 0x6E8); break;
+            case 2: dbgPrintf("REACTION\n"); break;
             case 3: dbgPrintf("GUARD\n"); break;
             case 4: dbgPrintf("HGUARD\n"); break;
             case 5: dbgPrintf("UKEMI\n"); break;
             case 6: dbgPrintf("ESCAPE\n"); break;
-            case 7: dbgPrintf(text + 0x6F4); break;
+            case 7: dbgPrintf("FESCAPE\n"); break;
             case 8: dbgPrintf("LEVER\n"); break;
             case 9: dbgPrintf("THROW\n"); break;
-            case 10: dbgPrintf(text + 0x700); break;
+            case 10: dbgPrintf("UKEMIATK\n"); break;
             case 11: dbgPrintf("FLAG\n"); break;
-            case 12: dbgPrintf(text + 0x770); break;
+            case 12: dbgPrintf("TBL FLAG\n"); break;
             case 13: dbgPrintf("DIFFIC\n"); break;
             case 14: dbgPrintf("FILE\n"); break;
             case 15: dbgPrintf("EXIT\n"); break;
@@ -2399,7 +2441,6 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
     dbgSetCharSize(12.0f, 12.0f);
     dbgSetPos(0, 0, 1);
 }
-
 
 /* One frame of the debug menu: page selection, or editing the open page. */
 static inline void cpuDebugMenuUpdate(CpuDebugMenu *m, S836 *e) {
@@ -2575,9 +2616,6 @@ s32 cpuDebugMenuRun(Script *arg0) {
 }
 
 void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2) {
-    extern u16 cpuKeyTable[];
-    extern f64 lbl_80200D38;
-    extern f64 lbl_80200D50;
     Chr *p = SCR_MAIN(arg0)->chr;
     Chr *c = p->enemy;
     B87130_E *e = (B87130_E *)arg0->globals;
@@ -2707,12 +2745,12 @@ void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2) {
                 }
             }
             if ((e->autoFlags & ((1 << 31) | (1 << 10))) == ((1 << 31) | (1 << 10))) {
-                if (p->heightDiff > lbl_80200D38) {
-                    if (p->heightDiff < lbl_80200D50 && (p->stateFlags & 0x4000)) {
+                if (p->heightDiff > 0.5) {
+                    if (p->heightDiff < 18.5 && (p->stateFlags & 0x4000)) {
                         if (p->form != 0) {
-                            var = cpuKeyTable[lcgNext((LcgObj *)e) & 7];
+                            var = cpuWakeKeys[lcgNext((LcgObj *)e) & 7];
                         } else {
-                            var = cpuKeyTable[lcgNext((LcgObj *)e) & 3];
+                            var = cpuWakeKeys[lcgNext((LcgObj *)e) & 3];
                         }
                     }
                 } else {

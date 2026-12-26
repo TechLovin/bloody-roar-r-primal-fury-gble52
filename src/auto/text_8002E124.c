@@ -1,6 +1,6 @@
 /* 0x8002E124-0x8002FD08. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
@@ -8,7 +8,7 @@
 #include "auto/text_80017E34.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8002E124.h"
-#include "auto/text_8003AA6C.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_8004A0F4.h"
 #include "auto/text_8006BEF8.h"
@@ -337,37 +337,32 @@ s32 nameEntryUpdate(u8 *arg0, s32 arg1) {
     return r;
 }
 
-extern char lbl_801FDF08;
-extern char lbl_801FDF10;
-extern char lbl_801FDF14;
-extern char lbl_801FDF1C;
-extern char lbl_801FDF24;
 s32 nameEntryDrawHelp(void) {
     s32 pad[2];
     textPutPos(0x60, 0x1AE);
     textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(-0x7F01);
-    textPutStringPtr((u32)&lbl_801FDF08);
+    textPutStringPtr((u32)"ENTER:");
     textPutPos(0xC8, 0x1AE);
     textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(0x40FF40FF);
-    textPutStringPtr((u32)&lbl_801FDF10);
+    textPutStringPtr((u32)"A");
     textPutPos(0xE0, 0x1B2);
     textPutSizeDepth(0xC, 0xC, 0);
     textPutColor(0x40FF40FF);
-    textPutStringPtr((u32)&lbl_801FDF14);
+    textPutStringPtr((u32)"BUTTON");
     textPutPos(0x148, 0x1AE);
     textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(-0x7F01);
-    textPutStringPtr((u32)&lbl_801FDF1C);
+    textPutStringPtr((u32)"CANCEL:");
     textPutPos(0x1C0, 0x1AE);
     textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(0xFF4040FF);
-    textPutStringPtr((u32)&lbl_801FDF24);
+    textPutStringPtr((u32)"B");
     textPutPos(0x1D8, 0x1B2);
     textPutSizeDepth(0xC, 0xC, 0);
     textPutColor(0xFF4040FF);
-    textPutStringPtr((u32)&lbl_801FDF14);
+    textPutStringPtr((u32)"BUTTON");
     return 0;
 }
 
@@ -903,9 +898,8 @@ void fightInit(u8 *arg0, s32 arg1) {
 }
 
 void fightCreate(s32 unused0) {
-    extern char lbl_8017E454[];
     *(u32 *)&gameWork |= 0x80;
-    taskRun(scrCreate((s32) lbl_8017E454, 3, 0));
+    taskRun(scrCreate((s32) "game/game00", 3, 0));
 }
 
 void fightSend(s32 arg0) {
@@ -914,8 +908,6 @@ void fightSend(s32 arg0) {
 }
 
 void fightPrint(s32 *arg0, s32 unused) {
-    extern char lbl_8017E460[];
-    extern char lbl_8017E490[];
-    dbgPrintf(lbl_8017E460, arg0[0], arg0[1], arg0[2], arg0[3], arg0[4], arg0[4] / 60, (arg0[4] % 60) * 100 / 60);
-    dbgPrintf(lbl_8017E490, arg0[5], arg0[6], arg0[7], arg0[8], arg0[9], arg0[10], arg0[11], arg0[12]);
+    dbgPrintf("flag%x mode%d step%d result%x time%d(%d:%02d)\n", arg0[0], arg0[1], arg0[2], arg0[3], arg0[4], arg0[4] / 60, (arg0[4] % 60) * 100 / 60);
+    dbgPrintf("stage%d round%d diffic%x wall%x\nsetup%d blood%x stg_p%x cam_p%x\n", arg0[5], arg0[6], arg0[7], arg0[8], arg0[9], arg0[10], arg0[11], arg0[12]);
 }

@@ -14,11 +14,6 @@
 
 #define CLAMP_U8(v) ((v) > 0xFF ? 0xFF : (v) < 0 ? 0 : (v))
 
-extern s32 lbl_801FF370;
-extern s32 lbl_801FF378;
-extern s32 lbl_801A77F0[];
-extern s32 lbl_801A77C8[];
-extern s32 lbl_801FF384;
 s32 HSD_TExpGetType(HSD_TExp *texp) {
     if (texp == NULL) {
         return 0;
@@ -78,7 +73,6 @@ void HSD_TExpUnref(HSD_TExp *texp, u8 sel) {
     }
 }
 
-extern s32 lbl_801FF380;
 static inline void HSD_TExpFree(HSD_TExp *texp) {
     switch (HSD_TExpGetType(texp)) {
     case 1:
@@ -110,7 +104,7 @@ HSD_TExp *HSD_TExpFreeList(HSD_TExp *texp_list, s32 type, s32 all) {
                     *link = next;
                     break;
                 default:
-                    __assert(&lbl_801FF370, 0xDC, &lbl_801FF380);
+                    __assert("texp.c", 0xDC, "0");
                     goto skip_all;
                 }
             } else {
@@ -157,7 +151,7 @@ HSD_TExp *HSD_TExpFreeList(HSD_TExp *texp_list, s32 type, s32 all) {
                     }
                     break;
                 default:
-                    __assert(&lbl_801FF370, 0x10C, &lbl_801FF380);
+                    __assert("texp.c", 0x10C, "0");
                     goto skip;
                 }
             } else {
@@ -173,11 +167,11 @@ HSD_TExp *HSD_TExpTev(HSD_TExp **texp_list) {
     HSD_TExp *texp;
     s32 pad[4];
     if (texp_list == NULL) {
-        __assert(&lbl_801FF370, 0x127, "texp_list");
+        __assert("texp.c", 0x127, "texp_list");
     }
     texp = hsdAllocMemPiece(sizeof(HSD_TETev));
     if (texp == NULL) {
-        __assert(&lbl_801FF370, 0x3F, &lbl_801FF378);
+        __assert("texp.c", 0x3F, "texp");
     }
     memset(texp, 0xFF, sizeof(HSD_TETev));
     texp->type = 1;
@@ -201,12 +195,12 @@ HSD_TExp *HSD_TExpCnst(void *val, s32 comp, s32 type, HSD_TExp **texp_list) {
     HSD_TExp *texp;
     s32 pad[2];
     if (texp_list == NULL) {
-        __assert(&lbl_801FF370, 0x16A, "texp_list");
+        __assert("texp.c", 0x16A, "texp_list");
     }
     for (texp = *texp_list; texp != NULL; texp = texp->cnst.next) {
         if (texp->type == 4 && texp->cnst.val == val && texp->cnst.comp == comp) {
             if (texp->cnst.ctype != type) {
-                __assert(&lbl_801FF370, 0x171, "texp->cnst.ctype == type");
+                __assert("texp.c", 0x171, "texp->cnst.ctype == type");
             }
             return texp;
         }
@@ -216,7 +210,7 @@ HSD_TExp *HSD_TExpCnst(void *val, s32 comp, s32 type, HSD_TExp **texp_list) {
     }
     texp = hsdAllocMemPiece(sizeof(HSD_TECnst));
     if (texp == NULL) {
-        __assert(&lbl_801FF370, 0x47, &lbl_801FF378);
+        __assert("texp.c", 0x47, "texp");
     }
     texp->type = 4;
     texp->cnst.next = *texp_list;
@@ -234,10 +228,10 @@ HSD_TExp *HSD_TExpCnst(void *val, s32 comp, s32 type, HSD_TExp **texp_list) {
 void HSD_TExpColorOp(HSD_TExp *texp, u32 op, s8 bias, s8 scale, u8 clamp) {
     s32 pad[2];
     if (texp == NULL) {
-        __assert(&lbl_801FF370, 0x19A, &lbl_801FF378);
+        __assert("texp.c", 0x19A, "texp");
     }
     if (HSD_TExpGetType(texp) != 1) {
-        __assert(&lbl_801FF370, 0x19B, "HSD_TExpGetType(texp) == HSD_TE_TEV");
+        __assert("texp.c", 0x19B, "HSD_TExpGetType(texp) == HSD_TE_TEV");
     }
     texp->tev.c_op = op;
     texp->tev.c_clamp = clamp ? 1 : 0;
@@ -253,10 +247,10 @@ void HSD_TExpColorOp(HSD_TExp *texp, u32 op, s8 bias, s8 scale, u8 clamp) {
 void HSD_TExpAlphaOp(HSD_TExp *texp, u32 op, s8 bias, s8 scale, u8 clamp) {
     s32 pad[2];
     if (texp == NULL) {
-        __assert(&lbl_801FF370, 0x1B4, &lbl_801FF378);
+        __assert("texp.c", 0x1B4, "texp");
     }
     if (HSD_TExpGetType(texp) != 1) {
-        __assert(&lbl_801FF370, 0x1B5, lbl_801A77F0);
+        __assert("texp.c", 0x1B5, "HSD_TExpGetType(texp) == HSD_TE_TEV");
     }
     texp->tev.a_op = op;
     texp->tev.a_clamp = clamp ? 1 : 0;
@@ -304,13 +298,13 @@ void HSD_TExpColorInSub(HSD_TETev *tev, s32 sel, HSD_TExp *exp, s32 idx) {
         case 14: ksel = 2; break;
         case 15: ksel = 1; break;
         default:
-            __assert(&lbl_801FF370, 0x1F4, &lbl_801FF380);
+            __assert("texp.c", 0x1F4, "0");
             break;
         }
         if (tev->kcsel == 0xFF) {
             tev->kcsel = ksel;
         } else if (tev->kcsel == ksel) {
-            HSD_Panic(&lbl_801FF370, 0x1F9, "tev can't select multiple konst input.\n");
+            HSD_Panic("texp.c", 0x1F9, "tev can't select multiple konst input.\n");
         }
         tev->c_in[idx].type = 6;
         break;
@@ -322,9 +316,9 @@ void HSD_TExpColorInSub(HSD_TETev *tev, s32 sel, HSD_TExp *exp, s32 idx) {
             tev->c_in[idx].arg = 0xF;
             break;
         case 1:
-            (sel == 1 || sel == 5) ? ((void)0) : __assert(&lbl_801FF370, 0x209, "sel == HSD_TE_RGB || sel == HSD_TE_A");
-            (idx == 3 || sel != 1 || exp->tev.c_clamp) ? ((void)0) : __assert(&lbl_801FF370, 0x20B, "idx == 3 || sel != HSD_TE_RGB || exp->tev.c_clamp");
-            (idx == 3 || sel != 5 || exp->tev.a_clamp) ? ((void)0) : __assert(&lbl_801FF370, 0x20C, "idx == 3 || sel != HSD_TE_A || exp->tev.a_clamp");
+            (sel == 1 || sel == 5) ? ((void)0) : __assert("texp.c", 0x209, "sel == HSD_TE_RGB || sel == HSD_TE_A");
+            (idx == 3 || sel != 1 || exp->tev.c_clamp) ? ((void)0) : __assert("texp.c", 0x20B, "idx == 3 || sel != HSD_TE_RGB || exp->tev.c_clamp");
+            (idx == 3 || sel != 5 || exp->tev.a_clamp) ? ((void)0) : __assert("texp.c", 0x20C, "idx == 3 || sel != HSD_TE_A || exp->tev.a_clamp");
             HSD_TExpRef(tev->c_in[idx].exp, tev->c_in[idx].sel);
             break;
         case 4:
@@ -340,13 +334,13 @@ void HSD_TExpColorInSub(HSD_TETev *tev, s32 sel, HSD_TExp *exp, s32 idx) {
             case 4: tev->c_in[idx].arg = 8; swap = 3; break;
             case 5: tev->c_in[idx].arg = 9; break;
             default:
-                __assert(&lbl_801FF370, 0x22F, &lbl_801FF380);
+                __assert("texp.c", 0x22F, "0");
                 break;
             }
             if (tev->tex_swap == 0xFF) {
                 tev->tex_swap = swap;
             } else {
-                (swap == 0xFF || tev->tex_swap == swap) ? ((void)0) : __assert(&lbl_801FF370, 0x234, "swap == HSD_TE_UNDEF || tev->tex_swap == swap");
+                (swap == 0xFF || tev->tex_swap == swap) ? ((void)0) : __assert("texp.c", 0x234, "swap == HSD_TE_UNDEF || tev->tex_swap == swap");
             }
             break;
         case 3:
@@ -358,17 +352,17 @@ void HSD_TExpColorInSub(HSD_TETev *tev, s32 sel, HSD_TExp *exp, s32 idx) {
             case 4: tev->c_in[idx].arg = 10; swap = 3; break;
             case 5: tev->c_in[idx].arg = 11; break;
             default:
-                __assert(&lbl_801FF370, 0x25F, &lbl_801FF380);
+                __assert("texp.c", 0x25F, "0");
                 break;
             }
             if (tev->ras_swap == 0xFF) {
                 tev->ras_swap = swap;
             } else {
-                (swap == 0xFF || tev->ras_swap == swap) ? ((void)0) : __assert(&lbl_801FF370, 0x264, "swap == HSD_TE_UNDEF || tev->ras_swap == swap");
+                (swap == 0xFF || tev->ras_swap == swap) ? ((void)0) : __assert("texp.c", 0x264, "swap == HSD_TE_UNDEF || tev->ras_swap == swap");
             }
             break;
         default:
-            __assert(&lbl_801FF370, 0x276, &lbl_801FF380);
+            __assert("texp.c", 0x276, "0");
             break;
         }
         break;
@@ -379,10 +373,10 @@ void HSD_TExpColorInSub(HSD_TETev *tev, s32 sel, HSD_TExp *exp, s32 idx) {
 void HSD_TExpColorIn(HSD_TExp *texp, s32 sel_a, HSD_TExp *exp_a, s32 sel_b, HSD_TExp *exp_b, s32 sel_c, HSD_TExp *exp_c, s32 sel_d, HSD_TExp *exp_d) {
     HSD_TETev *tev = (HSD_TETev *) texp;
     if (texp == NULL) {
-        __assert(&lbl_801FF370, 0x2B5, &lbl_801FF378);
+        __assert("texp.c", 0x2B5, "texp");
     }
     if (HSD_TExpGetType(texp) != 1) {
-        __assert(&lbl_801FF370, 0x2B6, lbl_801A77F0);
+        __assert("texp.c", 0x2B6, "HSD_TExpGetType(texp) == HSD_TE_TEV");
     }
     HSD_TExpColorInSub(tev, sel_a, exp_a, 0);
     HSD_TExpColorInSub(tev, sel_b, exp_b, 1);
@@ -420,7 +414,7 @@ void HSD_TExpAlphaInSub(HSD_TETev *tev, s32 sel, HSD_TExp *exp, s32 idx) {
         if (tev->kasel == 0xFF) {
             tev->kasel = ksel;
         } else {
-            (tev->kasel == ksel) ? ((void)0) : __assert(&lbl_801FF370, 0x2EE, "tev->kasel == ksel");
+            (tev->kasel == ksel) ? ((void)0) : __assert("texp.c", 0x2EE, "tev->kasel == ksel");
         }
         tev->a_in[idx].type = 6;
         break;
@@ -433,26 +427,26 @@ void HSD_TExpAlphaInSub(HSD_TETev *tev, s32 sel, HSD_TExp *exp, s32 idx) {
             tev->a_in[idx].arg = 7;
             break;
         case 1:
-            (sel == 5) ? ((void)0) : __assert(&lbl_801FF370, 0x305, "sel == HSD_TE_A");
-            (idx == 3 || exp->tev.a_clamp) ? ((void)0) : __assert(&lbl_801FF370, 0x306, "idx == 3 || exp->tev.a_clamp");
+            (sel == 5) ? ((void)0) : __assert("texp.c", 0x305, "sel == HSD_TE_A");
+            (idx == 3 || exp->tev.a_clamp) ? ((void)0) : __assert("texp.c", 0x306, "idx == 3 || exp->tev.a_clamp");
             HSD_TExpRef(tev->a_in[idx].exp, tev->a_in[idx].sel);
             break;
         case 4:
-            (sel == 5 || sel == 6) ? ((void)0) : __assert(&lbl_801FF370, 0x30A, "sel == HSD_TE_A || sel == HSD_TE_X");
-            (exp->cnst.comp == 6) ? ((void)0) : __assert(&lbl_801FF370, 0x30B, "exp->cnst.comp == HSD_TE_X");
+            (sel == 5 || sel == 6) ? ((void)0) : __assert("texp.c", 0x30A, "sel == HSD_TE_A || sel == HSD_TE_X");
+            (exp->cnst.comp == 6) ? ((void)0) : __assert("texp.c", 0x30B, "exp->cnst.comp == HSD_TE_X");
             tev->a_in[idx].sel = 6;
             HSD_TExpRef(tev->a_in[idx].exp, tev->a_in[idx].sel);
             break;
         case 2:
-            (sel == 5) ? ((void)0) : __assert(&lbl_801FF370, 0x310, "sel == HSD_TE_A");
+            (sel == 5) ? ((void)0) : __assert("texp.c", 0x310, "sel == HSD_TE_A");
             tev->a_in[idx].arg = 4;
             break;
         case 3:
-            (sel == 5) ? ((void)0) : __assert(&lbl_801FF370, 0x314, "sel == HSD_TE_A");
+            (sel == 5) ? ((void)0) : __assert("texp.c", 0x314, "sel == HSD_TE_A");
             tev->a_in[idx].arg = 5;
             break;
         default:
-            __assert(&lbl_801FF370, 0x318, &lbl_801FF380);
+            __assert("texp.c", 0x318, "0");
             break;
         }
         break;
@@ -463,10 +457,10 @@ void HSD_TExpAlphaInSub(HSD_TETev *tev, s32 sel, HSD_TExp *exp, s32 idx) {
 void HSD_TExpAlphaIn(HSD_TExp *texp, s32 sel_a, HSD_TExp *exp_a, s32 sel_b, HSD_TExp *exp_b, s32 sel_c, HSD_TExp *exp_c, s32 sel_d, HSD_TExp *exp_d) {
     HSD_TETev *tev = (HSD_TETev *) texp;
     if (texp == NULL) {
-        __assert(&lbl_801FF370, 0x337, &lbl_801FF378);
+        __assert("texp.c", 0x337, "texp");
     }
     if (HSD_TExpGetType(texp) != 1) {
-        __assert(&lbl_801FF370, 0x338, lbl_801A77F0);
+        __assert("texp.c", 0x338, "HSD_TExpGetType(texp) == HSD_TE_TEV");
     }
     HSD_TExpAlphaInSub(tev, sel_a, exp_a, 0);
     HSD_TExpAlphaInSub(tev, sel_b, exp_b, 1);
@@ -476,10 +470,10 @@ void HSD_TExpAlphaIn(HSD_TExp *texp, s32 sel_a, HSD_TExp *exp_a, s32 sel_b, HSD_
 
 void HSD_TExpOrder(HSD_TExp *texp, HSD_TObj *tex, s32 chan) {
     if (texp == NULL) {
-        __assert(&lbl_801FF370, 0x347, &lbl_801FF378);
+        __assert("texp.c", 0x347, "texp");
     }
     if (HSD_TExpGetType(texp) != 1) {
-        __assert(&lbl_801FF370, 0x348, lbl_801A77F0);
+        __assert("texp.c", 0x348, "HSD_TExpGetType(texp) == HSD_TE_TEV");
     }
     texp->tev.tex = tex;
     if (chan == 0xFF) {
@@ -674,7 +668,7 @@ s32 TExpAssignReg(HSD_TExp *texp, HSD_TExpRes *res) {
                 if (tev->c_in[i].type == 4) {
                     val = AssignColorReg(tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x47D, "val >= 0");
+                        (val >= 0) ? ((void)0) : __assert("texp.c", 0x47D, "val >= 0");
                         return val;
                     }
                 }
@@ -683,7 +677,7 @@ s32 TExpAssignReg(HSD_TExp *texp, HSD_TExpRes *res) {
             if (AssignColorReg(tev, 3, res) < 0) {
                 val = AssignColorKonst(tev, 3, res);
                 if (val < 0) {
-                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x489, "val >= 0");
+                    (val >= 0) ? ((void)0) : __assert("texp.c", 0x489, "val >= 0");
                     return val;
                 }
             }
@@ -692,7 +686,7 @@ s32 TExpAssignReg(HSD_TExp *texp, HSD_TExpRes *res) {
                 if (tev->c_in[i].type == 4 && AssignColorKonst(tev, i, res) < 0) {
                     val = AssignColorReg(tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x496, "val >= 0");
+                        (val >= 0) ? ((void)0) : __assert("texp.c", 0x496, "val >= 0");
                         return val;
                     }
                 }
@@ -701,7 +695,7 @@ s32 TExpAssignReg(HSD_TExp *texp, HSD_TExpRes *res) {
                 if (tev->c_in[i].type == 4) {
                     val = AssignColorReg(tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x49F, "val >= 0");
+                        (val >= 0) ? ((void)0) : __assert("texp.c", 0x49F, "val >= 0");
                         return val;
                     }
                 }
@@ -714,7 +708,7 @@ s32 TExpAssignReg(HSD_TExp *texp, HSD_TExpRes *res) {
                 if (tev->a_in[i].type == 4) {
                     val = AssignAlphaReg(tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4AF, "val >= 0");
+                        (val >= 0) ? ((void)0) : __assert("texp.c", 0x4AF, "val >= 0");
                         return val;
                     }
                 }
@@ -723,7 +717,7 @@ s32 TExpAssignReg(HSD_TExp *texp, HSD_TExpRes *res) {
             if (AssignAlphaReg(tev, 3, res) < 0) {
                 val = AssignAlphaKonst(tev, 3, res);
                 if (val < 0) {
-                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4BB, "val >= 0");
+                    (val >= 0) ? ((void)0) : __assert("texp.c", 0x4BB, "val >= 0");
                     return val;
                 }
             }
@@ -732,7 +726,7 @@ s32 TExpAssignReg(HSD_TExp *texp, HSD_TExpRes *res) {
                 if (tev->a_in[i].type == 4 && AssignAlphaKonst(tev, i, res) < 0) {
                     val = AssignAlphaReg(tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4C8, "val >= 0");
+                        (val >= 0) ? ((void)0) : __assert("texp.c", 0x4C8, "val >= 0");
                         return val;
                     }
                 }
@@ -741,7 +735,7 @@ s32 TExpAssignReg(HSD_TExp *texp, HSD_TExpRes *res) {
                 if (tev->a_in[i].type == 4) {
                     val = AssignAlphaReg(tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4D1, "val >= 0");
+                        (val >= 0) ? ((void)0) : __assert("texp.c", 0x4D1, "val >= 0");
                         return val;
                     }
                 }
@@ -755,9 +749,9 @@ void TExp2TevDesc(HSD_TExp *texp, HSD_TExpTevDesc *tdesc, s32 *init_cprev, s32 *
     static s32 out_reg[4] = { 1, 2, 3, 0 };
     HSD_TETev *tev = (HSD_TETev *) texp;
     s32 pad;
-    if (texp == NULL) __assert(&lbl_801FF370, 0x509, &lbl_801FF378);
-    if (tdesc == NULL) __assert(&lbl_801FF370, 0x50A, &lbl_801FF384);
-    if (HSD_TExpGetType(texp) != 1) __assert(&lbl_801FF370, 0x50B, "HSD_TExpGetType(texp) == HSD_TE_TEV");
+    if (texp == NULL) __assert("texp.c", 0x509, "texp");
+    if (tdesc == NULL) __assert("texp.c", 0x50A, "desc");
+    if (HSD_TExpGetType(texp) != 1) __assert("texp.c", 0x50B, "HSD_TExpGetType(texp) == HSD_TE_TEV");
     tdesc->desc.next = NULL;
     tdesc->desc.flags = 1;
     tdesc->tobj = tev->tex;
@@ -780,7 +774,7 @@ void TExp2TevDesc(HSD_TExp *texp, HSD_TExpTevDesc *tdesc, s32 *init_cprev, s32 *
         tdesc->desc.clr_scale = (tev->c_scale == 0xFF) ? 0 : tev->c_scale;
         tdesc->desc.clr_bias = (tev->c_bias == 0xFF) ? 0 : tev->c_bias;
         tdesc->desc.clr_clamp = (tev->c_clamp != 0) ? 1 : 0;
-        if (tev->c_dst == 0xFF) __assert(&lbl_801FF370, 0x54A, "tev->c_dst != HSD_TE_UNDEF");
+        if (tev->c_dst == 0xFF) __assert("texp.c", 0x54A, "tev->c_dst != HSD_TE_UNDEF");
         tdesc->desc.clr_out_reg = out_reg[tev->c_dst];
         if (tdesc->desc.clr_out_reg == 0) *init_cprev = 0;
     }
@@ -797,7 +791,7 @@ void TExp2TevDesc(HSD_TExp *texp, HSD_TExpTevDesc *tdesc, s32 *init_cprev, s32 *
         tdesc->desc.alpha_scale = (tev->a_scale == 0xFF) ? 0 : tev->a_scale;
         tdesc->desc.alpha_bias = (tev->a_bias == 0xFF) ? 0 : tev->a_bias;
         tdesc->desc.alpha_clamp = (tev->a_clamp != 0) ? 1 : 0;
-        if (tev->a_dst == 0xFF) __assert(&lbl_801FF370, 0x56E, "tev->a_dst != HSD_TE_UNDEF");
+        if (tev->a_dst == 0xFF) __assert("texp.c", 0x56E, "tev->a_dst != HSD_TE_UNDEF");
         tdesc->desc.alpha_out_reg = out_reg[tev->a_dst];
         if (tdesc->desc.alpha_out_reg == 0) *init_aprev = 0;
     }
@@ -811,7 +805,7 @@ void HSD_TExpSetReg(HSD_TExp *texp) {
     u32 mask = 0;
     int i;
     for (; texp != NULL; texp = texp->cnst.next) {
-        if (texp->type != 4) __assert(&lbl_801FF370, 0x586, "clist->type == HSD_TE_CNST");
+        if (texp->type != 4) __assert("texp.c", 0x586, "clist->type == HSD_TE_CNST");
         if (texp->cnst.reg < 8) {
             mask |= 1 << texp->cnst.reg;
             if (texp->cnst.comp == 1) {
@@ -929,8 +923,6 @@ void HSD_TExpSetupTev(HSD_TExpTevDesc *tevdesc, HSD_TExp *texp) {
     }
 }
 
-extern s32 lbl_801FF38C;
-extern u8 lbl_801A7AA4[];
 s32 HSD_TExpCompile(HSD_TExp *texp, HSD_TExpTevDesc **tevdesc, HSD_TExp **texp_list) {
     HSD_TExpRes res;
     HSD_TExp *order[32];
@@ -940,8 +932,8 @@ s32 HSD_TExpCompile(HSD_TExp *texp, HSD_TExpTevDesc **tevdesc, HSD_TExp **texp_l
     HSD_TExpTevDesc *desc;
     s32 init_cprev = 1;
     s32 init_aprev = 1;
-    if (tevdesc == NULL) __assert(&lbl_801FF370, 0x650, &lbl_801FF38C);
-    if (texp_list == NULL) __assert(&lbl_801FF370, 0x651, lbl_801A77C8);
+    if (tevdesc == NULL) __assert("texp.c", 0x650, "tevdesc");
+    if (texp_list == NULL) __assert("texp.c", 0x651, "texp_list");
     memset(&res, 0, sizeof(res));
     HSD_TExpRef(texp, 1);
     HSD_TExpRef(texp, 5);
@@ -949,7 +941,7 @@ s32 HSD_TExpCompile(HSD_TExp *texp, HSD_TExpTevDesc **tevdesc, HSD_TExp **texp_l
     num = HSD_TExpMakeDag(texp, list);
     HSD_TExpSchedule(num, list, order, &res);
     for (i = 0; i < num; i++) {
-        if (TExpAssignReg(order[i], &res) < 0) __assert(&lbl_801FF370, 0x671, lbl_801A7AA4);
+        if (TExpAssignReg(order[i], &res) < 0) __assert("texp.c", 0x671, "val >= 0");
     }
     for (i = num - 1; i >= 0; i--) HSD_TExpSimplify2(order[i]);
     num = HSD_TExpMakeDag(texp, list);

@@ -1,7 +1,7 @@
 /* 0x80046AE8-0x80048C78. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80006718.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
@@ -18,20 +18,19 @@
 #include "dolphin/mtx.h"
 #include "math.h"
 
-extern f32 stageFighterDepth;
-extern s32 stageCamAngle;
-
 /* debug report, compiled out: the arguments are still evaluated */
 #define STAGE_REPORT (void)
 typedef struct OwnA { u32 flags; u8 pad[0x14]; Model *m18; u8 pad2[4]; Model *m20; } OwnA;
 typedef struct InA { u32 flags; u8 pad[4]; s16 maxDamage; s16 damage; s16 jointWhole; s16 jointCracked; s16 jointBroken; u8 pad2[0xa]; s16 jointIntact; s16 jointRubble; u8 pad3[0xc]; f32 shakeZ; } InA;
-extern char lbl_801FE128;
-extern char lbl_801FE130;
+
+static s32 stageCamAngle;
+static HSD_CObj *stageCamCObj;
+static f32 stageFighterDepth;
 
 static inline s32 eobj_check2(HSD_JObj *o) {
     s32 r;
     if (o == NULL) {
-        __assert(&lbl_801FE128, 0x232, &lbl_801FE130);
+        __assert("jobj.h", 0x232, "jobj");
     }
     r = 0;
     if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
@@ -571,7 +570,6 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
 }
 
 void stageUpdateWalls(u8 *o, s32 arg1) {
-    extern HSD_CObj *stageCamCObj;
     ArO *ar = (ArO *)o;
     f32 pos[3];
     f32 a, b;
@@ -712,7 +710,6 @@ void fn_80048058(s32 unused0, s32 unused1) {
 
 s32 stageCheckBehindFlag(Model *arg0, s32 arg1) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern HSD_CObj *stageCamCObj;
     f32 buf[16];
     s32 var_r31;
     char *p;
@@ -737,7 +734,6 @@ s32 stageCheckBehindFlag(Model *arg0, s32 arg1) {
 
 s32 stageCheckBehind(Model *arg0, s32 arg1) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern HSD_CObj *stageCamCObj;
     f32 buf[16];
     s32 var_r30;
     HSD_JObj *o;
@@ -811,7 +807,6 @@ static inline s32 angle_diff(s32 a, s32 b) {
 
 s32 stageCheckAngleFlag(Model *arg0, s32 arg1, s32 arg2) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern HSD_CObj *stageCamCObj;
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
@@ -852,7 +847,6 @@ s32 stageCheckAngleFlag(Model *arg0, s32 arg1, s32 arg2) {
 
 s32 stageCheckAngle(Model *arg0, s32 arg1, s32 arg2) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern HSD_CObj *stageCamCObj;
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
@@ -916,7 +910,6 @@ s32 stageCheckDir(Model *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 s32 stageCheckWall(Model *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern HSD_CObj *stageCamCObj;
     f32 m[3][4];
     f32 limit;
     f32 pos[3];

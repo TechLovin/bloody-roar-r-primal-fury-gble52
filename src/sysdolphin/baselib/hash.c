@@ -34,13 +34,11 @@ void *HashSearchEntry(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
 }
 
 s32 HSD_HashSearch(void *arg0, s32 arg1, s32 *arg2) {
-    extern char lbl_801A77B0[];
-    extern char lbl_801FF368;
     u32 idx;
     s32 *r;
     idx = ((u32 (*)(void *))(*(void ***)arg0)[0x3C / 4])(arg0);
     if (idx >= *(u32 *)((char *)arg0 + 8)) {
-        __assert(&lbl_801FF368, 0x71, lbl_801A77B0);
+        __assert("hash.c", 0x71, "idx < hash->table_size");
     }
     r = (s32 *)HashSearchEntry(arg0, idx, arg1, 0);
     if (arg2 != 0) {

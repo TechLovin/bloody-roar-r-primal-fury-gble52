@@ -2,6 +2,7 @@
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_800B083C.h"
@@ -15,10 +16,6 @@
 #include "string.h"
 
 extern char lbl_801FED6C[4];
-extern char lbl_801FED70[4];
-extern char lbl_801FED74[4];
-extern char lbl_801FED78[4];
-extern char lbl_801FED7C[4];
 extern s32 hostConnected;
 extern s32 hostDevice;
 extern s32 hostEventCount;
@@ -325,8 +322,6 @@ s32 hostSaveFile(u8 *arg0, void *arg1, u32 arg2, s32 arg3) {
 }
 
 s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
-    extern char lbl_80197A40[];
-    extern char lbl_80197A5C[];
     extern BcNode *hostReadDir(char *, s32, s32);
     extern void hostFreeDir(BcNode *);
     typedef struct {
@@ -353,16 +348,16 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
         textPutSprite(0, 0, 0, 0x80, 0x280, 0x1E0, 0);
         dbgSetPos(0x10, 0x10, 0);
         if (hostDirRoot == node) {
-            dbgPrintf(lbl_80197A40);
+            dbgPrintf("FILE SERVER ROOT DIRECTORY\n");
         } else {
-            dbgPrintf(lbl_80197A5C);
+            dbgPrintf("FILE SERVER SUB DIRECTORY\n");
         }
         dbgSetY(y);
         for (i = 0; i < node->count; i++) {
             if (i == node->sel) {
-                dbgPrintfColorSize(-0xFF01, (const char *) &lbl_801FED70, 16.0f, 16.0f, entries[i].name);
+                dbgPrintfColorSize(-0xFF01, "%s\n", 16.0f, 16.0f, entries[i].name);
             } else {
-                dbgPrintf((const char *) &lbl_801FED70, entries[i].name);
+                dbgPrintf("%s\n", entries[i].name);
             }
         }
         dbgSetPos(0, 0, 1);
@@ -378,8 +373,8 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
             y -= 4;
         } else if (padAll.pressed & 0x100) {
             if (entries[node->sel].flags & 1) {
-                if (strcmp(entries[node->sel].name, (const char *) &lbl_801FED74) != 0) {
-                    if (strcmp(entries[node->sel].name, (const char *) &lbl_801FED78) == 0) {
+                if (strcmp(entries[node->sel].name, ".") != 0) {
+                    if (strcmp(entries[node->sel].name, "..") == 0) {
                         if (node != hostDirRoot) {
                         up:
                             strcpy(buf, node->name);
@@ -398,7 +393,7 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
                     } else {
                         strcpy(buf, node->name);
                         strcat(buf, entries[node->sel].name);
-                        strcat(buf, (const char *) &lbl_801FED7C);
+                        strcat(buf, "/");
                         t = hostDirRoot;
                         while (strcmp(t->name, buf) != 0) t = t->next;
                         node = t;
@@ -422,7 +417,6 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
 }
 
 BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
-    extern char lbl_801FED80;
     extern FIOFindData *hostDirEntries;
     extern BcNode *hostDirTail;
     char path[0x80];
@@ -442,7 +436,7 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
         }
     }
     strcpy(path, arg0);
-    strcat(path, &lbl_801FED80);
+    strcat(path, "*.*");
     if (FIOFindFirst(path, &hostDirEntries[n]) == 1) {
         if (arg1 != NULL && !(hostDirEntries->stat.flags & 1)) {
             dot = strrchr(hostDirEntries[n].name, '.');
@@ -480,12 +474,12 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
                 hostDirTail = node;
             }
             for (i = 0; i < n; i++) {
-                if ((ents->stat.flags & 1) && strcmp(ents->name, (const char *) &lbl_801FED74) != 0
-                    && strcmp(ents->name, (const char *) &lbl_801FED78) != 0) {
+                if ((ents->stat.flags & 1) && strcmp(ents->name, ".") != 0
+                    && strcmp(ents->name, "..") != 0) {
                     BcNode *child;
                     strcpy(path, arg0);
                     strcat(path, ents->name);
-                    strcat(path, (const char *) &lbl_801FED7C);
+                    strcat(path, "/");
                     child = hostReadDir(path, arg1, 1);
                     hostDirTail->next = child;
                     hostDirTail = child;
@@ -530,8 +524,6 @@ extern MenuNode *dvdDirRoot;
 s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     extern MenuNode *dvdReadDir(const char *, s32, s32);
     extern void dvdFreeDir(MenuNode *);
-    extern char lbl_80197A78[];
-    extern char lbl_80197A88[];
     typedef struct {
         s32 unk0;
         s32 type;
@@ -557,16 +549,16 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
         textPutSprite(0, 0, 0, 0x80, 0x280, 0x1e0, 0);
         dbgSetPos(0x10, 0x10, 0);
         if (dvdDirRoot == node) {
-            dbgPrintf(lbl_80197A78);
+            dbgPrintf("ROOT DIRECTORY\n");
         } else {
-            dbgPrintf(lbl_80197A88);
+            dbgPrintf(" SUB DIRECTORY\n");
         }
         dbgSetY(y);
         for (i = 0; i < node->count; i++) {
             if (i == node->sel) {
-                dbgPrintfColorSize(0xFFFF00FF, lbl_801FED70, 16.0f, 16.0f, entries[i].name);
+                dbgPrintfColorSize(0xFFFF00FF, "%s\n", 16.0f, 16.0f, entries[i].name);
             } else {
-                dbgPrintf(lbl_801FED70, entries[i].name);
+                dbgPrintf("%s\n", entries[i].name);
             }
         }
         dbgSetPos(0, 0, 1);
@@ -582,8 +574,8 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
             y -= 4;
         } else if (padAll.pressed & 0x100) {
             if (entries[node->sel].type == 1) {
-                if (strcmp(entries[node->sel].name, lbl_801FED74) != 0) {
-                    if (strcmp(entries[node->sel].name, lbl_801FED78) == 0) {
+                if (strcmp(entries[node->sel].name, ".") != 0) {
+                    if (strcmp(entries[node->sel].name, "..") == 0) {
                         if (node != dvdDirRoot) {
                         up:
                             strcpy(buf, (const char *) node->path);
@@ -602,7 +594,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                     } else {
                         strcpy(buf, (const char *) node->path);
                         strcat(buf, entries[node->sel].name);
-                        strcat(buf, lbl_801FED7C);
+                        strcat(buf, "/");
                         t = dvdDirRoot;
                         while (strcmp(t->path, buf) != 0) t = t->next;
                         node = t;
@@ -647,15 +639,15 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
         }
     }
     strcpy(sp18, arg0);
-    strcat(sp18, (const char *) &lbl_801FED74);
+    strcat(sp18, ".");
     if (DVDOpenDir(sp18, (DVDDir *) spA4) == 1) {
         *(s32 *)dvdDirEntries = -1;
         n++;
         *(s32 *)((char *)dvdDirEntries + 4) = n;
-        strcpy((char *)dvdDirEntries + (n - 1) * 0x2c + 8, (const char *) &lbl_801FED74);
+        strcpy((char *)dvdDirEntries + (n - 1) * 0x2c + 8, ".");
         *(s32 *)((char *)dvdDirEntries + 0x2c) = -2;
         *(s32 *)((char *)dvdDirEntries + 0x30) = n;
-        strcpy((char *)dvdDirEntries + n * 0x2c + 8, (const char *) &lbl_801FED78);
+        strcpy((char *)dvdDirEntries + n * 0x2c + 8, "..");
         n++;
         while (DVDReadDir((DVDDir *) spA4, (DVDDirEntry *) &d) == 1) {
             if (d.b != 1 && arg1 != NULL) {
@@ -686,12 +678,12 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
                     dvdDirTail = r30;
                 }
                 for (i = 0; i < n; i++) {
-                    if (ents->b == 1 && strcmp(ents->name, (const char *) &lbl_801FED74) != 0
-                        && strcmp(ents->name, (const char *) &lbl_801FED78) != 0) {
+                    if (ents->b == 1 && strcmp(ents->name, ".") != 0
+                        && strcmp(ents->name, "..") != 0) {
                         MenuNode *t;
                         strcpy(sp18, arg0);
                         strcat(sp18, ents->name);
-                        strcat(sp18, (const char *) &lbl_801FED7C);
+                        strcat(sp18, "/");
                         t = dvdReadDir(sp18, arg1, 1);
                         dvdDirTail->next = t;
                         dvdDirTail = t;

@@ -1,8 +1,8 @@
 /* 0x8000EBC4-0x80010120. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
-#include "auto/text_8000B108.h"
+#include "auto/text_80007778.h"
+#include "auto/text_8000B850.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80013F24.h"
 #include "sysdolphin/baselib/archive.h"
@@ -15,12 +15,14 @@ typedef struct PHead { u32 unk0; s16 count; u32 *pool; u32 unkC; PNode *unk10; P
 typedef struct PLnk { u32 unk0; struct PLnk **unk4; } PLnk;
 typedef struct PRing { u32 unk0; u32 unk4; PLnk *unk8; } PRing;
 typedef struct PFree { struct PFree *next; } PFree;
-extern PHead assetList;
 
 /* Debug reports are compiled out; their arguments are still evaluated. */
 #define SCENE_REPORT (void)
 
 s32 poolCreate(s32 arg0, s32 arg1);
+
+static PHead assetList;
+
 void assetInit(s32 arg0) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
     PHead *h = &assetList;
@@ -323,7 +325,6 @@ static inline Asset *findEntry(const char *name) {
     }
     return NULL;
 }
-
 
 static inline void setExtension(char *path, const char *name, char *newExt) {
     char *ext;

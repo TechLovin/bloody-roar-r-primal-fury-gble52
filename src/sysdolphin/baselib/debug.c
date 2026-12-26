@@ -3,10 +3,10 @@
 #include "sysdolphin/baselib/debug.h"
 #include "dolphin/os.h"
 
-extern char dbgContext[];
-
-extern char lbl_801FF3A8;
 extern void OSFillFPUContext(void *);
+
+static char dbgContext[712];
+static void (*dbgPanicCallback)(const char *, ...);
 
 /* clang-format off */
 /* Saves the registers into dbgContext, an OSContext. Reads the special registers, so it is assembly. */
@@ -59,9 +59,8 @@ asm void dbgSaveContext(void) {
 #pragma dont_inline on
 #pragma peephole off
 void __assert(void *a, int b, void *c) {
-    extern char lbl_801A7BE8[];
-    OSReport(lbl_801A7BE8, c);
-    HSD_Panic(a, b, &lbl_801FF3A8);
+    OSReport("assertion \"%s\" failed", c);
+    HSD_Panic(a, b, "");
 }
 #pragma pop
 
@@ -69,11 +68,9 @@ void __assert(void *a, int b, void *c) {
 #pragma dont_inline on
 #pragma peephole off
 void HSD_Panic(void *a, s32 b, void *c) {
-    extern char lbl_801A7C00[];
-    extern void (*dbgPanicCallback)(const char *, ...);
     if (dbgPanicCallback != NULL) {
         dbgSaveContext();
-        OSReport(lbl_801A7C00, c, a, b);
+        OSReport("%s in %s on line %d.\n", c, a, b);
         dbgPanicCallback(dbgContext);
     }
     OSPanic(a, b, c);

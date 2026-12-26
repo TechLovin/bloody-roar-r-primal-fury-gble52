@@ -2,6 +2,10 @@
 #include "common.h"
 #include "sysdolphin/baselib/random.h"
 
+u32 frameRandSeed = 1;
+u32 renderRandSeed = 0x8000;
+u32 *hsdRandSeedPtr = &frameRandSeed;
+
 s32 HSD_Rand(void) {
     *hsdRandSeedPtr = (*hsdRandSeedPtr * 0x343FD) + 0x269EC3;
     return (u32) *hsdRandSeedPtr >> 0x10U;

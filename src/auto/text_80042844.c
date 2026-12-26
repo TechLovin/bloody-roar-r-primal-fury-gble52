@@ -1,7 +1,8 @@
 /* 0x80042844-0x80046AE8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80006718.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
@@ -18,9 +19,6 @@
 #include "dolphin/mtx.h"
 #include "math.h"
 
-extern char jumptable_8017F3D0[];
-extern f32 lbl_80200708;
-extern f32 lbl_8020070C;
 
 static inline void fightCamGetTargetMtx_norm(Vec_E1D48 *v) {
     f32 l = PSVECMag((Vec *) v);
@@ -105,7 +103,6 @@ void fightCamFindTargets(s32 arg0) {
     }
 }
 
-
 static inline f32 fabsf_80042988(f32 x) {
     return __fabsf(x);
 }
@@ -147,11 +144,10 @@ void fightCamGetUp(s32 arg0, void *arg1) {
 
 void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     typedef struct { f32 x, y, z; } V3f;
-    extern V3f fightCamUp;
     f32 mtx[3][4];
     V3f dir;
     V3f axis;
-    V3f up = fightCamUp;
+    V3f up = { 0.0f, 1.0f, 0.0f };
     V3f diff;
     f32 sp14[1];
     f32 angle;
@@ -187,7 +183,7 @@ void fightCamDolly(s32 arg0, f32 farg0, f32 farg1) {
     f32 sp24[3];
     f32 sp18[3];
     f32 pad;
-    if (lbl_8020070C != farg1) {
+    if (0.0f != farg1) {
         f32 len;
         PSVECSubtract((Vec *) (arg0 + 0xB0), (void *)(arg0 + 0xA4), (Vec *) sp24);
         PSVECNormalize((Vec *) sp24, (Vec *) sp24);
@@ -197,7 +193,6 @@ void fightCamDolly(s32 arg0, f32 farg0, f32 farg1) {
         PSVECSubtract((Vec *) (arg0 + 0xB0), (Vec *) sp24, (void *)(arg0 + 0xA4));
     }
 }
-
 
 static inline void camGetDir(Camera430E8 *cam, CamVec *dir) {
     PSVECSubtract((Vec *) ((s32)&cam->at), (Vec *) &cam->eye, (Vec *) dir);
@@ -446,7 +441,6 @@ void fightCamInterp(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
 }
 
 void fightCamUpdateScript(char *p, s32 unused1) {
-    extern f32 lbl_80200754;
     if (W43(0x50) & 0x100) {
         fightCamGetTargetMtx((f32 *) (p + 0x164), (CamTarget *) W43(0x24), W43(0x1c), W43(0x20), 1);
     } else {
@@ -455,7 +449,7 @@ void fightCamUpdateScript(char *p, s32 unused1) {
     if (W43(0x50) & 1) {
         if (W43(0x50) & 0x800) {
             W43(0x50) &= ~0x800;
-            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x12c)), (s32)(lbl_80200754 * F43(0x128)), F43(0x130));
+            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(182.04445f * F43(0x12c)), (s32)(182.04445f * F43(0x128)), F43(0x130));
             if (W43(0x50) & 8) {
                 PSMTXMultVec((f32 (*)[4]) (p + 0x164), (Vec *) (p + 0x158), (Vec *) (p + 0xe0));
             } else {
@@ -465,7 +459,7 @@ void fightCamUpdateScript(char *p, s32 unused1) {
             }
         }
         if (W43(0x50) & 4) {
-            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x114)), (s32)(lbl_80200754 * F43(0x110)), F43(0x118));
+            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(182.04445f * F43(0x114)), (s32)(182.04445f * F43(0x110)), F43(0x118));
             if (W43(0x50) & 8) {
                 PSMTXMultVec((f32 (*)[4]) (p + 0x164), (Vec *) (p + 0x158), (Vec *) (p + 0xf8));
             } else {
@@ -490,7 +484,7 @@ void fightCamUpdateScript(char *p, s32 unused1) {
     if (W43(0x50) & 0x10) {
         if (W43(0x50) & 0x1000) {
             W43(0x50) &= ~0x1000;
-            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x138)), (s32)(lbl_80200754 * F43(0x134)), F43(0x13c));
+            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(182.04445f * F43(0x138)), (s32)(182.04445f * F43(0x134)), F43(0x13c));
             if (W43(0x50) & 0x80) {
                 PSMTXMultVec((f32 (*)[4]) (p + 0x164), (Vec *) (p + 0x158), (Vec *) (p + 0xec));
             } else {
@@ -500,7 +494,7 @@ void fightCamUpdateScript(char *p, s32 unused1) {
             }
         }
         if (W43(0x50) & 0x40) {
-            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x120)), (s32)(lbl_80200754 * F43(0x11c)), F43(0x124));
+            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(182.04445f * F43(0x120)), (s32)(182.04445f * F43(0x11c)), F43(0x124));
             if (W43(0x50) & 0x80) {
                 PSMTXMultVec((f32 (*)[4]) (p + 0x164), (Vec *) (p + 0x158), (Vec *) (p + 0x104));
             } else {
@@ -568,10 +562,9 @@ static inline void camPrintDir(CamDebug *cam, CamVec *v, char *fmt) {
 }
 
 void fightCamDebugDraw(CamDebug *cam, s32 arg1) {
-    char *s = jumptable_8017F3D0;
     f32 a[3];
     f32 b[3];
-    dbgPrintf(s + 0x1C, cam->unk1C, cam->unk20);
+    dbgPrintf("BONE %d,%d\n", cam->unk1C, cam->unk20);
     dbgDrawAxes(0, cam->mtx, 5.0f);
     if (cam->flags & 1) {
         a[0] = ((f32 *)&cam->eyeStart)[0]; a[1] = ((f32 *)&cam->eyeStart)[1]; a[2] = ((f32 *)&cam->eyeStart)[2];
@@ -583,8 +576,8 @@ void fightCamDebugDraw(CamDebug *cam, s32 arg1) {
         a[0] = ((f32 *)&cam->eyeEnd)[0]; a[1] = ((f32 *)&cam->eyeEnd)[1]; a[2] = ((f32 *)&cam->eyeEnd)[2];
         b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
         primAddLine(a, b, 0x808080FF, 0x808080FF, 6, 0x17);
-        dbgPrintf(s + 0x28, -cam->eyeAngle.x, -cam->eyeAngle.y, 10.0f * cam->eyeAngle.z);
-        camPrintDir(cam, &cam->eye, s + 0x4C);
+        dbgPrintf("CAM ANG%4.2f DIR%4.2f DIST%4.2f\n", -cam->eyeAngle.x, -cam->eyeAngle.y, 10.0f * cam->eyeAngle.z);
+        camPrintDir(cam, &cam->eye, "    ANG%4.2f DIR%4.2f DIST%4.2f\n");
     }
     if (cam->flags & 0x10) {
         a[0] = ((f32 *)&cam->atEnd)[0]; a[1] = ((f32 *)&cam->atEnd)[1]; a[2] = ((f32 *)&cam->atEnd)[2];
@@ -593,11 +586,11 @@ void fightCamDebugDraw(CamDebug *cam, s32 arg1) {
         a[0] = ((f32 *)&cam->at)[0]; a[1] = ((f32 *)&cam->at)[1]; a[2] = ((f32 *)&cam->at)[2];
         b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
         primAddLine(a, b, 0x808000FF, 0x808000FF, 6, 0x17);
-        dbgPrintf(s + 0x70, -cam->atAngle.x, -cam->atAngle.y, 10.0f * cam->atAngle.z);
-        camPrintDir(cam, &cam->at, s + 0x4C);
+        dbgPrintf("TAR ANG%4.2f DIR%4.2f DIST%4.2f\n", -cam->atAngle.x, -cam->atAngle.y, 10.0f * cam->atAngle.z);
+        camPrintDir(cam, &cam->at, "    ANG%4.2f DIR%4.2f DIST%4.2f\n");
     }
-    dbgPrintf(s + 0x94, cam->no);
-    dbgPrintf(s + 0xA0, 0.0054931640625f * cam->fov);
+    dbgPrintf("FLAG %08x ", cam->no);
+    dbgPrintf("ANG%4.2f\n", 0.0054931640625f * cam->fov);
 }
 
 s32 fightCamCheckTargets(Fn4463C *a, char *b, char *c) {
@@ -629,7 +622,7 @@ s32 fightCamCheckTargets(Fn4463C *a, char *b, char *c) {
     }
     if (((*(u32 *)(b + 0x120) & 0x40000000) && (*(u32 *)(c + 0x120) & 0x100000)) ||
         ((*(u32 *)(c + 0x120) & 0x40000000) && (*(u32 *)(b + 0x120) & 0x100000))) {
-        if (!(a->flags & 0x600) && lbl_80200708 == a->eyeHeightScale && a->i48 == 0 && !(a->flags & 0x100)) {
+        if (!(a->flags & 0x600) && 1.0f == a->eyeHeightScale && a->i48 == 0 && !(a->flags & 0x100)) {
             a->flags |= 0x110;
             if ((*(u32 *)(b + 0x124) & 0x40000) || (*(u32 *)(c + 0x124) & 0x40000)) {
                 if ((HSD_Rand() >> 8) & 1) {
@@ -654,7 +647,7 @@ s32 fightCamCheckTargets(Fn4463C *a, char *b, char *c) {
         if (a->flags & 0x100) {
             a->flags &= 0xFFFFFEFF;
             fightCamReset(a, 0);
-            a->eyeHeightScale = lbl_80200708;
+            a->eyeHeightScale = 1.0f;
             a->i48 = 0;
         }
     }
@@ -957,7 +950,7 @@ void fightCamSetMode(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x44) = 0;
     M2C_FIELD(arg0, s32 *, 0x48) = 0;
     M2C_FIELD(arg0, s32 *, 0x4C) = 0;
-    z = lbl_80200708;
+    z = 1.0f;
     M2C_FIELD(arg0, f32 *, 0x34) = z;
     M2C_FIELD(arg0, f32 *, 0x30) = z;
     M2C_FIELD(arg0, f32 *, 0x38) = z;
@@ -1108,11 +1101,11 @@ void fightCamApplyAll(char *p, HSD_CObj *cobj) {
     f32 f = *(f32 *)(p + 0x54);
     f32 s;
     if (*(u32 *)p & 0x10000) {
-        f = lbl_80200708;
+        f = 1.0f;
     }
     if (*(u32 *)p & 0x10) {
         *(u32 *)p &= ~0x10;
-        f = lbl_80200708;
+        f = 1.0f;
     }
     if (*(u32 *)p & 8) {
         fightCamApplyZoom(cobj, p + 0xA4, p + 0xB0, *(s32 *)(p + 0x40), *(s32 *)(p + 0x94), f);
@@ -1134,40 +1127,37 @@ void fightCamApplyAll(char *p, HSD_CObj *cobj) {
     }
 }
 
-extern f32 lbl_80200764;
 
 #pragma push
 #pragma opt_common_subs off
 void fightCamPrint(u8 *arg0, s32 unused1) {
-    char *s = jumptable_8017F3D0;
     if (arg0 != NULL) {
         HSD_CObj *h;
         f32 f;
         f32 *p;
-        dbgPrintf(s + 0xAC, *(s32 *)(arg0 + 0), *(s32 *)(arg0 + 4), *(s32 *)(arg0 + 8), *(s32 *)(arg0 + 0x10), *(s32 *)(arg0 + 0x14), *(s32 *)(arg0 + 0x1C), *(s32 *)(arg0 + 0x20));
-        dbgPrintf(s + 0xDC, *(s32 *)(arg0 + 0x50), *(f32 *)(arg0 + 0x58), *(f32 *)(arg0 + 0x54), lbl_80200764 * *(s32 *)(arg0 + 0x94), lbl_80200764 * camGetAngleY(0));
-        dbgPrintf(s + 0x110, *(f32 *)(arg0 + 0xA4), *(f32 *)(arg0 + 0xA8), *(f32 *)(arg0 + 0xAC));
-        dbgPrintf(s + 0x128, *(f32 *)(arg0 + 0xB0), *(f32 *)(arg0 + 0xB4), *(f32 *)(arg0 + 0xB8));
+        dbgPrintf("FLAG%x mode%d step%d no%d camera%x bone%d,%d\n", *(s32 *)(arg0 + 0), *(s32 *)(arg0 + 4), *(s32 *)(arg0 + 8), *(s32 *)(arg0 + 0x10), *(s32 *)(arg0 + 0x14), *(s32 *)(arg0 + 0x1C), *(s32 *)(arg0 + 0x20));
+        dbgPrintf("M_FLAG%x M_SPD%4.2f M_RATE%4.2f ANG%4.2f ROLL%4.2f\n", *(s32 *)(arg0 + 0x50), *(f32 *)(arg0 + 0x58), *(f32 *)(arg0 + 0x54), 0.005493164f * *(s32 *)(arg0 + 0x94), 0.005493164f * camGetAngleY(0));
+        dbgPrintf("POS%4.2f,%4.2f,%4.2f\n", *(f32 *)(arg0 + 0xA4), *(f32 *)(arg0 + 0xA8), *(f32 *)(arg0 + 0xAC));
+        dbgPrintf("TAR%4.2f,%4.2f,%4.2f\n", *(f32 *)(arg0 + 0xB0), *(f32 *)(arg0 + 0xB4), *(f32 *)(arg0 + 0xB8));
         h = camGetCObj(0);
         f = HSD_CObjGetFov(h);
-        dbgPrintf(s + 0x140);
+        dbgPrintf("VIEW MTX\n");
         p = (f32 *) HSD_CObjGetViewingMtxPtr(h);
-        dbgPrintf(s + 0x14C, p[0], p[1], p[2], p[3]);
-        dbgPrintf(s + 0x14C, p[4], p[5], p[6], p[7]);
-        dbgPrintf(s + 0x14C, p[8], p[9], p[10], p[11]);
-        dbgPrintf(s + 0x168);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[4], p[5], p[6], p[7]);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[8], p[9], p[10], p[11]);
+        dbgPrintf("INV VIEW MTX\n");
         p = (f32 *) HSD_CObjGetInvViewingMtxPtr(h);
-        dbgPrintf(s + 0x14C, p[0], p[1], p[2], p[3]);
-        dbgPrintf(s + 0x14C, p[4], p[5], p[6], p[7]);
-        dbgPrintf(s + 0x14C, p[8], p[9], p[10], p[11]);
-        dbgPrintf(s + 0x178, f);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[0], p[1], p[2], p[3]);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[4], p[5], p[6], p[7]);
+        dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", p[8], p[9], p[10], p[11]);
+        dbgPrintf("FOV %4.2f\n", f);
     }
 }
 #pragma pop
 
 void fightCamShake(s32 arg0, s32 arg1) {
     s32 v = arg0;
-    f32 z;
     f32 *p;
     sysWork.msgArgs[0] = 2;
     if (arg1 < 0) {
@@ -1175,21 +1165,18 @@ void fightCamShake(s32 arg0, s32 arg1) {
         if (v >= 0x320) {
             v = 0x320;
         }
-        z = lbl_8020070C;
         p = &sysWork.workVec[0].x;
-        p[0] = z;
+        p[0] = 0.0f;
         p[1] = 0.1 * (f32) (v / 48);
-        p[2] = z;
+        p[2] = 0.0f;
     } else {
         sysWork.msgArgs[1] = 1;
         sysWork.workVec[0].x = 0.1 * (f32) (arg0 / 3);
-        z = lbl_8020070C;
-        sysWork.workVec[0].y = z;
-        sysWork.workVec[0].z = z;
+        sysWork.workVec[0].y = 0.0f;
+        sysWork.workVec[0].z = 0.0f;
     }
     taskSendAll(0x400);
 }
-
 
 /* Joint index, or -1 when the model doesn't have that joint. */
 static inline s32 camCheckJoint(Model *model, s32 idx) {
@@ -1429,7 +1416,7 @@ f32 stageGetFighterDepth(void *arg0) {
     r1 = fightCamGetTargetPos(arg0, o1, a);
     r2 = fightCamGetTargetPos(arg0, o2, b);
     if (r1 == 0 && r2 == 0) {
-        f32 z = lbl_8020070C;
+        f32 z = 0.0f;
         f32 *p = a;
         MtxPtr m = t30->view_mtx;
         a[0] = z;

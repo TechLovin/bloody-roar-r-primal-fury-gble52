@@ -15,13 +15,6 @@
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 
-extern char lbl_801A6D68[];
-extern char lbl_801FF258;
-extern HSD_ObjAllocData robjAllocData;
-extern HSD_ObjAllocData rvalueAllocData;
-extern s32 lbl_801FF260;
-extern s32 lbl_801FF268;
-
 #define ROBJ_TYPE 0x70000000
 #define ROBJ_TYPE_EXP 0x00000000
 #define ROBJ_TYPE_JOBJ 0x10000000
@@ -30,6 +23,13 @@ extern s32 lbl_801FF268;
 #define ROBJ_TYPE_IKHINT 0x40000000
 #define ROBJ_ACTIVE 0x80000000
 #define ROBJ_SUBTYPE 0x0FFFFFFF
+
+static char lbl_801A6D68[11] = "rp->u.jobj";
+static char lbl_801FF258 = 114;
+static HSD_ObjAllocData robjAllocData;
+static HSD_ObjAllocData rvalueAllocData;
+static f32 *robjExpArgs;
+static u32 robjExpArgsMax;
 
 /* 1 / sqrt(x), guarded against x == 0 */
 static inline f32 robj_rsqrtf(f32 x) {
@@ -71,7 +71,7 @@ static inline u32 robjGetSubtype(HSD_RObj *robj) {
 static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
     BOOL ret;
     if (jobj == NULL) {
-        __assert(&lbl_801FF260, 0x232, &lbl_801FF268);
+        __assert("jobj.h", 0x232, "jobj");
     }
     ret = 0;
     if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
@@ -228,8 +228,7 @@ void HSD_RObjAddAnimAll(HSD_RObj *robj, HSD_RObjAnimJoint *anim) {
 }
 
 s32 HSD_RObjGetGlobalPosition(HSD_RObj *robj, s32 id, Vec *pos) {
-    extern Vec lbl_8017B390;
-    Vec sum = lbl_8017B390;
+    Vec sum = { 0.0f, 0.0f, 0.0f };
     HSD_RObj *p;
     s32 n = 0;
     if (robj == NULL) {
@@ -238,7 +237,7 @@ s32 HSD_RObjGetGlobalPosition(HSD_RObj *robj, s32 id, Vec *pos) {
     for (p = robj; p != NULL; p = p->next) {
         if (robjIsType(p, ROBJ_TYPE_JOBJ) && robjIsActive(p) && id == robjGetSubtype(p)) {
             if (p->u.jobj == NULL) {
-                __assert(&lbl_801FF258, 0x1F2, lbl_801A6D68);
+                __assert("robj.c", 0x1F2, "rp->u.jobj");
             }
             HSD_JObjSetupMatrix(p->u.jobj);
             n++;
@@ -283,11 +282,9 @@ void set_dirup_matrix(Vec *dir, Vec *up, Vec *scale, void *obj, HSD_ObjUpdateFun
     update_func(obj, 0x37, NULL);
 }
 
-extern Vec lbl_8017B39C;
-extern Vec lbl_8017B3A8;
 void resolveCnsDirUp(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_func) {
-    Vec scale = lbl_8017B39C;
-    Vec up = lbl_8017B3A8;
+    Vec scale = { 1.0f, 1.0f, 1.0f };
+    Vec up = { 0.0f, 1.0f, 0.0f };
     Vec dir;
     Vec pos;
     f32 d;
@@ -318,7 +315,7 @@ void resolveCnsDirUp(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_fu
 /* jobj.h inline: world matrix of a joint, brought up to date first */
 static inline MtxPtr robj_getJObjMtx(HSD_JObj *jobj) {
     if (jobj == NULL) {
-        __assert(&lbl_801FF260, 0x476, &lbl_801FF268);
+        __assert("jobj.h", 0x476, "jobj");
     }
     jobjSetupDirtyMtx(jobj);
     return jobj->mtx;
@@ -350,9 +347,9 @@ static inline HSD_RObj *robj_getByType(HSD_RObj *list, u32 type, u32 id) {
     return NULL;
 }
 
+static s32 lbl_801A6D74[3] = { 50, 51, 52 };
+
 void robjUpdateRot(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_func) {
-    extern char lbl_801FF270;
-    extern s32 lbl_801A6D74[];
     Mtx mtx;
     HSD_RObj *ref;
     Vec v;
@@ -360,7 +357,7 @@ void robjUpdateRot(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_func
     s32 i;
 
     if (jobj == NULL) {
-        __assert(&lbl_801FF258, 0x276, &lbl_801FF270);
+        __assert("robj.c", 0x276, "obj");
     }
     ref = robj_getByType(robj, ROBJ_TYPE_JOBJ, 4);
     if (ref != NULL) {
@@ -401,7 +398,7 @@ void resolveLimits(HSD_RObj *robj, void *obj, HSD_ObjUpdateFunc update_func) {
     BOOL changed = 0;
     HSD_RObj *p;
     if (obj == NULL) {
-        __assert(&lbl_801FF258, 0x29E, &lbl_801FF268);
+        __assert("robj.c", 0x29E, "jobj");
     }
     if (robjFindType(robj, ROBJ_TYPE_LIMIT) == NULL) {
         return;
@@ -502,7 +499,6 @@ void HSD_RObjResolveRefsAll(HSD_RObj *robj, HSD_RObjDesc *desc) {
 }
 
 HSD_RObj *HSD_RObjLoadDesc(HSD_RObjDesc *desc) {
-    extern char lbl_801A6DF8[];
     HSD_RObj *robj;
     if (desc != NULL) {
         s32 subtype;
@@ -535,7 +531,7 @@ HSD_RObj *HSD_RObjLoadDesc(HSD_RObjDesc *desc) {
         case ROBJ_TYPE_JOBJ:
             break;
         default:
-            HSD_Panic(&lbl_801FF258, 0x37D, lbl_801A6DF8);
+            HSD_Panic("robj.c", 0x37D, "unexpected type of robj.\n");
             break;
         }
         return robj;
@@ -564,10 +560,9 @@ void HSD_RObjRemoveAll(HSD_RObj *robj) {
 }
 
 HSD_RObj *HSD_RObjAlloc(void) {
-    extern char lbl_801FF274;
     HSD_RObj *robj = HSD_ObjAlloc(&robjAllocData);
     if (robj == NULL) {
-        __assert(&lbl_801FF258, 0x3C5, &lbl_801FF274);
+        __assert("robj.c", 0x3C5, "new");
     }
     memset(robj, 0, sizeof(HSD_RObj));
     return robj;
@@ -578,10 +573,6 @@ void HSD_RObjFree(HSD_RObj *robj) {
 }
 
 void expEvaluate(HSD_Exp *exp, u32 type, void *obj, HSD_ObjUpdateFunc update_func) {
-    extern f32 *robjExpArgs;
-    extern u32 robjExpArgsMax;
-    extern char lbl_801A6E2C[];
-    extern M2C_UNK lbl_801FF278;
     Vec scale;
     s32 pad2;
     Vec rotate;
@@ -608,15 +599,15 @@ void expEvaluate(HSD_Exp *exp, u32 type, void *obj, HSD_ObjUpdateFunc update_fun
         robjExpArgs = (f32 *) HSD_MemAlloc(robjExpArgsMax * 4);
     }
     if (robjExpArgsMax < exp->nb_args) {
-        OSReport(lbl_801A6E2C, exp->nb_args, robjExpArgsMax);
-        HSD_Panic(&lbl_801FF258, 0x41B, &lbl_801FF278);
+        OSReport("Number of argment of expression exceeds the argument buffer\nsize. (requested num of arg %d, allocated %d)\n", exp->nb_args, robjExpArgsMax);
+        HSD_Panic("robj.c", 0x41B, "");
     }
     args = robjExpArgs;
     rvalue = exp->rvalue;
     for (; rvalue != NULL; rvalue = rvalue->next) {
         jobj = rvalue->jobj;
         if (jobj == NULL) {
-            __assert(&lbl_801FF258, 0x424, &lbl_801FF268);
+            __assert("robj.c", 0x424, "jobj");
         }
         HSD_JObjSetupMatrix(rvalue->jobj);
         for (bit = 1; bit != 0 && (u32) bit <= rvalue->flags; bit <<= 1) {
@@ -674,10 +665,9 @@ void HSD_RvalueRemoveAll(HSD_Rvalue *rvalue) {
 }
 
 static inline HSD_Rvalue *HSD_RvalueAlloc(void) {
-    extern char lbl_801FF27C;
     HSD_Rvalue *rvalue = HSD_ObjAlloc(&rvalueAllocData);
     if (rvalue == NULL) {
-        __assert(&lbl_801FF258, 0x485, &lbl_801FF27C);
+        __assert("robj.c", 0x485, "rvalue");
     }
     memset(rvalue, 0, sizeof(HSD_Rvalue));
     return rvalue;

@@ -38,6 +38,8 @@ typedef struct ScrMat {
     f32 *unk7C;
 } ScrMat;
 
+static s32 scrAttackPower[2];
+static u32 *lbl_801FF5A8;
 
 static inline f32 scrAbs(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
@@ -63,7 +65,6 @@ static inline void scrSetMatLoop(ScrMat *mat, u8 mode) {
         mat->unk4 |= 0x80000;
     }
 }
-
 
 u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
     s32 *a;
@@ -296,8 +297,6 @@ u32 *scrOpFade(Script *vm, ScrThread *thread, u32 *p) {
     extern void fadeTo(u8, f32, f32);
     extern void fadeFromTo(u8, f32, f32, f32);
     extern s32 fadeFlagsTest(s16);
-    extern s32 scrAttackPower[2];
-    extern u32 *lbl_801FF5A8;
     Chr *self;
     Chr *other;
     u32 w;

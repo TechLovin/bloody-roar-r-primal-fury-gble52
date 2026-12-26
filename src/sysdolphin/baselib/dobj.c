@@ -6,15 +6,14 @@
 #include "sysdolphin/baselib/dobj.h"
 #include "sysdolphin/baselib/mobj.h"
 #include "sysdolphin/baselib/pobj.h"
+
+void DObjInfoInit(void);
+
+static HSD_DObjInfo hsdDObj = { DObjInfoInit };
 #include "dolphin/os.h"
 
-extern char hsdDObj[];
-extern HSD_ClassInfo *dobjDefaultClass;
-extern HSD_DObj *dobjCurrent;
-extern char lbl_801A53E8[];
-extern s32 lbl_801FF030;
-extern s32 lbl_801FF038;
-extern s32 lbl_801FF03C;
+static HSD_ClassInfo *dobjDefaultClass;
+static HSD_DObj *dobjCurrent;
 
 void HSD_DObjSetCurrent(HSD_DObj *dobj) {
     dobjCurrent = dobj;
@@ -96,12 +95,40 @@ s32 DObjLoad(HSD_DObj *dobj, HSD_DObjDesc *desc) {
             HSD_DObjModifyFlags(dobj, 4, 0xE);
             break;
         default:
-            OSReport(lbl_801A53E8, dobj->mobj->rendermode);
-            HSD_Panic(&lbl_801FF030, 0x13F, &lbl_801FF038);
+            OSReport("mobj has unexpected blending flags (0x%x).", dobj->mobj->rendermode);
+            HSD_Panic("dobj.c", 0x13F, "");
             break;
         }
     }
     return 0;
+}
+
+/* not in the game, but its assert string is; GUESS: the line number */
+void HSD_DObjSetDefaultClass(HSD_DObjInfo *info) {
+    if (info != NULL) {
+        HSD_ASSERT("dobj.c", 0, hsdIsDescendantOf(info, &hsdDObj));
+    }
+    dobjDefaultClass = HSD_CLASS_INFO(info);
+}
+
+/* not in the game, but its assert string is; GUESS: name, as in Melee, and code */
+void HSD_DObjRemovePObj(HSD_DObj *dobj, HSD_PObj *pobj) {
+    HSD_PObj **p;
+
+    for (p = &dobj->pobj; *p != NULL; p = &(*p)->next) {
+        if (*p == pobj) {
+            *p = pobj->next;
+            return;
+        }
+    }
+    OSReport("can not find specified pobj in link.\n");
+    HSD_Panic("dobj.c", 0, "can not find specified pobj in link.");
+}
+
+/* not in the game, but its assert string is; GUESS: name and code */
+void HSD_DObjRemoveMObj(HSD_DObj *dobj, HSD_MObj *mobj) {
+    HSD_ASSERT("dobj.c", 0, dobj->mobj == mobj);
+    dobj->mobj = NULL;
 }
 
 HSD_DObj *HSD_DObjLoadDesc(HSD_DObjDesc *desc) {
@@ -116,7 +143,7 @@ HSD_DObj *HSD_DObjLoadDesc(HSD_DObjDesc *desc) {
     } else {
         dobj = hsdNew(info);
         if (dobj == NULL) {
-            __assert(&lbl_801FF030, 0x181, &lbl_801FF03C);
+            __assert("dobj.c", 0x181, "dobj");
         }
     }
     HSD_DOBJ_METHOD(dobj)->load(dobj, desc);
@@ -133,9 +160,9 @@ void HSD_DObjRemoveAll(HSD_DObj *dobj) {
 }
 
 HSD_DObj *HSD_DObjAlloc(void) {
-    HSD_DObj *dobj = hsdNew(dobjDefaultClass != NULL ? dobjDefaultClass : HSD_CLASS_INFO(hsdDObj));
+    HSD_DObj *dobj = hsdNew(dobjDefaultClass != NULL ? dobjDefaultClass : HSD_CLASS_INFO(&hsdDObj));
     if (dobj == NULL) {
-        __assert(&lbl_801FF030, 0x214, &lbl_801FF03C);
+        __assert("dobj.c", 0x214, "dobj");
     }
     return dobj;
 }
@@ -193,20 +220,20 @@ void DObjRelease(void *self) {
     HSD_MObjRemove(dobj->mobj);
     HSD_PObjRemoveAll(dobj->pobj);
     HSD_AObjRemove(dobj->aobj);
-    HSD_PARENT_INFO(hsdDObj)->release(self);
+    HSD_PARENT_INFO(&hsdDObj)->release(self);
 }
 
 void DObjAmnesia(HSD_ClassInfo *info) {
     if (info == dobjDefaultClass) {
         dobjDefaultClass = NULL;
     }
-    HSD_PARENT_INFO(hsdDObj)->amnesia(info);
+    HSD_PARENT_INFO(&hsdDObj)->amnesia(info);
 }
 
 void DObjInfoInit(void) {
-    hsdInitClassInfo(hsdDObj, &hsdClass, hsdDObj + 0xFC, hsdDObj + 0x114, sizeof(HSD_DObjInfo), sizeof(HSD_DObj));
-    HSD_CLASS_INFO(hsdDObj)->release = DObjRelease;
-    HSD_CLASS_INFO(hsdDObj)->amnesia = DObjAmnesia;
-    ((HSD_DObjInfo *) hsdDObj)->disp = HSD_DObjDisp;
-    ((HSD_DObjInfo *) hsdDObj)->load = DObjLoad;
+    hsdInitClassInfo(&hsdDObj, &hsdClass, "sysdolphin_base_library", "hsd_dobj", sizeof(HSD_DObjInfo), sizeof(HSD_DObj));
+    HSD_CLASS_INFO(&hsdDObj)->release = DObjRelease;
+    HSD_CLASS_INFO(&hsdDObj)->amnesia = DObjAmnesia;
+    hsdDObj.disp = HSD_DObjDisp;
+    hsdDObj.load = DObjLoad;
 }

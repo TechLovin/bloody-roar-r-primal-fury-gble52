@@ -1,14 +1,65 @@
-/* 0x8003AA6C-0x8003B800. Original file name unknown; boundaries from constant pools. */
+/* 0x8003A81C-0x8003B800. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_80006718.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_80010120.h"
 #include "auto/text_8001E430.h"
 #include "auto/text_80022F58.h"
-#include "auto/text_800393D8.h"
-#include "auto/text_8003AA6C.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80042844.h"
+#include "auto/text_80046AE8.h"
+#include "dolphin/mtx.h"
+
+static u16 inputDefaultButtons[8] = { 16, 32, 64, 640, 2048, 4096, 8192, 0 };
+
+void inputResetConfig(s32 arg0) {
+    u16 *s = inputDefaultButtons;
+    u16 *d = (u16 *)&saveData;
+    int j;
+    for (j = 0; j < 8; j++) d[0x48A + j] = s[j];
+    for (j = 0; j < 8; j++) d[0x492 + j] = s[j];
+    for (j = 0; j < 8; j++) d[0x49A + j] = s[j];
+    for (j = 0; j < 8; j++) d[0x4A2 + j] = s[j];
+}
+
+u16 inputMapButtons(void *p, s32 arg1) {
+    u16 *arg0 = p;
+    u16 var_r0 = 0;
+    if (dbgOptions[0] != 0) {
+        if (arg1 & 0x80000) var_r0 |= 1;
+        if (arg1 & 0x40000) var_r0 |= 2;
+        if (arg1 & 0x10000) var_r0 |= 4;
+        if (arg1 & 0x20000) var_r0 |= 8;
+    } else {
+        if (arg1 & 0x80002) var_r0 |= 1;
+        if (arg1 & 0x40001) var_r0 |= 2;
+        if (arg1 & 0x10008) var_r0 |= 4;
+        if (arg1 & 0x20004) var_r0 |= 8;
+        if (arg1 & 0x10) var_r0 |= arg0[6];
+    }
+    if (arg1 & 0x200) var_r0 |= arg0[0];
+    if (arg1 & 0x100) var_r0 |= arg0[1];
+    if (arg1 & 0x400) var_r0 |= arg0[2];
+    if (arg1 & 0x800) var_r0 |= arg0[3];
+    if (arg1 & 0x40) var_r0 |= arg0[4];
+    if (arg1 & 0x20) var_r0 |= arg0[5];
+    return var_r0;
+}
+
+void inputClear(Chr *arg0) {
+    arg0->padPrev = 0;
+    arg0->padHeld = 0;
+    arg0->padPressed = 0;
+    arg0->padNew = 0;
+    arg0->padReleased = 0;
+    arg0->padRecent = 0;
+    arg0->padRepeat = 0;
+    arg0->padHolding = 0;
+}
 
 static inline void inputClearHistory(Chr *p) {
     ChrInput *h = &p->input;

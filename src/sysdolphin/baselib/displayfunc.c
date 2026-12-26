@@ -25,25 +25,18 @@ typedef struct HSD_ZList {
     /* 0x44 */ struct HSD_ZList *next;
 } HSD_ZList;
 
-extern Vec lbl_801A69E0[3];
-extern Vec lbl_801A69EC;
-extern char lbl_801A6A04[];
-extern char lbl_801A6A14[];
-extern u8 lbl_801FF18C;
-extern u8 lbl_801FF194;
-extern u8 lbl_801FF198;
-extern HSD_JObjSPtclCallback jobjSPtclCallback;
-extern HSD_ObjAllocData zlistAllocData;
-extern s32 zlistEnabled;
-extern s32 zlistSortEnabled;
-extern s32 zlistTexEdgeCount;
-extern s32 zlistXluCount;
-extern HSD_ZList *zlistTop;
-extern HSD_ZList *zlistTexEdgeTop;
-extern HSD_ZList *zlistXluTop;
-extern HSD_ZList **zlistBottom;
-extern HSD_ZList **zlistTexEdgeBottom;
-extern HSD_ZList **zlistXluBottom;
+static HSD_ObjAllocData zlistAllocData;
+static HSD_JObjSPtclCallback jobjSPtclCallback;
+static s32 zlistEnabled;
+static s32 zlistSortEnabled;
+static HSD_ZList *zlistTop;
+static HSD_ZList *zlistTexEdgeTop;
+static s32 zlistTexEdgeCount;
+static HSD_ZList *zlistXluTop;
+static s32 zlistXluCount;
+static HSD_ZList **zlistBottom = &zlistTop;
+static HSD_ZList **zlistTexEdgeBottom = &zlistTexEdgeTop;
+static HSD_ZList **zlistXluBottom = &zlistXluTop;
 
 void HSD_ZListInitAllocData(void) {
     HSD_ObjAllocInit(&zlistAllocData, sizeof(HSD_ZList), 4);
@@ -77,6 +70,10 @@ static inline f32 mtx_col_len(Mtx m, s32 col) {
     return sqrt_inl(m[2][col] * m[2][col] + (m[1][col] * m[1][col] + m[0][col] * m[0][col]));
 }
 
+static Vec billboardAxisV = { 0.0f, 0.0f, 1.0f };
+static Vec billboardAxisH = { 0.0f, 1.0f, 0.0f };
+static Vec billboardAxis = { 0.0f, 0.0f, 1.0f };
+
 void mkVBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx) {
     Vec pos;
     Vec ax;
@@ -94,7 +91,7 @@ void mkVBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx) {
     if (jobj->flags & 0x2000) {
         PSVECCrossProduct(&pos, &ay, &ax);
     } else {
-        PSVECCrossProduct(&ay, lbl_801A69E0, &ax);
+        PSVECCrossProduct(&ay, &billboardAxisV, &ax);
     }
     PSVECCrossProduct(&ax, &ay, &az);
     a /= PSVECMag(&ax);
@@ -134,7 +131,7 @@ void mkHBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx) {
         up.z = pos.z * (-pos.y / up.y);
         PSVECCrossProduct(&ax, &up, &az);
     } else {
-        PSVECCrossProduct(&ax, &lbl_801A69EC, &az);
+        PSVECCrossProduct(&ax, &billboardAxisH, &az);
     }
     PSVECCrossProduct(&az, &ax, &ay);
     a /= PSVECMag(&ay);
@@ -154,7 +151,6 @@ void mkHBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx) {
 }
 
 void mkBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx) {
-    Vec *consts = lbl_801A69E0;
     Vec ax;
     Vec ay;
     Vec pos;
@@ -175,9 +171,9 @@ void mkBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx) {
         az = &pos;
         b /= -PSVECMag(az);
     } else {
-        PSVECCrossProduct(&ay, &consts[2], &ax);
-        PSVECCrossProduct(&consts[2], &ax, &ay);
-        az = &consts[2];
+        PSVECCrossProduct(&ay, &billboardAxis, &ax);
+        PSVECCrossProduct(&billboardAxis, &ax, &ay);
+        az = &billboardAxis;
         b /= PSVECMag(az);
     }
     a /= PSVECMag(&ax);
@@ -224,7 +220,7 @@ void HSD_JObjMakePositionMtx(HSD_JObj *jobj, Mtx vmtx, Mtx pmtx) {
             PSMTXConcat(q, r, pmtx);
             return;
         default:
-            HSD_Panic(lbl_801A6A04, 0x142, lbl_801A6A14);
+            HSD_Panic("displayfunc.c", 0x142, "unkown type of billboard.\n");
             return;
         }
     } else {
@@ -247,7 +243,7 @@ f32 dispSqrtf(f32 d) {
 
 static inline HSD_JObj *HSD_JObjFindSkeleton(HSD_JObj *jobj) {
     if (jobj == NULL) {
-        __assert(lbl_801A6A04, 0x156, &lbl_801FF18C);
+        __assert("displayfunc.c", 0x156, "jobj");
     }
     while (jobj != NULL) {
         if (jobj->flags & 3) {
@@ -266,7 +262,7 @@ MtxPtr _HSD_mkEnvelopeModelNodeMtx(HSD_JObj *jobj, Mtx mtx) {
     }
     skel = HSD_JObjFindSkeleton(jobj);
     if (skel == NULL) {
-        __assert(lbl_801A6A04, 0x1A6, &lbl_801FF194);
+        __assert("displayfunc.c", 0x1A6, "x");
     }
     if (skel == jobj) {
         PSMTXInverse(skel->envelopemtx, mtx);
@@ -283,7 +279,7 @@ MtxPtr _HSD_mkEnvelopeModelNodeMtx(HSD_JObj *jobj, Mtx mtx) {
 static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
     BOOL result;
     if (jobj == NULL) {
-        __assert(&lbl_801FF198, 0x232, &lbl_801FF18C);
+        __assert("jobj.h", 0x232, "jobj");
     }
     result = FALSE;
     if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
@@ -503,3 +499,9 @@ void HSD_JObjDisp(HSD_JObj *jobj, Mtx vmtx, u32 flags, u32 rendermode) {
 void HSD_JObjSetSPtclCallback(HSD_JObjSPtclCallback cb) {
     jobjSPtclCallback = cb;
 }
+
+/* Nothing in the game uses this table; GUESS: that it belongs to this file, and its type. */
+s32 displayfuncUnusedTable[36] = {
+    0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+};

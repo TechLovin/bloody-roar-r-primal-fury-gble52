@@ -1,7 +1,7 @@
 /* 0x800EB0AC-0x800EBEF4. HVQM4 read thread and its buffers. The assert in hvqmReadThread names this file; the start comes from its own .bss block (hvqmReadOSThread). */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "game/exhvqm4read.h"
 #include "game/hvqm_player.h"
 #include "dolphin/dvd.h"
@@ -9,6 +9,11 @@
 #include "string.h"
 
 #define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
+
+static u8 *hvqmReadBuffer;
+static s32 hvqmReadNext;
+static s32 hvqmReadPos;
+static s32 hvqmReadLength;
 
 /* First read buffer in the given state. */
 static inline MovieReadBlock *findBuffer(u16 state) {
@@ -29,7 +34,6 @@ static char hvqmReadMutex[0x18];
 static char hvqmReadName[0x40];
 
 void hvqmReadDone(s32 arg0) {
-    extern char hvqmReadDoneQueue[];
     if (arg0 == -1) {
         OSSendMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage) 4, 0);
     } else {
@@ -38,7 +42,6 @@ void hvqmReadDone(s32 arg0) {
 }
 
 s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
-    extern char hvqmReadOSThread[];
     char *b = hvqmReadOSThread;
     MoviePlayer *base = hvqmWork;
     MovieReadBlock *e;
@@ -61,8 +64,6 @@ s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
 }
 
 s32 hvqmReadRelease(s32 arg0) {
-    extern char hvqmReadOSThread[];
-    extern s32 hvqmReadPos;
     char *b = hvqmReadOSThread;
     MoviePlayer *base = hvqmWork;
     MovieReadBlock *e;
@@ -85,14 +86,8 @@ s32 hvqmReadRelease(s32 arg0) {
 }
 
 void hvqmReadThread(void) {
-    extern char hvqmReadOSThread[];
-    extern char lbl_8019E298[];
-    extern char lbl_8019E2A8[];
-    extern u8 *hvqmReadBuffer;
     extern u32 hvqmReadBlockSize;
     extern s32 hvqmReadStatus;
-    extern s32 hvqmReadNext;
-    extern s32 hvqmReadLength;
     extern DVDFileInfo *hvqmReadFile;
     char *b = hvqmReadOSThread;
     MoviePlayer *p = hvqmWork;
@@ -173,7 +168,7 @@ void hvqmReadThread(void) {
             while (OSReceiveMessage((OSMessageQueue *) (b + 0x1310), (OSMessage *) &sp, 1) != 0) {}
             break;
         default:
-            OSPanic(lbl_8019E298, 0x195, lbl_8019E2A8);
+            OSPanic("exhvqm4read.c", 0x195, "Undfined message\n");
             break;
         }
     }
@@ -192,10 +187,6 @@ s32 hvqmReadGetStatus(void) {
 }
 
 s32 hvqmRead(u8 *arg0, s32 arg1) {
-    extern char hvqmReadOSThread[];
-    extern s32 hvqmReadNext;
-    extern s32 hvqmReadPos;
-    extern s32 hvqmReadLength;
     char *b = hvqmReadOSThread;
     MoviePlayer *p = hvqmWork;
     s32 left, n, off;
@@ -234,8 +225,6 @@ s32 hvqmRead(u8 *arg0, s32 arg1) {
 }
 
 s32 hvqmReadStop(OSThread *thread) {
-    extern char hvqmReadDoneQueue[];
-    extern u8 *hvqmReadBuffer;
     extern s32 hvqmReadFile;
     void DVDClose(s32);
     void heapFree(void *, void *);
@@ -255,7 +244,6 @@ s32 hvqmReadStop(OSThread *thread) {
 
 OSThread *hvqmReadStart(MoviePlayer *player, char *name, s32 blockSize, s32 blockCount) {
     extern void heapFree(void *, void *);
-    extern u8 *hvqmReadBuffer;
     extern s32 hvqmReadBlockSize;
     extern s32 hvqmReadStatus;
     extern DVDFileInfo *hvqmReadFile;
@@ -300,8 +288,6 @@ OSThread *hvqmReadStart(MoviePlayer *player, char *name, s32 blockSize, s32 bloc
 }
 
 void hvqmReadInit(void) {
-    extern char hvqmReadOSThread[];
-    extern u8 *hvqmReadBuffer;
     extern s32 hvqmReadFile;
     hvqmReadBuffer = 0;
     hvqmReadBlocks = 0;

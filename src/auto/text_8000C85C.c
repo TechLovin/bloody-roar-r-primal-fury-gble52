@@ -1,10 +1,10 @@
 /* 0x8000B108-0x8000E92C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
-#include "auto/text_8000B108.h"
+#include "auto/text_8000B850.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
 #include "sysdolphin/baselib/class.h"
@@ -17,11 +17,6 @@
 #include "dolphin/os.h"
 #include "string.h"
 
-extern char aramRequest[];
-extern s32 aramFileBase;
-extern u32 aramFileAreaSize;
-extern volatile s32 aramFileBusy;
-
 typedef struct {
     char gpr;
     char fpr;
@@ -30,10 +25,23 @@ typedef struct {
     char *reg_save_area;
 } VaList[1];
 
-
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
-typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
+typedef struct AramFiles {
+    s16 count;
+    s16 max;
+    u32 pos;
+    s32 flags;
+    u32 **pool;
+    PNode head;
+} AramFiles;
 s32 poolCreate(s32 arg0, s32 arg1);
+
+static AramFiles aramFiles;
+static char aramRequest[0x20];
+static u32 aramFilePeak;
+static s32 aramFileBase;
+static u32 aramFileAreaSize;
+static volatile s32 aramFileBusy;
 
 void aramFileSetArea(s32 arg0, s32 arg1) {
     aramFileBase = arg0;
@@ -46,8 +54,7 @@ void aramFileTransferDone(void) {
 
 void aramFileInit(s32 arg0) {
     extern s32 poolCreate(s16, s32);
-    extern char aramFiles[];
-    char *p = aramFiles;
+    char *p = (char *) &aramFiles;
     if (arg0 == 0) {
         char *n;
         *(s32 *)(p + 8) = 0;
@@ -76,15 +83,14 @@ void aramFileInit(s32 arg0) {
 }
 
 s32 aramFileFreeByFlags(u32 arg0, u32 arg1) {
-    extern PHead2 aramFiles;
     PNode *n;
     PNode *next;
     u32 v;
     s32 i = 0;
-    if (aramFiles.unkC == 0) {
+    if (aramFiles.pool == 0) {
         return 0;
     }
-    n = aramFiles.unk18;
+    n = aramFiles.head.next;
     while ((v = (u32)n->item) != 1) {
         u32 *it;
         next = n->next;
@@ -99,8 +105,7 @@ s32 aramFileFreeByFlags(u32 arg0, u32 arg1) {
 }
 
 s32 aramFileFree(u32 *arg0) {
-    extern char aramFiles[];
-    char *p = aramFiles;
+    char *p = (char *) &aramFiles;
     u32 *prev;
     u32 *next;
     u32 *link;
@@ -143,33 +148,21 @@ s32 aramFileLoad(s32 arg0, s32 arg1) {
 }
 
 s32 aramFileSetCacheFlags(s32 arg0) {
-    extern char aramFiles[];
-    s32 old = *(s32 *)(aramFiles + 8);
-    *(s32 *)(aramFiles + 8) = arg0;
+    s32 old = aramFiles.flags;
+    aramFiles.flags = arg0;
     return old;
 }
 
 s32 aramFileCache(s32 a, s32 b, s32 c) {
-    extern char aramFiles[];
     u32 d;
 
-    if ((d = *(u32 *)(aramFiles + 8)) == 0) {
+    if ((d = aramFiles.flags) == 0) {
         return 0;
     }
     return aramFileAdd((const char *) a, (void *) b, c, d);
 }
 
-typedef struct AramFiles {
-    s16 count;
-    s16 max;
-    u32 pos;
-    s32 flags;
-    u32 **pool;
-    PNode head;
-} AramFiles;
 
-AramFiles aramFiles;
-char aramRequest[0x20];
 
 /* Copies size bytes from main memory to offset in the ARAM file area and waits for the transfer. */
 static inline void writeAram(void *buf, u32 offset, u32 size) {
@@ -187,7 +180,6 @@ static inline u32 endOffset(u32 offset, s32 size) {
 
 /* Moves the end of the ARAM file area and keeps track of its peak. */
 static inline void advancePos(s32 size) {
-    extern u32 aramFilePeak;
     aramFiles.pos += size;
     if (aramFilePeak < aramFiles.pos) {
         aramFilePeak = aramFiles.pos;
@@ -212,7 +204,6 @@ static inline s32 addFile(const char *name, void *buf, s32 size, s32 flags) {
 }
 
 s32 aramFileAdd(const char *name, void *buf, s32 size, s32 flags) {
-    extern AramFiles aramFiles;
 
     size = (size + 0x1F) & ~0x1F;
     if (aramFiles.count + 1 >= aramFiles.max) {
@@ -222,7 +213,6 @@ s32 aramFileAdd(const char *name, void *buf, s32 size, s32 flags) {
 }
 
 void *aramFileNew(s32 arg0, const char *arg1) {
-    extern AramFiles aramFiles;
     char *p = (char *)&aramFiles;
     s32 *node;
     s32 *head;
@@ -270,7 +260,6 @@ static inline s32 compareEntryName(char *entryName, s32 name) {
 }
 
 char *aramFileFind(s32 name) {
-    extern AramFiles aramFiles;
     char *e;
     char **p;
     for (p = (char **)aramFiles.head.next; (e = *p) != (char *)1; p = (char **)p[2]) {
@@ -282,7 +271,6 @@ char *aramFileFind(s32 name) {
 }
 
 static inline char **firstEntry(void) {
-    extern AramFiles aramFiles;
     return (char **)aramFiles.head.next;
 }
 
@@ -324,7 +312,6 @@ u32 aramFileGetLength(char *name) {
 }
 
 static inline char *lookupEntry(char *name) {
-    extern AramFiles aramFiles;
     char **p;
     for (p = (char **)aramFiles.head.next; *p != (char *)1; p = (char **)p[2]) {
         char *e = *p;
@@ -396,7 +383,6 @@ static inline u32 **getEntries(char *files) {
 }
 
 void aramFileCompact(void) {
-    extern AramFiles aramFiles;
     u32 min;
     u32 **p;
     u32 *best;
@@ -435,7 +421,6 @@ void aramFileCompact(void) {
 }
 
 void aramFileReport(s32 arg0) {
-    extern AramFiles aramFiles;
     char *base = (char *)&aramFiles;
     char **p;
     if (arg0 != 0) {

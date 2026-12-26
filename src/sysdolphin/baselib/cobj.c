@@ -16,14 +16,16 @@
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
-#include "math.h"
-
-extern HSD_ClassInfo *cobjDefaultClass;
-extern HSD_CObj *cobjCurrent;
 
 void CObjInfoInit(void);
 
-HSD_CObjInfo hsdCObj = { { { CObjInfoInit } } };
+HSD_CObjInfo hsdCObj = { CObjInfoInit };
+#include "math.h"
+
+void CObjInfoInit(void);
+
+static HSD_ClassInfo *cobjDefaultClass;
+static HSD_CObj *cobjCurrent;
 
 void CObjUpdateFunc(void *obj, s32 type, f32 *val) {
     HSD_CObj *cobj = obj;

@@ -1,12 +1,14 @@
 /* 0x800B083C-0x800B3848. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
+#include "auto/text_80006718.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_8001E430.h"
-#include "auto/text_800393D8.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800B083C.h"
@@ -30,12 +32,10 @@ extern s32 jobjCountMObjs;
 extern s32 jobjFindDepth;
 extern void *jobjFindNthResult;
 
-
 static inline f32 absBits(f32 x) {
     *(u32 *)&x &= 0x7FFFFFFF;
     return x;
 }
-
 
 static inline f32 fabs_bits(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
@@ -190,7 +190,6 @@ void mtxMultVec(f32 *out, void *a, f32 *v) {
     }
     PSMTXMultVec(a, (Vec *) v, (Vec *) out);
 }
-
 
 void mtxMultVecSR(f32 *out, f32 *m, f32 *v) {
     f32 t[12];
@@ -415,7 +414,6 @@ static inline void countDObjs(HSD_JObj *jobj) {
 void jobjCountTree(HSD_JObj *arg0, s32 arg1) {
     extern s32 lbl_80197350[];
     typedef struct { u8 d[0x100]; } Blk;
-    extern Blk lbl_8017A208;
 
     if (arg0 == NULL) return;
     jobjCountJoints += 1;
@@ -435,7 +433,19 @@ void jobjCountTree(HSD_JObj *arg0, s32 arg1) {
         countDObjs(arg0);
         break;
     case 0x10: {
-        Blk buf = lbl_8017A208;
+        Blk buf = {
+            {
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            },
+        };
         s32 names;
         countDObjs(arg0);
         names = lbl_80197350[0];
@@ -476,14 +486,13 @@ s32 gobjFreeByClass(u16 arg0) {
 }
 
 void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2) {
-    extern char lbl_801FED08;
     u8 i;
     u8 first = 0;
     u8 bit = 1;
     for (i = 0; i < 0x20; i++) {
         if (arg2 & bit) {
             if (first) {
-                strcat((char *) arg0, &lbl_801FED08);
+                strcat((char *) arg0, "|");
             }
             strcat((char *) arg0, (void *)arg1[i]);
             first = 1;
@@ -873,7 +882,6 @@ void testCamControl(s32 arg0, s32 arg1) {
         }
     }
 }
-
 
 /* Texture viewer (debug menu) */
 

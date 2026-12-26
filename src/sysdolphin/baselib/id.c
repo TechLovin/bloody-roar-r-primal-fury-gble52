@@ -4,7 +4,8 @@
 #include "sysdolphin/baselib/id.h"
 #include "sysdolphin/baselib/objalloc.h"
 
-extern HSD_ObjAllocData idAllocData;
+static HSD_ObjAllocData idAllocData;
+static HSD_IDTable idDefaultTable;
 
 HSD_ObjAllocData *HSD_IDGetAllocData(void) {
     return &idAllocData;
@@ -14,9 +15,6 @@ void HSD_IDInitAllocData(void) {
     HSD_ObjAllocInit(&idAllocData, sizeof(HSD_IDEntry), 4);
 }
 
-extern HSD_IDTable idDefaultTable;
-extern M2C_UNK lbl_801FF288;
-extern M2C_UNK lbl_801FF290;
 void HSD_IDSetup(void) {
     memset(&idDefaultTable, 0, sizeof(HSD_IDTable));
 }
@@ -24,7 +22,7 @@ void HSD_IDSetup(void) {
 static inline HSD_IDEntry *IDEntryAlloc(void) {
     HSD_IDEntry *entry = HSD_ObjAlloc(&idAllocData);
     if (entry == NULL) {
-        __assert(&lbl_801FF288, 0x43, &lbl_801FF290);
+        __assert("id.c", 0x43, "entry");
     }
     memset(entry, 0, sizeof(HSD_IDEntry));
     return entry;

@@ -42,4 +42,7 @@ void HSD_ForeachAnim(void *obj, u32 type, s32 mask, HSD_ForeachAnimFunc func, u3
 void HSD_AObjSetRewindFrame(HSD_AObj *aobj, f32 frame);
 void HSD_AObjSetEndFrame(HSD_AObj *aobj, f32 frame);
 
+extern s32 aobjEndedCount;
+extern s32 aobjRunningCount;
+
 #endif

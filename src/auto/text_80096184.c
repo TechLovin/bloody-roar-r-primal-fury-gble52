@@ -10,8 +10,6 @@
 #include "stdlib.h"
 
 u32 mtState[624 + 1];
-extern s32 mtLeft;
-extern u32 *mtNext;
 
 /* Mersenne Twister (MT19937), after Shawn Cokus' implementation */
 #define MT_N 624
@@ -22,6 +20,8 @@ extern u32 *mtNext;
 #define MT_LOBITS(u) ((u) & 0x7FFFFFFFU)
 #define MT_MIXBITS(u, v) (MT_HIBIT(u) | MT_LOBITS(v))
 
+static s32 mtLeft = -1;
+static u32 *mtNext;
 
 static inline u32 randomMT(void) {
     u32 y;
@@ -75,7 +75,6 @@ u32 reloadMT(void) {
     s1 ^= (s1 << 15) & 0xEFC60000U;
     return s1 ^ (s1 >> 18);
 }
-
 
 void viewSpeedTest(void) {
     s32 i;

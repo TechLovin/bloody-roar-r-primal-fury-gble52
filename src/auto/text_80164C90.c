@@ -1,49 +1,52 @@
 /* 0x80164C90-0x80165028. File name from function sizes that match Melee's sysdolphin. GUESS */
 #include "common.h"
 #include "auto/text_80164C90.h"
+#include "sysdolphin/baselib/perf.h"
 #include "stdio.h"
 
-extern s32 lbl_801FF3F0;
-extern s32 lbl_801FF3F4;
-extern s32 perfPeakOn;
 
-extern f32 perfLastStat[3];
-extern f32 perfCurCPU;
-extern f32 perfCurDraw;
-extern f32 perfCurTotal;
-extern f32 perfMaxCPU;
-extern f32 perfMaxDraw;
-extern f32 perfMaxTotal;
-extern s32 perfMaxCPUHold;
-extern s32 perfMaxDrawHold;
-extern s32 perfMaxTotalHold;
-extern f32 perfPeakCPU;
-extern f32 perfPeakDraw;
-extern f32 perfPeakTotal;
+static char lbl_801A8038[85] = "\\c00ff00%2.3f \\cffffff%2.3f \\c00ffff%2.3f  \\c00ff00%2.3f \\cffffff%2.3f \\c00ffff%2.3f";
+static char lbl_801A8090[42] = "\\c00ff00%2.3f \\cffffff%2.3f \\c00ffff%2.3f";
+static s32 lbl_801FF3F0 = 4;
+static s32 lbl_801FF3F4 = 1;
+static f32 perfCurCPU;
+static f32 perfCurDraw;
+static f32 perfCurTotal;
+static f32 perfMaxCPU;
+static f32 perfMaxDraw;
+static f32 perfMaxTotal;
+static s32 perfMaxCPUHold;
+static s32 perfMaxDrawHold;
+static s32 perfMaxTotalHold;
+static f32 perfPeakCPU;
+static f32 perfPeakDraw;
+static f32 perfPeakTotal;
+static s32 perfPeakOn;
+
 void perfUpdateMax(void) {
-    perfCurCPU = perfLastStat[0];
-    perfCurDraw = perfLastStat[1];
-    perfCurTotal = perfLastStat[2];
-    if (perfMaxCPU < perfLastStat[0] || perfMaxCPUHold-- < 0) {
-        perfMaxCPU = perfLastStat[0];
+    perfCurCPU = perfLastStat.cpu_time;
+    perfCurDraw = perfLastStat.draw_time;
+    perfCurTotal = perfLastStat.total_time;
+    if (perfMaxCPU < perfLastStat.cpu_time || perfMaxCPUHold-- < 0) {
+        perfMaxCPU = perfLastStat.cpu_time;
         perfMaxCPUHold = 0x3C;
     }
-    if (perfMaxDraw < perfLastStat[1] || perfMaxDrawHold-- < 0) {
-        perfMaxDraw = perfLastStat[1];
+    if (perfMaxDraw < perfLastStat.draw_time || perfMaxDrawHold-- < 0) {
+        perfMaxDraw = perfLastStat.draw_time;
         perfMaxDrawHold = 0x3C;
     }
-    if (perfMaxTotal < perfLastStat[2] || perfMaxTotalHold-- < 0) {
-        perfMaxTotal = perfLastStat[2];
+    if (perfMaxTotal < perfLastStat.total_time || perfMaxTotalHold-- < 0) {
+        perfMaxTotal = perfLastStat.total_time;
         perfMaxTotalHold = 0x3C;
     }
-    if (perfPeakCPU < perfLastStat[0]) {
-        perfPeakCPU = perfLastStat[0];
+    if (perfPeakCPU < perfLastStat.cpu_time) {
+        perfPeakCPU = perfLastStat.cpu_time;
     }
-    if (perfPeakDraw < perfLastStat[1]) {
-        perfPeakDraw = perfLastStat[1];
+    if (perfPeakDraw < perfLastStat.draw_time) {
+        perfPeakDraw = perfLastStat.draw_time;
     }
-    if (perfPeakTotal < perfLastStat[2]) {
-        perfPeakTotal = perfLastStat[2];
+    if (perfPeakTotal < perfLastStat.total_time) {
+        perfPeakTotal = perfLastStat.total_time;
     }
 }
 
@@ -74,15 +77,14 @@ typedef struct StatNode {
 
 StatNode perfGraphItems[6];
 
+static StatColor lbl_801FF3F8 = { 255, 255, 255, 255 };
+static StatColor lbl_801FF3FC = { 255, 0, 0, 255 };
+static StatColor lbl_801FF400 = { 0, 255, 0, 255 };
+static StatColor lbl_801FF404 = { 0, 255, 255, 255 };
+static StatColor lbl_801FF408 = { 0, 128, 128, 255 };
+static StatColor lbl_801FF40C = { 192, 192, 0, 255 };
+
 void *perfGetGraph(void) {
-    extern char lbl_801A8038[];
-    extern char lbl_801A8090[];
-    extern StatColor lbl_801FF3F8;
-    extern StatColor lbl_801FF3FC;
-    extern StatColor lbl_801FF400;
-    extern StatColor lbl_801FF404;
-    extern StatColor lbl_801FF408;
-    extern StatColor lbl_801FF40C;
     s32 n = 0;
 
     if (lbl_801FF3F0 != 0) {

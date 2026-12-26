@@ -3,7 +3,7 @@
 #include "sysdolphin/baselib/psdisptev.h"
 #include "dolphin/gx.h"
 
-extern s32 psTevState;
+static s32 psTevState;
 
 void psSetupTevCommon(void) {
     GXSetTevOrder(0, 0, 0, 4);

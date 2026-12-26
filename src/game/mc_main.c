@@ -2,8 +2,9 @@
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
-#include "auto/text_8000B108.h"
+#include "auto/text_8000B850.h"
 #include "auto/text_8000D294.h"
 #include "auto/text_8001E430.h"
 #include "game/d_put.h"
@@ -4065,12 +4066,10 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
     textPutDepth(0);
 }
 
-extern char lbl_80198E6C[];
-extern char lbl_80198E78[];
 void UnpackTexPalette(RelocHdr2 *hdr) {
     u16 i;
     if (hdr->magic != 0x20AF30) {
-        OSPanic(lbl_80198E6C, 0x1008, lbl_80198E78);
+        OSPanic("mc_main.c", 0x1008, "invalid version number for texture palette");
     }
     hdr->table = (RelocPair *)((u32)hdr->table + (u32)hdr);
     for (i = 0; i < hdr->count; i++) {

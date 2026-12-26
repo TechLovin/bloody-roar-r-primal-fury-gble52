@@ -6,9 +6,8 @@
 #include "dolphin/mtx.h"
 #include "math.h"
 
-extern HSD_ObjAllocData mtxAllocData;
-extern HSD_ObjAllocData vecAllocData;
-extern s32 lbl_801FF230;
+static HSD_ObjAllocData vecAllocData;
+static HSD_ObjAllocData mtxAllocData;
 
 static inline f32 sqrt_80143A90(f32 d) {
     volatile f32 y;
@@ -23,7 +22,6 @@ static inline f32 sqrt_80143A90(f32 d) {
     return d;
 }
 
-
 static inline f32 atan2_801531F0(f32 y, f32 x) {
     if (0.0f == x) {
         if (y >= 0.0f) {
@@ -34,7 +32,6 @@ static inline f32 atan2_801531F0(f32 y, f32 x) {
     return atan2(y, x);
 }
 
-
 static inline f32 asin_801531F0(f32 x) {
     if (x >= 1.0f) {
         return 1.5707964f;
@@ -44,7 +41,6 @@ static inline f32 asin_801531F0(f32 x) {
     }
     return asinf(x);
 }
-
 
 void HSD_MtxInverseConcat(Mtx m, Mtx b, Mtx o) {
     Mtx tmp;
@@ -193,7 +189,6 @@ void HSD_MtxGetScale(Mtx m, Vec *out) {
     }
 }
 
-
 void HSD_MkRotationMtx(Mtx dst, Vec *ang) {
     f32 sx = sin(ang->x);
     f32 cx = cos(ang->x);
@@ -289,10 +284,9 @@ void HSD_MtxScaledAdd(Mtx a, Mtx b, Mtx c, f32 t) {
 }
 
 Vec *HSD_VecAlloc(void) {
-    extern M2C_UNK lbl_801FF238;
     void *p = HSD_ObjAlloc(&vecAllocData);
     if (p == NULL) {
-        __assert(&lbl_801FF230, 0x325, &lbl_801FF238);
+        __assert("mtx.c", 0x325, "vec");
     }
     return p;
 }
@@ -304,10 +298,9 @@ void HSD_VecFree(Vec *vec) {
 }
 
 MtxPtr HSD_MtxAlloc(void) {
-    extern M2C_UNK lbl_801FF23C;
     void *p = HSD_ObjAlloc(&mtxAllocData);
     if (p == NULL) {
-        __assert(&lbl_801FF230, 0x344, &lbl_801FF23C);
+        __assert("mtx.c", 0x344, "mtx");
     }
     return p;
 }

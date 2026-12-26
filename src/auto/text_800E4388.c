@@ -1,7 +1,7 @@
 /* 0x800E4388-0x800E7A18. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
 #include "auto/text_8003B800.h"
@@ -639,17 +639,18 @@ void fxBoltUpdateBranch(void *arg0) {
     }
 }
 
+static GXColor fxBoltAmbient = { 0, 0, 0, 0xFF };
+static GXColor fxBoltColor = { 0xFF, 0xFF, 0xFF, 0 };
+
 void fxBoltSetupGX(s32 arg0) {
-    extern s32 lbl_801FEED0;
-    extern s32 lbl_801FEED4;
     s32 sp14[12];
     u32 temp_r3;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
-    GXSetChanAmbColor(4, *(GXColor *) &lbl_801FEED0);
-    GXSetChanMatColor(0, *(GXColor *) &lbl_801FEED4);
+    GXSetChanAmbColor(4, fxBoltAmbient);
+    GXSetChanMatColor(0, fxBoltColor);
     temp_r3 = arg0 & 1;
     if ((temp_r3 != 0) && (arg0 & 2)) {
         GXSetZMode(1, 1, 1);
@@ -1153,23 +1154,24 @@ void fxSparkMove(FxSegA *a, FxSegB *b) {
     }
 }
 
-extern s32 lbl_801FEED8;
-extern s32 lbl_801FEEDC;
+static GXColor fxSparkAmbient = { 0, 0, 0, 0 };
+static GXColor fxSparkColor = { 0xFF, 0xFF, 0xFF, 0 };
+
 void fxSparkSetupGX(void) {
     /* the unused stack space below the colours does not come out with GXColor by value */
-    extern void GXSetChanAmbColor(s32, s32 *);
-    extern void GXSetChanMatColor(s32, s32 *);
+    extern void GXSetChanAmbColor(s32, GXColor *);
+    extern void GXSetChanMatColor(s32, GXColor *);
     s32 sp14[12];
-    s32 sp10;
-    s32 spC;
+    GXColor sp10;
+    GXColor spC;
     s32 sp8;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
-    sp10 = lbl_801FEED8;
+    sp10 = fxSparkAmbient;
     GXSetChanAmbColor(4, &sp10);
-    spC = lbl_801FEEDC;
+    spC = fxSparkColor;
     GXSetChanMatColor(0, &spC);
     GXSetZMode(1, 1, 0);
     GXSetBlendMode(1, 4, 1, 0);

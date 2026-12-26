@@ -17,6 +17,10 @@
 #include "math.h"
 #include "string.h"
 
+void JObjInfoInit(void);
+
+static HSD_JObjInfo hsdJObj = { JObjInfoInit };
+
 typedef union HSD_ObjData {
     f32 fv;
     s32 iv;
@@ -28,37 +32,23 @@ typedef struct JObjUserCallback {
     void (*func)(HSD_JObj *, s32, f32);
 } JObjUserCallback;
 
-/* The class info, followed by this file's strings. */
-extern char hsdJObj[];
-extern HSD_ClassInfo *jobjDefaultClass;
-extern HSD_JObj *jobjCurrent;
-extern JObjUserCallback *jobjUserCallbacks;
-extern HSD_JObjDPtclCallback jobjDPtclCallback;
-extern HSD_JObjPtclTargetCallback jobjPtclTargetCallback;
-extern HSD_JObjSoundCallback jobjSoundCallback;
 
-extern Vec lbl_8017B2E8;
-extern Vec lbl_8017B2F4;
-extern Vec lbl_8017B300;
-extern char lbl_801A665C[];
-extern char lbl_801A67E8[];
-extern char lbl_801A681C[];
-extern char lbl_801A68DC[];
-extern s32 lbl_801FF148;
-extern s32 lbl_801FF150;
-extern s32 lbl_801FF158;
-extern s32 lbl_801FF160;
-extern s32 lbl_801FF164;
-extern s32 lbl_801FF16C;
-extern s32 lbl_801FF174;
-extern s32 lbl_801FF178;
+static const Vec lbl_8017B2E8 = { 1.0f, 1.0f, 1.0f };
+static const Vec lbl_8017B2F4 = { 0.0f, 0.0f, 0.0f };
+static const Vec lbl_8017B300 = { 1.0f, 1.0f, 1.0f };
+static HSD_ClassInfo *jobjDefaultClass;
+static JObjUserCallback *jobjUserCallbacks;
+static HSD_JObjDPtclCallback jobjDPtclCallback;
+static HSD_JObjSoundCallback jobjSoundCallback;
+static HSD_JObjPtclTargetCallback jobjPtclTargetCallback;
+static HSD_JObj *jobjCurrent;
 
 /* object.h inlines. strings is this file's data, which holds its copies of the header's strings. */
-static inline void ref_INC(void *o, char *strings) {
+static inline void ref_INC(void *o) {
     if (o != NULL) {
         HSD_OBJ(o)->ref_count++;
         if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
-            __assert(strings + 0x1E0, 0x5D, strings + 0x1EC);
+            __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
         }
     }
 }
@@ -74,7 +64,7 @@ static inline int ref_CNT(void *o) {
 
 static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
     if (jobj == NULL) {
-        __assert(&lbl_801FF148, 0x232, &lbl_801FF150);
+        __assert("jobj.h", 0x232, "jobj");
     }
     return !(jobj->flags & 0x800000) && (jobj->flags & 0x40);
 }
@@ -112,7 +102,7 @@ static inline HSD_JObj *jobjLoadJointSub(HSD_Joint *joint, HSD_JObj *parent) {
     } else {
         jobj = hsdNew(info);
         if (jobj == NULL) {
-            __assert(&lbl_801FF158, 0x3C3, &lbl_801FF150);
+            __assert("jobj.c", 0x3C3, "jobj");
         }
     }
     HSD_JOBJ_METHOD(jobj)->load(jobj, joint, parent);
@@ -126,7 +116,6 @@ static inline BOOL jobjHasScale(HSD_JObj *jobj) {
     }
     return result;
 }
-
 
 void HSD_JObjCheckDepend(HSD_JObj *jobj) {
     if (jobj == NULL) {
@@ -165,7 +154,7 @@ void HSD_JObjWalkTree0(HSD_JObj *jobj, HSD_JObjWalkTreeCallback cb, void *arg) {
     if (jobj != NULL) {
         s32 type;
         if (jobj->parent == NULL) {
-            __assert(&lbl_801FF158, 0xAD, lbl_801A665C);
+            __assert("jobj.c", 0xAD, "jobj->parent");
         }
         type = jobj->parent->child == jobj ? 1 : 2;
         if (cb != NULL) {
@@ -341,7 +330,7 @@ void HSD_JObjAddAnimAll(HSD_JObj *jobj, HSD_AnimJoint *an_joint, HSD_MatAnimJoin
 #define JOBJ_SETTER(name, field, line) \
 static inline void name(HSD_JObj *jobj, f32 value) { \
     if (jobj == NULL) { \
-        __assert(&lbl_801FF148, line, &lbl_801FF150); \
+        __assert("jobj.h", line, "jobj"); \
     } \
     jobj->field = value; \
     if (!(jobj->flags & 0x02000000)) { \
@@ -349,14 +338,15 @@ static inline void name(HSD_JObj *jobj, f32 value) { \
     } \
 }
 
+
 /* Euler rotation setters also assert that the joint isn't using a quaternion. */
 #define JOBJ_ROT_SETTER(name, field, line) \
-static inline void name(HSD_JObj *jobj, f32 value, char *base) { \
+static inline void name(HSD_JObj *jobj, f32 value) { \
     if (jobj == NULL) { \
-        __assert(&lbl_801FF148, line, &lbl_801FF150); \
+        __assert("jobj.h", line, "jobj"); \
     } \
     if (jobj->flags & 0x20000) { \
-        __assert(&lbl_801FF148, line + 1, base + 0x80); \
+        __assert("jobj.h", line + 1, "!(jobj->flags & JOBJ_USE_QUATERNION)"); \
     } \
     jobj->field = value; \
     if (!(jobj->flags & 0x02000000)) { \
@@ -375,7 +365,6 @@ JOBJ_SETTER(HSD_JObjSetTranslateY, translate.y, 0x3B1)
 JOBJ_SETTER(HSD_JObjSetTranslateZ, translate.z, 0x3C0)
 
 void JObjUpdateFunc(void *obj, u32 type, HSD_ObjData *val) {
-    char *base = hsdJObj;
     HSD_JObj *jobj = obj;
 
     if (jobj == NULL) {
@@ -392,14 +381,14 @@ void JObjUpdateFunc(void *obj, u32 type, HSD_ObjData *val) {
             val->fv = 1.0f;
         }
         if (jobj->aobj == NULL) {
-            __assert(&lbl_801FF158, 0x24E, base + 0x64);
+            __assert("jobj.c", 0x24E, "jobj->aobj");
         }
         jp = jobj->aobj->hsd_obj;
         if (jp == NULL) {
-            __assert(&lbl_801FF158, 0x250, &lbl_801FF160);
+            __assert("jobj.c", 0x250, "jp");
         }
         if (jp->u.spline == NULL) {
-            __assert(&lbl_801FF158, 0x251, base + 0x70);
+            __assert("jobj.c", 0x251, "jp->u.spline");
         }
         splArcLengthPoint(&p, jp->u.spline, val->fv);
         HSD_JObjSetTranslateX(jobj, p.x);
@@ -414,13 +403,13 @@ void JObjUpdateFunc(void *obj, u32 type, HSD_ObjData *val) {
                 robj->u.ik_hint.rotate_x = val->fv;
             }
         }
-        HSD_JObjSetRotationX(jobj, val->fv, base);
+        HSD_JObjSetRotationX(jobj, val->fv);
         break;
     case 2:
-        HSD_JObjSetRotationY(jobj, val->fv, base);
+        HSD_JObjSetRotationY(jobj, val->fv);
         break;
     case 3:
-        HSD_JObjSetRotationZ(jobj, val->fv, base);
+        HSD_JObjSetRotationZ(jobj, val->fv);
         break;
     case 5:
         HSD_JObjSetTranslateX(jobj, val->fv);
@@ -559,6 +548,20 @@ static inline void JObjAnim(HSD_JObj *jobj) {
     }
 }
 
+/* not in the game, but its assert string is; GUESS: the line number */
+void HSD_JObjSetDefaultClass(HSD_JObjInfo *info) {
+    if (info != NULL) {
+        HSD_ASSERT("jobj.c", 0, hsdIsDescendantOf(info, &hsdJObj));
+    }
+    jobjDefaultClass = HSD_CLASS_INFO(info);
+}
+
+/* not in the game, but its assert strings are; GUESS: name and code */
+void HSD_JObjSetDebugRoot(HSD_JObj *jobj_root) {
+    HSD_ASSERT("jobj.c", 0, jobj_root);
+    HSD_ASSERT("jobj.c", 0, jobj_root == NULL);
+}
+
 void JObjAnimAll(HSD_JObj *jobj) {
     HSD_JObj *child;
     if (jobj != NULL) {
@@ -593,7 +596,7 @@ void HSD_JObjDispAll(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
                 PSMTXConcat(jobj->mtx, mtx, mtx);
                 cobj = HSD_CObjGetCurrent();
                 if (cobj == NULL) {
-                    __assert(&lbl_801FF158, 0x350, &lbl_801FF164);
+                    __assert("jobj.c", 0x350, "cobj");
                 }
                 {
                     MtxPtr view_mtx = cobj->view_mtx;
@@ -657,7 +660,6 @@ HSD_JObj *HSD_JObjLoadJoint(HSD_Joint *joint) {
 }
 
 void HSD_JObjResolveRefs(HSD_JObj *jobj, HSD_Joint *joint) {
-    char *strings = hsdJObj;
     s32 pad[2];
 
     if (jobj == NULL || joint == NULL) {
@@ -668,9 +670,9 @@ void HSD_JObjResolveRefs(HSD_JObj *jobj, HSD_Joint *joint) {
         HSD_JObjUnref(jobj->child);
         jobj->child = HSD_IDGetDataFromTable(NULL, (u32) joint->child, NULL);
         if (jobj->child == NULL) {
-            __assert(&lbl_801FF158, 0x440, strings + 0x1D4);
+            __assert("jobj.c", 0x440, "jobj->child");
         }
-        ref_INC(jobj->child, strings);
+        ref_INC(jobj->child);
     }
     if (union_type_dobj(jobj)) {
         HSD_DObjResolveRefsAll(jobj->u.dobj, joint->u.dobjdesc);
@@ -691,7 +693,7 @@ void HSD_JObjResolveRefsAll(HSD_JObj *jobj, HSD_Joint *joint) {
 static inline void iref_INC(void *o) {
     HSD_OBJ(o)->ref_count_individual++;
     if (HSD_OBJ(o)->ref_count_individual == 0) {
-        __assert(lbl_801A67E8, 0x9E, lbl_801A681C);
+        __assert("object.h", 0x9E, "HSD_OBJ(o)->ref_count_individual != 0");
     }
 }
 
@@ -774,30 +776,36 @@ static inline void UpdateParentTrspBits(HSD_JObj *jobj, HSD_JObj *child) {
     }
 }
 
+/* not in the game, but its assert string is; GUESS: name and code */
+void HSD_JObjPrependChild(HSD_JObj *jobj, HSD_JObj *child) {
+    HSD_ASSERT("jobj.c", 0, child->next == NULL);
+    child->next = jobj->child;
+    jobj->child = child;
+}
+
 void HSD_JObjAddChild(HSD_JObj *jobj, HSD_JObj *child) {
-    char *strings = hsdJObj;
     HSD_JObj *c;
     if (jobj == NULL || child == NULL) {
         return;
     }
     if (child->parent != NULL) {
-        OSReport(strings + 0x250);
-        __assert(&lbl_801FF158, 0x52A, strings + 0x26C);
+        OSReport("child should be a orphan.\n");
+        __assert("jobj.c", 0x52A, "child->parent == NULL");
     }
     if (child->next != NULL) {
-        OSReport(strings + 0x284);
-        __assert(&lbl_801FF158, 0x52B, strings + 0x23C);
+        OSReport("child should not have siblings");
+        __assert("jobj.c", 0x52B, "child->next == NULL");
     }
     if (jobj->child == NULL) {
         jobj->child = child;
     } else {
         if (jobj->flags & 0x1000) {
-            __assert(&lbl_801FF158, 0x531, strings + 0x2A4);
+            __assert("jobj.c", 0x531, "!(jobj->flags & JOBJ_INSTANCE)");
         }
         c = jobj->child;
         while (c->next != NULL) {
             if (c == child) {
-                __assert(&lbl_801FF158, 0x534, strings + 0x2C4);
+                __assert("jobj.c", 0x534, "last != child");
             }
             c = c->next;
         }
@@ -820,8 +828,37 @@ HSD_JObj *HSD_JObjGetPrev(HSD_JObj *jobj) {
             return prev;
         }
     }
-    HSD_Panic(&lbl_801FF158, 0x5D0, lbl_801A68DC);
+    HSD_Panic("jobj.c", 0x5D0, "can not find specified jobj. maybe jobj tree is broken.\n");
     return NULL;
+}
+
+static inline void JObjReparent(HSD_JObj *jobj, HSD_JObj *parent) {
+    HSD_JObj *next;
+    HSD_JObj *prev;
+    if (jobj == NULL) {
+        return;
+    }
+    next = jobj->next;
+    if (jobj->parent != NULL) {
+        if (jobj->parent->child == jobj) {
+            jobj->parent->child = next;
+        } else {
+            prev = HSD_JObjGetPrev(jobj);
+            if (prev == NULL) {
+                __assert("jobj.c", 0x553, "prev");
+            }
+            prev->next = next;
+        }
+        RecalcParentTrspBits((HSD_JObj *)jobj->parent);
+        jobj->parent = NULL;
+    }
+    jobj->next = NULL;
+    HSD_JObjAddChild(parent, jobj);
+}
+
+/* not in the game, but its assert string is; GUESS: name, as in Melee, and code */
+void HSD_JObjReparent(HSD_JObj *jobj, HSD_JObj *parent) {
+    JObjReparent(jobj, parent);
 }
 
 void *HSD_JObjGetDObj(HSD_JObj *jobj) {
@@ -885,9 +922,9 @@ void HSD_JObjClearFlagsAll(HSD_JObj *jobj, u32 flags) {
 }
 
 HSD_JObj *HSD_JObjAlloc(void) {
-    HSD_JObj *jobj = hsdNew(jobjDefaultClass != NULL ? jobjDefaultClass : HSD_CLASS_INFO(hsdJObj));
+    HSD_JObj *jobj = hsdNew(jobjDefaultClass != NULL ? jobjDefaultClass : HSD_CLASS_INFO(&hsdJObj));
     if (jobj == NULL) {
-        __assert(&lbl_801FF158, 0x7B7, &lbl_801FF150);
+        __assert("jobj.c", 0x7B7, "jobj");
     }
     return jobj;
 }
@@ -921,10 +958,9 @@ void jobjCountPolygons(HSD_JObj *jobj, s32 *polygons, s32 *vertices) {
 }
 
 void HSD_JObjSetCurrent(HSD_JObj *jobj) {
-    char *strings = hsdJObj;
     HSD_JObj *cur;
 
-    ref_INC(jobj, strings);
+    ref_INC(jobj);
     if ((cur = jobjCurrent) != NULL) {
         if (ref_DEC(cur)) {
             if (HSD_OBJ(cur)->ref_count_individual - 1 < 0) {
@@ -932,7 +968,7 @@ void HSD_JObjSetCurrent(HSD_JObj *jobj) {
             } else {
                 HSD_OBJ(cur)->ref_count_individual++;
                 if (HSD_OBJ(cur)->ref_count_individual == 0) {
-                    __assert(strings + 0x1E0, 0x9E, strings + 0x214);
+                    __assert("object.h", 0x9E, "HSD_OBJ(o)->ref_count_individual != 0");
                 }
                 HSD_JOBJ_METHOD(cur)->release_child(cur);
                 if (iref_DEC(cur)) {
@@ -970,7 +1006,7 @@ static inline HSD_JObj *jobj_get_effector(HSD_JObj *jobj) {
 
 static inline HSD_JObj *jobj_check_effector(HSD_JObj *eff) {
     if (eff == NULL) {
-        __assert(&lbl_801FF158, 0x805, &lbl_801FF174);
+        __assert("jobj.c", 0x805, "eff");
     }
     if (HSD_RObjGetByType(eff->robj, 0x10000000, 1) != NULL) {
         return eff;
@@ -981,9 +1017,14 @@ static inline HSD_JObj *jobj_check_effector(HSD_JObj *eff) {
 static inline HSD_JObj *jobj_get_effector_checked(HSD_JObj *jobj) {
     HSD_JObj *eff = jobj_get_effector(jobj);
     if (eff == NULL) {
-        __assert(&lbl_801FF158, 0x805, &lbl_801FF174);
+        __assert("jobj.c", 0x805, "eff");
     }
     return HSD_RObjGetByType(eff->robj, 0x10000000, 1) != NULL ? eff : NULL;
+}
+
+/* not in the game, but its assert string is; GUESS: name and code */
+HSD_JObj *HSD_JObjGetEffector(HSD_JObj *jobj) {
+    return jobj_get_effector_checked(jobj);
 }
 
 static inline void mtx_get_column(Mtx mtx, int col, Vec *v) {
@@ -1066,7 +1107,7 @@ void resolveIKJoint1(HSD_JObj *jobj) {
     }
     robj = HSD_RObjGetByType(jobj->robj, 0x40000000, 0);
     if (robj == NULL) {
-        __assert(&lbl_801FF158, 0x834, &lbl_801FF178);
+        __assert("jobj.c", 0x834, "robj");
     }
     ik = &robj->u.ik_hint;
     len0 = ik->bone_length * scale.x;
@@ -1074,7 +1115,7 @@ void resolveIKJoint1(HSD_JObj *jobj) {
     if (joint2 != NULL) {
         HSD_RObj *hint = HSD_RObjGetByType(joint2->robj, 0x40000000, 0);
         if (hint == NULL) {
-            __assert(&lbl_801FF158, 0x83F, &lbl_801FF178);
+            __assert("jobj.c", 0x83F, "robj");
         }
         len1 = scale.x * (hint->u.ik_hint.bone_length * joint2->scale.x);
         flip = (hint->flags & 4) ? 1 : 0;
@@ -1192,7 +1233,7 @@ void resolveIKJoint2(HSD_JObj *jobj) {
     }
     robj = HSD_RObjGetByType(parent->robj, 0x40000000, 0);
     if (robj == NULL) {
-        __assert(&lbl_801FF158, 0x8DD, &lbl_801FF178);
+        __assert("jobj.c", 0x8DD, "robj");
     }
     PSVECScale(&xAxis, &xAxis, robj->u.ik_hint.bone_length * xScale);
     PSVECAdd(&parentPos, &xAxis, &pos);
@@ -1207,7 +1248,7 @@ void resolveIKJoint2(HSD_JObj *jobj) {
             s32 flip;
             robj = HSD_RObjGetByType(jobj->robj, 0x40000000, 0);
             if (robj == NULL) {
-                __assert(&lbl_801FF158, 0x8FF, &lbl_801FF178);
+                __assert("jobj.c", 0x8FF, "robj");
             }
             flip = (robj->flags & 4) ? 1 : 0;
             mtx_get_column(jobj->parent->mtx, 0, &parentX);
@@ -1333,37 +1374,13 @@ void jobjSetPtclTargetCallback(HSD_JObjPtclTargetCallback cb) {
 
 s32 JObjInit(void *self) {
     HSD_JObj *jobj = self;
-    s32 ret = HSD_PARENT_INFO(hsdJObj)->init(self);
+    s32 ret = HSD_PARENT_INFO(&hsdJObj)->init(self);
     if (ret >= 0) {
         jobj->flags = 0x40;
         jobj->scale.z = jobj->scale.y = jobj->scale.x = 1.0f;
         ret = 0;
     }
     return ret;
-}
-
-static inline void JObjReparent(HSD_JObj *jobj, HSD_JObj *parent) {
-    HSD_JObj *next;
-    HSD_JObj *prev;
-    if (jobj == NULL) {
-        return;
-    }
-    next = jobj->next;
-    if (jobj->parent != NULL) {
-        if (jobj->parent->child == jobj) {
-            jobj->parent->child = next;
-        } else {
-            prev = HSD_JObjGetPrev(jobj);
-            if (prev == NULL) {
-                __assert(&lbl_801FF158, 0x553, &lbl_801FF16C);
-            }
-            prev->next = next;
-        }
-        RecalcParentTrspBits((HSD_JObj *)jobj->parent);
-        jobj->parent = NULL;
-    }
-    jobj->next = NULL;
-    HSD_JObjAddChild(parent, jobj);
 }
 
 #pragma push
@@ -1380,7 +1397,7 @@ void JObjReleaseChild(HSD_JObj *jobj) {
                     } else {
                         HSD_OBJ(child)->ref_count_individual++;
                         if (HSD_OBJ(child)->ref_count_individual == 0) {
-                            __assert(lbl_801A67E8, 0x9E, lbl_801A681C);
+                            __assert("object.h", 0x9E, "HSD_OBJ(o)->ref_count_individual != 0");
                         }
                         HSD_JOBJ_METHOD(child)->release_child(child);
                         if (iref_DEC(child)) {
@@ -1425,29 +1442,52 @@ void JObjRelease(void *self) {
     if (jobj->envelopemtx != NULL) {
         HSD_MtxFree(jobj->envelopemtx);
     }
-    HSD_PARENT_INFO(hsdJObj)->release(self);
+    HSD_PARENT_INFO(&hsdJObj)->release(self);
 }
 
 void JObjAmnesia(HSD_ClassInfo *info) {
     if (info == jobjDefaultClass) {
         jobjDefaultClass = NULL;
     }
-    if (info == HSD_CLASS_INFO(hsdJObj)) {
+    if (info == HSD_CLASS_INFO(&hsdJObj)) {
         jobjUserCallbacks = NULL;
         jobjCurrent = NULL;
     }
-    HSD_PARENT_INFO(hsdJObj)->amnesia(info);
+    HSD_PARENT_INFO(&hsdJObj)->amnesia(info);
+}
+
+/* Not in the game, but its strings are; GUESS: name and code */
+void HSD_JObjDump(HSD_JObj *jobj, s32 depth, s32 index) {
+    OSReport("jobj[%d,%d]", depth, index);
+    if (jobj->flags & 2) {
+        OSReport("SKELETON_ROOT ");
+    }
+    if (jobj->flags & 1) {
+        OSReport("SKELETON ");
+    }
+    if (jobj->flags & 4) {
+        OSReport("ENVELOPE_MODEL ");
+    }
+    if ((jobj->flags & 0x600000) == 0x600000) {
+        OSReport("EFFECTOR ");
+    }
+    OSReport("  rot(L): ");
+    OSReport("  sca(L): ");
+    OSReport("  tra(L): ");
+    OSReport("  rot(G): ");
+    OSReport("  sca(G): ");
+    OSReport("  tra(G): ");
 }
 
 void JObjInfoInit(void) {
-    hsdInitClassInfo(hsdJObj, &hsdObj, hsdJObj + 0x39C, hsdJObj + 0x3B4, sizeof(HSD_JObjInfo), sizeof(HSD_JObj));
-    HSD_CLASS_INFO(hsdJObj)->init = JObjInit;
-    HSD_CLASS_INFO(hsdJObj)->release = JObjRelease;
-    HSD_CLASS_INFO(hsdJObj)->amnesia = JObjAmnesia;
-    ((HSD_JObjInfo *) hsdJObj)->make_mtx = HSD_JObjMakeMatrix;
-    ((HSD_JObjInfo *) hsdJObj)->make_pmtx = HSD_JObjMakePositionMtx;
-    ((HSD_JObjInfo *) hsdJObj)->disp = HSD_JObjDispSub;
-    ((HSD_JObjInfo *) hsdJObj)->load = JObjLoad;
-    ((HSD_JObjInfo *) hsdJObj)->release_child = JObjReleaseChild;
-    ((HSD_JObjInfo *) hsdJObj)->update = (HSD_ObjUpdateFunc) JObjUpdateFunc;
+    hsdInitClassInfo(&hsdJObj, &hsdObj, "sysdolphin_base_library", "hsd_jobj", sizeof(HSD_JObjInfo), sizeof(HSD_JObj));
+    HSD_CLASS_INFO(&hsdJObj)->init = JObjInit;
+    HSD_CLASS_INFO(&hsdJObj)->release = JObjRelease;
+    HSD_CLASS_INFO(&hsdJObj)->amnesia = JObjAmnesia;
+    hsdJObj.make_mtx = HSD_JObjMakeMatrix;
+    hsdJObj.make_pmtx = HSD_JObjMakePositionMtx;
+    hsdJObj.disp = HSD_JObjDispSub;
+    hsdJObj.load = JObjLoad;
+    hsdJObj.release_child = JObjReleaseChild;
+    hsdJObj.update = (HSD_ObjUpdateFunc) JObjUpdateFunc;
 }

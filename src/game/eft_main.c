@@ -1,8 +1,8 @@
 /* 0x800C9C24-0x800CA500. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_800DB7BC.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
+#include "auto/text_800DB7BC.h"
 #include "game/eft_main.h"
 #include "sysdolphin/baselib/debug.h"
 #include "dolphin/dtk.h"
@@ -55,8 +55,6 @@ void fn_800C9E48(void *unused0) {
 
 }
 
-extern char lbl_8019A930[];
-extern char lbl_801FEE90[1];
 void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
     char sp20[16];
     u32 type = arg1->type;
@@ -75,7 +73,7 @@ void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
         GXInitTexObj(arg0, (void *) arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0);
         break;
     default:
-        __assert(lbl_8019A930, 0x140, lbl_801FEE90);
+        __assert("eft_main.c", 0x140, "0");
         break;
     }
 }
@@ -99,7 +97,7 @@ void fxTexLoad(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
         GXInitTexObj((GXTexObj *) sp20, (void *) arg0->items[arg1], (u16)arg0->unkC, (u16)arg0->unk10, arg0->type, 0, 0, 0);
         break;
     default:
-        __assert(lbl_8019A930, 0x16C, lbl_801FEE90);
+        __assert("eft_main.c", 0x16C, "0");
         break;
     }
     GXLoadTexObj((GXTexObj *) sp20, arg3);

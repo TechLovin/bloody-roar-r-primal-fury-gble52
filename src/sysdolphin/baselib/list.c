@@ -4,10 +4,8 @@
 #include "sysdolphin/baselib/list.h"
 #include "sysdolphin/baselib/objalloc.h"
 
-extern HSD_ObjAllocData dlistAllocData;
-extern char lbl_801FF2E8;
-extern char lbl_801FF2F0;
-extern HSD_ObjAllocData slistAllocData;
+static HSD_ObjAllocData slistAllocData;
+static HSD_ObjAllocData dlistAllocData;
 
 void HSD_ListInitAllocData(void) {
     HSD_ObjAllocInit(&slistAllocData, 8, 4);
@@ -25,7 +23,7 @@ HSD_ObjAllocData *HSD_DListGetAllocData(void) {
 HSD_SList *HSD_SListAlloc(void) {
     HSD_SList *list = HSD_ObjAlloc(&slistAllocData);
     if (list == NULL) {
-        __assert(&lbl_801FF2E8, 0x4C, &lbl_801FF2F0);
+        __assert("list.c", 0x4C, "list");
     }
     memset(list, 0, sizeof(HSD_SList));
     return list;
@@ -44,9 +42,8 @@ HSD_SList *HSD_SListAllocAndPrepend(HSD_SList *prev, void *data) {
 }
 
 HSD_SList *HSD_SListAppendList(HSD_SList *list, HSD_SList *next) {
-    extern char lbl_801FF2F8;
     if (next == NULL) {
-        __assert(&lbl_801FF2E8, 0xB3, &lbl_801FF2F8);
+        __assert("list.c", 0xB3, "next");
     }
     if (list != NULL) {
         next->next = list->next;
@@ -58,9 +55,8 @@ HSD_SList *HSD_SListAppendList(HSD_SList *list, HSD_SList *next) {
 }
 
 HSD_SList *HSD_SListPrependList(HSD_SList *list, HSD_SList *prev) {
-    extern char lbl_801FF300;
     if (prev == NULL) {
-        __assert(&lbl_801FF2E8, 0xCA, &lbl_801FF300);
+        __assert("list.c", 0xCA, "prev");
     }
     prev->next = list;
     return prev;

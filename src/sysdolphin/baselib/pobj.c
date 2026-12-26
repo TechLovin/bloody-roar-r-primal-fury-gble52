@@ -22,21 +22,20 @@
 #include "dolphin/gx/GXVert.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
+
+void PObjInfoInit(void);
+
+static HSD_PObjInfo hsdPObj = { PObjInfoInit };
 #include "string.h"
 
-extern char hsdPObj[];
-extern f32 *pobjShapeNormals;
-extern f32 *pobjShapePositions;
-extern HSD_ClassInfo *pobjDefaultClass;
-extern HSD_VtxDescList *pobjArrayDesc;
-extern HSD_VtxDescList *pobjVtxDesc;
-extern s32 lbl_801FF120;
-extern s32 lbl_801FF128;
-extern u8 lbl_801FF130;
-extern u8 lbl_801FF138;
-extern s32 perfStat[];
-extern u32 pobjShapeNormalsMax;
-extern u32 pobjShapePositionsMax;
+
+static HSD_ClassInfo *pobjDefaultClass;
+static f32 *pobjShapePositions;
+static f32 *pobjShapeNormals;
+static u32 pobjShapePositionsMax;
+static u32 pobjShapeNormalsMax;
+static HSD_VtxDescList *pobjArrayDesc;
+static HSD_VtxDescList *pobjVtxDesc;
 
 void HSD_PObjAddAnimAll(HSD_PObj *pobj, HSD_ShapeAnim *shapeanim) {
     HSD_PObj *p;
@@ -90,7 +89,6 @@ void HSD_PObjAnimAll(HSD_PObj *pobj) {
 }
 
 HSD_SList *loadEnvelopeDesc(HSD_EnvelopeDesc **edesc_p) {
-    extern char lbl_801A6314[];
     HSD_Envelope *env;
     HSD_SList *list = NULL;
     HSD_SList **list_p = &list;
@@ -108,7 +106,7 @@ HSD_SList *loadEnvelopeDesc(HSD_EnvelopeDesc **edesc_p) {
         for (; edesc->joint != NULL; edesc++) {
             env = hsdAllocMemPiece(sizeof(HSD_Envelope));
             if (env == NULL) {
-                __assert(&lbl_801FF120, 0x1A9, lbl_801A6314);
+                __assert("pobj.c", 0x1A9, "envelope");
             }
             memset(env, 0, sizeof(HSD_Envelope));
             *env_p = env;
@@ -123,12 +121,11 @@ HSD_SList *loadEnvelopeDesc(HSD_EnvelopeDesc **edesc_p) {
 }
 
 HSD_ShapeSet *loadShapeSetDesc(HSD_ShapeSetDesc *desc) {
-    extern char lbl_801A6320[];
     HSD_ShapeSet *shape_set;
     int i;
     shape_set = hsdAllocMemPiece(sizeof(HSD_ShapeSet));
     if (shape_set == NULL) {
-        __assert(&lbl_801FF120, 0x1E2, lbl_801A6320);
+        __assert("pobj.c", 0x1E2, "shape_set");
     }
     memset(shape_set, 0, sizeof(HSD_ShapeSet));
     shape_set->flags = desc->flags;
@@ -151,7 +148,6 @@ HSD_ShapeSet *loadShapeSetDesc(HSD_ShapeSetDesc *desc) {
 }
 
 s32 PObjLoad(HSD_PObj *pobj, HSD_PObjDesc *desc) {
-    extern char lbl_801A632C[];
     pobj->next = HSD_PObjLoadDesc(desc->next);
     pobj->verts = desc->verts;
     pobj->flags = desc->flags;
@@ -167,11 +163,19 @@ s32 PObjLoad(HSD_PObj *pobj, HSD_PObjDesc *desc) {
         pobj->u.envelope_list = loadEnvelopeDesc(desc->u.envelope_p);
         break;
     default:
-        HSD_Panic(&lbl_801FF120, 0x22A, lbl_801A632C);
+        HSD_Panic("pobj.c", 0x22A, "pobj: unexected type.\n");
         break;
     }
     hsdInvalidateCache(1);
     return 0;
+}
+
+/* not in the game, but its assert string is; GUESS: the line number */
+void HSD_PObjSetDefaultClass(HSD_PObjInfo *info) {
+    if (info != NULL) {
+        HSD_ASSERT("pobj.c", 0, hsdIsDescendantOf(info, &hsdPObj));
+    }
+    pobjDefaultClass = HSD_CLASS_INFO(info);
 }
 
 HSD_PObj *HSD_PObjLoadDesc(HSD_PObjDesc *desc) {
@@ -184,7 +188,7 @@ HSD_PObj *HSD_PObjLoadDesc(HSD_PObjDesc *desc) {
         } else {
             pobj = hsdNew(info);
             if (pobj == NULL) {
-                __assert(&lbl_801FF120, 0x247, &lbl_801FF128);
+                __assert("pobj.c", 0x247, "pobj");
             }
         }
         HSD_POBJ_METHOD(pobj)->load(pobj, desc);
@@ -203,22 +207,21 @@ void HSD_PObjRemoveAll(HSD_PObj *pobj) {
 }
 
 HSD_PObj *HSD_PObjAlloc(void) {
-    HSD_PObj *pobj = hsdNew(pobjDefaultClass != NULL ? pobjDefaultClass : HSD_CLASS_INFO(hsdPObj));
+    HSD_PObj *pobj = hsdNew(pobjDefaultClass != NULL ? pobjDefaultClass : HSD_CLASS_INFO(&hsdPObj));
     if (pobj == NULL) {
-        __assert(&lbl_801FF120, 0x2A9, &lbl_801FF128);
+        __assert("pobj.c", 0x2A9, "pobj");
     }
     return pobj;
 }
 
-static inline void iref_INC(void *o, char *strings) {
+static inline void iref_INC(void *o) {
     HSD_OBJ(o)->ref_count_individual++;
     if (HSD_OBJ(o)->ref_count_individual == 0) {
-        __assert(strings + 0xAC, 0x9E, strings + 0xB8);
+        __assert("object.h", 0x9E, "HSD_OBJ(o)->ref_count_individual != 0");
     }
 }
 
 void resolveEnvelope(HSD_SList *list, HSD_EnvelopeDesc **edesc_p) {
-    char *strings = hsdPObj;
     HSD_Envelope *env;
     HSD_EnvelopeDesc *edesc;
 
@@ -230,10 +233,10 @@ void resolveEnvelope(HSD_SList *list, HSD_EnvelopeDesc **edesc_p) {
             HSD_JObjUnrefThis(env->jobj);
             env->jobj = HSD_IDGetDataFromTable(NULL, (u32) edesc->joint, NULL);
             if (env->jobj == NULL) {
-                __assert(&lbl_801FF120, 0x2CA, strings + 0xA0);
+                __assert("pobj.c", 0x2CA, "env->jobj");
             }
             if (env->jobj != NULL) {
-                iref_INC(env->jobj, strings);
+                iref_INC(env->jobj);
             }
         }
     }
@@ -242,7 +245,6 @@ void resolveEnvelope(HSD_SList *list, HSD_EnvelopeDesc **edesc_p) {
 void HSD_PObjResolveRefsAll(HSD_PObj *pobj, HSD_PObjDesc *desc) {
     /* keeps the function from being inlined */
     extern void resolveEnvelope(HSD_SList *list, HSD_EnvelopeDesc **edesc_p);
-    char *strings = hsdPObj;
     while (pobj != NULL && desc != NULL) {
         if (pobj != NULL && desc != NULL) {
             switch (pobj->flags & 0x3000) {
@@ -255,10 +257,10 @@ void HSD_PObjResolveRefsAll(HSD_PObj *pobj, HSD_PObjDesc *desc) {
                 if (desc->u.joint != NULL) {
                     pobj->u.jobj = HSD_IDGetDataFromTable(NULL, (u32) desc->u.joint, NULL);
                     if (pobj->u.jobj == NULL) {
-                        __assert(&lbl_801FF120, 0x2E5, strings + 0xE0);
+                        __assert("pobj.c", 0x2E5, "pobj->u.jobj");
                     }
                     if (pobj->u.jobj != NULL) {
-                        iref_INC(pobj->u.jobj, strings);
+                        iref_INC(pobj->u.jobj);
                     }
                 }
                 break;
@@ -472,8 +474,6 @@ void setupShapeAnimVtxDesc(HSD_PObj *pobj) {
 }
 
 void get_shape_vertex_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f32 *out) {
-    extern u8 lbl_801A63B8[];
-    extern u8 lbl_801A63E8[];
     HSD_VtxDescList *desc = shape_set->vertex_desc;
     u8 *idx_list = shape_set->vertex_idx_list[shape_id];
     u32 idx;
@@ -489,7 +489,7 @@ void get_shape_vertex_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f
         idx = idx_list[arrayidx];
     }
     if (desc->comp_cnt != 1) {
-        __assert(&lbl_801FF120, 0x438, lbl_801A63B8);
+        __assert("pobj.c", 0x438, "shape_set->vertex_desc->comp_cnt == GX_POS_XYZ");
     }
     fmt = shape_set->vertex_desc;
     src = (u8 *) fmt->vertex + idx * fmt->stride;
@@ -521,14 +521,12 @@ void get_shape_vertex_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f
         out[2] = (f32)((s16 *)src)[2] / (f32)scale;
         break;
     default:
-        HSD_Panic(&lbl_801FF120, 0x463, lbl_801A63E8);
+        HSD_Panic("pobj.c", 0x463, "unexpected vertex type.\n");
         break;
     }
 }
 
 void get_shape_normal_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f32 *out) {
-    extern char lbl_801A6404[];
-    extern char lbl_801A6434[];
     HSD_VtxDescList *desc = shape_set->normal_desc;
     u8 *idx_list = shape_set->normal_idx_list[shape_id];
     u32 idx;
@@ -541,7 +539,7 @@ void get_shape_normal_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f
         idx = idx_list[arrayidx];
     }
     if (desc->comp_cnt != 0) {
-        __assert(&lbl_801FF120, 0x477, lbl_801A6404);
+        __assert("pobj.c", 0x477, "shape_set->normal_desc->comp_cnt == GX_NRM_XYZ");
     }
     src = (u8 *) shape_set->normal_desc->vertex + idx * shape_set->normal_desc->stride;
     if (shape_set->normal_desc->comp_type == 4) {
@@ -571,13 +569,12 @@ void get_shape_normal_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f
         out[2] = (f32)((s16 *)src)[2] / (f32)scale;
         break;
     default:
-        HSD_Panic(&lbl_801FF120, 0x4A2, lbl_801A6434);
+        HSD_Panic("pobj.c", 0x4A2, "unexpected normal type.");
         break;
     }
 }
 
 void get_shape_nbt_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f32 *out) {
-    char *strings = hsdPObj;
     u8 *idx_list = shape_set->normal_idx_list[shape_id];
     HSD_VtxDescList *desc;
     s32 type;
@@ -587,7 +584,7 @@ void get_shape_nbt_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f32 
     int i;
 
     if (shape_set->normal_desc->attr != 0x19) {
-        __assert(&lbl_801FF120, 0x4AF, strings + 0x184);
+        __assert("pobj.c", 0x4AF, "shape_set->normal_desc->attr == GX_VA_NBT");
     }
     if (shape_set->normal_desc->attr_type == 3) {
         idx = (idx_list[arrayidx * 2] << 8) + idx_list[arrayidx * 2 + 1];
@@ -595,7 +592,7 @@ void get_shape_nbt_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f32 
         idx = idx_list[arrayidx];
     }
     if (shape_set->normal_desc->comp_cnt != 0) {
-        __assert(&lbl_801FF120, 0x4B8, strings + 0x13C);
+        __assert("pobj.c", 0x4B8, "shape_set->normal_desc->comp_cnt == GX_NRM_XYZ");
     }
     desc = shape_set->normal_desc;
     src = (u8 *) desc->vertex + idx * desc->stride;
@@ -627,7 +624,7 @@ void get_shape_nbt_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f32 
         }
         break;
     default:
-        HSD_Panic(&lbl_801FF120, 0x4D7, strings + 0x16C);
+        HSD_Panic("pobj.c", 0x4D7, "unexpected normal type.");
         break;
     }
 }
@@ -741,7 +738,6 @@ void drawShapeAnim(HSD_PObj *pobj) {
     int j;
     int k;
     int mode;
-    char *strings = hsdPObj;
 #define IPOS(x) ((int)(x) < 0 ? 0 : (int)(x))
 #define FPOS(x) (0.0 > (x) ? 0.0 : (x))
 #define FCLAMP(x) (FPOS(x) < 1.0 ? FPOS(x) : 1.0)
@@ -752,7 +748,7 @@ void drawShapeAnim(HSD_PObj *pobj) {
         pobjShapePositions = (f32 *)HSD_MemAlloc(pobjShapePositionsMax * 0xC);
     }
     if (pobjShapePositionsMax < (u32)shape_set->nb_vertex_index) {
-        __assert(&lbl_801FF120, 0x569, strings + 0x244);
+        __assert("pobj.c", 0x569, "vertex_buffer_size >= shape_set->nb_vertex_index");
     }
     if (shape_set->normal_desc != NULL && pobjShapeNormalsMax == 0) {
         pobjShapeNormalsMax = 0x7D0;
@@ -761,12 +757,12 @@ void drawShapeAnim(HSD_PObj *pobj) {
     if (shape_set->normal_desc != NULL) {
         if (shape_set->normal_desc->attr == GX_VA_NRM) {
             if (pobjShapeNormalsMax < (u32)shape_set->nb_normal_index) {
-                __assert(&lbl_801FF120, 0x572, strings + 0x278);
+                __assert("pobj.c", 0x572, "normal_buffer_size >= shape_set->nb_normal_index");
             }
             mode = 0;
         } else {
             if (pobjShapeNormalsMax < (u32)(shape_set->nb_normal_index * 3)) {
-                __assert(&lbl_801FF120, 0x575, strings + 0x2AC);
+                __assert("pobj.c", 0x575, "normal_buffer_size >= shape_set->nb_normal_index * 3");
             }
             mode = 1;
         }
@@ -896,17 +892,17 @@ void SetupRigidModelMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx) {
     if (obj != jobj || mark != 1) {
         GXSetCurrentMtx(0);
         GXLoadPosMtxImm(pmtx, 0);
-        perfStat[3]++;
+        perfStat.nb_mtx_load++;
         flags = GetSetupFlags(jobj);
         if (flags & 1) {
             HSD_MtxInverseTranspose(pmtx, nmtx);
             if (jobj->flags & 0x80) {
                 GXLoadNrmMtxImm(nmtx, 0);
-                perfStat[3]++;
+                perfStat.nb_mtx_load++;
             }
             if (flags & 6) {
                 GXLoadTexMtxImm(nmtx, 0x1E, 0);
-                perfStat[3]++;
+                perfStat.nb_mtx_load++;
             }
         }
     }
@@ -914,7 +910,7 @@ void SetupRigidModelMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx) {
 
 static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
     if (jobj == NULL) {
-        __assert(&lbl_801FF130, 0x232, &lbl_801FF138);
+        __assert("jobj.h", 0x232, "jobj");
     }
     return !(jobj->flags & 0x800000) && (jobj->flags & 0x40);
 }
@@ -949,16 +945,16 @@ void SetupSharedVtxModelMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx) {
         if ((flags | 1) != 0) {
             GXSetCurrentMtx(0);
             GXLoadPosMtxImm(pmtx, 0);
-            perfStat[3] = perfStat[3] + 1;
+            perfStat.nb_mtx_load++;
             if (flags & 1) {
                 HSD_MtxInverseTranspose(pmtx, nmtx);
                 if (jobj->flags & 0x80) {
                     GXLoadNrmMtxImm(nmtx, 0);
-                    perfStat[3] = perfStat[3] + 1;
+                    perfStat.nb_mtx_load++;
                 }
                 if (flags & 6) {
                     GXLoadTexMtxImm(nmtx, 0x1E, 0);
-                    perfStat[3] = perfStat[3] + 1;
+                    perfStat.nb_mtx_load++;
                 }
             }
         }
@@ -966,16 +962,16 @@ void SetupSharedVtxModelMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx) {
             HSD_JObjSetupMatrix(pobj->u.jobj);
             PSMTXConcat(vmtx, pobj->u.jobj->mtx, shared_mtx);
             GXLoadPosMtxImm(shared_mtx, 3);
-            perfStat[3] = perfStat[3] + 1;
+            perfStat.nb_mtx_load++;
             if (flags & 1) {
                 HSD_MtxInverseTranspose(shared_mtx, shared_nmtx);
                 if (jobj->flags & 0x80) {
                     GXLoadNrmMtxImm(shared_nmtx, 3);
-                    perfStat[3] = perfStat[3] + 1;
+                    perfStat.nb_mtx_load++;
                 }
                 if (flags & 6) {
                     GXLoadTexMtxImm(shared_nmtx, 0x21, 0);
-                    perfStat[3] = perfStat[3] + 1;
+                    perfStat.nb_mtx_load++;
                 }
             }
         }
@@ -983,7 +979,7 @@ void SetupSharedVtxModelMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx) {
 }
 
 static inline void HSD_PerfCountMtxLoad(int count) {
-    perfStat[3] += count;
+    perfStat.nb_mtx_load += count;
 }
 
 static inline void LoadPosMtx(Mtx mtx, s32 id) {
@@ -1001,9 +997,8 @@ static inline void LoadTexMtx(Mtx mtx, s32 id, s32 type) {
     HSD_PerfCountMtxLoad(1);
 }
 
+
 void SetupEnvelopeModelMtx(HSD_PObj *pobj, Mtx vmtx) {
-    extern u8 lbl_801FF140;
-    char *strings = hsdPObj;
     HSD_JObj *jobj;
     HSD_SList *list;
     Mtx node_mtx;
@@ -1024,7 +1019,7 @@ void SetupEnvelopeModelMtx(HSD_PObj *pobj, Mtx vmtx) {
         s32 blend_num = 0;
 
         if (env == NULL) {
-            __assert(&lbl_801FF120, 0x717, strings + 0x4C);
+            __assert("pobj.c", 0x717, "envelope");
         }
         if (env->weight >= 1.0f) {
             HSD_JObjSetupMatrix(env->jobj);
@@ -1041,15 +1036,15 @@ void SetupEnvelopeModelMtx(HSD_PObj *pobj, Mtx vmtx) {
             while (env != NULL) {
                 HSD_JObj *jp;
                 if (env->jobj == NULL) {
-                    __assert(&lbl_801FF120, 0x72B, strings + 0x2E4);
+                    __assert("pobj.c", 0x72B, "envelope->jobj");
                 }
                 jp = env->jobj;
                 HSD_JObjSetupMatrix(jp);
                 if (jp->mtx == NULL) {
-                    __assert(&lbl_801FF120, 0x72E, &lbl_801FF140);
+                    __assert("pobj.c", 0x72E, "jp->mtx");
                 }
                 if (jp->envelopemtx == NULL) {
-                    __assert(&lbl_801FF120, 0x72F, strings + 0x2F4);
+                    __assert("pobj.c", 0x72F, "jp->envelopemtx");
                 }
                 PSMTXConcat(jp->mtx, jp->envelopemtx, tmp);
                 HSD_MtxScaledAdd(tmp, mtx, mtx, env->weight);
@@ -1099,7 +1094,6 @@ void PObjSetupMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx, u32 rendermode) {
     }
 }
 
-extern char lbl_801A65CC[];
 #pragma push
 #pragma dont_inline on
 void HSD_PObjDisp(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx, u32 rendermode) {
@@ -1121,7 +1115,7 @@ void HSD_PObjDisp(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx, u32 rendermode) {
         setupShapeAnimArrayDesc(pobj->verts);
         setupShapeAnimVtxDesc(pobj);
         if (pobj->u.shape_set == NULL) {
-            __assert(&lbl_801FF120, 0x778, lbl_801A65CC);
+            __assert("pobj.c", 0x778, "pobj->u.shape_set");
         }
         drawShapeAnim(pobj);
         return;
@@ -1186,14 +1180,14 @@ void PObjRelease(void *self) {
         HSD_JObjUnrefThis(pobj->u.jobj);
         break;
     }
-    HSD_PARENT_INFO(hsdPObj)->release(self);
+    HSD_PARENT_INFO(&hsdPObj)->release(self);
 }
 
 void PObjAmnesia(HSD_ClassInfo *info) {
     if (info == pobjDefaultClass) {
         pobjDefaultClass = NULL;
     }
-    if (info == HSD_CLASS_INFO(hsdPObj)) {
+    if (info == HSD_CLASS_INFO(&hsdPObj)) {
         pobjShapePositions = NULL;
         pobjShapePositionsMax = 0;
         pobjShapeNormals = NULL;
@@ -1201,15 +1195,15 @@ void PObjAmnesia(HSD_ClassInfo *info) {
         pobjArrayDesc = NULL;
         pobjVtxDesc = NULL;
     }
-    HSD_PARENT_INFO(hsdPObj)->amnesia(info);
+    HSD_PARENT_INFO(&hsdPObj)->amnesia(info);
 }
 
 void PObjInfoInit(void) {
-    hsdInitClassInfo(hsdPObj, &hsdClass, hsdPObj + 0x318, hsdPObj + 0x330, sizeof(HSD_PObjInfo), sizeof(HSD_PObj));
-    HSD_CLASS_INFO(hsdPObj)->release = PObjRelease;
-    HSD_CLASS_INFO(hsdPObj)->amnesia = PObjAmnesia;
-    ((HSD_PObjInfo *) hsdPObj)->disp = HSD_PObjDisp;
-    ((HSD_PObjInfo *) hsdPObj)->setup_mtx = PObjSetupMtx;
-    ((HSD_PObjInfo *) hsdPObj)->load = PObjLoad;
-    ((HSD_PObjInfo *) hsdPObj)->update = PObjUpdateFunc;
+    hsdInitClassInfo(&hsdPObj, &hsdClass, "sysdolphin_base_library", "hsd_pobj", sizeof(HSD_PObjInfo), sizeof(HSD_PObj));
+    HSD_CLASS_INFO(&hsdPObj)->release = PObjRelease;
+    HSD_CLASS_INFO(&hsdPObj)->amnesia = PObjAmnesia;
+    hsdPObj.disp = HSD_PObjDisp;
+    hsdPObj.setup_mtx = PObjSetupMtx;
+    hsdPObj.load = PObjLoad;
+    hsdPObj.update = PObjUpdateFunc;
 }

@@ -7,6 +7,15 @@
 #include "auto/text_80010120.h"
 #include "auto/text_80016DE4.h"
 
+/* joints that stand before their definition in the joint above them */
+extern HSD_Joint fxViewModel1Joint2;
+extern HSD_Joint fxViewModel1Joint3;
+extern HSD_Joint fxViewModel1Joint4;
+extern HSD_Joint fxViewModel1Joint5;
+extern HSD_Joint fxViewModel1Joint6;
+extern HSD_Joint fxViewModel2Joint2;
+extern HSD_Joint fxViewModel2Joint3;
+extern HSD_Joint fxViewModel2Joint4;
 
 extern u32 parUserFuncs[];
 
@@ -25,7 +34,6 @@ void fxViewInit(void);
 void fxViewFree(void);
 void fxViewCamCreate(void);
 void fxViewCamUpdate(HSD_GObj *gobj);
-void fxViewControlUpdate(HSD_GObj *gobj);
 void fxViewCamGXProc(HSD_GObj *gobj, u32 unused1);
 void fxViewDrawTarget(HSD_GObj *unused0, u32 unused1);
 void fxViewCamFree(void *data);
@@ -55,9 +63,5 @@ void fxViewParticleCreate(void);
 void fxViewParticleUpdate(s32 *arg0);
 void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1);
 void fxViewParticleFree(s32 arg0);
-void fxViewControlInit(void);
-void fxViewControlFree(void *data);
-s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4);
-void fxViewRemoveControl(char *arg0);
 
 #endif

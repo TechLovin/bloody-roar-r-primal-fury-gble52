@@ -10,18 +10,14 @@
 #include "sysdolphin/baselib/tobj.h"
 #include "string.h"
 
-extern char hsdMObj[];
-extern HSD_ClassInfo *mobjDefaultClass;
-extern HSD_MObj *mobjCurrent;
-extern HSD_TObj *mobjShadowTObjs;
-extern HSD_TObj *mobjToonTObj;
-extern char lbl_801A5E30[];
-extern char lbl_801FF098;
-extern char lbl_801FF0A0;
-extern char lbl_801FF0A5;
-extern char lbl_801FF0A8;
-extern s32 lbl_801FF0B0;
-extern s32 lbl_801FF0B4;
+void MObjInfoInit(void);
+
+static HSD_MObjInfo hsdMObj = { MObjInfoInit };
+
+static HSD_ClassInfo *mobjDefaultClass;
+static HSD_MObj *mobjCurrent;
+static HSD_TObj *mobjToonTObj;
+static HSD_TObj *mobjShadowTObjs;
 
 void HSD_MObjSetCurrent(HSD_MObj *mobj) {
     mobjCurrent = mobj;
@@ -136,6 +132,14 @@ s32 MObjLoad(HSD_MObj *mobj, HSD_MObjDesc *desc) {
     return 0;
 }
 
+/* not in the game, but its assert string is; GUESS: the line number */
+void HSD_MObjSetDefaultClass(HSD_MObjInfo *info) {
+    if (info != NULL) {
+        HSD_ASSERT("mobj.c", 0, hsdIsDescendantOf(info, &hsdMObj));
+    }
+    mobjDefaultClass = HSD_CLASS_INFO(info);
+}
+
 HSD_MObj *HSD_MObjLoadDesc(HSD_MObjDesc *desc) {
     extern void HSD_MObjCompileTev(HSD_MObj *mobj);
     HSD_MObj *mobj;
@@ -147,7 +151,7 @@ HSD_MObj *HSD_MObjLoadDesc(HSD_MObjDesc *desc) {
         } else {
             mobj = hsdNew(info);
             if (mobj == NULL) {
-                __assert(&lbl_801FF098, 0x15D, &lbl_801FF0A0);
+                __assert("mobj.c", 0x15D, "mobj");
             }
         }
         HSD_MOBJ_METHOD(mobj)->load(mobj, desc);
@@ -156,6 +160,8 @@ HSD_MObj *HSD_MObjLoadDesc(HSD_MObjDesc *desc) {
     }
     return NULL;
 }
+
+static char lbl_801FF0A5 = -1;
 
 HSD_TExp *MObjMakeTExp(HSD_MObj *mobj, HSD_TObj *tobj_top, HSD_TExp **list) {
     HSD_TExp *diff;
@@ -174,7 +180,7 @@ HSD_TExp *MObjMakeTExp(HSD_MObj *mobj, HSD_TObj *tobj_top, HSD_TExp **list) {
     toon = NULL;
     done = 0;
     if (list == NULL) {
-        __assert(&lbl_801FF098, 0x173, &lbl_801FF0A8);
+        __assert("mobj.c", 0x173, "list");
     }
     *list = NULL;
     for (tobj = tobj_top; tobj != NULL; tobj = tobj->next) {
@@ -362,10 +368,43 @@ void HSD_MObjCompileTev(HSD_MObj *mobj) {
 
 void MObjSetupTev(HSD_MObj *mobj, HSD_TObj *tobj, u32 rendermode) {
     if (mobj->tevdesc == NULL) {
-        __assert(&lbl_801FF098, 0x306, lbl_801A5E30);
+        __assert("mobj.c", 0x306, "mobj->tevdesc");
     }
     HSD_TExpSetupTev(mobj->tevdesc, mobj->texp);
     HSD_TObjSetupVolatileTev(tobj, rendermode);
+}
+
+static HSD_TObjDesc toonTObjDesc = {
+    NULL,
+    NULL,
+    GX_TEXMAP7,
+    GX_TG_COLOR0,
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f },
+    GX_CLAMP,
+    GX_CLAMP,
+    0,
+    0,
+    4,
+    1.0f,
+    GX_LINEAR,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+};
+
+/* not in the game, but its strings are; GUESS: name and code. Melee has HSD_MObjSetToonTextureImage. */
+void HSD_MObjSetToonTextureImage(HSD_ImageDesc *imagedesc) {
+    if (mobjToonTObj == NULL) {
+        mobjToonTObj = HSD_TObjLoadDesc(&toonTObjDesc);
+        if (mobjToonTObj == NULL) {
+            OSReport("cannot allocate tobj for toon.");
+            __assert("mobj.c", 0, "tobj_toon");
+        }
+    }
+    mobjToonTObj->imagedesc = imagedesc;
 }
 
 void HSD_MObjSetup(HSD_MObj *mobj, u32 unusedRendermode) {
@@ -409,9 +448,9 @@ void HSD_MObjRemove(HSD_MObj *mobj) {
 }
 
 HSD_MObj *HSD_MObjAlloc(void) {
-    HSD_MObj *mobj = hsdNew(mobjDefaultClass != NULL ? mobjDefaultClass : HSD_CLASS_INFO(hsdMObj));
+    HSD_MObj *mobj = hsdNew(mobjDefaultClass != NULL ? mobjDefaultClass : HSD_CLASS_INFO(&hsdMObj));
     if (mobj == NULL) {
-        __assert(&lbl_801FF098, 0x432, &lbl_801FF0A0);
+        __assert("mobj.c", 0x432, "mobj");
     }
     return mobj;
 }
@@ -419,7 +458,7 @@ HSD_MObj *HSD_MObjAlloc(void) {
 HSD_Material *HSD_MaterialAlloc(void) {
     HSD_Material *mat = hsdAllocMemPiece(sizeof(HSD_Material));
     if (mat == NULL) {
-        __assert(&lbl_801FF098, 0x44E, &lbl_801FF0B0);
+        __assert("mobj.c", 0x44E, "mat");
     }
     memset(mat, 0, sizeof(HSD_Material));
     mat->alpha = 1.0f;
@@ -429,7 +468,7 @@ HSD_Material *HSD_MaterialAlloc(void) {
 void HSD_MObjAddShadowTexture(HSD_TObj *tobj) {
     HSD_TObj *p;
     if (tobj == NULL) {
-        __assert(&lbl_801FF098, 0x47D, &lbl_801FF0B4);
+        __assert("mobj.c", 0x47D, "tobj");
     }
     for (p = mobjShadowTObjs; p != NULL; p = p->next) {
         if (p == tobj) {
@@ -475,28 +514,28 @@ void MObjRelease(void *self) {
     if (mobj->pe != NULL) {
         hsdFreeMemPiece(mobj->pe, sizeof(HSD_PEDesc));
     }
-    HSD_PARENT_INFO(hsdMObj)->release(self);
+    HSD_PARENT_INFO(&hsdMObj)->release(self);
 }
 
 void MObjAmnesia(HSD_ClassInfo *info) {
     if (info == mobjDefaultClass) {
         mobjDefaultClass = NULL;
     }
-    if (info == HSD_CLASS_INFO(hsdMObj)) {
+    if (info == HSD_CLASS_INFO(&hsdMObj)) {
         mobjToonTObj = NULL;
         mobjShadowTObjs = NULL;
     }
-    HSD_PARENT_INFO(hsdMObj)->amnesia(info);
+    HSD_PARENT_INFO(&hsdMObj)->amnesia(info);
 }
 
 void MObjInfoInit(void) {
-    hsdInitClassInfo(hsdMObj, &hsdClass, hsdMObj + 0x148, hsdMObj + 0x160, sizeof(HSD_MObjInfo), sizeof(HSD_MObj));
-    HSD_CLASS_INFO(hsdMObj)->release = MObjRelease;
-    HSD_CLASS_INFO(hsdMObj)->amnesia = MObjAmnesia;
-    ((HSD_MObjInfo *) hsdMObj)->setup = HSD_MObjSetup;
-    ((HSD_MObjInfo *) hsdMObj)->unset = HSD_MObjUnset;
-    ((HSD_MObjInfo *) hsdMObj)->load = MObjLoad;
-    ((HSD_MObjInfo *) hsdMObj)->make_texp = MObjMakeTExp;
-    ((HSD_MObjInfo *) hsdMObj)->setup_tev = MObjSetupTev;
-    ((HSD_MObjInfo *) hsdMObj)->update = MObjUpdateFunc;
+    hsdInitClassInfo(&hsdMObj, &hsdClass, "sysdolphin_base_library", "hsd_mobj", sizeof(HSD_MObjInfo), sizeof(HSD_MObj));
+    HSD_CLASS_INFO(&hsdMObj)->release = MObjRelease;
+    HSD_CLASS_INFO(&hsdMObj)->amnesia = MObjAmnesia;
+    hsdMObj.setup = HSD_MObjSetup;
+    hsdMObj.unset = HSD_MObjUnset;
+    hsdMObj.load = MObjLoad;
+    hsdMObj.make_texp = MObjMakeTExp;
+    hsdMObj.setup_tev = MObjSetupTev;
+    hsdMObj.update = MObjUpdateFunc;
 }

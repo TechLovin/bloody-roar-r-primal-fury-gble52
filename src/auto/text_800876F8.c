@@ -1,6 +1,7 @@
 /* 0x800876F8-0x800885B4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
@@ -22,7 +23,8 @@
 #include "dolphin/mtx.h"
 #include "string.h"
 
-extern char lbl_80187508[];
+static u8 lbl_801AC8F0[24];
+static f32 drawTestScroll;
 
 s32 menuTestRun() {
     SysWork *g;
@@ -80,10 +82,7 @@ s32 menuTestRun() {
     return *res;
 }
 
-extern u8 lbl_801874A8[];
-extern u8 lbl_801AC8F0[];
 void menuTestOpen(u32 arg0) {
-    u8 *b = lbl_801874A8;
     s32 h;
     switch (arg0) {
     case 0:
@@ -109,9 +108,9 @@ void menuTestOpen(u32 arg0) {
         break;
     case 7:
         aramFileSetCacheFlags(0x2000);
-        h = packOpen(lbl_801874A8, 0);
-        texIdSet(txgLoad((s32)b + 0x14, 0x800), 0x69);
-        texIdSet(txgLoad((s32)b + 0x24, 0x800), 0x68);
+        h = packOpen("fpack/game0003.fpk", 0);
+        texIdSet(txgLoad((s32)"game/0160.txg", 0x800), 0x69);
+        texIdSet(txgLoad((s32)"game/0120.txg", 0x800), 0x68);
         packClose(h);
         aramFileSetCacheFlags(0);
         padConfigCreate(0);
@@ -145,7 +144,7 @@ void menuTestClose(s32 arg0) {
 void drawTestCreate(void) {
     s32 *temp_r3;
 
-    texIdSet(txgLoad((s32)lbl_80187508, 0x800), 0x69);
+    texIdSet(txgLoad((s32)"game/0030.txg", 0x800), 0x69);
     temp_r3 = taskCreate(6, drawTestTask, 8);
     if (temp_r3 != NULL) {
         memset(temp_r3, 0, 8);
@@ -153,8 +152,28 @@ void drawTestCreate(void) {
     }
 }
 
-extern f32 drawTestScroll;
 extern void primAddTriStrip(void *, void *, void *, void *, void *, u16, u32, s32, u16);
+
+char lbl_80187508[420] = {
+    103, 97, 109, 101, 47, 48, 48, 51, 48, 46, 116, 120, 103, 0, 0, 0, 48, 49, 50, 51, 52, 53, 54,
+    55, 56, 57, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 48,
+    49, 50, 51, 52, 53, 54, 55, 56, 57, 10, 0, 0, 0, 32, 48, 32, 49, 32, 50, 32, 51, 32, 52, 32,
+    53, 32, 54, 32, 55, 32, 56, 32, 57, 32, 48, 32, 49, 32, 50, 32, 51, 32, 52, 32, 53, 32, 54, 32,
+    55, 32, 56, 32, 57, 10, 0, 0, 0, 48, 32, 49, 32, 50, 32, 51, 32, 52, 32, 53, 32, 54, 32, 55,
+    32, 56, 32, 57, 32, 48, 32, 49, 32, 50, 32, 51, 32, 52, 32, 53, 32, 54, 32, 55, 32, 56, 32, 57,
+    32, 10, 0, 0, 0, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32,
+    57, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 10, 0, 0,
+    0, 32, 32, 32, 32, 32, 50, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 57, 32, 32, 32,
+    32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 55, 32, 32, 32, 32, 10, 0, 0, 0, 48, 32, 32,
+    32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32,
+    32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 48, 10, 0, 0, 0, 0, -1, 0, -1, 0, -1, 0, -32,
+    0, -1, 0, -64, 0, -1, 0, -96, 0, -1, 0, -128, 0, -1, 0, 96, 0, -1, 0, 64, 0, -1, 0, 32, 0, -1,
+    0, 0, 0, -1, 0, 32, 0, -1, 0, 64, 0, -1, 0, 96, 0, -1, 0, -64, 0, -1, 0, -96, 0, -1, 0, -1, 0,
+    -1, 0, -32, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0,
+    -1, 0, -1, 0, -1, 0, 0, -1, -1, -1, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, -1, -1, 0, 0,
+    -1, 0, -1, -1, -1, -1, -1, 0, -1, -1, 0, -1, -1, 0, 0, -1, -1, 0, -1, 0, -1, -1, 0, 0, -1,
+};
+
 s32 drawTestTask(s32 *arg0, u32 arg1) {
     extern void primAddDisc(f32 *, u32 *, f32 *, f32, f32, u8, u32, s32, u16); /* used differently here than in its header */
     char *str = lbl_80187508;

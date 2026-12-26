@@ -1,7 +1,7 @@
 /* 0x80077A1C-0x80078A50. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
@@ -26,10 +26,13 @@
 #include "sysdolphin/baselib/particle.h"
 #include "string.h"
 
+static s32 scrVar0;
+static s32 scrVar1;
+static s32 scrVar2;
+
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
-
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -200,7 +203,6 @@ static inline u32 *scriptPtr(Script *vm, u32 offset) {
     return (u32 *)(SCR_MAIN(vm)->script.code + offset);
 }
 
-
 typedef struct ModelSet77E88 {
     u8 pad0[0x10];
     u32 *tables[9];
@@ -211,9 +213,6 @@ typedef struct ModelSet77E88 {
 u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
     extern u32 *fxStart(void *, s32, s32, s32, s32, u32 *);
     extern void chrTrailClaw(Chr *, s32, s32, s32, s32, s32);
-    extern s32 scrVar0;
-    extern s32 scrVar1;
-    extern s32 scrVar2;
     s32 *p58;
     s32 *p54;
     s32 r;

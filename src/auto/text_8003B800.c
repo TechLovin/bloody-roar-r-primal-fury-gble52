@@ -10,7 +10,7 @@
 #include "auto/text_80036294.h"
 #include "auto/text_80036D40.h"
 #include "auto/text_800393D8.h"
-#include "auto/text_8003AA6C.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_800415EC.h"
@@ -22,8 +22,21 @@
 #include "stdio.h"
 #include "string.h"
 
-extern s32 lbl_801FE110;
-
+static char lbl_8017ED68[252] = {
+    102, 108, 97, 103, 37, 120, 32, 105, 100, 37, 100, 32, 115, 116, 101, 112, 37, 100, 32, 109,
+    111, 100, 101, 37, 100, 10, 0, 0, 119, 105, 110, 37, 100, 32, 99, 112, 117, 95, 119, 105, 110,
+    37, 100, 32, 116, 111, 116, 97, 108, 95, 119, 105, 110, 37, 100, 32, 109, 97, 120, 95, 119,
+    105, 110, 37, 100, 10, 0, 0, 112, 101, 114, 102, 101, 99, 116, 37, 100, 32, 116, 111, 116, 97,
+    108, 95, 109, 97, 116, 99, 104, 37, 100, 10, 32, 99, 111, 110, 116, 95, 99, 110, 116, 37, 100,
+    10, 0, 0, 0, 0, 114, 111, 117, 110, 100, 95, 116, 105, 109, 101, 37, 100, 32, 99, 112, 117, 95,
+    116, 105, 109, 101, 37, 100, 10, 0, 0, 0, 0, 32, 32, 32, 32, 80, 82, 69, 83, 83, 32, 83, 84,
+    65, 82, 84, 0, 67, 72, 65, 76, 76, 69, 78, 71, 69, 82, 0, 0, 67, 72, 65, 77, 80, 73, 79, 78,
+    32, 49, 32, 87, 73, 78, 0, 0, 67, 72, 65, 77, 80, 73, 79, 78, 32, 37, 100, 32, 87, 73, 78, 83,
+    0, 0, 0, 0, 83, 80, 69, 67, 73, 65, 76, 32, 83, 84, 65, 71, 69, 0, 0, 0, 70, 73, 78, 65, 76,
+    32, 83, 84, 65, 71, 69, 0, 83, 84, 65, 71, 69, 32, 37, 100, 0, 0, 0, 0, 70, 73, 71, 72, 84, 32,
+    37, 100, 0, 0, 0, 0,
+};
+static char lbl_801FE108 = 63;
 
 void playerStartGame(Player *p, int arg1) {
     p->playTime = 0;
@@ -50,9 +63,6 @@ void playerStartGame(Player *p, int arg1) {
     opponentsInit(p, arg1);
 }
 
-extern char lbl_8017ED68[];
-extern char lbl_8017EF04[];
-extern char lbl_8017EF1C[];
 void playerDrawWins(Player *p, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
     char *str = lbl_8017ED68;
@@ -172,6 +182,14 @@ void playerDrawStage(Player *player, s32 arg1, s32 arg2, s32 arg3) {
     textPutString(buf);
     textPutFlagsAnd(-2);
 }
+
+static char lbl_8017EF04[22] = "             %2d\"%02d";
+static char lbl_8017EF1C[84] = {
+    32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 37, 50, 100, 39, 37, 48, 50, 100, 34, 37, 48, 50, 100,
+    0, 67, 79, 78, 84, 73, 78, 85, 69, 63, 32, 37, 100, 0, 0, 0, 0, 80, 76, 69, 65, 83, 69, 32, 87,
+    65, 73, 84, 0, 71, 65, 77, 69, 32, 79, 86, 69, 82, 0, 0, 0, 65, 87, 65, 73, 84, 73, 78, 71, 32,
+    67, 72, 65, 76, 76, 69, 78, 71, 69, 82, 0,
+};
 
 void playerDrawTime(Player *p, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
@@ -420,7 +438,6 @@ void playerContinue(Player *p, s32 arg1) {
     }
 }
 
-extern char lbl_801FE108;
 void playerLose(Player *p, s32 arg1) {
     s32 r;
     s16 st = p->state;
@@ -693,7 +710,7 @@ void *chrCreateForPlayer(Player *player, s32 arg1) {
     u8 sp10[0x100];
     Chr *r31;
     ScrTask *r30;
-    assetMakePath((char *) sp10, 1, player->chr, 0, 0, (char *) &lbl_801FE110);
+    assetMakePath((char *) sp10, 1, player->chr, 0, 0, "");
     if (player->chr == 0) {
         return NULL;
     }
@@ -728,7 +745,7 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
     u8 sp24[0x100];
     Chr *r24;
     ScrTask *r23;
-    assetMakePath((char *) sp24, 1, arg2, 0, 0, (char *) &lbl_801FE110);
+    assetMakePath((char *) sp24, 1, arg2, 0, 0, "");
     if (arg2 == 0) {
         return NULL;
     }

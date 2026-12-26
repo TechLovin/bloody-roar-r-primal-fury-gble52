@@ -99,4 +99,9 @@ s32 fn_8005A720(s32 unused0, s32 unused1);
 s32 howToFree(s32 unused0, s32 unused1);
 s32 fn_8005A768(void *arg0);
 
+extern s32 lbl_80180530[3];
+extern char *lbl_80180B9C[3];
+extern char *lbl_80180CA8[11];
+extern char *lbl_80180D34[5];
+
 #endif

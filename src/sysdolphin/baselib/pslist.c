@@ -5,11 +5,6 @@
 #include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/pslist.h"
 
-extern void *psParticleFree;
-
-extern char lbl_801A84F0[];
-extern char lbl_801A8534[];
-extern s32 psParticleLists[];
 typedef struct PoolObj {
     struct PoolObj *next;
     s32 unk4;
@@ -26,6 +21,9 @@ typedef struct PoolObj {
 static u32 psListChanged[16];
 static u32 lbl_801FCD88[16];
 s32 psParticleLists[16];
+
+static void *psParticleFree;
+
 s32 psInitParticleList(s32 n) {
     int i;
     s32 j;
@@ -48,7 +46,6 @@ s32 psInitParticleList(s32 n) {
     return j;
 }
 
-extern u32 psListChanged[];
 void psFreeParticleList(void) {
     PoolObj *p;
     PoolObj *next;
@@ -126,7 +123,7 @@ s32 psGetParticleList(s32 arg0) {
         ok = 1;
     }
     if (ok == 0) {
-        __assert(lbl_801A84F0, 0x9A, lbl_801A8534);
+        __assert("pslist.c", 0x9A, "linkNo >= 0 && linkNo < PS_NUM_LINK");
     }
     return psParticleLists[arg0];
 }

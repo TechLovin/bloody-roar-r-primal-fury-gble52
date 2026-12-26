@@ -15,6 +15,25 @@
 #include "dolphin/os.h"
 #include "math.h"
 
+static u8 psFrame = 123;
+static void *psFog;
+static s32 psPointSize;
+static s32 psLineWidth;
+static f32 lbl_80200094;
+static f32 lbl_80200098;
+static f32 lbl_8020009C;
+static f32 lbl_802000A0;
+static f32 lbl_802000A4;
+static f32 lbl_802000A8;
+static s32 psBlendMode;
+static s32 psLightMode;
+static GXColor psMatColor;
+static GXColor psAmbColor;
+static GXColor psTevColor0;
+static GXColor psTevColor1;
+static GXColor psTevColor2;
+static GXPosNrmMtx psCurrentMtx;
+
 void setVtxDesc(s32 arg0) {
     GXClearVtxDesc();
     switch (arg0) {                                 /* irregular */
@@ -245,26 +264,6 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 extern HSD_psTexGroup **psTexBanks[];
 extern HSD_psFormGroup **psFormBanks[];
-extern const MtxCopy lbl_8017B3B8;
-extern u8 psFrame;       /* frame count */
-extern void *psFog;    /* fog */
-extern s32 psPointSize;      /* point size */
-extern s32 psLineWidth;      /* line width */
-extern f32 lbl_80200094;      /* billboard corners */
-extern f32 lbl_80200098;
-extern f32 lbl_8020009C;
-extern f32 lbl_802000A0;
-extern f32 lbl_802000A4;
-extern f32 lbl_802000A8;
-extern s32 psBlendMode;      /* blend mode */
-extern s32 psLightMode;      /* lighting mode */
-extern GXColor psMatColor;  /* material */
-extern GXColor psAmbColor;  /* ambient */
-extern GXColor psTevColor0;  /* TEVREG0 */
-extern GXColor psTevColor1;  /* TEVREG1 */
-extern GXColor psTevColor2;  /* TEVREG2 */
-extern GXPosNrmMtx psCurrentMtx; /* current matrix */
-
 
 static Mtx viewMtx;
 static Mtx viewInv;
@@ -466,7 +465,6 @@ static inline void dispPointAppSRT(HSD_Particle *p) {
           f32 width;
       u8 size;
   
-
 
     setCurrentMtx(3);
           if (p->appsrt != NULL) {
@@ -886,6 +884,8 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
     }
 }
 
+static const MtxCopy lbl_8017B3B8 = { { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } } };
+
 /* A textured quad or a form facing the camera. */
 static inline void dispForm(HSD_Particle *p, u32 *form) {
     f32 ax, ay, az, bx, by, bz;
@@ -974,7 +974,6 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
             ax = rot[0][0] * a.x + rot[0][1] * a.y + rot[0][2] * a.z;
             ay = rot[1][0] * a.x + rot[1][1] * a.y + rot[1][2] * a.z;
             az = rot[2][0] * a.x + rot[2][1] * a.y + rot[2][2] * a.z;
-
 
     }
 

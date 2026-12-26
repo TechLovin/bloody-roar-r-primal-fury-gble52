@@ -1,7 +1,8 @@
 /* 0x800DB7BC-0x800E4388. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80006718.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
 #include "auto/text_8003B800.h"
@@ -56,7 +57,6 @@ static inline void Trail_VecCopy(Vec *a, Vec *o) {
     o->z = a->z;
 }
 
-
 static inline void Trail_MtxGetTranslate(f32 (*mtx)[4], Vec *o) {
     o->x = mtx[0][3];
     o->y = mtx[1][3];
@@ -68,7 +68,6 @@ static inline void Trail_VecScale(Vec *v, Vec *o, f32 s) {
     o->y = v->y * s;
     o->z = v->z * s;
 }
-
 
 typedef struct PoolNode {
     struct PoolNode *next;
@@ -122,7 +121,6 @@ static inline void Trail_VecLerp(Vec *b, Vec *a, f32 t, Vec *o) {
     o->y = t * (b->y - a->y) + a->y;
     o->z = t * (b->z - a->z) + a->z;
 }
-
 
 /* Index after idx in the segments' ring buffers. */
 static inline s32 trail_nextPoint(FxTrailClaw *ctx, s32 idx) {
@@ -333,8 +331,9 @@ void fxTrailAddPoint(FxTrail *a) {
     a->curHidden = id;
 }
 
+static GXColor fxTrailAmbient = { 0, 0, 0, 0xFF };
+
 void fxTrailSetupGX(HSD_CObj *cobj, s32 *arg1) {
-    extern s32 lbl_801FEEA0;
     s32 sp14[12];
     s32 temp_r3;
     u32 temp_r4;
@@ -342,7 +341,7 @@ void fxTrailSetupGX(HSD_CObj *cobj, s32 *arg1) {
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 1, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 0, 2);
-    GXSetChanAmbColor(4, *(GXColor *) &lbl_801FEEA0);
+    GXSetChanAmbColor(4, fxTrailAmbient);
     temp_r3 = *arg1;
     temp_r4 = temp_r3 & 1;
     if ((temp_r4 != 0) && (temp_r3 & 2)) {
@@ -823,8 +822,9 @@ void fxTrailMultiAddPoint(FxTrailMultiItem *item) {
     Trail_VecCopy((Vec *)&pos, &item->cur);
 }
 
+static GXColor fxTrailMultiAmbient = { 0, 0, 0, 0x80 };
+
 void fxTrailMultiSetupGX(s32 *arg0) {
-    extern s32 lbl_801FEEA4;
     s32 sp10[12];
     s32 temp_r3;
     s32 temp_r3_2;
@@ -832,7 +832,7 @@ void fxTrailMultiSetupGX(s32 *arg0) {
 
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 1, 0, 2, 2);
-    GXSetChanAmbColor(4, *(GXColor *) &lbl_801FEEA4);
+    GXSetChanAmbColor(4, fxTrailMultiAmbient);
     temp_r3 = *arg0;
     temp_r4 = temp_r3 & 1;
     if ((temp_r4 != 0) && (temp_r3 & 2)) {
@@ -961,7 +961,6 @@ void fxTrailMultiDraw(FxTrailMulti *o) {
         }
     }
 }
-
 
 static inline void Trail_PutPosition(const Vec *p) {
     GXPosition3f32(p->x, p->y, p->z);
@@ -1246,9 +1245,10 @@ void fxTrailClawAddPoint(FxTrailClaw *o) {
     }
 }
 
+static GXColor fxTrailClawAmbient = { 0, 0, 0, 0xFF };
+static GXColor fxTrailClawColor = { 0x80, 0x80, 0x80, 0xFF };
+
 void fxTrailClawSetupGX(s32 arg0, FxTrailClaw *ctx) {
-    extern s32 lbl_801FEEA8;
-    extern s32 lbl_801FEEAC;
     s32 *arg1 = (s32 *)ctx;
     s32 sp18[12];
     u32 temp_r3;
@@ -1257,8 +1257,8 @@ void fxTrailClawSetupGX(s32 arg0, FxTrailClaw *ctx) {
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
-    GXSetChanAmbColor(4, *(GXColor *) &lbl_801FEEA8);
-    GXSetChanMatColor(0, *(GXColor *) &lbl_801FEEAC);
+    GXSetChanAmbColor(4, fxTrailClawAmbient);
+    GXSetChanMatColor(0, fxTrailClawColor);
     temp_r3 = *arg1;
     temp_r4 = temp_r3 & 1;
     if ((temp_r4 != 0) && (temp_r3 & 2)) {
@@ -1555,17 +1555,18 @@ void fxTrailGlowAddPoint(FxTrailGlow *a, FxTrailItem *b) {
     Trail_VecCopy((Vec *)&pos, &b->cur);
 }
 
+static GXColor fxTrailGlowAmbient = { 0, 0, 0, 0 };
+static GXColor fxTrailGlowColor = { 0xFF, 0xFF, 0xFF, 0 };
+
 void fxTrailGlowSetupGX(s32 arg0) {
-    extern s32 lbl_801FEEB0;
-    extern s32 lbl_801FEEB4;
     s32 sp14[12];
     u32 temp_r3;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
-    GXSetChanAmbColor(4, *(GXColor *) &lbl_801FEEB0);
-    GXSetChanMatColor(0, *(GXColor *) &lbl_801FEEB4);
+    GXSetChanAmbColor(4, fxTrailGlowAmbient);
+    GXSetChanMatColor(0, fxTrailGlowColor);
     temp_r3 = arg0 & 1;
     if ((temp_r3 != 0) && (arg0 & 2)) {
         GXSetZMode(1, 1, 1);
@@ -1945,9 +1946,10 @@ void fxTrailBoltAddPoint(FxTrailBolt *a, FxTrailItem *b) {
     b->head = idx;
 }
 
+static GXColor fxTrailBoltAmbient = { 0, 0, 0, 0x80 };
+static GXColor fxTrailBoltColor = { 0xFF, 0xFF, 0xFF, 0 };
+
 void fxTrailBoltSetupGX(s32 *arg0) {
-    extern s32 lbl_801FEEB8;
-    extern s32 lbl_801FEEBC;
     s32 sp14[12];
     u32 temp_r3;
     u32 temp_r4;
@@ -1955,8 +1957,8 @@ void fxTrailBoltSetupGX(s32 *arg0) {
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
-    GXSetChanAmbColor(4, *(GXColor *) &lbl_801FEEB8);
-    GXSetChanMatColor(0, *(GXColor *) &lbl_801FEEBC);
+    GXSetChanAmbColor(4, fxTrailBoltAmbient);
+    GXSetChanMatColor(0, fxTrailBoltColor);
     temp_r3 = *arg0;
     temp_r4 = temp_r3 & 1;
     if ((temp_r4 != 0) && (temp_r3 & 2)) {
@@ -2557,16 +2559,17 @@ f32 fxFlareGetVisible(char *arg0, f32 *arg1, HSD_CObj *cobj) {
     return res;
 }
 
-extern s32 lbl_801FEEC0;
-extern s32 lbl_801FEEC4;
+static GXColor fxFlareAmbient = { 0, 0, 0, 0x80 };
+static GXColor fxFlareColor = { 0xFF, 0xFF, 0xFF, 0 };
+
 void fxFlareSetupGX(void) {
     s32 sp10[12];
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 0, 0, 2, 2);
-    GXSetChanAmbColor(4, *(GXColor *) &lbl_801FEEC0);
-    GXSetChanMatColor(4, *(GXColor *) &lbl_801FEEC4);
+    GXSetChanAmbColor(4, fxFlareAmbient);
+    GXSetChanMatColor(4, fxFlareColor);
     GXSetZMode(0, 7, 0);
     GXSetBlendMode(1, 4, 1, 0);
     GXSetNumTexGens(1);
@@ -2588,7 +2591,6 @@ void fxFlareSetupGX(void) {
     GXSetCullMode(0);
     fogOff();
 }
-
 
 void fxFlareDrawPart(s16 *arg0, f32 *arg1) {
     HSD_CObj *cobj = HSD_CObjGetCurrent();
@@ -2654,16 +2656,17 @@ void *fxSpriteCreate(s32 a, s32 b, s32 c) {
     return p;
 }
 
+static GXColor fxSpriteAmbient = { 0, 0, 0, 0 };
+static GXColor fxSpriteColor = { 0xFF, 0xFF, 0xFF, 0 };
+
 void fxSpriteSetupGX(s32 arg0) {
-    extern s32 lbl_801FEEC8;
-    extern s32 lbl_801FEECC;
     u32 temp_r3;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 0, 0, 2, 2);
-    GXSetChanAmbColor(4, *(GXColor *) &lbl_801FEEC8);
-    GXSetChanMatColor(4, *(GXColor *) &lbl_801FEECC);
+    GXSetChanAmbColor(4, fxSpriteAmbient);
+    GXSetChanMatColor(4, fxSpriteColor);
     temp_r3 = arg0 & 1;
     if ((temp_r3 != 0) && (arg0 & 2)) {
         GXSetZMode(1, 1, 1);

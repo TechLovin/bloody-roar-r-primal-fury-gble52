@@ -11,14 +11,17 @@
 #include "dolphin/gx/GXPixel.h"
 #include "string.h"
 
-extern char lbl_801FF2C0;
+void FogInfoInit(void);
+void FogAdjInfoInit(void);
+
+HSD_FogInfo hsdFog = { FogInfoInit };
+HSD_ObjInfo hsdFogAdj = { FogAdjInfoInit };
 
 static inline void FogSetParams(HSD_Fog *fog) {
-    extern char lbl_801A6FF4[];
     void *cobj = HSD_CObjGetCurrent();
 
     if (cobj == NULL) {
-        HSD_Panic(&lbl_801FF2C0, 0x4F, lbl_801A6FF4);
+        HSD_Panic("fog.c", 0x4F, "You must specify CObj first.\n");
     }
     GXSetFog(fog->type, fog->start, fog->end, HSD_CObjGetNear(cobj), HSD_CObjGetFar(cobj), fog->color);
 }
@@ -90,21 +93,19 @@ void HSD_FogSet(HSD_Fog *fog) {
 }
 
 static inline HSD_Fog *HSD_FogAlloc(void) {
-    extern char lbl_801FF2C8;
     HSD_Fog *fog = hsdNew(&hsdFog);
     if (fog == NULL) {
-        __assert(&lbl_801FF2C0, 0x98, &lbl_801FF2C8);
+        __assert("fog.c", 0x98, "fog");
     }
     return fog;
 }
 
 HSD_Fog *HSD_FogLoadDesc(HSD_FogDesc *desc) {
-    extern char lbl_801FF2C8;
     HSD_Fog *fog = HSD_FogAlloc();
     s32 pad;
 
     if (fog == NULL) {
-        __assert(&lbl_801FF2C0, 0xA5, &lbl_801FF2C8);
+        __assert("fog.c", 0xA5, "fog");
     }
     HSD_FogInit(fog, desc);
     if (desc->fog_adj != NULL) {
@@ -135,21 +136,19 @@ void HSD_FogInit(HSD_Fog *fog, HSD_FogDesc *desc) {
 }
 
 static inline HSD_FogAdj *HSD_FogAdjAlloc(void) {
-    extern char lbl_801FF2CC;
     HSD_FogAdj *adj = hsdNew(&hsdFogAdj);
     if (adj == NULL) {
-        __assert(&lbl_801FF2C0, 0xE2, &lbl_801FF2CC);
+        __assert("fog.c", 0xE2, "adj");
     }
     return adj;
 }
 
 HSD_FogAdj *HSD_FogAdjLoadDesc(HSD_FogAdjDesc *desc) {
-    extern char lbl_801FF2CC;
     HSD_FogAdj *adj = HSD_FogAdjAlloc();
     s32 pad;
 
     if (adj == NULL) {
-        __assert(&lbl_801FF2C0, 0xF2, &lbl_801FF2CC);
+        __assert("fog.c", 0xF2, "adj");
     }
     HSD_FogAdjInit(adj, desc);
     return adj;
@@ -255,13 +254,12 @@ void FogRelease(void *self) {
 }
 
 void FogInfoInit(void) {
-    extern char lbl_801FF2D0[4];
-    hsdInitClassInfo(&hsdFog, &hsdObj, (char *) &hsdFog + 0xF4, lbl_801FF2D0, sizeof(HSD_FogInfo), sizeof(HSD_Fog));
+    hsdInitClassInfo(&hsdFog, &hsdObj, "sysdolphin_base_library", "hsd_fog", sizeof(HSD_FogInfo), sizeof(HSD_Fog));
     HSD_CLASS_INFO(&hsdFog)->release = FogRelease;
     hsdFog.update = FogUpdateFunc;
 }
 
 void FogAdjInfoInit(void) {
     /* the two classes lie next to each other in this file's data */
-    hsdInitClassInfo((char *) &hsdFog + 0x40, &hsdObj, (char *) &hsdFog + 0xF4, (char *) &hsdFog + 0x10C, sizeof(HSD_ObjInfo), sizeof(HSD_FogAdj));
+    hsdInitClassInfo(&hsdFogAdj, &hsdObj, "sysdolphin_base_library", "hsd_fogadj", sizeof(HSD_ObjInfo), sizeof(HSD_FogAdj));
 }

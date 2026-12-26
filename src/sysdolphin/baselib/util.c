@@ -22,8 +22,6 @@ s32 HSD_GetNbBits(u32 arg0) {
 }
 
 s32 HSD_Index2PosNrmMtx(u32 arg0) {
-    extern M2C_UNK lbl_801FF240;
-    extern M2C_UNK lbl_801FF248;
     switch (arg0) {
     case 0: return 0;
     case 1: return 3;
@@ -36,6 +34,6 @@ s32 HSD_Index2PosNrmMtx(u32 arg0) {
     case 8: return 24;
     case 9: return 27;
     }
-    __assert(&lbl_801FF240, 0x84, &lbl_801FF248);
+    __assert("util.c", 0x84, "0");
     return 0;
 }

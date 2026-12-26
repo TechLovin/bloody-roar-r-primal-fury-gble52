@@ -1,10 +1,11 @@
 /* 0x80072544-0x80076B40. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000B108.h"
+#include "auto/text_8000B850.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000D294.h"
 #include "auto/text_8000DDBC.h"
@@ -113,7 +114,6 @@ u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
-    extern u8 lbl_801FE6B8;
     s32 *a;
     s32 *b;
     s32 *q;
@@ -224,7 +224,7 @@ u32 *scrOpFile(Script *script, ScrThread *thread, u32 *p) {
     case 10:
         q = thread->sp;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        assetMakePath((char *) *a, *b, q[2], q[1], q[0], (char *) &lbl_801FE6B8);
+        assetMakePath((char *) *a, *b, q[2], q[1], q[0], "");
         thread->sp += 3;
         break;
     case 11:
@@ -1478,7 +1478,6 @@ u32 *scrOpSnd(Script *script, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpDebugFile(Script *script, ScrThread *thread, u32 *arg2) {
-    extern u8 lbl_80185F9C[];
     u32 sp14[64];
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
@@ -1487,7 +1486,7 @@ u32 *scrOpDebugFile(Script *script, ScrThread *thread, u32 *arg2) {
         {
             s32 *p = &SCR_MAIN(script)->unk30;
             if (*p < 0) {
-                dbgPanic(lbl_80185F9C);
+                dbgPanic("file create error\n");
             } else {
                 *p = *p + 1;
             }
@@ -1543,10 +1542,6 @@ u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 u32 *scrOpDbg(Script *script, ScrThread *thread, u32 *p) {
-    extern char lbl_801FE6BC;
-    extern char lbl_801FE6C0;
-    extern char lbl_801FE6C4;
-    extern char lbl_801FE6C8;
     s32 *c;
     s32 *a;
     s32 *b;
@@ -1589,15 +1584,15 @@ u32 *scrOpDbg(Script *script, ScrThread *thread, u32 *p) {
             break;
         case 1:
             p = scrGetOperand(script, thread, &c, p);
-            dbgPrintf(&lbl_801FE6BC, *c);
+            dbgPrintf("%d", *c);
             break;
         case 2:
             p = scrGetOperand(script, thread, &c, p);
-            dbgPrintf(&lbl_801FE6C0, *c);
+            dbgPrintf("%x", *c);
             break;
         case 3:
             p = scrGetOperand(script, thread, &a, p);
-            dbgPrintf(&lbl_801FE6C4, *(f32 *)a);
+            dbgPrintf("%f", *(f32 *)a);
             break;
         }
         break;
@@ -1617,17 +1612,17 @@ u32 *scrOpDbg(Script *script, ScrThread *thread, u32 *p) {
             break;
         case 1:
             p = scrGetOperand(script, thread, &c, p);
-            dbgPrintfColor(*p, &lbl_801FE6C8, *c);
+            dbgPrintfColor(*p, "d", *c);
             p++;
             break;
         case 2:
             p = scrGetOperand(script, thread, &c, p);
-            dbgPrintfColor(*p, &lbl_801FE6C0, *c);
+            dbgPrintfColor(*p, "%x", *c);
             p++;
             break;
         case 3:
             p = scrGetOperand(script, thread, &a, p);
-            dbgPrintfColor(*p, &lbl_801FE6C4, *(f32 *)a);
+            dbgPrintfColor(*p, "%f", *(f32 *)a);
             p++;
             break;
         }
@@ -1649,17 +1644,17 @@ u32 *scrOpDbg(Script *script, ScrThread *thread, u32 *p) {
             break;
         case 1:
             p = scrGetOperand(script, thread, &c, p);
-            dbgPrintfSize(&lbl_801FE6C8, ((f32 *)p)[0], ((f32 *)p)[1], *c);
+            dbgPrintfSize("d", ((f32 *)p)[0], ((f32 *)p)[1], *c);
             p += 2;
             break;
         case 2:
             p = scrGetOperand(script, thread, &c, p);
-            dbgPrintfSize(&lbl_801FE6C0, ((f32 *)p)[0], ((f32 *)p)[1], *c);
+            dbgPrintfSize("%x", ((f32 *)p)[0], ((f32 *)p)[1], *c);
             p += 2;
             break;
         case 3:
             p = scrGetOperand(script, thread, &a, p);
-            dbgPrintfSize(&lbl_801FE6C4, ((f32 *)p)[0], ((f32 *)p)[1], *(f32 *)a);
+            dbgPrintfSize("%f", ((f32 *)p)[0], ((f32 *)p)[1], *(f32 *)a);
             p += 2;
             break;
         }
@@ -1686,7 +1681,7 @@ u32 *scrOpDbg(Script *script, ScrThread *thread, u32 *p) {
                 p = scrGetOperand(script, thread, &c, p);
                 x = ((f32 *)p)[1];
                 y = ((f32 *)p)[2];
-                dbgPrintfColorSize(p[0], &lbl_801FE6C8, x, y, *c);
+                dbgPrintfColorSize(p[0], "d", x, y, *c);
                 p += 3;
             }
             break;
@@ -1696,7 +1691,7 @@ u32 *scrOpDbg(Script *script, ScrThread *thread, u32 *p) {
                 p = scrGetOperand(script, thread, &c, p);
                 x = ((f32 *)p)[1];
                 y = ((f32 *)p)[2];
-                dbgPrintfColorSize(p[0], &lbl_801FE6C0, x, y, *c);
+                dbgPrintfColorSize(p[0], "%x", x, y, *c);
                 p += 3;
             }
             break;
@@ -1706,7 +1701,7 @@ u32 *scrOpDbg(Script *script, ScrThread *thread, u32 *p) {
                 p = scrGetOperand(script, thread, &a, p);
                 x = ((f32 *)p)[1];
                 y = ((f32 *)p)[2];
-                dbgPrintfColorSize(p[0], &lbl_801FE6C4, x, y, *(f32 *)a);
+                dbgPrintfColorSize(p[0], "%f", x, y, *(f32 *)a);
                 p += 3;
             }
             break;

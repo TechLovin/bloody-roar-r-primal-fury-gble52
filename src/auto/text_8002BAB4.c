@@ -1,12 +1,12 @@
 /* 0x8002BAB4-0x8002E124. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8001E430.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8002BAB4.h"
 #include "auto/text_80036294.h"
-#include "auto/text_800393D8.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_800885B4.h"
@@ -46,7 +46,22 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; Chr *x; Chr *y; HudGauge g0; Hud
 #define BE_SC(n, d) ((f32)(n) * (100.0f / (f32)(d) / 100.0f))
 
 typedef struct { u8 pad[0x24]; s32 maxHits; u8 pad2[4]; s32 damage; u8 pad3[4]; s32 comboDamage; s32 maxComboDamage; s32 totalDamage; } trainingInfoDraw_Ent;
-extern s32 lbl_8017E328[];
+static char *trainingLabels[2][5] = {
+    {
+        "BASE DMG",
+        "COMBO DMG",
+        "MAX COMBO DMG",
+        "TOTAL DMG",
+        "MAX COMBO",
+    },
+    {
+        "     BASE DMG",
+        "    COMBO DMG",
+        "MAX COMBO DMG",
+        "    TOTAL DMG",
+        "    MAX COMBO",
+    },
+};
 typedef struct S8002BD0C {
     s32 state;
     s32 unk4;
@@ -899,7 +914,7 @@ void trainingInfoDraw(u8 *arg0) {
         v = 0x87;
         for (j = 0; j < 5; j++) {
             beginText(x, v, 0xC, 0x10);
-            textPutStringPtr(((s32 (*)[5])lbl_8017E328)[i][j]);
+            textPutStringPtr(trainingLabels[i][j]);
             v += 0x20;
         }
         x = 0x1D4;

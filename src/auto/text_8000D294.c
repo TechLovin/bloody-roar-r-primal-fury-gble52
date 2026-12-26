@@ -2,6 +2,7 @@
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000B108.h"
@@ -54,15 +55,18 @@ typedef struct FileReqList {
     s16 max;
     u32 **pool;
     PNode head;
-    FileReq *unk14;
-    u32 unk18;
-    u32 unk1C;
-    u32 unk20;
-    u32 unk24;
 } FileReqList;
-FileReqList fileReqs;
+/* The parameters of the task that loads the files. */
+typedef struct FileReqWork {
+    s32 unk0;
+    s32 unk4;
+    s32 size;
+    s32 unkC;
+    FileReq *req; /* the request it works on */
+} FileReqWork;
+static FileReqList fileReqs;
+static FileReqWork fileReqWork;
 
-extern FileReqList fileReqs;
 /* Unlinks a request from the list and returns its slot to the pool. */
 static inline void releaseFileReq(FileReq *item) {
     u32 *link;
@@ -89,12 +93,12 @@ static inline void releaseFileReq(FileReq *item) {
 s32 poolCreate(s32 arg0, s32 arg1);
 
 s32 fileUpdate(void) {
-    extern char lbl_801AA414[];
     s32 ret = 0;
     SysWork *g;
     u32 *flags;
-    s32 pad[2];
-    fileReqTask((u32 *) lbl_801AA414, 0);
+    s32 pad[2]; /* needs 8 more bytes of frame */
+
+    fileReqTask((u32 *) &fileReqWork, 0);
     bgmCheckDiscError();
     movieCheckDiscError();
     g = &sysWork;
@@ -109,7 +113,7 @@ s32 fileUpdate(void) {
             padUpdate();
             if (!(*flags & 2)) {
                 *flags |= 4;
-                fileReqTask((u32 *) lbl_801AA414, 0);
+                fileReqTask((u32 *) &fileReqWork, 0);
                 sndRequestRun();
                 bgmCheckDiscError();
                 movieCheckDiscError();
@@ -421,31 +425,25 @@ s32 fileReqLoadAram(s32 arg0, s32 arg1) {
 
 void fileReqInit(s32 arg0) {
     extern s32 poolCreate(s16, s32);
-    char *p = (char *)&fileReqs;
-    char *n;
     if (arg0 == 0) {
-        *(s16 *)(p + 0) = 0;
-        *(s16 *)(p + 2) = 0;
-        *(s32 *)(p + 4) = 0;
-        n = p + 8;
-        *(s32 *)n = 1;
-        *(char **)(p + 0xC) = n;
-        *(char **)(p + 0x10) = n;
+        fileReqs.count = 0;
+        fileReqs.max = 0;
+        fileReqs.pool = NULL;
+        fileReqs.head.item = (u32 *) 1;
+        fileReqs.head.prev = &fileReqs.head;
+        fileReqs.head.next = &fileReqs.head;
     } else {
-        s16 *q;
-        *(s16 *)(p + 0) = 0;
-        *(s16 *)(p + 2) = arg0;
-        q = (s16 *)(p + 2);
-        *(s32 *)(p + 4) = poolCreate(*q, 0xA4);
-        n = p + 8;
-        *(s32 *)n = 1;
-        *(char **)(p + 0xC) = n;
-        *(char **)(p + 0x10) = n;
-        *(s32 *)(p + 0x14) = 0;
-        *(s32 *)(p + 0x18) = 0;
-        *(s32 *)(p + 0x1C) = 0x14;
-        *(s32 *)(p + 0x20) = 0;
-        *(s32 *)(p + 0x24) = 0;
+        fileReqs.count = 0;
+        fileReqs.max = arg0;
+        fileReqs.pool = (u32 **) poolCreate(fileReqs.max, 0xA4);
+        fileReqs.head.item = (u32 *) 1;
+        fileReqs.head.prev = &fileReqs.head;
+        fileReqs.head.next = &fileReqs.head;
+        fileReqWork.unk0 = 0;
+        fileReqWork.unk4 = 0;
+        fileReqWork.size = sizeof(FileReqWork);
+        fileReqWork.unkC = 0;
+        fileReqWork.req = NULL;
     }
 }
 

@@ -1,6 +1,7 @@
 /* 0x80026218-0x8002A980. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8001BE98.h"
@@ -12,17 +13,6 @@
 #include "auto/text_800C5380.h"
 #include "stdio.h"
 #include "string.h"
-
-extern char lbl_8017D658[];
-extern char lbl_801FDEA8;
-extern char lbl_801FDEC0;
-extern char lbl_801FDEC4;
-extern char lbl_801FDEC8;
-extern char lbl_801FDED0;
-extern char lbl_801FDED4;
-extern f32 lbl_80200420;
-extern f32 lbl_80200424;
-extern s32 editFoundIndex;
 
 
 static inline s32 chk80029284(St80026 *s, u32 *in10) {
@@ -38,7 +28,6 @@ static inline s32 chk80029284(St80026 *s, u32 *in10) {
     }
     return r;
 }
-
 
 static inline s32 isCurrent80026(St80026 *s, Script *script) {
     Chr *p = SCR_MAIN(script)->chr;
@@ -57,12 +46,10 @@ static inline void appendText80026(St80026 *s, char *buf) {
     }
 }
 
+/* debug parameter editor state */
+St80026 editWork;
 
-/* debug parameter editor state (editWork) */
-typedef St80026 EditState;
-static EditState editState;
-
-static inline s32 stateIsSelected(EditState *s, Script *script) {
+static inline s32 stateIsSelected(St80026 *s, Script *script) {
     Chr *p = SCR_MAIN(script)->chr;
     if ((s->flags & 1) && p != 0 && s->chrIndex == p->index
         && ((s->flags & 0x20) || p->attack == s->attack)) {
@@ -72,7 +59,7 @@ static inline s32 stateIsSelected(EditState *s, Script *script) {
 }
 
 /* stateIsSelected for a player that is already loaded */
-static inline s32 stateIsPlayerSelected(EditState *s, Chr *p) {
+static inline s32 stateIsPlayerSelected(St80026 *s, Chr *p) {
     if ((s->flags & 1) && p != 0 && s->chrIndex == p->index
         && ((s->flags & 0x20) || p->attack == s->attack)) {
         return 1;
@@ -80,12 +67,12 @@ static inline s32 stateIsPlayerSelected(EditState *s, Chr *p) {
     return 0;
 }
 
-static inline s32 stateFindEntry(EditState *s, u32 *arg0) {
+static inline s32 stateFindEntry(St80026 *s, u32 *arg0) {
     s32 i;
     if (editFoundIndex >= 0 && (s->flags & 2)) {
         s->flags |= 4;
         for (i = 0; i < s->keyCount; i++) {
-            if ((u32)editState.w[0][i] == (u32)arg0) {
+            if ((u32)editWork.w[0][i] == (u32)arg0) {
                 return i + 1;
             }
         }
@@ -96,7 +83,7 @@ static inline s32 stateFindEntry(EditState *s, u32 *arg0) {
 
 static inline u8 *editAddEntry(u32 *entry) {
     s32 i = editAddKey((u32)entry);
-    return (u8 *)&editState + i;
+    return (u8 *)&editWork + i;
 }
 
 /* flag byte of an entry: bit 0 is set once its value was edited */
@@ -128,7 +115,7 @@ static inline s32 editAddIndex(u32 *entry) {
 }
 
 static inline u8 *editEntryAt(s32 i) {
-    return (u8 *)&editState + i;
+    return (u8 *)&editWork + i;
 }
 
 /* the same frame in both halves */
@@ -189,12 +176,12 @@ static inline void packHalves2(u32 *entry, s32 *v) {
 }
 
 s32 editAddKey(u32 arg0) {
-    EditState *s = &editState;
+    St80026 *s = &editWork;
     u32 v;
     s32 i, j, n;
     editWaitFrames();
-    for (i = 0; i < editState.keyCount; i++) {
-        if ((u32)editState.w[0][i] == arg0) return i;
+    for (i = 0; i < editWork.keyCount; i++) {
+        if ((u32)editWork.w[0][i] == arg0) return i;
     }
     s->keyCount++;
     s->w[0][i] = arg0;
@@ -213,7 +200,7 @@ s32 editAddKey(u32 arg0) {
 }
 
 void editCheckAction(void) {
-    EditState *s = &editState;
+    St80026 *s = &editWork;
     Chr *p = gameWork.chrs[s->chrIndex];
     if ((s->flags & 0x40) && p != NULL && s->action != p->action) {
         s->flags &= ~0x40;
@@ -223,7 +210,7 @@ void editCheckAction(void) {
 #pragma push
 #pragma dont_inline on
 void editBeginAction(void) {
-    EditState *s = &editState;
+    St80026 *s = &editWork;
     Chr *p = gameWork.chrs[s->chrIndex];
     if (s->flags & 0x81) {
         if ((s->flags & 0x20) && (s->flags & 0x40) && s->attack != p->attack) {
@@ -252,7 +239,6 @@ void editWaitFrames(void) {
 }
 
 void editPrintText(s32 arg0) {
-    extern s32 lbl_801FDE98;
     St80026 *s = &editWork;
     if ((s->flags & 0x30) && s->f524 != NULL) {
         s32 i;
@@ -264,19 +250,21 @@ void editPrintText(s32 arg0) {
         while (i < n) {
             c = s->f524[i * 0x100 + 0x100];
             s->f524[i * 0x100 + 0x100] = 0;
-            dbgPrintf((char *)&lbl_801FDE98, s->f524 + i * 0x100);
+            dbgPrintf("%s", s->f524 + i * 0x100);
             i++;
             if (i != 0) {
                 s->f524[i * 0x100] = c;
             }
         }
-        dbgPrintf((char *)&lbl_801FDE98, s->f524 + i * 0x100);
+        dbgPrintf("%s", s->f524 + i * 0x100);
         if (arg0 != 0) {
             *s->f524 = 0;
         }
         dbgSetCharSize(12.0f, 12.0f);
     }
 }
+
+s32 editFoundIndex = -1;
 
 void fn_80026594(void) {
     St80026 *p = &editWork;
@@ -292,7 +280,7 @@ void fn_80026594(void) {
 }
 
 void editLeave(s32 arg0) {
-    EditState *s = &editState;
+    St80026 *s = &editWork;
     u32 i;
 
     if (!(s->flags & 0x40) && editFoundIndex >= 0 && (s->flags & 2) && (s->flags & 4) && arg0 != 0) {
@@ -317,9 +305,8 @@ static inline s32 roundToInt(f32 x) {
 #define fixedToPercent(v) roundToInt(100.0f * (f32)(s16)(v) / 256.0f)
 
 static inline u8 *editEntryBase(u32 *entry) {
-    return (u8 *)&editState + editAddKey((u32)entry);
+    return (u8 *)&editWork + editAddKey((u32)entry);
 }
-
 
 static inline s32 getAtkTouchLcm(u32 *entry) {
     return fixedToPercent(entry[1]);
@@ -330,7 +317,7 @@ static inline u32 packAtkTouch(s32 a, s32 b) {
 }
 
 static inline void editAppendText(char *buf) {
-    EditState *s = &editState;
+    St80026 *s = &editWork;
     if (s->wait < 0) {
         s->wait = 0;
         strcpy((char *) s->f524, buf);
@@ -340,7 +327,7 @@ static inline void editAppendText(char *buf) {
 }
 
 static inline s32 editFindEntry(u32 *entry) {
-    EditState *s = &editState;
+    St80026 *s = &editWork;
     s32 i;
     if (editFoundIndex >= 0 && (s->flags & 2)) {
         s->flags |= 4;
@@ -376,9 +363,8 @@ static inline void packValues5(u32 *entry, s32 *v) {
     entry[3] = (u16)((v[4] << 8) / 100) << 16;
 }
 
-
 void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
-    EditState *s;
+    St80026 *s;
     char buf[0x80];
     u8 *e;
     u32 orig;
@@ -389,12 +375,12 @@ void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
     s32 b;
     s32 r;
 
-    s = &editState;
+    s = &editWork;
     if (stateIsSelected(s, arg0)) {
         a = (s16)(arg2[1] >> 16);
         b = getAtkTouchLcm(arg2);
         editBeginAction();
-        if (editState.flags & 0x30) {
+        if (editWork.flags & 0x30) {
             sprintf(buf, "anm_atktouch(%d,LCM(%d))\n", a, b);
             editAppendText(buf);
             return;
@@ -471,11 +457,7 @@ void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
 }
 
 void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
-    extern char lbl_801FDEAC;
-    extern char lbl_801FDEB0;
-    extern char lbl_801FDEB8;
-    char *f;
-    EditState *s;
+    St80026 *s;
     s32 orig[5];
     s32 v[5];
     char buf[0x80];
@@ -485,20 +467,19 @@ void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
     s32 sel;
     s32 i;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     if (stateIsSelected(s, script)) {
         unpackValues5(v, arg2);
         editBeginAction();
-        if (editState.flags & 0x30) {
-            sprintf(buf, f + 0x8C, v[0], v[1], v[2], v[3], v[4]);
+        if (editWork.flags & 0x30) {
+            sprintf(buf, "anm_atktouchofs(%d,LCM(%d),LCM(%d),LCM(%d),LCM(%d))\n", v[0], v[1], v[2], v[3], v[4]);
             appendText80026(s, buf);
             return;
         }
         r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
-                sprintf(buf, f + 0xC4, v[0], v[1], v[2], v[3], v[4]);
+                sprintf(buf, "\tanm_atktouchofs(%d,LCM(%d),LCM(%d),LCM(%d),LCM(%d));", v[0], v[1], v[2], v[3], v[4]);
             }
         } else {
             vp = v;
@@ -507,7 +488,7 @@ void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
             e = editAddEntry(arg2);
             while (chk80029284(s, &padAll.pressed)) {
                 dbgSetPos(0x10, 0x60, 0);
-                dbgSetCharSize(lbl_80200420, lbl_80200424);
+                dbgSetCharSize(9.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 if (padAll.held & 0x100) {
                     if (padAll.repeat & 3) {
@@ -535,29 +516,29 @@ void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
-                    dbgPrintf(f + 0xFC, orig[0], orig[1], orig[2], orig[3], orig[4]);
+                    dbgPrintf(" *             (%d,LCM(%d),LCM(%d),LCM(%d),LCM(%d))\n", orig[0], orig[1], orig[2], orig[3], orig[4]);
                 } else {
-                    dbgPrintf(f + 0x134, orig[0], orig[1], orig[2], orig[3], orig[4]);
+                    dbgPrintf("               (%d,LCM(%d),LCM(%d),LCM(%d),LCM(%d))\n", orig[0], orig[1], orig[2], orig[3], orig[4]);
                 }
-                dbgPrintf(f + 0x16C);
+                dbgPrintf("anm_atktouchofs(");
                 for (i = 0; i < 5; i++) {
                     if (i == sel) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    dbgPrintf(&lbl_801FDEA8, v[i]);
+                    dbgPrintf("%d", v[i]);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     if (i == 4) {
-                        dbgPrintf(&lbl_801FDEAC);
+                        dbgPrintf("))\n");
                     } else if (i != 0) {
-                        dbgPrintf(&lbl_801FDEB0);
+                        dbgPrintf("),LCM(");
                     } else {
-                        dbgPrintf(&lbl_801FDEB8);
+                        dbgPrintf(",LCM(");
                     }
                 }
                 dbgSetPos(0, 0, 1);
-                dbgSetCharSize(lbl_80200424, lbl_80200424);
+                dbgSetCharSize(12.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 frameDraw();
                 frameWait();
@@ -568,8 +549,7 @@ void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
-    char *f;
-    EditState *s;
+    St80026 *s;
     char buf[0x80];
     s32 kind;
     u8 *e;
@@ -582,20 +562,19 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
     s32 b0;
     s32 r;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     if (stateIsSelected(s, script)) {
         kind = (s8)(arg2[0] >> 8);
         a = (s16)(arg2[1] >> 16) + 1;
         b = (s16)arg2[1] + 1;
         editBeginAction();
-        if (editState.flags & 0x30) {
+        if (editWork.flags & 0x30) {
             switch (kind) {
             case 0:
-                sprintf(buf, f + 0x180, a, b);
+                sprintf(buf, "anm_atktime(%d,%d)\n", a, b);
                 break;
             case 1:
-                sprintf(buf, f + 0x194, a, b);
+                sprintf(buf, "anm_atktimeNext(%d,%d)\n", a, b);
                 break;
             }
             appendText80026(s, buf);
@@ -606,10 +585,10 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
             if (r > 0) {
                 switch (kind) {
                 case 0:
-                    sprintf(buf, f + 0x1AC, a, b);
+                    sprintf(buf, "\tanm_atktime(%d,%d);", a, b);
                     break;
                 case 1:
-                    sprintf(buf, f + 0x1C4, a, b);
+                    sprintf(buf, "\tanm_atktimeNext(%d,%d);", a, b);
                     break;
                 }
             }
@@ -622,7 +601,7 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
-                dbgSetCharSize(lbl_80200420, lbl_80200424);
+                dbgSetCharSize(9.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 if (padAll.held & 0x100) {
                     if (padAll.repeat & 3) {
@@ -651,33 +630,33 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
-                    dbgPrintf(f + 0x1E0, a0, b0);
+                    dbgPrintf(" *             (%d,%d)\n", a0, b0);
                 } else {
-                    dbgPrintf(f + 0x1F8, a0, b0);
+                    dbgPrintf("               (%d,%d)\n", a0, b0);
                 }
                 switch (kind) {
                 case 0:
-                    dbgPrintf(f + 0x210);
+                    dbgPrintf("    anm_atktime(");
                     break;
                 case 1:
-                    dbgPrintf(f + 0x224);
+                    dbgPrintf("anm_atktimeNext(");
                     break;
                 }
                 if (sel) {
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                    dbgPrintf(&lbl_801FDEC0, a);
+                    dbgPrintf("%d,", a);
                     dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-                    dbgPrintf(&lbl_801FDEA8, b);
+                    dbgPrintf("%d", b);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                    dbgPrintf(&lbl_801FDEC4);
+                    dbgPrintf(")\n");
                 } else {
                     dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-                    dbgPrintf(&lbl_801FDEA8, a);
+                    dbgPrintf("%d", a);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                    dbgPrintf(&lbl_801FDEC8, b);
+                    dbgPrintf(",%d)\n", b);
                 }
                 dbgSetPos(0, 0, 1);
-                dbgSetCharSize(lbl_80200424, lbl_80200424);
+                dbgSetCharSize(12.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 frameDraw();
                 frameWait();
@@ -688,8 +667,7 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
-    char *f;
-    EditState *s;
+    St80026 *s;
     char buf[0x80];
     s32 kind;
     u32 orig;
@@ -702,30 +680,29 @@ void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
     s32 b0;
     s32 r;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     if (stateIsSelected(s, arg0)) {
         kind = getFrameCmdType(cmd);
         a = getFrameCmdFrom(cmd);
         b = getFrameCmdTo(cmd);
         editBeginAction();
-        if (editState.flags & 0x30) {
+        if (editWork.flags & 0x30) {
             switch (kind) {
             case 0:
                 if (a == b) {
-                    sprintf(buf, f + 0x238, a);
+                    sprintf(buf, "anm_atkpow(%d)\n", a);
                 } else {
-                    sprintf(buf, f + 0x248, a, b);
+                    sprintf(buf, "anm_atkpow2(%d,%d)\n", a, b);
                 }
                 break;
             case 1:
-                sprintf(buf, f + 0x25C, a);
+                sprintf(buf, "anm_atkaddpowG(%d)\n", a);
                 break;
             case 2:
-                sprintf(buf, f + 0x270, a);
+                sprintf(buf, "anm_atkaddpow(%d)\n", a);
                 break;
             case 3:
-                sprintf(buf, f + 0x284, a);
+                sprintf(buf, "anm_atkpow3(%d)\n", a);
                 break;
             }
             editAppendText(buf);
@@ -737,19 +714,19 @@ void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
                 switch (kind) {
                 case 0:
                     if (a == b) {
-                        sprintf(buf, f + 0x298, a);
+                        sprintf(buf, "\tanm_atkpow(%d);", a);
                     } else {
-                        sprintf(buf, f + 0x2AC, a, b);
+                        sprintf(buf, "\tanm_atkpow2(%d,%d);", a, b);
                     }
                     break;
                 case 1:
-                    sprintf(buf, f + 0x2C4, a);
+                    sprintf(buf, "\tanm_atkaddpowG(%d);", a);
                     break;
                 case 2:
-                    sprintf(buf, f + 0x2DC, a);
+                    sprintf(buf, "\tanm_atkaddpow(%d);", a);
                     break;
                 case 3:
-                    sprintf(buf, f + 0x2F0, a);
+                    sprintf(buf, "\tanm_atkpow3(%d);", a);
                     break;
                 }
             }
@@ -763,7 +740,7 @@ void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
-                dbgSetCharSize(lbl_80200420, lbl_80200424);
+                dbgSetCharSize(9.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 if (*in10 & 0x800) {
                     cmd->range = orig;
@@ -799,76 +776,76 @@ void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
                 case 0:
                     if (a0 == b0) {
                         if (e[0x420] & 1) {
-                            dbgPrintf(f + 0x304, a);
+                            dbgPrintf(" *        (%d)\n", a);
                         } else {
-                            dbgPrintf(f + 0x314, a);
+                            dbgPrintf("          (%d)\n", a);
                         }
-                        dbgPrintf(f + 0x324);
+                        dbgPrintf("anm_atkpow(");
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-                        dbgPrintf(&lbl_801FDEA8, a);
+                        dbgPrintf("%d", a);
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                        dbgPrintf(&lbl_801FDEC4);
+                        dbgPrintf(")\n");
                     } else {
                         if (e[0x420] & 1) {
-                            dbgPrintf(f + 0x330, a, b);
+                            dbgPrintf(" *         (%d,%d)\n", a, b);
                         } else {
-                            dbgPrintf(f + 0x344, a, b);
+                            dbgPrintf("           (%d,%d)\n", a, b);
                         }
-                        dbgPrintf(f + 0x358);
+                        dbgPrintf("anm_atkpow2(");
                         if (sel) {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                            dbgPrintf(&lbl_801FDEC0, a);
+                            dbgPrintf("%d,", a);
                             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-                            dbgPrintf(&lbl_801FDEA8, b);
+                            dbgPrintf("%d", b);
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                            dbgPrintf(&lbl_801FDEC4);
+                            dbgPrintf(")\n");
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-                            dbgPrintf(&lbl_801FDEA8, a);
+                            dbgPrintf("%d", a);
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                            dbgPrintf(&lbl_801FDEC8, b);
+                            dbgPrintf(",%d)\n", b);
                         }
                     }
                     break;
                 case 1:
                     if (e[0x420] & 1) {
-                        dbgPrintf(f + 0x368, a);
+                        dbgPrintf(" *            (%d)\n", a);
                     } else {
-                        dbgPrintf(f + 0x37C, a);
+                        dbgPrintf("              (%d)\n", a);
                     }
-                    dbgPrintf(f + 0x390);
+                    dbgPrintf("anm_atkaddpowG(");
                     dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-                    dbgPrintf(&lbl_801FDEA8, a);
+                    dbgPrintf("%d", a);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                    dbgPrintf(&lbl_801FDEC4);
+                    dbgPrintf(")\n");
                     break;
                 case 2:
                     if (e[0x420] & 1) {
-                        dbgPrintf(f + 0x3A0, a);
+                        dbgPrintf(" *           (%d)\n", a);
                     } else {
-                        dbgPrintf(f + 0x3B4, a);
+                        dbgPrintf("             (%d)\n", a);
                     }
-                    dbgPrintf(f + 0x3C8);
+                    dbgPrintf("anm_atkaddpow(");
                     dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-                    dbgPrintf(&lbl_801FDEA8, a);
+                    dbgPrintf("%d", a);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                    dbgPrintf(&lbl_801FDEC4);
+                    dbgPrintf(")\n");
                     break;
                 case 3:
                     if (e[0x420] & 1) {
-                        dbgPrintf(f + 0x3D8, a);
+                        dbgPrintf(" *         (%d)\n", a);
                     } else {
-                        dbgPrintf(f + 0x3EC, a);
+                        dbgPrintf("           (%d)\n", a);
                     }
-                    dbgPrintf(f + 0x400);
+                    dbgPrintf("anm_atkpow3(");
                     dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-                    dbgPrintf(&lbl_801FDEA8, a);
+                    dbgPrintf("%d", a);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                    dbgPrintf(&lbl_801FDEC4);
+                    dbgPrintf(")\n");
                     break;
                 }
                 dbgSetPos(0, 0, 1);
-                dbgSetCharSize(lbl_80200424, lbl_80200424);
+                dbgSetCharSize(12.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 frameDraw();
                 frameWait();
@@ -879,8 +856,7 @@ void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
 }
 
 void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
-    char *f;
-    EditState *s;
+    St80026 *s;
     s32 *tmp;
     s32 gap;
     f32 orig[3];
@@ -893,20 +869,19 @@ void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
     s32 sel;
     s32 i;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     if (isCurrent80026(s, arg0)) {
         arg2 = (f32 *)scrGetOperand(arg0, arg1, &tmp, (u32 *)arg2);
         editBeginAction();
-        if (editState.flags & 0x30) {
-            sprintf(buf, f + 0x410, arg2[0], arg2[1], arg2[2]);
+        if (editWork.flags & 0x30) {
+            sprintf(buf, "cam_setCAMROTI( cam_p,%f,%f,%f)\n", arg2[0], arg2[1], arg2[2]);
             appendText80026(s, buf);
             return;
         }
         r = stateFindEntry(s, (u32 *)arg2);
         if (r != 0) {
             if (r > 0) {
-                sprintf(buf, f + 0x434, arg2[0], arg2[1], arg2[2]);
+                sprintf(buf, "\tcam_setCAMROTI( cam_p,%f,%f,%f);", arg2[0], arg2[1], arg2[2]);
             }
         } else {
             vp = v;
@@ -916,7 +891,7 @@ void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
-                dbgSetCharSize(lbl_80200420, lbl_80200424);
+                dbgSetCharSize(9.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 if (padAll.held & 0x100) {
                     if (padAll.repeat & 3) {
@@ -943,33 +918,33 @@ void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
-                    dbgPrintf(f + 0x458);
+                    dbgPrintf(" *            ( cam_p,");
                 } else {
-                    dbgPrintf(f + 0x470);
+                    dbgPrintf("              ( cam_p,");
                 }
                 for (i = 0; i < 3; i++) {
-                    dbgPrintf(&lbl_801FDED0, orig[i]);
+                    dbgPrintf("%f", orig[i]);
                     if (i != 2) {
-                        dbgPrintf(&lbl_801FDED4);
+                        dbgPrintf(",");
                     }
                 }
-                dbgPrintf(&lbl_801FDEC4);
-                dbgPrintf(f + 0x488);
+                dbgPrintf(")\n");
+                dbgPrintf("cam_setCAMROTI( cam_p,");
                 for (i = 0; i < 3; i++) {
                     if (i == sel) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    dbgPrintf(&lbl_801FDED0, v[i]);
+                    dbgPrintf("%f", v[i]);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     if (i != 2) {
-                        dbgPrintf(&lbl_801FDED4);
+                        dbgPrintf(",");
                     }
                 }
-                dbgPrintf(&lbl_801FDEC4);
+                dbgPrintf(")\n");
                 dbgSetPos(0, 0, 1);
-                dbgSetCharSize(lbl_80200424, lbl_80200424);
+                dbgSetCharSize(12.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 frameDraw();
                 frameWait();
@@ -980,8 +955,7 @@ void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
 }
 
 void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
-    char *f;
-    EditState *s;
+    St80026 *s;
     s32 *tmp;
     s32 gap;
     f32 orig[3];
@@ -994,20 +968,19 @@ void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
     s32 sel;
     s32 i;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     if (isCurrent80026(s, arg0)) {
         arg2 = (f32 *)scrGetOperand(arg0, arg1, &tmp, (u32 *)arg2);
         editBeginAction();
-        if (editState.flags & 0x30) {
-            sprintf(buf, f + 0x4A0, arg2[0], arg2[1], arg2[2]);
+        if (editWork.flags & 0x30) {
+            sprintf(buf, "cam_setTARROTI( cam_p,%f,%f,%f)\n", arg2[0], arg2[1], arg2[2]);
             appendText80026(s, buf);
             return;
         }
         r = stateFindEntry(s, (u32 *)arg2);
         if (r != 0) {
             if (r > 0) {
-                sprintf(buf, f + 0x4C4, arg2[0], arg2[1], arg2[2]);
+                sprintf(buf, "\tcam_setTARROTI( cam_p,%f,%f,%f);", arg2[0], arg2[1], arg2[2]);
             }
         } else {
             vp = v;
@@ -1017,7 +990,7 @@ void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
-                dbgSetCharSize(lbl_80200420, lbl_80200424);
+                dbgSetCharSize(9.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 if (padAll.held & 0x100) {
                     if (padAll.repeat & 3) {
@@ -1044,33 +1017,33 @@ void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
-                    dbgPrintf(f + 0x458);
+                    dbgPrintf(" *            ( cam_p,");
                 } else {
-                    dbgPrintf(f + 0x470);
+                    dbgPrintf("              ( cam_p,");
                 }
                 for (i = 0; i < 3; i++) {
-                    dbgPrintf(&lbl_801FDED0, orig[i]);
+                    dbgPrintf("%f", orig[i]);
                     if (i != 2) {
-                        dbgPrintf(&lbl_801FDED4);
+                        dbgPrintf(",");
                     }
                 }
-                dbgPrintf(&lbl_801FDEC4);
-                dbgPrintf(f + 0x4E8);
+                dbgPrintf(")\n");
+                dbgPrintf("cam_setTARROTI( cam_p,");
                 for (i = 0; i < 3; i++) {
                     if (i == sel) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    dbgPrintf(&lbl_801FDED0, v[i]);
+                    dbgPrintf("%f", v[i]);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     if (i != 2) {
-                        dbgPrintf(&lbl_801FDED4);
+                        dbgPrintf(",");
                     }
                 }
-                dbgPrintf(&lbl_801FDEC4);
+                dbgPrintf(")\n");
                 dbgSetPos(0, 0, 1);
-                dbgSetCharSize(lbl_80200424, lbl_80200424);
+                dbgSetCharSize(12.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 frameDraw();
                 frameWait();
@@ -1081,8 +1054,7 @@ void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
 }
 
 void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
-    char *f;
-    EditState *s;
+    St80026 *s;
     s32 *tmp;
     s32 gap;
     s32 orig[4];
@@ -1095,21 +1067,20 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
     s32 sel;
     s32 i;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     if (isCurrent80026(s, script)) {
         arg2 = scrGetOperand(script, thread, &tmp, arg2);
         unpackHalves4(v, arg2);
         editBeginAction();
-        if (editState.flags & 0x30) {
-            sprintf(buf, f + 0x500, v[0], v[1], v[2], v[3]);
+        if (editWork.flags & 0x30) {
+            sprintf(buf, "cam_moveCAMI( cam_p,%d,%d,%d,%d)\n", v[0], v[1], v[2], v[3]);
             appendText80026(s, buf);
             return;
         }
         r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
-                sprintf(buf, f + 0x524, v[0], v[1], v[2], v[3]);
+                sprintf(buf, "\tcam_moveCAMI( cam_p,%d,%d,%d,%d);", v[0], v[1], v[2], v[3]);
             }
         } else {
             vp = v;
@@ -1119,7 +1090,7 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
-                dbgSetCharSize(lbl_80200420, lbl_80200424);
+                dbgSetCharSize(9.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 if (padAll.held & 0x100) {
                     if (padAll.repeat & 3) {
@@ -1147,33 +1118,33 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
-                    dbgPrintf(f + 0x548);
+                    dbgPrintf(" *          ( cam_p,");
                 } else {
-                    dbgPrintf(f + 0x560);
+                    dbgPrintf("            ( cam_p,");
                 }
                 for (i = 0; i < 4; i++) {
-                    dbgPrintf(&lbl_801FDEA8, orig[i]);
+                    dbgPrintf("%d", orig[i]);
                     if (i != 3) {
-                        dbgPrintf(&lbl_801FDED4);
+                        dbgPrintf(",");
                     }
                 }
-                dbgPrintf(&lbl_801FDEC4);
-                dbgPrintf(f + 0x578);
+                dbgPrintf(")\n");
+                dbgPrintf("cam_moveCAMI( cam_p,");
                 for (i = 0; i < 4; i++) {
                     if (i == sel) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    dbgPrintf(&lbl_801FDEA8, v[i]);
+                    dbgPrintf("%d", v[i]);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     if (i != 3) {
-                        dbgPrintf(&lbl_801FDED4);
+                        dbgPrintf(",");
                     }
                 }
-                dbgPrintf(&lbl_801FDEC4);
+                dbgPrintf(")\n");
                 dbgSetPos(0, 0, 1);
-                dbgSetCharSize(lbl_80200424, lbl_80200424);
+                dbgSetCharSize(12.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 frameDraw();
                 frameWait();
@@ -1184,8 +1155,7 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
-    char *f;
-    EditState *s;
+    St80026 *s;
     s32 *tmp;
     s32 gap;
     s32 orig[4];
@@ -1198,21 +1168,20 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
     s32 sel;
     s32 i;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     if (isCurrent80026(s, script)) {
         arg2 = scrGetOperand(script, thread, &tmp, arg2);
         unpackHalves4(v, arg2);
         editBeginAction();
-        if (editState.flags & 0x30) {
-            sprintf(buf, f + 0x590, v[0], v[1], v[2], v[3]);
+        if (editWork.flags & 0x30) {
+            sprintf(buf, "cam_moveTARI( cam_p,%d,%d,%d,%d)\n", v[0], v[1], v[2], v[3]);
             appendText80026(s, buf);
             return;
         }
         r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
-                sprintf(buf, f + 0x5B4, v[0], v[1], v[2], v[3]);
+                sprintf(buf, "\tcam_moveTARI( cam_p,%d,%d,%d,%d);", v[0], v[1], v[2], v[3]);
             }
         } else {
             vp = v;
@@ -1222,7 +1191,7 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
-                dbgSetCharSize(lbl_80200420, lbl_80200424);
+                dbgSetCharSize(9.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 if (padAll.held & 0x100) {
                     if (padAll.repeat & 3) {
@@ -1250,33 +1219,33 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
-                    dbgPrintf(f + 0x548);
+                    dbgPrintf(" *          ( cam_p,");
                 } else {
-                    dbgPrintf(f + 0x560);
+                    dbgPrintf("            ( cam_p,");
                 }
                 for (i = 0; i < 4; i++) {
-                    dbgPrintf(&lbl_801FDEA8, orig[i]);
+                    dbgPrintf("%d", orig[i]);
                     if (i != 3) {
-                        dbgPrintf(&lbl_801FDED4);
+                        dbgPrintf(",");
                     }
                 }
-                dbgPrintf(&lbl_801FDEC4);
-                dbgPrintf(f + 0x5D8);
+                dbgPrintf(")\n");
+                dbgPrintf("cam_moveTARI( cam_p,");
                 for (i = 0; i < 4; i++) {
                     if (i == sel) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    dbgPrintf(&lbl_801FDEA8, v[i]);
+                    dbgPrintf("%d", v[i]);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     if (i != 3) {
-                        dbgPrintf(&lbl_801FDED4);
+                        dbgPrintf(",");
                     }
                 }
-                dbgPrintf(&lbl_801FDEC4);
+                dbgPrintf(")\n");
                 dbgSetPos(0, 0, 1);
-                dbgSetCharSize(lbl_80200424, lbl_80200424);
+                dbgSetCharSize(12.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 frameDraw();
                 frameWait();
@@ -1287,8 +1256,7 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
-    char *f;
-    EditState *s;
+    St80026 *s;
     s32 *tmp;
     s32 gap;
     s32 orig[2];
@@ -1301,21 +1269,20 @@ void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
     s32 sel;
     s32 i;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     if (stateIsSelected(s, script)) {
         arg2 = scrGetOperand(script, thread, &tmp, arg2);
         unpackHalves2(v, arg2);
         editBeginAction();
-        if (editState.flags & 0x30) {
-            sprintf(buf, f + 0x5F0, v[0], v[1]);
+        if (editWork.flags & 0x30) {
+            sprintf(buf, "act_reversal( plr_p,%d,%d)\n", v[0], v[1]);
             appendText80026(s, buf);
             return;
         }
         r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
-                sprintf(buf, f + 0x60C, v[0], v[1]);
+                sprintf(buf, "\tact_reversal( plr_p,%d,%d);", v[0], v[1]);
             }
         } else {
             vp = v;
@@ -1325,7 +1292,7 @@ void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
             in10 = &padAll.pressed;
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
-                dbgSetCharSize(lbl_80200420, lbl_80200424);
+                dbgSetCharSize(9.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 if (padAll.held & 0x100) {
                     if (padAll.repeat & 3) {
@@ -1353,33 +1320,33 @@ void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
-                    dbgPrintf(f + 0x62C);
+                    dbgPrintf(" *          ( plr_p,");
                 } else {
-                    dbgPrintf(f + 0x644);
+                    dbgPrintf("            ( plr_p,");
                 }
                 for (i = 0; i < 2; i++) {
-                    dbgPrintf(&lbl_801FDEA8, orig[i]);
+                    dbgPrintf("%d", orig[i]);
                     if (i != 1) {
-                        dbgPrintf(&lbl_801FDED4);
+                        dbgPrintf(",");
                     }
                 }
-                dbgPrintf(&lbl_801FDEC4);
-                dbgPrintf(f + 0x65C);
+                dbgPrintf(")\n");
+                dbgPrintf("act_reversal( plr_p,");
                 for (i = 0; i < 2; i++) {
                     if (i == sel) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    dbgPrintf(&lbl_801FDEA8, v[i]);
+                    dbgPrintf("%d", v[i]);
                     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     if (i != 1) {
-                        dbgPrintf(&lbl_801FDED4);
+                        dbgPrintf(",");
                     }
                 }
-                dbgPrintf(&lbl_801FDEC4);
+                dbgPrintf(")\n");
                 dbgSetPos(0, 0, 1);
-                dbgSetCharSize(lbl_80200424, lbl_80200424);
+                dbgSetCharSize(12.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 frameDraw();
                 frameWait();
@@ -1390,11 +1357,8 @@ void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editBra(Script *script, ScrThread *thread, u32 *arg2) {
-    extern char lbl_801FDED8;
-    extern char lbl_801FDEE0;
     Chr *p = SCR_MAIN(script)->chr;
-    char *f;
-    EditState *s;
+    St80026 *s;
     char buf[0x80];
     char nameA[16];
     char nameB[16];
@@ -1402,51 +1366,50 @@ void editBra(Script *script, ScrThread *thread, u32 *arg2) {
     s32 b, a;
     s32 r;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     if (stateIsPlayerSelected(s, p)) {
         t = (s8)(arg2[0] >> 8);
         if ((u32)p->form & 0xF) {
             a = 1;
-            strcpy(nameA, &lbl_801FDED8);
+            strcpy(nameA, "BEAST");
         } else {
             a = 0;
-            strcpy(nameA, &lbl_801FDEE0);
+            strcpy(nameA, "HUMAN");
         }
         if ((u32)p->enemy->form & 0xF) {
             b = 1;
-            strcpy(nameB, &lbl_801FDED8);
+            strcpy(nameB, "BEAST");
         } else {
             b = 0;
-            strcpy(nameB, &lbl_801FDEE0);
+            strcpy(nameB, "HUMAN");
         }
         editBeginAction();
-        if (editState.flags & 0x30) {
+        if (editWork.flags & 0x30) {
             switch (t) {
             case 0:
-                if (a) sprintf(buf, f + 0x674, nameA);
-                else sprintf(buf, f + 0x684, nameA);
+                if (a) sprintf(buf, "br2_braH(%s)", nameA);
+                else sprintf(buf, "br2_braH(%s)\n", nameA);
                 break;
             case 1:
-                if (a) sprintf(buf, f + 0x694, nameA);
-                else sprintf(buf, f + 0x6A4, nameA);
+                if (a) sprintf(buf, "br2_braB(%s)\n", nameA);
+                else sprintf(buf, "br2_braB(%s)", nameA);
                 break;
             case 2:
-                if (b) sprintf(buf, f + 0x6B4, nameB);
-                else sprintf(buf, f + 0x6C4, nameB);
+                if (b) sprintf(buf, "br2_braTH(%s)", nameB);
+                else sprintf(buf, "br2_braTH(%s)\n", nameB);
                 break;
             case 3:
-                if (b) sprintf(buf, f + 0x6D4, nameB);
-                else sprintf(buf, f + 0x6E4, nameB);
+                if (b) sprintf(buf, "br2_braTB(%s)\n", nameB);
+                else sprintf(buf, "br2_braTB(%s)", nameB);
                 break;
             case 4:
-                sprintf(buf, f + 0x6F4);
+                sprintf(buf, "br2_bra()\n");
                 break;
             case 5:
-                sprintf(buf, f + 0x700);
+                sprintf(buf, "br2_braeq()\n");
                 break;
             case 6:
-                sprintf(buf, f + 0x710);
+                sprintf(buf, "br2_brane()\n");
                 break;
             }
             appendText80026(s, buf);
@@ -1457,25 +1420,25 @@ void editBra(Script *script, ScrThread *thread, u32 *arg2) {
             if (r > 0) {
                 switch (t) {
                 case 0:
-                    sprintf(buf, f + 0x720, nameA);
+                    sprintf(buf, "\tbr2_braH(%s);", nameA);
                     break;
                 case 1:
-                    sprintf(buf, f + 0x730, nameA);
+                    sprintf(buf, "\tbr2_braB(%s);", nameA);
                     break;
                 case 2:
-                    sprintf(buf, f + 0x740, nameB);
+                    sprintf(buf, "\tbr2_braTH(%s);", nameB);
                     break;
                 case 3:
-                    sprintf(buf, f + 0x750, nameB);
+                    sprintf(buf, "\tbr2_braTB(%s);", nameB);
                     break;
                 case 4:
-                    sprintf(buf, f + 0x760);
+                    sprintf(buf, "\tbr2_bra();");
                     break;
                 case 5:
-                    sprintf(buf, f + 0x76C);
+                    sprintf(buf, "\tbr2_braeq();");
                     break;
                 case 6:
-                    sprintf(buf, f + 0x77C);
+                    sprintf(buf, "\tbr2_brane();");
                     break;
                 }
             }
@@ -1486,34 +1449,32 @@ void editBra(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editSe(Script *script, ScrThread *thread, u32 *arg2) {
-    char *f;
-    EditState *s;
+    St80026 *s;
     char buf[0x80];
     s32 x, y;
     s32 t;
     s32 r;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     if (stateIsSelected(s, script)) {
         t = (s8)(arg2[0] >> 8);
         x = (s16)(arg2[1] >> 16);
         y = (s16)arg2[1];
         editBeginAction();
-        if (editState.flags & 0x30) {
+        if (editWork.flags & 0x30) {
             switch (t) {
-            case 0: sprintf(buf, f + 0x7C4, x); break;
-            case 1: sprintf(buf, f + 0x7D0); break;
-            case 2: sprintf(buf, f + 0x7E0, x); break;
-            case 3: sprintf(buf, f + 0x7F4, x); break;
-            case 4: sprintf(buf, f + 0x804, y); break;
-            case 5: sprintf(buf, f + 0x818); break;
-            case 6: sprintf(buf, f + 0x828); break;
-            case 7: sprintf(buf, f + 0x838, x); break;
-            case 8: sprintf(buf, f + 0x84C); break;
-            case 9: sprintf(buf, f + 0x85C, x); break;
-            case 10: sprintf(buf, f + 0x870, x, y); break;
-            case 11: sprintf(buf, f + 0x884, x, y); break;
+            case 0: sprintf(buf, "anm_se(%d)\n", x); break;
+            case 1: sprintf(buf, "anm_sedmg()\n"); break;
+            case 2: sprintf(buf, "anm_setsedmg(%d)\n", x); break;
+            case 3: sprintf(buf, "anm_seatk(%d)\n", x); break;
+            case 4: sprintf(buf, "anm_seatkdelay(%d)\n", y); break;
+            case 5: sprintf(buf, "anm_sedash()\n"); break;
+            case 6: sprintf(buf, "anm_sekuzu()\n"); break;
+            case 7: sprintf(buf, "anm_sekabehit(%d)\n", x); break;
+            case 8: sprintf(buf, "anm_setakeon()\n"); break;
+            case 9: sprintf(buf, "anm_sebound(%d)\n", x); break;
+            case 10: sprintf(buf, "anm_sedelay(%d,%d)\n", x, y); break;
+            case 11: sprintf(buf, "anm_sevoice(%d,%d)\n", x, y); break;
             }
             appendText80026(s, buf);
             return;
@@ -1522,18 +1483,18 @@ void editSe(Script *script, ScrThread *thread, u32 *arg2) {
         if (r != 0) {
             if (r > 0) {
                 switch (t) {
-                case 0: sprintf(buf, f + 0x898, x); break;
-                case 1: sprintf(buf, f + 0x8A8); break;
-                case 2: sprintf(buf, f + 0x8B8, x); break;
-                case 3: sprintf(buf, f + 0x8CC, x); break;
-                case 4: sprintf(buf, f + 0x8DC, y); break;
-                case 5: sprintf(buf, f + 0x8F4); break;
-                case 6: sprintf(buf, f + 0x904); break;
-                case 7: sprintf(buf, f + 0x914, x); break;
-                case 8: sprintf(buf, f + 0x928); break;
-                case 9: sprintf(buf, f + 0x93C, x); break;
-                case 10: sprintf(buf, f + 0x950, x, y); break;
-                case 11: sprintf(buf, f + 0x968, x, y); break;
+                case 0: sprintf(buf, "\tanm_se(%d);", x); break;
+                case 1: sprintf(buf, "\tanm_sedmg();"); break;
+                case 2: sprintf(buf, "\tanm_setsedmg(%d);", x); break;
+                case 3: sprintf(buf, "\tanm_seatk(%d);", x); break;
+                case 4: sprintf(buf, "\tanm_seatkdelay(%d);", y); break;
+                case 5: sprintf(buf, "\tanm_sedash();"); break;
+                case 6: sprintf(buf, "\tanm_sekuzu();"); break;
+                case 7: sprintf(buf, "\tanm_sekabehit(%d);", x); break;
+                case 8: sprintf(buf, "\tanm_setakeon();"); break;
+                case 9: sprintf(buf, "\tanm_sebound(%d);", x); break;
+                case 10: sprintf(buf, "\tanm_sedelay(%d,%d);", x, y); break;
+                case 11: sprintf(buf, "\tanm_sevoice(%d,%d);", x, y); break;
                 }
             }
         } else {
@@ -1543,29 +1504,27 @@ void editSe(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editZan(Script *script, ScrThread *thread, u32 *arg2) {
-    extern char lbl_8017E038[];
-    extern char lbl_8017E050[];
-    EditState *s;
+    St80026 *s;
     char buf[0x88];
     s32 a, b, c, d;
     s32 r;
 
-    s = &editState;
+    s = &editWork;
     if (stateIsSelected(s, script)) {
         a = (s16)(arg2[1] >> 16);
         b = (s16)arg2[1];
         c = (s16)(arg2[2] >> 16);
         d = (s16)arg2[2];
         editBeginAction();
-        if (editState.flags & 0x30) {
-            sprintf(buf, lbl_8017E038, a, b, c, d);
+        if (editWork.flags & 0x30) {
+            sprintf(buf, "br2_zan(%d,%d,%d,%d)\n", a, b, c, d);
             appendText80026(s, buf);
             return;
         }
         r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
-                sprintf(buf, lbl_8017E050, a, b, c, d);
+                sprintf(buf, "\tbr2_zan(%d,%d,%d,%d);", a, b, c, d);
             }
         } else {
             editAddIndex(arg2);
@@ -1577,7 +1536,7 @@ void editAttackFlags(Script *script, ScrThread *thread, u32 *arg2) {
     s32 *dst;
     s32 *src;
     Chr *p = SCR_MAIN(script)->chr;
-    EditState *s = &editState;
+    St80026 *s = &editWork;
     s32 op;
 
     if (stateIsPlayerSelected(s, p)) {
@@ -1590,13 +1549,7 @@ void editAttackFlags(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
-    extern char lbl_801FDEE8;
-    extern char lbl_801FDEEC;
-    extern char lbl_801FDEF0;
-    extern char lbl_801FDEF8;
-    extern char lbl_801FDEFC;
-    char *f;
-    EditState *s;
+    St80026 *s;
     s32 sel;
     char buf[512];
     char origBuf[512];
@@ -1606,19 +1559,18 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     s32 r;
     s32 i;
 
-    s = &editState;
-    f = lbl_8017D658;
+    s = &editWork;
     editBeginAction();
-    if (editState.flags & 0x30) {
+    if (editWork.flags & 0x30) {
         s32 n;
         buf[0] = 0;
         for (i = 0, n = 0; i < 32; i++) {
             if ((mask >> i) & 1) {
                 if (n != 0) {
-                    strcat((char *) buf, &lbl_801FDEE8);
+                    strcat((char *) buf, "|");
                 }
                 if (n != 0 && n % 8 == 0) {
-                    strcat((char *) buf, f + 0xA10);
+                    strcat((char *) buf, "\n          ");
                 }
                 strcat((char *) buf, (char *)chrGetAttackFlagName(i));
                 n++;
@@ -1626,19 +1578,19 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
         }
         switch (op) {
         case 2:
-            sprintf(out, f + 0xA1C, buf);
+            sprintf(out, "anm_setKF(%s)\n", buf);
             break;
         case 14:
-            sprintf(out, f + 0xA2C, buf);
+            sprintf(out, " anm_orKF(%s)\n", buf);
             break;
         case 4:
-            sprintf(out, f + 0xA3C, buf);
+            sprintf(out, "anm_clrKF(%s)\n", buf);
             break;
         case 15:
-            sprintf(out, f + 0xA4C, buf);
+            sprintf(out, "anm_xorKF(%s)\n", buf);
             break;
         case 13:
-            sprintf(out, f + 0xA5C, buf);
+            sprintf(out, "anm_andKF(%s)\n", buf);
             break;
         }
         editAppendText(out);
@@ -1651,9 +1603,9 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
         for (i = 0, n = 0; i < 32; i++) {
             if ((mask >> i) & 1) {
                 if (n != 0) {
-                    strcat((char *) buf, &lbl_801FDEE8);
+                    strcat((char *) buf, "|");
                 }
-                strcat((char *) buf, &lbl_801FDEEC);
+                strcat((char *) buf, "KF_");
                 strcat((char *) buf, (char *)chrGetAttackFlagName(i));
                 n++;
             }
@@ -1661,19 +1613,19 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
         if (r > 0) {
             switch (op) {
             case 2:
-                sprintf(out, f + 0xA6C, buf);
+                sprintf(out, "\tanm_setKF(%s);", buf);
                 break;
             case 14:
-                sprintf(out, f + 0xA7C, buf);
+                sprintf(out, "\tanm_orKF(%s);", buf);
                 break;
             case 4:
-                sprintf(out, f + 0xA8C, buf);
+                sprintf(out, "\tanm_clrKF(%s);", buf);
                 break;
             case 15:
-                sprintf(out, f + 0xA9C, buf);
+                sprintf(out, "\tanm_xorKF(%s);", buf);
                 break;
             case 13:
-                sprintf(out, f + 0xAAC, buf);
+                sprintf(out, "\tanm_andKF(%s);", buf);
                 break;
             }
         }
@@ -1683,7 +1635,7 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
         idx = editAddIndex(arg3);
         while (chk80029284(s, &padAll.pressed)) {
             dbgSetPos(0x10, 0x60, 0);
-            dbgSetCharSize(lbl_80200420, lbl_80200424);
+            dbgSetCharSize(9.0f, 12.0f);
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             if (padAll.repeat & 8) {
                 sel -= 8;
@@ -1701,11 +1653,11 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
             if (padAll.pressed & 0x100) {
                 mask ^= 1 << sel;
                 *arg0 = mask;
-                editState.b[0][idx] |= 1;
+                editWork.b[0][idx] |= 1;
             } else if (padAll.pressed & 0x800) {
                 *arg0 = orig;
                 mask = orig;
-                editState.b[0][idx] &= ~1;
+                editWork.b[0][idx] &= ~1;
             }
             {
                 s32 n;
@@ -1713,10 +1665,10 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 for (i = 0, n = 0; i < 32; i++) {
                     if ((mask >> i) & 1) {
                         if (n != 0) {
-                            strcat((char *) buf, &lbl_801FDEE8);
+                            strcat((char *) buf, "|");
                         }
                         if (n != 0 && n % 8 == 0) {
-                            strcat((char *) buf, f + 0xA10);
+                            strcat((char *) buf, "\n          ");
                         }
                         strcat((char *) buf, (char *)chrGetAttackFlagName(i));
                         n++;
@@ -1729,10 +1681,10 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 for (i = 0, n = 0; i < 32; i++) {
                     if ((orig >> i) & 1) {
                         if (n != 0) {
-                            strcat((char *) origBuf, &lbl_801FDEE8);
+                            strcat((char *) origBuf, "|");
                         }
                         if (n != 0 && n % 8 == 0) {
-                            strcat((char *) origBuf, f + 0xA10);
+                            strcat((char *) origBuf, "\n          ");
                         }
                         strcat((char *) origBuf, (char *)chrGetAttackFlagName(i));
                         n++;
@@ -1741,65 +1693,65 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
             }
             switch (op) {
             case 2:
-                if (isEditedFlag(editState.b[0][idx])) {
-                    dbgPrintf(f + 0xABC, origBuf);
+                if (isEditedFlag(editWork.b[0][idx])) {
+                    dbgPrintf(" *       (%s)\n", origBuf);
                 } else {
-                    dbgPrintf(f + 0xACC, origBuf);
+                    dbgPrintf("         (%s)\n", origBuf);
                 }
-                dbgPrintf(f + 0xA1C, buf);
+                dbgPrintf("anm_setKF(%s)\n", buf);
                 break;
             case 14:
-                if (isEditedFlag(editState.b[0][idx])) {
-                    dbgPrintf(f + 0xABC, origBuf);
+                if (isEditedFlag(editWork.b[0][idx])) {
+                    dbgPrintf(" *       (%s)\n", origBuf);
                 } else {
-                    dbgPrintf(f + 0xACC, origBuf);
+                    dbgPrintf("         (%s)\n", origBuf);
                 }
-                dbgPrintf(f + 0xA2C, buf);
+                dbgPrintf(" anm_orKF(%s)\n", buf);
                 break;
             case 4:
-                if (isEditedFlag(editState.b[0][idx])) {
-                    dbgPrintf(f + 0xABC, origBuf);
+                if (isEditedFlag(editWork.b[0][idx])) {
+                    dbgPrintf(" *       (%s)\n", origBuf);
                 } else {
-                    dbgPrintf(f + 0xACC, origBuf);
+                    dbgPrintf("         (%s)\n", origBuf);
                 }
-                dbgPrintf(f + 0xA3C, buf);
+                dbgPrintf("anm_clrKF(%s)\n", buf);
                 break;
             case 15:
-                if (isEditedFlag(editState.b[0][idx])) {
-                    dbgPrintf(f + 0xABC, origBuf);
+                if (isEditedFlag(editWork.b[0][idx])) {
+                    dbgPrintf(" *       (%s)\n", origBuf);
                 } else {
-                    dbgPrintf(f + 0xACC, origBuf);
+                    dbgPrintf("         (%s)\n", origBuf);
                 }
-                dbgPrintf(f + 0xA4C, buf);
+                dbgPrintf("anm_xorKF(%s)\n", buf);
                 break;
             case 13:
-                if (isEditedFlag(editState.b[0][idx])) {
-                    dbgPrintf(f + 0xABC, origBuf);
+                if (isEditedFlag(editWork.b[0][idx])) {
+                    dbgPrintf(" *       (%s)\n", origBuf);
                 } else {
-                    dbgPrintf(f + 0xACC, origBuf);
+                    dbgPrintf("         (%s)\n", origBuf);
                 }
-                dbgPrintf(f + 0xA5C, buf);
+                dbgPrintf("anm_andKF(%s)\n", buf);
                 break;
             }
-            dbgPrintf(&lbl_801FDEF0, chrGetAttackFlagName(sel));
+            dbgPrintf("FLAG :\n", chrGetAttackFlagName(sel));
             {
                 s32 bit;
                 for (bit = 0; bit < 32; bit++) {
                     if (bit != 0 && bit % 8 == 0) {
-                        dbgPrintf(&lbl_801FDEF8);
+                        dbgPrintf("\n");
                     }
                     if (bit == sel) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-                        dbgPrintf(&lbl_801FDEFC, chrGetAttackFlagName(bit));
+                        dbgPrintf("%7s ", chrGetAttackFlagName(bit));
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                        dbgPrintf(&lbl_801FDEFC, chrGetAttackFlagName(bit));
+                        dbgPrintf("%7s ", chrGetAttackFlagName(bit));
                     }
                 }
             }
-            dbgPrintf(&lbl_801FDEF8);
+            dbgPrintf("\n");
             dbgSetPos(0, 0, 1);
-            dbgSetCharSize(lbl_80200424, lbl_80200424);
+            dbgSetCharSize(12.0f, 12.0f);
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             frameDraw();
             frameWait();

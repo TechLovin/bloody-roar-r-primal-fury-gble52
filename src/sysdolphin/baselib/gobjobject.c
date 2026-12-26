@@ -4,8 +4,6 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/gobjobject.h"
 
-extern char lbl_801A7D08[];
-extern char lbl_801A7D18[];
 
 HSD_GObj *gobjFindInLink(u16 classifier, u8 p_link) {
     HSD_GObj *gobj = gobjPLinkHeads[p_link];
@@ -35,7 +33,7 @@ HSD_GObj *gobjFind(u16 classifier) {
 
 void gobjSetObj(HSD_GObj *gobj, u8 kind, void *obj) {
     if (gobj->obj_kind != 0xFF) {
-        __assert(lbl_801A7D08, 0x2A, lbl_801A7D18);
+        __assert("gobjobject.c", 0x2A, "gobj->obj_kind == HSD_GOBJ_OBJ_NONE");
     }
     gobj->obj_kind = kind;
     gobj->hsd_obj = obj;

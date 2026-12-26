@@ -1,6 +1,6 @@
 /* 0x8002A980-0x8002BAB4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80017E34.h"
@@ -16,7 +16,6 @@
 #include "sysdolphin/baselib/psappsrt.h"
 
 extern char fxTrailTexNames[];
-extern u8 lbl_8017E240[];
 
 typedef struct F2B2E4V3 { f32 x, y, z; } F2B2E4V3;
 typedef struct F2B2E4Tbl {
@@ -276,7 +275,7 @@ void chrTrailColored(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unus
         r->life = (s16)arg3;
         r->fadeTime = arg4;
     }
-    bolt = fxTrailBoltCreate(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
+    bolt = fxTrailBoltCreate(9, txgLoad((s32)"chr/cmn/1100", 0), arg0, 3, 0x10, 2);
     if (bolt != NULL) {
         u8 *p;
         f32 *g;
@@ -366,7 +365,7 @@ void chrTrailBolt(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5
     extern u8 lbl_8019BB14[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
-    FxTrailBolt *r = fxTrailBoltCreate(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
+    FxTrailBolt *r = fxTrailBoltCreate(9, txgLoad((s32)"chr/cmn/1100", 0), arg0, 3, 0x10, 2);
     if (r != NULL) {
         u8 *p;
         f32 *f;

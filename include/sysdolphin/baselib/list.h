@@ -11,6 +11,7 @@ typedef struct HSD_SList {
 
 void HSD_ListInitAllocData(void);
 HSD_ObjAllocData *HSD_SListGetAllocData(void);
+HSD_ObjAllocData *HSD_DListGetAllocData(void);
 HSD_SList *HSD_SListAlloc(void);
 HSD_SList *HSD_SListAllocAndAppend(HSD_SList *list, void *data);
 HSD_SList *HSD_SListAllocAndPrepend(HSD_SList *list, void *data);

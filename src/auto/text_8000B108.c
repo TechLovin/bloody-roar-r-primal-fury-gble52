@@ -1,10 +1,12 @@
-/* 0x8000B108-0x8000E92C. Original file name unknown; boundaries from constant pools. */
+/* 0x8000B108-0x8000B850. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000B108.h"
+#include "auto/text_8000B850.h"
 #include "auto/text_8000C1BC.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
@@ -24,13 +26,6 @@
 #include "stdlib.h"
 #include "string.h"
 
-extern char lbl_8017B8B8[];
-extern char lbl_8017BA50[];
-extern s16 fileAccessMode;
-extern u32 randState;
-
-typedef struct { u8 r, g, b, a; } Col8B380;
-
 typedef struct {
     char gpr;
     char fpr;
@@ -41,16 +36,31 @@ typedef struct {
 
 #define va_start_(ap, fmt) __builtin_va_info(&ap)
 
-typedef struct { u8 pad[0x34]; u32 length; u8 pad2[4]; } FileInfoTmp;
-extern char lbl_801FD8B8;
+/* 574 lines at 50 Hz; GUESS: name. Nothing in the game uses it. */
+GXRenderModeObj rmodePal574 = {
+    VI_TVMODE_PAL_INT, 640, 480, 574, 40, 0, 640, 574, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+    { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } },
+    { 8, 8, 10, 12, 10, 8, 8 },
+};
+/* 480 lines at 50 Hz, in the middle of the screen; GUESS: name. Nothing in the game uses it. */
+GXRenderModeObj rmodePal480 = {
+    VI_TVMODE_PAL_INT, 640, 480, 480, 40, 47, 640, 480, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+    { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } },
+    { 8, 8, 10, 12, 10, 8, 8 },
+};
+static GXColor memGraphColorSystem = { 0xFF, 0xFF, 0xFF, 0xFF };
+static GXColor memGraphColorXfb = { 0x60, 0x60, 0x60, 0xFF };
+static GXColor memGraphColorFifo = { 0xFF, 0, 0, 0xFF };
+static GXColor memGraphColorHeap = { 0, 0xFF, 0, 0xFF };
+static s32 dbgMemGraph[102];
+static u32 randState;
+
 void dbgReportStats(s32 arg0) {
     extern int OSCheckHeap(void);
-    char *p;
     s32 var_r30;
     char sp10[4];
     char spC[4];
 
-    p = lbl_8017B8B8;
     var_r30 = arg0;
     if (var_r30 == 0) {
         var_r30 = dbgOptions[0];
@@ -62,15 +72,9 @@ void dbgReportStats(s32 arg0) {
         objHeapGetFree();
         objAllocGetUsed();
         objAllocGetFree();
-        if (&gobjAllocData == NULL) {
-            __assert(p + 0x78, 0xCD, &lbl_801FD8B8);
-        }
-        if (&gobjAllocData == NULL) {
-            __assert(p + 0x78, 0xDD, &lbl_801FD8B8);
-        }
-        if (&gobjAllocData == NULL) {
-            __assert(p + 0x78, 0xED, &lbl_801FD8B8);
-        }
+        HSD_ObjAllocGetUsing(&gobjAllocData);
+        HSD_ObjAllocGetFreed(&gobjAllocData);
+        HSD_ObjAllocGetPeak(&gobjAllocData);
         HSD_ObjDumpStat();
         dbgReportMemory();
         if (var_r30 > 2) {
@@ -129,13 +133,8 @@ void dbgPanic(void *fmt, ...) {
 }
 
 void *dbgInitMemGraph(void) {
-    extern s32 dbgMemGraph[];
-    extern s32 lbl_801FD8A8;
-    extern s32 lbl_801FD8AC;
-    extern s32 lbl_801FD8B0;
-    extern s32 lbl_801FD8B4;
     extern u32 OSCheckHeap();
-    Col8B380 sp8;
+    GXColor sp8;
     f32 frac;
     f32 sum;
     u32 osHeapFree;
@@ -157,7 +156,7 @@ void *dbgInitMemGraph(void) {
     }
     ip[1] = 1;
     ip[2] = total;
-    *(s32 *)&sp8 = lbl_801FD8A8;
+    sp8 = memGraphColorSystem;
     ip[3] = *(s32 *)&sp8;
     ip[4] = -1;
     p88 = &ip[0x22];
@@ -176,21 +175,21 @@ void *dbgInitMemGraph(void) {
         sum = 1.0f;
     }
     fp[0x26] = sum;
-    ip[0x27] = lbl_801FD8AC;
+    ip[0x27] = *(s32 *) &memGraphColorXfb;
     frac = (f32)mem[3] / 1048576.0f / total;
     sum += frac;
     if (sum > 1.0f) {
         sum = 1.0f;
     }
     fp[0x28] = sum;
-    ip[0x29] = lbl_801FD8B0;
+    ip[0x29] = *(s32 *) &memGraphColorFifo;
     frac = (f32)(mem[4] - osHeapFree) / 1048576.0f / total;
     sum += frac;
     if (sum > 1.0f) {
         sum = 1.0f;
     }
     fp[0x2A] = sum;
-    ip[0x2B] = lbl_801FD8B4;
+    ip[0x2B] = *(s32 *) &memGraphColorHeap;
     fp[0x2C] = -1.0f;
     *p88 = 0;
     return ip;
@@ -198,7 +197,6 @@ void *dbgInitMemGraph(void) {
 
 void dbgPrintMemory(void) {
     extern u32 OSCheckHeap(void);
-    char *s = lbl_8017B8B8;
     u32 *p;
     u32 total;
     s32 n;
@@ -210,25 +208,25 @@ void dbgPrintMemory(void) {
         total = OSCheckHeap();
         v = p[0] >> 10;
         if (v > 99999) v = 99999;
-        dbgPrintf(s + 0x84, v);
+        dbgPrintf("TOTAL     %5.5dKB\n", v);
         v = (p[1] + 0x80000) >> 10;
         if (v > 99999) v = 99999;
-        dbgPrintf(s + 0x98, v);
+        dbgPrintf("SYSTEM    %5.5dKB\n", v);
         v = p[2] >> 10;
         if (v > 99999) v = 99999;
-        dbgPrintf(s + 0xAC, v);
+        dbgPrintf("XFB       %5.5dKB\n", v);
         v = p[3] >> 10;
         if (v > 99999) v = 99999;
-        dbgPrintf(s + 0xC0, v);
+        dbgPrintf("GXINFO    %5.5dKB\n", v);
         v = p[4] >> 10;
         if (v > 99999) v = 99999;
-        dbgPrintf(s + 0xD4, v, p[4]);
+        dbgPrintf("HEAPTOTAL %5.5dKB (%d)\n", v, p[4]);
         v = (p[4] - total) >> 10;
         if (v > 99999) v = 99999;
-        dbgPrintf(s + 0xEC, v, p[4] - total);
+        dbgPrintf("HEAPUSE   %5.5dKB (%d)\n", v, p[4] - total);
         v = total >> 10;
         if (v > 99999) v = 99999;
-        dbgPrintf(s + 0x104, v, total);
+        dbgPrintf("HEAPFREE  %5.5dKB (%d)\n", v, total);
         n = 1;
         for (;;) {
             blk = (s32) OSAllocFromHeap(__OSCurrHeap, n << 17);
@@ -236,8 +234,8 @@ void dbgPrintMemory(void) {
             OSFreeToHeap(__OSCurrHeap, (void *) blk);
             n++;
         }
-        dbgPrintf(s + 0x11C, n << 7, n << 17);
-        dbgPrintf(s + 0x134, osHeapGetCount());
+        dbgPrintf("HEAPMAX   %5.5dKB (%d)\n", n << 7, n << 17);
+        dbgPrintf("F_SystemAlloc (%d)\n", osHeapGetCount());
     }
 }
 
@@ -263,6 +261,11 @@ void dbgReportMemory(void) {
     }
 }
 
+/* not in the game, but its string is; GUESS: name and code */
+void dbgPrintTime(s32 hours, s32 minutes, s32 seconds) {
+    dbgPrintf("TIME:%5.5d:%2.2d:%2.2d", hours, minutes, seconds);
+}
+
 s32 randGet(void) {
     randState = (randState * 0x41C64E6D) + 0x3039;
     return ((u32) randState >> 0x10U) & 0x7FFF;
@@ -279,294 +282,3 @@ void randSeed(s32 arg0) {
     srand(var_r31);
     *(s32 *)hsdRandSeedPtr = var_r31;
 }
-
-void fileInit() {
-    M2C_UNK F_SetMode();
-    F_SetMode();
-    fcacheInit(0, 0);
-    packInit(0);
-    aramFileInit(0);
-}
-
-void F_SetMode(s32 arg0) {
-    extern char lbl_8017BA18[];
-    fileAccessMode = (s16)arg0;
-    switch (fileAccessMode) {
-    case 0:
-        break;
-    case 1:
-        fileMode1Init();
-        break;
-    case 2:
-        break;
-    default:
-        dbgPanic(lbl_8017BA18);
-        break;
-    }
-}
-
-s32 fileGetMode(void) {
-    return fileAccessMode;
-}
-
-s32 F_Load(s32 arg0, s32 arg1) {
-    extern s32 dvdFileLoad(s32, s32);
-    extern char lbl_8017BA34[];
-    void *entry;
-
-    entry = (void *) packLoadFile((const char *) arg0, (void *) arg1);
-    if (entry != NULL) {
-        return (s32)entry;
-    }
-    entry = (void *) aramFileRead((char *) arg0, arg1);
-    if (entry != NULL) {
-        return (s32)entry;
-    }
-    switch (fileAccessMode) {
-    case 0:
-        return dvdFileLoad(arg0, arg1);
-    case 1:
-        return fileMode1Load(arg0, arg1);
-    default:
-        dbgPanic(lbl_8017BA34);
-        return 0;
-    }
-}
-
-s32 dvdFileLoad(s32 arg0, s32 arg1) {
-    u8 sp10[0x40];
-    s32 temp_r31;
-    s32 temp_r30;
-    s32 name = arg0;
-    if (DVDOpen((char *) name, (DVDFileInfo *) sp10) == 0) {
-        dbgPanic(lbl_8017BA50, name);
-    }
-    temp_r31 = (*(s32 *)(sp10 + 0x34) + 0x1F) & ~0x1F;
-    temp_r30 = DVDReadPrio((DVDFileInfo *) sp10, (void *) arg1, temp_r31, 0, 2);
-    DVDClose((DVDFileInfo *) sp10);
-    aramFileCache(arg0, arg1, temp_r30);
-    return temp_r31;
-}
-
-#pragma push
-#pragma dont_inline on
-s32 F_LoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern char lbl_8017BA68[];
-    u32 temp_r3;
-
-    temp_r3 = aramFileReadSize(arg0, arg1, arg2, arg3);
-    if (temp_r3 != 0U) {
-        return temp_r3;
-    }
-    switch (fileAccessMode) {
-    case 0:
-        return dvdFileLoadSize(arg0, arg1, arg2, arg3);
-    case 1:
-    case 2:
-    default:
-        dbgPanic(lbl_8017BA68);
-        return 0;
-    }
-}
-#pragma pop
-
-s32 dvdFileLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u8 sp18[0x40];
-    s32 temp_r31;
-    s32 name = arg0;
-
-    if (DVDOpen((char *) name, (DVDFileInfo *) sp18) == 0) {
-        dbgPanic(lbl_8017BA50, name);
-    }
-    temp_r31 = (arg3 + 0x1F) & 0xFFFFFFE0;
-    DVDReadPrio((DVDFileInfo *) sp18, (void *) arg1, temp_r31, arg2, 2);
-    DVDClose((DVDFileInfo *) sp18);
-    return temp_r31;
-}
-
-s32 fn_8000BB90(s32 unused0, s32 unused1, s32 unused2) {
-    return 0;
-}
-
-s32 fileLoadAlloc(s32 arg0) {
-    s32 size;
-    s32 buf;
-
-    size = F_GetLength(arg0);
-    if (size == 0) {
-        return 0;
-    }
-    buf = heapAlloc((Blk **) mainHeap, size);
-    if (buf == 0) {
-        return 0;
-    }
-    F_Load(arg0, buf);
-    return buf;
-}
-
-s32 fileLoadAllocEnd(s32 arg0) {
-    s32 name = arg0;
-    s32 size;
-    s32 buf;
-
-    size = F_GetLength(arg0);
-    if (size == 0) {
-        return 0;
-    }
-    buf = (s32) heapAllocEnd((Heap *) mainHeap, size);
-    if (buf == 0) {
-        return 0;
-    }
-    F_Load(name, buf);
-    return buf;
-}
-
-s32 fileLoadOSAlloc(s32 arg0) {
-    extern s32 osHeapAlloc();
-    s32 buf;
-
-    if (F_GetLength(arg0) == 0) {
-        return 0;
-    }
-    buf = osHeapAlloc();
-    if (buf == 0) {
-        return 0;
-    }
-    F_Load(arg0, buf);
-    return buf;
-}
-
-s32 fileLoadAudioAlloc(s32 arg0) {
-    s32 buf;
-
-    if (F_GetLength(arg0) == 0) {
-        return 0;
-    }
-    buf = (s32) HSD_AudioMalloc();
-    if (buf == 0) {
-        return 0;
-    }
-    F_Load(arg0, buf);
-    return buf;
-}
-
-s32 F_IsFile(s32 arg0) {
-    extern char lbl_8017BA88[];
-    s32 temp_r3;
-
-    if (arg0 == 0) {
-        return 0;
-    }
-    temp_r3 = fcacheFind(arg0);
-    if (temp_r3 >= 0) {
-        return 0;
-    }
-    if (temp_r3 == -1) {
-        return -1;
-    }
-    if (packIsFile(arg0) == 0) {
-        return 0;
-    }
-    if (aramFileIsFile((char *) arg0) == 0) {
-        return 0;
-    }
-    switch (fileAccessMode) {
-    case 0:
-        return dvdFileIsFile(arg0);
-    case 1:
-        return fileMode1IsFile(arg0);
-    default:
-        dbgPanic(lbl_8017BA88);
-        return 0;
-    }
-}
-
-s32 dvdFileIsFile(s32 unused0) {
-    s32 DVDConvertPathToEntrynum();
-    if (DVDConvertPathToEntrynum() < 0) {
-        return 1;
-    }
-    return 0;
-}
-
-#pragma push
-#pragma dont_inline on
-s32 F_GetLength(s32 arg0) {
-    extern char lbl_8017BAA4[];
-    u32 r;
-    s32 t = fcacheFind(arg0);
-    if (t >= 0) {
-        return fcacheGetLength(t);
-    }
-    if (t == -1) {
-        return 0;
-    }
-    r = packGetLength(arg0);
-    if (r != 0) {
-        return r;
-    }
-    r = aramFileGetLength((char *) arg0);
-    if (r != 0) {
-        return r;
-    }
-    switch (fileAccessMode) {
-    case 0:
-        return dvdFileGetLength(arg0);
-    case 1:
-        return fileMode1GetLength(arg0);
-    default:
-        dbgPanic(lbl_8017BAA4);
-        return 0;
-    }
-}
-#pragma pop
-
-u32 dvdFileGetLength(s32 arg0) {
-    extern s32 DVDConvertPathToEntrynum(); /* used differently here than in its header */
-    FileInfoTmp info;
-    u32 size;
-    s32 h = DVDConvertPathToEntrynum();
-    if (h < 0) {
-        return 0;
-    }
-    if (DVDFastOpen(h, (DVDFileInfo *) &info) == 0) {
-        return 0;
-    }
-    size = (info.length + 0x1F) & ~0x1F;
-    DVDClose((DVDFileInfo *) &info);
-    return size;
-}
-
-s32 osHeapGetCount(void) {
-    return osHeapBlockCount;
-}
-
-#pragma push
-#pragma dont_inline on
-s32 osHeapAlloc(s32 arg0) {
-    s32 r = (s32) (OSAllocFromHeap((OSHeapHandle) HSD_GetHeap(), arg0));
-    osHeapBlockCount++;
-    return r;
-}
-#pragma pop
-
-#pragma push
-#pragma dont_inline on
-void osHeapRelease(void *arg0) {
-    osHeapBlockCount -= 1;
-    OSFreeToHeap((OSHeapHandle) HSD_GetHeap(), arg0);
-}
-#pragma pop
-
-#pragma push
-#pragma dont_inline on
-
-#pragma pop
-
-
-#pragma push
-#pragma dont_inline on
-
-#pragma pop
-
-

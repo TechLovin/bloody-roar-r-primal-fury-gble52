@@ -42,4 +42,5 @@ E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void fxSparkGXProc(HSD_GObj *gobj, u32 pass);
 void fxSparkFree(void *a);
 
+
 #endif

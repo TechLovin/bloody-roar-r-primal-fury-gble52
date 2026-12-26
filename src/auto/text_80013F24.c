@@ -1,14 +1,12 @@
 /* 0x80013F24-0x80016DE4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
 #include "dolphin/mtx.h"
 
-extern char lbl_801FD92C;
-extern f32 lbl_802002A0;
 
 #define AN_COPY(d, s) do { (d)->flags = (s)->flags; (d)->value[0] = (s)->value[0]; (d)->value[1] = (s)->value[1]; (d)->value[2] = (s)->value[2]; (d)->value[3] = (s)->value[3]; } while (0)
 
@@ -30,7 +28,6 @@ static inline s32 secToIndex(f32 time) {
 
 extern s16 lbl_8017C234[];
 extern s16 lbl_8017C2EC[];
-extern f32 lbl_802002A8;
 typedef union { u32 i; f32 f; } U32F_80015F44;
 
 static inline void ldp_80015F44(Quaternion *r, u16 *p) {
@@ -84,9 +81,6 @@ static inline void V3Normalize_80015538(Vec *v) {
 
 extern f32 lbl_8017C1B4[];
 extern u32 lbl_8017C3EC[];
-extern char lbl_801FD9D4;
-extern char lbl_801FD9DC;
-extern f32 lbl_802002A4;
 s32 motBankCheck(Motion *motion, MotBank *bank, s32 actNo);
 s32 motBankStart(Motion *motion, MotBank *bank, s32 actNo, f32 blendEnd);
 void motClear(Motion *a, s32 unused1);
@@ -185,9 +179,8 @@ s32 motFindBank(Motion *motion, s32 actNo) {
 
 s32 motStart(Motion *motion, s32 actNo, f32 blendEnd) {
     s32 i;
-    f32 z = lbl_802002A4;
-    motion->time = z;
-    motion->blendStart = z;
+
+    motion->blendStart = motion->time = 0.016666668f;
     if (motion->flags & 0x200) {
         motion->flags &= ~0x200;
         motion->flags ^= 4;
@@ -224,9 +217,8 @@ s32 motFindBankOf(Motion *motion, Motion *owner, s32 actNo) {
 
 s32 motStartFrom(Motion *motion, Motion *owner, s32 actNo, f32 blendEnd) {
     s32 i;
-    f32 z = lbl_802002A4;
-    motion->time = z;
-    motion->blendStart = z;
+
+    motion->blendStart = motion->time = 0.016666668f;
     if (motion->flags & 0x200) {
         motion->flags &= ~0x200;
         motion->flags ^= 4;
@@ -350,7 +342,7 @@ void motInitJointGroups(Motion *motion, s32 unused1) {
         motion->map = lbl_8017C234;
         motion->mirrorMap = lbl_8017C2EC;
         motion->tracks[0].flags = 0x010044C1;
-        z = lbl_802002A8;
+        z = 1.0f;
         motion->tracks[0].adjust = z;
         motion->tracks[1].flags = 0x01002140;
         motion->tracks[1].scale = z;
@@ -851,7 +843,7 @@ void motEvalTrack(MotValue *a, f32 t, f32 t1, f32 t0) {
     s32 i;
 
     if (a->flags & 2) {
-        if (lbl_802002A0 == t1) {
+        if (0.0f == t1) {
             a->flags &= ~2;
             V4Copy_800160D4((Quaternion *)a->value, (Quaternion *)a->out);
         } else {
@@ -934,7 +926,7 @@ void motBlendToRest(MotValue *o, s32 idx, f32 a, f32 b, f32 c) {
     f32 *src;
     f32 *out;
     f32 t;
-    if (lbl_802002A0 == b || a >= b) {
+    if (0.0f == b || a >= b) {
         out = o->out;
         src = lbl_8017C1B4 + idx * 4;
         out[0] = src[0];
@@ -981,12 +973,9 @@ f32 motKeyToTime(Motion *motion, s32 idx) {
     if (t->joint < 0 && idx < t->count) {
         return vals[idx];
     }
-    return lbl_802002A0;
+    return 0.0f;
 }
 
-extern char lbl_8017C3A4[];
-extern char lbl_8017C3CC[];
-extern char lbl_801FD928;
 
 #pragma push
 #pragma opt_common_subs off
@@ -999,17 +988,17 @@ void motDebugPrint(Motion *motion) {
 
     if (motion->data != NULL) {
         motPrintFlags(motion);
-        dbgPrintf(lbl_8017C3A4, motion->flags, motion->actNo, motion->time, motion->timeStep);
-        dbgPrintf(lbl_8017C3CC, secToIndex(motion->time),
+        dbgPrintf("flag%04x act_no%04x time%4.3f fps%4.3f\n", motion->flags, motion->actNo, motion->time, motion->timeStep);
+        dbgPrintf("%3d (%3d:%4.3f)-(%3d:%4.3f)\n", secToIndex(motion->time),
                     secToIndex(start = (in = motion->data)->start), start,
                     secToIndex(end = in->end), end);
         r = motion->data->keys;
         v = r->times;
         if (r->joint < 0) {
             for (i = 0; i < r->count; i++) {
-                dbgPrintf(&lbl_801FD928, secToIndex(v[i]));
+                dbgPrintf("%d ", secToIndex(v[i]));
             }
-            dbgPrintf(&lbl_801FD92C);
+            dbgPrintf("\n");
         }
     }
 }
@@ -1018,15 +1007,15 @@ void motDebugPrint(Motion *motion) {
 void motPrintFlags(Motion *motion) {
     u32 flags;
     u32 i;
-    dbgPrintf((char *)&lbl_801FD9D4);
+    dbgPrintf("MOTF");
     flags = motion->flags;
     for (i = 0; i < 32; i++) {
         if (flags & 1) {
-            dbgPrintf((char *)&lbl_801FD9DC, lbl_8017C3EC[i]);
+            dbgPrintf(" %s", lbl_8017C3EC[i]);
         }
         flags >>= 1;
     }
-    dbgPrintf((char *)&lbl_801FD92C);
+    dbgPrintf("\n");
 }
 
 s32 motRelocate(MotBank *bank) {

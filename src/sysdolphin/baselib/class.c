@@ -7,9 +7,6 @@
 #include "dolphin/os.h"
 #include "string.h"
 
-extern s32 classMemoryTableSize;
-extern void **classMemoryTable;
-
 typedef struct PoolHdr {
     int size;
     int used;
@@ -20,6 +17,10 @@ typedef struct PoolHdr {
 extern s32 *tbl;
 
 HSD_ClassInfo hsdClass = { { _hsdClassInfoInit } };
+
+static void **classMemoryTable;
+static s32 classMemoryTableSize;
+static void *classInfoHash;
 
 void ClassInfoInit(HSD_ClassInfo *info) {
     if (!(info->head.flags & 1)) {
@@ -246,7 +247,6 @@ void _hsdClassDestroy(void *self) {
     hsdFreeMemPiece(self, info->head.obj_size);
 }
 
-extern void *classInfoHash;
 void _hsdClassAmnesia(HSD_ClassInfo *info) {
     info->head.nb_exist = 0;
     info->head.nb_peak = 0;

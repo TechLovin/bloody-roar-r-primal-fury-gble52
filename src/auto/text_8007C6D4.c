@@ -1,7 +1,8 @@
 /* 0x8007C6D4-0x800813F0. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80006718.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
@@ -34,8 +35,9 @@ s32 replayAlloc(void);
 
 /* Colors of an effect: the first point, then the rest of the trail. */
 u32 scrDiscColors[18];
-extern u32 lbl_801FF5E8;
-extern f32 scrDiscSize[2];
+
+static u32 lbl_801FF5E8;
+static f32 scrDiscSize[2];
 
 /* Height operand: 1 stands for the default, others are half a position. */
 static inline f32 scrGetHeight(s16 val) {
@@ -706,7 +708,6 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
     }
     return p;
 }
-
 
 #define PLAY_VOICE(chr, id, delay) \
     if (((id) & 0xF00) == 0x200) { \

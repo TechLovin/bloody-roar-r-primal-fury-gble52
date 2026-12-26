@@ -12,6 +12,9 @@ typedef struct ObjHeap {
     u32 remain;
 } ObjHeap;
 static ObjHeap objHeap = { 0, 0, -1, -1 };
+
+static HSD_ObjAllocData *objAllocList;
+
 void HSD_ObjSetHeap(s32 size, s32 top) {
     objHeap.top = objHeap.curr = top;
     objHeap.size = objHeap.remain = size;
@@ -26,7 +29,6 @@ void objHeapGetInfo(s32 *size, s32 *top) {
     }
 }
 
-extern HSD_ObjAllocData *objAllocList;
 s32 objAllocGetTotal(void) {
     s32 sum = 0;
     HSD_ObjAllocData *data = objAllocList;

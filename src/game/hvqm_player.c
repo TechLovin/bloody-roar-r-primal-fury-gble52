@@ -1,7 +1,7 @@
 /* 0x800E9068-0x800EB0AC. HVQM4 player: decode thread, sound and output. The file name is a GUESS. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_801710F0.h"
 #include "game/exhvqm4read.h"
 #include "game/hvqm_player.h"
@@ -13,7 +13,6 @@
 
 #define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
 
-
 /* Read thread, its stack and its two message queues with their buffers. */
 static u8 hvqmDecodeOSThread[0x310];
 static u8 hvqmDecodeStack[0x2000];
@@ -21,13 +20,14 @@ static char hvqmDecodeQueue[0x20];
 static void *hvqmDecodeMsgs[0x10];
 static char hvqmDecodeWakeQueue[0x20];
 static void *hvqmDecodeWakeMsgs[0x10];
-extern s32 hvqmStartDelay;
-extern MovieAudioNode *hvqmAudioNodes;
-extern MovieAudioNode *hvqmAudioFreeQueue;
-extern MovieAudioNode *hvqmAudioFilledQueue;
-extern MovieAudioNode *hvqmAudioHalfQueue;
-extern MovieAudioNode *hvqmAudioReadyQueue;
-extern MovieAudioNode *hvqmAudioPlayingQueue;
+
+static MovieAudioNode *hvqmAudioNodes;
+static MovieAudioNode *hvqmAudioFreeQueue;
+static MovieAudioNode *hvqmAudioFilledQueue;
+static MovieAudioNode *hvqmAudioPlayingQueue;
+static MovieAudioNode *hvqmAudioReadyQueue;
+static MovieAudioNode *hvqmAudioHalfQueue;
+static s32 hvqmStartDelay;
 
 static inline MovieAudioNode *q_pop(MovieAudioNode **head) {
     MovieAudioNode *n;
@@ -205,7 +205,6 @@ void hvqmDecodeAudio(MoviePlayer *arg0, u16 arg1, s32 arg2) {
 }
 
 void hvqmDecodeThread(void) {
-    extern u8 hvqmDecodeOSThread[];
     void hvqmDecodeAudio();
     u8 *b = hvqmDecodeOSThread;
     MoviePlayer *p = hvqmWork;
@@ -256,13 +255,10 @@ void hvqmDecodeThread(void) {
 }
 
 void hvqmDecodeWake(void) {
-    extern char hvqmDecodeWakeQueue[];
     OSSendMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage) 1, 0);
 }
 
 s32 hvqmDecodeStop(OSThread *thread) {
-    extern char hvqmDecodeQueue[];
-    extern char hvqmDecodeWakeQueue[];
     s32 sp;
     if (hvqmWork == 0) {
         return 0;
@@ -849,5 +845,4 @@ void hvqmInit(void) {
     hvqmReadInit();
     hvqmDecodeInit();
 }
-
 

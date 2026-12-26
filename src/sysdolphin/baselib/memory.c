@@ -9,8 +9,6 @@ void HSD_Free(void *arg0) {
 }
 
 s32 HSD_MemAlloc(s32 arg0) {
-    extern char lbl_801A7208[];
-    extern char lbl_801FF310;
     s32 temp_r3;
 
     if (arg0 <= 0) {
@@ -18,7 +16,7 @@ s32 HSD_MemAlloc(s32 arg0) {
     }
     temp_r3 = OSAllocFromHeap(HSD_GetHeap(), arg0);
     if (temp_r3 == 0) {
-        __assert(lbl_801A7208, 0x34, &lbl_801FF310);
+        __assert("memory.c", 0x34, "adr");
     }
     return temp_r3;
 }

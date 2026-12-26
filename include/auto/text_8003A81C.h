@@ -1,8 +1,12 @@
-#ifndef AUTO_TEXT_8003AA6C_H
-#define AUTO_TEXT_8003AA6C_H
+#ifndef AUTO_TEXT_8003A81C_H
+#define AUTO_TEXT_8003A81C_H
 
 #include "common.h"
 #include "auto/text_8003B800.h"
+
+void inputResetConfig(s32 arg0);
+u16 inputMapButtons(void *p, s32 arg1);
+void inputClear(Chr *arg0);
 
 void inputInit(Chr *arg0, s32 unused);
 s32 inputCheckGuard(Chr *arg0, s32 arg1);

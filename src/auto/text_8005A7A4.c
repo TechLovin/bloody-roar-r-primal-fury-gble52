@@ -1,9 +1,11 @@
 /* 0x8005A7A4-0x8005AD58. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80006718.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000B108.h"
+#include "auto/text_8000B850.h"
 #include "auto/text_8000C1BC.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000D294.h"
@@ -13,7 +15,7 @@
 #include "auto/text_80013F24.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_80036D40.h"
-#include "auto/text_800393D8.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_8005A7A4.h"
 #include "auto/text_8005AD58.h"
@@ -24,7 +26,8 @@
 #include "game/ochi_put.h"
 #include "dolphin/os.h"
 
-extern s32 attractMovieToggle;
+static s32 attractMovieToggle;
+
 void main(void) {
     extern s32 fxViewRun(); /* used differently here than in its header */
     extern s32 menuTestRun(); /* used differently here than in its header */

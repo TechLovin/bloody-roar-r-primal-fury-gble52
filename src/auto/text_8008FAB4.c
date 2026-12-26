@@ -1,6 +1,7 @@
 /* 0x8008FAB4-0x80090D44. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000D294.h"

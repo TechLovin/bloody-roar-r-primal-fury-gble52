@@ -2,6 +2,7 @@
 #include "common.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000B108.h"
@@ -29,9 +30,6 @@
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/os.h"
 
-extern char lbl_801FE530;
-extern u8 lbl_80180DC8[];
-
 typedef struct DebugMenu {
     u8 pad0[0x24];
     s16 sysMode;
@@ -41,32 +39,13 @@ typedef struct DebugMenu {
     s16 fileMode;
     s16 debug;
 } DebugMenu;
-extern char lbl_801FE488;
-extern char lbl_801FE490;
-extern char lbl_801FE498;
-extern char lbl_801FE4A0;
-extern char lbl_801FE4A8;
-extern char lbl_801FE4B0;
-extern char lbl_801FE4B8;
-extern char lbl_801FE4C0;
-extern char lbl_801FE4C8;
-extern char lbl_801FE4D0;
-extern char lbl_801FE4D8;
-extern char lbl_801FE4E0;
-extern char lbl_801FE4E8;
-extern char lbl_801FE4F0;
-extern char lbl_801FE4F8;
-extern char lbl_801FE500;
-extern char lbl_801FE508;
-extern char lbl_801FE510;
-extern char lbl_801FE518;
-extern char lbl_801FE520;
-extern char lbl_801FE528;
-extern char lbl_801FE534;
-extern char lbl_801FE53C;
-extern char lbl_801FE544;
-extern char lbl_801FE54C;
 void F_SetMode(s32 arg0);
+
+static const u8 lbl_80178CC0[16] = { 0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0, 7, 0, 0 };
+static const u8 lbl_80178CD0[24] = {
+    0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x06, 0x00, 0x08, 0x00, 0x0A, 0x00, 0x0B, 0x00, 0x0C,
+    0x00, 0x10, 0x00, 0x0D, 0x00, 0x0E, 0x00, 0x11,
+};
 
 static inline void setCountry(s32 country) {
     sysWork.country = country;
@@ -100,17 +79,17 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
     case 0x101:
         dbgPrintf("SYS MODE  ");
         switch (menu->sysMode) {
-        case 0: dbgPrintf(&lbl_801FE488); break;
-        case 1: dbgPrintf(&lbl_801FE490); break;
+        case 0: dbgPrintf("DEBUG\n"); break;
+        case 1: dbgPrintf("START\n"); break;
         case 2: dbgPrintf("OPENING\n"); break;
-        case 3: dbgPrintf(&lbl_801FE498); break;
-        case 4: dbgPrintf(&lbl_801FE4A0); break;
-        case 5: dbgPrintf(&lbl_801FE4A8); break;
-        case 6: dbgPrintf(&lbl_801FE4B0); break;
-        case 7: dbgPrintf(&lbl_801FE4B8); break;
-        case 8: dbgPrintf(&lbl_801FE4C0); break;
-        case 9: dbgPrintf(&lbl_801FE4C8); break;
-        case 10: dbgPrintf(&lbl_801FE4D0); break;
+        case 3: dbgPrintf("TITLE\n"); break;
+        case 4: dbgPrintf("DEMO\n"); break;
+        case 5: dbgPrintf("SELECT\n"); break;
+        case 6: dbgPrintf("ARCADE\n"); break;
+        case 7: dbgPrintf("ACTEST\n"); break;
+        case 8: dbgPrintf("WATCH\n"); break;
+        case 9: dbgPrintf("TEST\n"); break;
+        case 10: dbgPrintf("EXIT\n"); break;
         }
         break;
     case 2:
@@ -125,24 +104,24 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
         switch (menu->sysMode) {
         case 9:
             switch (menu->subMode) {
-            case 0: dbgPrintf(&lbl_801FE4D8); break;
-            case 1: dbgPrintf(&lbl_801FE4E0); break;
-            case 2: dbgPrintf(&lbl_801FE4E8); break;
-            case 3: dbgPrintf(&lbl_801FE4F0); break;
-            case 4: dbgPrintf(&lbl_801FE4F8); break;
-            case 5: dbgPrintf(&lbl_801FE500); break;
-            case 6: dbgPrintf(&lbl_801FE508); break;
-            case 7: dbgPrintf(&lbl_801FE510); break;
-            case 8: dbgPrintf(&lbl_801FE518); break;
-            case 9: dbgPrintf(&lbl_801FE520); break;
-            case 10: dbgPrintf(&lbl_801FE528); break;
+            case 0: dbgPrintf("OCHIAI\n"); break;
+            case 1: dbgPrintf("SHIBA\n"); break;
+            case 2: dbgPrintf("SAHO\n"); break;
+            case 3: dbgPrintf("YAMA\n"); break;
+            case 4: dbgPrintf("MATSU\n"); break;
+            case 5: dbgPrintf("VIEWER\n"); break;
+            case 6: dbgPrintf("MODEL\n"); break;
+            case 7: dbgPrintf("MOTION\n"); break;
+            case 8: dbgPrintf("TXG\n"); break;
+            case 9: dbgPrintf("GAME\n"); break;
+            case 10: dbgPrintf("ETC\n"); break;
             }
             break;
         default:
             dbgPrintf("--------\n");
             break;
         }
-        dbgPrintf(&lbl_801FE530);
+        dbgPrintf("\n");
         break;
     case 3:
         if (menuAdjustValue(&menu->country, 0, 3, 1)) {
@@ -152,10 +131,10 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
     case 0x103:
         dbgPrintf("COUNTRY   ");
         switch (menu->country) {
-        case 0: dbgPrintf(&lbl_801FE534); break;
-        case 1: dbgPrintf(&lbl_801FE53C); break;
-        case 2: dbgPrintf(&lbl_801FE544); break;
-        case 3: dbgPrintf(&lbl_801FE54C); break;
+        case 0: dbgPrintf("JAPAN\n"); break;
+        case 1: dbgPrintf("USA\n"); break;
+        case 2: dbgPrintf("EURO\n"); break;
+        case 3: dbgPrintf("ASIA\n"); break;
         }
         break;
     case 4:
@@ -192,7 +171,7 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
         dbgPrintf("DEBUG     %d\n", menu->debug);
         break;
     case 0x1FF:
-        dbgPrintf(&lbl_801FE530);
+        dbgPrintf("\n");
         dbgPrintMemory();
         dbgPrintf("MEMORY : %d %d\n", heapCountUsed((Heap *) ((s32)mainHeap)), heapCountFree((Heap *) mainHeap));
         dbgPrintf("TASK   : %d\n", taskGetCount());
@@ -209,7 +188,6 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
 }
 
 s32 bootLoadTask(s32 *w, u32 arg1) {
-    u8 *b = lbl_80180DC8;
     if (arg1 != 0) {
         if (arg1 & 1) {
             w[0] = 0xF0;
@@ -226,19 +204,19 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
     case 1:
         switch (w[3]) {
         case 0:
-            if (packLoad(b + 0x160, 2) >= 0) w[3]++;
+            if (packLoad("fpack/cmn0000.fpk", 2) >= 0) w[3]++;
             break;
         case 1:
-            if (packLoad(b + 0x174, 2) >= 0) w[3]++;
+            if (packLoad("fpack/game3000.fpk", 2) >= 0) w[3]++;
             break;
         case 2:
-            if (packLoad(b + 0x188, 2) >= 0) w[3]++;
+            if (packLoad("fpack/game3001.fpk", 2) >= 0) w[3]++;
             break;
         case 3:
             sndLoadCommonBanks(0, 0);
-            txgLoad((s32)(b + 0x19C), 0x10800);
-            mcLoadTexture((s32)(b + 0x1A8), 0);
-            mcLoadTexture((s32)(b + 0x1B8), 1);
+            txgLoad((s32)("cmn/0000"), 0x10800);
+            mcLoadTexture((s32)("cmn/banner.tpl"), 0);
+            mcLoadTexture((s32)("cmn/icon.tpl"), 1);
             packClose(-1);
             w[3] = 0;
             w[0]++;
@@ -248,7 +226,7 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
     case 2:
         switch (w[3]) {
         case 0:
-            if (fileReqLoadAram((s32)(b + 0x1C8), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram((s32)("fpack/game0000.fpk"), 0x2000) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -259,7 +237,7 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
     case 3:
         switch (w[3]) {
         case 0:
-            if (fileReqLoadAram((s32)(b + 0x1DC), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram((s32)("fpack/game0003.fpk"), 0x2000) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -270,7 +248,7 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
     case 4:
         switch (w[3]) {
         case 0:
-            if (fileReqLoadAram((s32)(b + 0x1F0), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram((s32)("fpack/game0002.fpk"), 0x2000) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -281,7 +259,7 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
     case 5:
         switch (w[3]) {
         case 0:
-            if (fileReqLoadAram((s32)(b + 0x204), 0x200) >= 0) w[3]++;
+            if (fileReqLoadAram((s32)("fpack/chr/cmn0000.fpk"), 0x200) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -292,10 +270,10 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
     case 6:
         switch (w[3]) {
         case 0:
-            if (fileReqLoadAram((s32)(b + 0x21C), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram((s32)("fpack/seq0000.fpk"), 0x2000) >= 0) w[3]++;
             break;
         case 1:
-            packOpen(b + 0x21C, 4);
+            packOpen("fpack/seq0000.fpk", 4);
             w[3] = 0;
             w[0] = 0xB;
             break;
@@ -329,20 +307,20 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
         textPutFlagsOr(0x13);
         textPutPos(0x10, 0x48);
         textPutSize(0x20, 0x20);
-        textPutString((char *)b + 0x230);
-        textPutString(&lbl_801FE530);
+        textPutString((char *)"BLOODY ROAR(R): PRIMAL FURY\n");
+        textPutString("\n");
         textPutSize(0x16, 0x18);
-        textPutString((char *)b + 0x250);
-        textPutString((char *)b + 0x27C);
-        textPutString((char *)b + 0x294);
-        textPutString((char *)b + 0x2B4);
-        textPutString((char *)b + 0x2E8);
-        textPutString((char *)b + 0x314);
-        textPutString((char *)b + 0x33C);
-        textPutString((char *)b + 0x368);
-        textPutString(&lbl_801FE530);
+        textPutString((char *)"(C) 2002 HUDSON SOFT / (C) EIGHTING 2002\n");
+        textPutString((char *)"All rights reserved.\n");
+        textPutString((char *)"Published and distributed by\n");
+        textPutString((char *)"Activision Publishing, Inc. and its affiliates.\n");
+        textPutString((char *)"Activision is a registered trademark of\n");
+        textPutString((char *)"Activision, Inc. and its affiliates.\n");
+        textPutString((char *)"All other trademarks and trade names are\n");
+        textPutString((char *)"properties of their respective owners.\n");
+        textPutString("\n");
         textPutSize(0x1C, 0x1C);
-        textPutString((char *)b + 0x390);
+        textPutString((char *)"Licensed by Nintendo\n");
         textPutFlagsAnd(-4);
         textPutFlagsAnd(-0x31);
     }
@@ -394,8 +372,6 @@ s32 bootRun(s32 arg0) {
     return sysWork.result;
 }
 
-extern u8 lbl_80178CC0[];
-extern u8 lbl_80178CD0[];
 s32 demoTask(s32 *p, u32 arg1) {
     typedef struct { s16 v[7]; } A7;
     typedef struct { s16 v[12]; } B12;

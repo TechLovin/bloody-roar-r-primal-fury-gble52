@@ -1,7 +1,8 @@
 /* 0x8006D608-0x80072544. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80006718.h"
+#include "auto/text_80007778.h"
 #include "auto/text_80026218.h"
 #include "auto/text_8006BEF8.h"
 #include "sysdolphin/baselib/random.h"
@@ -9,9 +10,7 @@
 #include "stdio.h"
 #include "string.h"
 
-extern char lbl_801857C8[];
-extern char lbl_8018599C[];
-
+static char lbl_801857C8[38] = "sys_bp(): seq_p%08x reg_p%08x pc%08x\n";
 
 u32 *scrOpSys(Script *ctx, ScrThread *thread, u32 *p) {
     char buf[0x100];
@@ -34,7 +33,7 @@ u32 *scrOpSys(Script *ctx, ScrThread *thread, u32 *p) {
         p = 0;
         break;
     case 3:
-        sprintf(buf, lbl_801857C8, ctx, thread, p);
+        sprintf(buf, "sys_bp(): seq_p%08x reg_p%08x pc%08x\n", ctx, thread, p);
         scrDebugPrint(ctx, (s32)buf);
         if (SCR_MAIN(ctx)->unk30 > 0) {
             fn_8006CB4C(ctx, 0);
@@ -485,7 +484,7 @@ u32 *scrOpInt(Script *script, ScrThread *thread, u32 *p) {
         s32 v;
         p = scrGetOperand(script, thread, &a, p);
         v = *a;
-        sprintf((char *)buf, lbl_8018599C, v, v);
+        sprintf((char *)buf, "0x%x(%d) ", v, v);
         scrDebugPrint(script, (s32) buf);
         break;
     }
@@ -617,7 +616,7 @@ u32 *scrOpChar(Script *script, ScrThread *thread, u32 *p) {
     case 0: {
         char buf[0x100];
         p = scrGetOperand(script, thread, (s32 **) &a, p);
-        sprintf(buf, lbl_8018599C, *a, *a);
+        sprintf(buf, "0x%x(%d) ", *a, *a);
         scrDebugPrint(script, (s32) buf);
         break;
     }
@@ -765,7 +764,7 @@ u32 *scrOpShort(Script *script, ScrThread *thread, u32 *arg2) {
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
         arg2 = scrGetOperand(script, thread, &a, arg2);
-        n = sprintf(buf, lbl_8018599C, *(s16 *)a, *(s16 *)a);
+        n = sprintf(buf, "0x%x(%d) ", *(s16 *)a, *(s16 *)a);
         scrDebugPrint(script, (s32) buf);
         break;
     case 1:
@@ -909,7 +908,7 @@ u32 *scrOpInt64(Script *script, ScrThread *thread, u32 *arg2) {
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
         arg2 = scrGetOperand(script, thread, (s32 **) &a, arg2);
-        n = sprintf(buf, lbl_8018599C, *a, *a);
+        n = sprintf(buf, "0x%x(%d) ", *a, *a);
         scrDebugPrint(script, (s32) buf);
         break;
     case 1:
@@ -1028,7 +1027,6 @@ static inline f32 fsqrt_80200B8C(f32 x) {
 }
 
 u32 *scrOpFloat(Script *script, ScrThread *thread, u32 *p) {
-    extern char lbl_801FE6A8;
     f32 *a;
     f32 *b;
     char buf[0x100];
@@ -1036,7 +1034,7 @@ u32 *scrOpFloat(Script *script, ScrThread *thread, u32 *p) {
     switch (op) {
     case 0:
         p = scrGetOperand(script, thread, (s32 **) &a, p);
-        sprintf(buf, &lbl_801FE6A8, *a);
+        sprintf(buf, "%4.2f ", *a);
         scrDebugPrint(script, (s32) buf);
         break;
     case 1: {
@@ -1141,7 +1139,6 @@ u32 *scrOpFloat(Script *script, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpPointer(Script *ctx, ScrThread *task, u32 *p) {
-    extern char lbl_801FE6B0;
     s32 *a;
     s32 *b;
     char buf[0x100];
@@ -1152,7 +1149,7 @@ u32 *scrOpPointer(Script *ctx, ScrThread *task, u32 *p) {
     switch ((*p >> 16) & 0xFF) {
     case 0:
         p = scrGetOperand(ctx, task, &a, p);
-        sprintf(buf, &lbl_801FE6B0, *a);
+        sprintf(buf, "0x%08x ", *a);
         scrDebugPrint(ctx, (s32)buf);
         break;
     case 1:
@@ -1311,7 +1308,6 @@ u32 *scrOpPointer(Script *ctx, ScrThread *task, u32 *p) {
 }
 
 u32 *scrOpIntVec(Script *script, ScrThread *thread, u32 *p) {
-    extern char lbl_80185BF4[];
     s32 *a;
     s32 *b;
     char buf[0x100];
@@ -1319,7 +1315,7 @@ u32 *scrOpIntVec(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
-        sprintf(buf, lbl_80185BF4, a[0], a[1], a[2]);
+        sprintf(buf, "(%d,%d,%d)", a[0], a[1], a[2]);
         scrDebugPrint(script, (s32)buf);
         break;
     case 1:
@@ -1394,7 +1390,6 @@ u32 *scrOpIntVec(Script *script, ScrThread *thread, u32 *p) {
 typedef struct SeqVec {
     f32 x, y, z;
 } SeqVec;
-
 
 /* a vector pushed on the stack one component at a time: z is on top */
 static inline void SeqVecUnstack(f32 *stack, SeqVec *out) {
@@ -1487,7 +1482,6 @@ static inline void SeqVecLerp(SeqVec *b, SeqVec *a, SeqVec *out, f32 t) {
 static inline void SeqMtxMultVec(SeqVec *out, void *m, SeqVec *in) {
     PSMTXMultVec(m, (Vec *) in, (Vec *) out);
 }
-
 
 static inline void SeqMtxIdentity(void *m) {
     PSMTXIdentity(m);

@@ -1,7 +1,9 @@
 /* 0x800915B8-0x80096184. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
+#include "auto/text_80006718.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000D294.h"
@@ -41,15 +43,11 @@
 #include "math.h"
 #include "string.h"
 
-extern char lbl_801FEB54[8];
-extern char lbl_801FEB78;
 extern s32 viewModelGrid[3];
 extern s32 viewPObjCount;
 extern s32 viewPObjWanted;
 extern s32 viewPad;
-extern u8 lbl_801FEB24;
 extern void *viewPObjFound;
-
 
 static inline void vecScale_80092294(f32 *v, f32 s) {
     v[0] *= s;
@@ -65,7 +63,6 @@ static f32 put_vtx[4][2] = { { -5.0f, 10.0f }, { 5.0f, 10.0f }, { 5.0f, 0.0f }, 
 static f32 put_tex[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 static u8 put_dlist[0x30] = { 0x80, 0x00, 0x04, 0x00, 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03 };
 extern TevColor915 lbl_801FEAF0;
-extern char lbl_801FEAF4;
 typedef struct Obj94B6C {
     DbgMenu menus[4]; /* model, motion, texture, texture animation */
     u8 pad70[0xA8 - 0x70];
@@ -112,13 +109,10 @@ static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
     GXWGFifoF.u8 = a;
 }
 
-extern char lbl_801FEAF8;
-extern char lbl_801FEB00;
-
 static inline s32 eobj_check4(HSD_JObj *o) {
     s32 r;
     if (o == NULL) {
-        __assert(&lbl_801FEAF8, 0x232, &lbl_801FEB00);
+        __assert("jobj.h", 0x232, "jobj");
     }
     r = 0;
     if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
@@ -129,7 +123,7 @@ static inline s32 eobj_check4(HSD_JObj *o) {
 
 static inline void eobj_setTranslate(HSD_JObj *o, Vec *translate) {
     if (o == NULL) {
-        __assert(&lbl_801FEAF8, 0x392, &lbl_801FEB00);
+        __assert("jobj.h", 0x392, "jobj");
     }
     o->translate = *translate;
     if (!(o->flags & 0x2000000)) {
@@ -201,7 +195,7 @@ void viewDrawTexture(F915Obj *obj) {
         GXInitTexObj((GXTexObj *) tex, (void *) obj->a->f0, obj->a->f4, obj->a->f6, *(u32 *)&obj->a->f8, 0, 0, 0);
         break;
     default:
-        __assert("ochi_put.c", 0x77, &lbl_801FEAF4);
+        __assert("ochi_put.c", 0x77, "0");
         break;
     }
     GXLoadTexObj((GXTexObj *) tex, 0);
@@ -308,7 +302,6 @@ void viewDrawGrid(void) {
     }
 }
 
-
 static inline f32 fabsf_80091F30(f32 x) {
     return __fabsf(x);
 }
@@ -350,11 +343,10 @@ void viewCamGetUp(s32 arg0, void *arg1) {
 
 void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     typedef struct { f32 x, y, z; } V3f;
-    extern V3f viewCamUp;
     f32 mtx[3][4];
     V3f dir;
     V3f axis;
-    V3f up = viewCamUp;
+    V3f up = { 0.0f, 1.0f, 0.0f };
     V3f diff;
     f32 sp14[1];
     f32 angle;
@@ -709,7 +701,7 @@ void viewModelUpdate(HSD_GObj *gobj) {
     if (pauseState[0] == 0) {
         f = b->turnSpeed;
         if (a == NULL) {
-            __assert(&lbl_801FEAF8, 0x40F, &lbl_801FEB00);
+            __assert("jobj.h", 0x40F, "jobj");
         }
         a->rotate.y = a->rotate.y + f;
         if (!(a->flags & 0x2000000)) {
@@ -721,7 +713,7 @@ void viewModelUpdate(HSD_GObj *gobj) {
         }
         b->speedY += -0.025;
         if (a == NULL) {
-            __assert(&lbl_801FEAF8, 0x3EC, &lbl_801FEB00);
+            __assert("jobj.h", 0x3EC, "jobj");
         }
         x = b->speedY + a->translate.y;
         f = x;
@@ -730,7 +722,7 @@ void viewModelUpdate(HSD_GObj *gobj) {
             b->speedY *= -1.0f;
         }
         if (a == NULL) {
-            __assert(&lbl_801FEAF8, 0x3B1, &lbl_801FEB00);
+            __assert("jobj.h", 0x3B1, "jobj");
         }
         a->translate.y = f;
         if (!(a->flags & 0x2000000)) {
@@ -758,9 +750,6 @@ void viewModelUpdate(HSD_GObj *gobj) {
 }
 
 void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
-    extern char lbl_801FEB14;
-    extern char lbl_801FEB18;
-    extern char lbl_801FEB1C;
     Vec pos;
     char name[0x100];
     s32 i, end;
@@ -812,14 +801,14 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
             strcpy(name, arg0);
             c = strchr(name, '.');
             if (*c == '.') *c = 0;
-            strcat(name, &lbl_801FEB14);
-            strcat(name, &lbl_801FEB18);
+            strcat(name, ".");
+            strcat(name, "mot");
             q = (u32 *)assetLoad((s32)name, 0x800);
             if (q != NULL) motSetBank(w->motions, 4, 0, (MotBank *)((Asset *) q)->motion);
             break;
         }
         case 1:
-            assetMakePath(name, 3, dbgOptions[0x2F], 0, 0, &lbl_801FEB1C);
+            assetMakePath(name, 3, dbgOptions[0x2F], 0, 0, ".mot");
             q = (u32 *)assetLoad((s32)name, 0x800);
             if (q != NULL) motSetBank(w->motions, 4, 0, (MotBank *)((Asset *) q)->motion);
             q = (u32 *)assetLoad((s32)"chr/cmn/0000.mot", 0x800);
@@ -851,24 +840,24 @@ void viewLoad(void) {
     viewModelGrid[2] = 0;
     switch (viewPad) {
     case 0:
-        assetMakePath((char *) sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], (char *) &lbl_801FEB24);
+        assetMakePath((char *) sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], ".dat");
         viewModelLoad(sp8, -1, 0);
         viewLightCreate(sp8, -1, 0);
         break;
     case 1:
-        assetMakePath((char *) sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], (char *) &lbl_801FEB24);
+        assetMakePath((char *) sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], ".dat");
         viewModelLoad(sp8, -1, 1);
         viewLightCreate(sp8, -1, 0);
         break;
     case 2:
-        assetMakePath((char *) sp8, 1, dbgOptions[0x36 / 2], dbgOptions[0x3E / 2], 0, (char *) &lbl_801FEB24);
+        assetMakePath((char *) sp8, 1, dbgOptions[0x36 / 2], dbgOptions[0x3E / 2], 0, ".dat");
         viewModelLoad(sp8, -1, 0);
         viewLightCreate(sp8, -1, 0);
-        assetMakePath((char *) sp8, 1, dbgOptions[0x38 / 2], dbgOptions[0x40 / 2], 0, (char *) &lbl_801FEB24);
+        assetMakePath((char *) sp8, 1, dbgOptions[0x38 / 2], dbgOptions[0x40 / 2], 0, ".dat");
         viewModelLoad(sp8, -1, 0);
-        assetMakePath((char *) sp8, 1, dbgOptions[0x3A / 2], dbgOptions[0x42 / 2], 0, (char *) &lbl_801FEB24);
+        assetMakePath((char *) sp8, 1, dbgOptions[0x3A / 2], dbgOptions[0x42 / 2], 0, ".dat");
         viewModelLoad(sp8, -1, 0);
-        assetMakePath((char *) sp8, 1, dbgOptions[0x3C / 2], dbgOptions[0x44 / 2], 0, (char *) &lbl_801FEB24);
+        assetMakePath((char *) sp8, 1, dbgOptions[0x3C / 2], dbgOptions[0x44 / 2], 0, ".dat");
         viewModelLoad(sp8, -1, 0);
         break;
     case -1:
@@ -906,35 +895,35 @@ void viewPartSet(ModelJoint *joint, s32 arg1, f32 *arg2) {
 
 static inline void *eobj_getRObj(HSD_JObj *o) {
     if (o == NULL) {
-        __assert(&lbl_801FEAF8, 0x193, &lbl_801FEB00);
+        __assert("jobj.h", 0x193, "jobj");
     }
     return o->robj;
 }
 
 static inline void eobj_getRotation(HSD_JObj *o, Quaternion *rotate) {
     if (o == NULL) {
-        __assert(&lbl_801FEAF8, 0x2B9, &lbl_801FEB00);
+        __assert("jobj.h", 0x2B9, "jobj");
     }
     *rotate = o->rotate;
 }
 
 static inline void eobj_getScale(HSD_JObj *o, Vec *scale) {
     if (o == NULL) {
-        __assert(&lbl_801FEAF8, 0x335, &lbl_801FEB00);
+        __assert("jobj.h", 0x335, "jobj");
     }
     *scale = o->scale;
 }
 
 static inline void eobj_getTranslate(HSD_JObj *o, Vec *translate) {
     if (o == NULL) {
-        __assert(&lbl_801FEAF8, 0x3D1, &lbl_801FEB00);
+        __assert("jobj.h", 0x3D1, "jobj");
     }
     *translate = o->translate;
 }
 
 static inline f32 (*eobj_getMtx(HSD_JObj *o))[4] {
     if (o == NULL) {
-        __assert(&lbl_801FEAF8, 0x476, &lbl_801FEB00);
+        __assert("jobj.h", 0x476, "jobj");
     }
     jobjSetupDirtyMtx(o);
     return o->mtx;
@@ -1018,17 +1007,6 @@ static inline void adjustModelSlot(Obj94B6C *menu, Model *model, f32 *value, f32
 }
 
 s32 viewMenuModel(void *arg0, u16 arg1) {
-    extern char lbl_801FEB2C;
-    extern char lbl_801FEB34;
-    extern char lbl_801FEB3C;
-    extern char lbl_801FEB44;
-    extern char lbl_801FEB4C;
-    extern char lbl_801FEB58;
-    extern char lbl_801FEB5C;
-    extern char lbl_801FEB60;
-    extern char lbl_801FEB64;
-    extern char lbl_801FEB6C;
-    extern char lbl_801FEB70;
     Obj94B6C *menu = arg0;
     Model *model;
     HSD_JObj *jobj;
@@ -1091,12 +1069,12 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
             case 3:
                 if (padAll.repeat & 0x800) {
                     char name[0x100];
-                    assetMakePath(name, 1, dbgOptions[0x1D], dbgOptions[0x21], 0, (char *) &lbl_801FEB24);
+                    assetMakePath(name, 1, dbgOptions[0x1D], dbgOptions[0x21], 0, ".dat");
                     viewModelLoad(name, -1, 0);
                 }
                 if (padAll.repeat & 0x400) {
                     char name[0x100];
-                    assetMakePath(name, 1, dbgOptions[0x1E], dbgOptions[0x22], 0, (char *) &lbl_801FEB24);
+                    assetMakePath(name, 1, dbgOptions[0x1E], dbgOptions[0x22], 0, ".dat");
                     viewModelLoad(name, -1, 0);
                 }
                 if (padAll.repeat & 0x200) {
@@ -1149,7 +1127,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
             dbgPrintf("BONE     %d ", bone);
         }
         if (menu->fC4 != 0) {
-            dbgPrintf(&lbl_801FEB2C);
+            dbgPrintf("LOCK ");
         }
         dbgPrintf("A:LOCK Y:JOBJ X:DOBJ\n");
         break;
@@ -1165,10 +1143,10 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
     case 0x103:
         dbgPrintf("TSR        ");
         switch (menu->axis) {
-        case 0: dbgPrintf(&lbl_801FEB34); break;
-        case 1: dbgPrintf(&lbl_801FEB3C); break;
-        case 2: dbgPrintf(&lbl_801FEB44); break;
-        case 3: dbgPrintf(&lbl_801FEB4C); break;
+        case 0: dbgPrintf("TRANS\n"); break;
+        case 1: dbgPrintf("SCALE\n"); break;
+        case 2: dbgPrintf("ROTATE\n"); break;
+        case 3: dbgPrintf("QUAT\n"); break;
         }
         break;
     case 4:
@@ -1200,7 +1178,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         if (menu->jobj != NULL) {
             menu->jobj = NULL;
         }
-        dbgPrintf((const char *) &lbl_801FEB54);
+        dbgPrintf("\n");
         if (menu->bone >= 0) {
             HSD_JObj *obj;
             slot = &model->joints[menu->bone];
@@ -1215,40 +1193,40 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                 dbgPrintf("JOBJ%x DOBJ%x ROBJ%x\n", obj, HSD_JObjGetDObj(obj), eobj_getRObj(obj));
                 dbgPrintf("ID%x FLAG%x\n", obj->id, HSD_JObjGetFlags(obj));
                 eobj_getTranslate(obj, &v);
-                dbgPrintf(&lbl_801FEB58);
+                dbgPrintf("T");
                 printVec(&v.x);
                 eobj_getScale(obj, &v);
-                dbgPrintf(&lbl_801FEB5C);
+                dbgPrintf("S");
                 printVec(&v.x);
                 eobj_getRotation(obj, &quat);
-                dbgPrintf(&lbl_801FEB60);
+                dbgPrintf("R");
                 rot.x = 57.295776f * quat.x;
                 rot.y = 57.295776f * quat.y;
                 rot.z = 57.295776f * quat.z;
                 dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", rot.x, rot.y, rot.z);
-                dbgPrintf(&lbl_801FEB64);
+                dbgPrintf("MTX\n");
                 printMtx(eobj_getMtx(obj));
                 dbgPrintf("JOINT%x\n", joint);
-                dbgPrintf(&lbl_801FEB58);
+                dbgPrintf("T");
                 printVec((f32 *)(joint + 0x2C));
-                dbgPrintf(&lbl_801FEB5C);
+                dbgPrintf("S");
                 printVec((f32 *)(joint + 0x20));
-                dbgPrintf(&lbl_801FEB60);
+                dbgPrintf("R");
                 printRotation((f32 *)(joint + 0x14));
                 dbgPrintf("TSR%x FLAG%x DOBJ%x\n", &model->joints[menu->bone], model->joints[menu->bone].flags, model->joints[menu->bone].dobj);
-                dbgPrintf(&lbl_801FEB58);
+                dbgPrintf("T");
                 printVec(&model->joints[menu->bone].translate.x);
-                dbgPrintf(&lbl_801FEB5C);
+                dbgPrintf("S");
                 printVec(&model->joints[menu->bone].scale.x);
-                dbgPrintf(&lbl_801FEB60);
+                dbgPrintf("R");
                 printRotation(&model->joints[menu->bone].rotate.x);
-                dbgPrintf(&lbl_801FEB6C);
+                dbgPrintf("Q");
                 printQuat(&model->joints[menu->bone].quat.x);
-                dbgPrintf(&lbl_801FEB70);
+                dbgPrintf("BASEM\n");
                 printMtx(model->joints[menu->bone].mtx);
                 modelGetPos(model, pos);
                 angle = modelGetAngle(model);
-                dbgPrintf(&lbl_801FEB78);
+                dbgPrintf("POS");
                 printVec(pos);
                 dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * (f32)angle);
                 menu->jobj = obj;
@@ -1423,7 +1401,7 @@ void viewMenuUpdate(HSD_GObj *gobj) {
                 modelGetPos((Model *) p, sp18);
                 n = modelGetAngle((Model *) p);
                 dbgPrintf("<FREE MOVE>\n");
-                dbgPrintf(&lbl_801FEB78);
+                dbgPrintf("POS");
                 dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", sp18[0], sp18[1], sp18[2]);
                 dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * (f32)n);
             }
@@ -1435,7 +1413,7 @@ void viewMenuUpdate(HSD_GObj *gobj) {
         HSD_JObj *q = *(HSD_JObj **)(obj + 0xAC);
         u8 *r = t->user_data;
         if (!q) {
-            __assert(&lbl_801FEAF8, 0x476, &lbl_801FEB00);
+            __assert("jobj.h", 0x476, "jobj");
         }
         jobjSetupDirtyMtx(q);
         *(f32 *)(r + 0x14) = q->mtx[0][3];
@@ -1696,7 +1674,6 @@ static inline s32 findJObj_800953E4(char *obj, s32 index) {
 }
 
 s32 viewMenuTexture(char *arg0, u16 arg1) {
-    extern char lbl_801FEB7C[8];
     typedef struct {
         void *class_info;
         u32 ref_count;
@@ -1737,7 +1714,7 @@ s32 viewMenuTexture(char *arg0, u16 arg1) {
             break;
         }
         sz = texGetSize(*(u32 *)(DQ + 8), *(u16 *)(DQ + 4), *(u16 *)(DQ + 6));
-        dbgPrintf(lbl_801FEB54);
+        dbgPrintf("\n");
         dbgPrintf("TOBJ%x object%x next%x id%x\n", DO, *(Object *)DO, *(s32 *)(DO + 8), *(s32 *)(DO + 0xC));
         dbgPrintf("R(%4.2f,%4.2f,%4.2f)\n", 57.295776f * *(f32 *)(DO + 0x18), 57.295776f * *(f32 *)(DO + 0x1C), 57.295776f * *(f32 *)(DO + 0x20));
         dbgPrintf("S(%4.2f,%4.2f,%4.2f)\n", *(f32 *)(DO + 0x28), *(f32 *)(DO + 0x2C), *(f32 *)(DO + 0x30));
@@ -1764,7 +1741,7 @@ s32 viewMenuTexture(char *arg0, u16 arg1) {
             case 5: dbgPrintf("GX_TF_RGB5A3\n"); break;
             case 6: dbgPrintf("GX_TF_RGBA8 \n"); break;
             case 14: dbgPrintf("GX_TF_CMPR  \n"); break;
-            default: dbgPrintf(lbl_801FEB7C, *(u32 *)(DQ + 8)); break;
+            default: dbgPrintf("%x\n", *(u32 *)(DQ + 8)); break;
             }
             dbgPrintf("  mipmap    %x\n", *(s32 *)(DQ + 0xC));
             dbgPrintf("  minLOD    %x\n", *(f32 *)(DQ + 0x10));
@@ -1778,7 +1755,7 @@ s32 viewMenuTexture(char *arg0, u16 arg1) {
             case 0: dbgPrintf("GX_TL_IA8   \n"); break;
             case 1: dbgPrintf("GX_TL_RGB565\n"); break;
             case 2: dbgPrintf("GX_TL_RGB5A3\n"); break;
-            default: dbgPrintf(lbl_801FEB7C, *(s32 *)(DR + 4)); break;
+            default: dbgPrintf("%x\n", *(s32 *)(DR + 4)); break;
             }
             dbgPrintf("  tlut_name %x\n", *(s32 *)(DR + 8));
             dbgPrintf("  n_entries %x\n", *(u16 *)(DR + 0xC));

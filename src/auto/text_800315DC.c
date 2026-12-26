@@ -1,7 +1,8 @@
 /* 0x800315DC-0x80036294. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80006718.h"
+#include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
@@ -1786,9 +1787,8 @@ void wallUpdate(Chr *a, s32 arg1) {
     }
 }
 
-extern char lbl_8017E4D8[];
 void chrPrintHit(Chr *arg0, s32 unused) {
-    dbgPrintf(lbl_8017E4D8, arg0->attackActive, arg0->damageActive, arg0->hitCount, arg0->addedHits);
+    dbgPrintf("ATK%d DMG%d HIT%d,%d\n", arg0->attackActive, arg0->damageActive, arg0->hitCount, arg0->addedHits);
 }
 
 void chrDrawCollision(Chr *arg0) {

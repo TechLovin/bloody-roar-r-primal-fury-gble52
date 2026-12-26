@@ -1,7 +1,7 @@
 /* 0x800C9390-0x800C9C24. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+#include "auto/text_80007778.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8003B800.h"

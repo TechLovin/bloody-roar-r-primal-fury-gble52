@@ -4,8 +4,6 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/gobjgxlink.h"
 
-extern char lbl_801A7CA0[];
-extern char lbl_801A7CB0[];
 
 void GObj_GXReorder(HSD_GObj *gobj, HSD_GObj *prev) {
     u8 i = gobj->gx_link;
@@ -39,7 +37,7 @@ void GObj_SetupGXLink(HSD_GObj *gobj, GObj_RenderFunc render_cb, u8 gx_link, u8 
     HSD_GObj *p;
     s32 pad[2];
     if (gx_link > HSD_GObjLibInitData.gx_link_max) {
-        __assert(lbl_801A7CA0, 0xA7, lbl_801A7CB0);
+        __assert("gobjgxlink.c", 0xA7, "gx_link <= HSD_GObjLibInitData.gx_link_max");
     }
     gobj->render_cb = render_cb;
     gobj->gx_link = gx_link;
@@ -53,7 +51,7 @@ void GObj_SetupGXLink(HSD_GObj *gobj, GObj_RenderFunc render_cb, u8 gx_link, u8 
 
 void gobjSetupGXLinkFirst(HSD_GObj *gobj, GObj_RenderFunc render_cb, u8 gx_link, u8 priority) {
     if (gx_link > HSD_GObjLibInitData.gx_link_max) {
-        __assert(lbl_801A7CA0, 0xCD, lbl_801A7CB0);
+        __assert("gobjgxlink.c", 0xCD, "gx_link <= HSD_GObjLibInitData.gx_link_max");
     }
     gobj->render_cb = render_cb;
     gobj->gx_link = gx_link;
@@ -119,9 +117,8 @@ void gobjSetupGXLinkMaxBefore(HSD_GObj *gobj, GObj_RenderFunc render_cb, HSD_GOb
 }
 
 void gobjRemoveGXLink(HSD_GObj *gobj) {
-    extern char lbl_801A7CDC[];
     if (gobj->gx_link == 0xFF) {
-        __assert(lbl_801A7CA0, 0x19F, lbl_801A7CDC);
+        __assert("gobjgxlink.c", 0x19F, "gobj->gx_link != HSD_GOBJ_GXLINK_NONE");
     }
     if (gobj->prev_gx != NULL) {
         gobj->prev_gx->next_gx = gobj->next_gx;
@@ -151,7 +148,7 @@ void gobjMoveGXLink(HSD_GObj *gobj, u8 gx_link, u8 priority) {
     HSD_GObj *p;
     s32 pad[2];
     if (gx_link > HSD_GObjLibInitData.gx_link_max) {
-        __assert(lbl_801A7CA0, 0x1F7, lbl_801A7CB0);
+        __assert("gobjgxlink.c", 0x1F7, "gx_link <= HSD_GObjLibInitData.gx_link_max");
     }
     gobjRemoveGXLink(gobj);
     gobj->gx_link = gx_link;
@@ -166,7 +163,7 @@ void gobjMoveGXLink(HSD_GObj *gobj, u8 gx_link, u8 priority) {
 void gobjMoveGXLinkFirst(HSD_GObj *gobj, u8 gx_link, u8 priority) {
     HSD_GObj *n;
     if (gx_link > HSD_GObjLibInitData.gx_link_max) {
-        __assert(lbl_801A7CA0, 0x217, lbl_801A7CB0);
+        __assert("gobjgxlink.c", 0x217, "gx_link <= HSD_GObjLibInitData.gx_link_max");
     }
     gobjRemoveGXLink(gobj);
     gobj->gx_link = gx_link;

@@ -4,7 +4,6 @@
 #include "sysdolphin/baselib/psappsrt.h"
 
 extern u16 psAppSRTCount;
-extern void *psAppSRTFree;
 
 typedef struct PoolObj {
     struct PoolObj *next;
@@ -19,9 +18,11 @@ typedef struct PoolObj {
     u8 unkA2;
 } PoolObj;
 
-
 extern u16 psAppSRTPeak;
-extern u16 psAppSRTSize;
+
+static void *psAppSRTFree;
+static u16 psAppSRTSize;
+
 s32 psInitAppSRT(s32 arg0, s32 arg1) {
     s32 n = 0;
     PoolObj *p;

@@ -10,7 +10,7 @@
 #include "auto/text_8002E124.h"
 #include "auto/text_8002FD08.h"
 #include "auto/text_800315DC.h"
-#include "auto/text_8003AA6C.h"
+#include "auto/text_8003A81C.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003D61C.h"
 #include "auto/text_8003DD68.h"

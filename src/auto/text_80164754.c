@@ -5,7 +5,6 @@
 #include "sysdolphin/baselib/list.h"
 #include "sysdolphin/baselib/memory.h"
 
-extern HSD_SList *perfGraphs;
 typedef struct Pair801648A8 { s32 cnt; s32 val; } Pair801648A8;
 typedef struct Txt801648A8 {
     struct Txt801648A8 *next;
@@ -14,8 +13,10 @@ typedef struct Txt801648A8 {
 } Txt801648A8;
 typedef struct Obj801648A8 { void **vt; } Obj801648A8;
 typedef struct Lst801648A8 { struct Lst801648A8 *next; Obj801648A8 *obj; } Lst801648A8;
-extern u8 perfGraphBackColor[4];
 typedef struct ObjF801648A8 { struct Txt801648A8 *(*f)(void *); } ObjF801648A8;
+
+static u8 perfGraphBackColor[4] = { 64, 64, 64, 0 };
+static HSD_SList *perfGraphs;
 
 void perfGraphAddSorted(u32 arg0, s32 arg1) {
     HSD_SList *prev = NULL;

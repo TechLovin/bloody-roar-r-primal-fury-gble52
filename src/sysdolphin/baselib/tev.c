@@ -6,15 +6,6 @@
 #include "dolphin/gx.h"
 #include "string.h"
 
-extern HSD_ObjAllocData renderAllocData[3];
-extern s32 stateNumChans;
-extern s32 stateNumTevStages;
-extern s32 stateNumTexGens;
-extern s32 tevAmbReload[2];
-extern s32 tevMatReload[2];
-extern u8 lbl_801FF088;
-extern u8 lbl_801FF090;
-
 typedef struct { s32 a; s32 b; s32 flag; } Ent12;
 
 static Ent12 tevreg[4] = { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } };
@@ -24,6 +15,15 @@ static HSD_Chan prev_ch[4] = {
     { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
     { NULL, 3, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
 };
+
+static HSD_ObjAllocData renderAllocData[3];
+static HSD_ObjAllocData tevRegAllocData;
+static HSD_ObjAllocData chanAllocData;
+static s32 stateNumTevStages;
+static s32 stateNumTexGens;
+static s32 stateNumChans;
+static s32 tevAmbReload[2];
+static s32 tevMatReload[2];
 
 static inline s32 HSD_SetTevRegAll_map(s32 i) {
     switch (i) {
@@ -46,15 +46,12 @@ HSD_ObjAllocData *HSD_RenderGetAllocData(void) {
 }
 
 HSD_ObjAllocData *HSD_TevRegGetAllocData(void) {
-    extern HSD_ObjAllocData tevRegAllocData;
     return &tevRegAllocData;
 }
 
 HSD_ObjAllocData *HSD_ChanGetAllocData(void) {
-    extern HSD_ObjAllocData chanAllocData;
     return &chanAllocData;
 }
-
 
 static inline s32 diffColorRGBA(GXColor *a, GXColor *b) {
     u32 *pa = (u32 *)a;
@@ -220,7 +217,6 @@ void HSD_SetupTevStage(HSD_TevDesc *desc) {
     GXSetTevKAlphaSel(desc->stage, desc->kasel);
 }
 
-
 #pragma push
 #pragma dont_inline on
 void HSD_SetupTevStageAll(HSD_TevDesc *desc) {
@@ -250,7 +246,7 @@ s32 HSD_Channel2Num(s32 arg0) {
     case 5: return 2;
     case 0xFF: return 0;
     }
-    __assert(&lbl_801FF088, 0x291, &lbl_801FF090);
+    __assert("tev.c", 0x291, "0");
     return 0;
 }
 
@@ -273,7 +269,7 @@ s32 HSD_Index2TevStage(u32 arg0) {
     case 14: return 14;
     case 15: return 15;
     }
-    __assert(&lbl_801FF088, 0x2C6, &lbl_801FF090);
+    __assert("tev.c", 0x2C6, "0");
     return 15;
 }
 
@@ -296,7 +292,7 @@ s32 HSD_TevStage2Index(u32 arg0) {
     case 14: return 14;
     case 15: return 15;
     }
-    __assert(&lbl_801FF088, 0x2FB, &lbl_801FF090);
+    __assert("tev.c", 0x2FB, "0");
     return 0;
 }
 
@@ -319,7 +315,7 @@ s32 HSD_TevStage2Num(u32 arg0) {
     case 14: return 15;
     case 15: return 16;
     }
-    __assert(&lbl_801FF088, 0x31A, &lbl_801FF090);
+    __assert("tev.c", 0x31A, "0");
     return 0;
 }
 
@@ -345,7 +341,7 @@ s32 HSD_TexCoordID2Num(s32 arg0) {
     case 7: return 8;
     case 0xFF: return 0;
     }
-    __assert(&lbl_801FF088, 0x3F3, &lbl_801FF090);
+    __assert("tev.c", 0x3F3, "0");
     return 0;
 }
 
