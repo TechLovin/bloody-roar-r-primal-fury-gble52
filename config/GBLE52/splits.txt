@@ -488,6 +488,10 @@ auto/text_800B3848.c:
 
 auto/text_800BBB4C.c:
 	.text       start:0x800BBB4C end:0x800BD7EC
+	.data       start:0x80197A40 end:0x80197A98
+	.bss        start:0x801B1DE0 end:0x801B21E0
+	.sdata      start:0x801FED68 end:0x801FED88
+	.sbss       start:0x801FF788 end:0x801FF7C8
 	.sdata2     start:0x802012E8 end:0x802012F0
 
 game/mc_main.c:
@@ -548,12 +552,17 @@ auto/text_800E4388.c:
 	.sdata2     start:0x80201500 end:0x80201568
 
 auto/text_800E7A18.c:
-	.text       start:0x800E7A18 end:0x800E9068
-	.data       start:0x8019C438 end:0x8019E298
+	.text       start:0x800E7A18 end:0x800E8D34
+	.data       start:0x8019C438 end:0x8019E280
 	.bss        start:0x801C6390 end:0x801CA390
-	.sdata      start:0x801FEEE4 end:0x801FEEF8
+	.sdata      start:0x801FEEE0 end:0x801FEEF0
 	.sbss       start:0x801FF878 end:0x801FF898
 	.sdata2     start:0x80201568 end:0x80201578
+
+auto/text_800E8D34.c:
+	.text       start:0x800E8D34 end:0x800E9068
+	.data       start:0x8019E280 end:0x8019E298
+	.sdata      start:0x801FEEF0 end:0x801FEEF8
 
 game/hvqm_player.c:
 	.text       start:0x800E9068 end:0x800EB0AC

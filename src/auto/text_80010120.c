@@ -88,15 +88,19 @@ static inline void init_list(ModelLink *head) {
     head->next = head;
 }
 
+/* GUESS: the original starts this function, modelGetNth and modelGetChild at multiples of 32 */
+#pragma function_align 32
 void modelListInit(void) {
     modelList.count = 0;
     init_list(&modelList.head);
 }
+#pragma function_align 4
 
 s32 modelGetCount(void) {
     return modelList.count;
 }
 
+#pragma function_align 32
 Model *modelGetNth(s32 arg0) {
     Model *model;
     s32 i;
@@ -118,6 +122,7 @@ Model *modelGetNth(s32 arg0) {
     }
     return NULL;
 }
+#pragma function_align 4
 
 void modelReport(s32 arg0) {
     ModelList *list = &modelList;
@@ -345,6 +350,7 @@ s32 modelAddChildren(Model *model, s32 arg1) {
     return count;
 }
 
+#pragma function_align 32
 Model *modelGetChild(Model *model, s32 index) {
     ModelLink *link;
     s32 i = 1;
@@ -369,6 +375,7 @@ Model *modelGetChild(Model *model, s32 index) {
     }
     return NULL;
 }
+#pragma function_align 4
 
 static inline f32 sqrtf_80010778(f32 x) {
     if (x > 0.0f) {

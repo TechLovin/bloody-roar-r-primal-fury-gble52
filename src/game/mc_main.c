@@ -63,8 +63,7 @@ static s32 mcSaveBuffer;
 static s32 mcSaveAllBuffer;
 static s32 mcCreateBuffer;
 static CARDCallback mcDetachCallbacks[2] = {(CARDCallback) mcDetachCallbackA, (CARDCallback) mcDetachCallbackB};
-static s32 mcNotInitialized = 1;
-s32 mcUnusedFlag[1] = {0}; /* not used by any function left in the game */
+static s32 mcNotInitialized[2] = {1, 0}; /* only the first is used */
 static McFlags mcFlags = {0, 0};
 
 
@@ -108,9 +107,9 @@ void mcDetachCallbackB(void) {
 void mcInit(s32 arg0) {
     s32 i;
     char *p;
-    if (arg0 != 0 && mcNotInitialized != 0) {
+    if (arg0 != 0 && mcNotInitialized[0] != 0) {
         CARDInit();
-        mcNotInitialized = 0;
+        mcNotInitialized[0] = 0;
     }
     p = (char *) mcWorkBuffer;
     for (i = 0; i < 2; i++) {

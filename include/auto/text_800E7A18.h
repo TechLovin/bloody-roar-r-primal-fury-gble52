@@ -19,7 +19,5 @@ s32 movieGetState(void);
 s32 movieGetFlags(void);
 void movieCheckDiscError(void);
 void *movieStart(s32 arg0, s32 arg1);
-s32 movieMenuRun(void);
-s32 movieMenuUpdate(u8 *arg0, u32 arg1);
 
 #endif

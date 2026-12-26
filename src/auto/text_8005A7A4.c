@@ -23,6 +23,7 @@
 #include "auto/text_8008DFB4.h"
 #include "auto/text_80096D34.h"
 #include "auto/text_800E7A18.h"
+#include "auto/text_800E8D34.h"
 #include "game/d_put.h"
 #include "game/ochi_put.h"
 #include "dolphin/os.h"
