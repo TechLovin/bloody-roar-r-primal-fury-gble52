@@ -20,17 +20,7 @@
 
 static Player *nameEntryCur;
 
-typedef struct UnkD {
-    char pad[0x88];
-    Obj2d* a;
-    Obj2d* b;
-    Obj2d* c;
-    Obj2d* d;
-    Obj2d* e;
-    Obj2d* f;
-} UnkD;
-typedef struct F164Ctx { u8 pad0[0x10]; Obj2d *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; Obj2d *pC4; Obj2d *pC8; u8 padCC[0xD8 - 0xCC]; s32 start; s32 firstSlot; u8 padE0[4]; s32 fE4; } F164Ctx;
-void *nameEntryCreate(void *arg0, s32 arg1) {
+void *nameEntryCreate(Player *player, s32 arg1) {
     s32 t;
     ScrTask *p;
 
@@ -43,53 +33,33 @@ void *nameEntryCreate(void *arg0, s32 arg1) {
     if (p != NULL) {
         p->script.threads[1].regs[0] = arg1;
     }
-    nameEntryCur = arg0;
+    nameEntryCur = player;
     return p;
 }
 
-s32 nameEntryInit(u8 *arg0, s32 kind) {
-    extern void nameEntryInitSprites(void *, s32);
-    *(s32 *)(arg0 + 0xCC) = 0;
-    *(s32 *)(arg0 + 0xD0) = 0;
-    *(s32 *)(arg0 + 0xD4) = 0;
-    *(s32 *)(arg0 + 0xD8) = 0x1D;
-    *(s32 *)(arg0 + 0xDC) = 0;
-    *(s32 *)(arg0 + 0xE0) = 0;
-    *(s32 *)(arg0 + 0xE4) = 0;
-    *(s32 *)(arg0 + 0xF8) = 0;
-    arg0[0xFC] = 0x20;
-    arg0[0xFD] = 0x20;
-    arg0[0xFE] = 0x20;
-    arg0[0xFF] = 0;
-    *(s32 *)(arg0 + 0xE8) = nameEntryCur->winStreak;
-    *(s32 *)(arg0 + 0xEC) = nameEntryCur->wins;
-    *(s32 *)(arg0 + 0xF0) = nameEntryCur->totalTime;
-    *(s32 *)(arg0 + 0xF4) = rankingFind(nameEntryCur, kind);
-    nameEntryInitSprites(arg0, kind);
+s32 nameEntryInitSprites(NameEntry *entry, s32 kind);
+
+s32 nameEntryInit(NameEntry *entry, s32 kind) {
+    entry->flags = 0;
+    entry->state = 0;
+    entry->unkD4 = 0;
+    entry->start = 0x1D;
+    entry->firstSlot = 0;
+    entry->wait = 0;
+    entry->moveWait = 0;
+    entry->position = 0;
+    entry->name[0] = 0x20;
+    entry->name[1] = 0x20;
+    entry->name[2] = 0x20;
+    entry->name[3] = 0;
+    entry->winStreak = nameEntryCur->winStreak;
+    entry->wins = nameEntryCur->wins;
+    entry->totalTime = nameEntryCur->totalTime;
+    entry->rank = rankingFind(nameEntryCur, kind);
+    nameEntryInitSprites(entry, kind);
     return 0;
 }
 
-typedef struct ResultCtx {
-    Obj2d *a;
-    Obj2d *b;
-    Obj2d *c;
-    Obj2d *d;
-    Obj2d *list[0x17];
-    Obj2d *g;
-    Obj2d *h;
-    Obj2d *i;
-    Obj2d *j[3];
-    u8 pad84[0xCC - 0x84];
-    u32 flags;
-    u8 padD0[8];
-    s32 start;
-    s32 firstSlot;
-    s32 fE0;
-    u8 padE4[0x10];
-    s32 rank;
-    s32 position;
-    u8 fFC[4];
-} ResultCtx;
 typedef struct ResultCol {
     u8 r, g, b, a;
 } ResultCol;
@@ -120,30 +90,30 @@ const s32 nameSpecial[3] = { 7, 20, 3 };
 /* letter n places after start on the wheel of 0x2D letters */
 #define WHEEL_LETTER(start, n) ((start) + (n) > 0x2C ? (start) + (n) - 0x2D : (start) + (n))
 
-s32 nameEntryScroll(ResultCtx *arg0, s32 unused1) {
+s32 nameEntryScroll(NameEntry *entry, s32 unused1) {
     Obj2d *o;
     s32 idx;
     s32 i;
 
-    if (arg0->flags & 1) {
-        arg0->firstSlot--;
-        arg0->start--;
-        if (arg0->firstSlot < 0) {
-            arg0->firstSlot = 0x16;
+    if (entry->flags & 1) {
+        entry->firstSlot--;
+        entry->start--;
+        if (entry->firstSlot < 0) {
+            entry->firstSlot = 0x16;
         }
-        if (arg0->start < 0) {
-            arg0->start = 0x2C;
+        if (entry->start < 0) {
+            entry->start = 0x2C;
         }
-        if (arg0->start == 0x1C) {
-            arg0->flags &= ~1;
-            arg0->flags |= 4;
+        if (entry->start == 0x1C) {
+            entry->flags &= ~1;
+            entry->flags |= 4;
         }
         for (i = 0; i < 0x17; i++) {
-            idx = arg0->firstSlot + i;
+            idx = entry->firstSlot + i;
             if (idx > 0x16) {
                 idx -= 0x17;
             }
-            o = arg0->list[idx];
+            o = entry->wheel[idx];
             o->destX = (o->w * i - o->w) << 16;
             o->destY = 0x018C0000;
             o->destColor = nameSlotZ[i];
@@ -153,7 +123,7 @@ s32 nameEntryScroll(ResultCtx *arg0, s32 unused1) {
             o->posTime = 3;
             o->animFlags |= 0x16;
             if (i == 0) {
-                idx = arg0->start;
+                idx = entry->start;
                 o->texId = nameGlyphs[idx].r;
                 o->tex = nameGlyphs[idx].g;
                 o->image = nameGlyphs[idx].b;
@@ -165,28 +135,28 @@ s32 nameEntryScroll(ResultCtx *arg0, s32 unused1) {
                 }
             }
         }
-        arg0->fE0 = 3;
+        entry->wait = 3;
         sysWork.msgArgs[0] = 4;
         taskSendAll(0x10000);
-    } else if (arg0->flags & 2) {
-        arg0->firstSlot++;
-        arg0->start++;
-        if (arg0->firstSlot > 0x16) {
-            arg0->firstSlot = 0;
+    } else if (entry->flags & 2) {
+        entry->firstSlot++;
+        entry->start++;
+        if (entry->firstSlot > 0x16) {
+            entry->firstSlot = 0;
         }
-        if (arg0->start > 0x2C) {
-            arg0->start = 0;
+        if (entry->start > 0x2C) {
+            entry->start = 0;
         }
-        if (arg0->start == 0x1C) {
-            arg0->flags &= ~2;
-            arg0->flags |= 4;
+        if (entry->start == 0x1C) {
+            entry->flags &= ~2;
+            entry->flags |= 4;
         }
         for (i = 0; i < 0x17; i++) {
-            idx = arg0->firstSlot + i;
+            idx = entry->firstSlot + i;
             if (idx > 0x16) {
                 idx -= 0x17;
             }
-            o = arg0->list[idx];
+            o = entry->wheel[idx];
             o->destX = (o->w * i - o->w) << 16;
             o->destY = 0x018C0000;
             o->destColor = nameSlotZ[i];
@@ -196,7 +166,7 @@ s32 nameEntryScroll(ResultCtx *arg0, s32 unused1) {
             o->posTime = 3;
             o->animFlags |= 0x16;
             if (i == 0x16) {
-                idx = WHEEL_LETTER(arg0->start, 0x16);
+                idx = WHEEL_LETTER(entry->start, 0x16);
                 o->texId = nameGlyphs[idx].r;
                 o->tex = nameGlyphs[idx].g;
                 o->image = nameGlyphs[idx].b;
@@ -208,16 +178,16 @@ s32 nameEntryScroll(ResultCtx *arg0, s32 unused1) {
                 }
             }
         }
-        arg0->fE0 = 3;
+        entry->wait = 3;
         sysWork.msgArgs[0] = 5;
         taskSendAll(0x10000);
     }
     return 0;
 }
 
-s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1);
-s32 nameEntryPutLetter(u8 *arg0, s32 arg1) {
-    s32 t = *(s32 *)(arg0 + 0xD8);
+s32 nameEntryMoveLetters(NameEntry *entry, s32 back);
+s32 nameEntryPutLetter(NameEntry *entry, s32 arg1) {
+    s32 t = entry->start;
     s32 w = t + 0x10;
     s32 v;
     if (w > 0x2C) {
@@ -226,15 +196,15 @@ s32 nameEntryPutLetter(u8 *arg0, s32 arg1) {
         v = w;
     }
     if (v == 0x2C) {
-        nameEntryFinish(arg0);
-        gameSaveRanking(nameEntryCur, arg0 + 0xFC);
+        nameEntryFinish(entry);
+        gameSaveRanking(nameEntryCur, entry->name);
         return 1;
     }
-    if (*(s32 *)(arg0 + 0xF8) == 3) {
+    if (entry->position == 3) {
         if (v < 0x16) {
-            *(u32 *)(arg0 + 0xCC) |= 1;
+            entry->flags |= 1;
         } else {
-            *(u32 *)(arg0 + 0xCC) |= 2;
+            entry->flags |= 2;
         }
         return 0;
     }
@@ -242,92 +212,92 @@ s32 nameEntryPutLetter(u8 *arg0, s32 arg1) {
 }
 
 
-s32 nameEntryInput(u8 *arg0, s32 arg1) {
+s32 nameEntryInput(NameEntry *entry, s32 arg1) {
     PadInput *pad;
     s32 idx;
     s32 res = 0;
-    u32 flags = *(u32 *)(arg0 + 0xCC);
+    u32 flags = entry->flags;
     u32 in;
 
     idx = nameEntryCur->index;
     if (flags & 3) {
-        nameEntryScroll((ResultCtx *) arg0, arg1);
+        nameEntryScroll(entry, arg1);
         return 0;
     }
     if (!(flags & 4)) {
-        if (*(s32 *)(arg0 + 0xE4) == 0) {
+        if (entry->moveWait == 0) {
             pad = padStates;
             pad += idx;
             in = pad->repeat;
             if (in & 0x40001) {
                 sndRequest(0x300, 0, 0x7F00, 0);
-                *(s32 *)(arg0 + 0xDC) = *(s32 *)(arg0 + 0xDC) - 1;
-                *(s32 *)(arg0 + 0xD8) = *(s32 *)(arg0 + 0xD8) - 1;
-                if (*(s32 *)(arg0 + 0xDC) < 0) {
-                    *(s32 *)(arg0 + 0xDC) = 0x16;
+                entry->firstSlot = entry->firstSlot - 1;
+                entry->start = entry->start - 1;
+                if (entry->firstSlot < 0) {
+                    entry->firstSlot = 0x16;
                 }
-                if (*(s32 *)(arg0 + 0xD8) < 0) {
-                    *(s32 *)(arg0 + 0xD8) = 0x2C;
+                if (entry->start < 0) {
+                    entry->start = 0x2C;
                 }
-                nameEntryMoveLetters((F164Ctx *)arg0, 1);
+                nameEntryMoveLetters(entry, 1);
             } else if (in & 0x80002) {
                 sndRequest(0x300, 0, 0x7F00, 0);
-                *(s32 *)(arg0 + 0xDC) = *(s32 *)(arg0 + 0xDC) + 1;
-                *(s32 *)(arg0 + 0xD8) = *(s32 *)(arg0 + 0xD8) + 1;
-                if (*(s32 *)(arg0 + 0xDC) > 0x16) {
-                    *(s32 *)(arg0 + 0xDC) = 0;
+                entry->firstSlot = entry->firstSlot + 1;
+                entry->start = entry->start + 1;
+                if (entry->firstSlot > 0x16) {
+                    entry->firstSlot = 0;
                 }
-                if (*(s32 *)(arg0 + 0xD8) > 0x2C) {
-                    *(s32 *)(arg0 + 0xD8) = 0;
+                if (entry->start > 0x2C) {
+                    entry->start = 0;
                 }
-                nameEntryMoveLetters((F164Ctx *)arg0, 0);
+                nameEntryMoveLetters(entry, 0);
             }
         } else {
-            *(s32 *)(arg0 + 0xE4) = *(s32 *)(arg0 + 0xE4) - 1;
+            entry->moveWait = entry->moveWait - 1;
         }
     }
     pad = padStates;
     pad += idx;
     in = pad->pressed;
     if (in & 0x100) {
-        if (*(s32 *)(arg0 + 0xF8) < 4) {
+        if (entry->position < 4) {
             sndRequest(0x300, 1, 0x7F00, 0);
-            *(s32 *)(arg0 + 0xF8) = *(s32 *)(arg0 + 0xF8) + 1;
-            if (nameEntryPutLetter(arg0, arg1) != 0) {
+            entry->position = entry->position + 1;
+            if (nameEntryPutLetter(entry, arg1) != 0) {
                 res = 1;
             } else {
-                nameEntryShowLetter(arg0, 1);
+                nameEntryShowLetter(entry, 1);
                 res = 0;
             }
         }
     } else if (in & 0x200) {
-        if (*(s32 *)(arg0 + 0xF8) > 0) {
+        if (entry->position > 0) {
             sndRequest(0x300, 3, 0x7F00, 0);
-            *(s32 *)(arg0 + 0xF8) = *(s32 *)(arg0 + 0xF8) - 1;
-            nameEntryShowLetter(arg0, 0);
+            entry->position = entry->position - 1;
+            nameEntryShowLetter(entry, 0);
         }
-        if (*(u32 *)(arg0 + 0xCC) & 4) {
-            *(u32 *)(arg0 + 0xCC) &= ~4;
+        if (entry->flags & 4) {
+            entry->flags &= ~4;
         }
     }
     return res;
 }
 
-s32 nameEntryUpdate(u8 *arg0, s32 arg1) {
+s32 nameEntryUpdate(NameEntry *entry, s32 arg1) {
     s32 r = 1;
-    if (*(s32 *)(arg0 + 0xE0) != 0) {
-        *(s32 *)(arg0 + 0xE0) = *(s32 *)(arg0 + 0xE0) - 1;
+    if (entry->wait != 0) {
+        entry->wait = entry->wait - 1;
         return 1;
     }
-    switch (*(s32 *)(arg0 + 0xD0)) {
+    switch (entry->state) {
     case 0:
-        if (nameEntryInput(arg0, arg1) != 0) {
-            *(s32 *)(arg0 + 0xD0) = *(s32 *)(arg0 + 0xD0) + 1;
+        if (nameEntryInput(entry, arg1) != 0) {
+            entry->state = entry->state + 1;
         }
         break;
     case 1:
-        nameEntryClose(arg0);
-        *(s32 *)(arg0 + 0xD0) = *(s32 *)(arg0 + 0xD0) + 1;
+        nameEntryClose(entry);
+        entry->state = entry->state + 1;
         break;
     case 2:
         r = 0;
@@ -389,23 +359,23 @@ static inline void frames_to_time(s32 frames, s32 *min, s32 *sec, s32 *centi) {
 
 #pragma push
 #pragma auto_inline off
-char *nameEntryFormatResult(void *arg0, s32 arg1) {
+char *nameEntryFormatResult(NameEntry *entry, s32 arg1) {
     static char buf[16];
     s32 min, sec, centi;
     switch (arg1) {
     case 3:
     case 0:
-        frames_to_time(*(s32 *)((char *)arg0 + 0xF0), &min, &sec, &centi);
+        frames_to_time(entry->totalTime, &min, &sec, &centi);
         sprintf(buf, "%02d'%02d\"%02d", min, sec, centi);
         break;
     case 1:
-        sprintf(buf, "%d WIN", *(s32 *)((char *)arg0 + 0xE8));
+        sprintf(buf, "%d WIN", entry->winStreak);
         break;
     case 2:
-        if (*(s32 *)((char *)arg0 + 0xEC) > 1) {
-            sprintf(buf, "%2d STAGES", *(s32 *)((char *)arg0 + 0xEC));
+        if (entry->wins > 1) {
+            sprintf(buf, "%2d STAGES", entry->wins);
         } else {
-            sprintf(buf, "%2d STAGE", *(s32 *)((char *)arg0 + 0xEC));
+            sprintf(buf, "%2d STAGE", entry->wins);
         }
         break;
     }
@@ -413,12 +383,12 @@ char *nameEntryFormatResult(void *arg0, s32 arg1) {
 }
 #pragma pop
 
-int nameEntrySetSizes(UnkD* p, int idx) {
+int nameEntrySetSizes(NameEntry *entry, int idx) {
     Obj2d* e;
     int n;
     int m;
     n = (strlen(resultModeNames[idx]) / 2) << 5;
-    e = p->a;
+    e = entry->frames[0][0];
     e->w = n;
     e->h = 0x20;
     e->x = ((e->w / 2) + 0x20) << 16;
@@ -428,7 +398,7 @@ int nameEntrySetSizes(UnkD* p, int idx) {
     e->posTime = 0x32;
     e->animFlags |= 0x02000000;
     e->animDelay = 0x32;
-    e = p->b;
+    e = entry->frames[0][1];
     e->w = -n;
     e->h = 0x20;
     m = e->w;
@@ -439,7 +409,7 @@ int nameEntrySetSizes(UnkD* p, int idx) {
     e->posTime = 0x32;
     e->animFlags |= 0x02000000;
     e->animDelay = 0x32;
-    e = p->c;
+    e = entry->frames[1][0];
     e->w = 0x48;
     e->h = 0x20;
     e->x = ((e->w / 2) + 0x20) << 16;
@@ -449,7 +419,7 @@ int nameEntrySetSizes(UnkD* p, int idx) {
     e->posTime = 0x32;
     e->animFlags |= 0x02000000;
     e->animDelay = 0x32;
-    e = p->d;
+    e = entry->frames[1][1];
     e->w = -0x48;
     e->h = 0x20;
     m = e->w;
@@ -461,7 +431,7 @@ int nameEntrySetSizes(UnkD* p, int idx) {
     e->animFlags |= 0x02000000;
     e->animDelay = 0x32;
     n = (strlen(resultHeadlines[idx]) / 2) * 0xC;
-    e = p->e;
+    e = entry->frames[2][0];
     e->w = n;
     e->h = 0x20;
     e->x = ((e->w / 2) + 0x20) << 16;
@@ -471,7 +441,7 @@ int nameEntrySetSizes(UnkD* p, int idx) {
     e->posTime = 0x32;
     e->animFlags |= 0x02000000;
     e->animDelay = 0x32;
-    e = p->f;
+    e = entry->frames[2][1];
     e->w = -n;
     e->h = 0x20;
     m = e->w;
@@ -485,26 +455,6 @@ int nameEntrySetSizes(UnkD* p, int idx) {
     return 0;
 }
 
-typedef struct EE2CCtx {
-    Obj2d *a;
-    Obj2d *b;
-    Obj2d *c;
-    Obj2d *d;
-    Obj2d *list[0x17];
-    Obj2d *g;
-    Obj2d *h;
-    Obj2d *i;
-    Obj2d *j[3];
-    u8 pad84[0xD8 - 0x84];
-    s32 start;
-    s32 firstSlot;
-    s32 fE0;
-    u8 padE4[0x10];
-    s32 rank;
-    s32 position;
-    u8 name[4];
-} EE2CCtx;
-
 /* wraps a position on the wheel of 0x2D letters */
 static inline s32 wrapLetter(s32 idx) {
     if (idx > 0x2C) {
@@ -514,7 +464,7 @@ static inline s32 wrapLetter(s32 idx) {
 }
 
 /* letter shown in a slot of the wheel, which holds 0x2D letters */
-static inline s32 getSlotLetter(EE2CCtx *ctx, s32 slot) {
+static inline s32 getSlotLetter(NameEntry *ctx, s32 slot) {
     return wrapLetter(ctx->start + slot);
 }
 
@@ -527,26 +477,26 @@ static inline void setTextPosX(Obj2d *e, s32 x) {
 
 #pragma push
 #pragma auto_inline off
-s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
+s32 nameEntryInitSprites(NameEntry *entry, s32 arg1) {
     Obj2d *e;
     s32 w;
     s32 idx;
     int k;
 
-    e = arg0->a;
+    e = entry->mode;
     e->text = resultModeNames[arg1];
-    e = arg0->b;
-    e->text = resultRankNames[arg0->rank];
-    e = arg0->c;
+    e = entry->rankText;
+    e->text = resultRankNames[entry->rank];
+    e = entry->headline;
     e->text = resultHeadlines[arg1];
-    e = arg0->d;
-    e->text = nameEntryFormatResult(arg0, arg1);
+    e = entry->result;
+    e->text = nameEntryFormatResult(entry, arg1);
     {
         Obj2d *o;
         int i;
         for (i = 0; i < 0x17; i++) {
-            idx = getSlotLetter(arg0, i);
-            o = arg0->list[i];
+            idx = getSlotLetter(entry, i);
+            o = entry->wheel[i];
             o->x = (o->w * i - o->w) << 16;
             o->color = 0;
             o->destColor = nameSlotZ[i];
@@ -567,33 +517,33 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
             }
         }
     }
-    e = arg0->g;
+    e = entry->letters[0];
     e->x = (e->w + 0x20) << 16;
-    e = arg0->h;
+    e = entry->letters[1];
     setTextPosX(e, e->w);
-    e = arg0->i;
+    e = entry->letters[2];
     setTextPosX(e, e->w * 2);
     for (k = 0; k < 3; k++) {
-        if (k == arg0->position) {
+        if (k == entry->position) {
             w = -1;
         } else {
             w = -0xE0;
         }
-        e = arg0->j[k];
+        e = entry->cursors[k];
         setTextPosX(e, e->w * k);
         e->destColor = w;
         e->colorTime = 0x32;
         e->animFlags |= 4;
         e->animDelay = 0x32;
     }
-    nameEntrySetSizes((UnkD *)arg0, arg1);
-    arg0->fE0 = 0x64;
+    nameEntrySetSizes(entry, arg1);
+    entry->wait = 0x64;
     sysWork.msgArgs[0] = 0;
     taskSendAll(0x10000);
     return 0;
 }
 #pragma pop
-s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
+s32 nameEntryMoveLetters(NameEntry *entry, s32 arg1) {
     const s32 *var_r6 = nameSlotZ;
     const f32 *var_r7 = nameSlotScale;
     Obj2d *e;
@@ -604,11 +554,11 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
 
     for (i = 0; i < 0x17; i++) {
         s32 v;
-        idx = arg0->firstSlot + i;
+        idx = entry->firstSlot + i;
         if (idx > 0x16) {
             idx -= 0x17;
         }
-        e = arg0->ents[idx];
+        e = entry->wheel[idx];
         v = e->w;
         e->destX = (v * i - v) << 16;
         e->destY = 0x018C0000;
@@ -619,7 +569,7 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
         e->posTime = 6;
         e->animFlags |= 0x16;
         if (i == 0x16 && arg1 == 0) {
-            d8 = arg0->start;
+            d8 = entry->start;
             idx = d8 + 0x16;
             if (idx > 0x2C) {
                 idx = d8 - 0x17;
@@ -634,7 +584,7 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
                 e->flags &= 0xFFFEFFFF;
             }
         } else if (i == 0 && arg1 == 1) {
-            idx = arg0->start;
+            idx = entry->start;
             e->texId = nameGlyphs[idx].r;
             e->tex = nameGlyphs[idx].g;
             e->image = nameGlyphs[idx].b;
@@ -649,26 +599,25 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
         var_r7++;
     }
     if (arg1 != 0) {
-        a = arg0->pC4;
+        a = entry->arrows[0];
         a->destW = a->w;
         a->w = 0x40;
         a->sizeTime = 6;
         a->animFlags |= 0x20;
     } else {
-        a = arg0->pC8;
+        a = entry->arrows[1];
         a->destW = a->w;
         a->w = -0x40;
         a->sizeTime = 6;
         a->animFlags |= 0x20;
     }
-    arg0->fE4 = 6;
+    entry->moveWait = 6;
     sysWork.msgArgs[0] = 1;
     taskSendAll(0x10000);
     return 0;
 }
 
-s32 nameEntryShowLetter(void *a0, s32 arg1) {
-    EE2CCtx *arg0 = a0;
+s32 nameEntryShowLetter(NameEntry *entry, s32 arg1) {
     Obj2d *e;
     s32 w;
     s32 idx;
@@ -677,23 +626,23 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
 
     if (arg1 != 0) {
         for (i = 0; i < 3; i++) {
-            if (i == arg0->position) {
+            if (i == entry->position) {
                 w = -1;
             } else {
                 w = -0xE0;
             }
-            e = arg0->j[i];
+            e = entry->cursors[i];
             e->destColor = w;
             e->colorTime = 0x12;
             e->animFlags |= 4;
         }
-        v = arg0->start + 0x10;
+        v = entry->start + 0x10;
         if (v > 0x2C) {
-            idx = arg0->start - 0x1D;
+            idx = entry->start - 0x1D;
         } else {
             idx = v;
         }
-        e = (&arg0->g)[arg0->position - 1];
+        e = entry->letters[entry->position - 1];
         e->texId = nameGlyphs[idx].r;
         e->tex = nameGlyphs[idx].g;
         e->image = nameGlyphs[idx].b;
@@ -710,47 +659,45 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
         } else {
             e->flags &= ~0x10000;
         }
-        arg0->name[arg0->position - 1] = nameChars[idx];
-        arg0->fE0 = 6;
+        entry->name[entry->position - 1] = nameChars[idx];
+        entry->wait = 6;
         sysWork.msgArgs[0] = 2;
         taskSendAll(0x10000);
     } else {
         for (i = 0; i < 3; i++) {
-            if (i == arg0->position) {
+            if (i == entry->position) {
                 w = -1;
             } else {
                 w = -0xE0;
             }
-            e = arg0->j[i];
+            e = entry->cursors[i];
             e->destColor = w;
             e->colorTime = 0x12;
             e->animFlags |= 4;
         }
-        e = (&arg0->g)[arg0->position];
+        e = entry->letters[entry->position];
         e->destColor = -0x100;
         e->colorTime = 0x12;
         e->animFlags |= 4;
-        arg0->name[arg0->position] = 0x20;
-        arg0->fE0 = 6;
+        entry->name[entry->position] = 0x20;
+        entry->wait = 6;
         sysWork.msgArgs[0] = 3;
         taskSendAll(0x10000);
     }
     return 0;
 }
 
-s32 nameEntryFinish(u8 *o) {
+s32 nameEntryFinish(NameEntry *entry) {
     s32 pad[2];
     Obj2d *t;
-    t = *(Obj2d **)(o + 0x78); t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
-    t = *(Obj2d **)(o + 0x7c); t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
-    t = *(Obj2d **)(o + 0x80); t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
-    if (fn_8003E2E0(o + 0xFC) != 0) {
-        u8 *q = o;
+    t = entry->cursors[0]; t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
+    t = entry->cursors[1]; t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
+    t = entry->cursors[2]; t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
+    if (fn_8003E2E0(entry->name) != 0) {
         const s32 *ip = nameSpecial;
         int i;
         for (i = 0; i < 3; i++) {
-            Obj2d *t2 = *(Obj2d **)(q + 0x6c);
-            q += 4;
+            Obj2d *t2 = entry->letters[i];
             t2->texId = nameGlyphs[*ip].r;
             t2->tex = nameGlyphs[*ip].g;
             t2->image = nameGlyphs[*ip].b;
@@ -765,14 +712,14 @@ s32 nameEntryFinish(u8 *o) {
             t2->flags &= 0xFFFEFFFF;
         }
     }
-    *(s32 *)(o + 0xE0) = 0x12;
+    entry->wait = 0x12;
     sysWork.msgArgs[0] = 6;
     taskSendAll(0x10000);
     return 0;
 }
 
-s32 nameEntryClose(u8 *arg0) {
-    *(s32 *)(arg0 + 0xE0) = 0x32;
+s32 nameEntryClose(NameEntry *entry) {
+    entry->wait = 0x32;
     sysWork.msgArgs[0] = 7;
     taskSendAll(0x10000);
     return 0;

@@ -38,8 +38,8 @@ void *cpuCreate(Chr *arg0, s32 unused1) {
             return p;
         }
         p->script.threads[1].regs[0] = (s32)arg0;
-        arg0->cpu = (struct B87130_E *) SCR_MAIN(&p->script)->script.globals;
-        (((s32 *) arg0->cpu))[4] = (s32)HSD_Rand() >> 8;
+        arg0->cpu = (Cpu *) SCR_MAIN(&p->script)->script.globals;
+        arg0->cpu->seed = (s32)HSD_Rand() >> 8;
     }
     if (arg0->control != 0) {
         arg0->chrState |= 2;
@@ -48,29 +48,29 @@ void *cpuCreate(Chr *arg0, s32 unused1) {
 }
 
 s32 chrGetPadHeld(Chr *arg0, s32 arg1) {
-    void *temp_r4 = arg0->cpu;
-    if (temp_r4 == NULL) {
+    Cpu *cpu = arg0->cpu;
+    if (cpu == NULL) {
         return padStates[arg0->playerId].held;
     }
     if (arg0->control == 0) {
-        return *(s32 *)((u8 *)temp_r4 + 0x14);
+        return cpu->keys;
     }
     if (arg0->chrState & 0x200000) {
         return 0;
     }
-    return *(s32 *)((u8 *)temp_r4 + 0x14);
+    return cpu->keys;
 }
 
 void fn_80022EEC(Chr *arg0, s32 unused) {
 
 }
 
-s32 lcgNext(LcgObj *arg0) {
-    arg0->seed = arg0->seed * 0x41C64E6D + 0x3039;
-    return (arg0->seed / 65536) & 0x7FFF;
+s32 lcgNext(Cpu *cpu) {
+    cpu->seed = cpu->seed * 0x41C64E6D + 0x3039;
+    return (cpu->seed / 65536) & 0x7FFF;
 }
 
-s32 cpuRandRange(LcgObj *arg0, s32 arg1, s32 arg2) {
-    arg0->seed = arg0->seed * 0x41C64E6D + 0x3039;
-    return arg1 + ((u32)(((arg0->seed / 65536) & 0x7FFF) * (arg2 - arg1)) >> 15);
+s32 cpuRandRange(Cpu *cpu, s32 arg1, s32 arg2) {
+    cpu->seed = cpu->seed * 0x41C64E6D + 0x3039;
+    return arg1 + ((u32)(((cpu->seed / 65536) & 0x7FFF) * (arg2 - arg1)) >> 15);
 }

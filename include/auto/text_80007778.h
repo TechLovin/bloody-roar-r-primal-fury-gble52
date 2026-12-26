@@ -3,38 +3,71 @@
 
 #include "common.h"
 
-typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s32 used; } HeapBlk;
-typedef struct Heap { HeapBlk *cur; HeapBlk list; } Heap;
-typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 func; s32 param; } AllocNode;
-typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
-typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
-void heapInit(Hdr *arg0, Blk *arg1, s32 arg2);
-void heapFree(Blk **heap, void *ptr);
-int heapAlloc(Blk **arg0, s32 arg1);
+/* A block of a heap. Its data starts 0x20 bytes after its start. */
+typedef struct HeapBlk {
+    struct HeapBlk *next;
+    struct HeapBlk *prev;
+    u32 size; /* with the 0x20 bytes */
+    s32 used;
+} HeapBlk;
+
+typedef struct Heap {
+    /* 0x00 */ HeapBlk *cur; /* where heapAlloc starts to look */
+    /* 0x04 */ HeapBlk list; /* the ring's start, not a block */
+    /* 0x14 */ u32 size;
+} Heap; /* size 0x18 */
+
+/* Blocks of one size. A free one starts with a pointer to the next. */
+typedef struct Pool {
+    void **free;
+    void **first;
+    s32 count;
+    s32 size;
+} Pool;
+
+/* What precedes a task's own data. taskLists has one without a function at the start of each list. */
+typedef struct Task {
+    struct Task *next;
+    struct Task *prev;
+    s32 (*func)(void *data, u32 msg);
+    void **pool; /* where taskDelete returns it to, NULL for the heap */
+} Task;
+
+/* A node of a ring. The start of the ring has LIST_END as its item. */
+typedef struct ListNode {
+    void *item;
+    struct ListNode *prev;
+    struct ListNode *next;
+} ListNode;
+#define LIST_END ((void *) 1)
+
+void heapInit(Heap *heap, HeapBlk *blk, s32 size);
+void heapFree(Heap *heap, void *ptr);
+int heapAlloc(Heap *heap, s32 size);
 void *heapAllocEnd(Heap *heap, s32 size);
-void *heapRealloc(void *arg0, void *arg1, int arg2);
+void *heapRealloc(Heap *heap, void *ptr, int size);
 u32 heapGetLargestFree(Heap *heap);
 void heapReport(Heap *heap);
 s32 heapCountFree(Heap *heap);
 s32 heapCountUsed(Heap *heap);
-void heapDrawMap(char *arg0, s32 arg1, s32 arg2);
-s32 fn_80007D6C(void *arg0, void *arg1, s32 arg2);
-s32 heapGetBlockSize(void *arg0, s32 arg1);
-s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-s32 taskPoolCreate(s32 arg0, s32 arg1);
-s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
+void heapDrawMap(Heap *heap, s32 x, s32 y);
+s32 fn_80007D6C(Heap *heap, void *ptr, s32 arg2);
+s32 heapGetBlockSize(Heap *heap, s32 ptr);
+s32 *taskCreateFirst(s32 list, void *func, s32 size);
+s32 *taskCreate(s32 list, void *func, s32 size);
+s32 taskPoolCreate(s32 count, s32 size);
+void *taskCreateFromPool(s32 list, void *func, void **pool);
 void taskInit(void);
 void taskRunAll(void);
-void taskRunLists(s32 a, s32 b);
+void taskRunLists(s32 first, s32 end);
 void taskRun(); /* no parameter list: callers pass different arguments */
 s32 taskReply(void);
 s32 taskSendAll(); /* no parameter list: callers pass different arguments */
-s32 taskSendAllMax(s32 arg0, s32 arg1);
-s32 taskSend(s32 arg0, s32 unused1);
-s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
+s32 taskSendAllMax(u32 msg, s32 maxReplies);
+s32 taskSend(s32 data, u32 msg);
+s32 taskSendList(s32 list, u32 msg, s32 maxReplies);
 void taskDelete(); /* no parameter list: callers pass different arguments */
-void *taskFind(u32 arg0);
+void *taskFind(void *func);
 int taskGetCount(void);
 void taskReport(void);
 

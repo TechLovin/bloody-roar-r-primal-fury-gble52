@@ -11,6 +11,7 @@
 #include "auto/text_80022F58.h"
 #include "auto/text_8003CC08.h"
 #include "auto/text_8003DD68.h"
+#include "auto/text_80046AE8.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/random.h"
@@ -80,7 +81,6 @@ static inline void cp8003F018r(void *dst, void *src, u32 n) {
 #define CPR(n, s, d) cp8003F018r(d, s, n)
 
 
-typedef struct { u8 pad0[0x10]; void *model0; void *model1; void *model2; void *model3; void *model4; void *model5; u8 pad1[0x84]; f32 animFrame; } FnObjB;
 static s16 opponentStages7[7] = { 1, 2, 3, 4, 5, 6, 7 };
 static s16 opponentStages8[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
 static s16 opponentChrs12[12] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
@@ -288,8 +288,8 @@ void replayInit(FightWork *arg0, s32 arg1) {
                 entry->sides[j].motions[2] = 0;
             }
         }
-        replayBuffers[0] = (u16 *) heapAlloc((Blk **) mainHeap, 0xE10);
-        replayBuffers[1] = (u16 *) heapAlloc((Blk **) mainHeap, 0xE10);
+        replayBuffers[0] = (u16 *) heapAlloc(&mainHeap, 0xE10);
+        replayBuffers[1] = (u16 *) heapAlloc(&mainHeap, 0xE10);
     }
 }
 
@@ -302,24 +302,24 @@ void replayFree(s32 arg0) {
     ctrl->state = 0;
     for (i = 0; i < 5; i++) {
         ReplayEntry *entry = &replayData[i];
-        if ((u32)entry->stageScript != 0) heapFree((Blk **) mainHeap, entry->stageScript);
-        if ((u32)entry->walls != 0) heapFree((Blk **) mainHeap, entry->walls);
-        if ((u32)entry->chunks != 0) heapFree((Blk **) mainHeap, entry->chunks);
-        if ((u32)entry->stageHitSetA != 0) heapFree((Blk **) mainHeap, entry->stageHitSetA);
-        if ((u32)entry->stageHitSetB != 0) heapFree((Blk **) mainHeap, entry->stageHitSetB);
+        if ((u32)entry->stageScript != 0) heapFree(&mainHeap, entry->stageScript);
+        if ((u32)entry->walls != 0) heapFree(&mainHeap, entry->walls);
+        if ((u32)entry->chunks != 0) heapFree(&mainHeap, entry->chunks);
+        if ((u32)entry->stageHitSetA != 0) heapFree(&mainHeap, entry->stageHitSetA);
+        if ((u32)entry->stageHitSetB != 0) heapFree(&mainHeap, entry->stageHitSetB);
         for (j = 0; j < 2; j++) {
-            if ((u32)entry->sides[j].script != 0) heapFree((Blk **) mainHeap, entry->sides[j].script);
-            if ((u32)entry->sides[j].hitSet != 0) heapFree((Blk **) mainHeap, entry->sides[j].hitSet);
-            if ((u32)entry->sides[j].unk3C != 0) heapFree((Blk **) mainHeap, entry->sides[j].unk3C);
-            if ((u32)entry->sides[j].unk40 != 0) heapFree((Blk **) mainHeap, entry->sides[j].unk40);
+            if ((u32)entry->sides[j].script != 0) heapFree(&mainHeap, entry->sides[j].script);
+            if ((u32)entry->sides[j].hitSet != 0) heapFree(&mainHeap, entry->sides[j].hitSet);
+            if ((u32)entry->sides[j].unk3C != 0) heapFree(&mainHeap, entry->sides[j].unk3C);
+            if ((u32)entry->sides[j].unk40 != 0) heapFree(&mainHeap, entry->sides[j].unk40);
             for (k = 0; k < 3; k++) {
-                if ((u32)entry->sides[j].models[k] != 0) heapFree((Blk **) mainHeap, entry->sides[j].models[k]);
-                if ((u32)entry->sides[j].motions[k] != 0) heapFree((Blk **) mainHeap, entry->sides[j].motions[k]);
+                if ((u32)entry->sides[j].models[k] != 0) heapFree(&mainHeap, entry->sides[j].models[k]);
+                if ((u32)entry->sides[j].motions[k] != 0) heapFree(&mainHeap, entry->sides[j].motions[k]);
             }
         }
     }
-    heapFree((Blk **) mainHeap, (void *) ((s32) replayBuffers[0]));
-    heapFree((Blk **) mainHeap, (void *) ((s32) replayBuffers[1]));
+    heapFree(&mainHeap, (void *) ((s32) replayBuffers[0]));
+    heapFree(&mainHeap, (void *) ((s32) replayBuffers[1]));
 }
 
 s32 fn_8003E648(s32 arg0) {
@@ -355,7 +355,7 @@ void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
     ReplayEntry *e = &replayData[idx];
     Chr *p0 = gameWork.chrs[0];
     Chr *p1 = gameWork.chrs[1];
-    GStStage *q = replayCtrl.fight->stage;
+    Stage *q = replayCtrl.fight->stage;
     u8 pad[8];
     e->unk0 = b;
     e->frame = a;
@@ -403,7 +403,7 @@ void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
 
 #undef memcpy
 
-void replayUpdateModels(Chr *a, Chr *b, FnObjB *c) {
+void replayUpdateModels(Chr *a, Chr *b, Stage *c) {
     seSetModelSounds(-1);
     if (a != NULL) {
         if (a->forms[0].model != NULL) modelUpdateAll(a->forms[0].model);
@@ -420,15 +420,15 @@ void replayUpdateModels(Chr *a, Chr *b, FnObjB *c) {
         chrUpdateModel(b, 0);
     }
     if (c != NULL) {
-        if (c->model0 != NULL) {
-            if (*(u32 *)c->model0 & 0x40) modelReqAnimAt(c->model0, c->animFrame);
-            modelUpdateAll(c->model0);
+        if (c->models[0] != NULL) {
+            if (c->models[0]->flags & 0x40) modelReqAnimAt(c->models[0], c->animFrame);
+            modelUpdateAll(c->models[0]);
         }
-        if (c->model1 != NULL) modelUpdateAll(c->model1);
-        if (c->model2 != NULL) modelUpdateAll(c->model2);
-        if (c->model3 != NULL) modelUpdateAll(c->model3);
-        if (c->model4 != NULL) modelUpdateAll(c->model4);
-        if (c->model5 != NULL) modelUpdateAll(c->model5);
+        if (c->models[1] != NULL) modelUpdateAll(c->models[1]);
+        if (c->models[2] != NULL) modelUpdateAll(c->models[2]);
+        if (c->models[3] != NULL) modelUpdateAll(c->models[3]);
+        if (c->models[4] != NULL) modelUpdateAll(c->models[4]);
+        if (c->models[5] != NULL) modelUpdateAll(c->models[5]);
     }
     seSetModelSounds(0);
 }
@@ -438,7 +438,7 @@ s32 replayLoadState(s32 idx, s32 unused) {
     ReplayEntry *tbl = replayData;
     Chr *b = gameWork.chrs[1];
     Chr *a = gameWork.chrs[0];
-    GStStage *c = replayCtrl.fight->stage;
+    Stage *c = replayCtrl.fight->stage;
     ReplayCtrl *ctrl = &replayCtrl;
 
     if (a->hitSetB) colSetEnable(a->hitSetB, 0);
@@ -522,7 +522,7 @@ s32 replayLoadState(s32 idx, s32 unused) {
         CPR(e->stageHitSetASize, e->stageHitSetA, c->sets[0]);
         CPR(e->stageHitSetBSize, e->stageHitSetB, c->sets[1]);
     }
-    replayUpdateModels(a, b, (void *)c);
+    replayUpdateModels(a, b, c);
     ctrl->fight->timeLeft = e->fightTime;
     return e->frame;
 }
@@ -531,7 +531,7 @@ void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
     ReplayEntry *e = &replayData[idx];
     Chr *p0 = gameWork.chrs[0];
     Chr *p1 = gameWork.chrs[1];
-    GStStage *q = replayCtrl.fight->stage;
+    Stage *q = replayCtrl.fight->stage;
     u8 pad[8];
     e->unk0 = b;
     e->frame = a;
@@ -573,7 +573,7 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     ReplayEntry *e = &replayData[arg0];
     Chr *b = gameWork.chrs[1];
     Chr *a = gameWork.chrs[0];
-    GStStage *c = replayCtrl.fight->stage;
+    Stage *c = replayCtrl.fight->stage;
     ReplayCtrl *ctrl = &replayCtrl;
     if (a->hitSetB) colSetEnable(a->hitSetB, 0);
     if (a->bodySet) colSetEnable(a->bodySet, 0);
@@ -606,7 +606,7 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
         FN_CP(c->sets[0], e->stageHitSetA, e->stageHitSetASize);
         FN_CP(c->sets[1], e->stageHitSetB, e->stageHitSetBSize);
     }
-    replayUpdateModels(a, b, (void *)c);
+    replayUpdateModels(a, b, c);
     ctrl->fight->timeLeft = e->fightTime;
     return e->frame;
 }
@@ -617,95 +617,95 @@ s32 replayAlloc(s32 unused0) {
     s32 i;
     Chr *a = gameWork.chrs[0];
     Chr *b = gameWork.chrs[1];
-    GStStage *c = replayCtrl.fight->stage;
+    Stage *c = replayCtrl.fight->stage;
 
     for (i = 0; i < 5; i++) {
         e = &tbl[i];
         e->frame = -1;
         if (e->sides[0].script == NULL) {
-            e->sides[0].scriptSize = heapGetBlockSize(mainHeap, (s32)a->script->script.threads);
-            e->sides[0].script = heapAllocEnd((Heap *) mainHeap, e->sides[0].scriptSize);
+            e->sides[0].scriptSize = heapGetBlockSize(&mainHeap, (s32)a->script->script.threads);
+            e->sides[0].script = heapAllocEnd(&mainHeap, e->sides[0].scriptSize);
         }
         if (e->sides[0].models[0] == NULL) {
-            e->sides[0].modelSizes[0] = heapGetBlockSize(mainHeap, (s32)a->forms[0].model);
-            e->sides[0].models[0] = heapAllocEnd((Heap *) mainHeap, e->sides[0].modelSizes[0]);
+            e->sides[0].modelSizes[0] = heapGetBlockSize(&mainHeap, (s32)a->forms[0].model);
+            e->sides[0].models[0] = heapAllocEnd(&mainHeap, e->sides[0].modelSizes[0]);
         }
         if (e->sides[0].models[1] == NULL) {
-            e->sides[0].modelSizes[1] = heapGetBlockSize(mainHeap, (s32)a->forms[1].model);
-            e->sides[0].models[1] = heapAllocEnd((Heap *) mainHeap, e->sides[0].modelSizes[1]);
+            e->sides[0].modelSizes[1] = heapGetBlockSize(&mainHeap, (s32)a->forms[1].model);
+            e->sides[0].models[1] = heapAllocEnd(&mainHeap, e->sides[0].modelSizes[1]);
         }
         if (e->sides[0].models[2] == NULL && a->forms[3].model != NULL && a->forms[3].model != a->forms[0].model) {
-            e->sides[0].modelSizes[2] = heapGetBlockSize(mainHeap, (s32)a->forms[3].model);
-            e->sides[0].models[2] = heapAllocEnd((Heap *) mainHeap, e->sides[0].modelSizes[2]);
+            e->sides[0].modelSizes[2] = heapGetBlockSize(&mainHeap, (s32)a->forms[3].model);
+            e->sides[0].models[2] = heapAllocEnd(&mainHeap, e->sides[0].modelSizes[2]);
         }
         if (e->sides[0].motions[0] == NULL) {
-            e->sides[0].motionSizes[0] = heapGetBlockSize(mainHeap, (s32)a->forms[0].motion);
-            e->sides[0].motions[0] = heapAllocEnd((Heap *) mainHeap, e->sides[0].motionSizes[0]);
+            e->sides[0].motionSizes[0] = heapGetBlockSize(&mainHeap, (s32)a->forms[0].motion);
+            e->sides[0].motions[0] = heapAllocEnd(&mainHeap, e->sides[0].motionSizes[0]);
         }
         if (e->sides[0].motions[1] == NULL) {
-            e->sides[0].motionSizes[1] = heapGetBlockSize(mainHeap, (s32)a->forms[1].motion);
-            e->sides[0].motions[1] = heapAllocEnd((Heap *) mainHeap, e->sides[0].motionSizes[1]);
+            e->sides[0].motionSizes[1] = heapGetBlockSize(&mainHeap, (s32)a->forms[1].motion);
+            e->sides[0].motions[1] = heapAllocEnd(&mainHeap, e->sides[0].motionSizes[1]);
         }
         if (e->sides[0].motions[2] == NULL && a->forms[3].motion != NULL && a->forms[3].motion != a->forms[0].motion) {
-            e->sides[0].motionSizes[2] = heapGetBlockSize(mainHeap, (s32)a->forms[3].motion);
-            e->sides[0].motions[2] = heapAllocEnd((Heap *) mainHeap, e->sides[0].motionSizes[2]);
+            e->sides[0].motionSizes[2] = heapGetBlockSize(&mainHeap, (s32)a->forms[3].motion);
+            e->sides[0].motions[2] = heapAllocEnd(&mainHeap, e->sides[0].motionSizes[2]);
         }
         if (e->sides[0].hitSet == NULL) {
-            e->sides[0].hitSetSize = heapGetBlockSize(mainHeap, (s32)a->hitSetA);
-            e->sides[0].hitSet = heapAllocEnd((Heap *) mainHeap, e->sides[0].hitSetSize);
+            e->sides[0].hitSetSize = heapGetBlockSize(&mainHeap, (s32)a->hitSetA);
+            e->sides[0].hitSet = heapAllocEnd(&mainHeap, e->sides[0].hitSetSize);
         }
         if (e->sides[1].script == NULL) {
-            e->sides[1].scriptSize = heapGetBlockSize(mainHeap, (s32)b->script->script.threads);
-            e->sides[1].script = heapAllocEnd((Heap *) mainHeap, e->sides[1].scriptSize);
+            e->sides[1].scriptSize = heapGetBlockSize(&mainHeap, (s32)b->script->script.threads);
+            e->sides[1].script = heapAllocEnd(&mainHeap, e->sides[1].scriptSize);
         }
         if (e->sides[1].models[0] == NULL) {
-            e->sides[1].modelSizes[0] = heapGetBlockSize(mainHeap, (s32)b->forms[0].model);
-            e->sides[1].models[0] = heapAllocEnd((Heap *) mainHeap, e->sides[1].modelSizes[0]);
+            e->sides[1].modelSizes[0] = heapGetBlockSize(&mainHeap, (s32)b->forms[0].model);
+            e->sides[1].models[0] = heapAllocEnd(&mainHeap, e->sides[1].modelSizes[0]);
         }
         if (e->sides[1].models[1] == NULL) {
-            e->sides[1].modelSizes[1] = heapGetBlockSize(mainHeap, (s32)b->forms[1].model);
-            e->sides[1].models[1] = heapAllocEnd((Heap *) mainHeap, e->sides[1].modelSizes[1]);
+            e->sides[1].modelSizes[1] = heapGetBlockSize(&mainHeap, (s32)b->forms[1].model);
+            e->sides[1].models[1] = heapAllocEnd(&mainHeap, e->sides[1].modelSizes[1]);
         }
         if (e->sides[1].models[2] == NULL && b->forms[3].model != NULL && b->forms[3].model != b->forms[0].model) {
-            e->sides[1].modelSizes[2] = heapGetBlockSize(mainHeap, (s32)b->forms[3].model);
-            e->sides[1].models[2] = heapAllocEnd((Heap *) mainHeap, e->sides[1].modelSizes[2]);
+            e->sides[1].modelSizes[2] = heapGetBlockSize(&mainHeap, (s32)b->forms[3].model);
+            e->sides[1].models[2] = heapAllocEnd(&mainHeap, e->sides[1].modelSizes[2]);
         }
         if (e->sides[1].motions[0] == NULL) {
-            e->sides[1].motionSizes[0] = heapGetBlockSize(mainHeap, (s32)b->forms[0].motion);
-            e->sides[1].motions[0] = heapAllocEnd((Heap *) mainHeap, e->sides[1].motionSizes[0]);
+            e->sides[1].motionSizes[0] = heapGetBlockSize(&mainHeap, (s32)b->forms[0].motion);
+            e->sides[1].motions[0] = heapAllocEnd(&mainHeap, e->sides[1].motionSizes[0]);
         }
         if (e->sides[1].motions[1] == NULL) {
-            e->sides[1].motionSizes[1] = heapGetBlockSize(mainHeap, (s32)b->forms[1].motion);
-            e->sides[1].motions[1] = heapAllocEnd((Heap *) mainHeap, e->sides[1].motionSizes[1]);
+            e->sides[1].motionSizes[1] = heapGetBlockSize(&mainHeap, (s32)b->forms[1].motion);
+            e->sides[1].motions[1] = heapAllocEnd(&mainHeap, e->sides[1].motionSizes[1]);
         }
         if (e->sides[1].motions[2] == NULL && b->forms[3].motion != NULL && b->forms[3].motion != b->forms[0].motion) {
-            e->sides[1].motionSizes[2] = heapGetBlockSize(mainHeap, (s32)b->forms[3].motion);
-            e->sides[1].motions[2] = heapAllocEnd((Heap *) mainHeap, e->sides[1].motionSizes[2]);
+            e->sides[1].motionSizes[2] = heapGetBlockSize(&mainHeap, (s32)b->forms[3].motion);
+            e->sides[1].motions[2] = heapAllocEnd(&mainHeap, e->sides[1].motionSizes[2]);
         }
         if (e->sides[1].hitSet == NULL) {
-            e->sides[1].hitSetSize = heapGetBlockSize(mainHeap, (s32)b->hitSetA);
-            e->sides[1].hitSet = heapAllocEnd((Heap *) mainHeap, e->sides[1].hitSetSize);
+            e->sides[1].hitSetSize = heapGetBlockSize(&mainHeap, (s32)b->hitSetA);
+            e->sides[1].hitSet = heapAllocEnd(&mainHeap, e->sides[1].hitSetSize);
         }
         if (c != NULL) {
             if (e->stageScript == NULL) {
-                e->stageScriptSize = heapGetBlockSize(mainHeap, (s32)c->script->script.threads);
-                e->stageScript = heapAllocEnd((Heap *) mainHeap, e->stageScriptSize);
+                e->stageScriptSize = heapGetBlockSize(&mainHeap, (s32)c->script->script.threads);
+                e->stageScript = heapAllocEnd(&mainHeap, e->stageScriptSize);
             }
             if (e->walls == NULL) {
                 e->wallsSize = c->wallCount * 0x10;
-                e->walls = heapAllocEnd((Heap *) mainHeap, e->wallsSize);
+                e->walls = heapAllocEnd(&mainHeap, e->wallsSize);
             }
             if (e->chunks == NULL) {
                 e->chunksSize = c->chunkCount * 0x34;
-                e->chunks = heapAllocEnd((Heap *) mainHeap, e->chunksSize);
+                e->chunks = heapAllocEnd(&mainHeap, e->chunksSize);
             }
             if (e->stageHitSetA == NULL) {
-                e->stageHitSetASize = heapGetBlockSize(mainHeap, (s32)c->sets[0]);
-                e->stageHitSetA = heapAllocEnd((Heap *) mainHeap, e->stageHitSetASize);
+                e->stageHitSetASize = heapGetBlockSize(&mainHeap, (s32)c->sets[0]);
+                e->stageHitSetA = heapAllocEnd(&mainHeap, e->stageHitSetASize);
             }
             if (e->stageHitSetB == NULL) {
-                e->stageHitSetBSize = heapGetBlockSize(mainHeap, (s32)c->sets[1]);
-                e->stageHitSetB = heapAllocEnd((Heap *) mainHeap, e->stageHitSetBSize);
+                e->stageHitSetBSize = heapGetBlockSize(&mainHeap, (s32)c->sets[1]);
+                e->stageHitSetB = heapAllocEnd(&mainHeap, e->stageHitSetBSize);
             }
         }
     }

@@ -42,10 +42,9 @@ typedef struct {
 } VaList[1];
 
 
-typedef struct PNode { u32 *item; void *prev; struct PNode *next; } PNode;
 typedef struct FileReq {
     u32 flags;
-    PNode node;
+    ListNode node;
     u32 unk10;
     u32 state;
     u8 unk18[0x4C];
@@ -55,7 +54,7 @@ typedef struct FileReqList {
     s16 count;
     s16 max;
     u32 **pool;
-    PNode head;
+    ListNode head;
 } FileReqList;
 /* The parameters of the task that loads the files. */
 typedef struct FileReqWork {
@@ -71,8 +70,8 @@ static FileReqWork fileReqWork;
 /* Unlinks a request from the list and returns its slot to the pool. */
 static inline void releaseFileReq(FileReq *item) {
     u32 *link;
-    PNode *prev;
-    PNode *next;
+    ListNode *prev;
+    ListNode *next;
     u32 *pool;
     if (item != NULL) {
         link = (u32 *)item - 1;
@@ -207,10 +206,10 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
                         r31[7] = (r31[23] + 0x1F) & ~0x1F;
                     }
                     if (r31[0] & 0x22) {
-                        r31[4] = heapAlloc((Blk **) mainHeap, r31[7]);
+                        r31[4] = heapAlloc(&mainHeap, r31[7]);
                     }
                     if (r31[0] & 4) {
-                        r31[4] = (u32) heapAllocEnd((Heap *) mainHeap, r31[7]);
+                        r31[4] = (u32) heapAllocEnd(&mainHeap, r31[7]);
                     }
                     if (r31[0] & 8) {
                         r31[4] = osHeapAlloc(r31[7]);
@@ -237,7 +236,7 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
                     aramFileAdd((const char *) &r31[25], (void *) r31[4], r31[7], r31[9]);
                 }
                 if (r31[0] & 0x20) {
-                    heapFree((Blk **) mainHeap, (void *) r31[4]);
+                    heapFree(&mainHeap, (void *) r31[4]);
                     r31[4] = 0;
                 }
                 r31[0] |= 0x100;
@@ -250,14 +249,14 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
 }
 
 int fileReqGetCount() {
-    PNode *n;
+    ListNode *n;
     s32 i = 0;
     if (fileReqs.pool == NULL) {
         return 0;
     }
     n = fileReqs.head.next;
-    while ((u32)n->item != 1) {
-        if (!(*n->item & 0x100)) {
+    while (n->item != LIST_END) {
+        if (!(*(u32 *)n->item & 0x100)) {
             i++;
         }
         n = n->next;
@@ -472,15 +471,15 @@ s32 fileReqFree(u32 *arg0) {
 }
 
 void fileReqFreeAll(void) {
-    PNode *n;
-    PNode *next;
+    ListNode *n;
+    ListNode *next;
     if (fileReqs.pool == NULL) {
         return;
     }
     n = fileReqs.head.next;
-    while ((u32)n->item != 1) {
+    while (n->item != LIST_END) {
         next = n->next;
-        releaseFileReq((FileReq *)n->item);
+        releaseFileReq(n->item);
         n = next;
     }
     if (fileReqs.count != 0) {

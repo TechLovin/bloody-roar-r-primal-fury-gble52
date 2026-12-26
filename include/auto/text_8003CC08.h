@@ -67,7 +67,7 @@ typedef struct Chr {
     /* 0x030 */ struct ScrTask *script;
     /* 0x034 */ struct ScrTask *enemyScript;
     /* 0x038 */ struct Chr *enemy;
-    /* 0x03C */ struct B87130_E *cpu;
+    /* 0x03C */ struct Cpu *cpu;
     /* 0x040 */ s32 *voices; /* numbers of its sounds */
     /* 0x044 */ ChrForm forms[4];
     /* 0x104 */ ChrForm *curForm;

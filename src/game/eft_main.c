@@ -26,14 +26,14 @@ typedef struct FxCam {
 } FxCam;
 
 static FxCam *fxCam;
-s32 fxTaskPool;
-s32 fxTrailTaskPool;
-s32 fxTrailMultiTaskPool;
-s32 fxTrailClawTaskPool;
-s32 fxTrailGlowTaskPool;
-s32 fxTrailBoltTaskPool;
-s32 fxSparkTaskPool;
-s32 fxBoltTaskPool;
+void **fxTaskPool;
+void **fxTrailTaskPool;
+void **fxTrailMultiTaskPool;
+void **fxTrailClawTaskPool;
+void **fxTrailGlowTaskPool;
+void **fxTrailBoltTaskPool;
+void **fxSparkTaskPool;
+void **fxBoltTaskPool;
 s32 fxBoltEntryPool;
 s32 fxBoltPool;
 s32 **fxSparkPool;
@@ -73,7 +73,7 @@ void fxCamCreate(void) {
     gobjSetObj(a, gobjKindCObj, n);
     GObj_SetupGXLinkMax(a, fxCamGXProc, 0xE);
     a->gxlink_prios = 0x100000000000;
-    b = (FxCam *) heapAlloc((Blk **) mainHeap, sizeof(FxCam));
+    b = (FxCam *) heapAlloc(&mainHeap, sizeof(FxCam));
     memset(b, 0, sizeof(FxCam));
     b->gobj = a;
     GObj_InitUserData(a, 0x14, fxCamFree, b);
@@ -93,19 +93,19 @@ void fxCamGXProc(HSD_GObj *gobj, u32 unused1) {
 }
 
 void fxCamFree(void *data) {
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
 
 void fxPoolInit(void) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
-    fxTaskPool = taskPoolCreate(0x3C, 0x70);
-    fxTrailTaskPool = taskPoolCreate(0x18, sizeof(FxTrail));
-    fxTrailMultiTaskPool = taskPoolCreate(0x10, sizeof(FxTrailMulti));
-    fxTrailClawTaskPool = taskPoolCreate(0x10, sizeof(FxTrailClaw));
-    fxTrailGlowTaskPool = taskPoolCreate(0x10, sizeof(FxTrailGlow));
-    fxTrailBoltTaskPool = taskPoolCreate(0x18, sizeof(FxTrailBolt));
-    fxSparkTaskPool = taskPoolCreate(0x18, 0x70);
-    fxBoltTaskPool = taskPoolCreate(0x28, 0x90);
+    fxTaskPool = (void **) taskPoolCreate(0x3C, 0x70);
+    fxTrailTaskPool = (void **) taskPoolCreate(0x18, sizeof(FxTrail));
+    fxTrailMultiTaskPool = (void **) taskPoolCreate(0x10, sizeof(FxTrailMulti));
+    fxTrailClawTaskPool = (void **) taskPoolCreate(0x10, sizeof(FxTrailClaw));
+    fxTrailGlowTaskPool = (void **) taskPoolCreate(0x10, sizeof(FxTrailGlow));
+    fxTrailBoltTaskPool = (void **) taskPoolCreate(0x18, sizeof(FxTrailBolt));
+    fxSparkTaskPool = (void **) taskPoolCreate(0x18, 0x70);
+    fxBoltTaskPool = (void **) taskPoolCreate(0x28, 0x90);
     fxBoltEntryPool = poolCreate(0x320, 0x18);
     fxBoltPool = poolCreate(0x12C, 0x70);
     fxSparkPool = (s32 **) poolCreate(0x78, 0x44);
@@ -118,45 +118,45 @@ void fxPoolInit(void) {
 }
 
 void fxPoolFree(void) {
-    heapFree((Blk **) mainHeap, (void *) fxTaskPool);
-    heapFree((Blk **) mainHeap, (void *) fxTrailTaskPool);
-    heapFree((Blk **) mainHeap, (void *) fxTrailMultiTaskPool);
-    heapFree((Blk **) mainHeap, (void *) fxTrailClawTaskPool);
-    heapFree((Blk **) mainHeap, (void *) fxTrailGlowTaskPool);
-    heapFree((Blk **) mainHeap, (void *) fxTrailBoltTaskPool);
-    heapFree((Blk **) mainHeap, (void *) fxSparkTaskPool);
-    heapFree((Blk **) mainHeap, (void *) fxBoltTaskPool);
-    heapFree((Blk **) mainHeap, (void *) fxBoltEntryPool);
-    heapFree((Blk **) mainHeap, (void *) fxBoltPool);
-    heapFree((Blk **) mainHeap, fxSparkPool);
-    heapFree((Blk **) mainHeap, fxScriptPool);
-    heapFree((Blk **) mainHeap, fxModelPool);
-    heapFree((Blk **) mainHeap, (void *) fxOpModelPool);
-    heapFree((Blk **) mainHeap, fxAnimPool);
-    heapFree((Blk **) mainHeap, (void *) parFollowPool);
-    heapFree((Blk **) mainHeap, fxHitPool);
+    heapFree(&mainHeap, fxTaskPool);
+    heapFree(&mainHeap, fxTrailTaskPool);
+    heapFree(&mainHeap, fxTrailMultiTaskPool);
+    heapFree(&mainHeap, fxTrailClawTaskPool);
+    heapFree(&mainHeap, fxTrailGlowTaskPool);
+    heapFree(&mainHeap, fxTrailBoltTaskPool);
+    heapFree(&mainHeap, fxSparkTaskPool);
+    heapFree(&mainHeap, fxBoltTaskPool);
+    heapFree(&mainHeap, (void *) fxBoltEntryPool);
+    heapFree(&mainHeap, (void *) fxBoltPool);
+    heapFree(&mainHeap, fxSparkPool);
+    heapFree(&mainHeap, fxScriptPool);
+    heapFree(&mainHeap, fxModelPool);
+    heapFree(&mainHeap, (void *) fxOpModelPool);
+    heapFree(&mainHeap, fxAnimPool);
+    heapFree(&mainHeap, (void *) parFollowPool);
+    heapFree(&mainHeap, fxHitPool);
 }
 
 void fn_800C9E48(void *unused0) {
 
 }
 
-void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
+void fxTexInitObj(void *arg0, TxgEntry *arg1, s32 arg2, s32 arg3) {
     char sp20[16];
     u32 type = arg1->type;
 
     switch (type) {
     case 8:
     case 9: {
-        s32 *p = &arg1->items[arg1->count];
+        u32 *p = &arg1->data[arg1->count];
         type = (type == 8) ? 0x10 : 0x100;
         GXInitTlutObj((GXTlutObj *) sp20, (void *) p[arg3], arg1->tlutFormat, (u16)type);
         GXLoadTlut((GXTlutObj *) sp20, 0);
-        GXInitTexObjCI(arg0, (void *) arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0, 0);
+        GXInitTexObjCI(arg0, (void *) arg1->data[arg2], (u16)arg1->width, (u16)arg1->height, arg1->type, 0, 0, 0, 0);
         break;
     }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj(arg0, (void *) arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0);
+        GXInitTexObj(arg0, (void *) arg1->data[arg2], (u16)arg1->width, (u16)arg1->height, arg1->type, 0, 0, 0);
         break;
     default:
         __assert("eft_main.c", 0x140, "0");
@@ -164,7 +164,7 @@ void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fxTexLoad(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void fxTexLoad(TxgEntry *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char sp40[16];
     char sp20[32];
     u32 type = arg0->type;
@@ -172,15 +172,15 @@ void fxTexLoad(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     switch (type) {
     case 8:
     case 9: {
-        s32 *p = &arg0->items[arg0->count];
+        u32 *p = &arg0->data[arg0->count];
         type = (type == 8) ? 0x10 : 0x100;
         GXInitTlutObj((GXTlutObj *) sp40, (void *) p[arg2], arg0->tlutFormat, (u16)type);
         GXLoadTlut((GXTlutObj *) sp40, 0);
-        GXInitTexObjCI((GXTexObj *) sp20, (void *) arg0->items[arg1], (u16)arg0->unkC, (u16)arg0->unk10, arg0->type, 0, 0, 0, 0);
+        GXInitTexObjCI((GXTexObj *) sp20, (void *) arg0->data[arg1], (u16)arg0->width, (u16)arg0->height, arg0->type, 0, 0, 0, 0);
         break;
     }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj((GXTexObj *) sp20, (void *) arg0->items[arg1], (u16)arg0->unkC, (u16)arg0->unk10, arg0->type, 0, 0, 0);
+        GXInitTexObj((GXTexObj *) sp20, (void *) arg0->data[arg1], (u16)arg0->width, (u16)arg0->height, arg0->type, 0, 0, 0);
         break;
     default:
         __assert("eft_main.c", 0x16C, "0");

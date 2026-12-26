@@ -389,11 +389,12 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
     f32 *w1 = v1;
     f32 *w2 = v2;
     s32 r;
-    char *e;
+    s32 *e;
+    FightCam *cam;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fightCamInit((s32 *) *a, *b);
+        r = fightCamInit((FightCam *) *a, *b);
         thread->result = r;
         thread->cond = r;
         break;
@@ -403,7 +404,7 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 2:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        fightCamSetMode((void *) *a, *b);
+        fightCamSetMode((FightCam *) *a, *b);
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
@@ -411,47 +412,49 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 4:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        fightCamRun((s32 *) *a, *b);
+        fightCamRun((FightCam *) *a, *b);
         break;
     case 5:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        fightCamApplyAll((char *) *a, (HSD_CObj *) *b);
+        fightCamApplyAll((FightCam *) *a, (HSD_CObj *) *b);
         break;
     case 6:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        fightCamPrint((u8 *) *a, *b);
+        fightCamPrint((FightCam *) *a, *b);
         break;
-    case 7:
+    case 7: {
+        FightCam *cam;
         p = scrGetOperand(script, thread, &a, p);
-        e = (char *)*a;
-        vecFromAnglesScaled((f32 *)(e + 0x158), (s32)(182.04445f * *(f32 *)(e + 0x114)), (s32)(182.04445f * *(f32 *)(e + 0x110)), *(f32 *)(e + 0x118));
-        if (*(s32 *)(e + 0x50) & 8) {
-            PSMTXMultVec((f32 (*)[4]) (e + 0x164), (Vec *) (e + 0x158), (Vec *) (e + 0x158));
+        cam = (FightCam *)*a;
+        vecFromAnglesScaled(&cam->work.x, (s32)(182.04445f * cam->eyeToAngle.y), (s32)(182.04445f * cam->eyeToAngle.x), cam->eyeToAngle.z);
+        if (cam->moveFlags & 8) {
+            PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->work);
         } else {
-            *(f32 *)(e + 0x158) = *(f32 *)(e + 0x170) + *(f32 *)(e + 0x158);
-            *(f32 *)(e + 0x15c) = *(f32 *)(e + 0x180) + *(f32 *)(e + 0x15c);
-            *(f32 *)(e + 0x160) = *(f32 *)(e + 0x190) + *(f32 *)(e + 0x160);
+            cam->work.x = cam->mtx[0][3] + cam->work.x;
+            cam->work.y = cam->mtx[1][3] + cam->work.y;
+            cam->work.z = cam->mtx[2][3] + cam->work.z;
         }
         break;
+    }
     case 8:
         p = scrGetOperand(script, thread, &a, p);
-        e = (char *)*a;
-        vecFromAnglesScaled((f32 *)(e + 0x158), (s32)(182.04445f * *(f32 *)(e + 0x120)), (s32)(182.04445f * *(f32 *)(e + 0x11c)), *(f32 *)(e + 0x124));
-        if (*(s32 *)(e + 0x50) & 0x80) {
-            PSMTXMultVec((f32 (*)[4]) (e + 0x164), (Vec *) (e + 0x158), (Vec *) (e + 0x158));
+        cam = (FightCam *)*a;
+        vecFromAnglesScaled(&cam->work.x, (s32)(182.04445f * cam->atToAngle.y), (s32)(182.04445f * cam->atToAngle.x), cam->atToAngle.z);
+        if (cam->moveFlags & 0x80) {
+            PSMTXMultVec(cam->mtx, (Vec *) &cam->work, (Vec *) &cam->work);
         } else {
-            *(f32 *)(e + 0x158) = *(f32 *)(e + 0x170) + *(f32 *)(e + 0x158);
-            *(f32 *)(e + 0x15c) = *(f32 *)(e + 0x180) + *(f32 *)(e + 0x15c);
-            *(f32 *)(e + 0x160) = *(f32 *)(e + 0x190) + *(f32 *)(e + 0x160);
+            cam->work.x = cam->mtx[0][3] + cam->work.x;
+            cam->work.y = cam->mtx[1][3] + cam->work.y;
+            cam->work.z = cam->mtx[2][3] + cam->work.z;
         }
         break;
     case 9:
-        e = (char *)thread->sp;
+        e = thread->sp;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         {
             f32 x = *b;
-            f32 y = *(s32 *)e;
-            f32 z = *(f32 *)(e + 4);
+            f32 y = e[0];
+            f32 z = *(f32 *)&e[1];
             w1[0] = x;
             w1[1] = y;
             w1[2] = z;
@@ -459,12 +462,12 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         thread->sp += 2;
         break;
     case 10:
-        e = (char *)thread->sp;
+        e = thread->sp;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         {
             f32 x = *b;
-            f32 y = *(s32 *)e;
-            f32 z = *(f32 *)(e + 4);
+            f32 y = e[0];
+            f32 z = *(f32 *)&e[1];
             w2[0] = x;
             w2[1] = y;
             w2[2] = z;
@@ -473,14 +476,14 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 11: {
         u32 *q = scrGetTwoOperands(script, thread, &a, &b, p);
-        e = (char *)*a;
-        *(s32 *)(e + 0x24) = *b;
-        *(s32 *)(e + 0x1C) = (s16)(*q >> 16);
-        *(s32 *)(e + 0x20) = (s16)*q;
-        if (*(s32 *)(e + 0x50) & 0x100) {
-            fightCamGetTargetMtx((f32 *) (e + 0x164), (CamTarget *) (*(s32 *)(e + 0x24)), *(s32 *)(e + 0x1C), *(s32 *)(e + 0x20), 1);
+        cam = (FightCam *)*a;
+        cam->chr = (Chr *) *b;
+        cam->joint = (s16)(*q >> 16);
+        cam->enemyJoint = (s16)*q;
+        if (cam->moveFlags & 0x100) {
+            fightCamGetTargetMtx((f32 *) cam->mtx, cam->chr, cam->joint, cam->enemyJoint, 1);
         } else {
-            fightCamGetTargetMtx((f32 *) (e + 0x164), (CamTarget *) (*(s32 *)(e + 0x24)), *(s32 *)(e + 0x1C), *(s32 *)(e + 0x20), 0);
+            fightCamGetTargetMtx((f32 *) cam->mtx, cam->chr, cam->joint, cam->enemyJoint, 0);
         }
         p = q + 1;
         break;
@@ -490,10 +493,10 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         editSetCamRot(script, thread, (f32 *) p);
         d = (f32 *)scrGetOperand(script, thread, &a, p);
         p = (u32 *)(d + 3);
-        e = (char *)*a;
-        *(f32 *)(e + 0x110) = -d[0];
-        *(f32 *)(e + 0x114) = -d[1];
-        *(f32 *)(e + 0x118) = 0.1 * d[2];
+        cam = (FightCam *)*a;
+        cam->eyeToAngle.x = -d[0];
+        cam->eyeToAngle.y = -d[1];
+        cam->eyeToAngle.z = 0.1 * d[2];
         break;
     }
     case 13: {
@@ -501,10 +504,10 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         editSetTarRot(script, thread, (f32 *) p);
         d = (f32 *)scrGetOperand(script, thread, &a, p);
         p = (u32 *)(d + 3);
-        e = (char *)*a;
-        *(f32 *)(e + 0x11C) = -d[0];
-        *(f32 *)(e + 0x120) = -d[1];
-        *(f32 *)(e + 0x124) = 0.1 * d[2];
+        cam = (FightCam *)*a;
+        cam->atToAngle.x = -d[0];
+        cam->atToAngle.y = -d[1];
+        cam->atToAngle.z = 0.1 * d[2];
         break;
     }
     case 14: {
@@ -512,11 +515,11 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         editMoveCam(script, thread, p);
         q = scrGetOperand(script, thread, &a, p);
         p = q + 2;
-        e = (char *)*a;
-        *(s32 *)(e + 0x5C) = (s16)(q[0] >> 16);
-        *(s32 *)(e + 0x64) = (s16)q[0];
-        *(s32 *)(e + 0x6C) = (s16)(q[1] >> 16);
-        *(s32 *)(e + 0x74) = (s16)q[1];
+        cam = (FightCam *)*a;
+        cam->eyeBegin = (s16)(q[0] >> 16);
+        cam->eyeEnd = (s16)q[0];
+        cam->eyeCurve = (s16)(q[1] >> 16);
+        cam->eyeTime = (s16)q[1];
         break;
     }
     case 15: {
@@ -524,17 +527,17 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         editMoveTar(script, thread, p);
         q = scrGetOperand(script, thread, &a, p);
         p = q + 2;
-        e = (char *)*a;
-        *(s32 *)(e + 0x60) = (s16)(q[0] >> 16);
-        *(s32 *)(e + 0x68) = (s16)q[0];
-        *(s32 *)(e + 0x70) = (s16)(q[1] >> 16);
-        *(s32 *)(e + 0x78) = (s16)q[1];
+        cam = (FightCam *)*a;
+        cam->atBegin = (s16)(q[0] >> 16);
+        cam->atEnd = (s16)q[0];
+        cam->atCurve = (s16)(q[1] >> 16);
+        cam->atTime = (s16)q[1];
         break;
     }
     case 16: {
         u32 *q = scrGetOperand(script, thread, &a, p);
-        e = (char *)*a;
-        if (*(u32 *)(e + 0x50) & *q) {
+        cam = (FightCam *)*a;
+        if (cam->moveFlags & *q) {
             p = 0;
         } else {
             p = q + 1;
@@ -546,10 +549,10 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         editSetCamRot(script, thread, (f32 *) p);
         d = (f32 *)scrGetOperand(script, thread, &a, p);
         p = (u32 *)(d + 3);
-        e = (char *)*a;
-        *(f32 *)(e + 0x128) = -d[0];
-        *(f32 *)(e + 0x12C) = -d[1];
-        *(f32 *)(e + 0x130) = 0.1 * d[2];
+        cam = (FightCam *)*a;
+        cam->eyeFromAngle.x = -d[0];
+        cam->eyeFromAngle.y = -d[1];
+        cam->eyeFromAngle.z = 0.1 * d[2];
         break;
     }
     case 18: {
@@ -557,10 +560,10 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         editSetTarRot(script, thread, (f32 *) p);
         d = (f32 *)scrGetOperand(script, thread, &a, p);
         p = (u32 *)(d + 3);
-        e = (char *)*a;
-        *(f32 *)(e + 0x134) = -d[0];
-        *(f32 *)(e + 0x138) = -d[1];
-        *(f32 *)(e + 0x13C) = 0.1 * d[2];
+        cam = (FightCam *)*a;
+        cam->atFromAngle.x = -d[0];
+        cam->atFromAngle.y = -d[1];
+        cam->atFromAngle.z = 0.1 * d[2];
         break;
     }
     case 19:
@@ -584,19 +587,19 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        stageInit((s32 *) *a, *b);
+        stageInit((Stage *) *a, *b);
         break;
     case 1:
         p = scrGetOperand(script, thread, &a, p);
-        stageFree((u32 *) *a);
+        stageFree((Stage *) *a);
         break;
     case 2:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        stageUpdateWalls((u8 *) *a, *b);
+        stageUpdateWalls((Stage *) *a, *b);
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        stageCheckValues((Obj48BA8 *) *a, *b);
+        stageCheckValues((Stage *) *a, *b);
         break;
     case 4: {
         u32 n = (u8)(*p >> 8);
@@ -608,13 +611,13 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
         s32 *q;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         q = thread->sp;
-        stageDamageWalls((ArO *) *a, *b, *q);
+        stageDamageWalls((Stage *) *a, *b, *q);
         thread->sp += 1;
         break;
     }
     case 6:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        stageSetWalls((u8 *) *a, *b);
+        stageSetWalls((Stage *) *a, *b);
         break;
     case 7:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
@@ -622,7 +625,7 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 8:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fn_80047FB8((s32 *) *a, *b);
+        r = fn_80047FB8((Stage *) *a, *b);
         break;
     case 9:
         p = scrGetTwoOperands(script, thread, &a, &b, p);

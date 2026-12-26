@@ -174,7 +174,7 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
     case 0x1FF:
         dbgPrintf("\n");
         dbgPrintMemory();
-        dbgPrintf("MEMORY : %d %d\n", heapCountUsed((Heap *) ((s32)mainHeap)), heapCountFree((Heap *) mainHeap));
+        dbgPrintf("MEMORY : %d %d\n", heapCountUsed(&mainHeap), heapCountFree(&mainHeap));
         dbgPrintf("TASK   : %d\n", taskGetCount());
         dbgPrintf("FCACHE : %d\n", fcacheGetCount());
         for (i = 0; i < 4; i++) {

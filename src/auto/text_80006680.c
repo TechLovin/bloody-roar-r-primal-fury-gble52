@@ -9,7 +9,7 @@
 #include "dolphin/vi.h"
 #include "math.h"
 
-char mainHeap[24];
+Heap mainHeap;
 static s32 sysHeapStart;
 
 void sysInitOS(void) {
@@ -24,7 +24,7 @@ void mainReset(void) {
 
 void sysHeapInit(s32 arg0) {
     sysHeapStart = (s32) OSAllocFromArenaLo(arg0, 4);
-    heapInit((Hdr *) mainHeap, (Blk *) sysHeapStart, arg0);
+    heapInit(&mainHeap, (HeapBlk *) sysHeapStart, arg0);
     OSGetArenaLo();
     OSGetArenaHi();
 }

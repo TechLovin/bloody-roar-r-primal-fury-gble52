@@ -148,7 +148,7 @@ Motion *motCreate(Model *model, s32 count, s32 bankCount) {
     off1 = count * sizeof(Motion);
     off2 = bankCount * sizeof(MotBank *) + 0xF;
     off2 = (off1 + off2) & ~0xF;
-    r = (Motion *) (heapAlloc((Blk **) mainHeap, size + off2));
+    r = (Motion *) (heapAlloc(&mainHeap, size + off2));
     p = r;
     tracks = (MotTrack *)((char *)r + off2);
     banks = (MotBank **)((char *)r + off1);
@@ -178,7 +178,7 @@ Motion *motCreate(Model *model, s32 count, s32 bankCount) {
 
 void motFree(Motion *motions) {
     if (motions != NULL) {
-        heapFree((Blk **) mainHeap, motions);
+        heapFree(&mainHeap, motions);
     }
 }
 

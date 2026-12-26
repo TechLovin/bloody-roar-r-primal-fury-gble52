@@ -16,19 +16,16 @@
 #include "auto/text_800813F0.h"
 #include "auto/text_800B083C.h"
 
-typedef struct B87130_E { u32 cpuFlags; u32 autoFlags; u8 p8[3]; u8 escapeCount; u8 pC[8]; s32 keys; u8 p18[2]; s16 frames; } B87130_E;
 /* One branch of a random or level choice: weight in bits 8-15, target offset. */
 typedef struct SeqBranch { u32 weight; u32 ofs; } SeqBranch;
-typedef struct SeqBuf { u32 f0; void *f4; s32 f8; } SeqBuf;
 /* Debug menu state, set up by testMenuInit and drawn by its callback. */
 typedef struct CpuDebugMenu {
     u8 p0[8]; s16 x; s16 y; s32 fC; u32 page; u32 flags; s32 value; s32 col; s32 row; u8 p24[0x60];
     f32 *range; u8 p88[0xC]; u8 *bytes; s16 *shorts; void *params; f32 *floats; void (*draw)(int);
 } CpuDebugMenu;
-typedef struct S836 { u32 cpuFlags; u32 autoFlags; s16 state; u8 guardCount; u8 padB[9]; u32 keys; s16 keyTime; s16 frames; s16 waitTime; s16 waitHalf; s16 enemyAct; s16 rangeKind; u16 tableFlags; u8 pad26[0xA]; f32 *range; s16 *waitTable; u8 *reactTable; u8 *guardTable; u8 *hguardTable; u8 *ukemiTable; u8 *escapeTable; u8 *fescapeTable; u8 *leverTable; u8 *throwTable; u8 *ukemiAtkTable; SeqBuf keyRec; } S836;
 s32 cpuDebugMenuRun();
 
-void *cpuGetRate(S836 *a, s32 mode);
+void *cpuGetRate(Cpu *a, s32 mode);
 void cpuDecide(Script *ctx, ScrThread *task);
 /* start and end of a waiting time, one pair per CPU level */
 typedef struct WaitRange { u16 min; u16 max; } WaitRange;
@@ -98,10 +95,10 @@ static inline s32 cpuGetInputBits(Chr *p) {
 /* Runs one word of a CPU opponent's script; returns the next one, or NULL to wait for the next frame. */
 u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
     u32 op = *p;
-    S836 *e = (S836 *)ctx->globals;
+    Cpu *e = (Cpu *)ctx->globals;
     Chr *me = SCR_MAIN(ctx)->chr;
     Chr *you = me->enemy;
-    SeqBuf *buf = &e->keyRec;
+    KeyRec *buf = &e->keyRec;
     s32 *val;
     s32 *arg;
     u32 bits;
@@ -145,7 +142,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         for (i = 0, sum = 0; i < n; i++) {
             sum += SEQ_ARG(p[i * 2]) * 10;
         }
-        r = cpuRandRange((LcgObj *)e, 0, sum);
+        r = cpuRandRange(e, 0, sum);
         for (i = 0; (r -= SEQ_ARG(p[i * 2]) * 10) >= 0; i++) {
         }
         if (p[i * 2 + 1] != 0) {
@@ -186,7 +183,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
             SEQ_BONUS(bonus, w);
             sum += (bonus + SEQ_ARG(w)) * 10;
         }
-        r = cpuRandRange((LcgObj *)e, 0, sum);
+        r = cpuRandRange(e, 0, sum);
         i = 0;
         do {
             w = p[i * 2];
@@ -240,7 +237,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         for (i = 0, sum = 0; i < n; i++) {
             sum += SEQ_ARG(p[i * 2]) * 10;
         }
-        r = cpuRandRange((LcgObj *)e, 0, sum);
+        r = cpuRandRange(e, 0, sum);
         for (i = 0; (r -= SEQ_ARG(p[i * 2]) * 10) >= 0; i++) {
         }
         SEQ_PUSH(p + n * 2);
@@ -284,7 +281,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
             SEQ_BONUS(bonus, w);
             sum += (bonus + SEQ_ARG(w)) * 10;
         }
-        r = cpuRandRange((LcgObj *)e, 0, sum);
+        r = cpuRandRange(e, 0, sum);
         i = 0;
         do {
             w = p[i * 2];
@@ -339,7 +336,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
             bits |= (s16)(p[1] >> 16);
             if (!(e->cpuFlags & 2) && !(me->stateFlags & 0x400) && !(you->stateFlags & 0x400) && !(you->attackFlags & 0x20000)
                 && (you->actionFlags & 0x80000000) && me->enemyDist < 40.0 && you->attackDelay <= you->rate && you->attackDelay >= 0) {
-                int r = lcgNext((LcgObj *)e) & 0xFF;
+                int r = lcgNext(e) & 0xFF;
                 if ((s32)cpuGetRate(e, 1) > r) {
                     e->cpuFlags |= 2;
                 }
@@ -363,9 +360,9 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
     case 0x22:
         if (e->keyTime == 0) {
             int lack = 0x100 - gameWork.fight->difficulty;
-            int r = lcgNext((LcgObj *)e) & 0xFF;
-            r += lcgNext((LcgObj *)e) & 0xFF;
-            r += lcgNext((LcgObj *)e) & 0xFF;
+            int r = lcgNext(e) & 0xFF;
+            r += lcgNext(e) & 0xFF;
+            r += lcgNext(e) & 0xFF;
             e->keyTime = lack * r / 0x2000 + 1;
         }
         if (--e->keyTime <= 0) {
@@ -430,7 +427,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         break;
     case 0x31:
         if (e->keyTime == 0) {
-            e->keyTime = ((lcgNext((LcgObj *)e) & 0xFF) * SEQ_ARG(op) >> 8) + 1;
+            e->keyTime = ((lcgNext(e) & 0xFF) * SEQ_ARG(op) >> 8) + 1;
         }
         if (--e->keyTime <= 0) {
             e->keyTime = 0;
@@ -442,9 +439,9 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
     case 0x32:
         if (e->keyTime == 0) {
             int lack = 0x100 - gameWork.fight->difficulty;
-            int r = lcgNext((LcgObj *)e) & 0xFF;
-            r += lcgNext((LcgObj *)e) & 0xFF;
-            r += lcgNext((LcgObj *)e) & 0xFF;
+            int r = lcgNext(e) & 0xFF;
+            r += lcgNext(e) & 0xFF;
+            r += lcgNext(e) & 0xFF;
             e->keyTime = lack * r / 0x2000 + 1;
         }
         if (--e->keyTime <= 0) {
@@ -474,7 +471,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
     }
     case 0x35:
         if (e->keyTime == 0) {
-            e->keyTime = (s16)((((gameWork.fight->difficulty >> 4) * (lcgNext((LcgObj *)e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
+            e->keyTime = (s16)((((gameWork.fight->difficulty >> 4) * (lcgNext(e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
         }
         if (--e->keyTime <= 0) {
             e->keyTime = 0;
@@ -1002,7 +999,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         break;
     case 0xE2:
         cpuInitTask(ctx, (char *)e);
-        keyRecClear((BufState *) buf);
+        keyRecClear(buf);
         p++;
         break;
     case 0xE3:
@@ -1012,7 +1009,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         p = scrGetOperand(ctx, task, &val, p);
         break;
     case 0xE5: {
-        s32 bits = keyRecRead((Seq800B *) buf) & 0xFFFF;
+        s32 bits = keyRecRead(buf) & 0xFFFF;
         if (*p & 0xFF) {
             if (bits != 0xFFFF) {
                 e->keys |= bits;
@@ -1039,25 +1036,25 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         int mode = seqGetArg(op);
         p = scrGetOperand(ctx, task, &val, p);
         if (mode == 2) {
-            if (buf->f4 != NULL) {
-                heapFree((Blk **) mainHeap, buf->f4);
-                buf->f4 = NULL;
-                buf->f8 = 0;
+            if (buf->data != NULL) {
+                heapFree(&mainHeap, buf->data);
+                buf->data = NULL;
+                buf->size = 0;
             }
         } else {
-            keyRecAlloc((BufState *) buf, *val, 0, mode);
+            keyRecAlloc(buf, *val, 0, mode);
         }
         break;
     }
     case 0xE9:
         if ((u8)op == 2) {
-            keyRecFlagsAnd((s32 *) buf, 0xEFFFFFFF);
+            keyRecFlagsAnd(buf, 0xEFFFFFFF);
         } else if ((u8)op != 0) {
-            keyRecFinish((BufState *) buf);
+            keyRecFinish(buf);
         } else if (SEQ_ARG(op) != 0) {
-            task->cond = keyRecWrite((RunBuf *) buf, you->padHeld);
+            task->cond = keyRecWrite(buf, you->padHeld);
         } else {
-            task->cond = keyRecWrite((RunBuf *) buf, me->padHeld);
+            task->cond = keyRecWrite(buf, me->padHeld);
         }
         p++;
         break;
@@ -1080,7 +1077,7 @@ u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
         break;
     }
     case 0xEC: {
-        B87130_E *other = you->cpu;
+        Cpu *other = you->cpu;
         if (other != NULL) {
             if (SEQ_ARG(op) != 0) {
                 e->keys = inputMapMirror(me, me, e->keys);
@@ -1206,7 +1203,7 @@ void cpuInitTables(void *unused, void **p) {
     p[0x16] = cpuUkemiAtkTable;
 }
 
-void *cpuGetRate(S836 *a, s32 mode) {
+void *cpuGetRate(Cpu *a, s32 mode) {
     switch (mode) {
     case 1:
         if (a->tableFlags & 1) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
@@ -1242,7 +1239,7 @@ void *cpuGetRate(S836 *a, s32 mode) {
 void cpuDecide(Script *ctx, ScrThread *task) {
     Chr *me = SCR_MAIN(ctx)->chr;
     Chr *you = me->enemy;
-    S836 *e = (S836 *)ctx->globals;
+    Cpu *e = (Cpu *)ctx->globals;
     s32 *acts;
     s32 keys;
     u32 flags;
@@ -1270,7 +1267,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
             WaitRange *wait = (WaitRange *)e->waitTable;
             int level = gameWork.fight->difficulty >> 4;
             int min = wait[level].min;
-            i = min + (wait[level].max - min + 1) * (u8)lcgNext((LcgObj *)e) / 256;
+            i = min + (wait[level].max - min + 1) * (u8)lcgNext(e) / 256;
             e->waitTime = i;
         }
         e->waitHalf = e->waitTime >> 1;
@@ -1285,7 +1282,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
         }
         if ((flags & 0x10000000) && !(flags & 0x400000)) {
             if ((you->actionFlags & 0x80000000) && you->attackDelay <= you->rate * 5 && you->attackDelay >= 0) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((s32)cpuGetRate(e, 1) > r) {
                     goto guard;
                 }
@@ -1303,19 +1300,19 @@ void cpuDecide(Script *ctx, ScrThread *task) {
                 if (!(e->cpuFlags & 0x80)) {
                     hit = 1;
                 } else if (you->action == 0x186) {
-                    r = (u8)lcgNext((LcgObj *)e);
+                    r = (u8)lcgNext(e);
                     if ((s32)cpuGetRate(e, 0x80) / 2 > r) {
                         hit = 1;
                     }
                 } else {
-                    r = (u8)lcgNext((LcgObj *)e);
+                    r = (u8)lcgNext(e);
                     if ((s32)cpuGetRate(e, 0x80) > r) {
                         hit = 1;
                     }
                 }
             }
             if ((flags & 0x100000) && (me->effectFlags & 0x10)) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((s32)cpuGetRate(e, 0x80) > r) {
                     keys = 0x30;
                     break;
@@ -1339,7 +1336,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
         }
         if ((flags & 0x800) && (me->stateFlags & 0x40000)) {
             if ((you->actionFlags & 0x80000000) && you->attackAfter <= 0) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((s32)cpuGetRate(e, 2) > r) {
                     goto guard;
                 }
@@ -1350,12 +1347,12 @@ void cpuDecide(Script *ctx, ScrThread *task) {
                 keys = 0x82;
             }
             if (me->heightDiff < 17.0 && me->heightDiff > 0.5 && me->enemyDist < 20.0) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((s32)cpuGetRate(e, 0x100) > r) {
                     if (me->form != 0) {
-                        keys = cpuWakeKeys[lcgNext((LcgObj *)e) & 7];
+                        keys = cpuWakeKeys[lcgNext(e) & 7];
                     } else {
-                        keys = cpuWakeKeys[lcgNext((LcgObj *)e) & 3];
+                        keys = cpuWakeKeys[lcgNext(e) & 3];
                     }
                     if ((me->stateFlags & 0x400000) && (keys & 1)) {
                         keys &= ~1;
@@ -1383,11 +1380,11 @@ void cpuDecide(Script *ctx, ScrThread *task) {
         }
         if ((you->actionFlags & 0x80000000) && ((you->attackFlags & 0x02000000) || me->enemyDist < 40.0)) {
             if (!(you->attackFlags & 2) && you->attackAfter <= 0) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((s32)cpuGetRate(e, 1) <= r) {
                     goto no_action;
                 }
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((s32)cpuGetRate(e, 2) > r && (!(you->stateFlags & 0x400) || (you->actionFlags & 0x80000))) {
                     goto guard;
                 }
@@ -1431,7 +1428,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
             if (me->actionFlags & 0x10) {
                 keys = 8;
             } else if (you->attackDelay < you->rate * 14 && you->attackDelay > you->rate * 5) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if (r < 0x10) {
                     keys = 8;
                 }
@@ -1456,19 +1453,19 @@ void cpuDecide(Script *ctx, ScrThread *task) {
             if ((me->actionFlags & 0x400000) && you->attackDelay <= you->rate * 2 && me->enemyDist < 35.0
                 && (you->attackDelay > 0 || (you->attackAfter < 0 && !(you->attackTime & (you->rate * 4))))) {
                 if (me->stateFlags & 0x80) {
-                    r = (u8)lcgNext((LcgObj *)e);
+                    r = (u8)lcgNext(e);
                     if ((s32)cpuGetRate(e, 0x20) > r && you->attackPower != 0) {
                         keys = 0x200;
                     }
                 } else {
-                    r = (u8)lcgNext((LcgObj *)e);
+                    r = (u8)lcgNext(e);
                     if ((s32)cpuGetRate(e, 0x10) > r && you->attackPower != 0) {
                         keys = 0x200;
                     }
                 }
             }
             if ((you->attackFlags & 0x20000) && me->enemyDist < 40.0) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((s32)cpuGetRate(e, 4) > r && you->attackDelay <= you->rate * 2) {
                     if (me->chrFlags & 1) {
                         keys |= 0x80;
@@ -1483,12 +1480,12 @@ void cpuDecide(Script *ctx, ScrThread *task) {
         } else {
             if (you->attackDelay <= you->rate * 2 && me->enemyDist < 35.0) {
                 if (me->stateFlags & 0x80) {
-                    r = (u8)lcgNext((LcgObj *)e);
+                    r = (u8)lcgNext(e);
                     if ((s32)cpuGetRate(e, 0x20) > r && you->attackPower != 0) {
                         keys = 0x200;
                     }
                 } else if (!(e->cpuFlags & 0x400) || (you->attackFlags & 0xC0)) {
-                    r = (u8)lcgNext((LcgObj *)e);
+                    r = (u8)lcgNext(e);
                     if ((s32)cpuGetRate(e, 0x10) > r && you->attackPower != 0) {
                         keys = 0x200;
                     }
@@ -1503,7 +1500,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
                         keys = 0x208;
                     }
                 } else if (you->attackDelay > you->rate * 5) {
-                    if (gameWork.fight->difficulty / 12 > (u8)lcgNext((LcgObj *)e)) {
+                    if (gameWork.fight->difficulty / 12 > (u8)lcgNext(e)) {
                         e->cpuFlags |= 0x400;
                         keys = 0x208;
                     }
@@ -1519,7 +1516,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
                     }
                 }
             } else if ((you->attackFlags & 0x20000) && you->attackDelay >= 0) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((s32)cpuGetRate(e, 4) > r && ((you->attackFlags & 0x02000000) || me->enemyDist < 40.0)) {
                     e->cpuFlags |= 0x100;
                     goto guard_throw;
@@ -1528,7 +1525,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
         }
         if (e->cpuFlags & 0x20) {
             if (e->cpuFlags & 0x40) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((e->guardCount - 5) * 3 > r) {
                     goto no_action;
                 }
@@ -1579,8 +1576,8 @@ void cpuDecide(Script *ctx, ScrThread *task) {
         e->rangeKind = i;
         {
             int lack = 0x100 - gameWork.fight->difficulty;
-            int sum = lcgNext((LcgObj *)e) & 0xFF;
-            sum += lcgNext((LcgObj *)e) & 0xFF;
+            int sum = lcgNext(e) & 0xFF;
+            sum += lcgNext(e) & 0xFF;
             e->waitTime = lack * sum / 0x2000;
         }
         e->cpuFlags &= ~0x102;
@@ -1600,14 +1597,14 @@ void cpuDecide(Script *ctx, ScrThread *task) {
                         keys |= 0x82;
                     }
                 } else if ((you->attackFlags & 0x20000) && you->attackDelay >= 0) {
-                    r = (u8)lcgNext((LcgObj *)e);
+                    r = (u8)lcgNext(e);
                     if ((s32)cpuGetRate(e, 4) > r) {
                         e->cpuFlags |= 0x100;
                         goto act_throw;
                     }
                 }
             } else {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((s32)cpuGetRate(e, 1) > r) {
                     if (me->enemyDist < e->range[1]) {
                         e->cpuFlags |= 2;
@@ -1660,9 +1657,9 @@ void cpuDecide(Script *ctx, ScrThread *task) {
             e->state = 0;
         }
         if ((you->actionFlags & 0x80000000) && !(me->stateFlags & 0x400) && !(you->stateFlags & 0x400) && you->attackAfter <= 0) {
-            r = (u8)lcgNext((LcgObj *)e);
+            r = (u8)lcgNext(e);
             if ((s32)cpuGetRate(e, 1) > r && e->enemyAct == 3 && !(me->actionFlags & 0x10000000) && me->enemyDist < e->range[1]) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if ((s32)cpuGetRate(e, 2) > r) {
                     e->cpuFlags |= 0x10;
                     goto guard;
@@ -1699,7 +1696,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
         e->guardCount = 0;
         e->cpuFlags &= ~0x40;
         e->state = 6;
-        r = (u8)lcgNext((LcgObj *)e);
+        r = (u8)lcgNext(e);
         if (r < 0x20) {
             e->cpuFlags |= 4;
         } else {
@@ -1713,7 +1710,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
         }
         if (!(me->actionFlags & 0x30000)) {
             if (me->enemyDist < 40.0) {
-                r = (u8)lcgNext((LcgObj *)e);
+                r = (u8)lcgNext(e);
                 if (r < 0xC0) {
                     e->enemyAct = 4;
                     goto act;
@@ -1729,7 +1726,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
             break;
         }
         if (me->downTime == 0) {
-            r = (u8)lcgNext((LcgObj *)e);
+            r = (u8)lcgNext(e);
             if (r < 0x20) {
                 keys = 1;
             } else if (r < 0x40) {
@@ -1740,7 +1737,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
                 keys = 8;
             }
         } else {
-            r = (u8)lcgNext((LcgObj *)e);
+            r = (u8)lcgNext(e);
             if ((e->cpuFlags & 4) && me->enemyDist < 40.0) {
                 if ((gameWork.fight->difficulty + 0x80) / 2 > r) {
                     keys = 0x20;
@@ -1763,7 +1760,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
         }
         switch (e->waitTime) {
         case 0:
-            r = (u8)lcgNext((LcgObj *)e);
+            r = (u8)lcgNext(e);
             if ((s32)cpuGetRate(e, 0x40) < r) {
                 break;
             }
@@ -1776,7 +1773,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
             e->cpuFlags ^= 0x4000;
             break;
         default:
-            r = (u8)lcgNext((LcgObj *)e);
+            r = (u8)lcgNext(e);
             if (r < 0x40) {
                 e->waitTime = 1;
             } else {
@@ -1792,10 +1789,10 @@ void cpuDecide(Script *ctx, ScrThread *task) {
             break;
         }
         if ((me->actionFlags & 0x8000) && me->ukemiTime <= 0) {
-            r = (u8)lcgNext((LcgObj *)e);
+            r = (u8)lcgNext(e);
             if ((s32)cpuGetRate(e, 8) > r
                 && (!(you->actionFlags & 0x80000000) || you->attackDelay > you->rate * 5 || you->attackAfter > you->rate * 32)) {
-                keys = cpuAirKeys[lcgNext((LcgObj *)e) & 7];
+                keys = cpuAirKeys[lcgNext(e) & 7];
                 e->state = 0;
             }
         }
@@ -1818,7 +1815,7 @@ void cpuDecide(Script *ctx, ScrThread *task) {
 
 void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
     Chr *o = SCR_MAIN(arg0)->chr;
-    S836 *e = (S836 *)arg0->globals;
+    Cpu *e = (Cpu *)arg0->globals;
     s32 i;
     s32 cur;
 
@@ -2444,7 +2441,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
 }
 
 /* One frame of the debug menu: page selection, or editing the open page. */
-static inline void cpuDebugMenuUpdate(CpuDebugMenu *m, S836 *e) {
+static inline void cpuDebugMenuUpdate(CpuDebugMenu *m, Cpu *e) {
     if (!(m->flags & 1)) {
         testMenuDraw((u8 *) m);
         if (padAdjustWrapV((s32 *) &m->page, 1, 0x10) != 0) {
@@ -2599,7 +2596,7 @@ s32 cpuDebugMenuRun(Script *arg0) {
     CpuDebugMenu menu;
     CpuDebugMenu *m = &menu;
     Chr *o = SCR_MAIN(arg0)->chr;
-    S836 *e = (S836 *)arg0->globals;
+    Cpu *e = (Cpu *)arg0->globals;
     s32 side = o->index;
     s32 x = side * 0x140 + 8;
 
@@ -2619,7 +2616,7 @@ s32 cpuDebugMenuRun(Script *arg0) {
 void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2) {
     Chr *p = SCR_MAIN(arg0)->chr;
     Chr *c = p->enemy;
-    B87130_E *e = (B87130_E *)arg0->globals;
+    Cpu *e = (Cpu *)arg0->globals;
     s32 var;
     s32 cnt;
     s32 cond;
@@ -2654,7 +2651,7 @@ void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2) {
                     if (!(c->actionFlags & 0x20000000) && p->throwTime == 0x800) {
                         e->escapeCount++;
                         if (cnt == 5) {
-                            cond = ((lcgNext((LcgObj *)e) & 0xFF) < 0x40) ? 1 : 0;
+                            cond = ((lcgNext(e) & 0xFF) < 0x40) ? 1 : 0;
                         } else {
                             cond = (cnt <= e->escapeCount) ? 1 : 0;
                         }
@@ -2671,7 +2668,7 @@ void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2) {
                                 e->escapeCount++;
                                 e->autoFlags |= 0x40000000;
                                 if (cnt == 5) {
-                                    cond = ((lcgNext((LcgObj *)e) & 0xFF) < 0x80) ? 1 : 0;
+                                    cond = ((lcgNext(e) & 0xFF) < 0x80) ? 1 : 0;
                                 } else {
                                     cond = (cnt <= e->escapeCount) ? 1 : 0;
                                 }
@@ -2749,9 +2746,9 @@ void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2) {
                 if (p->heightDiff > 0.5) {
                     if (p->heightDiff < 18.5 && (p->stateFlags & 0x4000)) {
                         if (p->form != 0) {
-                            var = cpuWakeKeys[lcgNext((LcgObj *)e) & 7];
+                            var = cpuWakeKeys[lcgNext(e) & 7];
                         } else {
-                            var = cpuWakeKeys[lcgNext((LcgObj *)e) & 3];
+                            var = cpuWakeKeys[lcgNext(e) & 3];
                         }
                     }
                 } else {

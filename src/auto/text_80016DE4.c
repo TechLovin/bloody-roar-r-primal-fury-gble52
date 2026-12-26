@@ -108,7 +108,7 @@ static inline void init_node(ColSet *p, ColSet *h, s32 *cnt) {
 ColSet *colSetCreate(s32 arg0, ColList *arg1) {
     ColSet *p;
     s32 i;
-    p = (ColSet *) (heapAlloc((Blk **) mainHeap, arg0 * sizeof(ColShape) + sizeof(ColSet)));
+    p = (ColSet *) (heapAlloc(&mainHeap, arg0 * sizeof(ColShape) + sizeof(ColSet)));
     if (p == NULL) return NULL;
     init_node(p, (ColSet *)arg1, &arg1->count);
     p->count = arg0;
@@ -126,7 +126,7 @@ ColSet *colSetCreate(s32 arg0, ColList *arg1) {
 ColSet *colSetCreateIn(s32 arg0, ColList *arg1) {
     ColSet *p;
     s32 i;
-    p = (ColSet *) (heapAlloc((Blk **) mainHeap, arg0 * sizeof(ColShape) + sizeof(ColSet)));
+    p = (ColSet *) (heapAlloc(&mainHeap, arg0 * sizeof(ColShape) + sizeof(ColSet)));
     if (p == NULL) return NULL;
     p->unk20 = 0;
     p->unk28 = 0;
@@ -149,7 +149,7 @@ ColSet *colSetCreateIn(s32 arg0, ColList *arg1) {
 
 void colSetFree(ColSet *arg0, ColList *arg1) {
     unlink_node(arg0, &arg1->count);
-    heapFree((Blk **) mainHeap, arg0);
+    heapFree(&mainHeap, arg0);
 }
 
 void colSetEnable(ColSet *set, s32 mode) {

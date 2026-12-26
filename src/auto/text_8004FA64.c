@@ -81,7 +81,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
         ScrTask *r;
         viewCamCreate();
         viewLightCreate(0, 0, 0);
-        gameWork.fight = (FightWork *)heapAlloc((Blk **) mainHeap, sizeof(FightWork));
+        gameWork.fight = (FightWork *)heapAlloc(&mainHeap, sizeof(FightWork));
         memset(gameWork.fight, 0, sizeof(FightWork));
         r = scrCreate((s32)"game/player00", 0xC, 0);
         if (r != 0) {
@@ -172,7 +172,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     case 0xF1:
         viewCamFree();
         viewLightFree();
-        heapFree((Blk **) mainHeap, (void *) ((s32)gameWork.fight));
+        heapFree(&mainHeap, (void *) ((s32)gameWork.fight));
         taskDelete(self);
         break;
     }

@@ -143,7 +143,7 @@ s32 fileLoadAlloc(s32 arg0) {
     if (size == 0) {
         return 0;
     }
-    buf = heapAlloc((Blk **) mainHeap, size);
+    buf = heapAlloc(&mainHeap, size);
     if (buf == 0) {
         return 0;
     }
@@ -160,7 +160,7 @@ s32 fileLoadAllocEnd(s32 arg0) {
     if (size == 0) {
         return 0;
     }
-    buf = (s32) heapAllocEnd((Heap *) mainHeap, size);
+    buf = (s32) heapAllocEnd(&mainHeap, size);
     if (buf == 0) {
         return 0;
     }
@@ -210,7 +210,7 @@ s32 F_IsFile(s32 arg0) {
     if (temp_r3 == -1) {
         return -1;
     }
-    if (packIsFile(arg0) == 0) {
+    if (packIsFile((const char *) arg0) == 0) {
         return 0;
     }
     if (aramFileIsFile((char *) arg0) == 0) {
@@ -245,7 +245,7 @@ s32 F_GetLength(s32 arg0) {
     if (t == -1) {
         return 0;
     }
-    r = packGetLength(arg0);
+    r = packGetLength((const char *) arg0);
     if (r != 0) {
         return r;
     }

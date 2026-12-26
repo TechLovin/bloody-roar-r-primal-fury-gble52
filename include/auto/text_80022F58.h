@@ -5,23 +5,6 @@
 
 typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
 
-/* The stage data of a fight, as far as the collision and replay code reads it. */
-typedef struct GStStage {
-    u32 flags;
-    u8 pad4[8];
-    struct ScrTask *script;
-    u8 pad10[0x28];
-    s32 wallCount;
-    void *walls;
-    s32 chunkCount;
-    void *chunks;
-    struct ColSet *sets[2];
-    u8 pad50[0x18];
-    f32 groundY;
-    u8 pad6C[0x10];
-    f32 centerMtx[3][4];
-} GStStage;
-
 /* Work of the running fight or select screen. */
 typedef struct FightWork {
     u32 flags;
@@ -33,12 +16,12 @@ typedef struct FightWork {
     s32 round;
     s32 difficulty;
     u8 pad20[0xC];
-    GStStage *stage;
-    struct Camera430E8 *camera;
+    struct Stage *stage;
+    struct FightCam *camera;
     s32 msg;
     s32 msgArg;
     s32 unk3C;
-    u8 pad40[4];
+    s32 unk40;
     s32 unk44;
     f32 unk48[4];
     u8 pad58[0xF0];

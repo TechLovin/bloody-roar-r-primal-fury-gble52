@@ -152,7 +152,7 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     FxOwner *obj;
     s32 i;
     s32 j;
-    s32 list;
+    void **list;
 
     if (arg2 > 8) return 0;
     if (arg3 > 8) return 0;
@@ -169,7 +169,7 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         trees[i]->flags &= ~1;
     }
     list = fxTaskPool;
-    obj = (void *) taskCreateFromPool(arg4, (s32) fxTask, (AllocNode **) list);
+    obj = (void *) taskCreateFromPool(arg4, fxTask, list);
     if (obj == 0) {
         fx_release_trees(trees, arg3);
         return 0;
@@ -221,7 +221,7 @@ u8 *fxCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     if (arg1 > 8) return 0;
     if (arg2 > 8) return 0;
-    obj = (void *) taskCreateFromPool(arg3, (s32) ((void *)fxTask), (AllocNode **) fxTaskPool);
+    obj = (void *) taskCreateFromPool(arg3, fxTask, fxTaskPool);
     if (obj == 0) return 0;
     memset(obj, 0, 0x70);
     for (i = 0; i < arg1 + 1; i++) {
@@ -4637,13 +4637,6 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
     return arg2;
 }
 
-typedef struct D8Bolt {
-    u8 pad0[0x14];
-    s32 unk14; f32 width; f32 unk1C; u8 pad20[0xC];
-    s16 maxPoints; s32 step; f32 unk34; f32 length; f32 branchRate; u8 pad40[0x40];
-    f32 bendAngle; s16 shots; s16 interval; s16 pad88; s16 fadeTime; s16 perShot;
-} D8Bolt;
-
 static inline void d8_vec_sub(D4Vec *a, D4Vec *b, D4Vec *out) {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
@@ -4755,27 +4748,27 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
     case 4: {
         s32 tex;
         u8 *jobj;
-        D8Bolt *e;
+        FxBolt *e;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         tex = txgLoad((s32) ("chr/cmn/1100"), 0);
         jobj = obj->slots[*a]->model->joints[arg2[0]].jobj;
-        e = (D8Bolt *) fxBoltCreate(0x420001, NULL, tex, (u32) (jobj + 0x44), 0);
+        e = fxBoltCreate(0x420001, NULL, (Txg *) tex, (MtxPtr) (jobj + 0x44), NULL);
         if (e != NULL) {
-            e->unk14 = boltImages[arg2[1]];
-            e->width = boltTexStarts[arg2[1]];
-            e->unk1C = boltTexSpeeds[arg2[1]];
+            e->image = boltImages[arg2[1]];
+            e->texStart = boltTexStarts[arg2[1]];
+            e->texSpeed = boltTexSpeeds[arg2[1]];
             e->shots = (s16)arg2[2];
             e->perShot = (s16)arg2[3];
-            e->maxPoints = (s16)arg2[4];
-            e->step = arg2[5];
+            e->param.maxPoints = (s16)arg2[4];
+            e->param.step = arg2[5];
             e->interval = (s16)arg2[6];
             e->fadeTime = (s16)arg2[7];
-            e->unk34 = ((f32 *)arg2)[8];
-            e->length = ((f32 *)arg2)[9];
+            e->param.width = ((f32 *)arg2)[8];
+            e->param.length = ((f32 *)arg2)[9];
             e->bendAngle = ((f32 *)arg2)[10];
-            e->branchRate = ((f32 *)arg2)[11];
+            e->param.branchRate = ((f32 *)arg2)[11];
         }
-        *(D8Bolt **)(arg1 + 0x5C) = e;
+        *(FxBolt **)(arg1 + 0x5C) = e;
         arg2 += 12;
         break;
     }

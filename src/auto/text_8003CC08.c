@@ -334,7 +334,7 @@ void chrDebugPrint(Chr *arg0) {
             fightPrint((s32 *) gameWork.fight, 0);
         }
         if (arg0->index == 1) {
-            fightCamPrint((u8 *) gameWork.fight->camera, 0);
+            fightCamPrint(gameWork.fight->camera, 0);
         }
         break;
     case 2:
@@ -413,7 +413,7 @@ void chrFree(Chr *obj) {
             modelFreeTree((Model *) obj->forms[i].model);
         }
         if (obj->forms[i].motion != 0) {
-            heapFree((Blk **) mainHeap, obj->forms[i].motion);
+            heapFree(&mainHeap, obj->forms[i].motion);
         }
         if (obj->forms[i].hitSetA != 0) {
             colSetFree(obj->forms[i].hitSetA, &btlHitWork[2]);

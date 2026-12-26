@@ -70,7 +70,7 @@ s32 sndLoadGroup(s32 arg0, s32 arg1) {
         return 0;
     }
     r27 = sndPushGroup(b, arg1, d, c, a);
-    heapFree((Blk **) mainHeap, (void *) d);
+    heapFree(&mainHeap, (void *) d);
     node = (s32 *)HSD_AudioMalloc(0x10);
     node[1] = a;
     node[2] = b;

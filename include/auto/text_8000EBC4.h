@@ -2,6 +2,7 @@
 #define AUTO_TEXT_8000EBC4_H
 
 #include "common.h"
+#include "auto/text_80007778.h"
 #include "sysdolphin/baselib/archive.h"
 #include "sysdolphin/baselib/fog.h"
 #include "sysdolphin/baselib/lobj.h"
@@ -23,26 +24,24 @@ typedef struct SceneData {
 typedef struct Asset {
     /* 0x00 */ u32 flags;
     /* 0x04 */ u32 unk4;
-    /* 0x08 */ void *unk8;
-    /* 0x0C */ void *prev;
-    /* 0x10 */ void *next;
+    /* 0x08 */ ListNode node;
     /* 0x14 */ char name[0x10];
     /* 0x24 */ HSD_Archive *archive;
     /* 0x28 */ SceneData *sceneData;
     /* 0x2C */ u32 jcv;
     /* 0x30 */ u32 motion;
     /* 0x34 */ u32 particles;
-    /* 0x38 */ u32 unk38;
-    /* 0x3C */ u32 unk3C;
-} Asset;
+    /* 0x38 */ u32 textures;
+    /* 0x3C */ u32 sequence;
+} Asset; /* size 0x40 */
 
 void assetInit(s32 arg0);
 s32 assetFreeByData(u32 arg0, u32 arg1);
 s32 assetFreeByName(s32 arg0, u32 arg1, u32 arg2);
 s32 assetFreeByFlags(u32 arg0, u32 arg1);
-u32 assetFree(u32 *arg0);
+u32 assetFree(Asset *asset);
 s32 assetSetDefaultFlags(s32 arg0);
-u32 *assetGetNth(u32 arg0, u32 arg1, s32 arg2);
+Asset *assetGetNth(u32 arg0, u32 arg1, s32 arg2);
 s32 assetGetCount(u32 arg0, u32 arg1);
 void assetCopyName(void *dst, const char *s);
 s32 assetCompareName(const char *entryName, const char *name);

@@ -33,15 +33,34 @@ typedef struct {
     char *reg_save_area;
 } VaList[1];
 
-typedef struct { char pad0[0x14]; u32 offset; char pad18[8]; } E20;
-typedef struct { s32 f0; s32 count; E20 *entries; } E4;
-typedef struct { s32 flags; E4 *archive; char pad8[0x80]; } E88;
-typedef struct { u8 pad0[0x14]; u32 offset; u32 packedSize; u32 size; } E5AC;
+/* A file in a pack. */
+typedef struct PackEntry {
+    /* 0x00 */ char name[0x10]; /* the last 15 characters of its path */
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u32 offset; /* a pointer once the whole pack is loaded */
+    /* 0x18 */ u32 packedSize;
+    /* 0x1C */ u32 size;
+} PackEntry; /* size 0x20 */
+
+/* The start of a pack (.fpk file). */
+typedef struct PackHeader {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ PackEntry *entries;
+    /* 0x0C */ s32 unkC;
+} PackHeader;
+
+/* An open pack. */
+typedef struct Pack {
+    /* 0x00 */ s32 flags; /* 0xF: how it was allocated, 0x100: only the table of files is loaded */
+    /* 0x04 */ PackHeader *archive;
+    /* 0x08 */ char name[0x80]; /* the last 127 characters of its path */
+} Pack;
 
 static s32 packMax;
 static s32 packCount;
-static E88 *packTable;
-static E88 *packFound;
+static Pack *packTable;
+static Pack *packFound;
 
 void packInit(s32 n) {
     s32 i;
@@ -53,21 +72,20 @@ void packInit(s32 n) {
     }
     packMax = n;
     packCount = 0;
-    packTable = (E88 *) (heapAlloc((Blk **) mainHeap, packMax * sizeof(E88)));
+    packTable = (Pack *) (heapAlloc(&mainHeap, packMax * sizeof(Pack)));
     for (i = 0; i < packMax; i++) {
         packTable[i].flags = 0;
         packTable[i].archive = NULL;
-        packTable[i].pad8[0] = 0;
+        packTable[i].name[0] = '\0';
     }
 }
 
 s32 packLoad(void *arg0, s32 flags) {
     char buf[0x100];
     char *dot;
-    s32 *blk;
+    PackHeader *blk;
     char *dst;
     s32 len;
-    s32 off;
     s32 i;
     s32 s;
 
@@ -82,25 +100,25 @@ s32 packLoad(void *arg0, s32 flags) {
     }
     switch (flags & 0xF) {
     case 0:
-        blk = (s32 *)fileLoadOSAlloc((s32)buf);
+        blk = (PackHeader *) fileLoadOSAlloc((s32)buf);
         break;
     case 1:
-        blk = (s32 *)fileLoadAlloc((s32)buf);
+        blk = (PackHeader *) fileLoadAlloc((s32)buf);
         break;
     case 2:
-        blk = (s32 *)fileReqLoadOSAlloc((s32)buf);
+        blk = (PackHeader *) fileReqLoadOSAlloc((s32)buf);
         if ((s32)blk == -1) {
             return -1;
         }
         break;
     case 3:
-        blk = (s32 *)fileReqLoadAlloc((s32)buf);
+        blk = (PackHeader *) fileReqLoadAlloc((s32)buf);
         if ((s32)blk == -1) {
             return -1;
         }
         break;
     case 4:
-        blk = (s32 *)fileReqLoadAllocEnd((s32)buf);
+        blk = (PackHeader *) fileReqLoadAllocEnd((s32)buf);
         if ((s32)blk == -1) {
             return -1;
         }
@@ -109,22 +127,18 @@ s32 packLoad(void *arg0, s32 flags) {
         *(s32 *)1 = 0;
         break;
     }
-    if (blk == 0) {
+    if (blk == NULL) {
         return 0;
     }
-    blk[2] += (s32)blk;
-    i = 0;
-    off = 0;
-    while (i < blk[1]) {
-        s32 p = blk[2] + off;
-        i++;
-        off += 0x20;
-        *(s32 *)(p + 0x14) += (s32)blk;
+    blk->entries = (PackEntry *) ((s32) blk->entries + (s32) blk);
+    for (i = 0; i < blk->count; i++) {
+        PackEntry *e = blk->entries + i;
+        e->offset = e->offset + (s32) blk;
     }
     s = (s32)arg0;
     packTable[packCount].flags = flags;
-    packTable[packCount].archive = (E4 *)blk;
-    dst = packTable[packCount].pad8;
+    packTable[packCount].archive = blk;
+    dst = packTable[packCount].name;
     len = strlen((char *)s);
     if (len > 0x7F) {
         s = len + s;
@@ -147,8 +161,8 @@ static inline void copyArchiveName(char *dst, s32 name) {
 
 s32 packOpen(void *arg0, s32 flags) {
     char buf[0x100];
-    s32 *blk;
-    s32 *mem;
+    PackHeader *blk;
+    PackHeader *mem;
     s32 size;
     char *dot;
 
@@ -164,19 +178,19 @@ s32 packOpen(void *arg0, s32 flags) {
     if ((s32)F_GetLength((int)arg0) == 0) {
         return 0;
     }
-    blk = (s32 *)heapAlloc((Blk **) mainHeap, 0x20);
+    blk = (PackHeader *) heapAlloc(&mainHeap, 0x20);
     F_LoadSize((s32)buf, (s32)blk, 0, 0x20);
-    size = (blk[1] * 0x20 + 0x2F) & ~0x1F;
-    heapFree((Blk **) mainHeap, (Blk *) ((s32)blk));
+    size = (blk->count * sizeof(PackEntry) + 0x2F) & ~0x1F;
+    heapFree(&mainHeap, blk);
     switch (flags & 0xF) {
     case 0:
-        mem = (s32 *)osHeapAlloc(size);
+        mem = (PackHeader *) osHeapAlloc(size);
         break;
     case 1:
-        mem = (s32 *)heapAlloc((Blk **) mainHeap, size);
+        mem = (PackHeader *) heapAlloc(&mainHeap, size);
         break;
     case 4:
-        mem = (s32 *)heapAllocEnd((Heap *) mainHeap, size);
+        mem = (PackHeader *) heapAllocEnd(&mainHeap, size);
         break;
     default:
         *(s32 *)1 = 0;
@@ -186,10 +200,10 @@ s32 packOpen(void *arg0, s32 flags) {
         *(s32 *)1 = 0;
     }
     F_LoadSize((s32)buf, (s32)mem, 0, size);
-    mem[2] += (s32)mem;
+    mem->entries = (PackEntry *) ((s32) mem->entries + (s32) mem);
     packTable[packCount].flags = flags | 0x100;
-    packTable[packCount].archive = (E4 *)mem;
-    copyArchiveName(packTable[packCount].pad8, (s32)arg0);
+    packTable[packCount].archive = mem;
+    copyArchiveName(packTable[packCount].name, (s32)arg0);
     packCount += 1;
     return packCount;
 }
@@ -201,22 +215,22 @@ s32 packFree(s32 arg0) {
             osHeapRelease(packTable[arg0].archive);
             break;
         case 1:
-            heapFree((Blk **) mainHeap, (Blk *) packTable[arg0].archive);
+            heapFree(&mainHeap, packTable[arg0].archive);
             break;
         case 2:
             osHeapRelease(packTable[arg0].archive);
             break;
         case 3:
-            heapFree((Blk **) mainHeap, (Blk *) packTable[arg0].archive);
+            heapFree(&mainHeap, packTable[arg0].archive);
             break;
         case 4:
-            heapFree((Blk **) mainHeap, (Blk *) packTable[arg0].archive);
+            heapFree(&mainHeap, packTable[arg0].archive);
             break;
         }
     }
     packTable[arg0].archive = NULL;
     packTable[arg0].flags = 0;
-    packTable[arg0].pad8[0] = 0;
+    packTable[arg0].name[0] = '\0';
     return 0;
 }
 
@@ -249,7 +263,7 @@ s32 packClose(s32 arg0) {
 void packReport(s32 arg0) {
     s32 i;
     s32 j;
-    E4 *q;
+    PackHeader *q;
 
     if (arg0 == 0) {
         return;
@@ -266,7 +280,7 @@ void packReport(s32 arg0) {
 }
 
 /* Entry names keep only the last 15 characters of a path. */
-static inline s32 compareEntryName(E20 *e, s32 name) {
+static inline s32 compareEntryName(PackEntry *e, s32 name) {
     s32 len = strlen((char *)name);
     if (len > 15) {
         name = len + name;
@@ -275,14 +289,13 @@ static inline s32 compareEntryName(E20 *e, s32 name) {
     return strcmp((const char *) ((s32)e), (const char *) name);
 }
 
-u32 packFindFile(arg0)
-const char *arg0;
+PackEntry *packFindFile(const char *name)
 {
-    E88 *g;
-    E4 *p;
+    Pack *g;
+    PackHeader *p;
     s32 i;
     s32 j;
-    E20 *e;
+    PackEntry *e;
     for (i = 0; i < packMax; i++) {
         g = &packTable[i];
         packFound = g;
@@ -290,32 +303,32 @@ const char *arg0;
         if (p != NULL) {
             for (j = 0; j < p->count; j++) {
                 e = &p->entries[j];
-                if (compareEntryName(e, (s32)arg0) == 0 && e->offset != 0) {
-                    return (u32)e;
+                if (compareEntryName(e, (s32) name) == 0 && e->offset != 0) {
+                    return e;
                 }
             }
         }
     }
-    return 0;
+    return NULL;
 }
 
-s32 packIsFile(s32 unused0) {
-    if (packFindFile() == 0U) {
+s32 packIsFile(const char *name) {
+    if (packFindFile(name) == NULL) {
         return 1;
     }
     return 0;
 }
 
-u32 packGetLength(s32 unused0) {
-    u8 *r = (u8 *)packFindFile(r);
-    if (r == NULL) {
+u32 packGetLength(const char *name) {
+    PackEntry *e = packFindFile(name);
+    if (e == NULL) {
         return 0;
     }
-    return (*(u32 *)(r + 0x1C) + 0x1F) & ~0x1F;
+    return (e->size + 0x1F) & ~0x1F;
 }
 
 u32 packLoadFile(const char *name, void *dst) {
-    E5AC *e = (E5AC *)packFindFile(name);
+    PackEntry *e = packFindFile(name);
     s32 heap;
     s32 buf;
     u32 n;
@@ -327,18 +340,18 @@ u32 packLoadFile(const char *name, void *dst) {
         buf = osHeapAlloc((e->packedSize + 0x3F) & ~0x1F);
         if (buf == 0) {
             heap = 1;
-            buf = (s32) (heapAllocEnd((Heap *) mainHeap, (e->packedSize + 0x3F) & ~0x1F));
+            buf = (s32) (heapAllocEnd(&mainHeap, (e->packedSize + 0x3F) & ~0x1F));
             if (buf == 0) {
                 *(s32 *)1 = 0;
             }
         }
-        F_LoadSize((s32) ((u8 *)packFound + 8), buf, e->offset & ~0x1F, (e->packedSize + 0x3F) & ~0x1F);
+        F_LoadSize((s32) packFound->name, buf, e->offset & ~0x1F, (e->packedSize + 0x3F) & ~0x1F);
         n = lzDecode(dst, (u8 *) (buf + (e->offset & 0x1F)), e->packedSize, e->size);
         DCFlushRange(dst, (n + 0x1F) & ~0x1F);
         if (heap == 0) {
             osHeapRelease((void *) buf);
         } else {
-            heapFree((Blk **) mainHeap, (Blk *) buf);
+            heapFree(&mainHeap, (void *) buf);
         }
         return ((n + 0x1F) >> 5) << 5;
     }

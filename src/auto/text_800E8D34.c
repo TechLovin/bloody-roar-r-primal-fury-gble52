@@ -25,10 +25,18 @@
 #include "dolphin/vi.h"
 #include "string.h"
 
-s32 movieMenuRun(s32 unused0) {
-    struct { s32 w[7]; s32 a; s32 tail[2]; } s;
+typedef struct MovieMenu {
+    DbgMenu menu;
+    s32 state;  /* 0x1C */
+    s32 result; /* 0x20 */
+    s16 id;     /* 0x24 */
+} MovieMenu;
+s32 movieMenuUpdate(MovieMenu *menu, u32 msg);
 
-    s.a = 0;
+s32 movieMenuRun(s32 unused0) {
+    MovieMenu s;
+
+    s.state = 0;
     drawInit(0x100, 0);
     frameInit(0);
     frameLoopBegin();
@@ -47,7 +55,7 @@ s32 movieMenuRun(s32 unused0) {
         fileUpdate(0);
         sysWork.padCount = 0;
         padUpdate();
-        movieMenuUpdate((u8 *) &s, 0);
+        movieMenuUpdate(&s, 0);
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
         taskRunLists(5, 0x19);
@@ -59,33 +67,32 @@ s32 movieMenuRun(s32 unused0) {
     return sysWork.result;
 }
 
-typedef struct Arg800E8F4C { u8 pad[0x24]; s16 id; } Arg800E8F4C;
 
-s32 movieMenuProc(Arg800E8F4C *arg0, u16 arg1);
+s32 movieMenuProc(MovieMenu *arg0, u16 arg1);
 
-s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
-    if (arg1 != 0) {
+s32 movieMenuUpdate(MovieMenu *menu, u32 msg) {
+    if (msg != 0) {
         return 0;
     }
-    switch (*(s32 *)(arg0 + 0x1C)) {
+    switch (menu->state) {
     case 0:
-        *(s32 *)(arg0 + 0x20) = 0;
+        menu->result = 0;
         bgmStop();
-        dbgMenuInit((DbgMenu *) arg0, (void *) movieMenuProc, 1);
-        *(s16 *)(arg0 + 0x24) = 0;
-        *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
+        dbgMenuInit(&menu->menu, (void *) movieMenuProc, 1);
+        menu->id = 0;
+        menu->state = menu->state + 1;
         break;
     case 1:
         if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
-            *(s32 *)(arg0 + 0x1C) = 0xF0;
-            *(s32 *)(arg0 + 0x20) = 0;
+            menu->state = 0xF0;
+            menu->result = 0;
         }
-        dbgMenuRun((DbgMenu *)arg0);
+        dbgMenuRun(&menu->menu);
         break;
     case 0xF0:
-        *(s32 *)(arg0 + 0x1C) = -1;
-        sysWork.menuResult = *(s32 *)(arg0 + 0x20);
+        menu->state = -1;
+        sysWork.menuResult = menu->result;
         sysWork.result = -1;
         break;
     }
@@ -96,7 +103,7 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
 #pragma inline_depth(1000)
 #pragma opt_strength_reduction on
 #pragma auto_inline on
-s32 movieMenuProc(Arg800E8F4C *arg0, u16 arg1) {
+s32 movieMenuProc(MovieMenu *arg0, u16 arg1) {
     s32 pad[2];
     switch (arg1) {
     case 0x100:

@@ -23,8 +23,6 @@
 #include "game/gl_shad.h"
 #include "sysdolphin/baselib/random.h"
 
-typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
-typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
 
 static Chr *chrTrailLastChr;
 static u32 chrTrailLastType;
@@ -122,20 +120,20 @@ void chrSetMotionRateAdd(Chr *o, s32 arg1, f32 farg0, f32 farg1) {
 }
 
 void fn_8001C1B8(Chr *arg0, s32 arg1, s32 arg2) {
-    Slot8001C1B8 **p = &((Glob8001C1B8 *)&gameWork)->slot;
-    (*p)->a = 0x14;
-    (*p)->b = arg0->index;
-    (*p)->c = arg1;
-    (*p)->d = arg2;
+    FightWork **p = &gameWork.fight;
+    (*p)->msg = 0x14;
+    (*p)->msgArg = arg0->index;
+    (*p)->unk3C = arg1;
+    (*p)->unk40 = arg2;
     taskSendAll(0x100);
 }
 
 s32 fn_8001C210(Chr *o) {
-    Slot8001C1B8 **p = &((Glob8001C1B8 *)&gameWork)->slot;
-    (*p)->a = 0x15;
-    (*p)->b = o->index;
+    FightWork **p = &gameWork.fight;
+    (*p)->msg = 0x15;
+    (*p)->msgArg = o->index;
     taskSendAll(0x100);
-    return (*p)->a;
+    return (*p)->msg;
 }
 
 void chrSetReversalDelay(Chr *arg0, s32 arg1) {

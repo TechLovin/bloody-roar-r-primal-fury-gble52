@@ -54,8 +54,8 @@ static inline void vec_reflect(Vec *vel, Vec *n, f32 dot) {
 
 void mathInitTables(void) {
     int i;
-    sinTable = (f32 *) heapAlloc((Blk **) mainHeap, 0x10000);
-    atanTable = (s16 *) heapAlloc((Blk **) mainHeap, 0x1002);
+    sinTable = (f32 *) heapAlloc(&mainHeap, 0x10000);
+    atanTable = (s16 *) heapAlloc(&mainHeap, 0x1002);
     for (i = 0; i < 0x4000; i++) {
         sinTable[i] = sin(0.017453292f * (360.0f * (f32)i / 16384.0f));
     }

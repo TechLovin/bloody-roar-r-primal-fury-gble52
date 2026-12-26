@@ -54,7 +54,7 @@ void fcacheInit(s32 arg0, s32 arg1) {
     g->enabled = 1;
     g->count = 0;
     g->max = arg0 - 1;
-    *(tbl = &g->entries) = (s32 *)heapAlloc((Blk **) mainHeap, arg0 * 0xC);
+    *(tbl = &g->entries) = (s32 *)heapAlloc(&mainHeap, arg0 * 0xC);
     for (i = 0; i < arg0; i++) {
         (*tbl)[i * 3] = 0;
         (*tbl)[i * 3 + 1] = 0;
@@ -63,7 +63,7 @@ void fcacheInit(s32 arg0, s32 arg1) {
     if (arg1 > 0) {
         s32 p;
         g->nameBufSize = arg1;
-        p = heapAlloc((Blk **) mainHeap, arg1);
+        p = heapAlloc(&mainHeap, arg1);
         g->nameBuf = p;
         g->nameEnd = p;
     } else {

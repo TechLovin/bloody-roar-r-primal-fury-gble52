@@ -96,7 +96,7 @@ typedef struct FxTrailClawItem {
 typedef struct FxTrailClaw {
     /* 0x000 */ u32 flags;
     /* 0x004 */ s32 state;
-    /* 0x008 */ RelocTable *tex;
+    /* 0x008 */ Txg *tex;
     /* 0x00C */ Chr *owner;
     /* 0x010 */ struct Model *ownerModel;
     /* 0x014 */ HSD_GObj *gobj;
@@ -136,7 +136,7 @@ typedef struct FxTrailGlow {
     /* 0x00 */ u32 flags;
     /* 0x04 */ s32 state;
     /* 0x08 */ FxTrailNode list;
-    /* 0x14 */ RelocTable *tex;
+    /* 0x14 */ Txg *tex;
     /* 0x18 */ Chr *owner;
     /* 0x1C */ s32 targetNo;
     /* 0x20 */ struct Model *ownerModel;
@@ -158,7 +158,7 @@ typedef struct FxTrailBolt {
     /* 0x00 */ u32 flags;
     /* 0x04 */ s32 state;
     /* 0x08 */ FxTrailNode list;
-    /* 0x14 */ RelocTable *tex;
+    /* 0x14 */ Txg *tex;
     /* 0x18 */ s32 image;           /* number of the texture */
     /* 0x1C */ f32 texStart;
     /* 0x20 */ f32 unk20;

@@ -899,44 +899,36 @@ s32 fadeTask(Fade *obj, u32 arg1) {
     return 0;
 }
 
-void testCamSetTarget(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, f32 *, 0xB0) = (f32) M2C_FIELD(arg1, f32 *, 0);
-    M2C_FIELD(arg0, f32 *, 0xB4) = (f32) M2C_FIELD(arg1, f32 *, 4);
-    M2C_FIELD(arg0, f32 *, 0xB8) = (f32) M2C_FIELD(arg1, f32 *, 8);
+void testCamSetTarget(FightCam *cam, f32 *pos) {
+    cam->at.x = pos[0];
+    cam->at.y = pos[1];
+    cam->at.z = pos[2];
 }
 
-void testCamControl(s32 arg0, s32 arg1) {
-    s32 obj = arg0;
+void testCamControl(FightCam *arg0, s32 arg1) {
+    FightCam *cam = arg0;
     if (arg1 & 1) {
         if (!(padStates[0].held & 0x10)) {
-            fightCamOrbit(obj, padStates[0].stickX, padStates[0].stickY);
+            fightCamOrbit(cam, padStates[0].stickX, padStates[0].stickY);
         } else {
-            fightCamPan((Camera430E8 *) obj, 0.5 * padStates[0].stickX, 0.5 * padStates[0].stickY);
+            fightCamPan(cam, 0.5 * padStates[0].stickX, 0.5 * padStates[0].stickY);
         }
         if (!(arg1 & 0x10)) {
-            fightCamDolly(obj, 0.0f, padStates[0].analogR + padStates[1].analogR - padStates[0].analogL - padStates[1].analogL);
+            fightCamDolly(cam, 0.0f, padStates[0].analogR + padStates[1].analogR - padStates[0].analogL - padStates[1].analogL);
         }
     } else {
         if (!(padStates[0].held & 0x10)) {
-            fightCamOrbit(obj, padStates[0].subStickX, padStates[0].subStickY);
+            fightCamOrbit(cam, padStates[0].subStickX, padStates[0].subStickY);
         } else {
-            fightCamPan((Camera430E8 *) obj, 0.5 * padStates[0].subStickX, 0.5 * padStates[0].subStickY);
+            fightCamPan(cam, 0.5 * padStates[0].subStickX, 0.5 * padStates[0].subStickY);
         }
         if (!(arg1 & 0x10)) {
-            fightCamDolly(obj, 0.0f, padStates[0].analogR + padStates[1].analogR - padStates[0].analogL - padStates[1].analogL);
+            fightCamDolly(cam, 0.0f, padStates[0].analogR + padStates[1].analogR - padStates[0].analogL - padStates[1].analogL);
         }
     }
 }
 
 /* Texture viewer (debug menu) */
-
-typedef struct TexInfo {
-    u32 unk0;
-    u8 pad4[8];
-    u32 width;
-    u32 height;
-    u16 unk14;
-} TexInfo;
 
 
 s32 testTxgTask(TexTest *obj, u32 arg1) {
@@ -954,7 +946,7 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
     f32 st[8];
     char name[0x100];
     u32 *tex;
-    TexInfo *info;
+    TxgEntry *info;
     s32 file;
     f32 s0, t0, s1, t1;
 
@@ -1067,7 +1059,7 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
             }
         }
         if (tex != NULL) {
-            info = (TexInfo *) texIdGetTexture(*no, *idx);
+            info = (TxgEntry *) texIdGetTexture(*no, *idx);
             s0 = (f32)uv->x / (f32)info->width;
             t0 = (f32)uv->y / (f32)info->height;
             s1 = (f32)(uv->x + size->x) / (f32)info->width;
@@ -1123,15 +1115,15 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
                 } else {
                     dbgPrintf("%d ", *tex);
                 }
-                if (info->unk0 <= *pal) {
-                    dbgPrintfColor(0xFF0000FF, "%d ", info->unk0);
+                if (info->count <= *pal) {
+                    dbgPrintfColor(0xFF0000FF, "%d ", info->count);
                 } else {
-                    dbgPrintf("%d ", info->unk0);
+                    dbgPrintf("%d ", info->count);
                 }
-                if (*lod != 0 && info->unk14 <= *lod) {
-                    dbgPrintfColor(0xFF0000FF, "%d", info->unk14);
+                if (*lod != 0 && info->paletteCount <= *lod) {
+                    dbgPrintfColor(0xFF0000FF, "%d", info->paletteCount);
                 } else {
-                    dbgPrintf("%d", info->unk14);
+                    dbgPrintf("%d", info->paletteCount);
                 }
                 dbgPrintf(":ST (%4.4f,%4.4f)(%4.4f,%4.4f):%3d,%3d\n", pos->x, pos->y, s0, t0, s1, t1);
             }
@@ -1284,30 +1276,30 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
     return 0;
 }
 
-void keyRecClear(BufState *s) {
-    s->data = 0;
-    s->count = 0;
-    s->flags = 0;
-    s->rem = 0;
-    s->pos = 0;
-    s->hi = 0;
-    s->lo = 0xFFFF;
+void keyRecClear(KeyRec *rec) {
+    rec->data = 0;
+    rec->size = 0;
+    rec->flags = 0;
+    rec->total = 0;
+    rec->pos = 0;
+    rec->count = 0;
+    rec->value = 0xFFFF;
 }
 
-void keyRecAlloc(BufState *s, s32 size, u32 flags, s32 alloc) {
+void keyRecAlloc(KeyRec *rec, s32 size, u32 flags, s32 alloc) {
     if (alloc != 0) {
-        s->data = (u32 *)heapAlloc((Blk **) mainHeap, size + 4);
-        s->count = size / 4;
+        rec->data = (u32 *)heapAlloc(&mainHeap, size + 4);
+        rec->size = size / 4;
     }
-    s->flags = flags;
-    s->rem = 0;
-    s->pos = 0;
-    s->hi = 0;
-    s->lo = 0xFFFF;
+    rec->flags = flags;
+    rec->total = 0;
+    rec->pos = 0;
+    rec->count = 0;
+    rec->value = 0xFFFF;
 }
 
-void keyRecFlagsAnd(s32 *arg0, s32 arg1) {
-    *arg0 &= arg1;
+void keyRecFlagsAnd(KeyRec *rec, s32 mask) {
+    rec->flags &= mask;
 }
 
 /* A run is stored as its repeat count and its value. */
@@ -1316,134 +1308,134 @@ static inline u32 packRun(u32 count, u32 value) {
     return value;
 }
 
-s32 keyRecWrite(RunBuf *buf, u16 val) {
+s32 keyRecWrite(KeyRec *rec, u16 val) {
     s32 ret;
-    if (!(buf->flags & 0x80000000)) {
-        if (!(buf->flags & 2)) {
+    if (!(rec->flags & 0x80000000)) {
+        if (!(rec->flags & 2)) {
             if (val & 0x3A7F) {
-                buf->flags |= 0x80000000;
+                rec->flags |= 0x80000000;
             }
         } else {
-            buf->flags |= 0x80000000;
+            rec->flags |= 0x80000000;
         }
-        buf->value = val;
-        buf->count = 0;
-        buf->total = 1;
-        buf->pos = 0;
+        rec->value = val;
+        rec->count = 0;
+        rec->total = 1;
+        rec->pos = 0;
         return 0;
     }
-    if (buf->pos >= buf->size) {
-        if (buf->flags & 1) {
-            buf->flags |= 0x40000000;
-            buf->pos = 0;
+    if (rec->pos >= rec->size) {
+        if (rec->flags & 1) {
+            rec->flags |= 0x40000000;
+            rec->pos = 0;
             ret = 1;
         } else {
-            buf->data[buf->size] = 0xFFFF;
-            buf->count = 0;
-            buf->value = 0xFFFF;
-            buf->flags |= 0x20000000;
+            rec->data[rec->size] = 0xFFFF;
+            rec->count = 0;
+            rec->value = 0xFFFF;
+            rec->flags |= 0x20000000;
             return -1;
         }
     } else {
         ret = 0;
     }
-    if (val == buf->value) {
-        if (buf->count < 0xFFFF) {
-            buf->count++;
+    if (val == rec->value) {
+        if (rec->count < 0xFFFF) {
+            rec->count++;
         } else {
-            if (buf->flags & 0x40000000) {
-                buf->total -= (buf->data[buf->pos] >> 16) + 1;
+            if (rec->flags & 0x40000000) {
+                rec->total -= (rec->data[rec->pos] >> 16) + 1;
             }
-            buf->data[buf->pos] = packRun(buf->count, val);
-            buf->count = 0;
-            buf->pos++;
+            rec->data[rec->pos] = packRun(rec->count, val);
+            rec->count = 0;
+            rec->pos++;
         }
     } else {
         u32 run;
-        if (buf->flags & 0x40000000) {
-            buf->total -= (buf->data[buf->pos] >> 16) + 1;
+        if (rec->flags & 0x40000000) {
+            rec->total -= (rec->data[rec->pos] >> 16) + 1;
         }
-        run = buf->value;
-        run |= (buf->count << 16) & 0xFFFF0000;
-        buf->data[buf->pos] = run;
-        buf->count = 0;
-        buf->pos++;
-        buf->value = val;
+        run = rec->value;
+        run |= (rec->count << 16) & 0xFFFF0000;
+        rec->data[rec->pos] = run;
+        rec->count = 0;
+        rec->pos++;
+        rec->value = val;
     }
-    buf->total++;
+    rec->total++;
     return ret;
 }
 
-s32 keyRecFinish(BufState *s) {
-    if (s->flags & 0x20000000) {
-        return s->rem;
+s32 keyRecFinish(KeyRec *rec) {
+    if (rec->flags & 0x20000000) {
+        return rec->total;
     }
-    if (s->pos < s->count) {
-        if (s->flags & 0x40000000) {
-            s->rem -= (s->data[s->pos] >> 16) + 1;
+    if (rec->pos < rec->size) {
+        if (rec->flags & 0x40000000) {
+            rec->total -= (rec->data[rec->pos] >> 16) + 1;
         }
-        s->data[s->pos] = packRun(s->hi, s->lo);
-        s->pos++;
-        if (s->flags & 0x40000000) {
-            s->rem -= (s->data[s->pos] >> 16) + 1;
+        rec->data[rec->pos] = packRun(rec->count, rec->value);
+        rec->pos++;
+        if (rec->flags & 0x40000000) {
+            rec->total -= (rec->data[rec->pos] >> 16) + 1;
         }
     }
-    s->data[s->pos] = 0xFFFF;
-    s->hi = 0;
-    s->lo = 0xFFFF;
-    s->flags |= 0x20000000;
-    return s->rem;
+    rec->data[rec->pos] = 0xFFFF;
+    rec->count = 0;
+    rec->value = 0xFFFF;
+    rec->flags |= 0x20000000;
+    return rec->total;
 }
 
-s32 keyRecGetPercent(void *arg0, s32 arg1) {
-    if (!(M2C_FIELD(arg0, s32 *, 0) & 0x40000000)) {
-        if (arg1 == 1) {
-            return (s32) (M2C_FIELD(arg0, s32 *, 0x14) * 0x64) / (s32) M2C_FIELD(arg0, s32 *, 0x10);
+s32 keyRecGetPercent(KeyRec *rec, s32 kind) {
+    if (!(rec->flags & 0x40000000)) {
+        if (kind == 1) {
+            return rec->total * 100 / rec->pos;
         }
-        if (arg1 != 0) {
-            return (s32) (M2C_FIELD(arg0, s32 *, 0x14) * 0x64) / (s32) M2C_FIELD(arg0, s32 *, 8);
+        if (kind != 0) {
+            return rec->total * 100 / rec->size;
         }
-        return (s32) (M2C_FIELD(arg0, s32 *, 0x10) * 0x64) / (s32) M2C_FIELD(arg0, s32 *, 8);
+        return rec->pos * 100 / rec->size;
     }
     return 0;
 }
 
-u32 keyRecRead(Seq800B *s) {
+u32 keyRecRead(KeyRec *rec) {
     u32 ret = 0xFFFF;
-    if (s->data != NULL) {
-        u32 f = s->flags;
+    if (rec->data != NULL) {
+        u32 f = rec->flags;
         if (f & 0x20000000) {
             if (!(f & 0x10000000)) {
                 if (f & 1) {
                     if (f & 0x40000000) {
-                        s32 n = s->last + 1;
-                        if (n >= s->count) {
-                            s->idx = 0;
+                        s32 n = rec->pos + 1;
+                        if (n >= rec->size) {
+                            rec->total = 0;
                         } else {
-                            s->idx = n;
+                            rec->total = n;
                         }
                     } else {
-                        s->idx = 0;
+                        rec->total = 0;
                     }
                 } else {
-                    s->idx = 0;
+                    rec->total = 0;
                 }
-                s->wait = 0;
-                s->val = 0xFFFF;
-                s->flags |= 0x10000000;
+                rec->count = 0;
+                rec->value = 0xFFFF;
+                rec->flags |= 0x10000000;
             }
-            if (s->wait != 0) {
-                s->wait--;
-                ret = s->val;
+            if (rec->count != 0) {
+                rec->count--;
+                ret = rec->value;
             } else {
-                u32 d = s->data[s->idx];
+                u32 d = rec->data[rec->total];
                 if (d != 0xFFFF) {
-                    s->wait = d >> 16;
+                    rec->count = d >> 16;
                     ret = (u16)d;
-                    s->val = d;
-                    s->idx++;
-                    if (s->idx > s->count) {
-                        s->idx = 0;
+                    rec->value = d;
+                    rec->total++;
+                    if (rec->total > rec->size) {
+                        rec->total = 0;
                     }
                 }
             }

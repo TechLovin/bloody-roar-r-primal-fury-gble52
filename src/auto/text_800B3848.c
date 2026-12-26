@@ -2989,7 +2989,7 @@ s32 boneCreateShapes(Model *model, ColSet **out, SrcEnt *src, u32 flags) {
 void boneAlloc(Model *model) {
     if (model->bones == NULL) {
         if (model->count != 0) {
-            model->bones = (BoneSlot *) heapAlloc((Blk **) mainHeap, model->count * sizeof(BoneSlot));
+            model->bones = (BoneSlot *) heapAlloc(&mainHeap, model->count * sizeof(BoneSlot));
             boneInitSlots((char *) model->bones, model->count, 0);
         } else {
             model->bones = NULL;
@@ -3009,7 +3009,7 @@ void boneFree(Model *model) {
             colSetFree(model->boneHits[1], &btlHitWork[7]);
             model->boneHits[1] = NULL;
         }
-        heapFree((Blk **) mainHeap, model->bones);
+        heapFree(&mainHeap, model->bones);
         model->bones = NULL;
     }
 }

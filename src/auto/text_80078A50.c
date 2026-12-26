@@ -416,17 +416,17 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         switch ((s32)*b) {
         case 0:
             if (scrPrimPos != NULL) {
-                heapFree(mainHeap, scrPrimPos);
+                heapFree(&mainHeap, scrPrimPos);
                 scrPrimPos = NULL;
             }
-            scrPrimPos = (PrimVec *) heapAlloc((struct Blk **) mainHeap, *a * sizeof(PrimVec));
+            scrPrimPos = (PrimVec *) heapAlloc(&mainHeap, *a * sizeof(PrimVec));
             break;
         case 1:
             if (scrPrimColors != NULL) {
-                heapFree(mainHeap, scrPrimColors);
+                heapFree(&mainHeap, scrPrimColors);
                 scrPrimColors = NULL;
             }
-            scrPrimColors = (u32 *) heapAlloc((struct Blk **) mainHeap, *a * sizeof(u32));
+            scrPrimColors = (u32 *) heapAlloc(&mainHeap, *a * sizeof(u32));
             break;
         }
         break;
@@ -435,13 +435,13 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
         switch ((s32)*a) {
         case 0:
             if (scrPrimPos != NULL) {
-                heapFree(mainHeap, scrPrimPos);
+                heapFree(&mainHeap, scrPrimPos);
                 scrPrimPos = NULL;
             }
             break;
         case 1:
             if (scrPrimColors != NULL) {
-                heapFree(mainHeap, scrPrimColors);
+                heapFree(&mainHeap, scrPrimColors);
                 scrPrimColors = NULL;
             }
             break;
@@ -972,15 +972,15 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 9:
         p = scrGetOperand(script, thread, &a, p);
-        keyLogUpdate((u8 *) *a);
+        keyLogUpdate((Hud *) *a);
         break;
     case 10:
         p = scrGetOperand(script, thread, &a, p);
-        attackLogUpdate((void *) *a);
+        attackLogUpdate((Hud *) *a);
         break;
     case 11:
         p = scrGetOperand(script, thread, &a, p);
-        trainingInfoDraw((u8 *) *a);
+        trainingInfoDraw((Hud *) *a);
         break;
     case 20:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
@@ -1060,11 +1060,11 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 50:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = nameEntryInit((u8 *) *a, *b);
+        thread->cond = thread->result = nameEntryInit((NameEntry *) *a, *b);
         break;
     case 51:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        thread->cond = thread->result = nameEntryUpdate((u8 *) *a, *b);
+        thread->cond = thread->result = nameEntryUpdate((NameEntry *) *a, *b);
         break;
     case 52:
         p = scrGetTwoOperands(script, thread, &a, &b, p);

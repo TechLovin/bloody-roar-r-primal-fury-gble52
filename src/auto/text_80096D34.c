@@ -763,7 +763,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
 }
 
 void testLightFreeData(void *data) {
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
 
 HSD_GObj *testLightCreate(u8 arg0, u32 arg1) {
@@ -780,7 +780,7 @@ HSD_GObj *testLightCreate(u8 arg0, u32 arg1) {
     lightDescSet(&sp44, NULL, &sp64, (HSD_LightAttn *) &sp60);
     lobj = objListLoadLObj(&sp28);
     gobjSetObj(h, gobjKindLObj, lobj);
-    pk = (P97E40 *)heapAlloc((Blk **) mainHeap, 8);
+    pk = (P97E40 *)heapAlloc(&mainHeap, 8);
     pk->b = arg1 >> 16;
     pk->a = 0;
     pk->d = 0;
@@ -857,7 +857,7 @@ s32 testLightLoad(u8 arg0, s32 arg1, u32 arg2) {
         w = GObj_Create(0x6000, 10, 0x80);
         lobj = objListLoadLObj(list[i]->desc);
         gobjSetObj(w, gobjKindLObj, lobj);
-        pk = (P97E40 *)heapAlloc((Blk **) mainHeap, 8);
+        pk = (P97E40 *)heapAlloc(&mainHeap, 8);
         pk->b = arg2 >> 16;
         pk->a = 0;
         pk->d = 0;
@@ -1893,7 +1893,7 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model **model, s32 *player, s32 *jo
                     sysWork.msgArgs[1] = 0x10;
                     taskSendAll(0x400);
                 }
-                testCamControl((s32) gameWork.fight->camera, 1);
+                testCamControl(gameWork.fight->camera, 1);
                 if (!(*(u32 *)m->pad70 & 1) && e->jobj != NULL) {
                     mtxGetTrans(jobjGetMtx(e->jobj), pos);
                     testCamSetTarget(gameWork.fight->camera, pos);
@@ -2501,7 +2501,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                 case 0:
                     if (mcGetFree(m->chan, (s32) &m->freeBytes, (s32) &m->freeFiles) != 0) {
                         if (testCardStats != NULL) {
-                            heapFree((Blk **) mainHeap, (void *) ((s32)testCardStats));
+                            heapFree(&mainHeap, (void *) ((s32)testCardStats));
                             testCardStats = NULL;
                         }
                         m->flags &= ~3;
@@ -2509,7 +2509,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                     }
                     switch (m->step) {
                     case 0:
-                        testCardStats = (CardStat98 *)heapAlloc((Blk **) mainHeap, 0x6C00);
+                        testCardStats = (CardStat98 *)heapAlloc(&mainHeap, 0x6C00);
                         if (testCardStats == NULL) {
                             m->flags &= ~1;
                             break;
@@ -2526,7 +2526,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                             }
                         }
                         if (m->count == 0) {
-                            heapFree((Blk **) mainHeap, (void *) ((s32)testCardStats));
+                            heapFree(&mainHeap, (void *) ((s32)testCardStats));
                             testCardStats = NULL;
                             m->flags &= ~1;
                             break;
@@ -2542,7 +2542,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                         if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
                             m->step++;
                         } else if (padClearFlagOnPress(&m->flags, 0x200, 1) != 0) {
-                            heapFree((Blk **) mainHeap, (void *) ((s32)testCardStats));
+                            heapFree(&mainHeap, (void *) ((s32)testCardStats));
                             testCardStats = NULL;
                         }
                         break;
@@ -2560,12 +2560,12 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                             if (m->result != 0) {
                                 if (m->op > 2 && m->result == 1) {
                                     if (padClearFlagOnPress(&m->flags, 0x300, 2) != 0) {
-                                        heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
+                                        heapFree(&mainHeap, (void *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         m->result = 0;
                                     } else if (m->op == 3) {
                                         if (testCardDrawBanner(0x80, 0xF0, (s32)testCardBuffer, (u8 *)&testCardStats[m->sel]) != 0) {
-                                            heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
+                                            heapFree(&mainHeap, (void *) ((s32)testCardBuffer));
                                             testCardBuffer = NULL;
                                             m->flags &= ~2;
                                             m->result = 0;
@@ -2590,7 +2590,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     }
                                     if (mcOpenMsg(m->chan, testCardStats[m->sel].fileName, (size + 0x1FFF) / 0x2000) != 0) {
                                         m->result = 2;
-                                        heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
+                                        heapFree(&mainHeap, (void *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         break;
                                     }
@@ -2599,7 +2599,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     } else {
                                         m->result = 1;
                                     }
-                                    heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
+                                    heapFree(&mainHeap, (void *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     break;
@@ -2608,14 +2608,14 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                         m->result = 2;
                                         break;
                                     }
-                                    testCardBuffer = (void *)heapAlloc((Blk **) mainHeap, testCardStats[m->sel].length);
+                                    testCardBuffer = (void *)heapAlloc(&mainHeap, testCardStats[m->sel].length);
                                     if (testCardBuffer == NULL) {
                                         mcClose(m->chan);
                                         m->result = 2;
                                         break;
                                     }
                                     if (mcRead(m->chan, (s32) testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
-                                        heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
+                                        heapFree(&mainHeap, (void *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         mcClose(m->chan);
                                         m->result = 2;
@@ -2628,7 +2628,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     } else {
                                         m->result = 2;
                                     }
-                                    heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
+                                    heapFree(&mainHeap, (void *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     break;
@@ -2647,14 +2647,14 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                         mcGetError(m->chan);
                                         break;
                                     }
-                                    testCardBuffer = (void *)heapAlloc((Blk **) mainHeap, testCardStats[m->sel].length);
+                                    testCardBuffer = (void *)heapAlloc(&mainHeap, testCardStats[m->sel].length);
                                     if (testCardBuffer == NULL) {
                                         mcClose(m->chan);
                                         m->result = 2;
                                         break;
                                     }
                                     if (mcRead(m->chan, (s32) testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
-                                        heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
+                                        heapFree(&mainHeap, (void *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         mcClose(m->chan);
                                         m->result = 2;
@@ -2700,7 +2700,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     m->result = 2;
                                     break;
                                 }
-                                testCardBuffer = (void *)heapAlloc((Blk **) mainHeap, (m->blocks + 1) * mcGetSectorSize(m->chan));
+                                testCardBuffer = (void *)heapAlloc(&mainHeap, (m->blocks + 1) * mcGetSectorSize(m->chan));
                                 if (testCardBuffer == NULL) {
                                     mcClose(m->chan);
                                     mcDelete(m->chan, sNewFileName);
@@ -2712,7 +2712,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                 m->shortage = mcBuildHeader(m->chan, &testCardHeader, n, testCardBuffer, (m->blocks + 1) * mcGetSectorSize(m->chan));
                                 mcFreeTextures();
                                 if (m->shortage != 0) {
-                                    heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
+                                    heapFree(&mainHeap, (void *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     mcDelete(m->chan, sNewFileName);
@@ -2721,7 +2721,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     break;
                                 }
                                 if (mcWrite(m->chan, (s32) testCardBuffer, m->blocks + 1, 0, 2) != 0) {
-                                    heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
+                                    heapFree(&mainHeap, (void *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     mcDelete(m->chan, sNewFileName);
@@ -2736,7 +2736,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     mcClose(m->chan);
                                     m->result = 1;
                                 }
-                                heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
+                                heapFree(&mainHeap, (void *) ((s32)testCardBuffer));
                                 testCardBuffer = NULL;
                             }
                         } else {
@@ -3134,8 +3134,8 @@ s32 testRun(s32 arg0) {
 
     /* Byte swap speed test. Nothing uses the results: the reports were probably compiled out. */
     (void)SwapWordBytes(order);
-    a = (u8 *)heapAlloc((Blk **) mainHeap, 0x64000);
-    b = (u8 *)heapAlloc((Blk **) mainHeap, 0x64000);
+    a = (u8 *)heapAlloc(&mainHeap, 0x64000);
+    b = (u8 *)heapAlloc(&mainHeap, 0x64000);
     if (b != 0 && a != 0) {
         src = a;
         start = OSGetTick();
@@ -3173,10 +3173,10 @@ s32 testRun(s32 arg0) {
         time = end - start;
     }
     if (a != 0) {
-        heapFree((Blk **) mainHeap, (void *) ((s32)a));
+        heapFree(&mainHeap, (void *) ((s32)a));
     }
     if (b != 0) {
-        heapFree((Blk **) mainHeap, (void *) ((s32)b));
+        heapFree(&mainHeap, (void *) ((s32)b));
     }
     sprintf(name, "\a\b\x1b\f\n\r\t\v");
     for (i = 0; i < 64; i++) {
@@ -3872,27 +3872,45 @@ static inline void quatCopy(QuatA0128 *dst, QuatA0128 *src) {
     dst->w = src->w;
 }
 
+typedef struct JointPose {
+    f32 rot[4];
+    f32 pos[4];
+    f32 scale[4];
+} JointPose;
+
+/* Work of the face editor's task; starts like the other test menus (testMenuInit). */
+typedef struct PoseEditor {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s16 x;
+    /* 0x0A */ s16 y;
+    /* 0x0C */ u8 padC[4];
+    /* 0x10 */ s32 mode;
+    /* 0x14 */ u32 flags;
+    /* 0x18 */ s32 kind;
+    /* 0x1C */ s32 frame;
+    /* 0x20 */ s32 joint;
+    /* 0x24 */ u8 pad24[0x10];
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 loadNo;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ u8 pad44[0x10];
+    /* 0x54 */ s32 msgTime;
+    /* 0x58 */ u8 pad58[0xC];
+    /* 0x64 */ s32 moveTo;
+    /* 0x68 */ u8 pad68[8];
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ f32 motTime;
+    /* 0x78 */ f32 motFrame;
+    /* 0x7C */ f32 speed;
+    /* 0x80 */ f32 boneValue;
+    /* 0x84 */ JointPose *poses; /* 16 frames of 13 joints */
+    /* 0x88 */ JointPose *cur;
+} PoseEditor;
+
 void faceEditDraw(u8 *arg0) {
-    typedef struct Menu_800A0128 {
-        u8 pad0[8];
-        s16 x, y;
-        u8 padC[4];
-        s32 mode;
-        u32 flags;
-        s32 kind;
-        s32 frame;
-        s32 joint;
-        u8 pad24[0x10];
-        s32 unk34;
-        s32 loadNo;
-        u8 pad3C[0x18];
-        s32 msgTime;
-        u8 pad58[0xC];
-        s32 moveTo;
-        u8 pad68[0xC];
-        f32 motTime, motFrame, speed, boneValue;
-    } Menu_800A0128;
-    Menu_800A0128 *m = (Menu_800A0128 *)arg0;
+    PoseEditor *m = (PoseEditor *)arg0;
     u8 *o = (u8 *) gameWork.chrs[0]->model;
     u8 *e;
     s32 i;
@@ -4095,30 +4113,6 @@ void faceEditDraw(u8 *arg0) {
 
 /* Uses the work area by member; the byte view comes back after the function. */
 void faceEditUpdate(void *arg0) {
-    typedef struct {
-        f32 rot[4];
-        f32 pos[4];
-        f32 scale[4];
-    } JointPose;
-    typedef struct {
-        u8 pad0[0x10];
-        s32 mode;
-        u32 flags;
-        s32 kind;
-        s32 frame;
-        s32 joint;
-        u8 pad24[0x10];
-        s32 unk34;
-        s32 loadNo;
-        u8 pad3C[0x18];
-        s32 msgTime;
-        u8 pad58[0xC];
-        s32 moveTo;
-        u8 pad68[0xC];
-        f32 motTime, motFrame, speed, boneValue;
-        JointPose *poses;
-        JointPose *cur;
-    } PoseEditor;
     PoseEditor *m = arg0;
     Chr *chr = gameWork.chrs[0];
     JointPose *poses = m->poses;
@@ -4436,7 +4430,7 @@ void faceEditUpdate(void *arg0) {
                             poses[i + j * 13] = file[i + j * 13];
                         }
                     }
-                    heapFree((Blk **) mainHeap, (void *) ((s32)file));
+                    heapFree(&mainHeap, (void *) ((s32)file));
                 }
             } else {
                 m->flags &= ~1;
@@ -4464,8 +4458,8 @@ void faceEditUpdate(void *arg0) {
                 } else {
                     costume = 0;
                 }
-                buf = (char *)heapAlloc((Blk **) mainHeap, 0xA000);
-                line = (char *)heapAlloc((Blk **) mainHeap, 0x100);
+                buf = (char *)heapAlloc(&mainHeap, 0xA000);
+                line = (char *)heapAlloc(&mainHeap, 0x100);
                 if (buf != NULL && line != NULL) {
                     switch (chr->type) {
                     case 0:
@@ -4489,7 +4483,7 @@ void faceEditUpdate(void *arg0) {
                     case 17: sprintf(buf, "edit/chr/yug/face%01d%02d.bin", chr->body, costume); break;
                     }
                     if (hostSaveFile((u8 *) buf, NULL, 0, 0) == 0) {
-                        out = (JointPose *)heapAlloc((Blk **) mainHeap, 0x2700);
+                        out = (JointPose *)heapAlloc(&mainHeap, 0x2700);
                         for (j = 0; j < 16; j++) {
                             for (i = 0; i < 13; i++) {
                                 out[i + j * 13] = poses[i + j * 13];
@@ -4538,10 +4532,10 @@ void faceEditUpdate(void *arg0) {
                     }
                 }
                 if (buf != NULL) {
-                    heapFree((Blk **) mainHeap, (void *) ((s32)buf));
+                    heapFree(&mainHeap, (void *) ((s32)buf));
                 }
                 if (line != NULL) {
-                    heapFree((Blk **) mainHeap, (void *) ((s32)line));
+                    heapFree(&mainHeap, (void *) ((s32)line));
                 }
             } else {
                 m->flags &= ~1;
@@ -4563,29 +4557,6 @@ void faceEditUpdate(void *arg0) {
 #pragma push
 #pragma inline_depth(0)
 s32 faceEditTask(void *arg0, u32 arg1) {
-    typedef struct {
-        f32 rot[4];
-        f32 pos[4];
-        f32 scale[4];
-    } JointPose;
-    typedef struct {
-        s32 state;
-        u8 pad4[0xC];
-        s32 mode;
-        u32 flags;
-        u8 pad18[0x1C];
-        s32 unk34;
-        s32 loadNo;
-        s32 unk3C;
-        s32 unk40;
-        u8 pad44[0x20];
-        s32 moveTo;
-        u8 pad68[8];
-        s32 unk70;
-        f32 motTime, motFrame, speed, boneValue;
-        JointPose *poses;
-        JointPose *cur;
-    } PoseEditor;
     PoseEditor *m = arg0;
     u8 *obj;
     u8 *data;
@@ -4605,7 +4576,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
     switch (m->state) {
     case 0:
         if ((initObj = (u8 *) gameWork.chrs[0]->model) != NULL) {
-            m->cur = (JointPose *)heapAlloc((Blk **) mainHeap, 0x270);
+            m->cur = (JointPose *)heapAlloc(&mainHeap, 0x270);
             m->moveTo = 0xF;
             m->motTime = 0.0f;
             m->motFrame = 30.0f;
@@ -4632,13 +4603,13 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                             taskSendAll(0x400, &sysWork);
                         }
                         if (!(m->flags & 1)) {
-                            testCamControl((s32) gameWork.fight->camera, 1);
+                            testCamControl(gameWork.fight->camera, 1);
                         } else {
-                            testCamControl((s32) gameWork.fight->camera, 0x11);
+                            testCamControl(gameWork.fight->camera, 0x11);
                         }
                         if (!(m->unk70 & 1)) {
                             mtxGetTrans(jobjGetMtx(((Model *) obj)->joints[6].jobj), (void *)pos);
-                            testCamSetTarget(gameWork.fight->camera, (void *)pos);
+                            testCamSetTarget(gameWork.fight->camera, (f32 *)pos);
                         }
                     }
                 }
@@ -4669,7 +4640,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                     data = *(u8 **)(obj + 0x100);
                     m->poses = *(JointPose **)(data + 0x90);
                     if (m->poses == NULL) {
-                        m->poses = (JointPose *)heapAlloc((Blk **) mainHeap, 0x2700);
+                        m->poses = (JointPose *)heapAlloc(&mainHeap, 0x2700);
                         for (frame = 0; frame < 16; frame++) {
                             for (joint = 0; joint < 13; joint++) {
                                 poseFromJoint(&m->poses[frame * 13 + joint], (u8 *) &((Model *) obj)->joints[joint + 0x5A]);
@@ -4703,10 +4674,10 @@ s32 faceEditTask(void *arg0, u32 arg1) {
         m->state = 0xF1;
     case 0xF1:
         if ((m->unk70 & 0x100) && m->poses != NULL) {
-            heapFree((Blk **) mainHeap, (void *) ((s32)m->poses));
+            heapFree(&mainHeap, (void *) ((s32)m->poses));
         }
         if (m->cur != NULL) {
-            heapFree((Blk **) mainHeap, (void *) ((s32)m->cur));
+            heapFree(&mainHeap, (void *) ((s32)m->cur));
         }
         taskDelete(arg0);
         break;

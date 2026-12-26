@@ -586,7 +586,7 @@ u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
         break;
     case 4:
         if (arg2[1] != 0) {
-            o = (void *) heapAlloc((Blk **) mainHeap, sizeof(HSD_CObj));
+            o = (void *) heapAlloc(&mainHeap, sizeof(HSD_CObj));
             memcpy(o, HSD_CObjGetCurrent(), sizeof(HSD_CObj));
             memset(o, 0, sizeof(HSD_Obj));
             ((HSD_CObj *) o)->aobj = NULL;

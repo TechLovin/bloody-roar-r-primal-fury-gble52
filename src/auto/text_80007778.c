@@ -20,93 +20,74 @@
 #include "dolphin/gx.h"
 #include "string.h"
 
-typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 size; s32 used; } Fn7BB0Node;
-typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
-typedef struct Node { struct Node *next; int unk4; u32 func; } Node;
-typedef struct DbgMenu8000709C {
-    u8 pad0[2];
-    u8 f2;
-    u8 f3;
-    u8 f4;
-    u8 pad5;
-    u8 f6;
-    u8 f7;
-    void (*func)(void *, s32);
-    u8 padC[4];
-    void *f10;
-} DbgMenu8000709C;
-
-static AllocNode taskLists[30];
+static Task taskLists[30];
 static s32 taskReplyCount;
 
-void heapInit(Hdr *arg0, Blk *arg1, s32 arg2) {
-    memset(arg1, 0, arg2);
-    arg0->e = 1;
-    arg0->c = arg1;
-    arg0->b = arg1;
-    arg0->d = 0;
-    arg1->c = 0;
-    arg1->b = (Blk *)&arg0->b;
-    arg1->a = (Blk *)&arg0->b;
-    arg1->size = arg2;
-    arg0->f = arg2;
-    arg0->a = arg1;
+void heapInit(Heap *heap, HeapBlk *blk, s32 size) {
+    memset(blk, 0, size);
+    heap->list.used = 1;
+    heap->list.prev = blk;
+    heap->list.next = blk;
+    heap->list.size = 0;
+    blk->used = 0;
+    blk->prev = &heap->list;
+    blk->next = &heap->list;
+    blk->size = size;
+    heap->size = size;
+    heap->cur = blk;
 }
 
-void heapFree(Blk **heap, void *ptr) {
-    Blk *blk = (Blk *) ptr - 2;
-    Blk *p = blk->a;
-    Blk *next = blk->b;
-    Blk *pa = p->a;
-    blk->c = 0;
-    *heap = blk;
-    if (next->c == 0) {
-        *heap = next;
-        next->a = blk->a;
-        next->size += blk->size;
-        p->b = next;
-        blk = next;
+void heapFree(Heap *heap, void *ptr) {
+    HeapBlk *blk = (HeapBlk *) ptr - 2;
+    HeapBlk *next = blk->next;
+    HeapBlk *prev = blk->prev;
+    HeapBlk *after = next->next;
+    blk->used = 0;
+    heap->cur = blk;
+    if (prev->used == 0) {
+        heap->cur = prev;
+        prev->next = blk->next;
+        prev->size += blk->size;
+        next->prev = prev;
+        blk = prev;
     }
-    if (p->c == 0) {
-        blk->a = p->a;
-        blk->size += p->size;
-        pa->b = blk;
+    if (next->used == 0) {
+        blk->next = next->next;
+        blk->size += next->size;
+        after->prev = blk;
     }
 }
 
-int heapAlloc(arg0, arg1)
-Blk **arg0;
-s32 arg1;
-{
-    Blk *start = *arg0;
-    Blk *b = start;
-    Blk *n;
+int heapAlloc(Heap *heap, s32 size) {
+    HeapBlk *start = heap->cur;
+    HeapBlk *blk = start;
+    HeapBlk *rest;
     u32 avail;
-    u32 want = (arg1 + 0x1F) & ~0x1F;
+    u32 want = (size + 0x1F) & ~0x1F;
     int ret;
     for (;;) {
-        if (b->c == 0) {
-            avail = b->size - 0x20;
+        if (blk->used == 0) {
+            avail = blk->size - 0x20;
             if (avail >= want) {
                 avail -= want;
                 if (avail >= 0x60) {
-                    n = (Blk *)((u8 *)b + want + 0x20);
-                    n->c = 0;
-                    n->b = b;
-                    n->a = b->a;
-                    n->size = avail;
-                    b->a->b = n;
-                    b->size = want + 0x20;
-                    b->a = n;
+                    rest = (HeapBlk *) ((u8 *) blk + want + 0x20);
+                    rest->used = 0;
+                    rest->prev = blk;
+                    rest->next = blk->next;
+                    rest->size = avail;
+                    blk->next->prev = rest;
+                    blk->size = want + 0x20;
+                    blk->next = rest;
                 }
-                b->c = 1;
-                *arg0 = b->a;
-                ret = (int)((u8 *)b + 0x20);
+                blk->used = 1;
+                heap->cur = blk->next;
+                ret = (int) ((u8 *) blk + 0x20);
                 break;
             }
         }
-        b = b->a;
-        if (b == start) {
+        blk = blk->next;
+        if (blk == start) {
             ret = 0;
             break;
         }
@@ -146,16 +127,16 @@ void *heapAllocEnd(Heap *heap, s32 size) {
     return (char *)nb + 0x20;
 }
 
-void *heapRealloc(void *arg0, void *arg1, int arg2) {
+void *heapRealloc(Heap *heap, void *ptr, int size) {
     void *r;
-    u32 sz = (arg2 + 0x1F) & ~0x1F;
-    if (arg1 == 0) {
-        r = (void *) heapAlloc(arg0, sz);
+    u32 aligned = (size + 0x1F) & ~0x1F;
+    if (ptr == 0) {
+        r = (void *) heapAlloc(heap, aligned);
     } else {
-        heapFree(arg0, arg1);
-        r = (void *) heapAlloc(arg0, sz);
-        if (arg1 != r) {
-            memcpy(r, arg1, sz);
+        heapFree(heap, ptr);
+        r = (void *) heapAlloc(heap, aligned);
+        if (ptr != r) {
+            memcpy(r, ptr, aligned);
         }
     }
     return r;
@@ -241,14 +222,14 @@ s32 heapCountUsed(Heap *heap) {
     return usedCount;
 }
 
-void heapDrawMap(char *arg0, s32 arg1, s32 arg2) {
+void heapDrawMap(Heap *heap, s32 x0, s32 y) {
     char sp14[0x30];
     u32 unit;
-    Fn7BB0Node *n;
+    HeapBlk *n;
     char *base;
     u32 total;
-    total = *(u32 *)(arg0 + 0x14);
-    base = *(char **)(arg0 + 4);
+    total = heap->size;
+    base = (char *) heap->list.next;
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
@@ -261,65 +242,64 @@ void heapDrawMap(char *arg0, s32 arg1, s32 arg2) {
     HSD_StateSetLineWidth(0x10, 5);
     HSD_StateSetPointSize(0x20, 5);
     unit = total / 600;
-    n = (Fn7BB0Node *)(arg0 + 4);
+    n = &heap->list;
     do {
         if (n->used == 0) {
             u32 w = n->size / unit;
             u32 x;
             GXBegin(0xA8, 0, 2);
-            x = arg1 + ((u32)((char *)n - base) / unit);
+            x = x0 + ((u32)((char *)n - base) / unit);
             *(volatile f32 *)0xCC008000 = (f32)x;
-            *(volatile f32 *)0xCC008000 = (f32)arg2;
+            *(volatile f32 *)0xCC008000 = (f32)y;
             *(volatile u8 *)0xCC008000 = 0xFF;
             *(volatile u8 *)0xCC008000 = 0xFF;
             *(volatile u8 *)0xCC008000 = 0;
             *(volatile u8 *)0xCC008000 = 0xFF;
             *(volatile f32 *)0xCC008000 = (f32)(w + x);
-            *(volatile f32 *)0xCC008000 = (f32)arg2;
+            *(volatile f32 *)0xCC008000 = (f32)y;
             *(volatile u8 *)0xCC008000 = 0xFF;
             *(volatile u8 *)0xCC008000 = 0xFF;
             *(volatile u8 *)0xCC008000 = 0;
             *(volatile u8 *)0xCC008000 = 0xFF;
         }
         n = n->next;
-    } while (n != (Fn7BB0Node *)(arg0 + 4));
+    } while (n != &heap->list);
 }
 
-s32 fn_80007D6C(void *arg0, void *arg1, s32 arg2) {
-
-    if (arg1 == NULL) {
+s32 fn_80007D6C(Heap *heap, void *ptr, s32 arg2) {
+    if (ptr == NULL) {
         return 0;
     }
-    return fn_8000BB90(arg2, (s32) arg1, M2C_FIELD(arg1, s32 *, -0x18) - 0x20);
+    return fn_8000BB90(arg2, (s32) ptr, ((HeapBlk *) ptr - 2)->size - 0x20);
 }
 
-s32 heapGetBlockSize(void *arg0, s32 arg1) {
-    if ((u32)arg1 == 0U) {
+s32 heapGetBlockSize(Heap *heap, s32 ptr) {
+    if ((u32) ptr == 0U) {
         return 0;
     }
-    return *(s32 *)(arg1 - 0x18) - 0x20;
+    return ((HeapBlk *) ptr - 2)->size - 0x20;
 }
 
-void poolInit(Pool *arg0, u32 arg1, s32 arg2);
+void poolInit(Pool *pool, u32 count, s32 blockSize);
 s32 poolCreate(s32 arg0, s32 arg1) {
-    Pool *r = (Pool *)heapAlloc((Blk **) mainHeap, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
+    Pool *r = (Pool *)heapAlloc(&mainHeap, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
     poolInit(r, arg0, arg1);
     return (s32)r;
 }
 
-void poolInit(Pool *arg0, u32 arg1, s32 arg2) {
+void poolInit(Pool *pool, u32 count, s32 blockSize) {
     char *p;
-    s32 size = (arg2 + 0x1F) & ~0x1F;
+    s32 size = (blockSize + 0x1F) & ~0x1F;
     s32 stride;
     s32 i;
 
-    arg0->size = size;
-    arg0->count = arg1;
-    p = (char *)(arg0 + 1);
-    arg0->first = (void **)p;
-    arg0->head = arg0->first;
+    pool->size = size;
+    pool->count = count;
+    p = (char *)(pool + 1);
+    pool->first = (void **)p;
+    pool->free = pool->first;
     stride = size + 4;
-    for (i = 0; i < arg1 - 1; i++) {
+    for (i = 0; i < count - 1; i++) {
         char *next = p + stride;
         *(char **)p = next;
         p = next;
@@ -327,142 +307,138 @@ void poolInit(Pool *arg0, u32 arg1, s32 arg2) {
     *(void **)p = NULL;
 }
 
-s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2) {
-    AllocNode *n = (AllocNode *)heapAlloc((Blk **) mainHeap, arg2 + 0x10);
-    AllocNode *next;
-    AllocNode *head;
-    if (n == NULL) {
+s32 *taskCreateFirst(s32 list, void *func, s32 size) {
+    Task *task = (Task *) heapAlloc(&mainHeap, size + sizeof(Task));
+    Task *next;
+    Task *head;
+    if (task == NULL) {
         return NULL;
     }
-    head = (AllocNode *)&taskLists + arg0;
+    head = &taskLists[list];
     next = head->next;
-    n->next = next;
-    n->prev = head;
-    next->prev = n;
-    head->next = n;
-    n->func = (s32)arg1;
-    n->param = 0;
-    return (s32 *)(n + 1);
+    task->next = next;
+    task->prev = head;
+    next->prev = task;
+    head->next = task;
+    task->func = func;
+    task->pool = NULL;
+    return (s32 *) (task + 1);
 }
 
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2) {
-    AllocNode *n = (AllocNode *)heapAlloc((Blk **) mainHeap, arg2 + 0x10);
-    AllocNode *tail;
-    AllocNode *next;
-    AllocNode *base;
-    if (n == NULL) {
+s32 *taskCreate(s32 list, void *func, s32 size) {
+    Task *task = (Task *) heapAlloc(&mainHeap, size + sizeof(Task));
+    Task *tail;
+    Task *next;
+    if (task == NULL) {
         return NULL;
     }
-    base = (AllocNode *)&taskLists;
-    tail = base[(arg0 + 1) % 30].prev;
+    tail = taskLists[(list + 1) % 30].prev;
     next = tail->next;
-    n->next = next;
-    n->prev = tail;
-    next->prev = n;
-    tail->next = n;
-    n->func = (s32)arg1;
-    n->param = 0;
-    return (s32 *)(n + 1);
+    task->next = next;
+    task->prev = tail;
+    next->prev = task;
+    tail->next = task;
+    task->func = func;
+    task->pool = NULL;
+    return (s32 *) (task + 1);
 }
 
-s32 taskPoolCreate(s32 arg0, s32 arg1) {
+s32 taskPoolCreate(s32 count, s32 size) {
     void poolCreate(s32, s32);
-    poolCreate(arg0, arg1 + 0x10);
+    poolCreate(count, size + sizeof(Task));
 }
 
-s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2) {
-    AllocNode *n;
-    AllocNode *tail;
-    AllocNode *next;
-    AllocNode *head = *arg2;
-    AllocNode *base;
+void *taskCreateFromPool(s32 list, void *func, void **pool) {
+    Task *task;
+    Task *tail;
+    Task *next;
+    void **head = *pool;
     if (head == NULL) {
-        n = NULL;
+        task = NULL;
     } else {
-        n = (AllocNode *)((char *)head + 4);
-        *arg2 = *(AllocNode **)head;
+        task = (Task *) (head + 1);
+        *pool = *head;
     }
-    if (n == NULL) {
+    if (task == NULL) {
         return NULL;
     }
-    base = (AllocNode *)&taskLists;
-    tail = (base + (arg0 + 1) % 30)->prev;
+    tail = taskLists[(list + 1) % 30].prev;
     next = tail->next;
-    n->next = next;
-    n->prev = tail;
-    next->prev = n;
-    tail->next = n;
-    n->func = arg1;
-    n->param = 0;
-    n->param = (s32)arg2;
-    return (s32 *)(n + 1);
+    task->next = next;
+    task->prev = tail;
+    next->prev = task;
+    tail->next = task;
+    task->func = func;
+    task->pool = NULL;
+    task->pool = pool;
+    return (s32 *) (task + 1);
 }
 
-static inline void LinkNode(AllocNode *prev, AllocNode *n, AllocNode *next) {
-    n->next = prev->next;
-    n->prev = prev;
-    next->prev = n;
-    prev->next = n;
-    n->func = 0;
-    n->param = 0;
+static inline void taskInsert(Task *prev, Task *task, Task *next) {
+    task->next = prev->next;
+    task->prev = prev;
+    next->prev = task;
+    prev->next = task;
+    task->func = NULL;
+    task->pool = NULL;
 }
 
-static inline void InitNode(AllocNode *n) {
-    n->next = n;
-    n->prev = n;
-    n->func = 0;
-    n->param = 0;
+static inline void taskInitRing(Task *task) {
+    task->next = task;
+    task->prev = task;
+    task->func = NULL;
+    task->pool = NULL;
 }
 
-static inline void InitNodeLists(void) {
+static inline void taskInitLists(void) {
     int i;
-    AllocNode *base = taskLists;
-    AllocNode *head;
-    InitNode(base);
+    Task *base = taskLists;
+    Task *head;
+    taskInitRing(base);
     for (i = 0; i < 29; i++) {
         head = base + i;
-        LinkNode(head, base + i + 1, head->next);
+        taskInsert(head, base + i + 1, head->next);
     }
 }
 
 void taskInit(void) {
     taskReplyCount = 0;
-    InitNodeLists();
+    taskInitLists();
 }
 
 void taskRunAll(void) {
-    Node *p = (Node *)&taskLists;
-    Node *next;
+    Task *task = taskLists;
+    Task *next;
     s32 pad[2];
     for (;;) {
-        next = p->next;
-        if (((DbgMenu8000709C *)p)->func != NULL) {
-            ((DbgMenu8000709C *)p)->func((char *)p + 0x10, 0);
+        next = task->next;
+        if (task->func != NULL) {
+            task->func(task + 1, 0);
         }
-        if (next == (Node *)&taskLists) break;
-        p = next;
+        if (next == taskLists) break;
+        task = next;
     }
 }
 
-void taskRunLists(s32 a, s32 b) {
-    Node *q;
-    Node *p = (Node *)((char *)&taskLists + a * 16);
+void taskRunLists(s32 first, s32 end) {
+    Task *task;
+    Task *head = &taskLists[first];
     s32 i;
     s32 pad[2];
-    for (i = a; i < b; i++) {
-        q = p;
+    for (i = first; i < end; i++) {
+        task = head;
         for (;;) {
-            q = q->next;
-            if (((DbgMenu8000709C *)q)->func == NULL) break;
-            ((DbgMenu8000709C *)q)->func((char *)q + 0x10, 0);
+            task = task->next;
+            if (task->func == NULL) break;
+            task->func(task + 1, 0);
         }
-        p = (Node *)((char *)p + 0x10);
+        head++;
     }
 }
 
-void taskRun(void *arg0) {
-    if (*(void (**)(void *, s32))((char *)arg0 - 8) != NULL) {
-        (*(void (**)(void *, s32))((char *)arg0 - 8))(arg0, 0);
+void taskRun(void *data) {
+    if (((Task *) data)[-1].func != NULL) {
+        ((Task *) data)[-1].func(data, 0);
     }
 }
 
@@ -471,132 +447,130 @@ s32 taskReply(void) {
     return taskReplyCount;
 }
 
-s32 taskSendAll(s32 arg0) {
+s32 taskSendAll(u32 msg) {
     s32 r = -1;
-    Node *next;
-    Node *p = (Node *)&taskLists;
+    Task *next;
+    Task *task = taskLists;
     s32 pad[2];
     taskReplyCount = 0;
     for (;;) {
-        void *o;
-        next = p->next;
-        if (((DbgMenu8000709C *)p)->func != NULL) {
-            o = (char *)p + 0x10;
-            r = ((s32 (*)(void *, s32))((DbgMenu8000709C *)p)->func)(o, arg0);
+        void *data;
+        next = task->next;
+        if (task->func != NULL) {
+            data = task + 1;
+            r = task->func(data, msg);
         }
-        if (next == (Node *)&taskLists) break;
-        p = next;
+        if (next == taskLists) break;
+        task = next;
     }
     return r;
 }
 
-s32 taskSendAllMax(s32 arg0, s32 arg1) {
-    Node *p;
-    Node *next;
+s32 taskSendAllMax(u32 msg, s32 maxReplies) {
+    Task *task;
+    Task *next;
     s32 r;
     s32 pad[2];
     r = -1;
     taskReplyCount = 0;
-    p = (Node *)&taskLists;
+    task = taskLists;
     for (;;) {
-        void *o;
-        next = p->next;
-        if (((DbgMenu8000709C *)p)->func != NULL) {
-            o = (char *)p + 0x10;
-            r = ((s32 (*)(void *, s32))((DbgMenu8000709C *)p)->func)(o, arg0);
-            if (arg1 != 0 && taskReplyCount >= arg1) break;
+        void *data;
+        next = task->next;
+        if (task->func != NULL) {
+            data = task + 1;
+            r = task->func(data, msg);
+            if (maxReplies != 0 && taskReplyCount >= maxReplies) break;
         }
-        if (next == (Node *)&taskLists) break;
-        p = next;
+        if (next == taskLists) break;
+        task = next;
     }
     return r;
 }
 
-s32 taskSend(s32 arg0, s32 unused1) {
+s32 taskSend(s32 data, u32 msg) {
     s32 r = -1;
-    if (((s32 (**)(void *))arg0)[-2] != NULL) {
-        r = ((s32 (**)(void *))arg0)[-2]((void *) arg0);
+    if (((Task *) data)[-1].func != NULL) {
+        r = ((Task *) data)[-1].func((void *) data, msg);
     }
     return r;
 }
 
-s32 taskSendList(s32 arg0, s32 arg1, s32 arg2) {
-    Node *p;
+s32 taskSendList(s32 list, u32 msg, s32 maxReplies) {
+    Task *task;
     s32 r;
     s32 pad[2];
     taskReplyCount = 0;
-    p = (Node *)((char *)&taskLists + arg0 * 16);
+    task = &taskLists[list];
     r = -1;
     for (;;) {
-        void *o;
-        p = p->next;
-        if (((DbgMenu8000709C *)p)->func == NULL) break;
-        o = (char *)p + 0x10;
-        r = ((s32 (*)(void *, s32))((DbgMenu8000709C *)p)->func)(o, arg1);
-        if (arg2 != 0 && taskReplyCount >= arg2) break;
+        void *data;
+        task = task->next;
+        if (task->func == NULL) break;
+        data = task + 1;
+        r = task->func(data, msg);
+        if (maxReplies != 0 && taskReplyCount >= maxReplies) break;
     }
     return r;
 }
 
-void taskDelete(arg0)
-void *arg0;
-{
-    char *p = (char *)arg0 - 0x10;
-    void **owner;
+void taskDelete(void *data) {
+    Task *task = (Task *) data - 1;
+    void **pool;
     void **node;
-    void **prev;
-    void **next;
-    next = *(void ***)p;
-    prev = *(void ***)(p + 4);
-    *prev = next;
-    next[1] = prev;
-    owner = ((void ***)arg0)[-1];
-    if (owner != 0) {
-        node = (void **)arg0 - 5;
-        *node = *owner;
-        *owner = node;
+    Task *prev;
+    Task *next;
+    next = task->next;
+    prev = task->prev;
+    prev->next = next;
+    next->prev = prev;
+    pool = ((Task *) data)[-1].pool;
+    if (pool != NULL) {
+        node = (void **) data - 5; /* a pooled task has the link to the next free one before it */
+        *node = *pool;
+        *pool = node;
     } else {
-        heapFree((Blk **) mainHeap, p);
+        heapFree(&mainHeap, task);
     }
 }
 
-void *taskFind(u32 arg0) {
-    Node *p = (Node *)&taskLists;
+void *taskFind(void *func) {
+    Task *task = taskLists;
     for (;;) {
-        p = p->next;
-        if (p == (Node *)&taskLists) break;
-        if (p->func == arg0) return (char *)p + 0x10;
+        task = task->next;
+        if (task == taskLists) break;
+        if (task->func == func) return task + 1;
     }
     return NULL;
 }
 
 int taskGetCount(void) {
-    Node *p = (Node *)&taskLists;
+    Task *task = taskLists;
     int n = 0;
     for (;;) {
-        p = p->next;
-        if (p == (Node *)&taskLists) break;
-        if (p->func != 0) n++;
+        task = task->next;
+        if (task == taskLists) break;
+        if (task->func != NULL) n++;
     }
     return n;
 }
 
-void taskReportList(Node *head) {
-    Node *p = head;
+void taskReportList(Task *head) {
+    Task *task = head;
     int n = 0;
     for (;;) {
-        p = p->next;
-        if (p->func != 0) {
+        task = task->next;
+        if (task->func != NULL) {
             n++;
             continue;
         }
-        if (p == head) break;
+        if (task == head) break;
     }
 }
 
 #pragma push
 #pragma dont_inline on
 void taskReport(void) {
-    taskReportList((Node *)&taskLists);
+    taskReportList(taskLists);
 }
 #pragma pop

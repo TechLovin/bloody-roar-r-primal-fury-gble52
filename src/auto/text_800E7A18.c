@@ -78,8 +78,8 @@ void movieAudioInit(void) {
     ints = OSDisableInterrupts();
     movieOldDMACallback = AIRegisterDMACallback(movieAudioDMACallback);
     OSRestoreInterrupts(ints);
-    movieBufferLeft = (s32) heapAlloc((Blk **) mainHeap, 0x9600);
-    movieBufferRight = (s32) heapAlloc((Blk **) mainHeap, 0x9600);
+    movieBufferLeft = (s32) heapAlloc(&mainHeap, 0x9600);
+    movieBufferRight = (s32) heapAlloc(&mainHeap, 0x9600);
     memset((void *) movieBufferLeft, 0, 0x9600);
     memset((void *) movieBufferRight, 0, 0x9600);
     if (optionData.stereo != 0) { v1 = 0; v2 = 0x7F; } else { v1 = 0x40; v2 = 0x40; }
@@ -186,8 +186,8 @@ static inline void stopMovieAudio(void) {
 
     sndStreamFree(movieStreamLeft);
     sndStreamFree(movieStreamRight);
-    heapFree((Blk **) mainHeap, (void *) movieBufferLeft);
-    heapFree((Blk **) mainHeap, (void *) movieBufferRight);
+    heapFree(&mainHeap, (void *) movieBufferLeft);
+    heapFree(&mainHeap, (void *) movieBufferRight);
     ints = OSDisableInterrupts();
     AIRegisterDMACallback(movieOldDMACallback);
     OSRestoreInterrupts(ints);
@@ -505,10 +505,10 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         movieWidth = hvqmGetWidth();
         movieHeight = hvqmGetHeight();
         if (movieFrameBuffers[0] == 0) {
-            movieFrameBuffers[0] = heapAlloc((Blk **) mainHeap, movieWidth * movieHeight + (movieWidth / 2) * (movieHeight / 2) * 2);
+            movieFrameBuffers[0] = heapAlloc(&mainHeap, movieWidth * movieHeight + (movieWidth / 2) * (movieHeight / 2) * 2);
         }
         if (movieFrameBuffers[1] == 0) {
-            movieFrameBuffers[1] = heapAlloc((Blk **) mainHeap, movieWidth * movieHeight + (movieWidth / 2) * (movieHeight / 2) * 2);
+            movieFrameBuffers[1] = heapAlloc(&mainHeap, movieWidth * movieHeight + (movieWidth / 2) * (movieHeight / 2) * 2);
         }
         HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) movieRetraceCallback);
         VISetBlack(0);
@@ -626,8 +626,8 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
     case 0xF0:
         sndStreamFree(movieStreamLeft);
         sndStreamFree(movieStreamRight);
-        heapFree((Blk **) mainHeap, (void *) movieBufferLeft);
-        heapFree((Blk **) mainHeap, (void *) movieBufferRight);
+        heapFree(&mainHeap, (void *) movieBufferLeft);
+        heapFree(&mainHeap, (void *) movieBufferRight);
         gf = (u32 *)OSDisableInterrupts();
         AIRegisterDMACallback(movieOldDMACallback);
         OSRestoreInterrupts((u32)gf);
@@ -635,11 +635,11 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         seSetVolume(-1);
         HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) padRetraceCallback);
         if (movieFrameBuffers[0] != 0) {
-            heapFree((Blk **) mainHeap, (void *) movieFrameBuffers[0]);
+            heapFree(&mainHeap, (void *) movieFrameBuffers[0]);
             movieFrameBuffers[0] = 0;
         }
         if (movieFrameBuffers[1] != 0) {
-            heapFree((Blk **) mainHeap, (void *) movieFrameBuffers[1]);
+            heapFree(&mainHeap, (void *) movieFrameBuffers[1]);
             movieFrameBuffers[1] = 0;
         }
         hvqmClose();
@@ -701,7 +701,7 @@ void *movieStart(s32 arg0, s32 arg1) {
     if (arg0 < 0x1E) {
         arg0 += 0x1E;
     }
-    if (taskFind((u32)moviePlayTask) != 0) {
+    if (taskFind(moviePlayTask) != 0) {
         return NULL;
     }
     if (hvqmGetState() == 5) {

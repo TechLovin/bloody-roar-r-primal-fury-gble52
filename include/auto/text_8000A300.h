@@ -47,12 +47,12 @@ typedef struct DbgMenu {
     u8 itemCount;
     u8 cursor;
     void (*drawItem)(void *, s32);
-    u8 padC[4];
+    struct DbgMenu *parent; /* the menu that opened it, if it is a page */
     void *arg;
     s16 unk14;
     s16 unk16;
     PadInput *pad; /* NULL: padAll */
-} DbgMenu;
+} DbgMenu; /* size 0x1C; the menus have it at their start */
 
 /* The options, and what has been unlocked. The names follow the texts of the option, cheat and
    debug menus. saveData.options is a copy. */

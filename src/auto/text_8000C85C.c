@@ -25,14 +25,13 @@ typedef struct {
     char *reg_save_area;
 } VaList[1];
 
-typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct AramFiles {
     s16 count;
     s16 max;
     u32 pos;
     s32 flags;
     u32 **pool;
-    PNode head;
+    ListNode head;
 } AramFiles;
 s32 poolCreate(s32 arg0, s32 arg1);
 
@@ -82,15 +81,15 @@ void aramFileInit(s32 arg0) {
 }
 
 s32 aramFileFreeByFlags(u32 arg0, u32 arg1) {
-    PNode *n;
-    PNode *next;
+    ListNode *n;
+    ListNode *next;
     u32 v;
     s32 i = 0;
     if (aramFiles.pool == 0) {
         return 0;
     }
     n = aramFiles.head.next;
-    while ((v = (u32)n->item) != 1) {
+    while ((v = (u32)n->item) != (u32)LIST_END) {
         u32 *it;
         next = n->next;
         it = (u32 *)v;
@@ -141,8 +140,8 @@ s32 aramFileLoad(s32 arg0, s32 arg1) {
     if (blk == 0) {
         return 0;
     }
-    res = aramFileAdd((const char *) arg0, (void *) blk, heapGetBlockSize(mainHeap, blk), arg1);
-    heapFree((Blk **) mainHeap, (void *) blk);
+    res = aramFileAdd((const char *) arg0, (void *) blk, heapGetBlockSize(&mainHeap, blk), arg1);
+    heapFree(&mainHeap, (void *) blk);
     return res;
 }
 
@@ -406,12 +405,12 @@ void aramFileCompact(void) {
         if (best[4] == *pos) {
             *pos += best[5];
         } else {
-            buf = (void *) heapAlloc((Blk **) mainHeap, best[5]);
+            buf = (void *) heapAlloc(&mainHeap, best[5]);
             readAramReq(base + 0x1C, best[4], (s32)buf, best[5]);
             best[4] = *pos;
             writeAramReq(base + 0x1C, best[4], (s32)buf, best[5]);
             *pos += best[5];
-            heapFree((Blk **) mainHeap, buf);
+            heapFree(&mainHeap, buf);
         }
     }
     for (p = getEntries(base); *p != (u32 *)1; p = (u32 **)p[2]) {

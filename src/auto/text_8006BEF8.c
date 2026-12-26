@@ -300,7 +300,7 @@ void scrInit(ScrTask *task, s32 code, s32 asset, s32 offset) {
     ScrMain *main;
     int i;
     script->code = code;
-    script->asset = (u32 *)asset;
+    script->asset = (Asset *)asset;
     scrAlloc(script, p[0], p[1], p[2]);
     for (i = 1; i < script->threadCount; i++) {
         script->threads[i].sp = script->stacks + script->stackSize * (script->threadCount - i);
@@ -328,7 +328,7 @@ void scrAlloc(Script *script, s32 threadCount, s32 globalCount, s32 stackSize) {
     script->globalCount = globalCount;
     script->stackSize = stackSize;
     script->size = script->globalCount + ((u32)(script->threadCount * sizeof(ScrThread)) >> 2) + script->stackSize * (script->threadCount - 1);
-    script->threads = (ScrThread *)heapAlloc((Blk **) mainHeap, script->size << 2);
+    script->threads = (ScrThread *)heapAlloc(&mainHeap, script->size << 2);
     script->globals = (s32 *)((char *)script->threads + ((script->threadCount * sizeof(ScrThread)) & ~3));
     script->stacks = script->globals + script->globalCount;
     memset(script->threads, 0, (script->threadCount * sizeof(ScrThread)) & ~3);
@@ -528,13 +528,13 @@ s32 scrTask(ScrTask *p, s32 flags) {
     }
     if (p->state == 0xF0) {
         scrRunExit(&p->script, (u32 *)p->arg);
-        if (p->script.asset != NULL && !(*p->script.asset & 0x30000)) {
+        if (p->script.asset != NULL && !(p->script.asset->flags & 0x30000)) {
             assetFree(p->script.asset);
         }
         p->script.asset = NULL;
         p->script.code = 0;
         if (p->script.threads != NULL) {
-            heapFree((Blk **) mainHeap, (void *) ((s32)p->script.threads));
+            heapFree(&mainHeap, (void *) ((s32)p->script.threads));
         }
         p->script.threads = NULL;
         taskDelete(p);

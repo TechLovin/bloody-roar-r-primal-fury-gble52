@@ -376,7 +376,7 @@ void pauseInit(s32 arg0) {
 
 void pauseExit(void) {
     if (pauseState.data != NULL) {
-        heapFree((Blk **) mainHeap, pauseState.data);
+        heapFree(&mainHeap, pauseState.data);
     }
     pauseState.data = NULL;
 }

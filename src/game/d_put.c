@@ -476,7 +476,7 @@ typedef struct { f32 x, y, z; } Vec3_;
 void drawInit(u16 arg0, s32 arg1) {
     s32 i;
     objListClear();
-    frameHeap.base = frameHeap.cur = (u8 *) heapAlloc((Blk **) mainHeap, 0x40000);
+    frameHeap.base = frameHeap.cur = (u8 *) heapAlloc(&mainHeap, 0x40000);
     frameHeap.used = 0;
     frameHeap.count = 0;
     texIdTableInit(&spriteWork, arg0);
@@ -537,7 +537,7 @@ void drawFrameReset(void) {
 void drawExit(void) {
     s32 i;
     if (frameHeap.base != NULL) {
-        heapFree((Blk **) mainHeap, frameHeap.base);
+        heapFree(&mainHeap, frameHeap.base);
     }
     frameHeap.base = frameHeap.cur = NULL;
     frameHeap.used = 0;
@@ -733,14 +733,13 @@ void texSetIndirect(s32 arg0) {
 }
 
 void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
-    typedef struct O { u32 n; s32 type; u32 tlutFormat; u32 c; u32 d; u16 cnt; u16 pad; s32 tbl[1]; } O;
     extern void GXInitTexObj(void *, s32, u16, u16, s32, s32, s32, s32);
     static s16 texSizes[8] = { 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400 };
     u8 sp64[0xC];
     u8 sp44[0x20];
     u8 sp24[0x20];
-    u32 *p0 = (u32 *)arg0;
-    O *obj;
+    Txg *p0 = (Txg *)arg0;
+    TxgEntry *obj;
     s32 f1, f2, i;
     s32 w;
     u16 b, c;
@@ -754,16 +753,16 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
         texTevChanged &= ~0x40;
     }
     if (p0 != NULL) {
-        if (p0[0] <= arg2) {
+        if (p0->count <= arg2) {
             arg2 = 0;
         }
-        obj = *(O **)((u8 *)p0 + arg2 * 4 + 4);
-        if (obj->n <= arg3) {
-            arg3 = arg3 % obj->n;
+        obj = ((TxgEntry **)p0)[arg2 + 1];
+        if (obj->count <= arg3) {
+            arg3 = arg3 % obj->count;
         }
-        if (obj->cnt != 0) {
-            if (obj->cnt <= arg4) {
-                arg4 = arg4 % obj->cnt;
+        if (obj->paletteCount != 0) {
+            if (obj->paletteCount <= arg4) {
+                arg4 = arg4 % obj->paletteCount;
             }
         } else if (arg1 & 0x20) {
             arg4 = 0;
@@ -774,13 +773,13 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
         f1 = 0;
         if (!(arg1 & 0x10)) {
             for (i = 0; i < 8; i++) {
-                if (obj->c == texSizes[i]) {
+                if (obj->width == texSizes[i]) {
                     f1 = 1;
                     break;
                 }
             }
             for (i = 0; i < 8; i++) {
-                if (obj->d == texSizes[i]) {
+                if (obj->height == texSizes[i]) {
                     f2 = 1;
                     break;
                 }
@@ -789,20 +788,20 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
         switch (obj->type) {
         case 8:
         case 9:
-            w = (s32)&obj->tbl[obj->n];
+            w = (s32)&obj->data[obj->count];
             {
-                u32 fl = ((u32)obj->type == 8) ? 0x10 : 0x100;
+                u32 fl = (obj->type == 8) ? 0x10 : 0x100;
                 if (arg1 & 0x20) {
-                    GXInitTlutObj((GXTlutObj *) sp64, (void *) (((s32 *)w)[arg4 + arg3 * (obj->cnt + 1)]), obj->tlutFormat, (u16)fl);
+                    GXInitTlutObj((GXTlutObj *) sp64, (void *) (((s32 *)w)[arg4 + arg3 * (obj->paletteCount + 1)]), obj->tlutFormat, (u16)fl);
                 } else {
                     GXInitTlutObj((GXTlutObj *) sp64, (void *) (((s32 *)w)[arg4]), obj->tlutFormat, (u16)fl);
                 }
             }
             GXLoadTlut((GXTlutObj *) sp64, 0);
-            GXInitTexObjCI((GXTexObj *) sp44, (void *) obj->tbl[arg3], (u16)obj->c, (u16)obj->d, obj->type, f1, f2, 0, 0);
+            GXInitTexObjCI((GXTexObj *) sp44, (void *) obj->data[arg3], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0, 0);
             break;
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-            GXInitTexObj(sp44, obj->tbl[arg3], (u16)obj->c, (u16)obj->d, obj->type, f1, f2, 0);
+            GXInitTexObj(sp44, obj->data[arg3], (u16)obj->width, (u16)obj->height, obj->type, f1, f2, 0);
             break;
         default:
             __assert("d_put.c", 0x2D6, "0");
@@ -890,7 +889,7 @@ s32 texIdGetTexture(u16 arg0, u32 arg1) {
 /* Allocates a 640x480 texture buffer of the given format. */
 static inline void allocTexTo(void **tex, s32 format) {
     s32 size = (s32)GXGetTexBufferSize(0x280, 0x1E0, format, 0, 0);
-    *tex = (void *)heapAlloc((Blk **) mainHeap, size);
+    *tex = (void *)heapAlloc(&mainHeap, size);
 }
 
 /* Copies the EFB to a 640x480 texture. */
@@ -904,7 +903,7 @@ static inline void copyScreenTex(void **tex, s32 format) {
 
 static inline void freeScreenTex(void **tex) {
     if (*tex != 0) {
-        heapFree((Blk **) mainHeap, *tex);
+        heapFree(&mainHeap, *tex);
         *tex = 0;
     }
 }
@@ -1066,8 +1065,8 @@ void texIdTableInit(SpriteWork *p, u16 n) {
     s32 i;
     p->cap = n;
     p->count = 0;
-    p->vals = (u32 *) heapAlloc((Blk **) mainHeap, n * sizeof(u32));
-    p->ids = (u16 *) heapAlloc((Blk **) mainHeap, n * sizeof(u16));
+    p->vals = (u32 *) heapAlloc(&mainHeap, n * sizeof(u32));
+    p->ids = (u16 *) heapAlloc(&mainHeap, n * sizeof(u16));
     for (i = 0; i < 8; i++) {
         p->tail[i] = NULL;
         p->head[i] = NULL;
@@ -1075,8 +1074,8 @@ void texIdTableInit(SpriteWork *p, u16 n) {
 }
 
 void texIdTableFree(SpriteWork *p) {
-    heapFree((Blk **) mainHeap, p->vals);
-    heapFree((Blk **) mainHeap, p->ids);
+    heapFree(&mainHeap, p->vals);
+    heapFree(&mainHeap, p->ids);
     p->cap = 0;
     p->count = 0;
     p->vals = NULL;
@@ -1545,7 +1544,7 @@ void textSetFont(u8 arg0) {
 void textObjInit(TextObj *arg0, s32 arg1) {
     textCur = arg0;
     if (arg1 != 0) {
-        arg0->buf = (u8 *) heapAlloc((Blk **) mainHeap, arg1);
+        arg0->buf = (u8 *) heapAlloc(&mainHeap, arg1);
         arg0->bufSize = arg1;
         arg0->start = arg0->buf;
         arg0->cur = arg0->start;
@@ -1586,9 +1585,9 @@ void textObjInit(TextObj *arg0, s32 arg1) {
 void textObjFree(void *data) {
     textCur = NULL;
     if (*(u32 *) data != 0) {
-        heapFree((Blk **) mainHeap, (void *) *(s32 *) data);
+        heapFree(&mainHeap, (void *) *(s32 *) data);
     }
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
 
 s32 readBytesBE(u8 *arg0, u8 arg1) {
@@ -2815,7 +2814,7 @@ void textCreate(s32 arg0) {
     HSD_GObj *a;
     if (textCur == 0) {
         a = GObj_Create(0xB000, 0x28, 0xFF);
-        b = (TextObj *) heapAlloc((Blk **) mainHeap, sizeof(TextObj));
+        b = (TextObj *) heapAlloc(&mainHeap, sizeof(TextObj));
         textObjInit(b, arg0);
         GObj_InitUserData(a, 0xE3, textObjFree, b);
         GObj_SetupGXLink(a, drawSpritesAndText, 0x3C, 0xF7);
@@ -2918,7 +2917,7 @@ void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 }
 
 void drawCamFreeData(void *data) {
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
 
 void drawCamRender(HSD_GObj *gobj, u32 unused1) {
@@ -2940,7 +2939,7 @@ HSD_GObj *drawCamCreate(s32 arg0) {
     HSD_GObj *h = GObj_Create(0x4000, 0, 0);
     HSD_CObj *r = objListLoadCObj((HSD_CObjDesc *) c, (HSD_WObjDesc *) a, (HSD_WObjDesc *) b);
     gobjSetObj(h, gobjKindCObj, r);
-    p = (DrawCam *)heapAlloc((Blk **) mainHeap, sizeof(DrawCam));
+    p = (DrawCam *)heapAlloc(&mainHeap, sizeof(DrawCam));
     p->flags = 0;
     p->no = arg0;
     p->y = 0;
@@ -2967,7 +2966,7 @@ void spriteListReset(void) {
 
 void spriteListFree(void *data) {
     spriteListCur = 0;
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
 
 Sprite *spriteListAdd(u32 arg0) {
@@ -3155,7 +3154,7 @@ void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     HSD_GObj *h;
     SpriteList *p;
     if (spriteListCur == NULL && (h = GObj_Create(0xB000, 0x28, 0xFF)) != 0) {
-        p = (SpriteList *)heapAlloc((Blk **) mainHeap, sizeof(SpriteList));
+        p = (SpriteList *)heapAlloc(&mainHeap, sizeof(SpriteList));
         if (p != NULL) {
             p->camNo = arg3;
             p->flags = 0;
@@ -3194,7 +3193,7 @@ void primFree(void *data) {
     primPass.prio = 0;
     primPass.scaledPrio = 0;
     primPass.cobj = NULL;
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
 
 void primClear(void) {
@@ -4094,7 +4093,7 @@ void primInit(u32 arg0) {
     PrimList *n;
     if (primCur == NULL) {
         h = GObj_Create(0xB000, 0x28, 0xFF);
-        n = (PrimList *) heapAlloc((Blk **) mainHeap, sizeof(PrimList));
+        n = (PrimList *) heapAlloc(&mainHeap, sizeof(PrimList));
         n->flags = 0;
         n->tail0 = NULL;
         n->head0 = NULL;
@@ -4374,19 +4373,19 @@ void romFontLoad(s32 arg0) {
         textRomFlags |= arg0;
         if (arg0 != 0) {
             if (OSGetFontEncode() == 1) {
-                romFontData = (u8 *)heapAlloc((Blk **) mainHeap, 0x90EE4);
-                var_r30 = (void *)heapAlloc((Blk **) mainHeap, 0x4D000);
+                romFontData = (u8 *)heapAlloc(&mainHeap, 0x90EE4);
+                var_r30 = (void *)heapAlloc(&mainHeap, 0x4D000);
             } else {
-                romFontData = (u8 *)heapAlloc((Blk **) mainHeap, 0x10120);
-                var_r30 = (void *)heapAlloc((Blk **) mainHeap, 0x3000);
+                romFontData = (u8 *)heapAlloc(&mainHeap, 0x10120);
+                var_r30 = (void *)heapAlloc(&mainHeap, 0x3000);
             }
             if ((romFontData != NULL) && (var_r30 != NULL)) {
                 OSLoadFont(romFontData, var_r30);
                 romFontGlyphSize = ((s32) *(u16 *)(romFontData + 0x10) / 2) * *(u16 *)(romFontData + 0x12);
                 romFontTexelsSize = romFontGlyphSize << 8;
-                romFontTexels = (void *)heapAlloc((Blk **) mainHeap, romFontTexelsSize);
+                romFontTexels = (void *)heapAlloc(&mainHeap, romFontTexelsSize);
                 if (romFontTexels == NULL) {
-                    heapFree((Blk **) mainHeap, romFontData);
+                    heapFree(&mainHeap, romFontData);
                     romFontData = NULL;
                 } else {
                     textRomFlags |= 0x20;
@@ -4394,22 +4393,22 @@ void romFontLoad(s32 arg0) {
             }
             if (var_r30 == NULL) {
                 if (romFontData != NULL) {
-                    heapFree((Blk **) mainHeap, romFontData);
+                    heapFree(&mainHeap, romFontData);
                     romFontData = NULL;
                 }
             } else {
-                heapFree((Blk **) mainHeap, var_r30);
+                heapFree(&mainHeap, var_r30);
             }
         } else {
             romFontTexels = NULL;
             if (OSGetFontEncode() == 1) {
-                romFontData = (u8 *)heapAlloc((Blk **) mainHeap, 0x120F00);
+                romFontData = (u8 *)heapAlloc(&mainHeap, 0x120F00);
             } else {
-                romFontData = (u8 *)heapAlloc((Blk **) mainHeap, 0x20120);
+                romFontData = (u8 *)heapAlloc(&mainHeap, 0x20120);
             }
             if (romFontData != NULL) {
                 if (OSInitFont(romFontData) == 0) {
-                    heapFree((Blk **) mainHeap, romFontData);
+                    heapFree(&mainHeap, romFontData);
                     romFontData = NULL;
                     return;
                 }
@@ -4426,11 +4425,11 @@ void fn_800AFCDC(void) {
 s32 romFontFree(void) {
     if (!(textRomFlags & 0x100)) {
         if (romFontData != NULL) {
-            heapFree((Blk **) mainHeap, romFontData);
+            heapFree(&mainHeap, romFontData);
             romFontData = NULL;
         }
         if (romFontTexels != NULL) {
-            heapFree((Blk **) mainHeap, romFontTexels);
+            heapFree(&mainHeap, romFontTexels);
             romFontTexels = NULL;
         }
         textRomFlags &= 0xFFFFFFCF;

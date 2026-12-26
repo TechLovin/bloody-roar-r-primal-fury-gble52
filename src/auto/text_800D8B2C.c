@@ -8,6 +8,7 @@
 #include "auto/text_8000A300.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
+#include "auto/text_80013F24.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_800315DC.h"
@@ -266,12 +267,12 @@ u8 *fxSendJointAlpha(void *arg0, u8 *arg1, u8 *arg2) {
     return arg2;
 }
 
-u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
+u8 *fxStartSpark(s32 unused, Chr *chr, s32 *arg1) {
     s32 kind = arg1[0];
     s32 h;
     s16 *s;
     u8 *p = (u8 *)arg1;
-    u8 *r;
+    FxSpark *r;
     if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         p += 4;
         switch (kind) {
@@ -292,37 +293,37 @@ u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
         s = fxSparkPaths[idx];
     }
     for (;;) {
-        r = (u8 *)fxSparkCreate(arg0, h, *s, *(s32 *)(p + 8), *(s32 *)(p + 0xC));
-        if (r == 0) {
+        r = fxSparkCreate(chr, (Txg *) h, *s, *(s32 *)(p + 8), *(s32 *)(p + 0xC));
+        if (r == NULL) {
             break;
         }
-        *(s16 **)(r + 0x4C) = s;
+        r->path = s;
         if ((u32)*(s32 *)p >= 100) {
-            *(u32 *)r |= 0x40000;
+            r->flags |= 0x40000;
         }
         {
             s32 look = *(s32 *)(p + 4);
-            *(s32 *)(r + 0x28) = (s32)boltImages[look];
-            *(f32 *)(r + 0x2C) = boltTexStarts[look];
-            *(f32 *)(r + 0x30) = boltTexSpeeds[look];
+            r->image = (s32)boltImages[look];
+            r->texStart = boltTexStarts[look];
+            r->texSpeed = boltTexSpeeds[look];
         }
-        *(s32 **)(r + 0x18) = arg0;
-        *(s16 *)(r + 0x4A) = *(s32 *)(p + 0x10);
-        *(f32 *)(r + 0x50) = *(f32 *)(p + 0x14);
-        *(f32 *)(r + 0x54) = *(f32 *)(p + 0x18);
-        *(f32 *)(r + 0x58) = *(f32 *)(p + 0x1C);
-        *(f32 *)(r + 0x5C) = *(f32 *)(p + 0x20);
-        *(f32 *)(r + 0x60) = *(f32 *)(p + 0x24);
+        r->owner = chr;
+        r->fadeTime = *(s32 *)(p + 0x10);
+        r->maxSpeed = *(f32 *)(p + 0x14);
+        r->width = *(f32 *)(p + 0x18);
+        r->pointDist = *(f32 *)(p + 0x1C);
+        r->jitter = *(f32 *)(p + 0x20);
+        r->alpha = *(f32 *)(p + 0x24);
         switch (kind) {
         case 0: break;
-        case 1: *(u32 *)r |= 4; break;
+        case 1: r->flags |= 4; break;
         case 2:
-            *(u32 *)r |= 0x10000;
-            *(s16 *)(r + 0x64) = *(s32 *)(p + 0x28);
-            *(s32 *)(r + 0x68) = *(s32 *)(p + 0x2C);
-            *(s32 *)(r + 0x6C) = *(s32 *)(p + 0x30);
+            r->flags |= 0x10000;
+            r->interval = *(s32 *)(p + 0x28);
+            r->life = *(s32 *)(p + 0x2C);
+            r->stopMsg = *(s32 *)(p + 0x30);
             break;
-        case 3: *(u32 *)r |= 0x20004; break;
+        case 3: r->flags |= 0x20004; break;
         }
         s++;
         while (*s > 0) {
@@ -524,31 +525,6 @@ u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
     }
     return (u8 *)arg2;
 }
-/* effect object as set up by fxStartBolts */
-typedef struct EffObj {
-    u8 pad0[0x14];
-    s32 unk14;
-    f32 width;
-    f32 unk1C;
-    u8 pad20[0xC];
-    s16 maxPoints;
-    s32 step;
-    f32 unk34;
-    f32 length;
-    f32 branchRate;
-    u8 pad40[0x20];
-    f32 pos[3];
-    f32 dir[3];
-    s32 spreadMin;
-    s32 spreadMax;
-    f32 bendAngle;
-    s16 shots;
-    s16 interval;
-    s16 unk88;
-    s16 fadeTime;
-    s16 perShot;
-} EffObj;
-
 /* Translation column of a 3x4 matrix. */
 static inline void mtxGetPos(f32 *m, EffVec *out) {
     out->x = m[3];
@@ -567,8 +543,9 @@ static inline void vecCopy(EffVec *in, EffVec *out) {
     out->z = in->z;
 }
 
-s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
-    s32 r;
+s32 *fxStartBolt(s32 unused, Chr *chr, s32 *arg1) {
+    s32 flags;
+    FxBolt *e;
     s32 kind = arg1[0];
     s32 a;
     s32 b;
@@ -582,10 +559,10 @@ s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
         return p;
     }
     a = txgLoad((s32)("chr/cmn/1100"), 0);
-    b = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[0]);
+    b = modelGetMappedJointMtx(chr->motion, chr->model, p[0]);
     {
-        s32 c = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[1]);
-        if (**(u32 **)(arg0 + 0x10C) & 4) {
+        s32 c = modelGetMappedJointMtx(chr->motion, chr->model, p[1]);
+        if (chr->motion->flags & 4) {
             d = p[3] * 16;
             d = d + (0x8000 - d) * 2;
         } else {
@@ -594,38 +571,37 @@ s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
         switch (kind) {
         case 0:
         case 1:
-            r = 0x120001;
+            flags = 0x120001;
             break;
         }
-        r = (s32)fxBoltCreate(r, (s32 *)arg0, a, b, c);
+        e = fxBoltCreate(flags, chr, (Txg *) a, (MtxPtr) b, (MtxPtr) c);
     }
-    if (r != 0) {
-        u8 *e = (u8 *)r;
+    if (e != NULL) {
         s32 look;
         switch (kind) {
         case 1:
-            *(s16 *)(e + 0x2A) = p[0x11];
+            e->stopMsg = p[0x11];
         case 0:
-            vecFromPolarX((f32 *)(e + 0x54), -(p[2] * 16 - 0x8000), d + 0x4000);
-            *(s32 *)(e + 0x78) = 182.04445f * *(f32 *)&p[4];
-            *(s32 *)(e + 0x7C) = 182.04445f * *(f32 *)&p[5];
+            vecFromPolarX(&e->dirOffset.x, -(p[2] * 16 - 0x8000), d + 0x4000);
+            e->spreadMin = 182.04445f * *(f32 *)&p[4];
+            e->spreadMax = 182.04445f * *(f32 *)&p[5];
             p += 6;
             break;
         }
         look = p[0];
-        *(s32 *)(e + 0x14) = boltImages[look];
-        *(f32 *)(e + 0x18) = boltTexStarts[look];
-        *(f32 *)(e + 0x1C) = boltTexSpeeds[look];
-        *(s16 *)(e + 0x84) = p[1];
-        *(s16 *)(e + 0x8C) = p[2];
-        *(s16 *)(e + 0x2C) = p[3];
-        *(s32 *)(e + 0x30) = p[4];
-        *(s16 *)(e + 0x86) = p[5];
-        *(s16 *)(e + 0x8A) = p[6];
-        *(f32 *)(e + 0x34) = *(f32 *)&p[7];
-        *(f32 *)(e + 0x38) = *(f32 *)&p[8];
-        *(f32 *)(e + 0x80) = *(f32 *)&p[9];
-        *(f32 *)(e + 0x3C) = *(f32 *)&p[10];
+        e->image = boltImages[look];
+        e->texStart = boltTexStarts[look];
+        e->texSpeed = boltTexSpeeds[look];
+        e->shots = p[1];
+        e->perShot = p[2];
+        e->param.maxPoints = p[3];
+        e->param.step = p[4];
+        e->interval = p[5];
+        e->fadeTime = p[6];
+        e->param.width = *(f32 *)&p[7];
+        e->param.length = *(f32 *)&p[8];
+        e->bendAngle = *(f32 *)&p[9];
+        e->param.branchRate = *(f32 *)&p[10];
     }
     switch (kind) {
     case 0: p = (s32 *)((u8 *)p + 0x2C); break;
@@ -634,8 +610,8 @@ s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
     return p;
 }
 
-s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
-    EffObj *e;
+s32 *fxStartBolts(s32 unused, Chr *chr, s32 *arg1) {
+    FxBolt *e;
     f32 *b;
     u32 n;
     s32 *q;
@@ -654,7 +630,7 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
         return p;
     }
     a = txgLoad((s32)("chr/cmn/1100"), 0);
-    b = (f32 *)modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[0]);
+    b = (f32 *)modelGetMappedJointMtx(chr->motion, chr->model, p[0]);
     switch (kind) {
     case 0:
     case 1:
@@ -664,7 +640,7 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
     n = p[1];
     step = 0x10000 / n;
     for (i = 0; i < n; i++) {
-        e = (EffObj *)fxBoltCreate(r, (s32 *)arg0, a, 0, 0);
+        e = fxBoltCreate(r, chr, (Txg *) a, NULL, NULL);
         if (e == NULL) break;
         q = p;
         switch (kind) {
@@ -678,10 +654,10 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
             s = ((f32 *)p)[3] + (((f32 *)p)[4] - ((f32 *)p)[3]) * (f32)(s32)HSD_Rand() / 65536.0f;
             idx = angleToIndex(ang);
             v[0] += s * sinTable[(idx + 0x1000) & 0x3FFF];
-            v[1] = *(f32 *)(arg0 + 0x154);
+            v[1] = chr->groundY;
             v[2] += s * sinTable[idx & 0x3FFF];
-            vecCopy((EffVec *)v, (EffVec *)e->pos);
-            vecFromPolar(e->dir, 182.04445f * ((f32 *)q)[2], 0x18000 - ang);
+            vecCopy((EffVec *)v, (EffVec *)&e->pos);
+            vecFromPolar(&e->dir.x, 182.04445f * ((f32 *)q)[2], 0x18000 - ang);
             e->spreadMin = 182.04445f * ((f32 *)p)[5];
             e->spreadMax = 182.04445f * ((f32 *)p)[6];
             q += 7;
@@ -689,19 +665,19 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
         }
         }
         look = q[0];
-        e->unk14 = boltImages[look];
-        e->width = boltTexStarts[look];
-        e->unk1C = boltTexSpeeds[look];
+        e->image = boltImages[look];
+        e->texStart = boltTexStarts[look];
+        e->texSpeed = boltTexSpeeds[look];
         e->shots = q[1];
         e->perShot = q[2];
-        e->maxPoints = q[3];
-        e->step = q[4];
+        e->param.maxPoints = q[3];
+        e->param.step = q[4];
         e->interval = q[5];
         e->fadeTime = q[6];
-        e->unk34 = ((f32 *)q)[7];
-        e->length = ((f32 *)q)[8];
+        e->param.width = ((f32 *)q)[7];
+        e->param.length = ((f32 *)q)[8];
         e->bendAngle = ((f32 *)q)[9];
-        e->branchRate = ((f32 *)q)[10];
+        e->param.branchRate = ((f32 *)q)[10];
     }
     switch (kind) {
     case 0: p += 0x12; break;

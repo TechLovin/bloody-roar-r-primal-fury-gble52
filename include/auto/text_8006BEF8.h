@@ -28,7 +28,7 @@ typedef struct Script {
     /* 0x10 */ ScrThread *threads; /* the first one is a ScrMain */
     /* 0x14 */ s32 *globals;
     /* 0x18 */ s32 *stacks;
-    /* 0x1C */ u32 *asset;
+    /* 0x1C */ struct Asset *asset;
     /* 0x20 */ s32 code;
 } Script; /* size: 0x24 */
 

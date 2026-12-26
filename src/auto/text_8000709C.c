@@ -251,7 +251,7 @@ void frameDrawDebug(s32 arg0) {
     if (!(var_r31 & 2)) {
         HSD_CObjSetOrtho(dbgScreenCObj, 0.0f, 480.0f, 0.0f, 640.0f);
         HSD_CObjSetCurrent(dbgScreenCObj);
-        heapDrawMap(mainHeap, 0x14, 0x1C6);
+        heapDrawMap(&mainHeap, 0x14, 0x1C6);
     }
     if (!(var_r31 & 4)) {
         HSD_CObjSetOrtho(dbgScreenCObj, 0.0f, 480.0f, 0.0f, 640.0f);

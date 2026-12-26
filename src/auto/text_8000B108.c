@@ -78,14 +78,14 @@ void dbgReportStats(s32 arg0) {
         HSD_ObjDumpStat();
         dbgReportMemory();
         if (var_r30 > 2) {
-            heapReport((Heap *) mainHeap);
+            heapReport(&mainHeap);
         }
         aramFileReport(0);
         packReport(0);
     }
     if (OSCheckHeap(HSD_GetHeap()) > 0) {
-        heapCountUsed((Heap *) ((s32)mainHeap));
-        heapCountFree((Heap *) mainHeap);
+        heapCountUsed(&mainHeap);
+        heapCountFree(&mainHeap);
     }
     taskGetCount();
 }

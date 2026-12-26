@@ -30,46 +30,113 @@
 
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 
-typedef struct BRCtx {
-    u8 pad0[2];
-    u8 state;
-    u8 pad3;
-    u8 cursorKind;
-    u8 b5;
-    u8 pad6;
-    u8 cursor;
-    u8 pad8[8];
-    s32 arg;
-    u8 pad14[8];
-    s32 step;
-    s32 timer;
+/* The menus. result goes to sysWork.menuResult at the end; pad is the controller that opened the
+   menu, negative after a controller error. */
+typedef struct PauseDebug {
+    /* 0x00 */ DbgMenu menu;
+    /* 0x1C */ s32 step;
+    /* 0x20 */ s32 result;
+    /* 0x24 */ s32 pad;
+} PauseDebug; /* size 0x28 */
+
+typedef struct ScreenMenu {
+    /* 0x00 */ DbgMenu menu;
+    /* 0x1C */ s32 step;
+    /* 0x20 */ s32 result;
+    /* 0x24 */ s16 resolution;
+    /* 0x26 */ s16 buffer;
+    /* 0x28 */ s16 gamma;
+    /* 0x2A */ s16 snapshot;
+    /* 0x2C */ s16 zList;
+    /* 0x2E */ s16 zSort;
+} ScreenMenu; /* size 0x30 */
+
+typedef struct GameMenu {
+    /* 0x00 */ DbgMenu menu;
+    /* 0x1C */ s32 step;
+    /* 0x20 */ s32 result;
+    /* 0x24 */ s16 stage;
+    /* 0x26 */ s16 stageTouch;
+    /* 0x28 */ s16 gauge;
+    /* 0x2A */ s16 effect;
+    /* 0x2C */ s16 moji;
+    /* 0x2E */ s16 shadow;
+    /* 0x30 */ s16 light;
+    /* 0x32 */ s16 cpu;
+    /* 0x34 */ s16 fog;
+    /* 0x36 */ s16 player; /* whose values the next three are */
+    /* 0x38 */ s16 disp;
+    /* 0x3A */ s16 mess;
+    /* 0x3C */ s16 touch;
+} GameMenu; /* size 0x40 */
+
+typedef struct PauseMenu {
+    /* 0x00 */ DbgMenu menu;
+    /* 0x1C */ s32 step;
+    /* 0x20 */ s32 timer;
+    /* 0x24 */ s32 result;
+    /* 0x28 */ s32 pad;
+} PauseMenu; /* size 0x2C */
+
+typedef struct TrainingMenu {
+    /* 0x00 */ DbgMenu menu;
+    /* 0x1C */ s32 step;
+    /* 0x20 */ s32 timer;
+    /* 0x24 */ s32 result;
+    /* 0x28 */ s32 pad;
+    /* 0x2C */ s16 action;
+    /* 0x2E */ s16 allDisplay;
+    /* 0x30 */ s16 block;
+    /* 0x32 */ s16 inputDisplay;
+    /* 0x34 */ s16 quickRecovery;
+    /* 0x36 */ s16 airRecovery;
+    /* 0x38 */ s16 counterHit;
+    /* 0x3A */ s16 beastorize;
+    /* 0x3C */ s16 evadeThrows;
+    /* 0x3E */ s16 risingAttack;
+    /* 0x40 */ s16 gaugeRecovery;
+} TrainingMenu; /* size 0x44 */
+
+/* The pages opened from the pause and training menus. */
+typedef struct PausePadConfig {
+    s32 state;
     s32 result;
-    s32 pad;
-    s16 action, allDisplay, block, inputDisplay, quickRecovery, airRecovery, counterHit, beastorize, evadeThrows, risingAttack, gaugeRecovery;
-} BRCtx;
-typedef struct Fn8004BEF4Obj { s32 state; s32 unk4; s32 timer; u8 *unkC; } Fn8004BEF4Obj;
+    s32 timer;
+    DbgMenu *menu;
+} PausePadConfig;
 
-typedef struct A4C328 { u8 p0[2]; u8 state; u8 locked; u8 cursorKind; u8 f5; u8 itemCount; u8 cursor; u8 p8[8]; void *arg; u8 p14[8]; s32 step; s32 f20; s32 f24; s32 f28; } A4C328;
+typedef struct PauseQuit {
+    s32 state;
+    s32 result;
+    DbgMenu *menu;
+    PadInput *pad;
+    s16 sel;
+} PauseQuit;
 
+s32 pauseScreenOpen(DbgMenu *parent);
+s32 pauseScreenTask(ScreenMenu *p, u32 msg);
+s32 pauseGameOpen(DbgMenu *parent);
+s32 pauseGameTask(GameMenu *p, u32 msg);
+s32 pauseGameItem(GameMenu *p, u16 arg1);
 s16 pauseDebugUpdate(void *arg0, PadInput *b);
 s32 pauseDebugInit(void) {
-    char *p = (char *) heapAlloc((Blk **) mainHeap, 0x28);
+    PauseDebug *p = (PauseDebug *) heapAlloc(&mainHeap, sizeof(PauseDebug));
     pauseState.update = (s32 (*)(void *, PadInput *)) pauseDebugUpdate;
     pauseState.data = p;
-    *(s32 *)(p + 0x1C) = 0;
+    p->step = 0;
     return 0;
 }
 
 s16 pauseDebugUpdate(void *arg0, PadInput *b) {
-    A4C328 *a = arg0;
+    PauseDebug *a = arg0;
     u32 t;
     switch (a->step) {
     case 0:
-        a->f20 = 0;
-        a->f24 = -1;
-        dbgMenuInit((DbgMenu *) a, (void *)pauseDebugItem, 6);
-        a->f5 = 1;
-        a->arg = a;
+        a->result = 0;
+        a->pad = -1;
+        dbgMenuInit(&a->menu, (void *)pauseDebugItem, 6);
+        a->menu.moveKind = 1;
+        a->menu.arg = a;
         a->step++;
         break;
     case 1:
@@ -78,35 +145,35 @@ s16 pauseDebugUpdate(void *arg0, PadInput *b) {
                 sndRequest(0x300, 2, 0x7F00, 0);
                 pauseState.state = 0xF;
                 pauseState.step = 0;
-                a->cursor = 1;
-                a->state = 0;
+                a->menu.cursor = 1;
+                a->menu.state = 0;
                 if (padStates[1].pressed & 0x1000) {
-                    a->f24 = 1;
+                    a->pad = 1;
                 }
                 if (padStates[0].pressed & 0x1000) {
-                    a->f24 = 0;
+                    a->pad = 0;
                 }
                 if (b->err < 0) {
-                    a->f24 = -1 - b->err;
+                    a->pad = -1 - b->err;
                 }
             }
             pauseState.active = pauseState.state ^ pauseState.step;
         } else if (pauseState.state > 0) {
-            if (a->f24 >= 0) {
-                b->pressed = padStates[a->f24].pressed;
-                b->repeat = padStates[a->f24].repeat;
-                b->held = padStates[a->f24].held;
+            if (a->pad >= 0) {
+                b->pressed = padStates[a->pad].pressed;
+                b->repeat = padStates[a->pad].repeat;
+                b->held = padStates[a->pad].held;
             }
             pauseState.step = 0;
-            if (a->state != 0xF8) {
+            if (a->menu.state != 0xF8) {
                 if (!(b->held & 0x60)) {
-                    dbgMenuRun((DbgMenu *) a);
+                    dbgMenuRun(&a->menu);
                 }
                 t = b->pressed & 0x1000;
                 if (t != 0 && (b->held & 0x10)) {
                     sndRequest(0x300, 5, 0x7F00, 0);
                     a->step = 0xF0;
-                } else if (a->cursor == 1) {
+                } else if (a->menu.cursor == 1) {
                     if (t != 0) {
                         sndRequest(0x300, 4, 0x7F00, 0);
                         pauseState.state = -4;
@@ -120,23 +187,23 @@ s16 pauseDebugUpdate(void *arg0, PadInput *b) {
                     }
                 } else if (t != 0) {
                     sndRequest(0x300, 6, 0x7F00, 0);
-                    a->state = 0xF8;
-                    switch (a->cursor) {
+                    a->menu.state = 0xF8;
+                    switch (a->menu.cursor) {
                     case 2:
-                        pauseScreenOpen((s32) a);
+                        pauseScreenOpen(&a->menu);
                         break;
                     case 3:
-                        pauseGameOpen((s32) a);
+                        pauseGameOpen(&a->menu);
                         break;
                     case 4:
-                        heapReport((Heap *) mainHeap);
-                        a->state = 0;
+                        heapReport(&mainHeap);
+                        a->menu.state = 0;
                         break;
                     case 5:
                         taskReport();
                         assetReport(0);
                         modelReport(1);
-                        a->state = 0;
+                        a->menu.state = 0;
                         break;
                     case 6:
                         hsdDumpClassStat(0, 1, 1);
@@ -144,10 +211,10 @@ s16 pauseDebugUpdate(void *arg0, PadInput *b) {
                         HSD_ObjAllocGetFreed(&gobjProcAllocData);
                         HSD_ObjAllocGetPeak(&gobjProcAllocData);
                         HSD_ObjDumpStat();
-                        a->state = 0;
+                        a->menu.state = 0;
                         break;
                     default:
-                        a->state = 0;
+                        a->menu.state = 0;
                         break;
                     }
                     pauseState.active = pauseState.state ^ pauseState.step;
@@ -164,10 +231,10 @@ s16 pauseDebugUpdate(void *arg0, PadInput *b) {
         a->step++;
     case 0xF1:
         a->step = -1;
-        sysWork.menuResult = a->f20;
+        sysWork.menuResult = a->result;
         pauseState.update = NULL;
         pauseState.data = NULL;
-        heapFree((Blk **) mainHeap, a);
+        heapFree(&mainHeap, a);
         return -1;
     }
     return pauseState.active;
@@ -191,68 +258,57 @@ s32 pauseDebugItem(s32 arg0, u16 arg1) {
     return 0;
 }
 
-s32 pauseScreenOpen(s32 arg0) {
-    s32 *p = taskCreateFirst(0xA, pauseScreenTask, 0x30);
-    p[7] = 0;
-    p[3] = arg0;
+s32 pauseScreenOpen(DbgMenu *parent) {
+    ScreenMenu *p = (ScreenMenu *) taskCreateFirst(0xA, pauseScreenTask, sizeof(ScreenMenu));
+    p->step = 0;
+    p->menu.parent = parent;
     return 0;
 }
 
-s32 pauseScreenTask(u8 *arg0, u32 arg1) {
-    u8 *t;
-    if (arg1 != 0) {
+s32 pauseScreenTask(ScreenMenu *p, u32 msg) {
+    DbgMenu *parent;
+    if (msg != 0) {
         return 0;
     }
-    switch (*(s32 *)(arg0 + 0x1C)) {
+    switch (p->step) {
     case 0:
-        *(s32 *)(arg0 + 0x20) = 0;
-        dbgMenuInit((DbgMenu *) arg0, (void *) ((s32)pauseScreenItem), 6);
-        arg0[5] = 1;
-        *(void **)(arg0 + 0x10) = arg0;
-        *(s16 *)(arg0 + 0x24) = *(s32 *)(videoConfig + 0);
-        *(s16 *)(arg0 + 0x26) = *(s32 *)(videoConfig + 4);
-        *(s16 *)(arg0 + 0x28) = *(s32 *)(videoConfig + 8);
-        *(s16 *)(arg0 + 0x2C) = *(s32 *)(videoConfig + 0x34);
-        *(s16 *)(arg0 + 0x2E) = *(s32 *)(videoConfig + 0x38);
-        *(s16 *)(arg0 + 0x2A) = 0;
-        *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
+        p->result = 0;
+        dbgMenuInit(&p->menu, (void *) ((s32)pauseScreenItem), 6);
+        p->menu.moveKind = 1;
+        p->menu.arg = p;
+        p->resolution = *(s32 *)(videoConfig + 0);
+        p->buffer = *(s32 *)(videoConfig + 4);
+        p->gamma = *(s32 *)(videoConfig + 8);
+        p->zList = *(s32 *)(videoConfig + 0x34);
+        p->zSort = *(s32 *)(videoConfig + 0x38);
+        p->snapshot = 0;
+        p->step = p->step + 1;
         break;
     case 1:
         if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
-            *(s32 *)(arg0 + 0x1C) = 0xF0;
-            *(s32 *)(arg0 + 0x20) = 0;
+            p->step = 0xF0;
+            p->result = 0;
         }
-        dbgMenuRun((void *)arg0);
+        dbgMenuRun(&p->menu);
         break;
     case 0xF0:
-        *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
+        p->step = p->step + 1;
     case 0xF1: {
         SysWork *g = (void *)&sysWork; /* needs the cast: without it 8 bytes more frame */
-        *(s32 *)(arg0 + 0x1C) = -1;
-        g->menuResult = *(s32 *)(arg0 + 0x20);
+        p->step = -1;
+        g->menuResult = p->result;
         g->msgTarget = g->msgTarget + 1;
-        t = *(u8 **)(arg0 + 0xC);
-        if (t != 0) {
-            t[2] = 0;
+        parent = p->menu.parent;
+        if (parent != NULL) {
+            parent->state = 0;
         }
-        taskDelete(arg0);
+        taskDelete(p);
         break;
     }
     }
     return 0;
 }
-
-/* Work of the debug screen menu (pauseScreenTask). */
-typedef struct ScreenMenu {
-    u8 pad0[0x24];
-    s16 resolution;
-    s16 buffer;
-    s16 gamma;
-    s16 snapshot;
-    s16 zList;
-    s16 zSort;
-} ScreenMenu;
 
 s32 pauseScreenItem(void *arg0, u32 arg1) {
     static GXRenderModeObj *renderModes[] = {
@@ -347,115 +403,115 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
     return 0;
 }
 
-void pauseGameLoad(s16 *arg0) {
-    switch (arg0[0x36 / 2]) {
+void pauseGameLoad(GameMenu *p) {
+    switch (p->player) {
     case 0:
-        arg0[0x38 / 2] = dbgOptions[0x14 / 2];
-        arg0[0x3A / 2] = dbgOptions[0x24 / 2];
-        arg0[0x3C / 2] = dbgOptions[0x1C / 2];
+        p->disp = dbgOptions[0x14 / 2];
+        p->mess = dbgOptions[0x24 / 2];
+        p->touch = dbgOptions[0x1C / 2];
         break;
     case 1:
-        arg0[0x38 / 2] = dbgOptions[0x16 / 2];
-        arg0[0x3A / 2] = dbgOptions[0x26 / 2];
-        arg0[0x3C / 2] = dbgOptions[0x1E / 2];
+        p->disp = dbgOptions[0x16 / 2];
+        p->mess = dbgOptions[0x26 / 2];
+        p->touch = dbgOptions[0x1E / 2];
         break;
     case 2:
-        arg0[0x38 / 2] = dbgOptions[0x18 / 2];
-        arg0[0x3A / 2] = dbgOptions[0x28 / 2];
-        arg0[0x3C / 2] = dbgOptions[0x20 / 2];
+        p->disp = dbgOptions[0x18 / 2];
+        p->mess = dbgOptions[0x28 / 2];
+        p->touch = dbgOptions[0x20 / 2];
         break;
     case 3:
-        arg0[0x38 / 2] = dbgOptions[0x1A / 2];
-        arg0[0x3A / 2] = dbgOptions[0x2A / 2];
-        arg0[0x3C / 2] = dbgOptions[0x22 / 2];
+        p->disp = dbgOptions[0x1A / 2];
+        p->mess = dbgOptions[0x2A / 2];
+        p->touch = dbgOptions[0x22 / 2];
         break;
     }
 }
 
-void pauseGameStore(s16 *arg0) {
-    switch (arg0[0x36 / 2]) {
+void pauseGameStore(GameMenu *p) {
+    switch (p->player) {
     case 0:
-        dbgOptions[0x14 / 2] = arg0[0x38 / 2];
-        dbgOptions[0x24 / 2] = arg0[0x3A / 2];
-        dbgOptions[0x1C / 2] = arg0[0x3C / 2];
+        dbgOptions[0x14 / 2] = p->disp;
+        dbgOptions[0x24 / 2] = p->mess;
+        dbgOptions[0x1C / 2] = p->touch;
         break;
     case 1:
-        dbgOptions[0x16 / 2] = arg0[0x38 / 2];
-        dbgOptions[0x26 / 2] = arg0[0x3A / 2];
-        dbgOptions[0x1E / 2] = arg0[0x3C / 2];
+        dbgOptions[0x16 / 2] = p->disp;
+        dbgOptions[0x26 / 2] = p->mess;
+        dbgOptions[0x1E / 2] = p->touch;
         break;
     case 2:
-        dbgOptions[0x18 / 2] = arg0[0x38 / 2];
-        dbgOptions[0x28 / 2] = arg0[0x3A / 2];
-        dbgOptions[0x20 / 2] = arg0[0x3C / 2];
+        dbgOptions[0x18 / 2] = p->disp;
+        dbgOptions[0x28 / 2] = p->mess;
+        dbgOptions[0x20 / 2] = p->touch;
         break;
     case 3:
-        dbgOptions[0x1A / 2] = arg0[0x38 / 2];
-        dbgOptions[0x2A / 2] = arg0[0x3A / 2];
-        dbgOptions[0x22 / 2] = arg0[0x3C / 2];
+        dbgOptions[0x1A / 2] = p->disp;
+        dbgOptions[0x2A / 2] = p->mess;
+        dbgOptions[0x22 / 2] = p->touch;
         break;
     }
 }
 
-s32 pauseGameOpen(s32 arg0) {
-    s32 *p = taskCreateFirst(0xA, pauseGameTask, 0x40);
-    p[7] = 0;
-    p[3] = arg0;
+s32 pauseGameOpen(DbgMenu *parent) {
+    GameMenu *p = (GameMenu *) taskCreateFirst(0xA, pauseGameTask, sizeof(GameMenu));
+    p->step = 0;
+    p->menu.parent = parent;
     return 0;
 }
 
-s32 pauseGameTask(u8 *arg0, u32 arg1) {
+s32 pauseGameTask(GameMenu *p, u32 msg) {
     u32 *flags;
-    u8 *t;
-    if (arg1 != 0) {
+    DbgMenu *parent;
+    if (msg != 0) {
         return 0;
     }
-    switch (*(s32 *)(arg0 + 0x1C)) {
+    switch (p->step) {
     case 0:
-        *(s32 *)(arg0 + 0x20) = 0;
-        dbgMenuInit((DbgMenu *) arg0, (void *) ((s32)pauseGameItem), 0xD);
-        arg0[5] = 1;
-        *(void **)(arg0 + 0x10) = arg0;
-        *(s16 *)(arg0 + 0x24) = dbgOptions[0x17];
-        *(s16 *)(arg0 + 0x26) = dbgOptions[0x18];
+        p->result = 0;
+        dbgMenuInit(&p->menu, (void *) ((s32)pauseGameItem), 0xD);
+        p->menu.moveKind = 1;
+        p->menu.arg = p;
+        p->stage = dbgOptions[0x17];
+        p->stageTouch = dbgOptions[0x18];
         flags = (u32 *)((u8 *)dbgOptions + 4);
-        *(s16 *)(arg0 + 0x28) = (*flags & 4) ? 1 : 0;
-        *(s16 *)(arg0 + 0x2A) = (*flags & 8) ? 1 : 0;
-        *(s16 *)(arg0 + 0x2C) = (*flags & 0x10) ? 1 : 0;
-        *(s16 *)(arg0 + 0x2E) = (*flags & 0x20) ? 1 : 0;
-        *(s16 *)(arg0 + 0x30) = (*flags & 0x80) ? 1 : 0;
-        *(s16 *)(arg0 + 0x32) = (*flags & 0x40) ? 1 : 0;
-        *(s16 *)(arg0 + 0x34) = (*flags & 0x100) ? 1 : 0;
-        *(s16 *)(arg0 + 0x36) = 0;
-        *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
+        p->gauge = (*flags & 4) ? 1 : 0;
+        p->effect = (*flags & 8) ? 1 : 0;
+        p->moji = (*flags & 0x10) ? 1 : 0;
+        p->shadow = (*flags & 0x20) ? 1 : 0;
+        p->light = (*flags & 0x80) ? 1 : 0;
+        p->cpu = (*flags & 0x40) ? 1 : 0;
+        p->fog = (*flags & 0x100) ? 1 : 0;
+        p->player = 0;
+        p->step = p->step + 1;
         break;
     case 1:
         if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
-            *(s32 *)(arg0 + 0x1C) = 0xF0;
-            *(s32 *)(arg0 + 0x20) = 0;
+            p->step = 0xF0;
+            p->result = 0;
         }
-        dbgMenuRun((void *)arg0);
+        dbgMenuRun(&p->menu);
         break;
     case 0xF0:
-        *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
+        p->step = p->step + 1;
     case 0xF1: {
         SysWork *g = (void *)&sysWork; /* needs the cast: without it 8 bytes more frame */
-        *(s32 *)(arg0 + 0x1C) = -1;
-        g->menuResult = *(s32 *)(arg0 + 0x20);
+        p->step = -1;
+        g->menuResult = p->result;
         g->msgTarget = g->msgTarget + 1;
-        t = *(u8 **)(arg0 + 0xC);
-        if (t != 0) {
-            t[2] = 0;
+        parent = p->menu.parent;
+        if (parent != NULL) {
+            parent->state = 0;
         }
-        taskDelete(arg0);
+        taskDelete(p);
         break;
     }
     }
     return 0;
 }
 
-s32 pauseGameItem(s16 *p, u16 arg1) {
+s32 pauseGameItem(GameMenu *p, u16 arg1) {
 #define FLG_ (*(u32 *)((u8 *)dbgOptions + 4))
     pauseGameLoad(p);
     switch (arg1) {
@@ -464,22 +520,22 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         break;
     case 1:
         if (!(padAll.held & 0xf)) {
-            menuAdjustValue(p + 0x1b, 0, 3, 1);
+            menuAdjustValue(&p->player, 0, 3, 1);
             pauseGameLoad(p);
         }
         break;
     case 0x101:
-        dbgPrintf("PLAYER  %d\n", p[0x1b]);
+        dbgPrintf("PLAYER  %d\n", p->player);
         break;
     case 2:
         if (!(padAll.held & 0xf)) {
-            menuAdjustValue(p + 0x1c, 0, 3, 1);
+            menuAdjustValue(&p->disp, 0, 3, 1);
             pauseGameStore(p);
         }
         break;
     case 0x102:
         dbgPrintf("DISP    ");
-        switch (p[0x1c]) {
+        switch (p->disp) {
         case 0: dbgPrintf("OFF\n"); break;
         case 1: dbgPrintf("MODEL\n"); break;
         case 2: dbgPrintf("PIVOT\n"); break;
@@ -488,13 +544,13 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         break;
     case 3:
         if (!(padAll.held & 0xf)) {
-            menuAdjustValue(p + 0x1d, 0, 0xf, 1);
+            menuAdjustValue(&p->mess, 0, 0xf, 1);
             pauseGameStore(p);
         }
         break;
     case 0x103:
         dbgPrintf("MESS    ");
-        switch (p[0x1d]) {
+        switch (p->mess) {
         case 0: dbgPrintf("-----\n"); break;
         case 1: dbgPrintf("GAME \n"); break;
         case 2: dbgPrintf("POS  \n"); break;
@@ -515,13 +571,13 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         break;
     case 4:
         if (!(padAll.held & 0xf)) {
-            menuAdjustValue(p + 0x1e, 0, 7, 1);
+            menuAdjustValue(&p->touch, 0, 7, 1);
             pauseGameStore(p);
         }
         break;
     case 0x104:
         dbgPrintf("TOUCH   ");
-        switch (p[0x1e]) {
+        switch (p->touch) {
         case 0: dbgPrintf("(---)\n"); break;
         case 1: dbgPrintf("(--A)\n"); break;
         case 2: dbgPrintf("(-D-)\n"); break;
@@ -534,13 +590,13 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         break;
     case 5:
         if (!(padAll.held & 0xf)) {
-            menuAdjustValue(p + 0x12, 0, 3, 1);
-            dbgOptions[0x17] = p[0x12];
+            menuAdjustValue(&p->stage, 0, 3, 1);
+            dbgOptions[0x17] = p->stage;
         }
         break;
     case 0x105:
         dbgPrintf("STAGE   ");
-        switch (p[0x12]) {
+        switch (p->stage) {
         case 0: dbgPrintf("OFF\n"); break;
         case 1: dbgPrintf("MODEL\n"); break;
         case 2: dbgPrintf("PIVOT\n"); break;
@@ -549,13 +605,13 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         break;
     case 6:
         if (!(padAll.held & 0xf)) {
-            menuAdjustValue(p + 0x13, 0, 7, 1);
-            dbgOptions[0x18] = p[0x13];
+            menuAdjustValue(&p->stageTouch, 0, 7, 1);
+            dbgOptions[0x18] = p->stageTouch;
         }
         break;
     case 0x106:
         dbgPrintf("TOUCH   ");
-        switch (p[0x13]) {
+        switch (p->stageTouch) {
         case 0: dbgPrintf("(---)\n"); break;
         case 1: dbgPrintf("(--R)\n"); break;
         case 2: dbgPrintf("(-W-)\n"); break;
@@ -567,68 +623,68 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 7:
-        if (menuAdjustValue(p + 0x14, 0, 1, 1)) {
-            if (p[0x14] != 0) FLG_ |= 4; else FLG_ &= ~4;
+        if (menuAdjustValue(&p->gauge, 0, 1, 1)) {
+            if (p->gauge != 0) FLG_ |= 4; else FLG_ &= ~4;
         }
         break;
     case 0x107:
         dbgPrintf("GAUGE   ");
-        dbgPrintOnOff((s32)p, p[0x14]);
+        dbgPrintOnOff((s32)p, p->gauge);
         break;
     case 8:
-        if (menuAdjustValue(p + 0x15, 0, 1, 1)) {
-            if (p[0x15] != 0) FLG_ |= 8; else FLG_ &= ~8;
+        if (menuAdjustValue(&p->effect, 0, 1, 1)) {
+            if (p->effect != 0) FLG_ |= 8; else FLG_ &= ~8;
         }
         break;
     case 0x108:
         dbgPrintf("EFFECT  ");
-        dbgPrintOnOff((s32)p, p[0x15]);
+        dbgPrintOnOff((s32)p, p->effect);
         break;
     case 9:
-        if (menuAdjustValue(p + 0x16, 0, 1, 1)) {
-            if (p[0x16] != 0) FLG_ |= 0x10; else FLG_ &= ~0x10;
+        if (menuAdjustValue(&p->moji, 0, 1, 1)) {
+            if (p->moji != 0) FLG_ |= 0x10; else FLG_ &= ~0x10;
         }
         break;
     case 0x109:
         dbgPrintf("MOJI    ");
-        dbgPrintOnOff((s32)p, p[0x16]);
+        dbgPrintOnOff((s32)p, p->moji);
         break;
     case 10:
-        if (menuAdjustValue(p + 0x17, 0, 1, 1)) {
-            if (p[0x17] != 0) FLG_ |= 0x20; else FLG_ &= ~0x20;
+        if (menuAdjustValue(&p->shadow, 0, 1, 1)) {
+            if (p->shadow != 0) FLG_ |= 0x20; else FLG_ &= ~0x20;
         }
         break;
     case 0x10a:
         dbgPrintf("SHADOW  ");
-        dbgPrintOnOff((s32)p, p[0x17]);
+        dbgPrintOnOff((s32)p, p->shadow);
         break;
     case 11:
-        if (menuAdjustValue(p + 0x18, 0, 1, 1)) {
-            if (p[0x18] != 0) FLG_ |= 0x80; else FLG_ &= ~0x80;
-            if (p[0x18] != 0) lightShowAll(0); else lightHideAll(0);
+        if (menuAdjustValue(&p->light, 0, 1, 1)) {
+            if (p->light != 0) FLG_ |= 0x80; else FLG_ &= ~0x80;
+            if (p->light != 0) lightShowAll(0); else lightHideAll(0);
         }
         break;
     case 0x10b:
         dbgPrintf("LIGHT   ");
-        dbgPrintOnOff((s32)p, p[0x18]);
+        dbgPrintOnOff((s32)p, p->light);
         break;
     case 12:
-        if (menuAdjustValue(p + 0x1a, 0, 1, 1)) {
-            if (p[0x1a] != 0) FLG_ |= 0x100; else FLG_ &= ~0x100;
+        if (menuAdjustValue(&p->fog, 0, 1, 1)) {
+            if (p->fog != 0) FLG_ |= 0x100; else FLG_ &= ~0x100;
         }
         break;
     case 0x10c:
         dbgPrintf("FOG     ");
-        dbgPrintOnOff((s32)p, p[0x1a]);
+        dbgPrintOnOff((s32)p, p->fog);
         break;
     case 13:
-        if (menuAdjustValue(p + 0x19, 0, 1, 1)) {
-            if (p[0x19] != 0) FLG_ |= 0x40; else FLG_ &= ~0x40;
+        if (menuAdjustValue(&p->cpu, 0, 1, 1)) {
+            if (p->cpu != 0) FLG_ |= 0x40; else FLG_ &= ~0x40;
         }
         break;
     case 0x10d:
         dbgPrintf("CPU     ");
-        dbgPrintOnOff((s32)p, p[0x19]);
+        dbgPrintOnOff((s32)p, p->cpu);
         break;
     case 0x1ff:
         break;
@@ -638,66 +694,59 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
     return 0;
 }
 
-typedef struct Fn4C014 {
-    s32 state;
-    s32 f4;
-    u8 *f8;
-    PadInput *pad;
-    s16 sel;
-} Fn4C014;
-s32 pausePadConfigTask(Fn8004BEF4Obj *arg0, u32 arg1) {
-    if (arg1 != 0) {
+s32 pausePadConfigTask(PausePadConfig *p, u32 msg) {
+    if (msg != 0) {
         return 0;
     }
-    if (arg0->timer != 0) {
-        arg0->timer = arg0->timer - 1;
+    if (p->timer != 0) {
+        p->timer = p->timer - 1;
         return 0;
     }
-    switch (arg0->state) {
+    switch (p->state) {
     case 0:
         padConfigCreate(0);
-        arg0->unk4 = 0;
-        arg0->state = 1;
-        if (arg0->unkC != NULL) {
-            arg0->unkC[2] = 0xF8;
+        p->result = 0;
+        p->state = 1;
+        if (p->menu != NULL) {
+            p->menu->state = 0xF8;
         }
         break;
     case 1:
         if (sysWork.menuResult == 1) {
-            arg0->timer = 0x14;
-            arg0->state = 0xF0;
+            p->timer = 0x14;
+            p->state = 0xF0;
         }
         break;
     case 0xF0:
-        arg0->state = arg0->state + 1;
+        p->state = p->state + 1;
     case 0xF1:
-        arg0->state = -1;
-        if (arg0->unkC != NULL) {
-            arg0->unkC[2] = 0xF9;
+        p->state = -1;
+        if (p->menu != NULL) {
+            p->menu->state = 0xF9;
         }
-        sysWork.menuResult = arg0->unk4;
-        taskDelete(arg0);
+        sysWork.menuResult = p->result;
+        taskDelete(p);
         break;
     }
     return 0;
 }
 
-s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
+s32 pauseQuitTask(PauseQuit *p, u32 msg) {
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     char buf[0x50];
     s32 sp10[2];
     s32 len;
     u32 col;
-    if (arg1 != 0) {
+    if (msg != 0) {
         return 0;
     }
     switch (p->state) {
     case 0:
-        p->f4 = 0;
+        p->result = 0;
         p->sel = 1;
         p->state = 1;
-        if (p->f8 != NULL) {
-            p->f8[2] = 0xF8;
+        if (p->menu != NULL) {
+            p->menu->state = 0xF8;
         }
         break;
     case 1:
@@ -729,19 +778,19 @@ s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
             p->sel ^= 1;
         }
         if (p->pad->pressed & 0x100) {
-            p->f4 = p->sel;
+            p->result = p->sel;
             p->state = 0xF0;
         }
         if (p->pad->pressed & 0x200) {
-            p->f4 = 2;
+            p->result = 2;
             p->state = 0xF0;
         }
         break;
     case 0xF0:
-        if (p->f4 == 0) {
+        if (p->result == 0) {
             sysWork.flags |= 0x20;
         }
-        if (p->f4 == 0) {
+        if (p->result == 0) {
             sndRequest(0x300, 6, 0x7F00, 0);
         } else {
             sndRequest(0x300, 5, 0x7F00, 0);
@@ -749,35 +798,35 @@ s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
         p->state++;
     case 0xF1:
         p->state = -1;
-        if (p->f8 != NULL) {
-            p->f8[2] = 0xF9;
+        if (p->menu != NULL) {
+            p->menu->state = 0xF9;
         }
-        sysWork.menuResult = p->f4;
+        sysWork.menuResult = p->result;
         taskDelete(p);
         break;
     }
     return 0;
 }
 
-s16 pauseMenuUpdate(A4C328 *a, PadInput *b);
+s16 pauseMenuUpdate(PauseMenu *a, PadInput *b);
 s32 pauseMenuInit(void) {
-    char *p = (char *) heapAlloc((Blk **) mainHeap, 0x2C);
+    PauseMenu *p = (PauseMenu *) heapAlloc(&mainHeap, sizeof(PauseMenu));
     pauseState.update = (s32 (*)(void *, PadInput *)) pauseMenuUpdate;
     pauseState.data = p;
-    *(s32 *)(p + 0x1C) = 0;
+    p->step = 0;
     return 0;
 }
 
-s16 pauseMenuUpdate(A4C328 *a, PadInput *b) {
-    DbgMenu *menu = (DbgMenu *)a;
+s16 pauseMenuUpdate(PauseMenu *a, PadInput *b) {
+    DbgMenu *menu = &a->menu;
 
     switch (a->step) {
     case 0:
-        a->f24 = 0;
+        a->result = 0;
         dbgMenuInit(menu, (void *) ((s32)pauseMenuItem), 3);
-        a->cursorKind = 0xFF;
-        a->f5 = 0;
-        a->arg = a;
+        a->menu.cursorKind = 0xFF;
+        a->menu.moveKind = 0;
+        a->menu.arg = a;
         a->step++;
         break;
     case 1:
@@ -787,49 +836,49 @@ s16 pauseMenuUpdate(A4C328 *a, PadInput *b) {
                 padRumbleStopAll();
                 pauseState.state = 0xF;
                 pauseState.step = 0;
-                a->cursor = 1;
-                a->state = 0;
+                a->menu.cursor = 1;
+                a->menu.state = 0;
                 bgmSetVolume(0);
                 pauseState.padConfig = padSetConfig((PadConfig *) 1);
                 if (padStates[1].pressed & 0x1000) {
-                    a->f28 = 1;
+                    a->pad = 1;
                 }
                 if (padStates[0].pressed & 0x1000) {
-                    a->f28 = 0;
+                    a->pad = 0;
                 }
                 if (b->err < 0) {
-                    a->f28 = -1 - b->err;
+                    a->pad = -1 - b->err;
                 }
             }
             pauseState.active = pauseState.state ^ pauseState.step;
         } else if (pauseState.state > 0) {
-            if (a->f28 >= 0) {
-                b->pressed = padStates[a->f28].pressed;
-                b->repeat = padStates[a->f28].repeat;
-                b->held = padStates[a->f28].held;
+            if (a->pad >= 0) {
+                b->pressed = padStates[a->pad].pressed;
+                b->repeat = padStates[a->pad].repeat;
+                b->held = padStates[a->pad].held;
             }
             pauseState.step = 0;
-            if (a->state == 0xF9) {
-                a->state = 0;
-                if (a->cursor == 3 && sysWork.menuResult == 0) {
+            if (a->menu.state == 0xF9) {
+                a->menu.state = 0;
+                if (a->menu.cursor == 3 && sysWork.menuResult == 0) {
                     fadeFromTo(0, 0.0f, 255.0f, 10.0f);
                     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                     fadeSetHold(0);
                     fadeStart(0, 0);
                     bgmSetVolume(-1);
-                    a->f20 = 0;
+                    a->timer = 0;
                     a->step++;
                     break;
                 }
             }
-            if (a->state != 0xF8) {
+            if (a->menu.state != 0xF8) {
                 if (!(b->held & 0x60)) {
                     dbgMenuRun(menu);
                 }
                 if ((b->pressed & 0x200) || (b->pressed & 0x1000)) {
                     goto decide;
                 }
-                if (a->cursor == 1) {
+                if (a->menu.cursor == 1) {
                     if (b->pressed & 0x100) {
 decide:
                         sndRequest(0x300, 4, 0x7F00, 0);
@@ -840,25 +889,26 @@ decide:
                         pauseState.active = pauseState.state ^ pauseState.step;
                     }
                 } else if (b->pressed & 0x100) {
-                    s32 *q;
-                    a->state = 0xF8;
-                    switch (a->cursor) {
+                    PausePadConfig *config;
+                    PauseQuit *quit;
+                    a->menu.state = 0xF8;
+                    switch (a->menu.cursor) {
                     case 2:
                         sndRequest(0x300, 6, 0x7F00, 0);
-                        q = taskCreate(10, pausePadConfigTask, 0x10);
-                        q[0] = 0;
-                        q[2] = 0;
-                        q[3] = (s32)a;
+                        config = (PausePadConfig *) taskCreate(10, pausePadConfigTask, sizeof(PausePadConfig));
+                        config->state = 0;
+                        config->timer = 0;
+                        config->menu = &a->menu;
                         break;
                     case 3:
                         sndRequest(0x300, 6, 0x7F00, 0);
-                        q = taskCreate(10, pauseQuitTask, 0x14);
-                        q[0] = 0;
-                        q[3] = (s32)b;
-                        q[2] = (s32)a;
+                        quit = (PauseQuit *) taskCreate(10, pauseQuitTask, sizeof(PauseQuit));
+                        quit->state = 0;
+                        quit->pad = b;
+                        quit->menu = &a->menu;
                         break;
                     default:
-                        a->state = 0;
+                        a->menu.state = 0;
                         break;
                     }
                     pauseState.active = pauseState.state ^ pauseState.step;
@@ -876,8 +926,8 @@ decide:
         }
         break;
     case 2:
-        a->f20++;
-        if (a->f20 > 10) {
+        a->timer++;
+        if (a->timer > 10) {
             a->step = 0xF0;
         }
         break;
@@ -885,10 +935,10 @@ decide:
         a->step++;
     case 0xF1:
         a->step = -1;
-        sysWork.menuResult = a->f24;
+        sysWork.menuResult = a->result;
         pauseState.update = NULL;
         pauseState.data = NULL;
-        heapFree((Blk **) mainHeap, a);
+        heapFree(&mainHeap, a);
         return -1;
     }
     return pauseState.active;
@@ -906,7 +956,7 @@ s32 pauseMenuItem(void *arg0, u16 arg1) {
     s32 len;
 
     color = 0xA0A0A0FF;
-    if (id == M2C_FIELD(arg0, u8 *, 7) + 0x100) {
+    if (id == ((DbgMenu *) arg0)->cursor + 0x100) {
         color = 0xFF8020FF;
     }
     row = id - 0x100;
@@ -955,38 +1005,38 @@ s32 pauseMenuItem(void *arg0, u16 arg1) {
     return 0;
 }
 
-s16 trainingMenuUpdate(BRCtx *a0, PadInput *a1);
-s32 trainingMenuItem(BRCtx *a, u16 arg1);
+s16 trainingMenuUpdate(TrainingMenu *a0, PadInput *a1);
+s32 trainingMenuItem(TrainingMenu *a, u16 arg1);
 s32 trainingMenuInit(void) {
-    char *p = (char *) heapAlloc((Blk **) mainHeap, 0x44);
+    TrainingMenu *p = (TrainingMenu *) heapAlloc(&mainHeap, sizeof(TrainingMenu));
     pauseState.update = (s32 (*)(void *, PadInput *)) trainingMenuUpdate;
     pauseState.data = p;
-    *(s32 *)(p + 0x1C) = 0;
-    *(s16 *)(p + 0x2C) = 0;
-    *(s16 *)(p + 0x2E) = 1;
-    *(s16 *)(p + 0x30) = 0;
-    *(s16 *)(p + 0x32) = 1;
-    *(s16 *)(p + 0x34) = 0;
-    *(s16 *)(p + 0x36) = 0;
-    *(s16 *)(p + 0x38) = 0;
-    *(s16 *)(p + 0x3A) = 0;
-    *(s16 *)(p + 0x3C) = 0;
-    *(s16 *)(p + 0x3E) = 0;
-    *(s16 *)(p + 0x40) = 0;
+    p->step = 0;
+    p->action = 0;
+    p->allDisplay = 1;
+    p->block = 0;
+    p->inputDisplay = 1;
+    p->quickRecovery = 0;
+    p->airRecovery = 0;
+    p->counterHit = 0;
+    p->beastorize = 0;
+    p->evadeThrows = 0;
+    p->risingAttack = 0;
+    p->gaugeRecovery = 0;
     return 0;
 }
 
-s16 trainingMenuUpdate(BRCtx *a0, PadInput *a1)
+s16 trainingMenuUpdate(TrainingMenu *a0, PadInput *a1)
 {
-    DbgMenu *menu = (DbgMenu *)a0;
+    DbgMenu *menu = &a0->menu;
 
     switch (a0->step) {
     case 0:
         a0->result = 0;
         dbgMenuInit(menu, (void *) ((s32)trainingMenuItem), 0xF);
-        a0->cursorKind = 0xFF;
-        a0->b5 = 0;
-        a0->arg = (s32)a0;
+        a0->menu.cursorKind = 0xFF;
+        a0->menu.moveKind = 0;
+        a0->menu.arg = a0;
         a0->step++;
         break;
     case 1:
@@ -1009,8 +1059,8 @@ s16 trainingMenuUpdate(BRCtx *a0, PadInput *a1)
                 padRumbleStopAll();
                 pauseState.state = 0xF;
                 pauseState.step = 0;
-                a0->cursor = 1;
-                a0->state = 0;
+                a0->menu.cursor = 1;
+                a0->menu.state = 0;
                 bgmSetVolume(0);
                 pauseState.padConfig = padSetConfig((PadConfig *) 1);
                 if (padStates[1].pressed & 0x1000) {
@@ -1031,9 +1081,9 @@ s16 trainingMenuUpdate(BRCtx *a0, PadInput *a1)
                 a1->held = padStates[a0->pad].held;
             }
             pauseState.step = 0;
-            if (a0->state == 0xF9) {
-                a0->state = 0;
-                if (a0->cursor == 0xD) {
+            if (a0->menu.state == 0xF9) {
+                a0->menu.state = 0;
+                if (a0->menu.cursor == 0xD) {
                     if (sysWork.menuResult == 1) {
                         pauseState.state = 0;
                         pauseState.step = 0;
@@ -1041,7 +1091,7 @@ s16 trainingMenuUpdate(BRCtx *a0, PadInput *a1)
                         a0->timer = 0;
                         a0->step = 3;
                     }
-                } else if (a0->cursor == 0xF && sysWork.menuResult == 0) {
+                } else if (a0->menu.cursor == 0xF && sysWork.menuResult == 0) {
                     fadeFromTo(0, 0.0f, 255.0f, 10.0f);
                     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                     fadeSetHold(0);
@@ -1052,14 +1102,14 @@ s16 trainingMenuUpdate(BRCtx *a0, PadInput *a1)
                     break;
                 }
             }
-            if (a0->state != 0xF8) {
+            if (a0->menu.state != 0xF8) {
                 if (!(a1->held & 0x60)) {
                     dbgMenuRun(menu);
                 }
                 if ((a1->pressed & 0x200) || (a1->pressed & 0x1000)) {
                     goto decide;
                 }
-                if (a0->cursor == 1) {
+                if (a0->menu.cursor == 1) {
                     if (a1->pressed & 0x100) {
 decide:
                         sndRequest(0x300, 4, 0x7F00, 0);
@@ -1128,9 +1178,10 @@ decide:
                         pauseState.active = pauseState.state ^ pauseState.step;
                     }
                 } else if (a1->pressed & 0x100) {
-                    s32 *n;
-                    a0->state = 0xF8;
-                    switch (a0->cursor) {
+                    PausePadConfig *config;
+                    PauseQuit *quit;
+                    a0->menu.state = 0xF8;
+                    switch (a0->menu.cursor) {
                     case 13:
                         sndRequest(0x300, 6, 0x7F00, 0);
                         fadeFromTo(0, 0.0f, 255.0f, 10.0f);
@@ -1143,20 +1194,20 @@ decide:
                         break;
                     case 14:
                         sndRequest(0x300, 6, 0x7F00, 0);
-                        n = taskCreate(10, pausePadConfigTask, 0x10);
-                        n[0] = 0;
-                        n[2] = 0;
-                        n[3] = (s32)a0;
+                        config = (PausePadConfig *) taskCreate(10, pausePadConfigTask, sizeof(PausePadConfig));
+                        config->state = 0;
+                        config->timer = 0;
+                        config->menu = &a0->menu;
                         break;
                     case 15:
                         sndRequest(0x300, 6, 0x7F00, 0);
-                        n = taskCreate(10, pauseQuitTask, 0x14);
-                        n[0] = 0;
-                        n[3] = (s32)a1;
-                        n[2] = (s32)a0;
+                        quit = (PauseQuit *) taskCreate(10, pauseQuitTask, sizeof(PauseQuit));
+                        quit->state = 0;
+                        quit->pad = a1;
+                        quit->menu = &a0->menu;
                         break;
                     default:
-                        a0->state = 0;
+                        a0->menu.state = 0;
                         break;
                     }
                     pauseState.active = pauseState.state ^ pauseState.step;
@@ -1176,7 +1227,7 @@ decide:
     case 2:
         a0->timer++;
         if (a0->timer > 10) {
-            if (a0->cursor == 0xD) {
+            if (a0->menu.cursor == 0xD) {
                 a0->action = 0;
                 a0->allDisplay = 1;
                 a0->block = 0;
@@ -1230,7 +1281,7 @@ decide:
         sysWork.menuResult = a0->result;
         pauseState.update = NULL;
         pauseState.data = NULL;
-        heapFree((Blk **) mainHeap, a0);
+        heapFree(&mainHeap, a0);
         return -1;
     }
     return pauseState.active;
@@ -1338,7 +1389,7 @@ static f32 trainingValueX;
 static s32 trainingArrowAnim;
 static u16 trainingLastItem;
 
-s32 trainingMenuItem(BRCtx *a, u16 arg1) {
+s32 trainingMenuItem(TrainingMenu *a, u16 arg1) {
     char buf[0x100];
     f32 size[2];
     s32 id = arg1;
@@ -1346,7 +1397,7 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     char *arrows = "                   ";
     char *label = "DAMAGE RECOVERY ";
     char *blank = "          ";
-    void *menu = a;
+    DbgMenu *menu = &a->menu;
     u32 color;
     u32 altColor;
     s32 selected;
@@ -1354,7 +1405,7 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     s32 len;
     f32 x;
 
-    if (id == a->cursor + 0x100) {
+    if (id == a->menu.cursor + 0x100) {
         color = 0xFF8020FF;
         altColor = 0x402008FF;
         selected = 1;
@@ -1369,9 +1420,9 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     if (arg1 < 0x100 && trainingLastItem != arg1) {
         if (a->action >= 6 && a->action <= 10) {
             if (arg1 == 3) {
-                a->cursor = 10;
+                a->menu.cursor = 10;
             } else if (arg1 == 9) {
-                a->cursor = 2;
+                a->menu.cursor = 2;
             }
         }
         trainingLastItem = arg1;
@@ -1664,12 +1715,12 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     return 0;
 }
 
-void trainingMenuHelp(u8 *arg0, s32 arg1, s32 arg2) {
+void trainingMenuHelp(DbgMenu *menu, s32 arg1, s32 arg2) {
     u32 color = 0xC0C0C0FF;
     char buf[512];
 
     buf[0] = 0;
-    switch (arg0[7]) {
+    switch (menu->cursor) {
     case 0:
         break;
     case 1:

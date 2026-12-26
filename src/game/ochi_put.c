@@ -586,7 +586,7 @@ void viewCamUpdate(HSD_GObj *gobj) {
 }
 
 void viewCamFreeData(void *data) {
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
 
 static inline void setupCameraGObj(HSD_GObj *obj, u8 kind, HSD_CObj *cobj) {
@@ -635,7 +635,7 @@ void viewCamCreate(void) {
     cobj = createDebugCObj();
     setupCameraGObj(obj, gobjKindCObj, cobj);
     HSD_GObj_SetupProc(obj, viewCamUpdate, 0);
-    cam = (DebugCam *) (heapAlloc((Blk **) mainHeap, sizeof(DebugCam)));
+    cam = (DebugCam *) (heapAlloc(&mainHeap, sizeof(DebugCam)));
     GObj_InitUserData(obj, 0, viewCamFreeData, cam);
     cam->unk0 = 0;
     cam->mode = 0;
@@ -687,9 +687,9 @@ void viewLightFree(void) {
 
 void viewModelFreeData(void *data) {
     if (((ViewModel *) data)->motions != NULL) {
-        heapFree((Blk **) mainHeap, ((ViewModel *) data)->motions);
+        heapFree(&mainHeap, ((ViewModel *) data)->motions);
     }
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
 
 void viewModelUpdate(HSD_GObj *gobj) {
@@ -787,7 +787,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
             }
             break;
         }
-        w = (ViewModel *)heapAlloc((Blk **) mainHeap, 0x38);
+        w = (ViewModel *)heapAlloc(&mainHeap, 0x38);
         GObj_InitUserData(r, 1, viewModelFreeData, w);
         w->model = obj;
         w->motions = NULL;
@@ -1308,7 +1308,7 @@ void viewFindPObj(HSD_JObj *o) {
 }
 
 void viewMenuFree(void *data) {
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
 
 #pragma push
@@ -1427,7 +1427,7 @@ void viewMenuCreate(void) {
 
     HSD_GObj_SetupProc(h, viewMenuUpdate, 0);
     GObj_SetupGXLink(h, viewMenuDraw, 0x1E, 0x80);
-    p = (Obj94B6C *) heapAlloc((Blk **) mainHeap, 0xFC);
+    p = (Obj94B6C *) heapAlloc(&mainHeap, 0xFC);
     GObj_InitUserData(h, 0, viewMenuFree, p);
     p->fA8 = 0;
     p->fBC = 0;
@@ -1777,7 +1777,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
         *(s16 *)(p + 0xEE) = 0;
         *(s16 *)(p + 0xF0) = 0;
     }
-    *(s32 *)(p + 0xB8) = assetGetNth(8, 0, *(s16 *)(p + 0xEA))[0xE];
+    *(s32 *)(p + 0xB8) = assetGetNth(8, 0, *(s16 *)(p + 0xEA))->textures;
     switch (cmd) {
     case 0x100:
         dbgPrintf("<TXG MENU>\n");
@@ -1785,7 +1785,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
     case 1:
         if (!(padAll.held & 0xF)) {
             menuAdjustValue((s16 *)(p + 0xEA), 0, n - 1, 1);
-            *(s32 *)(p + 0xB8) = assetGetNth(8, 0, *(s16 *)(p + 0xEA))[0xE];
+            *(s32 *)(p + 0xB8) = assetGetNth(8, 0, *(s16 *)(p + 0xEA))->textures;
             *(s16 *)(p + 0xEC) = 0;
             *(s16 *)(p + 0xEE) = 0;
             *(s16 *)(p + 0xF0) = 0;

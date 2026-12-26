@@ -1267,7 +1267,7 @@ void gameNextState(s32 unused) {
     GSt *g = &gameWork;
     s32 t = taskGetCount();
 
-    heapCountUsed((Heap *) ((s32)mainHeap));
+    heapCountUsed(&mainHeap);
     if (g->mode == 0) {
         gameEnd(0);
     } else if (t <= 3) {

@@ -16,46 +16,9 @@
 #include "dolphin/dtk.h"
 #include "dolphin/dvd.h"
 
-void bgmCheckDiscError(void) {
-    if (DTKGetState() != 0U) {
-        DTKGetCurrentTrack();
-        discErrorCheck(DVDGetDriveStatus());
-    }
-}
-
-s32 sndMenuRun() {
-    struct { s32 w[7]; s32 a; s32 tail[10]; } s;
-    s32 pad;
-
-    pad = 0;
-    s.a = 0;
-    drawInit(0x100, 0);
-    frameInit(0);
-    frameLoopBegin();
-    sysWork.result = 0;
-    sysWork.unk50 = 0;
-    while (sysWork.result >= 0) {
-        sysWork.padCount = frameWait();
-        fileUpdate(0);
-        while (sysWork.padCount != 0) {
-            padUpdate();
-            sndMenuUpdate((u8 *) &s, 0);
-            taskRunLists(0, 5);
-            HSD_GObj_RunProcs();
-            taskRunLists(5, 0x19);
-            sysWork.padCount = sysWork.padCount - 1;
-        }
-        frameDraw();
-    }
-    frameLoopEnd();
-    frameExit();
-    drawExit();
-    return sysWork.result;
-}
-
 /* The sound test's menu object; sndMenuUpdate runs it, sndMenuProc handles its items. */
 typedef struct SoundMenu {
-    u8 pad0[0x1C];
+    DbgMenu menu;
     s32 state;       /* 0x1C */
     s32 result;      /* 0x20 */
     s16 stereo;      /* 0x24 */
@@ -75,6 +38,45 @@ typedef struct SoundMenu {
     s16 group;       /* 0x44 */
     s16 loadedBanks; /* 0x46 */
 } SoundMenu;
+s32 sndMenuUpdate(SoundMenu *menu, u32 msg);
+
+void bgmCheckDiscError(void) {
+    if (DTKGetState() != 0U) {
+        DTKGetCurrentTrack();
+        discErrorCheck(DVDGetDriveStatus());
+    }
+}
+
+s32 sndMenuRun() {
+    SoundMenu s;
+    s32 pad;
+
+    pad = 0;
+    s.state = 0;
+    drawInit(0x100, 0);
+    frameInit(0);
+    frameLoopBegin();
+    sysWork.result = 0;
+    sysWork.unk50 = 0;
+    while (sysWork.result >= 0) {
+        sysWork.padCount = frameWait();
+        fileUpdate(0);
+        while (sysWork.padCount != 0) {
+            padUpdate();
+            sndMenuUpdate(&s, 0);
+            taskRunLists(0, 5);
+            HSD_GObj_RunProcs();
+            taskRunLists(5, 0x19);
+            sysWork.padCount = sysWork.padCount - 1;
+        }
+        frameDraw();
+    }
+    frameLoopEnd();
+    frameExit();
+    drawExit();
+    return sysWork.result;
+}
+
 s32 sndMenuProc(SoundMenu *menu, u16 msg);
 
 
@@ -91,53 +93,53 @@ static inline void setMovieVolume(s32 volume) {
     movieVolume = volume;
 }
 
-s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
-    if (arg1 != 0) {
+s32 sndMenuUpdate(SoundMenu *menu, u32 msg) {
+    if (msg != 0) {
         return 0;
     }
-    switch (*(s32 *)(arg0 + 0x1C)) {
+    switch (menu->state) {
     case 0:
-        *(s32 *)(arg0 + 0x20) = 0;
+        menu->result = 0;
         bgmStop();
-        dbgMenuInit((DbgMenu *) arg0, (void *) ((s32)sndMenuProc), 0xE);
-        *(s16 *)(arg0 + 0x24) = 0;
-        *(s16 *)(arg0 + 0x26) = 0;
-        *(s16 *)(arg0 + 0x28) = 0;
-        *(s16 *)(arg0 + 0x2A) = 0;
-        *(s16 *)(arg0 + 0x2C) = 0;
-        *(s16 *)(arg0 + 0x2E) = 0x40;
-        *(s16 *)(arg0 + 0x30) = 0x40;
-        *(s16 *)(arg0 + 0x32) = 0x40;
-        *(s16 *)(arg0 + 0x34) = 0;
-        *(s16 *)(arg0 + 0x36) = 0;
-        *(s16 *)(arg0 + 0x38) = 0;
-        *(s16 *)(arg0 + 0x3A) = optionData.masterVolume;
-        *(s16 *)(arg0 + 0x3C) = optionData.bgmVolume;
-        *(s16 *)(arg0 + 0x3E) = optionData.seVolume;
-        *(s16 *)(arg0 + 0x44) = 0;
-        *(s16 *)(arg0 + 0x46) = 0;
-        *(s16 *)(arg0 + 0x42) = movieVolume;
-        *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
+        dbgMenuInit(&menu->menu, (void *) ((s32)sndMenuProc), 0xE);
+        menu->stereo = 0;
+        menu->bgmPaused = 0;
+        menu->bank = 0;
+        menu->sound = 0;
+        menu->revMode = 0;
+        menu->revVol[0] = 0x40;
+        menu->revVol[1] = 0x40;
+        menu->revVol[2] = 0x40;
+        menu->bgm = 0;
+        menu->unk36 = 0;
+        menu->unk38 = 0;
+        menu->masterVol = optionData.masterVolume;
+        menu->bgmVol = optionData.bgmVolume;
+        menu->seVol = optionData.seVolume;
+        menu->group = 0;
+        menu->loadedBanks = 0;
+        menu->movieVol = movieVolume;
+        menu->state = menu->state + 1;
         break;
     case 1:
         if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
-            *(s32 *)(arg0 + 0x1C) = 0xF0;
-            *(s32 *)(arg0 + 0x20) = 0;
+            menu->state = 0xF0;
+            menu->result = 0;
         }
-        dbgMenuRun((DbgMenu *)arg0);
+        dbgMenuRun(&menu->menu);
         break;
     case 0xF0:
         sndReverbOff();
-        while (*(s16 *)(arg0 + 0x46)) {
-            (*(s16 *)(arg0 + 0x46))--;
+        while (menu->loadedBanks) {
+            menu->loadedBanks--;
             sndBankUnload();
         }
-        optionData.masterVolume = *(s16 *)(arg0 + 0x3A);
-        optionData.bgmVolume = *(s16 *)(arg0 + 0x3C);
-        optionData.seVolume = *(s16 *)(arg0 + 0x3E);
-        *(s32 *)(arg0 + 0x1C) = -1;
-        sysWork.menuResult = *(s32 *)(arg0 + 0x20);
+        optionData.masterVolume = menu->masterVol;
+        optionData.bgmVolume = menu->bgmVol;
+        optionData.seVolume = menu->seVol;
+        menu->state = -1;
+        sysWork.menuResult = menu->result;
         sysWork.result = -1;
         break;
     }

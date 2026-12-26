@@ -4,23 +4,76 @@
 #include "common.h"
 #include "auto/text_80010120.h"
 
-typedef struct ArE { u32 flags; s16 group; s16 pad6; s16 maxDamage; s16 damage; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 breakTime; u8 pad22[2]; f32 shakeX, shakeY, shakeZ; u32 pad30; } ArE;
-typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ColSet *hitSetB; } ArO;
-typedef struct Ent48BA8 { u32 flags; s32 unk4; s32 unk8; s32 unkC; } Ent48BA8;
-typedef struct Obj48BA8 { u8 pad[0x38]; s32 count38; Ent48BA8 *ents3C; s32 count40; ArE *ents44; } Obj48BA8;
+/* A wall of a stage, which can break. */
+typedef struct StageChunk {
+    /* 0x00 */ u32 flags; /* 1 shaking, 2 does not shake, 4 breaks at the first hit, 8 takes no damage, 0x10 in models[4],
+                             0x20 with a shadow, 0x200 breaks its group, 0x400 to be broken */
+    /* 0x04 */ s16 group; /* walls with the same number break together */
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 maxDamage;
+    /* 0x0A */ s16 damage; /* -1: broken */
+    /* 0x0C */ s16 jointWhole; /* these three are joints of the model, -1 for none */
+    /* 0x0E */ s16 jointCracked;
+    /* 0x10 */ s16 jointBroken;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ s16 shardModel; /* index of the stage's shardModels, -1 for none */
+    /* 0x18 */ s16 soundA; /* alone: one sound for each kind of hit; with soundB: always this one */
+    /* 0x1A */ s16 soundB; /* alone: the first of three sounds */
+    /* 0x1C */ s16 jointIntact; /* shown until the wall breaks */
+    /* 0x1E */ s16 jointRubble; /* shown afterwards */
+    /* 0x20 */ s16 breakTime;
+    /* 0x22 */ s16 unk22;
+    /* 0x24 */ f32 shakeX;
+    /* 0x28 */ f32 shakeY;
+    /* 0x2C */ f32 shakeZ;
+    /* 0x30 */ s32 unk30;
+} StageChunk; /* size 0x34 */
 
-void stageInit(s32 *p, s32 unused1);
-void stageFree(u32 *p);
-void stageSetWalls(u8 *obj, s32 mode);
+typedef struct StageLine {
+    u32 flags;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+} StageLine; /* size 0x10 */
+
+/* The stage of a fight. Its script allocates it. */
+typedef struct Stage {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ struct ScrTask *script;
+    /* 0x10 */ Model *models[6]; /* 1: the pieces of the breaking floor (GUESS), 2 and 4: the walls */
+    /* 0x28 */ Model *shardModels[4];
+    /* 0x38 */ s32 wallCount;
+    /* 0x3C */ StageLine *walls;
+    /* 0x40 */ s32 chunkCount;
+    /* 0x44 */ StageChunk *chunks;
+    /* 0x48 */ ColSet *sets[3]; /* 0: the floor, 1: one shape for each of the chunks */
+    /* 0x54 */ s32 shakeDelay;
+    /* 0x58 */ s32 shakeTimer;
+    /* 0x5C */ s32 breakCount; /* the floor breaks once this reaches 2000 */
+    /* 0x60 */ s32 shardCount; /* running shard tasks */
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ f32 groundY;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ s32 unk70[3];
+    /* 0x7C */ Mtx centerMtx;
+    /* 0xAC */ f32 animFrame; /* of models[0] */
+} Stage;
+
+void stageInit(Stage *stage, s32 unused1);
+void stageFree(Stage *stage);
+void stageSetWalls(Stage *stage, s32 mode);
 void stageShake(s32 arg0);
 void fn_800470B0(s32 arg0, s32 unused1);
 f32 stageGetGroundY(s32 unused);
 f32 *stageGetCenterMtx(s32 unused0);
 s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2);
-void stagePlayWallSound(void *arg0, s32 arg1);
-void stageDamageWalls(ArO *o, s32 a, s32 mode);
-void stageUpdateWalls(u8 *o, s32 arg1);
-s32 fn_80047FB8(s32 *p, s32 arg1);
+void stagePlayWallSound(StageChunk *chunk, s32 kind);
+void stageDamageWalls(Stage *stage, s32 a, s32 mode);
+void stageUpdateWalls(Stage *stage, s32 arg1);
+s32 fn_80047FB8(Stage *stage, s32 arg1);
 s32 fn_80047FFC(s32 unused0);
 void fn_80048058(s32 unused0, s32 unused1);
 s32 stageCheckBehindFlag(Model *arg0, s32 arg1);
@@ -28,6 +81,6 @@ s32 stageCheckBehind(Model *arg0, s32 arg1);
 s32 stageCheckAngleFlag(Model *arg0, s32 arg1, s32 arg2);
 s32 stageCheckAngle(Model *arg0, s32 arg1, s32 arg2);
 s32 stageCheckDir(Model *arg0, s32 arg1, s32 arg2, s32 arg3);
-void stageCheckValues(Obj48BA8 *obj, s32 unused1);
+void stageCheckValues(Stage *stage, s32 unused1);
 
 #endif

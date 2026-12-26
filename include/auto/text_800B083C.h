@@ -2,26 +2,26 @@
 #define AUTO_TEXT_800B083C_H
 
 #include "common.h"
+#include "auto/text_80042844.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003CC08.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/lobj.h"
 
-typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
+/* A recording of a pad's buttons as runs of equal values. */
+typedef struct KeyRec {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ u32 *data; /* repeat count << 16 | buttons; 0xFFFF ends it */
+    /* 0x08 */ s32 size;
+    /* 0x0C */ u16 count; /* of the current run */
+    /* 0x0E */ u16 value;
+    /* 0x10 */ s32 pos;
+    /* 0x14 */ s32 total; /* frames recorded; the position when playing */
+} KeyRec; /* size 0x18 */
 typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
 typedef struct Fade { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; u16 delay; u16 hold; LblEnt e[4]; } Fade;
 typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
-typedef struct Seq800B { u32 flags; u32 *data; s32 count; u16 wait; u16 val; s32 last; s32 idx; } Seq800B;
-typedef struct RunBuf {
-    u32 flags;
-    u32 *data;
-    s32 size;
-    u16 count;
-    u16 value;
-    s32 pos;
-    s32 total;
-} RunBuf;
 typedef struct Vec2S {
     s16 x;
     s16 y;
@@ -97,16 +97,16 @@ u8 fadeGetDone(void);
 u16 fadeGetHold(void);
 void fadeRun(void);
 s32 fadeTask(Fade *obj, u32 arg1);
-void testCamSetTarget(void *arg0, void *arg1);
-void testCamControl(s32 arg0, s32 arg1);
+void testCamSetTarget(FightCam *cam, f32 *pos);
+void testCamControl(FightCam *cam, s32 arg1);
 s32 testTxgTask(TexTest *obj, u32 arg1);
-void keyRecClear(BufState *s);
-void keyRecAlloc(BufState *s, s32 size, u32 flags, s32 alloc);
-void keyRecFlagsAnd(s32 *arg0, s32 arg1);
-s32 keyRecWrite(RunBuf *buf, u16 val);
-s32 keyRecFinish(BufState *s);
-s32 keyRecGetPercent(void *arg0, s32 arg1);
-u32 keyRecRead(Seq800B *s);
+void keyRecClear(KeyRec *rec);
+void keyRecAlloc(KeyRec *rec, s32 size, u32 flags, s32 alloc);
+void keyRecFlagsAnd(KeyRec *rec, s32 mask);
+s32 keyRecWrite(KeyRec *rec, u16 val);
+s32 keyRecFinish(KeyRec *rec);
+s32 keyRecGetPercent(KeyRec *rec, s32 kind);
+u32 keyRecRead(KeyRec *rec);
 u32 inputMapMirror(Chr *s, Chr *arg1, s32 arg2);
 void testCamGXProc(HSD_GObj *gobj, u32 unused1);
 void testLightGXProc(HSD_GObj *gobj, u32 pass);

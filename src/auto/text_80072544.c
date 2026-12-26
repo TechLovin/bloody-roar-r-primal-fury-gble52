@@ -46,32 +46,32 @@ u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
-        r = heapAlloc((Blk **) mainHeap, *a);
+        r = heapAlloc(&mainHeap, *a);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
     case 1:
         p = scrGetOperand(script, thread, &a, p);
-        r = (s32) heapAllocEnd((Heap *) mainHeap, *a);
+        r = (s32) heapAllocEnd(&mainHeap, *a);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
     case 2:
         p = scrGetOperand(script, thread, &a, p);
-        r = heapAlloc((Blk **) mainHeap, heapGetLargestFree((Heap *) mainHeap));
+        r = heapAlloc(&mainHeap, heapGetLargestFree(&mainHeap));
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = (s32) heapRealloc(mainHeap, (void *) *a, *b);
+        r = (s32) heapRealloc(&mainHeap, (void *) *a, *b);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
     case 4:
         p = scrGetOperand(script, thread, &a, p);
         if (*a != 0) {
-            heapFree((Blk **) mainHeap, (void *) *a);
+            heapFree(&mainHeap, (void *) *a);
         }
         break;
     case 5:
@@ -88,7 +88,7 @@ u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 7:
         p = scrGetOperand(script, thread, &a, p);
-        r = fn_80007D6C(mainHeap, (void *) *a, (s32) p);
+        r = fn_80007D6C(&mainHeap, (void *) *a, (s32) p);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         for (;; p++) {
@@ -100,12 +100,12 @@ u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 8:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        r = fn_80007D6C(mainHeap, (void *) *a, (s32) ((u32 *)*b));
+        r = fn_80007D6C(&mainHeap, (void *) *a, (s32) ((u32 *)*b));
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
     case 9:
-        heapReport((Heap *) mainHeap);
+        heapReport(&mainHeap);
         p++;
         break;
     case 10:
@@ -546,7 +546,7 @@ u32 *scrOpAsset(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 5:
         p = scrGetOperand(script, thread, &a, p);
-        r = assetFree((u32 *) *a);
+        r = assetFree((Asset *) *a);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
@@ -679,7 +679,7 @@ u32 *scrOpModel(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 2:
         p = scrGetOperand(script, task, &a, p);
-        task->cond = task->result = assetFree((u32 *) ((Model *)*a)->asset);
+        task->cond = task->result = assetFree(((Model *) *a)->asset);
         break;
     case 3:
         p = scrGetTwoOperands(script, task, &a, &b, p);

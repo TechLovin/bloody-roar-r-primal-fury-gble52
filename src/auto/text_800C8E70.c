@@ -55,7 +55,7 @@ void fxViewControlInit(void) {
     fxViewControlPool = (s32 **) poolCreate(0x20, 0x44);
     h = GObj_Create(0xB, 0xA, 0);
     HSD_GObj_SetupProc(h, fxViewControlUpdate, 0);
-    p = (s32 *) heapAlloc((Blk **) mainHeap, 0x18);
+    p = (s32 *) heapAlloc(&mainHeap, 0x18);
     GObj_InitUserData(h, 5, fxViewControlFree, p);
     p[0] = 0x80;
     p[1] = 1;
@@ -80,8 +80,8 @@ void fxViewControlFree(void *data) {
         }
         n = *(char **)(n + 8);
     }
-    heapFree((Blk **) mainHeap, (void *) ((s32) fxViewControlPool));
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, (void *) ((s32) fxViewControlPool));
+    heapFree(&mainHeap, data);
 }
 
 

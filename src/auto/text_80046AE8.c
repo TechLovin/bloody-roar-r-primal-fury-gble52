@@ -20,9 +20,6 @@
 
 /* debug report, compiled out: the arguments are still evaluated */
 #define STAGE_REPORT (void)
-typedef struct OwnA { u32 flags; u8 pad[0x14]; Model *m18; u8 pad2[4]; Model *m20; } OwnA;
-typedef struct InA { u32 flags; u8 pad[4]; s16 maxDamage; s16 damage; s16 jointWhole; s16 jointCracked; s16 jointBroken; u8 pad2[0xa]; s16 jointIntact; s16 jointRubble; u8 pad3[0xc]; f32 shakeZ; } InA;
-
 static s32 stageCamAngle;
 static HSD_CObj *stageCamCObj;
 static f32 stageFighterDepth;
@@ -45,93 +42,78 @@ static inline void eobj_setup_matrix(HSD_JObj *o) {
     }
 }
 
-static inline void *cam_pos_slot(u8 **pp) {
-    u8 *p = *pp;
+static inline MtxPtr stageCenter(Stage **stage) {
+    Stage *p = *stage;
     if (p == NULL) {
         return sysWork.identityMtx;
     }
-    return p + 0x7C;
+    return p->centerMtx;
 }
 
-void stageInit(s32 *p, s32 unused1) {
+void stageInit(Stage *stage, s32 unused1) {
     s32 pad[4];
-    p[0] = 0;
-    p[1] = 0;
-    p[2] = 0;
-    p[4] = 0;
-    p[5] = 0;
-    p[6] = 0;
-    p[7] = 0;
-    p[8] = 0;
-    p[9] = 0;
-    p[14] = 0;
-    p[15] = 0;
-    p[16] = 0;
-    p[17] = 0;
-    p[18] = 0;
-    p[19] = 0;
-    p[20] = 0;
-    p[21] = 2;
-    p[22] = 0;
-    p[23] = 0;
-    p[24] = 0;
-    p[25] = 0;
-    ((f32 *)p)[26] = 0.0f;
-    p[27] = 0;
-    p[28] = -1;
-    p[29] = -1;
-    p[30] = -1;
-    PSMTXIdentity((f32 (*)[4]) ((u8 *)p + 0x7C));
-    p[10] = 0;
-    p[11] = 0;
-    p[12] = 0;
-    p[13] = 0;
+    stage->flags = 0;
+    stage->unk4 = 0;
+    stage->unk8 = 0;
+    stage->models[0] = 0;
+    stage->models[1] = 0;
+    stage->models[2] = 0;
+    stage->models[3] = 0;
+    stage->models[4] = 0;
+    stage->models[5] = 0;
+    stage->wallCount = 0;
+    stage->walls = 0;
+    stage->chunkCount = 0;
+    stage->chunks = 0;
+    stage->sets[0] = 0;
+    stage->sets[1] = 0;
+    stage->sets[2] = 0;
+    stage->shakeDelay = 2;
+    stage->shakeTimer = 0;
+    stage->breakCount = 0;
+    stage->shardCount = 0;
+    stage->unk64 = 0;
+    stage->groundY = 0.0f;
+    stage->unk6C = 0;
+    stage->unk70[0] = -1;
+    stage->unk70[1] = -1;
+    stage->unk70[2] = -1;
+    PSMTXIdentity(stage->centerMtx);
+    stage->shardModels[0] = 0;
+    stage->shardModels[1] = 0;
+    stage->shardModels[2] = 0;
+    stage->shardModels[3] = 0;
 }
 
-void stageFree(u32 *p) {
+void stageFree(Stage *stage) {
     int i;
-    if (p[4] != 0) { modelFreeTree((Model *) p[4]); }
-    p[4] = 0;
-    if (p[5] != 0) { modelFreeTree((Model *) p[5]); }
-    p[5] = 0;
-    if (p[6] != 0) { modelFreeTree((Model *) p[6]); }
-    p[6] = 0;
-    if (p[7] != 0) { modelFreeTree((Model *) p[7]); }
-    p[7] = 0;
-    if (p[8] != 0) { modelFreeTree((Model *) p[8]); }
-    p[8] = 0;
-    if (p[9] != 0) { modelFreeTree((Model *) p[9]); }
-    p[9] = 0;
+    if (stage->models[0] != 0) { modelFreeTree(stage->models[0]); }
+    stage->models[0] = 0;
+    if (stage->models[1] != 0) { modelFreeTree(stage->models[1]); }
+    stage->models[1] = 0;
+    if (stage->models[2] != 0) { modelFreeTree(stage->models[2]); }
+    stage->models[2] = 0;
+    if (stage->models[3] != 0) { modelFreeTree(stage->models[3]); }
+    stage->models[3] = 0;
+    if (stage->models[4] != 0) { modelFreeTree(stage->models[4]); }
+    stage->models[4] = 0;
+    if (stage->models[5] != 0) { modelFreeTree(stage->models[5]); }
+    stage->models[5] = 0;
     for (i = 0; i < 4; i++) {
-        modelFreeTree((Model *) p[10 + i]);
-        p[10 + i] = 0;
+        modelFreeTree(stage->shardModels[i]);
+        stage->shardModels[i] = 0;
     }
-    if (p[18] != 0) { colSetFree((ColSet *) p[18], &btlHitWork[1]); }
-    p[18] = 0;
-    if (p[19] != 0) { colSetFree((ColSet *) p[19], &btlHitWork[1]); }
-    p[19] = 0;
-    if (p[20] != 0) { colSetFree((ColSet *) p[20], &btlHitWork[1]); }
-    p[20] = 0;
+    if (stage->sets[0] != 0) { colSetFree(stage->sets[0], &btlHitWork[1]); }
+    stage->sets[0] = 0;
+    if (stage->sets[1] != 0) { colSetFree(stage->sets[1], &btlHitWork[1]); }
+    stage->sets[1] = 0;
+    if (stage->sets[2] != 0) { colSetFree(stage->sets[2], &btlHitWork[1]); }
+    stage->sets[2] = 0;
 }
 
 static inline f32 fabsf80047BEC(f32 x) {
     return __fabsf(x);
 }
-
-typedef struct Entry46D0C {
-    u32 flags;
-    u8 pad4[4];
-    s16 count;
-    s16 pos;
-    s16 idC;
-    s16 idE;
-    s16 id10;
-    u8 pad12[0xE];
-    s16 unk20;
-    u8 pad22[2];
-    f32 vel[3];
-    u8 pad30[4];
-} Entry46D0C;
 
 static inline void set80046D0C(f32 *v, f32 x, f32 y, f32 z) {
     v[0] = x;
@@ -139,21 +121,21 @@ static inline void set80046D0C(f32 *v, f32 x, f32 y, f32 z) {
     v[2] = z;
 }
 
-static inline void release80046D0C(char *p, Entry46D0C *e) {
+static inline void release80046D0C(Model *p, StageChunk *e) {
     if (e->flags & 0x20) {
-        if (e->idC >= 0) modelEnableJointShadow((Model *) p, e->idC);
-        if (e->idE >= 0) modelEnableJointShadow((Model *) p, e->idE);
-        if (e->id10 >= 0) modelEnableJointShadow((Model *) p, e->id10);
+        if (e->jointWhole >= 0) modelEnableJointShadow(p, e->jointWhole);
+        if (e->jointCracked >= 0) modelEnableJointShadow(p, e->jointCracked);
+        if (e->jointBroken >= 0) modelEnableJointShadow(p, e->jointBroken);
     }
 }
 
-void stageSetWalls(u8 *obj, s32 mode) {
+void stageSetWalls(Stage *stage, s32 mode) {
     s32 i;
-    if (*(u32 *)(obj + 0x44) != 0) {
+    if (stage->chunks != 0) {
         f32 v[3];
-        set80046D0C(v, *(f32 *)(obj + 0x88), 1000.0f, *(f32 *)(obj + 0xA8));
-        stageFindGround(v, (f32 *) (obj + 0x68), 0);
-        *(u32 *)obj &= ~3;
+        set80046D0C(v, stage->centerMtx[0][3], 1000.0f, stage->centerMtx[2][3]);
+        stageFindGround(v, &stage->groundY, 0);
+        stage->flags &= ~3;
         if (gameWork.cheatsOn != 0 && (optionData.cheats & 8)) {
             mode = 3;
         }
@@ -165,76 +147,76 @@ void stageSetWalls(u8 *obj, s32 mode) {
         }
         switch (mode) {
         case 0:
-            *(u32 *)obj |= 3;
+            stage->flags |= 3;
             break;
         case 4:
-            *(u32 *)obj |= 0x43;
+            stage->flags |= 0x43;
             break;
         case 5:
-            *(u32 *)obj |= 0x83;
+            stage->flags |= 0x83;
             break;
         case 6:
-            colSetEnable(*(ColSet **)(obj + 0x48), 0);
-            for (i = 0; i < (*(ColSet **)(obj + 0x48))->count; i++) {
-                (*(ColSet **)(obj + 0x48))->shapes[i].flags |= 3;
+            colSetEnable(stage->sets[0], 0);
+            for (i = 0; i < stage->sets[0]->count; i++) {
+                stage->sets[0]->shapes[i].flags |= 3;
             }
             break;
         case 7:
-            *(u32 *)obj |= 0x1000;
+            stage->flags |= 0x1000;
             break;
         }
         if (gameWork.mode == 4) {
-            *(u32 *)obj = 0x1000;
+            stage->flags = 0x1000;
             mode = 1;
         }
         if (gameWork.mode == 1) {
-            *(u32 *)obj = 0x1000;
+            stage->flags = 0x1000;
             mode = 1;
         }
         if (gameWork.mode == 8 || gameWork.mode == 9) {
             if (gameWork.fight->flags & 0x100000) {
-                *(u32 *)obj = 3;
+                stage->flags = 3;
             } else {
-                *(u32 *)obj = 0x2000;
+                stage->flags = 0x2000;
             }
             mode = 1;
         }
-        for (i = 0; i < *(s32 *)(obj + 0x40); i++) {
-            Entry46D0C *e = &(*(Entry46D0C **)(obj + 0x44))[i];
+        for (i = 0; i < stage->chunkCount; i++) {
+            StageChunk *e = &stage->chunks[i];
             switch (mode) {
             case 0:
             case 4:
             case 5:
-                e->pos = 0;
+                e->damage = 0;
                 break;
             case 1:
-                e->pos = 0;
+                e->damage = 0;
                 break;
             case 2:
                 if (!(e->flags & 8)) {
-                    e->pos = e->count - 1;
+                    e->damage = e->maxDamage - 1;
                 }
                 break;
             case 3:
                 if (!(e->flags & 8)) {
-                    e->pos = -1;
-                    e->unk20 = 0;
+                    e->damage = -1;
+                    e->breakTime = 0;
                 }
                 break;
             case 6:
                 if (!(e->flags & 8)) {
-                    e->pos = -1;
+                    e->damage = -1;
                 }
                 break;
             case 7:
-                e->pos = 0;
+                e->damage = 0;
                 break;
             }
             if (!(e->flags & 0x10)) {
-                release80046D0C(*(char **)(obj + 0x18), e);
+                release80046D0C(stage->models[2], e);
             }
             if (e->flags & 0x10) {
-                release80046D0C(*(char **)(obj + 0x20), e);
+                release80046D0C(stage->models[4], e);
             }
         }
     }
@@ -258,17 +240,17 @@ static inline void *getEntMtx(HSD_JObj *obj) {
     return obj->mtx;
 }
 
-void stageShowWall(OwnA *o, InA *in, ColShape *shape, s32 unused_arg) {
+void stageShowWall(Stage *stage, StageChunk *in, ColShape *shape, s32 unused_arg) {
     Model *m;
     s32 st = 0;
     s32 idx = in->jointWhole;
     HSD_JObj *obj;
     u32 t = in->flags & 0x10;
     if (t == 0) {
-        m = o->m18;
+        m = stage->models[2];
     }
     if (t != 0) {
-        m = o->m20;
+        m = stage->models[4];
     }
     if (in->damage < 0) {
         idx = in->jointBroken;
@@ -307,7 +289,7 @@ void stageShowWall(OwnA *o, InA *in, ColShape *shape, s32 unused_arg) {
     if (in->jointIntact >= 0) {
         obj = m->joints[in->jointIntact].jobj;
         HSD_JObjClearFlagsAll(obj, 0x10);
-        if (((o->flags & 0x10) && !(in->flags & 0x10)) || st == 2) {
+        if (((stage->flags & 0x10) && !(in->flags & 0x10)) || st == 2) {
             HSD_JObjSetFlagsAll(obj, 0x10);
         }
     }
@@ -331,9 +313,9 @@ void stageShowWall(OwnA *o, InA *in, ColShape *shape, s32 unused_arg) {
         m->joints[idx].flags |= 0x40;
         m->joints[idx].flags &= ~6;
         if (!(in->flags & 0x100)) {
-            if (!(o->flags & 0x80)) {
+            if (!(stage->flags & 0x80)) {
                 s32 r = 0;
-                if (o->flags & 0x40) {
+                if (stage->flags & 0x40) {
                     r |= 1;
                 }
                 if (in->flags & 0x80) {
@@ -346,7 +328,7 @@ void stageShowWall(OwnA *o, InA *in, ColShape *shape, s32 unused_arg) {
 }
 
 f32 stageGetGroundY(s32 unused) {
-    GStStage *stage = gameWork.fight->stage;
+    Stage *stage = gameWork.fight->stage;
     if (stage == NULL) {
         return 0.0f;
     }
@@ -354,7 +336,7 @@ f32 stageGetGroundY(s32 unused) {
 }
 
 f32 *stageGetCenterMtx(s32 unused0) {
-    GStStage *stage = gameWork.fight->stage;
+    Stage *stage = gameWork.fight->stage;
     if (stage == NULL) {
         return sysWork.identityMtx[0];
     }
@@ -413,37 +395,37 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     return r;
 }
 
-void stagePlayWallSound(void *arg0, s32 arg1) {
-    s16 a = *(s16 *)((char *)arg0 + 0x18);
+void stagePlayWallSound(StageChunk *chunk, s32 kind) {
+    s16 a = chunk->soundA;
     s16 b;
-    if (a >= 0 && *(s16 *)((char *)arg0 + 0x1A) >= 0) {
+    if (a >= 0 && chunk->soundB >= 0) {
         sndRequest(0x300, a, 0x7F00, 0);
         return;
     }
     if (a >= 0) {
-        sndRequest(0x300, a + arg1, 0x7F00, 0);
+        sndRequest(0x300, a + kind, 0x7F00, 0);
     }
-    b = *(s16 *)((char *)arg0 + 0x1A);
+    b = chunk->soundB;
     if (b >= 0) {
-        switch (arg1) {
-        case 0: arg1 = 0; break;
-        case 1: arg1 = 1; break;
-        case 2: arg1 = 1; break;
-        case 3: arg1 = 2; break;
+        switch (kind) {
+        case 0: kind = 0; break;
+        case 1: kind = 1; break;
+        case 2: kind = 1; break;
+        case 3: kind = 2; break;
         }
-        sndRequest(0x300, b + arg1, 0x7F00, 0);
+        sndRequest(0x300, b + kind, 0x7F00, 0);
     }
 }
 
-void stageDamageWalls(ArO *o, s32 a, s32 mode) {
+void stageDamageWalls(Stage *stage, s32 a, s32 mode) {
     s32 i;
-    if (o->hitSetB != NULL) {
-        for (i = 0; i < o->count; i++) {
-            ArE *e = &o->ents[i];
+    if (stage->sets[1] != NULL) {
+        for (i = 0; i < stage->chunkCount; i++) {
+            StageChunk *e = &stage->chunks[i];
             if (e->damage >= 0) {
-                if (0.0f != o->hitSetB->shapes[i].depth) {
-                    if (o->flags & 0x2000000) {
-                        o->flags &= ~0x2000000;
+                if (0.0f != stage->sets[1]->shapes[i].depth) {
+                    if (stage->flags & 0x2000000) {
+                        stage->flags &= ~0x2000000;
                         stagePlayWallSound(e, 0);
                     }
                     switch (mode) {
@@ -460,7 +442,7 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                                         }
                                     }
                                 }
-                                if (!(o->flags & 0x2000)) {
+                                if (!(stage->flags & 0x2000)) {
                                     e->damage += a;
                                 }
                                 if (e->damage >= e->maxDamage) {
@@ -488,14 +470,14 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                     case 2:
                             if (!(e->flags & 8) && e->damage >= 0) {
                                 stagePlayWallSound(e, 1);
-                                if (!(o->flags & 0x2000)) {
+                                if (!(stage->flags & 0x2000)) {
                                     e->damage += a;
                                 }
                                 if (e->flags & 4) {
                                     e->damage = -1;
                                     e->breakTime = 0x1E;
                                 } else if (e->damage >= e->maxDamage) {
-                                    if ((o->flags & 0x1000) || (o->flags & 1) || (e->flags & 0x40)) {
+                                    if ((stage->flags & 0x1000) || (stage->flags & 1) || (e->flags & 0x40)) {
                                         e->damage = e->maxDamage - 1;
                                     } else {
                                         e->damage = -1;
@@ -518,14 +500,14 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                     case 3:
                         if (!(e->flags & 8) && e->damage >= 0) {
                             stagePlayWallSound(e, 1);
-                            if (!(o->flags & 0x2000)) {
+                            if (!(stage->flags & 0x2000)) {
                                 e->damage += a;
                             }
                             if (e->flags & 4) {
                                 e->damage = -1;
                                 e->breakTime = 0x1E;
                             } else if (e->damage >= e->maxDamage) {
-                                if (o->flags & 0x1000) {
+                                if (stage->flags & 0x1000) {
                                     e->damage = e->maxDamage - 1;
                                 } else {
                                     e->damage = -1;
@@ -541,12 +523,12 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                         e->shakeX = 0.0f;
                         e->shakeY = 0.0f;
                         e->shakeZ = 0.0f;
-                        if (e->f16 >= 0) {
-                            shardCreate((ShardOwner *) o, (ShardParam *) e, mode);
+                        if (e->shardModel >= 0) {
+                            shardCreate(stage, e, mode);
                         }
                         if (e->flags & 0x200) {
-                            for (j = 0; j < o->count; j++) {
-                                ArE *f = &o->ents[j];
+                            for (j = 0; j < stage->chunkCount; j++) {
+                                StageChunk *f = &stage->chunks[j];
                                 if (e != f && e->group == f->group && !(f->flags & 8) && f->damage >= 0) {
                                     f->flags |= 0x400;
                                 }
@@ -560,8 +542,8 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                     e->shakeX = 0.0f;
                     e->shakeY = 0.0f;
                     e->shakeZ = 0.0f;
-                    if (e->f16 >= 0) {
-                        shardCreate((ShardOwner *) o, (ShardParam *) e, mode);
+                    if (e->shardModel >= 0) {
+                        shardCreate(stage, e, mode);
                     }
                 }
             }
@@ -569,27 +551,26 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
     }
 }
 
-void stageUpdateWalls(u8 *o, s32 arg1) {
-    ArO *ar = (ArO *)o;
+void stageUpdateWalls(Stage *stage, s32 arg1) {
     f32 pos[3];
     f32 a, b;
     f32 *py;
     f32 *pz;
     s32 i;
-    if (ar->flags & 0x4000) {
+    if (stage->flags & 0x4000) {
         return;
     }
-    if (*(u32 *)*(u8 **)(o + 0x10) & 0x40) {
-        modelGetAnimFrame(*(void **)(o + 0x10), &a, &b);
-        *(f32 *)(o + 0xAC) = a;
+    if (stage->models[0]->flags & 0x40) {
+        modelGetAnimFrame(stage->models[0], &a, &b);
+        stage->animFrame = a;
     }
     stageCamCObj = camGetCObj(0);
     stageCamAngle = camGetAngleY(0);
     if (pauseState.active == 0) {
-        if (*(s32 *)(o + 0x58) == 0) {
-            *(s32 *)(o + 0x58) = *(s32 *)(o + 0x54);
-            for (i = 0; i < ar->count; i++) {
-                ArE *e = &ar->ents[i];
+        if (stage->shakeTimer == 0) {
+            stage->shakeTimer = stage->shakeDelay;
+            for (i = 0; i < stage->chunkCount; i++) {
+                StageChunk *e = &stage->chunks[i];
                 if (e->flags & 1) {
                     py = &e->shakeY;
                     pz = &e->shakeZ;
@@ -605,15 +586,15 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
                 }
             }
         } else {
-            *(s32 *)(o + 0x58) -= 1;
+            stage->shakeTimer -= 1;
         }
     }
     stageFighterDepth = stageGetFighterDepth(gameWork.fight->camera, arg1);
-    for (i = 0; i < ar->count; i++) {
-        ArE *e = &ar->ents[i];
-        ColShape *f = &ar->hitSetB->shapes[i];
+    for (i = 0; i < stage->chunkCount; i++) {
+        StageChunk *e = &stage->chunks[i];
+        ColShape *f = &stage->sets[1]->shapes[i];
         f->flags &= ~1;
-        stageShowWall((OwnA *)o, (InA *)e, f, 0);
+        stageShowWall(stage, e, f, 0);
         if (e->damage < 0) {
             if (e->breakTime > 0) {
                 e->breakTime--;
@@ -623,7 +604,7 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
             }
         }
     }
-    if (pauseState.active == 0 && !(ar->flags & 0x10) && *(s32 *)(o + 0x5C) >= 0x7D0) {
+    if (pauseState.active == 0 && !(stage->flags & 0x10) && stage->breakCount >= 0x7D0) {
         Chr *p1 = gameWork.chrs[0];
         Chr *p2 = gameWork.chrs[1];
         s32 r1 = 0;
@@ -656,37 +637,37 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
         mid[0] = 0.5f * (p1->pos[0] - p2->pos[0]) + p2->pos[0];
         mid[1] = 0.5f * (p1->pos[1] - p2->pos[1]) + p2->pos[1];
         mid[2] = 0.5f * (p1->pos[2] - p2->pos[2]) + p2->pos[2];
-        stageBreakCreate((char *) ((s32)o), *(Model **)(o + 0x14), mid);
+        stageBreakCreate(stage, stage->models[1], mid);
         if (r1 != 0 && r2 != 0) {
-            ar->flags |= 0x10;
-            ar->flags |= 0x60000;
-            *(u32 *)(*(u8 **)(*(u8 **)(o + 0x48) + 0x3C) + 0x140) &= ~1;
-            **(u32 **)(*(u8 **)(o + 0x48) + 0x3C) |= 1;
+            stage->flags |= 0x10;
+            stage->flags |= 0x60000;
+            stage->sets[0]->shapes[5].flags &= ~1;
+            stage->sets[0]->shapes[0].flags |= 1;
             sndRequest(0x300, 0x406, 0x7F00, 0);
         }
     }
-    set80046D0C(pos, *(f32 *)(o + 0x88), 1000.0f, *(f32 *)(o + 0xA8));
-    stageFindGround(pos, (f32 *)(o + 0x68), 0);
+    set80046D0C(pos, stage->centerMtx[0][3], 1000.0f, stage->centerMtx[2][3]);
+    stageFindGround(pos, &stage->groundY, 0);
 }
 
-s32 fn_80047FB8(s32 *p, s32 arg1) {
-    u32 flags = p[0];
+s32 fn_80047FB8(Stage *stage, s32 arg1) {
+    u32 flags = stage->flags;
     if (flags & 0x20) {
         return;
     }
-    if (p[23] >= 0x7D0) {
+    if (stage->breakCount >= 0x7D0) {
         return;
     }
     if (!(flags & 0x2000)) {
-        p[23] = p[23] + arg1;
+        stage->breakCount = stage->breakCount + arg1;
     }
-    if (p[23] >= 0x7D0) {
-        p[0] |= 0x20;
+    if (stage->breakCount >= 0x7D0) {
+        stage->flags |= 0x20;
     }
 }
 
 s32 fn_80047FFC(s32 unused0) {
-    GStStage *stage = gameWork.fight->stage;
+    Stage *stage = gameWork.fight->stage;
     s32 f;
     if (stage == NULL) {
         return 0;
@@ -787,11 +768,11 @@ static inline void getObjPos(HSD_JObj *obj, Vec474AC *pos) {
 }
 
 static inline void getCamPosArray(f32 *v) {
-    u8 *stage = *(u8 **)((u8 *)&gameWork + 0x664);
-    u8 **pp = (u8 **)(stage + 0x2C);
-    v[0] = *(f32 *)((u8 *)cam_pos_slot(pp) + 0xC);
+    FightWork *fight = gameWork.fight;
+    Stage **stage = &fight->stage;
+    v[0] = stageCenter(stage)[0][3];
     v[1] = 0.0f;
-    v[2] = *(f32 *)((u8 *)cam_pos_slot(pp) + 0x2C);
+    v[2] = stageCenter(stage)[2][3];
 }
 
 static inline s32 getDirAngle(f32 *dir) {
@@ -967,13 +948,13 @@ s32 stageCheckWall(Model *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return var_r29;
 }
 
-void stageCheckValues(Obj48BA8 *obj, s32 unused1) {
+void stageCheckValues(Stage *stage, s32 unused1) {
     s32 i;
-    for (i = 0; i < obj->count38; i++) {
-        STAGE_REPORT(obj->ents3C[i].flags);
-        STAGE_REPORT(obj->ents3C[i].unk4);
+    for (i = 0; i < stage->wallCount; i++) {
+        STAGE_REPORT(stage->walls[i].flags);
+        STAGE_REPORT(stage->walls[i].unk4);
     }
-    for (i = 0; i < obj->count40; i++) {
-        STAGE_REPORT(obj->ents44[i].maxDamage);
+    for (i = 0; i < stage->chunkCount; i++) {
+        STAGE_REPORT(stage->chunks[i].maxDamage);
     }
 }

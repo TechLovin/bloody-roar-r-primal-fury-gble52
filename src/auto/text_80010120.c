@@ -224,7 +224,7 @@ Model *modelCreate(void *name, s32 index, s32 flags) {
     get_slot_tables(tables, index, &jointTable, &dobjTable);
     read_slot_count(jointTable, &joints, &count);
     read_slot_count(dobjTable, &dobjs, &count);
-    model = (Model *) heapAlloc((Blk **) mainHeap, count * sizeof(ModelJoint) + sizeof(Model));
+    model = (Model *) heapAlloc(&mainHeap, count * sizeof(ModelJoint) + sizeof(Model));
     if (model == NULL) {
         return NULL;
     }
@@ -271,7 +271,7 @@ void modelFree(Model *model) {
     }
     modelList.count -= 1;
     unlink_node(&model->link);
-    heapFree((Blk **) mainHeap, model);
+    heapFree(&mainHeap, model);
 }
 
 void modelFreeTree(Model *model) {
@@ -291,7 +291,7 @@ void modelFreeTree(Model *model) {
                 }
                 (*cnt)--;
                 unlink_node(&child->link);
-                heapFree((Blk **) mainHeap, child);
+                heapFree(&mainHeap, child);
                 link = link->next;
             }
         }
@@ -304,7 +304,7 @@ void modelFreeTree(Model *model) {
         }
         (*cnt)--;
         unlink_node(&model->link);
-        heapFree((Blk **) mainHeap, model);
+        heapFree(&mainHeap, model);
     }
 }
 

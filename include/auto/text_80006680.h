@@ -2,8 +2,9 @@
 #define AUTO_TEXT_80006680_H
 
 #include "common.h"
+#include "auto/text_80007778.h"
 
-extern char mainHeap[24];
+extern Heap mainHeap;
 extern f32 *sinTable;
 
 void sysInitOS(void);

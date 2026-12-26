@@ -610,7 +610,7 @@ void fxViewCamCreate(void) {
     r = HSD_CObjLoadDesc((HSD_CObjDesc *) &fxViewCamDesc);
     gobjSetObj(o, gobjKindCObj, r);
     GObj_SetupGXLinkMax(o, fxViewCamGXProc, 0);
-    p = (char *)heapAlloc((Blk **) mainHeap, 0x2C);
+    p = (char *)heapAlloc(&mainHeap, 0x2C);
     memset(p, 0, 0x2C);
     GObj_InitUserData(o, 4, fxViewCamFree, p);
     fxViewAddControl(1, "CAMERA", o, fxViewCamUpdate, 0);
@@ -770,7 +770,7 @@ void fxViewDrawTarget(HSD_GObj *unused0, u32 unused1) {
 }
 
 void fxViewCamFree(void *data) {
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
 
 static f32 fxViewLightShininess = 16.0f;
@@ -849,7 +849,7 @@ void fxViewToolsCreate(void) {
 
 void fxViewFileCreate(void) {
     s32 fxViewFileUpdate();
-    char *p = (char *) heapAlloc((Blk **) mainHeap, 0x2D0);
+    char *p = (char *) heapAlloc(&mainHeap, 0x2D0);
     fxViewAddControl(0, "EFFECT_VIEW", p, fxViewFileUpdate, fxViewFileFree);
     memset(p, 0, 0x2D0);
     strcpy(p + *(s32 *)(p + 0x240) * 0x18, "");
@@ -952,7 +952,7 @@ s32 fxViewFileUpdate(FileMenu *menu) {
 }
 
 void fxViewFileFree(s32 arg0) {
-    heapFree((Blk **) mainHeap, (void *) arg0);
+    heapFree(&mainHeap, (void *) arg0);
 }
 
 static u8 fxViewUnused[0x98]; /* GUESS: nothing left in the game uses these bytes */
@@ -1052,7 +1052,7 @@ void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
         c = gobjKindJObj;
         gobjSetObj(o->gobj, c, o->jobj);
         GObj_SetupGXLink(o->gobj, fxViewModelDraw, 0xB, 0);
-        p = (s32 *)heapAlloc((Blk **) mainHeap, 0x38);
+        p = (s32 *)heapAlloc(&mainHeap, 0x38);
         memset(p, 0, 0x38);
         p[0] = (s32)o;
         p[1] = fxViewAddControl(2, (void *)(arg0 + 0x258), p, fxViewModelUpdate, fxViewModelFree);
@@ -1553,7 +1553,7 @@ void fxViewModelDraw(HSD_GObj *gobj, u32 pass) {
 
 void fxViewModelFree(s32 *arg0) {
     modelFreeTree((Model *) *arg0);
-    heapFree((Blk **) mainHeap, (void *) ((s32)arg0));
+    heapFree(&mainHeap, (void *) ((s32)arg0));
 }
 
 void fxViewTxgMenu(char *arg0) {
@@ -1575,7 +1575,7 @@ int fxViewTxgCreate(char *arg0) {
     s32 *p;
     r = txgLoad((s32)(arg0 + 0x258), 0);
     if (r != 0) {
-        p = (s32 *)heapAlloc((Blk **) mainHeap, 0x2C);
+        p = (s32 *)heapAlloc(&mainHeap, 0x2C);
         memset(p, 0, 0x2C);
         p[0] = r;
         p[1] = (s32) GObj_Create(0xA, 0xE, 0);
@@ -1593,7 +1593,7 @@ void fn_800C89D8(HSD_GObj *unused0, u32 unused1) {
 }
 
 void fxViewTxgFree(s32 arg0) {
-    heapFree((Blk **) mainHeap, (void *) arg0);
+    heapFree(&mainHeap, (void *) arg0);
 }
 
 void fxViewParticleMenu(char *arg0) {
@@ -1735,7 +1735,7 @@ void fxViewParticleCreate(void) {
     void *p;
     HSD_GObj *h = GObj_Create(0x13, 0x10, 0);
     GObj_SetupGXLink(h, fxViewParticleDraw, 0xD, 0);
-    p = (void *) heapAlloc((Blk **) mainHeap, 0x18);
+    p = (void *) heapAlloc(&mainHeap, 0x18);
     memset(p, 0, 0x18);
     fxViewAddControl(0, "PARTICLE_CTRL", p, fxViewParticleUpdate, fxViewParticleFree);
 }
@@ -1804,7 +1804,7 @@ void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1) {
 }
 
 void fxViewParticleFree(s32 arg0) {
-    heapFree((Blk **) mainHeap, (void *) arg0);
+    heapFree(&mainHeap, (void *) arg0);
 }
 
 /* From here on: not in the game, but their strings are; GUESS: names and code */

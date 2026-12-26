@@ -146,7 +146,7 @@ FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps)
     HSD_GObj *h;
     f32 z;
     s32 pad[6];
-    FxTrail *p = (FxTrail *)taskCreateFromPool(0x10, (s32) fxTrailTask, (AllocNode **) fxTrailTaskPool);
+    FxTrail *p = (FxTrail *)taskCreateFromPool(0x10, fxTrailTask, fxTrailTaskPool);
     if (p == NULL) {
         return NULL;
     }
@@ -173,7 +173,7 @@ FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps)
         p->flags |= 4;
         p->flags &= ~8;
     }
-    return FxTrail_setBuffers(p, heapAlloc((Blk **) mainHeap, p->max * 0x10));
+    return FxTrail_setBuffers(p, heapAlloc(&mainHeap, p->max * 0x10));
 }
 
 static void Trail_VecNormalize(Vec *v, Vec *o) {
@@ -619,7 +619,7 @@ void fxTrailDrawTip(HSD_CObj *cobj, FxTrail *trail, f32 alpha, f32 edgeAlpha) {
 }
 
 void fxTrailFree(void *data) {
-    heapFree((Blk **) mainHeap, ((FxTrail *)data)->points);
+    heapFree(&mainHeap, ((FxTrail *)data)->points);
     taskDelete(data);
 }
 
@@ -636,7 +636,7 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
     s32 step;
     s32 pad[5];
 
-    obj = (FxTrailMulti *)taskCreateFromPool(0x10, (s32)fxTrailMultiTask, (AllocNode **) fxTrailMultiTaskPool);
+    obj = (FxTrailMulti *)taskCreateFromPool(0x10, fxTrailMultiTask, fxTrailMultiTaskPool);
     if (obj == NULL) {
         return NULL;
     }
@@ -664,7 +664,7 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
         obj->flags &= ~8;
     }
     off = count * 0x34;
-    items = (u8 *)heapAlloc((Blk **) mainHeap, off + obj->maxPoints * (count * 0xC));
+    items = (u8 *)heapAlloc(&mainHeap, off + obj->maxPoints * (count * 0xC));
     obj->items = (FxTrailMultiItem *)items;
     p = items + off;
     for (i = 0, off = 0; i < count; i++) {
@@ -1027,12 +1027,12 @@ void fxTrailMultiDrawScreen(FxTrailMulti *o) {
 }
 
 void fxTrailMultiFree(void *data) {
-    heapFree((Blk **) mainHeap, ((FxTrailMulti *)data)->items);
+    heapFree(&mainHeap, ((FxTrailMulti *)data)->items);
     taskDelete(data);
 }
 
 static inline void *Trail_Alloc(s32 size) {
-    void *buf = (void *)heapAlloc((Blk **) mainHeap, size);
+    void *buf = (void *)heapAlloc(&mainHeap, size);
     return buf;
 }
 
@@ -1050,7 +1050,7 @@ FxTrailClaw *fxTrailClawCreate(s32 tex, Chr *owner, MtxPtr mtx, s32 count, s32 p
     FxTrailClaw *o;
     s32 i;
 
-    o = (FxTrailClaw *)taskCreateFromPool(0x10, (s32)fxTrailClawTask, (AllocNode **)fxTrailClawTaskPool);
+    o = (FxTrailClaw *)taskCreateFromPool(0x10, fxTrailClawTask, fxTrailClawTaskPool);
     if (o == 0) {
         return 0;
     }
@@ -1062,7 +1062,7 @@ FxTrailClaw *fxTrailClawCreate(s32 tex, Chr *owner, MtxPtr mtx, s32 count, s32 p
     o->flags = 9;
     o->state = 0;
     o->gobj = id;
-    o->tex = (RelocTable *)tex;
+    o->tex = (Txg *)tex;
     o->owner = owner;
     if (owner != 0) {
         o->ownerModel = owner->model;
@@ -1309,8 +1309,8 @@ void fxTrailClawGXProc(HSD_GObj *gobj, u32 pass) {
         for (i = 0; i < n; i++, p = (FxTrailClaw *)((char *)p + sizeof(FxTrailClawItem))) {
             if (p->items[0].count < 2) return;
         }
-        fxTexLoad((S9E4C *) ctx->tex->entries[0], 0, 0, 0);
-        fxTexLoad((S9E4C *) ctx->tex->entries[0], 1, 0, 1);
+        fxTexLoad(ctx->tex->entries[0], 0, 0, 0);
+        fxTexLoad(ctx->tex->entries[0], 1, 0, 1);
         fxTrailClawSetupGX(1, ctx);
         GXClearVtxDesc();
         GXSetVtxDesc(9, 1);
@@ -1374,7 +1374,7 @@ void fxTrailClawDraw(FxTrailClaw *ctx) {
 
 s32 fxTrailParticleTask(FxTrailParticle *o, u32 arg1);
 void fxTrailClawFree(void *data) {
-    heapFree((Blk **) mainHeap, ((FxTrailClaw *)data)->items[0].points);
+    heapFree(&mainHeap, ((FxTrailClaw *)data)->items[0].points);
     taskDelete(data);
 }
 
@@ -1386,21 +1386,21 @@ FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 s
     FxTrailItem *next;
     s32 i;
     s32 pad[6];
-    p = (FxTrailGlow *)taskCreateFromPool(0x10, (s32)fxTrailGlowTask, (AllocNode **)fxTrailGlowTaskPool);
+    p = (FxTrailGlow *)taskCreateFromPool(0x10, fxTrailGlowTask, fxTrailGlowTaskPool);
     if (p == NULL) {
         return NULL;
     }
     h = GObj_Create(0x8000, 0x1E, 0);
     GObj_SetupGXLink(h, fxTrailGlowGXProc, 0x14, 0xFF);
     GObj_InitUserData(h, 0x70, fxTrailGlowFree, p);
-    n = (FxTrailItem *)heapAlloc((Blk **) mainHeap, (count << 6) + count * (steps * (points * 0xC)));
+    n = (FxTrailItem *)heapAlloc(&mainHeap, (count << 6) + count * (steps * (points * 0xC)));
     memset(p, 0, sizeof(FxTrailGlow));
     p->list.item = (FxTrailItem *)1;
     p->list.prev = &p->list;
     p->list.next = &p->list;
     p->flags = 9;
     p->state = 0;
-    p->tex = (RelocTable *)tex;
+    p->tex = (Txg *)tex;
     p->owner = owner;
     if (owner != NULL) {
         p->targetNo = owner->playerId + 1;
@@ -1603,8 +1603,8 @@ void fxTrailGlowGXProc(HSD_GObj *gobj, u32 pass) {
     if (pass == 2 && p->state >= 2) {
         f32 *a, *b;
         FxTrailNode *n;
-        fxTexLoad((S9E4C *) (p->tex->entries[0]), 0, 0, 0);
-        fxTexLoad((S9E4C *) (p->tex->entries[0]), 1, 0, 1);
+        fxTexLoad(p->tex->entries[0], 0, 0, 0);
+        fxTexLoad(p->tex->entries[0], 1, 0, 1);
         GXSetTevOrder(0, 0, 1, 4);
         fxTrailGlowSetupGX(p->flags);
         GXClearVtxDesc();
@@ -1705,7 +1705,7 @@ void fxTrailGlowDraw(FxTrailGlow *a, FxTrailItem *b, Vec *up) {
 }
 
 void fxTrailGlowFree(void *data) {
-    heapFree((Blk **) mainHeap, ((FxTrailGlow *)data)->items);
+    heapFree(&mainHeap, ((FxTrailGlow *)data)->items);
     taskDelete(data);
 }
 
@@ -1717,21 +1717,21 @@ FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 po
     FxTrailItem *next;
     s32 i;
     s32 pad[6];
-    p = (FxTrailBolt *)taskCreateFromPool(0x10, (s32)fxTrailBoltTask, (AllocNode **)fxTrailBoltTaskPool);
+    p = (FxTrailBolt *)taskCreateFromPool(0x10, fxTrailBoltTask, fxTrailBoltTaskPool);
     if (p == NULL) {
         return NULL;
     }
     h = GObj_Create(0x8000, 0x1E, 0);
     GObj_SetupGXLink(h, fxTrailBoltGXProc, 0x14, 0xFF);
     GObj_InitUserData(h, 0x70, fxTrailBoltFree, p);
-    n = (FxTrailItem *)heapAlloc((Blk **) mainHeap, (count << 6) + points * (count * 0xC));
+    n = (FxTrailItem *)heapAlloc(&mainHeap, (count << 6) + points * (count * 0xC));
     memset(p, 0, sizeof(FxTrailBolt));
     p->list.item = (FxTrailItem *)1;
     p->list.prev = &p->list;
     p->list.next = &p->list;
     p->flags = flags;
     p->state = 0;
-    p->tex = (RelocTable *)tex;
+    p->tex = (Txg *)tex;
     p->owner = owner;
     if (owner != NULL) {
         p->targetNo = owner->playerId + 1;
@@ -2009,7 +2009,7 @@ void fxTrailBoltGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxAttrFmt(0, 9, 1, 3, 4);
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-        fxTexLoad((S9E4C *) (p->tex->entries[0]), p->image, 0, 0);
+        fxTexLoad(p->tex->entries[0], p->image, 0, 0);
         b = (f32 *) &cobj->interest->pos;
         a = (f32 *) &cobj->eyepos->pos;
         v[0] = a[0] - b[0];
@@ -2110,7 +2110,7 @@ void fxTrailBoltDraw(FxTrailBolt *obj, FxTrailItem *trail, Vec *dir) {
 }
 
 void fxTrailBoltFree(void *data) {
-    heapFree((Blk **) mainHeap, ((FxTrailBolt *)data)->items);
+    heapFree(&mainHeap, ((FxTrailBolt *)data)->items);
     taskDelete(data);
 }
 
@@ -2319,7 +2319,7 @@ void *fxFlareCreate(int arg0, int arg1, int arg2) {
     id = GObj_Create(0xA073, 0x1E, 0);
     GObj_SetupGXLink(id, fxFlareGXProc, 0x2C, 0);
     size = Pool_NodesSize(arg2);
-    n = (PoolNode *)heapAlloc((Blk **) mainHeap, size);
+    n = (PoolNode *)heapAlloc(&mainHeap, size);
     GObj_InitUserData(id, 0xA, fxFlareFree, h);
     memset(h, 0, 0x40);
     memset(n, 0, size);
@@ -2362,7 +2362,7 @@ s32 fxFlareTask(u8 *obj, u32 arg1) {
     case 0:
         n = *(u8 **)(obj + 0x10);
         while ((e = *(u8 **)n) != (u8 *)1) {
-            fxTexInitObj(e + 0x10, (A9E4C)*(s32 *)(*(u8 **)(obj + 0x14) + 4), *(s16 *)(e + 0x30), 0);
+            fxTexInitObj(e + 0x10, (*(Txg **)(obj + 0x14))->entries[0], *(s16 *)(e + 0x30), 0);
             n = *(u8 **)(n + 8);
         }
         *(s32 *)(obj + 4) = 1;
@@ -2631,13 +2631,13 @@ void fxFlareDrawPartRot(s16 *arg0, f32 *arg1, s32 arg2) {
 }
 
 void fxFlareFree(void *data) {
-    heapFree((Blk **) mainHeap, (void *) (*(s32 *)((char *) data + 0x1C)));
+    heapFree(&mainHeap, (void *) (*(s32 *)((char *) data + 0x1C)));
     taskDelete(data);
 }
 
 void *fxSpriteCreate(s32 a, s32 b, s32 c) {
     HSD_GObj *h;
-    s32 *p = (s32 *) heapAlloc((Blk **) mainHeap, 0x1C);
+    s32 *p = (s32 *) heapAlloc(&mainHeap, 0x1C);
     if (p == 0) {
         return 0;
     }
@@ -2756,5 +2756,5 @@ void fxSpriteGXProc(HSD_GObj *gobj, u32 pass) {
 }
 
 void fxSpriteFree(void *data) {
-    heapFree((Blk **) mainHeap, data);
+    heapFree(&mainHeap, data);
 }
