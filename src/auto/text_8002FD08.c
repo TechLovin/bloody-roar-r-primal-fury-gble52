@@ -718,7 +718,7 @@ end:
 }
 
 s32 fightLoserLeaves(FightWork *arg0, s32 arg1) {
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 r;
     Player *a, *b;
     r = 0;

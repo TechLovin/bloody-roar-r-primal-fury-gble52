@@ -456,7 +456,7 @@ void testCamApply(HSD_GObj *gobj) {
     f32 sp30;
     f32 sp2C;
     f32 sp28;
-    f32 pad[7];
+    f32 pad[7]; /* needs 28 more bytes of frame here; cause unknown */
 
     cam = gobj->user_data;
     temp_r30 = gobj->hsd_obj;
@@ -3461,7 +3461,7 @@ s32 testNormal(void) {
     s32 *st = &sysWork.result;
     u32 *cnt;
     s32 i;
-    s32 pad;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     switch (*st) {
     case 0:
@@ -3590,7 +3590,7 @@ void testNormalInit(void) {
 
 s32 testGame(void) {
     static const GXColor clear = { 0, 0, 0, 0xFF };
-    s32 pad[4];
+    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
     s32 *state = &sysWork.result;
     switch (*state) {
     case 0: {
@@ -4685,7 +4685,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
 
 s32 testFaceEdit(void) {
     static const GXColor clear = { 0, 0, 0, 0xFF };
-    s32 pad[4];
+    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
     SysWork *g = &sysWork;
     s32 *st = &g->result;
     u32 *cnt;
@@ -4876,7 +4876,7 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
 
 s32 testSeqEdit(void) {
     static const GXColor clear = { 0, 0, 0, 0xFF };
-    s32 pad[4];
+    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
     SysWork *g = &sysWork;
     s32 *st = &g->result;
     u32 *cnt;

@@ -723,7 +723,7 @@ HSD_LObj *HSD_LObjLoadDesc(HSD_LObjDesc *desc) {
     HSD_LObj *head;
     HSD_LObj **tail = &head;
     HSD_ClassInfo *info;
-    s32 pad;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     while (desc != NULL) {
         if (desc->class_name == NULL || (info = hsdSearchClassInfo(desc->class_name)) == NULL) {
@@ -760,7 +760,7 @@ void HSD_LObjAddAnimAll(HSD_LObj *lobj, HSD_LightAnim *anim) {
 }
 void LObjRelease(void *self) {
     HSD_LObj *lobj = self;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     HSD_AObjRemove(lobj->aobj);
     HSD_WObjUnref(HSD_LObjGetPositionWObj(lobj));

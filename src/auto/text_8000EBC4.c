@@ -191,7 +191,7 @@ Asset *assetNew(const char *name) {
     Asset *e;
     u32 *f;
     ListNode *r;
-    u32 pad[2];
+    u32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     h->count++;
     f = (u32 *)*h->pool;
     if (f == NULL) {
@@ -594,7 +594,7 @@ void assetFreeArchive(HSD_Archive *archive) {
 HSD_Archive *assetParseArchive(s32 arg0, u32 arg1) {
     u32 var_r31;
     u32 var_r3;
-    u8 pad[8];
+    u8 pad[8]; /* needs 8 more bytes of frame here; cause unknown */
 
     var_r3 = (arg1 == 0U) ? fileLoadAlloc((s32) arg0) : fileLoadAllocEnd((s32) arg0);
     if (var_r3 == 0) {

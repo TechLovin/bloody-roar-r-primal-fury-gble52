@@ -180,24 +180,18 @@ void psInit(s32 n) {
 }
 
 void psExit(void) {
-    s32 pad[2];
-    s32 i;
-    s32 *e, *b, *f, *c, *d, *a;
-    a = (s32 *)psRefBanks;
+    int i;
+
     psKillAllParticles();
     psKillAllGenerators();
     psFreeParticleList();
-    e = (s32 *)psRefBanks + 0x100; b = (s32 *)psRefBanks + 0x40; f = (s32 *)psRefBanks + 0x140; c = (s32 *)psRefBanks + 0x80; d = (s32 *)psRefBanks + 0xC0;
-    for (i = 0; i < 8; i++) {
-        e[0] = 0; b[0] = 0; f[0] = 0; c[0] = 0; d[0] = 0; a[0] = 0;
-        e[1] = 0; b[1] = 0; f[1] = 0; c[1] = 0; d[1] = 0; a[1] = 0;
-        e[2] = 0; b[2] = 0; f[2] = 0; c[2] = 0; d[2] = 0; a[2] = 0;
-        e[3] = 0; b[3] = 0; f[3] = 0; c[3] = 0; d[3] = 0; a[3] = 0;
-        e[4] = 0; b[4] = 0; f[4] = 0; c[4] = 0; d[4] = 0; a[4] = 0;
-        e[5] = 0; b[5] = 0; f[5] = 0; c[5] = 0; d[5] = 0; a[5] = 0;
-        e[6] = 0; b[6] = 0; f[6] = 0; c[6] = 0; d[6] = 0; a[6] = 0;
-        e[7] = 0; b[7] = 0; f[7] = 0; c[7] = 0; d[7] = 0; a[7] = 0;
-        e += 8; b += 8; f += 8; c += 8; d += 8; a += 8;
+    for (i = 0; i < 64; i++) {
+        psCmdCounts[i] = 0;
+        psTexGroupCounts[i] = 0;
+        psCmdBanks[i] = NULL;
+        psTexBanks[i] = NULL;
+        psFormBanks[i] = NULL;
+        psRefBanks[i] = NULL;
     }
     psClearTargetJObjs();
 }

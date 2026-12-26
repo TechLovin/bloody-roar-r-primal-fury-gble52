@@ -686,7 +686,7 @@ s32 fioPacketResultRead(void *data, u32 size) {
 
 s32 fioPacketResultWrite(void *data, u32 size) {
     s32 connect;
-    s32 pad;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     s32 connect2;
     u32 *p;
     s32 chID = fioStreamChannel;

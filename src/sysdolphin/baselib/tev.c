@@ -205,7 +205,7 @@ void HSD_StateSetNumTevStages(void) {
 }
 
 void HSD_SetupTevStage(HSD_TevDesc *desc) {
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     GXSetTevOrder(desc->stage, desc->coord, desc->map, desc->color);
     if (desc->flags == 0) {
         GXSetTevOp(desc->stage, desc->clr_op);

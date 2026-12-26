@@ -82,7 +82,7 @@ skip:
 
 void HSD_PadFlushQueue(s32 arg0) {
     s32 en;
-    s32 pad[4];
+    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
     PadLibData *p = &HSD_PadLibData;
     HSD_PadData *b;
     HSD_PadData *a;
@@ -260,7 +260,7 @@ void HSD_PadRenewMasterStatus(void) {
     s32 flags;
     int i;
     s32 en;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     en = OSDisableInterrupts();
     if (h->qcount != 0) {
         src = h->queue[h->qread].stat;

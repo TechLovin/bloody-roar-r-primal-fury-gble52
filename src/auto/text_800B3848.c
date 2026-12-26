@@ -1413,7 +1413,7 @@ s32 boneClearRObj(Model *model, s32 arg1, s32 arg2) {
     HSD_RObj *q;
     HSD_JObj *p;
     s32 ok;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (arg1 >= model->count) {
         return 0;
@@ -1636,7 +1636,7 @@ void boneFindParents(Model *model) {
 }
 
 HSD_JObj *boneFindParent(HSD_JObj *jobj, BoneSlot *slot) {
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     HSD_JObj *v;
     if (jobj != NULL) {
         HSD_ASSERT("jobj.h", 0x476, jobj);

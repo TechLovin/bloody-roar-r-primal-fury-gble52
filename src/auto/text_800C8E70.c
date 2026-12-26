@@ -89,7 +89,7 @@ FxControl *fxViewAddControl(s32 flags, char *title, void *arg, FxControlFunc upd
     s32 count;
     HSD_GObj *gobj;
     void **head;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if ((u32)strlen(name) >= 0x20) {
         return NULL;
     }

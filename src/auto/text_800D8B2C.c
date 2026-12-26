@@ -372,7 +372,7 @@ s32 *fxStartFlare(Script *script, s32 unused, s32 *args) {
     FxFlarePart *part;
     ListNode *n;
     s32 tex;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         return args + 4;
     }
@@ -704,7 +704,7 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
     FxTrailBolt *r;
     s32 i;
     s32 id;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         switch (*arg2) {
@@ -762,7 +762,7 @@ s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
     HSD_Generator *o;
     MtxPtr mtx;
     Vec dir;
-    Vec pad;
+    Vec pad; /* needs 12 more bytes of frame here; cause unknown */
     if ((dbgOptions.flags & (DBG_EFFECT | DBG_MOJI)) != (DBG_EFFECT | DBG_MOJI)) {
         switch (t) {
         case 0: p++; break;
@@ -836,7 +836,7 @@ s32 *fxStartGeneratorAt(s32 unused, s32 unused2, s32 *args) {
 
 s32 *fxSendPosDirAt(s32 unused, s32 unused2, s32 *args) {
     f32 sp[4];
-    f32 pad[6];
+    f32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     s32 t;
     Chr *target;
     Chr *attacker;
@@ -949,7 +949,7 @@ FxTrailArgs *fxStartTrailPart(s32 unused, s32 unused2, FxTrailArgs *args) {
     FxTrail *r;
     u32 v;
     u32 w;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     Model *base = sysWork.msgPtrs[2];
     if (!(dbgOptions.flags & DBG_EFFECT)) {
         return args + 1;

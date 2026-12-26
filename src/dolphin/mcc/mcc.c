@@ -774,7 +774,7 @@ u8 MCCGetLastError(void) {
 }
 
 BOOL MCCGetChannelInfo(s32 chID, MCCChannelInfo *info) {
-    u8 pad[16];
+    u8 pad[16]; /* needs 16 more bytes of frame here; cause unknown */
 
     if (!mccInitialized) {
         mccLastError = MCC_ERROR_NOT_INITIALIZED;
@@ -794,7 +794,7 @@ BOOL MCCGetChannelInfo(s32 chID, MCCChannelInfo *info) {
 
 BOOL MCCGetConnectionStatus(s32 chID, s32 *connect) {
     MCCChannelInfo info;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (!mccInitialized) {
         mccLastError = MCC_ERROR_NOT_INITIALIZED;
@@ -820,7 +820,7 @@ BOOL MCCGetConnectionStatus(s32 chID, s32 *connect) {
 
 BOOL MCCNotify(s32 chID, u32 value) {
     s32 connect;
-    s32 pad[3];
+    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
 
     if (!mccInitialized) {
         mccLastError = MCC_ERROR_NOT_INITIALIZED;

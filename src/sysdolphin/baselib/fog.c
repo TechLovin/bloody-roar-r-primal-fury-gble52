@@ -102,7 +102,7 @@ static inline HSD_Fog *HSD_FogAlloc(void) {
 
 HSD_Fog *HSD_FogLoadDesc(HSD_FogDesc *desc) {
     HSD_Fog *fog = HSD_FogAlloc();
-    s32 pad;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     if (fog == NULL) {
         __assert("fog.c", 0xA5, "fog");
@@ -145,7 +145,7 @@ static inline HSD_FogAdj *HSD_FogAdjAlloc(void) {
 
 HSD_FogAdj *HSD_FogAdjLoadDesc(HSD_FogAdjDesc *desc) {
     HSD_FogAdj *adj = HSD_FogAdjAlloc();
-    s32 pad;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     if (adj == NULL) {
         __assert("fog.c", 0xF2, "adj");

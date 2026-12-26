@@ -122,7 +122,7 @@ s32 fxTrailTask(FxTrail *arg0, u32 arg1);
 FxTrail *fxTrailCreate(Chr *owner, MtxPtr mtx, s32 flags, s32 points, s32 steps) {
     HSD_GObj *h;
     f32 z;
-    s32 pad[6];
+    s32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     FxTrail *p = (FxTrail *)taskCreateFromPool(0x10, fxTrailTask, fxTrailTaskPool);
     if (p == NULL) {
         return NULL;
@@ -611,7 +611,7 @@ FxTrailMulti *fxTrailMultiCreate(Chr *owner, s32 flags, s32 count, s32 center, s
     f32 zero;
     FxTrailMulti *obj;
     s32 step;
-    s32 pad[5];
+    s32 pad[5]; /* needs 20 more bytes of frame here; cause unknown */
 
     obj = (FxTrailMulti *)taskCreateFromPool(0x10, fxTrailMultiTask, fxTrailMultiTaskPool);
     if (obj == NULL) {
@@ -1360,7 +1360,7 @@ FxTrailGlow *fxTrailGlowCreate(Chr *owner, s32 tex, s32 count, s32 points, s32 s
     FxTrailGlow *p;
     FxTrailItem *next;
     s32 i;
-    s32 pad[6];
+    s32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     p = (FxTrailGlow *)taskCreateFromPool(0x10, fxTrailGlowTask, fxTrailGlowTaskPool);
     if (p == NULL) {
         return NULL;
@@ -1691,7 +1691,7 @@ FxTrailBolt *fxTrailBoltCreate(s32 flags, s32 tex, Chr *owner, s32 count, s32 po
     FxTrailBolt *p;
     FxTrailItem *next;
     s32 i;
-    s32 pad[6];
+    s32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     p = (FxTrailBolt *)taskCreateFromPool(0x10, fxTrailBoltTask, fxTrailBoltTaskPool);
     if (p == NULL) {
         return NULL;

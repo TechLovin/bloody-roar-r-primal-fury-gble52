@@ -1291,7 +1291,7 @@ void viewMenuCreate(void) {
 void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
     ViewMenu *menu;
     f32 sp[3];
-    s32 pad;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     if (pass == 0) {
         menu = gobj->user_data;
         if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
@@ -1315,7 +1315,7 @@ void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
 }
 
 s32 viewMenuMotion(ViewMenu *menu, u16 arg1) {
-    s32 pad[20];
+    s32 pad[20]; /* needs 80 more bytes of frame here; cause unknown */
     Model *o;
     Motion *f;
     ViewModel *q;

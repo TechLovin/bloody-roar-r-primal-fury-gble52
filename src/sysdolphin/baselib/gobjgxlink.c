@@ -35,7 +35,7 @@ static inline HSD_GObj *GObj_FindGXLinkSorted(HSD_GObj *gobj) {
 
 void GObj_SetupGXLink(HSD_GObj *gobj, GObj_RenderFunc render_cb, u8 gx_link, u8 priority) {
     HSD_GObj *p;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (gx_link > HSD_GObjLibInitData.gx_link_max) {
         __assert("gobjgxlink.c", 0xA7, "gx_link <= HSD_GObjLibInitData.gx_link_max");
     }
@@ -144,19 +144,23 @@ static inline HSD_GObj *GObj_FindGXLinkLast(HSD_GObj *gobj) {
     return n;
 }
 
+/* The object after which gobj goes in its drawing list, searched from the end. */
+static inline HSD_GObj *gobjFindGXLinkFromEnd(HSD_GObj *gobj) {
+    HSD_GObj *p;
+    for (p = gobjGXLinkTails[gobj->gx_link]; p != NULL && p->render_priority > gobj->render_priority; p = p->prev_gx) {
+    }
+    return p;
+}
+
 void gobjMoveGXLink(HSD_GObj *gobj, u8 gx_link, u8 priority) {
     HSD_GObj *p;
-    s32 pad[2];
     if (gx_link > HSD_GObjLibInitData.gx_link_max) {
         __assert("gobjgxlink.c", 0x1F7, "gx_link <= HSD_GObjLibInitData.gx_link_max");
     }
     gobjRemoveGXLink(gobj);
     gobj->gx_link = gx_link;
     gobj->render_priority = priority;
-    p = gobjGXLinkTails[gobj->gx_link];
-    while (p != NULL && p->render_priority > gobj->render_priority) {
-        p = p->prev_gx;
-    }
+    p = gobjFindGXLinkFromEnd(gobj);
     GObj_GXReorder(gobj, p);
 }
 
@@ -175,7 +179,7 @@ void gobjMoveGXLinkFirst(HSD_GObj *gobj, u8 gx_link, u8 priority) {
 void gobjMoveGXLinkAfter(HSD_GObj *gobj, HSD_GObj *ref) {
     u8 b;
     u8 a;
-    u8 pad[16];
+    u8 pad[16]; /* needs 16 more bytes of frame here; cause unknown */
     a = ref->render_priority;
     b = ref->gx_link;
     gobjRemoveGXLink(gobj);
@@ -186,7 +190,7 @@ void gobjMoveGXLinkAfter(HSD_GObj *gobj, HSD_GObj *ref) {
 
 void gobjMoveGXLinkBefore(HSD_GObj *gobj, HSD_GObj *ref) {
     u8 b, a;
-    s32 pad[4];
+    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
     a = ref->render_priority;
     b = ref->gx_link;
     gobjRemoveGXLink(gobj);
@@ -197,13 +201,11 @@ void gobjMoveGXLinkBefore(HSD_GObj *gobj, HSD_GObj *ref) {
 
 void gobjMoveGXLinkMax(HSD_GObj *gobj, u8 priority) {
     HSD_GObj *n;
-    s32 pad[2];
     u8 b = HSD_GObjLibInitData.gx_link_max + 1;
     gobjRemoveGXLink(gobj);
     gobj->gx_link = b;
     gobj->render_priority = priority;
-    for (n = gobjGXLinkTails[gobj->gx_link]; n != NULL && n->render_priority > gobj->render_priority; n = n->prev_gx) {
-    }
+    n = gobjFindGXLinkFromEnd(gobj);
     GObj_GXReorder(gobj, n);
 }
 
@@ -220,7 +222,7 @@ void gobjMoveGXLinkMaxFirst(HSD_GObj *gobj, u8 priority) {
 void gobjMoveGXLinkMaxAfter(HSD_GObj *gobj, HSD_GObj *ref) {
     s8 b;
     u8 a;
-    u8 pad[16];
+    u8 pad[16]; /* needs 16 more bytes of frame here; cause unknown */
     a = ref->render_priority;
     b = HSD_GObjLibInitData.gx_link_max + 1;
     gobjRemoveGXLink(gobj);
@@ -232,7 +234,7 @@ void gobjMoveGXLinkMaxAfter(HSD_GObj *gobj, HSD_GObj *ref) {
 void gobjMoveGXLinkMaxBefore(HSD_GObj *gobj, HSD_GObj *ref) {
     s8 b;
     u8 a;
-    u8 pad[16];
+    u8 pad[16]; /* needs 16 more bytes of frame here; cause unknown */
     a = ref->render_priority;
     b = HSD_GObjLibInitData.gx_link_max + 1;
     gobjRemoveGXLink(gobj);

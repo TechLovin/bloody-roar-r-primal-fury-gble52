@@ -23,10 +23,6 @@ HSD_TObjInfo hsdTObj = { { { { TObjInfoInit } } } };
 static HSD_ClassInfo *tobjDefaultClass;
 static HSD_TObj *tobjCurrentList;
 
-static inline MtxPtr HSD_CObjGetViewingMtxPtrDirect(HSD_CObj *cobj) {
-    return cobj->view_mtx;
-}
-
 static inline HSD_TexAnim *lookupTextureAnim(GXTexMapID id, HSD_TexAnim *texanim) {
     HSD_TexAnim *ta;
     for (ta = texanim; ta != NULL; ta = ta->next) {
@@ -241,11 +237,11 @@ s32 HSD_TexMapID2PTTexMtx(s32 id) {
 }
 
 void MakeTextureMtx(HSD_TObj *tobj) {
-    s32 pad[4];
+    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
     Mtx mtx;
-    s32 pad2[4];
+    s32 pad2[4]; /* needs 16 more bytes of frame here; cause unknown */
     Vec rot;
-    s32 pad3[2];
+    s32 pad3[2]; /* needs 8 more bytes of frame here; cause unknown */
     float scale_s, scale_t, scale_r, offset, trans;
     int ok = 0;
     if (tobj->repeat_s != 0 && tobj->repeat_t != 0) ok = 1;

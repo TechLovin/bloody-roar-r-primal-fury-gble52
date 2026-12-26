@@ -205,7 +205,7 @@ void HSD_VICopyEFB2XFBPtr(HSD_VIStatus *vi, void *buffer, s32 rpass) {
 
 void viCopyEFB(s32 rpass) {
     s32 idx;
-    s32 pad[4];
+    s32 pad[4]; /* needs 16 more bytes of frame here; cause unknown */
 
     if (HSD_VIData.nb_xfb >= 2) {
         idx = -1;
@@ -281,7 +281,7 @@ s32 fn_80150484(void) {
 
 void viDrawDoneSingle(void) {
     BOOL intr;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (HSD_VIData.nb_xfb > 1) {
         return;

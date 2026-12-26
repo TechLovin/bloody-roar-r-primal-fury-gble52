@@ -448,7 +448,7 @@ s32 messageTestUnlockTask(s32 *arg0, u32 arg1) {
 
 s32 messageTestCardTask(s32 *arg0, u32 arg1) {
     s32 saved;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (arg1 != 0) {
         *arg0 = 0xF0;
     }

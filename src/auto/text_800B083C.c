@@ -317,8 +317,6 @@ void vecDirToAngleDeg(f32 *arg0, f32 *arg1) {
 
 void vecAngleToDirDeg(f32 *out, f32 *in) {
     f32 *tbl = sinTable;
-    f32 y;
-    f32 pad[2];
     s32 a = ((s32)(182.04445f * in[0]) + 2) >> 2;
     s32 b = ((s32)(182.04445f * in[1]) + 2) >> 2;
     f32 c = tbl[(a + 0x1000) & 0x3FFF];
@@ -326,9 +324,7 @@ void vecAngleToDirDeg(f32 *out, f32 *in) {
     f32 e = tbl[(b + 0x1000) & 0x3FFF];
     f32 f = tbl[b & 0x3FFF];
     out[0] = c;
-    y = in[1];
-    *(u32 *)&y &= 0x7FFFFFFF;
-    if (y > 90.0f) {
+    if (fabs_bits(in[1]) > 90.0f) {
         out[1] = e * d;
     } else {
         out[1] = e * -d;
@@ -1403,7 +1399,7 @@ u32 keyRecRead(KeyRec *rec) {
 }
 
 u32 inputMapMirror(Chr *s, Chr *arg1, s32 arg2) {
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 neg = 0;
     u32 ret = 0;
     s32 t = camGetAngleY(0);

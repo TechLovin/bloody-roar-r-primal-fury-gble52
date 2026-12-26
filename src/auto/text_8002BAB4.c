@@ -556,7 +556,7 @@ void hudUpdateBeast(Hud *hud) {
 }
 
 void hudUpdateCombo(Hud *hud) {
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     HudCombo *p = &hud->combos[0];
     hudUpdate(hud, hud->chrs[1], hud->chrs[0], p, 0x20);
     p = &hud->combos[1];

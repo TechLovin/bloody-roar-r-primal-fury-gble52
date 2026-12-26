@@ -427,7 +427,7 @@ s32 dbgGameMenu0(DbgGameMenu *p, u16 item) {
 }
 
 s32 dbgGameMenu1(DbgGameMenu *p, u16 item) {
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     switch (item) {
     case 0x100:
         dbgPrintf("    GAME MENU 1\n\n");

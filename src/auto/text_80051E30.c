@@ -750,7 +750,7 @@ static inline u32 padEntry_unk28(s32 i) {
 /* Moves unk58[idx] to the previous or next usable entry; the buttons depend on the side. */
 static inline void moveCursor(SelectWork *obj, SelectView *par, s32 idx, s32 port) {
     s32 next, prev;
-    u32 pad;
+    u32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     if (idx == par->players[0]) {
         if (par->flags & 1) {
@@ -1500,7 +1500,7 @@ void selectCamCreate(void) {
     HSD_CObj *o;
     Vec *p;
     HSD_GObj *q;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     q = GObj_Create(0, 0, 0x80);
     o = HSD_CObjAlloc();
@@ -3014,7 +3014,7 @@ static char *selectDeciderTexts[5] = {
 };
 
 s32 selectOpenOptions(SelectWork *obj, SelectView *par, s32 unused2) {
-    s32 pad[3];
+    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     Obj2d *t;
     s32 i;
 

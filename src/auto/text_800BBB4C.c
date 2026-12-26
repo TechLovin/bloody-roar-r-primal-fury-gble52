@@ -117,7 +117,7 @@ void hostCheck(s32 unused0) {
 
 s32 hostOpen(s32 arg0) {
     s32 var_r3;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     var_r3 = arg0;
     if (var_r3 < 0) {

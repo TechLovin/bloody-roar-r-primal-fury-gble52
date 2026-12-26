@@ -421,7 +421,7 @@ void fxViewInit(void) {
 void fxViewFree(void) {
     HSD_GObj *p;
     HSD_GObj *q;
-    s32 pad[6];
+    s32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     while ((q = gobjPLinkHeads[0xA]) != 0) {
         HSD_GObjFree(q);
     }
@@ -584,7 +584,7 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
     static s32 pitchDownPow = 4;
     extern f64 pow(f32, f64);
     f32 v[3];
-    f32 pad[5];
+    f32 pad[5]; /* needs 20 more bytes of frame here; cause unknown */
     f32 speed;
     HSD_CObj *cobj = gobj->hsd_obj;
     FxViewCam *cam = HSD_GObjGetUserData(gobj);

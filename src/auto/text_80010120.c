@@ -735,7 +735,7 @@ void modelUpdateAll(Model *model) {
 void modelUpdateRootMtx(Model *model, s32 keepPose) {
     ModelJoint *joint = model->joints;
     HSD_JObj *jobj = joint->jobj;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (keepPose == 0) {
         makeJointMtx(jobj, joint, joint->model->poseMtx);
@@ -973,7 +973,7 @@ static inline void vecCopy4(Quaternion *dst, Quaternion *src) {
 }
 
 void modelCopyPose(Model *dst, Model *src, s32 count) {
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 off, i;
     PSMTXCopy(src->unk3C, dst->unk3C);
     PSMTXCopy(src->mtx, dst->mtx);
@@ -1042,7 +1042,7 @@ static inline u32 getJObj(HSD_GObj *gobj) {
 }
 
 void modelDrawFlat(HSD_GObj *gobj, u8 r, u8 g, u8 b, u8 a, s32 mode) {
-    u32 pad[2];
+    u32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     u32 jobj;
 
     HSD_StateInitTev();

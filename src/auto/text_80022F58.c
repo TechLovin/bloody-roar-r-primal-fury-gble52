@@ -150,7 +150,7 @@ void gameClear(s32 arg0) {
 
 void gameStart(s32 arg0) {
     GSt *g = &gameWork;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     s32 *q;
     s32 i;
     pad[0] = 0;

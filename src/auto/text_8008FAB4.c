@@ -49,7 +49,7 @@ void bgmCheckDiscError(void) {
 
 s32 sndMenuRun() {
     SoundMenu s;
-    s32 pad;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     pad = 0;
     s.state = 0;

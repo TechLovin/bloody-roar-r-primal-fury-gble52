@@ -301,7 +301,7 @@ static f32 viewingRectSolve(f32 a) {
 void makeMatrix(HSD_Shadow *shadow) {
     Mtx mtx;
     HSD_CObj *cobj = shadow->camera;
-    f32 pad[1];
+    f32 pad[1]; /* needs 4 more bytes of frame here; cause unknown */
     pad[0] = 0;
     switch (HSD_CObjGetProjectionType(cobj)) {
     case PROJ_PERSPECTIVE:

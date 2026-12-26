@@ -246,7 +246,7 @@ void inputUpdate(Chr *arg0, int arg1) {
     s32 angle;
     s32 flags;
     s32 front;
-    s32 pad;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
     s32 cur;
 
     front = 0;

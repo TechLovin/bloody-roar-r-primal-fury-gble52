@@ -559,7 +559,7 @@ void playerLeave(Player *player, s32 arg1) {
 
 void playerDraw(Player *p, int arg1) {
     GSt *g = &gameWork;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (p->flags & 1) {
         if ((g->flags & 1) || ((p->state != 3) && (gameCountContinue(0) == 1)) || (opponentIsSpecial() != 0) || (opponentsAreFinished() != 0)) {
             playerDrawStatus(p, 1, arg1);

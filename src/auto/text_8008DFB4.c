@@ -69,7 +69,7 @@ s32 sndLoadGroup(s32 arg0, u16 arg1) {
     SndGroup *node;
     s32 r27;
     char sp20[200];
-    char pad[16];
+    char pad[16]; /* needs 16 more bytes of frame here; cause unknown */
 
     sndGroupCount += 1;
     lbl_801FF644 += 1;
@@ -448,7 +448,7 @@ s32 sndBankUnload(void) {
 
 s32 bgmPlay(u32 arg0) {
     char buf[0xFC];
-    char pad[4];
+    char pad[4]; /* needs 4 more bytes of frame here; cause unknown */
     char *name = NULL;
 
     if ((u32)DTKGetState() == 3U) {

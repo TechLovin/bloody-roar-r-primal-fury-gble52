@@ -833,7 +833,7 @@ void ipicDcBlock(SeqWork *unused0, u8 *dst, s32 stride, BlockCursor *st) {
 void IpicLineDec(SeqWork *ctx, u8 *dst, s32 stride, BlockCursor *st, s32 cols) {
     s32 n = cols - 1;
     BlockData *q;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     st->next = *st->line;
     st->prevValue = st->line->value;
     while (n > 0) {

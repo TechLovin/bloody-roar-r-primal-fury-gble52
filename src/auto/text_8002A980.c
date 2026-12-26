@@ -456,7 +456,7 @@ void chrTrailGlow(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5
 }
 
 void chrTrailParticle(Chr *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     ChrTrailParticle *e;
     FxTrailParticle *r;
     Vec *p;

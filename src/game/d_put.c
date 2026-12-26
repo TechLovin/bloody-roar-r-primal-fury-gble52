@@ -1278,19 +1278,14 @@ void spriteCurSetRot(f32 farg0, s32 arg0) {
 void spriteCurSetUV(f32 *arg0) {
     void *frameHeapAlloc(s32, s32);
     Sprite *p = spriteCur;
-    f32 pad[2];
+    s32 i;
     if (p != NULL) {
         if (p->flags & 0x2000) {
             p->uv = frameHeapAlloc(0x20, 0);
             if (p->uv != NULL) {
-                p->uv[0] = arg0[0];
-                p->uv[1] = arg0[1];
-                p->uv[2] = arg0[2];
-                p->uv[3] = arg0[3];
-                p->uv[4] = arg0[4];
-                p->uv[5] = arg0[5];
-                p->uv[6] = arg0[6];
-                p->uv[7] = arg0[7];
+                for (i = 0; i < 8; i++) {
+                    p->uv[i] = arg0[i];
+                }
             }
         } else {
             p->uv = arg0;
@@ -2791,7 +2786,7 @@ void drawCamSetPos(HSD_GObj *gobj, s32 arg1, s16 arg2, s16 arg3) {
 
 void drawCamSetViewport(HSD_GObj *gobj, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 v[4];
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     HSD_CObj *p = gobj->hsd_obj;
     v[0] = arg1;
     v[1] = arg2;
@@ -2833,7 +2828,7 @@ void drawSetViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 
 void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     f32 sx, sy, y, x, w, h, w2, h2;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (arg1 == 0) {
         GXSetScissor(drawSavedScissorX, drawSavedScissorY, drawSavedScissorW, drawSavedScissorH);
         return;
@@ -3025,7 +3020,7 @@ void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
     SpriteList *c;
     HSD_GObj *o;
     DrawCam *s;
-    u8 pad[0x18];
+    u8 pad[0x18]; /* needs 24 more bytes of frame here; cause unknown */
 
     c = gobj->user_data;
     if (pass == c->pass) {
@@ -3581,7 +3576,7 @@ u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count,
 }
 
 void primDrawLineStrip(PrimLineStrip *strip, MtxPtr mtx, u8 prev) {
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     f32 *v = strip->verts;
     u32 *c = strip->colors;
     u32 i;

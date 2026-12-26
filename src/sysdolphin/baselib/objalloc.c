@@ -71,7 +71,7 @@ u32 HSD_ObjAllocAddFree(HSD_ObjAllocData *data, u32 count) {
     char *blk;
     s32 i;
     u32 end, avail;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (data == NULL) {
         __assert("objalloc.c", 0xED, "data");
     }

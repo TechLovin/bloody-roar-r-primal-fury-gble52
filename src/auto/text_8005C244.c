@@ -4634,7 +4634,7 @@ s32 moviePlayerUpdate(TitleWork *arg0, void *arg1) {
     OptionMenu *p = &arg0->menu;
     Obj2d *q;
     s32 *v;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (arg0->menu.wait != 0) {
         p->wait -= 1;
         return 1;

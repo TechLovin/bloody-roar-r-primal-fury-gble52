@@ -188,4 +188,8 @@ s32 CObjInit(void *self);
 void CObjRelease(void *self);
 void CObjAmnesia(HSD_ClassInfo *info);
 
+static inline MtxPtr HSD_CObjGetViewingMtxPtrDirect(HSD_CObj *cobj) {
+    return cobj->view_mtx;
+}
+
 #endif

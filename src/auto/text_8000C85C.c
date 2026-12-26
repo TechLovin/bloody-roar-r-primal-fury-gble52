@@ -210,7 +210,7 @@ AramFile *aramFileNew(s32 offset, const char *name) {
     s32 *n;
     s32 len;
     s32 s;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     files->count += 1;
     {

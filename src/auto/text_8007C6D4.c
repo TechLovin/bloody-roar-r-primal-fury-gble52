@@ -385,7 +385,7 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
     s32 *b;
     f32 v1[4];
     f32 v2[5];
-    f32 pad[3];
+    f32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     f32 *w1 = v1;
     f32 *w2 = v2;
     s32 r;
@@ -579,10 +579,10 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
 u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
     s32 *a;
     s32 *b;
-    f32 pad3;
+    f32 pad3; /* needs 4 more bytes of frame here; cause unknown */
     f32 v[3];
     f32 w[3];
-    f32 pad[8];
+    f32 pad[8]; /* needs 32 more bytes of frame here; cause unknown */
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:

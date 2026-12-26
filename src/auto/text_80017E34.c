@@ -91,7 +91,7 @@ s32 colSphereSphere(ColShape *a, ColShape *b, f32 *out) {
     f32 vb[4];
     f32 ra, rb;
     f32 t[3], u[3];
-    f32 pad[2];
+    f32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (a->flags & 0x800) {
         MtxPtr mtx = a->mtx;
         va[0] = mtx[0][3];
@@ -155,7 +155,7 @@ s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
     u32 flags;
     s32 sel;
     u32 cnt;
-    s32 pad;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     sel = 0;
     if (!(a->flags & 0x10000)) {
@@ -363,7 +363,7 @@ s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
     f32 r31, r30, f;
     u32 flags;
     s32 sel;
-    s32 pad;
+    s32 pad; /* needs 4 more bytes of frame here; cause unknown */
 
     if (!(a->flags & 0x10000)) {
         r30 = a->radius;

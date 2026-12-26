@@ -144,7 +144,7 @@ void FObjLaunchKeyData(HSD_FObj *fobj) {
     fobj->p0 = fobj->p1;
 }
 void FObjUpdateAnim(HSD_FObj *fobj, void *obj, HSD_ObjUpdateFunc update_func) {
-    f32 pad[2];
+    f32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     f32 val;
     if (update_func == NULL) return;
     switch (fobj->op_intrp) {

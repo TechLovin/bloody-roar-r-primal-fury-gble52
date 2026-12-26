@@ -88,14 +88,19 @@ void HSD_PObjAnimAll(HSD_PObj *pobj) {
     }
 }
 
+static inline HSD_Envelope *HSD_EnvelopeAlloc(void) {
+    HSD_Envelope *envelope = hsdAllocMemPiece(sizeof(HSD_Envelope));
+    HSD_ASSERT("pobj.c", 0x1A9, envelope);
+    memset(envelope, 0, sizeof(HSD_Envelope));
+    return envelope;
+}
+
 HSD_SList *loadEnvelopeDesc(HSD_EnvelopeDesc **edesc_p) {
-    HSD_Envelope *env;
     HSD_SList *list = NULL;
     HSD_SList **list_p = &list;
     HSD_Envelope *env_list;
     HSD_Envelope **env_p;
     HSD_EnvelopeDesc *edesc;
-    f32 pad[2];
     if (edesc_p == NULL) {
         return NULL;
     }
@@ -104,12 +109,7 @@ HSD_SList *loadEnvelopeDesc(HSD_EnvelopeDesc **edesc_p) {
         env_p = &env_list;
         edesc = *edesc_p;
         for (; edesc->joint != NULL; edesc++) {
-            env = hsdAllocMemPiece(sizeof(HSD_Envelope));
-            if (env == NULL) {
-                __assert("pobj.c", 0x1A9, "envelope");
-            }
-            memset(env, 0, sizeof(HSD_Envelope));
-            *env_p = env;
+            *env_p = HSD_EnvelopeAlloc();
             (*env_p)->weight = edesc->weight;
             env_p = &(*env_p)->next;
         }
@@ -466,6 +466,7 @@ void setupShapeAnimVtxDesc(HSD_PObj *pobj) {
 }
 
 void get_shape_vertex_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f32 *out) {
+    int i;
     HSD_VtxDescList *desc = shape_set->vertex_desc;
     u8 *idx_list = shape_set->vertex_idx_list[shape_id];
     u32 idx;
@@ -473,16 +474,13 @@ void get_shape_vertex_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f
     s32 type;
     u8 *src;
     s32 scale;
-    int pad[4];
 
     if (desc->attr_type == 3) {
         idx = (idx_list[arrayidx * 2] << 8) + idx_list[arrayidx * 2 + 1];
     } else {
         idx = idx_list[arrayidx];
     }
-    if (desc->comp_cnt != 1) {
-        __assert("pobj.c", 0x438, "shape_set->vertex_desc->comp_cnt == GX_POS_XYZ");
-    }
+    HSD_ASSERT("pobj.c", 0x438, shape_set->vertex_desc->comp_cnt == GX_POS_XYZ);
     fmt = shape_set->vertex_desc;
     src = (u8 *) fmt->vertex + idx * fmt->stride;
     type = fmt->comp_type;
@@ -493,9 +491,9 @@ void get_shape_vertex_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f
     scale = 1 << fmt->frac;
     switch (type) {
     case 0:
-        out[0] = (f32)src[0] / (f32)scale;
-        out[1] = (f32)src[1] / (f32)scale;
-        out[2] = (f32)src[2] / (f32)scale;
+        for (i = 0; i < 3; i++) {
+            out[i] = (f32)src[i] / (f32)scale;
+        }
         break;
     case 1:
         out[0] = (f32)((s8 *)src)[0] / (f32)scale;
@@ -519,20 +517,18 @@ void get_shape_vertex_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f
 }
 
 void get_shape_normal_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f32 *out) {
+    int i;
     HSD_VtxDescList *desc = shape_set->normal_desc;
     u8 *idx_list = shape_set->normal_idx_list[shape_id];
     u32 idx;
     u8 *src;
     int scale;
-    int pad[4];
     if (desc->attr_type == 3) {
         idx = (idx_list[arrayidx * 2] << 8) + idx_list[arrayidx * 2 + 1];
     } else {
         idx = idx_list[arrayidx];
     }
-    if (desc->comp_cnt != 0) {
-        __assert("pobj.c", 0x477, "shape_set->normal_desc->comp_cnt == GX_NRM_XYZ");
-    }
+    HSD_ASSERT("pobj.c", 0x477, shape_set->normal_desc->comp_cnt == GX_NRM_XYZ);
     src = (u8 *) shape_set->normal_desc->vertex + idx * shape_set->normal_desc->stride;
     if (shape_set->normal_desc->comp_type == 4) {
         memcpy(out, src, 12);
@@ -541,9 +537,9 @@ void get_shape_normal_xyz(HSD_ShapeSet *shape_set, int shape_id, int arrayidx, f
     scale = 1 << shape_set->normal_desc->frac;
     switch (shape_set->normal_desc->comp_type) {
     case 0:
-        out[0] = (f32)src[0] / (f32)scale;
-        out[1] = (f32)src[1] / (f32)scale;
-        out[2] = (f32)src[2] / (f32)scale;
+        for (i = 0; i < 3; i++) {
+            out[i] = (f32)src[i] / (f32)scale;
+        }
         break;
     case 1:
         out[0] = (f32)((s8 *)src)[0] / (f32)scale;

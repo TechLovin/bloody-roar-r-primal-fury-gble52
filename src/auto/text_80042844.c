@@ -1323,7 +1323,7 @@ HSD_CObj *camGetCObj(s32 unused) {
 }
 
 s32 camGetAngleY(s32 unused) {
-    f32 pad[6];
+    f32 pad[6]; /* needs 24 more bytes of frame here; cause unknown */
     HSD_GObj *h = gobjFind(0);
     MtxPtr mtx;
     if (h == NULL) {
@@ -1336,7 +1336,7 @@ s32 camGetAngleY(s32 unused) {
 f32 stageGetFighterDepth(FightCam *cam) {
     f32 a[3];
     f32 b[3];
-    f32 pad[12];
+    f32 pad[12]; /* needs 48 more bytes of frame here; cause unknown */
     HSD_GObj *r;
     HSD_CObj *t30;
     Chr *o1;

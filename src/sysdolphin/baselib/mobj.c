@@ -168,7 +168,7 @@ HSD_TExp *MObjMakeTExp(HSD_MObj *mobj, HSD_TObj *tobj_top, HSD_TExp **list) {
     HSD_TExp *spec;
     HSD_TExp *ext;
     HSD_TExp *alpha;
-    int pad;
+    int pad; /* needs 4 more bytes of frame here; cause unknown */
     HSD_TObj *tobj;
     HSD_TExp *cnst;
     u32 use_ras;

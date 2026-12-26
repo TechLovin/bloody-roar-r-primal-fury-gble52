@@ -276,7 +276,7 @@ void HSD_JObjDispSub(HSD_JObj *jobj, Mtx vmtx, Mtx pmtx, s32 trsp_mask, u32 rend
 
 void HSD_JObjDispDObj(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
     Mtx pmtx;
-    s32 pad[3];
+    s32 pad[3]; /* needs 12 more bytes of frame here; cause unknown */
     u32 trsp;
     if (!(jobj->flags & 0x10) && (trsp = jobj->flags & (flags << 18))) {
         HSD_JObjSetupMatrix(jobj);
@@ -376,8 +376,7 @@ void _HSD_ZListSort(void) {
 }
 
 void _HSD_ZListDisp(void) {
-    s32 pad[2];
-    MtxPtr vmtx = HSD_CObjGetCurrent()->view_mtx;
+    MtxPtr vmtx = HSD_CObjGetViewingMtxPtrDirect(HSD_CObjGetCurrent());
     HSD_ZList *te;
     HSD_ZList *xlu;
     for (te = zlistTexEdgeTop; te != NULL; te = te->next_texedge) {

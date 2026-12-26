@@ -552,7 +552,7 @@ void HSD_JObjAnimAll(HSD_JObj *jobj) {
 void HSD_JObjDispAll(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
     HSD_CObj *cobj;
     Mtx mtx;
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (jobj != NULL) {
         if (jobj->flags & 0x1000) {

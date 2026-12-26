@@ -233,8 +233,6 @@ void resolveCnsDirUp(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_fu
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec dir;
     Vec pos;
-    f32 d;
-    f32 pad[2];
     if (HSD_RObjGetGlobalPosition(robj, 2, &dir) != 0) {
         pos.x = jobj->mtx[0][3];
         pos.y = jobj->mtx[1][3];
@@ -243,9 +241,7 @@ void resolveCnsDirUp(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_fu
         if (HSD_RObjGetGlobalPosition(robj, 3, &up) != 0) {
             PSVECSubtract(&up, &pos, &up);
         } else {
-            d = 1.0f - PSVECDotProduct(&dir, &up);
-            *(u32 *)&d &= 0x7FFFFFFF;
-            if (d < 1e-10f) {
+            if (gen_fabsf(1.0f - PSVECDotProduct(&dir, &up)) < 1e-10f) {
                 up.x = 0.0f;
                 up.y = 0.0f;
                 up.z = 1.0f;
@@ -516,10 +512,10 @@ void HSD_RObjFree(HSD_RObj *robj) {
 
 void expEvaluate(HSD_Exp *exp, u32 type, void *obj, HSD_ObjUpdateFunc update_func) {
     Vec scale;
-    s32 pad2;
+    s32 pad2; /* needs 4 more bytes of frame here; cause unknown */
     Vec rotate;
     f32 val[4];
-    s32 pad[1];
+    s32 pad[1]; /* needs 4 more bytes of frame here; cause unknown */
     s32 bit;
     u32 nb_args;
     HSD_Rvalue *q;
@@ -660,7 +656,7 @@ void bcexpLoadDesc(HSD_Exp *exp, HSD_ExpDesc *desc) {
 }
 
 void HSD_RvalueResolveRefsAll(HSD_Rvalue *rvalue, HSD_RvalueObjDesc *desc) {
-    s32 pad[2];
+    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
 
     if (desc == NULL) {
         return;
