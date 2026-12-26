@@ -379,10 +379,18 @@ void moveUpdateSpeed(Chr *chr, s32 unused1) {
     }
 }
 
+/* GUESS: two getters like jointGetPosY; their results take the 8 bytes of frame the original has. */
+static inline f32 mtxGetPosX(MtxPtr m) {
+    return m[0][3];
+}
+
+static inline f32 mtxGetPosZ(MtxPtr m) {
+    return m[2][3];
+}
+
 void moveSnapToEnemy(Chr *chr, s32 unused1) {
     Vec v;
     f32 w[4];
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     MtxPtr mtx;
     s32 f;
     if (chr->effectFlags & 0x60000) {
@@ -397,8 +405,8 @@ void moveSnapToEnemy(Chr *chr, s32 unused1) {
     if (f & 0x80) {
         mtx = chr->enemy->model->joints[3].jobj->mtx;
         chr->effectFlags = f & 0xFFFFFF7F;
-        w[0] = mtx[0][3] - chr->model->mtx[2][3];
-        w[2] = mtx[2][3] - chr->model->mtx[1][3];
+        w[0] = mtxGetPosX(mtx) - chr->model->mtx[2][3];
+        w[2] = mtxGetPosZ(mtx) - chr->model->mtx[1][3];
         w[1] = 0.0f;
         modelMove(chr->model, (Vec *) w);
         modelShiftJoints(chr->model);

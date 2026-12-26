@@ -28,6 +28,10 @@ static inline void eobj_setup_matrix(HSD_JObj *o) {
     HSD_JObjSetupMatrix(o);
 }
 
+static inline MtxPtr getObjMtx(HSD_JObj *obj) {
+    return obj->mtx;
+}
+
 static inline MtxPtr stageCenter(Stage **stage) {
     Stage *p = *stage;
     if (p == NULL) {
@@ -668,7 +672,6 @@ void fn_80048058(s32 unused0, s32 unused1) {
 
 s32 stageCheckBehindFlag(Model *model, s32 joint) {
     Mtx mtx;
-    Vec pad; /* needs 12 more bytes of frame here; cause unknown */
     s32 hide;
     MtxPtr p;
 
@@ -677,7 +680,7 @@ s32 stageCheckBehindFlag(Model *model, s32 joint) {
         return 0;
     }
     eobj_setup_matrix(model->joints[joint].jobj);
-    p = model->joints[joint].jobj->mtx;
+    p = getObjMtx(model->joints[joint].jobj);
     PSMTXConcat(stageCamCObj->view_mtx, p, mtx);
     if (mtx[2][3] >= 0.0f) {
         hide = 1;
@@ -692,7 +695,6 @@ s32 stageCheckBehindFlag(Model *model, s32 joint) {
 
 s32 stageCheckBehind(Model *model, s32 joint) {
     Mtx mtx;
-    Vec pad; /* needs 12 more bytes of frame here; cause unknown */
     s32 hide;
     HSD_JObj *o;
     MtxPtr p;
@@ -706,7 +708,7 @@ s32 stageCheckBehind(Model *model, s32 joint) {
             HSD_JObjSetupMatrixSub(o);
         }
     }
-    p = model->joints[joint].jobj->mtx;
+    p = getObjMtx(model->joints[joint].jobj);
     PSMTXConcat(stageCamCObj->view_mtx, p, mtx);
     if (mtx[2][3] >= 0.0f) {
         hide = 1;
@@ -733,10 +735,6 @@ static inline void V3Sub(Vec *dst, Vec *a, Vec *b) {
     dst->x = a->x - b->x;
     dst->y = a->y - b->y;
     dst->z = a->z - b->z;
-}
-
-static inline MtxPtr getObjMtx(HSD_JObj *obj) {
-    return obj->mtx;
 }
 
 static inline void getObjPos(HSD_JObj *obj, Vec *pos) {
