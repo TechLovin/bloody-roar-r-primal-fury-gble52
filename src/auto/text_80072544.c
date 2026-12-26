@@ -1512,13 +1512,13 @@ u32 *scrOpDebugFile(Script *script, ScrThread *thread, u32 *pc) {
 }
 
 u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *pc) {
-    s32 *sp18;
+    s32 *arg;
     s32 *flags;
     s32 r;
     switch ((*pc >> 16) & 0xFF) {
     case 0:
-        pc = scrGetOperand(script, thread, &sp18, pc);
-        r = (s32) txgLoad((char *) pc, *sp18 | 8);
+        pc = scrGetOperand(script, thread, &arg, pc);
+        r = (s32) txgLoad((char *) pc, *arg | 8);
         thread->result = r;
         thread->cond = r;
         while (1) {
@@ -1532,8 +1532,8 @@ u32 *scrOpTxg(Script *script, ScrThread *thread, u32 *pc) {
         pc++;
         break;
     case 1:
-        pc = scrGetTwoOperands(script, thread, &sp18, &flags, pc);
-        r = (s32) txgLoad((char *) *sp18, *flags | 8);
+        pc = scrGetTwoOperands(script, thread, &arg, &flags, pc);
+        r = (s32) txgLoad((char *) *arg, *flags | 8);
         thread->result = r;
         thread->cond = r;
         break;
@@ -1892,13 +1892,13 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc) {
-    u32 *sp18;
+    u32 *arg;
     u32 *flags;
     s32 r;
     switch ((*pc >> 16) & 0xFF) {
     case 0:
-        pc = scrGetOperand(script, thread, (void *)&sp18, pc);
-        r = (s32) camLoad((char *) pc, *sp18 | 1);
+        pc = scrGetOperand(script, thread, (void *)&arg, pc);
+        r = (s32) camLoad((char *) pc, *arg | 1);
         thread->result = r;
         thread->cond = r;
         while (1) {
@@ -1912,19 +1912,19 @@ u32 *scrOpCam(Script *script, ScrThread *thread, u32 *pc) {
         pc++;
         break;
     case 1:
-        pc = scrGetTwoOperands(script, thread, (s32 **) &sp18, (s32 **) &flags, pc);
-        r = (s32) camLoad((char *) *sp18, *flags | 1);
+        pc = scrGetTwoOperands(script, thread, (s32 **) &arg, (s32 **) &flags, pc);
+        r = (s32) camLoad((char *) *arg, *flags | 1);
         thread->result = r;
         thread->cond = r;
         break;
     case 2:
-        pc = scrGetOperand(script, thread, (void *)&sp18, pc);
-        if (*sp18 == 0) {
+        pc = scrGetOperand(script, thread, (void *)&arg, pc);
+        if (*arg == 0) {
             r = camFreeAll();
             thread->result = r;
             thread->cond = r;
         } else {
-            r = fn_80013258(*sp18);
+            r = fn_80013258(*arg);
             thread->result = r;
             thread->cond = r;
         }

@@ -225,7 +225,7 @@ void chrInitRound(Chr *p, s32 mode);
 void chrUpdateInput(Chr *chr, s32 unused1);
 void chrUpdateAction(Chr *chr, s32 unused1);
 void chrUpdateMotion(Chr *chr, s32 unused1);
-void chrUpdateModel(Chr *p, s32 arg1);
+void chrUpdateModel(Chr *p, s32 mode);
 void chrUpdateContact(Chr *a, s32 unused1);
 void fn_8003D618(s32 unused0, s32 unused1);
 

@@ -304,7 +304,7 @@ s32 titleInit(TitleWork *work, s32 unused1) {
     OptionMenu *q = &work->menu;
     g->flags = 1;
     g->mode = 1;
-    g->f14 = 2;
+    g->screen = 2;
     if (titleSelection >= 0) {
         work->cursor = titleSelection;
     } else {
@@ -564,39 +564,39 @@ s32 optionsUpdate(TitleWork *work, void *slide) {
 /* Debug report, compiled out in the release build: only the arguments are evaluated. */
 #define MENU_REPORT (void)
 
-s32 fn_8005CC38(u32 arg0) {
+s32 fn_8005CC38(u32 kind) {
     /* GUESS: each case needs a statement that compiles to nothing, probably a debug report: without
        it the switch and its jump table (ten equal entries) go. The arguments are unknown. */
-    switch (arg0) {
+    switch (kind) {
     case 0:
-        MENU_REPORT(arg0);
+        MENU_REPORT(kind);
         break;
     case 1:
-        MENU_REPORT(arg0);
+        MENU_REPORT(kind);
         break;
     case 2:
-        MENU_REPORT(arg0);
+        MENU_REPORT(kind);
         break;
     case 3:
-        MENU_REPORT(arg0);
+        MENU_REPORT(kind);
         break;
     case 4:
-        MENU_REPORT(arg0);
+        MENU_REPORT(kind);
         break;
     case 5:
-        MENU_REPORT(arg0);
+        MENU_REPORT(kind);
         break;
     case 6:
-        MENU_REPORT(arg0);
+        MENU_REPORT(kind);
         break;
     case 7:
-        MENU_REPORT(arg0);
+        MENU_REPORT(kind);
         break;
     case 8:
-        MENU_REPORT(arg0);
+        MENU_REPORT(kind);
         break;
     case 9:
-        MENU_REPORT(arg0);
+        MENU_REPORT(kind);
         break;
     }
     return 0;
@@ -3989,15 +3989,15 @@ s32 titleOpenOptions(TitleWork *work, s32 unused1) {
     return 0;
 }
 
-s32 titleCloseOptions(TitleWork *work, s32 arg1) {
+s32 titleCloseOptions(TitleWork *work, s32 page) {
     Obj2d *a, *b;
     s32 i, j, n, v;
     u32 c;
     Obj2d *t;
 
-    switch (arg1) {
+    switch (page) {
     case 0:
-        titleInitRing(work, arg1);
+        titleInitRing(work, page);
         for (i = 0, n = 0; i < 11; i++) {
             v = titleItemAt(work, i);
             if (v == 7 && !(optionData.unlockedModes & 2)) continue;

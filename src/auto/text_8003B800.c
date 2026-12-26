@@ -358,7 +358,7 @@ void playerDrawStatus(Player *p, int noJoin, int unused2) {
     s32 t;
     s32 late;
     s32 mode;
-    if (g->f14 != 0 && pauseState.active != 0xF) {
+    if (g->screen != 0 && pauseState.active != 0xF) {
     if (p->index == 0) { x = 0x18; y = 0x1c; } else { x = 0x178; y = 0x1c; }
     mode = p->state;
     if (noJoin != 0) {
@@ -376,7 +376,7 @@ void playerDrawStatus(Player *p, int noJoin, int unused2) {
     t = p->stateTime;
     late = t % 60 > 30;
     if (t % 60 <= 30) {
-        switch (g->f14) {
+        switch (g->screen) {
         case 0: case 1: case 2: case 3: case 5: case 6:
             break;
         case 4:
@@ -408,7 +408,7 @@ void playerDrawStatus(Player *p, int noJoin, int unused2) {
         }
     }
     if (late != 0) {
-        switch (g->f14) {
+        switch (g->screen) {
         case 0: case 1: case 2: case 3: case 5: case 6:
             break;
         case 4:

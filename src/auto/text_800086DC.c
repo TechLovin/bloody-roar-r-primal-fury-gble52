@@ -117,9 +117,9 @@ static inline void resetText(void) {
     dbgText.cursorY = 10000.0f;
 }
 
-int dbgTextInit(int arg0, int max) {
+int dbgTextInit(int b, int max) {
     dbgText.flags = 0;
-    dbgText.b = arg0;
+    dbgText.b = b;
     dbgText.max = max;
     dbgText.entries = (DbgTextEntry *) heapAlloc(&mainHeap, max * sizeof(DbgTextEntry));
     dbgText.marginX = 0.0f;

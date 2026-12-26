@@ -602,16 +602,16 @@ void fightRecordWin(FightWork *fight, Player *player, Chr *chr, Chr *loser, s32 
             }
             player->cpuWins++;
             if (gameWork.mode == 2 && loser->type == 7) {
-                gameWork.f688 |= 2;
+                gameWork.unlockFlags |= 2;
             }
             if ((gameWork.mode == 2 || (gameWork.mode - 5) <= 1U) && loser->type == 4) {
-                gameWork.f688 |= 4;
+                gameWork.unlockFlags |= 4;
             }
             if (gameWork.mode == 2 && loser->type == 9) {
-                gameWork.f688 |= 8;
+                gameWork.unlockFlags |= 8;
             }
             if (gameWork.mode == 5 && loser->type == 0xF) {
-                gameWork.f688 |= 0x10;
+                gameWork.unlockFlags |= 0x10;
             }
         }
         {

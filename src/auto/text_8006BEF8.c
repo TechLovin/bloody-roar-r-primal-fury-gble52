@@ -25,7 +25,7 @@ s32 unlockRun(s32 unused0) {
     s32 cnt = 0;
     s32 a = -1;
     s32 b = -1;
-    u32 in = gameWork.f688;
+    u32 in = gameWork.unlockFlags;
     u32 *fl;
     u32 f;
     s32 *state;

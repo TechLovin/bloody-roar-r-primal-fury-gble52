@@ -256,9 +256,9 @@ void chrUpdateMotion(Chr *chr, s32 unused1) {
     chr->chrState &= ~0x400;
 }
 
-void chrUpdateModel(Chr *p, s32 arg1) {
+void chrUpdateModel(Chr *p, s32 mode) {
     s16 disp;
-    if (arg1 == 0) {
+    if (mode == 0) {
         modelUpdate(p->model);
         moveStoreDelta(p, 0);
         chrEnableCollision(p, 0);

@@ -93,7 +93,7 @@ s32 titleMenuWait(TitleWork *work, s32 unused1);
 s32 titleReopenMenu(TitleWork *work, s32 unused1);
 s32 titleMoveMenu(TitleWork *work, s32 unused1);
 s32 titleOpenOptions(TitleWork *work, s32 unused1);
-s32 titleCloseOptions(TitleWork *work, s32 arg1);
+s32 titleCloseOptions(TitleWork *work, s32 page);
 s32 titleStartMode(TitleWork *work, s32 unused1);
 s32 optionsSwitchGame(TitleWork *work, s32 show);
 s32 optionsSwitchPad(TitleWork *work, s32 show);

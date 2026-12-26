@@ -1099,11 +1099,11 @@ void fightCamPrint(FightCam *cam, s32 unused1) {
     }
 }
 
-void fightCamShake(s32 power, s32 arg1) {
+void fightCamShake(s32 power, s32 dir) {
     s32 v = power;
     f32 *p;
     sysWork.msgArgs[0] = 2;
-    if (arg1 < 0) {
+    if (dir < 0) {
         sysWork.msgArgs[1] = 2;
         if (v >= 0x320) {
             v = 0x320;

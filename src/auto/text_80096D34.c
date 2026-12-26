@@ -1031,7 +1031,7 @@ static inline void mobj_addFlags(HSD_MObj *mobj, u32 flags) {
     HSD_MObjCompileTev(mobj);
 }
 
-void testModelLoad(u8 gx_link, char *name, u32 arg2) {
+void testModelLoad(u8 gx_link, char *name, u32 keepFlags) {
     s32 polygons[2];
     s32 vertices;
     TestModel *list;
@@ -1053,7 +1053,7 @@ void testModelLoad(u8 gx_link, char *name, u32 arg2) {
         n28 = objListLoadJObj(arr[i]->joint);
         n29 = GObj_Create(0x8000, 0x1E, 0x80);
         gobjSetObj(n29, gobjKindJObj, (void *) n28);
-        if (arg2 == 0) {
+        if (keepFlags == 0) {
             list = testModelCallback(5, n29);
             for (j = 0; j < list_getCount(list); j++) {
                 dobj = list_getDObj(list, j);

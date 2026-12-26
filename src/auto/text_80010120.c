@@ -98,10 +98,10 @@ Model *modelGetNth(s32 index) {
 }
 #pragma function_align 4
 
-void modelReport(s32 arg0) {
+void modelReport(s32 quiet) {
     ModelList *list = &modelList;
     ModelLink *link;
-    if (arg0 == 0) {
+    if (quiet == 0) {
         link = list->head.next;
         while ((u32) link->data != 1) {
             link = link->next;

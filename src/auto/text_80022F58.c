@@ -107,7 +107,7 @@ void gameClear(s32 unused0) {
     g->f8 = 0;
     g->phase = 0;
     g->mode = 0;
-    g->f14 = 0;
+    g->screen = 0;
     g->playerCount = 0;
     g->f1C = 0;
     g->f20 = 0;
@@ -124,7 +124,7 @@ void gameClear(s32 unused0) {
     g->fightNo = 0;
     g->cpuLevel = 0;
     g->playerMax = 4;
-    g->f9C = 0;
+    g->opponentFlags = 0;
     g->opponent = 0;
     g->round = 0;
     for (i = 0; i < 4; i++) {
@@ -144,7 +144,7 @@ void gameClear(s32 unused0) {
     g->f67C = 0;
     g->f680 = 0;
     g->f684 = 0;
-    g->f688 = 0;
+    g->unlockFlags = 0;
     g->cheatsOn = 0;
 }
 
@@ -164,7 +164,7 @@ void gameStart(s32 unused0) {
     g->stage = 0;
     g->fightNo = 0;
     g->cpuLevel = 0;
-    g->f9C = 0;
+    g->opponentFlags = 0;
     g->opponent = 0;
     g->round = 0;
     g->fight = 0;
@@ -189,7 +189,7 @@ void gameStart(s32 unused0) {
     g->f67C = 0;
     g->f680 = 0;
     g->f684 = 0;
-    g->f688 = 0;
+    g->unlockFlags = 0;
     g->cpuChrFlags &= 0xF;
     if (*q != 0 && (optionData.cheats & 1)) {
         g->cpuChrFlags |= 0x10;
@@ -533,7 +533,7 @@ s32 fn_800240BC(s32 unused) {
         p = &g->players[1];
         flag = 0;
     }
-    g->f14 = 5;
+    g->screen = 5;
     g->f684 = 3;
     g->cpuLevel = 0xFF;
     a = g->loadedChrs[0];
@@ -663,7 +663,7 @@ s32 gameStartChrMovie(s32 unused) {
 }
 
 s32 gameSetMoviePhase(void) {
-    gameWork.f14 = 7;
+    gameWork.screen = 7;
     return 0;
 }
 
@@ -822,7 +822,7 @@ s32 opponentsAreFinished(void) {
     if (g->phase == 0) {
         return 0;
     }
-    if (g->f9C & 4) {
+    if (g->opponentFlags & 4) {
         return 1;
     }
     return 0;
@@ -1083,7 +1083,7 @@ s32 gameTask(s32 *state, u32 msg) {
             break;
         }
         gameUpdatePause(0);
-        if (g->mode != 0 && g->f14 != 7) {
+        if (g->mode != 0 && g->screen != 7) {
             for (i = 0; i < g->playerMax; i++) {
                 playerDraw(&g->players[i], 0);
             }
@@ -1263,7 +1263,7 @@ void gameNextState(s32 unused) {
                 p = (GSt *)((Player *)p + 1);
             }
             if (n == 0) {
-                g->f14 = 4;
+                g->screen = 4;
                 g->stage = g->startStage;
                 gameStartFight(8);
             } else {
@@ -1306,7 +1306,7 @@ void gameNextState(s32 unused) {
                 break;
             case 9:
                 if (g->flags & 0x100) {
-                    g->f14 = 4;
+                    g->screen = 4;
                     gameStartFight(8);
                 } else {
                     ResetRound();
@@ -1317,7 +1317,7 @@ void gameNextState(s32 unused) {
             case 7:
             case 8:
                 if (g->flags & 0x100) {
-                    g->f14 = 4;
+                    g->screen = 4;
                     gameStartFight(8);
                 } else {
                     g->fightNo++;
@@ -1336,12 +1336,12 @@ void gameNextState(s32 unused) {
             switch (g->mode) {
             case 2:
             case 6:
-                g->f14 = 4;
+                g->screen = 4;
                 ResetRound();
                 gameStartFight(8);
                 break;
             case 9:
-                g->f14 = 4;
+                g->screen = 4;
                 ResetRound();
                 gameStartFight(8);
                 break;
@@ -1353,7 +1353,7 @@ void gameNextState(s32 unused) {
             break;
         case 6:
             if (gameStartOpeningMovie(0) == 0) {
-                g->f14 = 4;
+                g->screen = 4;
                 gameStartFight(8);
                 g->startStage = g->stage;
             }

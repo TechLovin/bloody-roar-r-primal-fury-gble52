@@ -15,7 +15,7 @@ s32 lightCountList(SceneData *scene);
 s32 testLightLoad(u8 gx_link, char *name, u32 params);
 void testCubeCallback(s32 op);
 void testGridCallback(s32 op, s32 color);
-void testModelLoad(u8 gx_link, char *name, u32 arg2);
+void testModelLoad(u8 gx_link, char *name, u32 keepFlags);
 s32 testPrimTask(s32 *state, u32 msg);
 s32 testTextTask(s32 *state, u32 msg);
 s32 testFadeTask(s32 *p, u32 msg);

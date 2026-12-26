@@ -65,7 +65,7 @@ typedef struct Stage {
 void stageInit(Stage *stage, s32 unused1);
 void stageFree(Stage *stage);
 void stageSetWalls(Stage *stage, s32 mode);
-void stageShake(s32 arg0);
+void stageShake(s32 power);
 void fn_800470B0(s32 weight, s32 unused1);
 f32 stageGetGroundY(s32 unused);
 MtxPtr stageGetCenterMtx(s32 unused0);

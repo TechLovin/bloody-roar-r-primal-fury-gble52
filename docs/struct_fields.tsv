@@ -967,6 +967,7 @@ bone	24	vel	f24	boneMove view: speed
 bone	34	rot	f34	boneMove view: rotation
 bone	44	prevPos	unk44/f44/parentPos	position of its joint at the last frame; boneSetupParentMtx takes the joint's position now from it
 bone	50	parent	f50	boneFindParents stores the parent joint
+bone	54	restYaw	f54	boneMove functions add it to yawMin and yawMax and measure the yaw from it; GUESS
 bone	58	wind	f58	index into boneWind
 boneCmd	0	op		BoneCmd: descriptive, from the code that uses it; GUESS
 boneCmd	1	flags		BoneCmd: descriptive, from the code that uses it; GUESS
@@ -2017,6 +2018,7 @@ gameOptions	2C	buttons		GameOptions: descriptive, from the code that uses it; GU
 gameWork	0	flags	f0	same offset as in the other views
 gameWork	C	phase	fC	gameNextState switches on it: 3 fight, 4 select, 6 opening movie, 7 end
 gameWork	10	mode	f10	same offset as in the other views
+gameWork	14	screen	f14	set by titleInit (2), the demo (3), gameRun (4) and the movie (7); playerDrawStatus draws only in 4; GUESS
 gameWork	18	playerCount	f18	same offset as in the other views
 gameWork	2C	cpuControl	f2C	gameCreateFighters: control of the computer's fighter
 gameWork	30	cpuChr	f30	gameCreateFighters: character of the computer's fighter
@@ -2037,10 +2039,12 @@ gameWork	6C	blood	f6C	copied from optionData.blood
 gameWork	70	round	f70	counted for each round of a fight
 gameWork	74	cpuMembers	f74	opponentsInitTeam: characters of the computer's team
 gameWork	98	startStage	f98	gameNextState keeps the stage of the first fight here
+gameWork	9C	opponentFlags	f9C	bit 4 set where opponentIsFinal, read by opponentsAreFinished; GUESS
 gameWork	A0	opponent	fA0	opponentsSetCurrent: entry of the current opponent
 gameWork	A4	players	-	four players, 0x170 bytes each
 gameWork	664	fight	f664	work of the running fight or select screen
 gameWork	668	chrs	chrA/chrB	the fighters, by index
+gameWork	688	unlockFlags	f688	unlockRun turns its bits into new characters, modes and cheats; set by beaten opponents, endings and play counts; GUESS
 gameWork	68C	cheatsOn	debugOn/f68C	"CHEATS" page of the option menu: optionData.cheats counts only while it is set
 gameWork	694	loadedStage	f694	gamePreload: stage loaded last
 gameWork	698	loadedChrs	f698	gamePreload: characters loaded last

@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-int dbgTextInit(int arg0, int max);
+int dbgTextInit(int b, int max);
 void dbgTextExit(void);
 void dbgMoveTo(s32 x, s32 y);
 void dbgSetY(s32 y);

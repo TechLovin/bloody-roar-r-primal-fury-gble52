@@ -201,9 +201,9 @@ void stageSetWalls(Stage *stage, s32 mode) {
     }
 }
 
-void stageShake(s32 arg0) {
+void stageShake(s32 power) {
     sysWork.msgArgs[0] = 7;
-    sysWork.msgArgs[1] = arg0;
+    sysWork.msgArgs[1] = power;
     taskSendAll(0x200);
 }
 

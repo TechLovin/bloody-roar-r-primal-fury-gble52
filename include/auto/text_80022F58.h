@@ -116,7 +116,7 @@ typedef struct GSt {
     /* 0x008 */ s32 f8;
     /* 0x00C */ s32 phase;
     /* 0x010 */ s32 mode;
-    /* 0x014 */ s32 f14;
+    /* 0x014 */ s32 screen; /* 2 title, 3 demo, 4 game, 5 in fn_800240BC, 7 movie */
     /* 0x018 */ s32 playerCount;
     /* 0x01C */ s32 f1C;
     /* 0x020 */ s32 f20;
@@ -142,7 +142,7 @@ typedef struct GSt {
     /* 0x070 */ s32 round;
     /* 0x074 */ s32 cpuMembers[9];
     /* 0x098 */ s32 startStage;
-    /* 0x09C */ s32 f9C;
+    /* 0x09C */ s32 opponentFlags; /* 4: the last one is beaten */
     /* 0x0A0 */ Opponent *opponent;
     /* 0x0A4 */ Player players[4];
     /* 0x664 */ FightWork *fight;
@@ -151,7 +151,7 @@ typedef struct GSt {
     /* 0x67C */ s32 f67C;
     /* 0x680 */ s32 f680;
     /* 0x684 */ s32 f684;
-    /* 0x688 */ u32 f688;
+    /* 0x688 */ u32 unlockFlags;
     /* 0x68C */ s32 cheatsOn;
     /* 0x690 */ s32 f690;
     /* 0x694 */ s32 loadedStage;

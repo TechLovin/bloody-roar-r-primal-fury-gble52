@@ -1299,7 +1299,7 @@ int opponentsNext(s32 unused0) {
     }
     if (g->mode == 5) {
         if (opponentIsFinal() != 0) {
-            g->f9C |= 4;
+            g->opponentFlags |= 4;
             return 1;
         }
         if (fn_80024928() != 0) {
@@ -1316,7 +1316,7 @@ int opponentsNext(s32 unused0) {
         }
     }
     if (opponentIsFinal() != 0) {
-        g->f9C |= 4;
+        g->opponentFlags |= 4;
         return 1;
     }
     c->opponentIndex += 1;

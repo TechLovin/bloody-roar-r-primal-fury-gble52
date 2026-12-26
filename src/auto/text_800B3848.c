@@ -915,7 +915,7 @@ void boneRunCommands(Model *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
                     p->f6C[cmd->idx] = cmd->z + randRange(cmd->x, cmd->y);
                 }
             } else {
-                p->f54 = cmd->z + randRange(cmd->x, cmd->y);
+                p->restYaw = cmd->z + randRange(cmd->x, cmd->y);
             }
             break;
         case 0x1B:
@@ -1378,7 +1378,7 @@ void boneSetFloat(Model *model, s32 i, s32 k, f32 v) {
                 p->f6C[k] = v;
             }
         } else {
-            p->f54 = v;
+            p->restYaw = v;
         }
     }
 }
@@ -1540,7 +1540,7 @@ void boneInitSlots(BoneSlot *slots, s32 n, s32 unused) {
         vec4Zero(q->rot);
         vecZero((Vec *) q->prevPos);
         q->parent = NULL;
-        q->f54 = z;
+        q->restYaw = z;
         q->f5A = 0;
         q->wind = 0;
         q->h5C[0] = 0;
@@ -1572,7 +1572,7 @@ void boneStartSwing(Model *model, BoneSwing *swing, s32 idx, s32 enable) {
     vec4Zero(slot->vel);
     vecZero((Vec *) slot->prevPos);
     slot->f5A = 0;
-    slot->f54 = 0.0f;
+    slot->restYaw = 0.0f;
     if (enable) {
         model->joints[idx].flags |= 1;
     }
@@ -1596,7 +1596,7 @@ void boneStartSwing(Model *model, BoneSwing *swing, s32 idx, s32 enable) {
                 }
                 Vec4Set((Vec4 *)v, swing->rotPitch, d, 0.0f, 0.0f);
             } else {
-                Vec4Set((Vec4 *)v, swing->rotPitch, slot->f54, 0.0f, 0.0f);
+                Vec4Set((Vec4 *)v, swing->rotPitch, slot->restYaw, 0.0f, 0.0f);
             }
         } else {
             Vec4Set((Vec4 *)v, swing->rotPitch, 0.0f, 0.0f, 0.0f);
@@ -1948,13 +1948,13 @@ void boneLimitToJoint(BoneSlot *slot, ModelJoint *joints, s32 idx) {
             vecNormalize((Vec *) v, v, 0x78);
             mtxMultVec((Vec *) v, sysWork.workMtx[1], (Vec *) v);
             dirToAngle((Vec *) v, (Vec *) v);
-            slot->f54 = v[1];
+            slot->restYaw = v[1];
         } else {
             f32 a = fabs_bits(i);
             if (a > 180.0f) {
                 a -= 360.0f;
             }
-            slot->f54 = a;
+            slot->restYaw = a;
         }
         slot->flags &= ~0x10;
     }
@@ -2023,7 +2023,7 @@ void bonePushOut(Model *model, BoneSlot *slot, ModelJoint *unused2, f32 *out) {
                     dirToAngle((Vec *) v, (Vec *) v);
                     k = 10.0f * PSVECMag((Vec *) w);
                     if (!(slot->flags & 0x20000000)) {
-                        v[1] = slot->f54;
+                        v[1] = slot->restYaw;
                     }
                     xi = 182.04445f * v[0];
                     yi = 182.04445f * v[1];
@@ -2090,7 +2090,7 @@ void boneKeepAboveGround(BoneSlot *slot, ModelJoint *joint, f32 *dir) {
                 if (t > 90.0f) {
                     t = 90.0f;
                 }
-                Vec4Set((Vec4 *)w, t, slot->f54, 0.0f, 0.0f);
+                Vec4Set((Vec4 *)w, t, slot->restYaw, 0.0f, 0.0f);
                 a = ((s32)(182.04445f * w[0]) + 2) >> 2;
                 b = ((s32)(182.04445f * w[1]) + 2) >> 2;
                 angleToDir((Vec *) dir, a, b);
@@ -2204,25 +2204,25 @@ void boneLimitAngles(BoneSlot *p, ModelJoint *joints, s32 idx, void *dirs) {
         if (out[0] > cfg->pitchMax) {
             out[0] = cfg->pitchMax;
         }
-        a = ang[1] - p->f54;
+        a = ang[1] - p->restYaw;
         WRAP_ANGLE(a);
         if (fabs_bits(a) <= 90.0f) {
-            out[1] = p->f54;
+            out[1] = p->restYaw;
             if (out[0] < ang[0]) {
                 out[0] = ang[0];
             }
         } else {
-            a = out[1] - p->f54;
+            a = out[1] - p->restYaw;
             WRAP_ANGLE(a);
             if (fabs_bits(a) > 90.0f) {
-                a = 180.0f + p->f54;
+                a = 180.0f + p->restYaw;
                 WRAP_ANGLE(a);
                 out[1] = a;
                 if (out[0] > ang[0]) {
                     out[0] = ang[0];
                 }
             } else {
-                out[1] = p->f54;
+                out[1] = p->restYaw;
             }
         }
         pitch = ((s32)(182.04445f * out[0]) + 2) >> 2;
@@ -2238,13 +2238,13 @@ void boneLimitAngles(BoneSlot *p, ModelJoint *joints, s32 idx, void *dirs) {
                     dirToAngle4(v, &joints[(u8)cfg->refs].quat.x);
                     dirToAngle4(w, &joints[(cfg->refs >> 8) & 0xFF].quat.x);
                     if (p->f5A & 0x20) {
-                        t = 180.0f + p->f54;
+                        t = 180.0f + p->restYaw;
                         WRAP_ANGLE(t);
                         b = w[1] - t;
                         a = v[1] - t;
                     } else {
-                        b = w[1] - p->f54;
-                        a = v[1] - p->f54;
+                        b = w[1] - p->restYaw;
+                        a = v[1] - p->restYaw;
                     }
                     WRAP_ANGLE(a);
                     a = fabs_bits(a);
@@ -2303,11 +2303,11 @@ void boneLimitAngles(BoneSlot *p, ModelJoint *joints, s32 idx, void *dirs) {
                         dirToAngle4(v, &joints[(u8)cfg->refs].quat.x);
                     }
                     if (p->f5A & 0x20) {
-                        t = 180.0f + p->f54;
+                        t = 180.0f + p->restYaw;
                         WRAP_ANGLE(t);
                         a = v[1] - t;
                     } else {
-                        a = v[1] - p->f54;
+                        a = v[1] - p->restYaw;
                     }
                     WRAP_ANGLE(a);
                     a = fabs_bits(a);
@@ -2349,9 +2349,9 @@ void boneLimitAngles(BoneSlot *p, ModelJoint *joints, s32 idx, void *dirs) {
                     }
                     if (p->f5A & 0x1800) {
                         if (p->f5A & 0x800) {
-                            a = p->f54;
+                            a = p->restYaw;
                         } else {
-                            a = 180.0f + p->f54;
+                            a = 180.0f + p->restYaw;
                             WRAP_ANGLE(a);
                         }
                         out[1] += 0.1f * (a - out[1]);
@@ -2362,21 +2362,21 @@ void boneLimitAngles(BoneSlot *p, ModelJoint *joints, s32 idx, void *dirs) {
         } else {
             n = 0;
         }
-        a = out[1] - p->f54;
+        a = out[1] - p->restYaw;
         WRAP_ANGLE(a);
         if (a > cfg->yawMax) {
             if (p->flags & 0x200) {
-                a = cfg->yawMin + p->f54;
+                a = cfg->yawMin + p->restYaw;
             } else {
-                a = cfg->yawMax + p->f54;
+                a = cfg->yawMax + p->restYaw;
                 p->flags |= 0x400;
             }
             n += 10;
         } else if (a < cfg->yawMin) {
             if (p->flags & 0x400) {
-                a = cfg->yawMax + p->f54;
+                a = cfg->yawMax + p->restYaw;
             } else {
-                a = cfg->yawMin + p->f54;
+                a = cfg->yawMin + p->restYaw;
                 p->flags |= 0x200;
             }
             n += 10;
@@ -2560,7 +2560,7 @@ void boneSwing(u8 *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
                     }
                     Vec4Set((Vec4 *)v, p->rot[2], t, 0.0f, 0.0f);
                 } else {
-                    Vec4Set((Vec4 *)v, p->rot[2], p->f54, 0.0f, 0.0f);
+                    Vec4Set((Vec4 *)v, p->rot[2], p->restYaw, 0.0f, 0.0f);
                 }
                 v[2] = 0.0f;
                 pitch = ((s32)(182.04445f * v[0]) + 2) >> 2;

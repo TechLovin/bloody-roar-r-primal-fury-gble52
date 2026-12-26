@@ -109,7 +109,7 @@ typedef struct Model {
 void modelListInit(void);
 s32 modelGetCount(void);
 Model *modelGetNth(s32 index);
-void modelReport(s32 arg0);
+void modelReport(s32 quiet);
 s32 ptrListCount(u32 **list);
 Model *modelCreate(void *name, s32 index, s32 flags);
 void modelFree(Model *model);

@@ -46,13 +46,13 @@ void recordEndGame(Player *p, s32 result) {
     case 2:
         switch (result) {
         case 0:
-            if (!(gameWork.f688 & 0x40)) {
-                gameWork.f688 = 0;
+            if (!(gameWork.unlockFlags & 0x40)) {
+                gameWork.unlockFlags = 0;
             }
             return;
         case 1:
-            if (!(gameWork.f688 & 0x40)) {
-                gameWork.f688 = 0;
+            if (!(gameWork.unlockFlags & 0x40)) {
+                gameWork.unlockFlags = 0;
             }
             break;
         case 2:
@@ -61,9 +61,9 @@ void recordEndGame(Player *p, s32 result) {
             s->endingTime += p->playTime;
             s->dirty = 1;
             optionData.moviesSeen |= 1 << p->chr;
-            gameWork.f688 |= 1;
+            gameWork.unlockFlags |= 1;
             if (p->chr == 5) {
-                gameWork.f688 |= 0x20;
+                gameWork.unlockFlags |= 0x20;
             }
             break;
         }
@@ -79,8 +79,8 @@ void recordEndGame(Player *p, s32 result) {
     case 5:
         switch (result) {
         case 0:
-            if (!(gameWork.f688 & 0x40)) {
-                gameWork.f688 = 0;
+            if (!(gameWork.unlockFlags & 0x40)) {
+                gameWork.unlockFlags = 0;
             }
             break;
         case 1:
@@ -91,13 +91,13 @@ void recordEndGame(Player *p, s32 result) {
     case 6:
         switch (result) {
         case 0:
-            if (!(gameWork.f688 & 0x40)) {
-                gameWork.f688 = 0;
+            if (!(gameWork.unlockFlags & 0x40)) {
+                gameWork.unlockFlags = 0;
             }
             break;
         case 1:
-            if (!(gameWork.f688 & 0x40)) {
-                gameWork.f688 = 0;
+            if (!(gameWork.unlockFlags & 0x40)) {
+                gameWork.unlockFlags = 0;
             }
             break;
         case 2:
@@ -220,23 +220,23 @@ void recordAddUse(Player *p, s32 b) {
     }
     if (!(optionData.unlockedChrs & 4)) {
         if (sum > 0x32) {
-            gameWork.f688 |= 2;
-            gameWork.f688 |= 0x40;
+            gameWork.unlockFlags |= 2;
+            gameWork.unlockFlags |= 0x40;
         }
     } else if (!(optionData.unlockedChrs & 8) && (optionData.unlockedChrs & 4)) {
         if (sum > 0x64) {
-            gameWork.f688 |= 4;
-            gameWork.f688 |= 0x40;
+            gameWork.unlockFlags |= 4;
+            gameWork.unlockFlags |= 0x40;
         }
     } else if (!(optionData.unlockedChrs & 1) && (optionData.unlockedChrs & 8)) {
         if (sum > 0x96) {
-            gameWork.f688 |= 8;
-            gameWork.f688 |= 0x40;
+            gameWork.unlockFlags |= 8;
+            gameWork.unlockFlags |= 0x40;
         }
     } else if (!(optionData.unlockedChrs & 2)) {
         if ((optionData.unlockedChrs & 1) && sum > 0xC8) {
-            gameWork.f688 |= 0x10;
-            gameWork.f688 |= 0x40;
+            gameWork.unlockFlags |= 0x10;
+            gameWork.unlockFlags |= 0x40;
         }
     }
 }

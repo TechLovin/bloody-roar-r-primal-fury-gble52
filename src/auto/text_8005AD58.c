@@ -394,7 +394,7 @@ s32 demoTask(DemoTask *p, u32 msg) {
         s16 chrs[12] = { 1, 2, 3, 6, 8, 10, 11, 12, 16, 13, 14, 17 };
         gameWork.flags = 1;
         gameWork.mode = 1;
-        gameWork.f14 = 3;
+        gameWork.screen = 3;
         gameWork.cpuLevel = 0xFF;
         s0 = stages[(u32)((u16)HSD_Rand() * 7) >> 16];
         HSD_Rand();
@@ -545,7 +545,7 @@ s32 gameRun(s32 mode) {
         gameWork.mode = mode;
     }
     g = &gameWork;
-    g->f14 = 4;
+    g->screen = 4;
     fn_800C9A68();
     drawInit(0x100, 0);
     if (g->mode == 4) {

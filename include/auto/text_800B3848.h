@@ -53,7 +53,7 @@ typedef struct BoneSlot {
     /* 0x34 */ f32 rot[4];
     /* 0x44 */ f32 prevPos[3];
     /* 0x50 */ HSD_JObj *parent;
-    /* 0x54 */ f32 f54;
+    /* 0x54 */ f32 restYaw; /* the limits of the swing are relative to it */
     /* 0x58 */ s16 wind;
     /* 0x5A */ s16 f5A;
     /* 0x5C */ s16 h5C[8];

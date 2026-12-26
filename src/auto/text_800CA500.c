@@ -3320,7 +3320,7 @@ static inline void d8_hit_set(ColShape *hit, f32 (*mtx)[4], s32 size) {
 
 u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
     s32 *modelNo;
-    s32 *sp18;
+    s32 *jointNo;
     Vec *vec;
     u32 *q;
     u32 kind;
@@ -3331,7 +3331,7 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
     case 1:
     case 2: {
         s32 i, end;
-        q = fxGetTwoOperands(script, (u32 ***)&modelNo, (u32 **)&sp18, p);
+        q = fxGetTwoOperands(script, (u32 ***)&modelNo, (u32 **)&jointNo, p);
         i = *modelNo;
         p = fxGetOperand(script->regs, &vec, q);
         if (i < 0) {
@@ -3342,11 +3342,11 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
         }
         for (; i < end; i++) {
             if (kind == 0) {
-                d4_vec_copy(&obj->models[i]->model->joints[*sp18].translate, vec);
+                d4_vec_copy(&obj->models[i]->model->joints[*jointNo].translate, vec);
             } else if (kind == 1) {
-                d4_vec_copy(&obj->models[i]->model->joints[*sp18].scale, vec);
+                d4_vec_copy(&obj->models[i]->model->joints[*jointNo].scale, vec);
             } else if (kind == 2) {
-                d4_vec_scale(&obj->models[i]->model->joints[*sp18].rotate, vec, 0.017453292f);
+                d4_vec_scale(&obj->models[i]->model->joints[*jointNo].rotate, vec, 0.017453292f);
             }
         }
         break;
@@ -3354,7 +3354,7 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
     case 3: {
         s32 i, end, j, jend;
         s32 n;
-        q = fxGetTwoOperands(script, (u32 ***)&modelNo, (u32 **)&sp18, p);
+        q = fxGetTwoOperands(script, (u32 ***)&modelNo, (u32 **)&jointNo, p);
         i = n = *modelNo;
         if (n < 0) {
             end = obj->modelCount;
@@ -3363,11 +3363,11 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            if (*sp18 < 0) {
+            if (*jointNo < 0) {
                 j = 0;
                 jend = obj->models[i]->source->count;
             } else {
-                j = *sp18;
+                j = *jointNo;
                 jend = j + 1;
             }
             for (; j < jend; j++) {
@@ -3381,7 +3381,7 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
     case 4: {
         s32 i, end;
         s32 n;
-        q = fxGetTwoOperands(script, (u32 ***)&modelNo, (u32 **)&sp18, p);
+        q = fxGetTwoOperands(script, (u32 ***)&modelNo, (u32 **)&jointNo, p);
         i = n = *modelNo;
         if (n < 0) {
             end = obj->modelCount;
@@ -3390,7 +3390,7 @@ u32 *fxOpPartAxis(FxOwner *obj, FxScript *script, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            mtxFromAxisDir((f32 *)obj->models[i]->model->joints[q[0]].mtx, q[1], (Vec *) sp18);
+            mtxFromAxisDir((f32 *)obj->models[i]->model->joints[q[0]].mtx, q[1], (Vec *) jointNo);
         }
         p = q + 2;
         break;
