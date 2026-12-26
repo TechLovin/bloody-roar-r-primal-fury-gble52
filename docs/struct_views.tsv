@@ -69,6 +69,7 @@ hudCombo	HudCombo	include/auto/text_8002BAB4.h	0
 hudLifeGauge	HudGauge	include/auto/text_8002BAB4.h	0
 hudLog	HudLog	include/auto/text_8002BAB4.h	0
 hudView	Hud	include/auto/text_8002BAB4.h	0
+jointEdit	JointEdit	src/auto/text_80096D34.c	0
 jointPose	JointPose	include/auto/text_800B3848.h	0
 jointViewer	JointViewer	include/auto/text_800C5380.h	0
 keyRec	KeyRec	include/auto/text_800B083C.h	0
@@ -129,6 +130,8 @@ selectLoader	SelectLoader	include/auto/text_80051E30.h	0
 selectView	SelectView	include/auto/text_80051E30.h	0
 selectWork	SelectWork	include/auto/text_80051E30.h	0
 shards	ShardWork	src/auto/text_80048C78.c	0
+sndGroup	SndGroup	src/auto/text_8008DFB4.c	0
+sndRequest	SndRequest	src/auto/text_8008DFB4.c	0
 sprite	Sprite	include/game/d_put.h	0
 spriteList	SpriteList	include/game/d_put.h	0
 stageChunk	StageChunk	include/auto/text_80046AE8.h	0
@@ -139,6 +142,10 @@ task	Task	include/auto/text_80007778.h	0
 testBone	F9AA78	src/auto/text_80096D34.c	0
 testBoneWork	Work99AF8	src/auto/text_80096D34.c	0
 testCam	Fn96F38A	src/auto/text_80096D34.c	0
+testJoint	TestJoint	src/auto/text_80096D34.c	0
+testLight	TestLight	src/auto/text_80096D34.c	0
+testMenu	TestMenu	include/auto/text_800B083C.h	0
+testModel	TestModel	src/auto/text_80096D34.c	0
 texDescriptor	TEXDescriptor	include/game/mc_main.h	0
 texHeader	TEXHeader	include/game/mc_main.h	0
 texIdTable	SpriteWork	src/game/d_put.c	0

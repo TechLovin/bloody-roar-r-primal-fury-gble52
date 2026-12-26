@@ -32,7 +32,7 @@ static s32 jobjCountJoints;
 static s32 jobjCountDObjs;
 static s32 jobjCountMObjs;
 static s32 jobjFindDepth;
-static void *jobjFindNthResult;
+static HSD_JObj *jobjFindNthResult;
 static Fade *fadeCur;
 static u16 objListCounts[4]; /* objects in each list of objLists */
 static s32 objLists[4][256]; /* cameras, lights, models and an unused list */
@@ -393,7 +393,7 @@ s32 jobjCountGet(s32 arg0) {
     }
 }
 
-void *jobjFindNth(Node800B *arg0, u32 arg1, s32 arg2) {
+HSD_JObj *jobjFindNth(HSD_JObj *arg0, u32 arg1, s32 arg2) {
     if (arg0 == NULL || jobjFindNthResult != NULL) {
         return jobjFindNthResult;
     }
@@ -559,23 +559,23 @@ void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2) {
     }
 }
 
-void testMenuInit(s32 *p, void *arg1, s16 arg2, s16 arg3) {
+void testMenuInit(TestMenu *p, void (*draw)(), s16 arg2, s16 arg3) {
     f32 f;
-    *(s16 *)((char *)p + 8) = arg2;
-    *(s16 *)((char *)p + 0xA) = arg3;
-    p[3] = 0; p[4] = 0; p[5] = 0; p[6] = 0; p[8] = 0; p[7] = 0;
-    p[9] = 0; p[10] = 0; p[11] = 0; p[12] = 0; p[13] = 0; p[14] = 0;
-    p[15] = 0; p[16] = 0; p[17] = 0; p[18] = 0; p[19] = 0; p[20] = 0;
-    p[21] = 0; p[22] = 0; p[23] = 0; p[24] = 0; p[25] = 0; p[26] = 0;
-    p[27] = 0; p[28] = 0;
+    p->x = arg2;
+    p->y = arg3;
+    p->work[0] = 0; p->work[1] = 0; p->work[2] = 0; p->work[3] = 0; p->work[5] = 0; p->work[4] = 0;
+    p->work[6] = 0; p->work[7] = 0; p->work[8] = 0; p->work[9] = 0; p->work[10] = 0; p->work[11] = 0;
+    p->work[12] = 0; p->work[13] = 0; p->work[14] = 0; p->work[15] = 0; p->work[16] = 0; p->work[17] = 0;
+    p->work[18] = 0; p->work[19] = 0; p->work[20] = 0; p->work[21] = 0; p->work[22] = 0; p->work[23] = 0;
+    p->work[24] = 0; p->work[25] = 0;
     f = 0.0f;
-    ((f32 *)p)[29] = f;
-    ((f32 *)p)[30] = f;
-    ((f32 *)p)[31] = f;
-    ((f32 *)p)[32] = f;
-    p[33] = 0; p[34] = 0; p[35] = 0; p[36] = 0;
-    p[37] = 0; p[38] = 0; p[39] = 0; p[40] = 0;
-    p[41] = (s32) arg1;
+    p->floats[0] = f;
+    p->floats[1] = f;
+    p->floats[2] = f;
+    p->floats[3] = f;
+    p->work2[0] = 0; p->work2[1] = 0; p->work2[2] = 0; p->work2[3] = 0;
+    p->work2[4] = 0; p->work2[5] = 0; p->work2[6] = 0; p->work2[7] = 0;
+    p->draw = draw;
 }
 
 s32 padAdjustWrapV(s32 *arg0, s32 arg1, s32 arg2) {
@@ -678,10 +678,9 @@ s32 padToggleFlagOnPress(u32 *p, u32 m, u32 v) {
     return 0;
 }
 
-typedef void (*Fn)(void);
-s32 testMenuDraw(u8 *arg0) {
-    if (*(Fn *)(arg0 + 0xA4) != NULL) {
-        (*(Fn *)(arg0 + 0xA4))();
+s32 testMenuDraw(TestMenu *menu) {
+    if (menu->draw != NULL) {
+        menu->draw(menu);
         return 1;
     }
     return 0;

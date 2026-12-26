@@ -2443,7 +2443,7 @@ void cpuDebugMenuDraw(CpuDebugMenu *m)
 /* One frame of the debug menu: page selection, or editing the open page. */
 static inline void cpuDebugMenuUpdate(CpuDebugMenu *m, Cpu *e) {
     if (!(m->flags & 1)) {
-        testMenuDraw((u8 *) m);
+        testMenuDraw((TestMenu *) m);
         if (padAdjustWrapV((s32 *) &m->page, 1, 0x10) != 0) {
             m->row = 0;
             m->col = 0;
@@ -2587,7 +2587,7 @@ static inline void cpuDebugMenuUpdate(CpuDebugMenu *m, Cpu *e) {
             m->page = -1;
             break;
         }
-        testMenuDraw((u8 *) m);
+        testMenuDraw((TestMenu *) m);
     }
 }
 

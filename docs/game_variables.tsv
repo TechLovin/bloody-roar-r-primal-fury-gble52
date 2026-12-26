@@ -618,7 +618,13 @@ address	symbol	old_symbol	evidence
 0x801AC8A8	scrDiscColors	lbl_801AC8A8	colours scrOpAttack gives to primAddDisc
 0x801AC908	sndRequests	lbl_801AC908	the queue of sndRequest
 0x801ACD20	seGroupBase	lbl_801ACD20	first effect id of each effect group
+0x801ACD38	sndBankNo		the bank in each slot; sndBankReset sets -1
+0x801ACD50	sndGroupLoaded	lbl_801ACD50	sndBankGetName marks the group it chose
 0x801ACE50	sndAramBlocks	lbl_801ACE50	block list given to ARInit
+0x801ACE70	sndReverb		settings given to sndAuxCallbackPrepareReverbHI
+0x801AD050	sndReverbStd		GUESS: not used; sizes of MusyX's SND_AUX_REVERBSTD and SND_AUX_CHORUS add up exactly to the gap
+0x801AD1A4	sndChorus		GUESS: as sndReverbStd
+0x801AD240	sndDelay		settings given to sndAuxCallbackPrepareDelay
 0x801AD2A0	bgmTrackInfo	lbl_801AD2A0	DTK track given to DTKQueueTrack
 0x801AD410	viewModelGrid	lbl_801AD410	next grid place of a model in viewModelLoad
 0x801AD420	mtState	lbl_801AD420	the 624 words of the Mersenne Twister

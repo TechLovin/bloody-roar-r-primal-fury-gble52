@@ -1316,6 +1316,18 @@ hudView	10	gauges		hudTask and hudReset use it
 hudView	30	beasts		hudTask and hudReset use it
 hudView	B8	combos		hudTask and hudReset use it
 hudView	140	log		hudTask and hudReset use it
+jointEdit	0	state		JointEdit: testBoneMenuDraw prints the fields
+jointEdit	8	x		JointEdit: testBoneMenuDraw prints the fields
+jointEdit	A	y		JointEdit: testBoneMenuDraw prints the fields
+jointEdit	10	cursor		JointEdit: testBoneMenuDraw prints the fields
+jointEdit	14	open		JointEdit: testBoneMenuDraw prints the fields
+jointEdit	60	flags		JointEdit: testBoneMenuDraw prints the fields
+jointEdit	64	player		JointEdit: testBoneMenuDraw prints the fields
+jointEdit	68	joint		JointEdit: testBoneMenuDraw prints the fields
+jointEdit	6C	kind		JointEdit: testBoneMenuDraw prints the fields
+jointEdit	70	freeCam		JointEdit: testBoneMenuDraw prints the fields; the camera does not follow the joint
+jointEdit	74	vec		JointEdit: testBoneMenuDraw prints the fields
+jointEdit	84	mtx		JointEdit: testBoneMenuDraw prints the fields
 jointPose	0	quat		JointPose: poseToJoint copies it to a ModelJoint
 jointPose	10	translate		JointPose: poseToJoint copies it to a ModelJoint; w: ModelJoint.translateW
 jointPose	20	scale		JointPose: poseToJoint copies it to a ModelJoint
@@ -1951,6 +1963,13 @@ shards	8E8	gravity	unk8E8	-0.1 at the start
 shards	968	rotX	unk968	random spin
 shards	9E8	rotZ	unk9E8	random spin
 shards	BE8	vel	unkBE8	start speed
+sndGroup	0	next		SndGroup: sndLoadGroup loads the .poo, .pro and .sdi file, sndBankUnload frees them
+sndGroup	4	pool		SndGroup: sndLoadGroup loads the .poo, .pro and .sdi file, sndBankUnload frees them
+sndGroup	8	project		SndGroup: sndLoadGroup loads the .poo, .pro and .sdi file, sndBankUnload frees them
+sndGroup	C	sampleDir		SndGroup: sndLoadGroup loads the .poo, .pro and .sdi file, sndBankUnload frees them
+sndRequest	0	op		SndRequest: sndRequest stores its arguments, sndRequestRun runs them; 0: free, 0x200: music, 0x300: sound effect
+sndRequest	2	arg		SndRequest: sndRequest stores its arguments, sndRequestRun runs them
+sndRequest	6	delay		SndRequest: sndRequest stores its arguments, sndRequestRun runs them; frames
 sprite	0	next	next	list of the layer or of the task's own list
 sprite	4	flags	a	spriteCurSetFlags stores it; 0x100 centred
 sprite	7	texFlags	c/unk7	spriteCurSetTexFlags stores it; texLoad takes it
@@ -2041,11 +2060,25 @@ testBone	74	vec	f74	three numbers changed by lines 3 and up
 testBone	84	mtx	f84	matrix of the chosen joint
 testBoneWork	C	chrA	unkC	gameWork.chrA
 testBoneWork	10	chrB	unk10	gameWork.chrB
+testCam	0	mode		TestCam: testCamInput and testCamApply; 0: turn, 1: move
 testCam	4	no	s4	input moves the camera when it equals testCamSel
+testCam	6	flags		TestCam: testCamInput and testCamApply; 1: not selected, 2: takes the point of interest from cobj
 testCam	8	pitch	f8	changed by the stick, limited to 89 degrees
 testCam	C	yaw	fC	changed by the stick
 testCam	10	dist	f10	changed by the triggers, at least 10
 testCam	20	cobj	i20	camera object
+testJoint	8	count		TestJoint: testJointCallback counts the joints
+testJoint	C	jobj		TestJoint: testJointCallback counts the joints
+testLight	2	kind		TestLight: testLightCreate
+testMenu	0	state		TestMenu: testMenuInit and testMenuDraw
+testMenu	8	x		TestMenu: testMenuInit and testMenuDraw
+testMenu	A	y		TestMenu: testMenuInit and testMenuDraw
+testMenu	C	work		TestMenu: testMenuInit and testMenuDraw
+testMenu	74	floats		TestMenu: testMenuInit and testMenuDraw
+testMenu	84	work2		TestMenu: testMenuInit and testMenuDraw
+testMenu	A4	draw		TestMenu: testMenuInit and testMenuDraw; no parameter list: each menu takes its own struct
+testModel	14	count		TestModel: testModelInitData lists the DObjs
+testModel	18	dobjs		TestModel: testModelInitData lists the DObjs
 texDescriptor	0	textureHeader		TEXDescriptor: TEXGet returns it, same names as in the SDK
 texDescriptor	4	CLUTHeader		TEXDescriptor: TEXGet returns it, same names as in the SDK
 texHeader	0	height		TEXHeader: UnpackTexPalette, same names as in the SDK

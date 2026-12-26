@@ -9,6 +9,18 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/lobj.h"
 
+/* The start of every menu of the test programs. Each menu has its own struct, which names the fields it uses. */
+typedef struct TestMenu {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s16 x;
+    /* 0x0A */ s16 y;
+    /* 0x0C */ s32 work[26];
+    /* 0x74 */ f32 floats[4];
+    /* 0x84 */ s32 work2[8];
+    /* 0xA4 */ void (*draw)(); /* no parameter list: each menu takes its own struct */
+} TestMenu; /* size: 0xA8 */
+
 /* A recording of a pad's buttons as runs of equal values. */
 typedef struct KeyRec {
     /* 0x00 */ u32 flags;
@@ -21,7 +33,6 @@ typedef struct KeyRec {
 } KeyRec; /* size 0x18 */
 typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
 typedef struct Fade { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; u16 delay; u16 hold; LblEnt e[4]; } Fade;
-typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
 typedef struct Vec2S {
     s16 x;
     s16 y;
@@ -70,12 +81,12 @@ void fn_800B1104(HSD_GObj *unused0);
 void gobjAnimAll(HSD_GObj *gobj);
 void jobjCountReset(void);
 s32 jobjCountGet(s32 arg0);
-void *jobjFindNth(Node800B *arg0, u32 arg1, s32 arg2);
+HSD_JObj *jobjFindNth(HSD_JObj *arg0, u32 arg1, s32 arg2);
 void jobjCountTree(HSD_JObj *arg0, s32 arg1);
 s32 gobjFreeList(u8 arg0);
 s32 gobjFreeByClass(u16 arg0);
 void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2);
-void testMenuInit(s32 *p, void *arg1, s16 arg2, s16 arg3);
+void testMenuInit(TestMenu *p, void (*draw)(), s16 arg2, s16 arg3);
 s32 padAdjustWrapV(s32 *arg0, s32 arg1, s32 arg2);
 s32 padAdjustClampH(s32 *arg0, s32 arg1, s32 arg2);
 s32 padAdjustWrapH(s32 *arg0, s32 arg1, s32 arg2);
@@ -83,7 +94,7 @@ s32 padAdjustClampHF(f32 *p, f32 a, f32 b);
 s32 padSetFlagOnPress(u32 *p, u32 m, u32 v);
 s32 padClearFlagOnPress(u32 *p, u32 m, u32 v);
 s32 padToggleFlagOnPress(u32 *p, u32 m, u32 v);
-s32 testMenuDraw(u8 *arg0);
+s32 testMenuDraw(TestMenu *menu);
 void fadeStart(s16 arg0, u16 arg1);
 void fadeSetHold(s16 arg0);
 void fadeTo(u32 arg0, f32 farg0, f32 farg1);
