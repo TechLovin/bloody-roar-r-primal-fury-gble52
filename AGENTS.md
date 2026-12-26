@@ -113,7 +113,6 @@ All other 3,928 functions match. None of these is a compiler or flag question: e
 
 | Function | Unit | % | What differs | Tried without success |
 |---|---|---|---|---|
-| `aramFileAdd` | `text_8000C85C.c` | 99.47 | `offset` and `src` swap r25/r26 | assigning `aramFiles.pos` in the function itself and `void *src = buf` give the right registers, but one copy too many |
 | `editAttackFlags` | `text_80026218.c` | 99.41 | r3/r4 swap | about 2,600 forms |
 | `cpuRunOp` | `text_800813F0.c` | 99.64 | `op` should be in r27 and `e` in r28 | an inline getter for `e` fixes the registers but drops the copy `lwz r5; addi r28,r5,0` |
 | `viewSpeedTest` | `text_80096184.c` | 99.95 | last loop's limit and `j` swap r31/r29 | about 5,000 forms |

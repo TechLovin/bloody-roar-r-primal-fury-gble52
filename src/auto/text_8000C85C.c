@@ -155,16 +155,6 @@ s32 aramFileCache(s32 a, s32 b, s32 c) {
 
 
 
-/* Copies size bytes from main memory to offset in the ARAM file area and waits for the transfer. */
-static inline void writeAram(void *buf, u32 offset, u32 size) {
-    void *src = buf;
-    aramFileBusy = 1;
-    DCFlushRange(src, (size + 0x1F) & ~0x1F);
-    ARQPostRequest((ARQRequest *) aramRequest, 0, 0, 1, (u32)src, aramFileBase + offset, size, (ARQCallback) aramFileTransferDone);
-    while (aramFileBusy != 0) {
-    }
-}
-
 static inline u32 endOffset(u32 offset, s32 size) {
     return offset + size;
 }
@@ -180,12 +170,20 @@ static inline void advancePos(s32 size) {
 /* Appends size bytes to the ARAM file area and makes the entry for them. */
 static inline s32 addFile(const char *name, void *buf, s32 size, s32 flags) {
     AramFile *entry;
+    u32 end;
     u32 offset;
+    void *src;
 
-    if (endOffset(offset = aramFiles.pos, size) >= aramFileAreaSize) {
+    if ((end = endOffset(offset = aramFiles.pos, size)) >= aramFileAreaSize) {
         return 0;
     }
-    writeAram(buf, offset, size);
+    /* copy the file to the ARAM and wait for the transfer */
+    src = buf;
+    aramFileBusy = 1;
+    DCFlushRange(src, (size + 0x1F) & ~0x1F);
+    ARQPostRequest((ARQRequest *) aramRequest, 0, 0, 1, (u32)src, aramFileBase + offset, size, (ARQCallback) aramFileTransferDone);
+    while (aramFileBusy != 0) {
+    }
     advancePos(size);
     entry = aramFileNew(offset, name);
     entry->size = size;
