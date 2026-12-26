@@ -590,7 +590,7 @@ void fxTrailDrawTip(HSD_CObj *cobj, FxTrail *trail, f32 alpha, f32 edgeAlpha) {
     GXPosition3f32(p.x, p.y, p.z);
     GXColor4u8(colA.r, colA.g, colA.b, (s32)alpha);
     for (i = 0; i <= n; i++) {
-        idx = ((s32)(182.04444885253906f * ang) + 2) >> 2;
+        idx = ((s32)(182.04445f * ang) + 2) >> 2;
         ang += step;
         v.x = trail->width * sinTable[(idx + 0x1000) & 0x3FFF];
         v.y = trail->width * sinTable[idx & 0x3FFF];

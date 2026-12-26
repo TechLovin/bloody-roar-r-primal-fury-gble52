@@ -371,7 +371,7 @@ void axisToMtxSRT(MtxPtr m, f32 *v, Vec *scale, Vec *pos, u32 unused) {
         m[1][2] = t * (-m[2][0] * m[1][0]);
         m[2][2] = a * t + m[0][0];
         if (0.0f != v[3]) {
-            i = ((s32)(182.04444885253906f * v[3]) + 2) >> 2;
+            i = ((s32)(182.04445f * v[3]) + 2) >> 2;
             s = sinTable[i & 0x3FFF];
             c = sinTable[(i + 0x1000) & 0x3FFF];
             rot[0][0] = 1.0f;
@@ -386,7 +386,7 @@ void axisToMtxSRT(MtxPtr m, f32 *v, Vec *scale, Vec *pos, u32 unused) {
             PSMTXConcat(m, rot, m);
         }
     } else {
-        i = ((s32)(182.04444885253906f * v[3]) + 2) >> 2;
+        i = ((s32)(182.04445f * v[3]) + 2) >> 2;
         s = sinTable[i & 0x3FFF];
         c = sinTable[(i + 0x1000) & 0x3FFF];
         m[0][1] = 0.0f;

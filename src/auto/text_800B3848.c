@@ -1720,7 +1720,7 @@ void axisToMtx(f32 *in, MtxPtr out) {
         out[1][2] = k * (-out[2][0] * out[1][0]);
         out[2][2] = bb * k + out[0][0];
         if (0.0f != in[3]) {
-            a = ((s32)(182.04444885253906f * in[3]) + 2) >> 2;
+            a = ((s32)(182.04445f * in[3]) + 2) >> 2;
             sn = sinTable[a & 0x3FFF];
             cs = sinTable[(a + 0x1000) & 0x3FFF];
             m[0][0] = 1.0f;
@@ -1735,7 +1735,7 @@ void axisToMtx(f32 *in, MtxPtr out) {
             PSMTXConcat(out, m, out);
         }
     } else {
-        a = ((s32)(182.04444885253906f * in[3]) + 2) >> 2;
+        a = ((s32)(182.04445f * in[3]) + 2) >> 2;
         sn = sinTable[a & 0x3FFF];
         cs = sinTable[(a + 0x1000) & 0x3FFF];
         out[0][1] = 0.0f;

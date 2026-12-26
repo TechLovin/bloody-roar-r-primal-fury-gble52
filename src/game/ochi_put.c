@@ -273,12 +273,12 @@ void viewCamOrbit(DebugCam *cam, f32 stickX, f32 stickY) {
         }
         PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) &axis);
         PSVECNormalize((Vec *) &axis, (Vec *) &axis);
-        PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.01745329238474369f * delta);
+        PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.017453292f * delta);
         PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
         PSVECSubtract(&cam->interest, &cam->eye, (Vec *) &diff);
         dist = PSVECMag((Vec *) &diff);
         delta = dist;
-        PSMTXRotAxisRad(mtx, (Vec *) &up, 0.01745329238474369f * (4.0f * stickX));
+        PSMTXRotAxisRad(mtx, (Vec *) &up, 0.017453292f * (4.0f * stickX));
         PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
         PSVECScale((Vec *) &dir, (Vec *) &dir, delta);
         PSVECSubtract(&cam->interest, (Vec *) &dir, &cam->eye);
@@ -364,7 +364,7 @@ static void debugCam_zoom(DebugCam *cam, f32 amount) {
 
 /* Field of view in radians. */
 static inline f32 debugCam_getFovRad(DebugCam *cam) {
-    return 0.01745329238474369f * cam->fov;
+    return 0.017453292f * cam->fov;
 }
 
 /* Move the eye and the interest parallel to the screen. */
@@ -389,7 +389,7 @@ static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
 
 static inline void debugCam_roll(DebugCam *cam, f32 amount) {
     if (0.0f != amount) {
-        cam->roll += 0.02617993950843811f * -amount;
+        cam->roll += 0.02617994f * -amount;
     }
 }
 
@@ -465,7 +465,7 @@ void viewCamUpdate(HSD_GObj *gobj) {
         f32 angX;
         f32 heading;
         HSD_CObjGetEyeVector(cobj, &eyeVec);
-        angY = 57.295780181884766f * acosf(PSVECDotProduct((Vec *) &eyeVec, (Vec *) &axisY)) - 90.0f;
+        angY = 57.29578f * acosf(PSVECDotProduct((Vec *) &eyeVec, (Vec *) &axisY)) - 90.0f;
         PSVECCrossProduct((Vec *) &axisY, (Vec *) &eyeVec, (Vec *) &v);
         PSVECNormalize((Vec *) &v, (Vec *) &v);
         angX = acosf(PSVECDotProduct((Vec *) &v, (Vec *) &axisX));
@@ -477,7 +477,7 @@ void viewCamUpdate(HSD_GObj *gobj) {
         dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
         fov = HSD_CObjGetFov(cobj);
         roll = HSD_CObjGetRoll(cobj);
-        dbgPrintf("fov%4.2f roll%4.2f\n", fov, 57.295780181884766f * roll);
+        dbgPrintf("fov%4.2f roll%4.2f\n", fov, 57.29578f * roll);
         heading = 0.0054931640625f * debugCam_getHeading(cobj);
         dbgPrintf("Ang(Y%4.2f,X%4.2f)\n", angY, heading);
     }
@@ -750,7 +750,7 @@ void viewPartSet(ModelJoint *joint, s32 axis, f32 *value) {
             joint->scaleW = value[3];
             break;
         case 2: {
-            f32 s = 0.01745329238474369f;
+            f32 s = 0.017453292f;
             joint->rotate.x = s * value[0];
             joint->rotate.y = s * value[1];
             joint->rotate.z = s * value[2];

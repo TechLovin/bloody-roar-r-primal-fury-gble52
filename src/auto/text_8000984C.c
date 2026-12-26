@@ -228,19 +228,19 @@ void padUpdateStickDir(PadInput *pad, f32 unused1, f32 overlap, f32 x, f32 y) {
         pad->flags |= 1;
     }
     if (pad->flags & 1) {
-        if (ang < -2.356194490192345 + t) {
+        if (ang < -3.0 * M_PI / 4.0 + t) {
             pad->held |= 0x40000;
         }
-        if (ang >= -2.356194490192345 - t && ang <= -0.7853981633974483 + t) {
+        if (ang >= -3.0 * M_PI / 4.0 - t && ang <= -M_PI / 4.0 + t) {
             pad->held |= 0x20000;
         }
-        if (ang > -0.7853981633974483 - t && ang < 0.7853981633974483 + t) {
+        if (ang > -M_PI / 4.0 - t && ang < M_PI / 4.0 + t) {
             pad->held |= 0x80000;
         }
-        if (ang >= 0.7853981633974483 - t && ang <= 2.356194490192345 + t) {
+        if (ang >= M_PI / 4.0 - t && ang <= 3.0 * M_PI / 4.0 + t) {
             pad->held |= 0x10000;
         }
-        if (ang > 2.356194490192345 - t) {
+        if (ang > 3.0 * M_PI / 4.0 - t) {
             pad->held |= 0x40000;
         }
     }

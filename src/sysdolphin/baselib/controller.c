@@ -166,19 +166,19 @@ void HSD_PadADConvertCheck1(u32 *button, s8 stickX, s8 stickY, s32 up, s32 down,
     angle = atan2f(stickY, stickX);
     t = 0.5f * g->adc_angle;
     if (!(len < g->adc_th)) {
-        if (angle < -2.356194490192345 + t) {
+        if (angle < -3.0 * M_PI / 4.0 + t) {
             *button |= left;
         }
-        if (angle >= -2.356194490192345 - t && angle <= -0.7853981633974483 + t) {
+        if (angle >= -3.0 * M_PI / 4.0 - t && angle <= -M_PI / 4.0 + t) {
             *button |= down;
         }
-        if (angle > -0.7853981633974483 - t && angle < 0.7853981633974483 + t) {
+        if (angle > -M_PI / 4.0 - t && angle < M_PI / 4.0 + t) {
             *button |= right;
         }
-        if (angle >= 0.7853981633974483 - t && angle <= 2.356194490192345 + t) {
+        if (angle >= M_PI / 4.0 - t && angle <= 3.0 * M_PI / 4.0 + t) {
             *button |= up;
         }
-        if (angle > 2.356194490192345 - t) {
+        if (angle > 3.0 * M_PI / 4.0 - t) {
             *button |= left;
         }
     }

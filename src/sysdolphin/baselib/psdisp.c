@@ -569,9 +569,9 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
         }
         if (gen_fabsf(dy) < 1.17549435e-38f) {
                           if (-dx >= 0.0f) {
-                angle = 1.5707963705062866f;
+                angle = 1.5707964f;
             } else {
-                angle = -1.5707963705062866f;
+                angle = -1.5707964f;
             }
         } else {
             angle = atan2(-dx, dy);
@@ -811,9 +811,9 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
         }
         if (gen_fabsf(dy) < 1.17549435e-38f) {
             if (dx >= 0.0f) {
-                angle = 1.5707963705062866f;
+                angle = 1.5707964f;
             } else {
-                angle = -1.5707963705062866f;
+                angle = -1.5707964f;
             }
         } else {
             angle = atan2(dx, dy);

@@ -136,12 +136,12 @@ void fightCamOrbit(FightCam *cam, f32 stickX, f32 stickY) {
         }
         PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) &axis);
         PSVECNormalize((Vec *) &axis, (Vec *) &axis);
-        PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.01745329238474369f * delta);
+        PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.017453292f * delta);
         PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
         PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, (Vec *) &diff);
         dist = PSVECMag((Vec *) &diff);
         delta = dist;
-        PSMTXRotAxisRad(mtx, (Vec *) &up, 0.01745329238474369f * (4.0f * stickX));
+        PSMTXRotAxisRad(mtx, (Vec *) &up, 0.017453292f * (4.0f * stickX));
         PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
         PSVECScale((Vec *) &dir, (Vec *) &dir, delta);
         PSVECSubtract((Vec *) &cam->at, (Vec *) &dir, (Vec *) &cam->eye);
@@ -193,7 +193,7 @@ static inline f32 camGetFovRad(FightCam *cam) {
 
 /* Widen the field of view by deg degrees, within limits. */
 static void camAddFov(FightCam *cam, f32 deg) {
-    cam->fov += (s32) (182.04444885253906f * deg) * 2;
+    cam->fov += (s32) (182.04445f * deg) * 2;
     if (cam->fov < 0x444) {
         cam->fov = 0x444;
     }
@@ -978,12 +978,12 @@ void fightCamApply(void *cobj, void *eye, void *at, s32 roll, s32 fov, f32 rate)
     b.y += dp->y;
     b.z += dp->z;
     if (a.x == b.x && a.y == b.y && a.z == b.z) {
-        a.y += 0.010000000149011612;
+        a.y += 0.1f * 0.1;
     }
     HSD_CObjSetEyePosition(cobj, (Vec *) &a);
     HSD_CObjSetInterest(cobj, (Vec *) &b);
     t = HSD_CObjGetRoll(cobj);
-    HSD_CObjSetRoll(cobj, rate * (9.58738019107841e-05f * roll - t) + t);
+    HSD_CObjSetRoll(cobj, rate * (9.58738e-05f * roll - t) + t);
     t = HSD_CObjGetFov(cobj);
     HSD_CObjSetFov(cobj, rate * (0.0054931640625f * (fov / 2) - t) + t);
 }
@@ -1017,12 +1017,12 @@ void fightCamApplyZoom(void *cobj, void *eye, void *at, s32 roll, s32 fov, f32 r
     b.y += dp->y;
     b.z += dp->z;
     if (a.x == b.x && a.y == b.y && a.z == b.z) {
-        a.y += 0.010000000149011612;
+        a.y += 0.1f * 0.1;
     }
     HSD_CObjSetEyePosition(cobj, (Vec *) &a);
     HSD_CObjSetInterest(cobj, (Vec *) &b);
     t = HSD_CObjGetRoll(cobj);
-    HSD_CObjSetRoll(cobj, rate * (9.58738019107841e-05f * roll - t) + t);
+    HSD_CObjSetRoll(cobj, rate * (9.58738e-05f * roll - t) + t);
     dist = PSVECDistance((Vec *) eye, (Vec *) at);
     if (dist > 45.0) {
         fov = 0x471C;

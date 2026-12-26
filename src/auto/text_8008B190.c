@@ -40,7 +40,7 @@ static inline void vecScale_8008C154(Vec *v, f32 s) {
 
 /* Field of view in radians. */
 static inline f32 debugCam_getFovRad(DebugCam *cam) {
-    return 0.01745329238474369f * cam->fov;
+    return 0.017453292f * cam->fov;
 }
 
 void versusTestInit(void) {
@@ -302,10 +302,10 @@ void versusTestCamOrbit(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
         }
         PSVECCrossProduct(&up, &dir, &axis);
         PSVECNormalize(&axis, &axis);
-        PSMTXRotAxisRad(mtx, &axis, 0.01745329238474369f * delta);
+        PSMTXRotAxisRad(mtx, &axis, 0.017453292f * delta);
         PSMTXMultVec(mtx, &dir, &dir);
         delta = versusTestCamGetDist(cam);
-        PSMTXRotAxisRad(mtx, &up, 0.01745329238474369f * (4.0f * dx));
+        PSMTXRotAxisRad(mtx, &up, 0.017453292f * (4.0f * dx));
         PSMTXMultVec(mtx, &dir, &dir);
         PSVECScale(&dir, &dir, delta);
         PSVECSubtract(&cam->interest, &dir, &cam->eye);

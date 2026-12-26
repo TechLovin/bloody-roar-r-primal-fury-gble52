@@ -1,5 +1,6 @@
 /* 0x80096D34-0x800A3C58. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "math.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_80007778.h"
@@ -538,8 +539,8 @@ void testCamInput(HSD_GObj *gobj, s32 flip) {
         case 1: stick.y *= -1.0f; break;
         case 2: stick.x *= -1.0f; break;
         }
-        a->yaw += 0.05235987755982988 * stick.x;
-        a->pitch -= 0.05235987755982988 * stick.y;
+        a->yaw += M_PI / 60.0 * stick.x;
+        a->pitch -= M_PI / 60.0 * stick.y;
         if (a->pitch < -1.5533431f) a->pitch = -1.5533431f;
         if (a->pitch > 1.5533431f) a->pitch = 1.5533431f;
         a->dist -= 0.025f * (a->dist * (trigger.y - trigger.x));

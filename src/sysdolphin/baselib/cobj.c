@@ -165,7 +165,7 @@ s32 setupTopHalfCamera(HSD_CObj *cobj) {
     switch (cobj->projection_type) {
     case PROJ_PERSPECTIVE:
         type = GX_PERSPECTIVE;
-        top = cobj->near * tanf(0.01745329238474369 * (0.5 * cobj->projection_param.perspective.fov));
+        top = cobj->near * tanf(0.017453292f * (0.5 * cobj->projection_param.perspective.fov));
         right = cobj->projection_param.perspective.aspect;
         scale = 1.0f - 2.0f * t;
         bottom = top * scale;
@@ -216,7 +216,7 @@ s32 setupBottomHalfCamera(HSD_CObj *cobj) {
     switch (cobj->projection_type) {
     case PROJ_PERSPECTIVE:
         type = GX_PERSPECTIVE;
-        top = cobj->near * tanf(0.01745329238474369 * (0.5 * cobj->projection_param.perspective.fov));
+        top = cobj->near * tanf(0.017453292f * (0.5 * cobj->projection_param.perspective.fov));
         right = cobj->projection_param.perspective.aspect;
         scale = -1.0f + 2.0f * t;
         bottom = top * scale;
