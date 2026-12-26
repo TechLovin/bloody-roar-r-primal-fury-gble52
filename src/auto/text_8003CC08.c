@@ -437,7 +437,7 @@ void chrFree(Chr *obj) {
 
 /* gameGetChr (another file) is expanded in place here, so it was probably an inline in a header. GUESS */
 static inline s32 gameGetChrInline(s32 arg0) {
-    return ((s32 *)((u8 *)&gameWork + 0x668))[arg0];
+    return (s32) gameWork.chrs[arg0];
 }
 
 s32 chrFindOther(Chr *arg0, s32 arg1) {
@@ -445,8 +445,8 @@ s32 chrFindOther(Chr *arg0, s32 arg1) {
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
-        u32 p = ((u32 *)&gameWork)[0x19A + i];
-        if (p != 0 && (u32) arg0 != p && (*(u32 *)p & 1)) {
+        Chr *p = gameWork.chrs[i];
+        if (p != NULL && arg0 != p && (p->chrState & 1)) {
             if (arg1 == 0 || ++cnt >= arg1) {
                 res = gameGetChrInline(i);
                 break;
@@ -461,8 +461,8 @@ s32 chrFindAttacker(Chr *arg0, s32 arg1) {
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
-        u32 p = ((u32 *)&gameWork)[0x19A + i];
-        if (p != 0 && (u32) arg0 != p && (*(u32 *)p & 1) && (u32) arg0 == ((u32 *)p)[0x38 / 4]) {
+        Chr *p = gameWork.chrs[i];
+        if (p != NULL && arg0 != p && (p->chrState & 1) && arg0 == p->enemy) {
             if (arg1 == 0 || ++cnt >= arg1) {
                 res = gameGetChrInline(i);
                 break;

@@ -9,6 +9,19 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/lobj.h"
 
+/* User data of a test camera; the view turns round the camera's point of interest. */
+typedef struct TestCam {
+    /* 0x00 */ s16 mode; /* 0: turn, 1: move */
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ s16 no;
+    /* 0x06 */ u16 flags; /* 1: not selected, 2: takes the point of interest from cobj */
+    /* 0x08 */ f32 pitch;
+    /* 0x0C */ f32 yaw;
+    /* 0x10 */ f32 dist;
+    /* 0x14 */ u8 pad14[0xC];
+    /* 0x20 */ HSD_CObj *cobj;
+} TestCam; /* size: 0x24 */
+
 /* The start of every menu of the test programs. Each menu has its own struct, which names the fields it uses. */
 typedef struct TestMenu {
     /* 0x00 */ s32 state;

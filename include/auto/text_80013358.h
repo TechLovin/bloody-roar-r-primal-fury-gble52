@@ -24,6 +24,7 @@ s32 fogFreeAll(void);
 void fogGXProc(HSD_GObj *gobj, u32 unused1);
 void fogOn(void);
 void fogOff(void);
-s32 modelCountAnims(void *arg0);
+struct Model;
+s32 modelCountAnims(struct Model *model);
 
 #endif

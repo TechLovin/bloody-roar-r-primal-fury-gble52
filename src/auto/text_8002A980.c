@@ -460,7 +460,7 @@ void chrTrailParticle(Chr *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 pad[2];
     ChrTrailParticle *e;
     FxTrailParticle *r;
-    u8 *p;
+    Vec *p;
     if (arg0->formFlags & 8) {
         e = &chrTrailBeastParticles[arg0->type];
     } else {
@@ -481,19 +481,19 @@ void chrTrailParticle(Chr *arg0, s32 arg1, s32 arg2, s32 arg3) {
         switch (arg1) {
         case 0xE:
         case 0xA:
-            p = (u8 *) chrTrailHandPos[arg0->type];
+            p = chrTrailHandPos[arg0->type];
             break;
         case 0x2D:
         case 0x33:
-            p = (u8 *) chrTrailFootPos[arg0->type];
+            p = chrTrailFootPos[arg0->type];
             break;
         default:
-            p = (u8 *) chrTrailHandPos;
+            p = chrTrailHandPos[0];
             break;
         }
-        r->pos.x = *(f32 *)(p + 0xC);
-        r->pos.y = *(f32 *)(p + 0x10);
-        r->pos.z = *(f32 *)(p + 0x14);
+        r->pos.x = p[1].x;
+        r->pos.y = p[1].y;
+        r->pos.z = p[1].z;
         {
             s16 a = e->genBank;
             if (a != 0) {

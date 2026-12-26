@@ -86,7 +86,7 @@ typedef struct Model {
     /* 0x004 */ ModelLink link; /* in modelList */
     /* 0x010 */ ModelLink children; /* the head of the list, or a child's own link */
     /* 0x01C */ Asset *asset;
-    /* 0x020 */ void *desc; /* the asset's entry it was made from */
+    /* 0x020 */ struct ModelDesc *desc; /* the asset's entry it was made from */
     /* 0x024 */ s16 *jointTable; /* the count, then the number of the JObj of each joint */
     /* 0x028 */ s16 *dobjTable; /* the same for the DObjs */
     /* 0x02C */ HSD_GObj *gobj;

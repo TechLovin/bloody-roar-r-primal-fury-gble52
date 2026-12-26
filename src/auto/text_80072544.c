@@ -484,7 +484,7 @@ u32 *scrOpGObj(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 26:
         p = scrGetOperand(script, thread, &a, p);
-        *(u64 *)(*a + 0x20) = *(u64 *)p;
+        ((HSD_GObj *) *a)->gxlink_prios = *(u64 *)p;
         p += 2;
         break;
     case 30:
@@ -1951,7 +1951,7 @@ u32 *scrOpAnim(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 1:
         p = scrGetOperand(script, thread, &a, p);
-        r = modelCountAnims((void *) *a);
+        r = modelCountAnims((Model *) *a);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;

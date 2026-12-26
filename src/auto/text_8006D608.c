@@ -389,13 +389,13 @@ u32 *scrOpTask(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 8:
         p = scrGetOperand(script, thread, &a, p);
-        r = *(s32 *)(*a + 0x18);
+        r = (s32) ((ScrTask *) *a)->script.threads;
         thread->result = r;
         thread->cond = r;
         break;
     case 9:
         p = scrGetOperand(script, thread, &a, p);
-        r = *(s32 *)(*a + 0x34);
+        r = (s32) ((ScrMain *) *a)->task;
         thread->result = r;
         thread->cond = r;
         break;

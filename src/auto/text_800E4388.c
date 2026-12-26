@@ -535,33 +535,33 @@ void *fxBoltAddBranch(FxBolt *owner, FxBoltBranch *parent, FxBoltParam *param) {
     return bolt;
 }
 
-void fxBoltRemoveBranch(void *arg0) {
-    void **e;
-    void **prev;
+void fxBoltRemoveBranch(FxBoltBranch *bolt) {
+    ListNode *e;
+    ListNode *prev;
+    ListNode *next;
     void **ent;
-    void **next;
-    void **h;
-    void **n;
-    n = ((void ***)arg0)[8];
-    while ((e = (void **)n[0]) != (void **)1) {
-        prev = (void **)e[1];
-        next = (void **)e[2];
-        ent = e - 1;
-        prev[2] = next;
-        next[1] = prev;
-        h = (void **) fxBoltEntryPool;
-        ent[0] = *h;
-        *h = ent;
-        n = (void **)n[2];
+    void **pool;
+    ListNode *n;
+    n = (ListNode *) bolt->points;
+    while ((e = n->item) != LIST_END) {
+        prev = e->prev;
+        next = e->next;
+        ent = (void **) e - 1;
+        prev->next = next;
+        next->prev = prev;
+        pool = (void **) fxBoltEntryPool;
+        ent[0] = *pool;
+        *pool = ent;
+        n = n->next;
     }
-    prev = ((void ***)arg0)[2];
-    next = ((void ***)arg0)[3];
-    ent = (void **)arg0 - 1;
-    prev[2] = next;
-    next[1] = prev;
-    h = (void **) fxBoltPool;
-    ent[0] = *h;
-    *h = ent;
+    prev = bolt->node.prev;
+    next = bolt->node.next;
+    ent = (void **) bolt - 1;
+    prev->next = next;
+    next->prev = prev;
+    pool = (void **) fxBoltPool;
+    ent[0] = *pool;
+    *pool = ent;
 }
 
 void fxBoltUpdateBranch(void *arg0) {

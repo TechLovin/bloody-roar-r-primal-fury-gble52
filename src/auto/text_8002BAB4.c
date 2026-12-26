@@ -14,9 +14,6 @@
 #include "game/d_put.h"
 #include "string.h"
 
-#define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
-
-
 /* Restart the HUD object in the variable `obj` on animation `anim`. */
 #define HUD_SET_ANIM(obj, anim) \
     do { \
@@ -81,7 +78,7 @@ void *hudCreate(s32 arg0, s32 arg1) {
 }
 
 
-#define CHK5(o) if (gameWork.fight->step != 5) FLD(o, 4, u32) &= ~0x10000
+#define CHK5(o) if (gameWork.fight->step != 5) (o)->flags &= ~0x10000
 
 s32 hudTask(Hud *hud, u32 msg) {
     s32 v = gameWork.fight->step;

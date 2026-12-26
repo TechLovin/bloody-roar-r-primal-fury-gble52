@@ -3,49 +3,48 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/hash.h"
 
-void *HashSearchEntry(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
-    void **p;
-    void **q;
-    void **first;
-    p = (void **)(*(char **)((char *)arg0 + 4) + arg1 * 4);
-    first = (void **)*p;
-    if (first == 0) {
-        return 0;
+HSD_HashEntry *HashSearchEntry(HSD_Hash *hash, u32 idx, void *key, HSD_HashEntry ***link) {
+    HSD_HashEntry **p;
+    HSD_HashEntry **q;
+    HSD_HashEntry *entry;
+    HSD_HashEntry *first;
+    p = &hash->table[idx];
+    first = *p;
+    if (first == NULL) {
+        return NULL;
     }
-    if (arg3 != 0) {
+    if (link != NULL) {
         q = p;
-        while (*q != 0) {
-            if ((*(s32 (**)(void *, void *, s32))(*(char **)arg0 + 0x40))(arg0, ((void **)*q)[1], arg2) == 0) {
-                *arg3 = q;
+        while (*q != NULL) {
+            if (hash->info->compare(hash, (*q)->key, key) == 0) {
+                *link = q;
                 return *q;
             }
-            q = (void **)*q;
+            q = &(*q)->next;
         }
     } else {
-        q = first;
-        while (q != 0) {
-            if ((*(s32 (**)(void *, void *, s32))(*(char **)arg0 + 0x40))(arg0, q[1], arg2) == 0) {
-                return q;
+        entry = first;
+        while (entry != NULL) {
+            if (hash->info->compare(hash, entry->key, key) == 0) {
+                return entry;
             }
-            q = (void **)*q;
+            entry = entry->next;
         }
     }
-    return 0;
+    return NULL;
 }
 
-s32 HSD_HashSearch(void *arg0, s32 arg1, s32 *arg2) {
+s32 HSD_HashSearch(HSD_Hash *hash, void *key, s32 *found) {
     u32 idx;
-    s32 *r;
-    idx = ((u32 (*)(void *))(*(void ***)arg0)[0x3C / 4])(arg0);
-    if (idx >= *(u32 *)((char *)arg0 + 8)) {
-        __assert("hash.c", 0x71, "idx < hash->table_size");
+    HSD_HashEntry *entry;
+    idx = hash->info->hash(hash, key);
+    HSD_ASSERT("hash.c", 0x71, idx < hash->table_size);
+    entry = HashSearchEntry(hash, idx, key, NULL);
+    if (found != NULL) {
+        *found = entry != NULL;
     }
-    r = (s32 *)HashSearchEntry(arg0, idx, arg1, 0);
-    if (arg2 != 0) {
-        *arg2 = r != 0;
-    }
-    if (r != 0) {
-        return r[2];
+    if (entry != NULL) {
+        return entry->data;
     }
     return 0;
 }

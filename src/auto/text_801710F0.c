@@ -69,36 +69,36 @@ void motionCompStats10(s32* out, s32* avg, s32* range, u8* a, s32 stride);
 void motionCompStats11(s32* out, s32* avg, s32* range, u8* a, s32 stride);
 
 /* decoders of a line's block, by its type */
-static void (*ipicLineDecFuncs[16])(void *, u8 *, s32, void *) = {
-    (void *) ipicWeightImBlock,
-    (void *) ipicAot1Block,
-    (void *) ipicAotSumBlock,
-    (void *) ipicAotSumBlock,
-    (void *) ipicAotSumBlock,
-    (void *) ipicAotSumBlock,
-    (void *) ipicOrgBlock,
-    (void *) ipicAotSumBlock,
-    (void *) ipicDcBlock,
-    (void *) ipicAotSumBlock,
-    (void *) ipicAotSumBlock,
-    (void *) ipicAotSumBlock,
-    (void *) ipicAotSumBlock,
-    (void *) ipicAotSumBlock,
-    (void *) ipicAotSumBlock,
-    (void *) ipicAotSumBlock,
+static void (*ipicLineDecFuncs[16])(SeqWork *, u8 *, s32, BlockCursor *) = {
+    ipicWeightImBlock,
+    ipicAot1Block,
+    ipicAotSumBlock,
+    ipicAotSumBlock,
+    ipicAotSumBlock,
+    ipicAotSumBlock,
+    ipicOrgBlock,
+    ipicAotSumBlock,
+    ipicDcBlock,
+    ipicAotSumBlock,
+    ipicAotSumBlock,
+    ipicAotSumBlock,
+    ipicAotSumBlock,
+    ipicAotSumBlock,
+    ipicAotSumBlock,
+    ipicAotSumBlock,
 };
 /* motion compensation, by the half-pixel bits of the vector */
-static void (*motionCompFuncs[4])(s32, s32, s32, s32) = {
-    (void *) _MotionComp_00,
-    (void *) _MotionComp_01,
-    (void *) _MotionComp_10,
-    (void *) _MotionComp_11,
+static void (*motionCompFuncs[4])(u8 *, s32, u8 *, s32) = {
+    _MotionComp_00,
+    _MotionComp_01,
+    _MotionComp_10,
+    _MotionComp_11,
 };
-static void (*motionCompStatsFuncs[4])(s32 *, s32 *, s32 *, s32, s32) = {
-    (void *) motionCompStats00,
-    (void *) motionCompStats01,
-    (void *) motionCompStats10,
-    (void *) motionCompStats11,
+static void (*motionCompStatsFuncs[4])(s32 *, s32 *, s32 *, u8 *, s32) = {
+    motionCompStats00,
+    motionCompStats01,
+    motionCompStats10,
+    motionCompStats11,
 };
 /* the two other types, by the present one */
 static const s32 otherTypes[2][3] = {{1, 2, 0}, {2, 0, 1}};
@@ -1227,7 +1227,7 @@ void prediAotBlock0(SeqWork *ctx, u8 *dst, s32 src, s32 stride, s32 unused1, u16
     s32 scale;
     u8 *t;
 
-    motionCompStatsFuncs[sel](q, &b, &c, src, stride);
+    motionCompStatsFuncs[sel](q, &b, &c, (u8 *) src, stride);
     shift = ctx->dcShift;
     base = BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale << shift;
     scale = hvqm4McdivTable[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
@@ -1331,7 +1331,7 @@ void PrediAotBlock(SeqWork *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest
     } else {
         avg = ReadNestMulti(ctx, w, cnt - 1, nest, nestStride, plane);
     }
-    motionCompStatsFuncs[sel](q, &b, &c, src, stride);
+    motionCompStatsFuncs[sel](q, &b, &c, (u8 *) src, stride);
     shift = ctx->dcShift;
     base = (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale << shift) - avg;
     scale = hvqm4McdivTable[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);

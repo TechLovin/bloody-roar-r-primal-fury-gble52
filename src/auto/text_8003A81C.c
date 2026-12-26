@@ -123,10 +123,10 @@ s32 inputCheckGuard(Chr *p, s32 arg1) {
 }
 
 void inputResetGuard(Chr *p) {
-    char *q = (char *) &p->input;
+    ChrInput *q = &p->input;
     s32 flags = p->actionFlags;
     if (!(flags & 0x400000)) {
-        *(s32 *)(q + 0x84) = 0;
+        q->count = 0;
     }
 }
 

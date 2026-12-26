@@ -261,35 +261,35 @@ ScrTask *scrCreateFromFirst(s32 code, s32 offset, s32 list, s32 arg) {
 
 ScrTask *scrCreate(s32 path, s32 list, s32 arg) {
     ScrTask *p = (ScrTask *)taskCreate(list, scrTask, sizeof(ScrTask));
-    char *q;
+    Asset *q;
     if (p == NULL) {
         return NULL;
     }
     p->state = 0;
     p->arg = arg;
-    q = (char *) assetLoad(path, 0x10);
+    q = assetLoad(path, 0x10);
     if (q == NULL) {
         taskDelete(p);
         return NULL;
     }
-    scrInit(p, *(s32 *)(q + 0x3C), (s32)q, 0);
+    scrInit(p, q->sequence, (s32)q, 0);
     return p;
 }
 
 ScrTask *scrCreateFirst(s32 path, s32 list, s32 arg) {
     ScrTask *p = (ScrTask *)taskCreateFirst(list, scrTask, sizeof(ScrTask));
-    char *q;
+    Asset *q;
     if (p == NULL) {
         return NULL;
     }
     p->state = 0;
     p->arg = arg;
-    q = (char *) assetLoad(path, 0x10);
+    q = assetLoad(path, 0x10);
     if (q == NULL) {
         taskDelete(p);
         return NULL;
     }
-    scrInit(p, *(s32 *)(q + 0x3C), (s32)q, 0);
+    scrInit(p, q->sequence, (s32)q, 0);
     return p;
 }
 

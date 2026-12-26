@@ -1467,7 +1467,7 @@ u32 inputMapMirror(Chr *s, Chr *arg1, s32 arg2) {
 
 void testCamGXProc(HSD_GObj *gobj, u32 unused1) {
     s32 pad[2];
-    if (!(*(u16 *)((char *) gobj->user_data + 6) & 1)) {
+    if (!(((TestCam *) gobj->user_data)->flags & 1)) {
         HSD_StateInvalidate(-1);
         if (HSD_CObjSetCurrent(gobj->hsd_obj) != 0) {
             gobjRunGXLinks(gobj, 7);

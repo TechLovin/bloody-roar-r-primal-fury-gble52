@@ -663,12 +663,12 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
     case 14: {
         f32 best;
         f32 d;
-        u8 *n;
+        FightCam *cam;
         Chr *bestObj;
         Chr *c;
         Model *o;
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        n = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30);
+        cam = gameWork.fight->camera;
         o = (Model *)*a;
         w[0] = o->joints[*b].jobj->mtx[0][3];
         w[1] = o->joints[*b].jobj->mtx[1][3];
@@ -691,10 +691,10 @@ u32 *scrOpStage(Script *script, ScrThread *thread, u32 *p) {
                 bestObj = c;
             }
         }
-        if (n != 0) {
-            v[0] = *(f32 *)(n + 0xB0);
+        if (cam != NULL) {
+            v[0] = cam->at.x;
             v[1] = 0.0f;
-            v[2] = *(f32 *)(n + 0xB8);
+            v[2] = cam->at.z;
             d = PSVECDistance((Vec *) w, (Vec *) v);
             d += 30.0;
             if (best > d) {

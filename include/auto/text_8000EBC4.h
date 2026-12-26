@@ -6,6 +6,7 @@
 #include "auto/text_80007778.h"
 #include "sysdolphin/baselib/archive.h"
 #include "sysdolphin/baselib/fog.h"
+#include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/lobj.h"
 
 typedef struct LightSetDesc {
@@ -13,15 +14,22 @@ typedef struct LightSetDesc {
     /* 0x04 */ HSD_LightAnim **anims;
 } LightSetDesc;
 
+/* one model of a .dat file; the lists of animations end with NULL and may be missing */
+typedef struct ModelDesc {
+    /* 0x00 */ HSD_Joint *joint;
+    /* 0x04 */ HSD_AnimJoint **anims;
+    /* 0x08 */ HSD_MatAnimJoint **matAnims;
+    /* 0x0C */ HSD_ShapeAnimJoint **shapeAnims;
+} ModelDesc;
+
 /* the scene_data symbol of a .dat file */
 typedef struct SceneData {
-    /* 0x00 */ void *models;
+    /* 0x00 */ ModelDesc **models;
     /* 0x04 */ void **cameras;
     /* 0x08 */ LightSetDesc **lights;
     /* 0x0C */ HSD_FogDesc **fogs;
 } SceneData;
 
-/* A loaded file and the data found in it, by file type. */
 /* The files of a particle bank, by their extensions. */
 typedef struct ParticleFiles {
     /* 0x0 */ PsCmdFile *ptl;
@@ -30,6 +38,7 @@ typedef struct ParticleFiles {
     /* 0xC */ void *txf; /* may be missing */
 } ParticleFiles;
 
+/* A loaded file and the data found in it, by file type. */
 typedef struct Asset {
     /* 0x00 */ u32 flags;
     /* 0x04 */ u32 unk4;

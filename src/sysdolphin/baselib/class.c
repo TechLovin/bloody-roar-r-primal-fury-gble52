@@ -299,7 +299,7 @@ void *hsdNew(void *class_info) {
 
 HSD_ClassInfo *hsdSearchClassInfo(char *class_name) {
     if (classInfoHash != NULL) {
-        return (HSD_ClassInfo *) HSD_HashSearch(classInfoHash, (s32) class_name, NULL);
+        return (HSD_ClassInfo *) HSD_HashSearch(classInfoHash, class_name, NULL);
     }
     return NULL;
 }

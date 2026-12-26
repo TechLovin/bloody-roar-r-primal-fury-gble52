@@ -93,15 +93,15 @@ void HSD_DVDInit(void) {
 
 }
 
-u32 *HSD_AllocateXFB(s32 arg0, void *arg1) {
+u32 *HSD_AllocateXFB(s32 arg0, GXRenderModeObj *mode) {
     u32 lo;
     u32 hi;
     u32 size;
     s32 i;
-    if (arg1 == NULL) {
+    if (mode == NULL) {
         return NULL;
     }
-    size = (u16)((((u16 *)arg1)[2] + 0xF) & ~0xF) * ((u16 *)arg1)[4] * 2;
+    size = (u16)((mode->fbWidth + 0xF) & ~0xF) * mode->xfbHeight * 2;
     lo = ((u32) OSGetArenaLo() + 0x1F) & ~0x1F;
     hi = (u32) OSGetArenaHi() & ~0x1F;
     MemReport.xfb = size * arg0;

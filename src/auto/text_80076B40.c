@@ -9,35 +9,6 @@
 
 #define F8 ((w >> 8) & 0xFF)
 
-typedef struct ScrMat {
-    u32 flags;
-    u32 unk4;
-    u8 pad8[8];
-    s32 unk10;
-    u8 pad14[0x10];
-    f32 unk24;
-    f32 unk28;
-    f32 unk2C;
-    f32 unk30;
-    f32 unk34;
-    f32 unk38;
-    f32 unk3C;
-    u8 pad40[0x1A];
-    s16 unk5A;
-    u16 unk5C;
-    s16 unk5E;
-    s16 unk60;
-    s16 unk62;
-    s16 unk64;
-    s16 unk66;
-    s16 unk68;
-    s16 unk6A;
-    u8 pad6C[4];
-    f32 unk70;
-    u8 pad74[8];
-    f32 *unk7C;
-} ScrMat;
-
 static s32 scrAttackPower[2];
 static u32 *lbl_801FF5A8;
 
@@ -57,12 +28,12 @@ static inline s32 scrGetData(Script *vm, u32 offset) {
 }
 
 /* Restart flags of a material animation. */
-static inline void scrSetMatLoop(ScrMat *mat, u8 mode) {
-    mat->unk4 &= ~0x08000000;
+static inline void scrSetMatLoop(BoneSlot *mat, u8 mode) {
+    mat->flags &= ~0x08000000;
     if (mode & 0x10) {
-        mat->unk4 |= 0x1080000;
+        mat->flags |= 0x1080000;
     } else {
-        mat->unk4 |= 0x80000;
+        mat->flags |= 0x80000;
     }
 }
 
@@ -75,8 +46,8 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
     Model *model;
     u32 flags;
     u32 *cur;
-    ScrMat *mat;
-    ScrMat *mats;
+    BoneSlot *mat;
+    BoneSlot *mats;
     f32 *key;
     s32 n;
     s16 value;
@@ -169,65 +140,65 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         break;
     case 11:
         p = scrGetOperand(vm, thread, &a, p);
-        mat = &((ScrMat *) ((Model *)*a)->bones)[p[0]];
-        mat->unk10 = scrGetData(vm, p[1]);
-        mat->unk68 = 0;
-        mat->unk34 = -1.0f;
-        mat->unk38 = 30.0f;
-        mat->unk3C = 1.0f;
+        mat = &((Model *)*a)->bones[p[0]];
+        mat->target = (void *) scrGetData(vm, p[1]);
+        mat->h5C[6] = 0;
+        mat->rot[0] = -1.0f;
+        mat->rot[1] = 30.0f;
+        mat->rot[2] = 1.0f;
         p += 2;
         break;
     case 12:
         p = scrGetTwoOperands(vm, thread, &a, &c, p);
-        *(f32 *)((u8 *)((ScrMat *) ((Model *)*a)->bones) + p[0] * sizeof(ScrMat) + 0x38) = *(f32 *)c;
+        ((BoneSlot *) ((Model *)*a)->bones)[p[0]].rot[1] = *(f32 *)c;
         p += 1;
         break;
     case 13:
         p = scrGetTwoOperands(vm, thread, &a, &c, p);
-        *(f32 *)((u8 *)((ScrMat *) ((Model *)*a)->bones) + p[0] * sizeof(ScrMat) + 0x3C) = *(f32 *)c;
+        ((BoneSlot *) ((Model *)*a)->bones)[p[0]].rot[2] = *(f32 *)c;
         p += 1;
         break;
     case 14:
         p = scrGetOperand(vm, thread, &a, p);
-        mat = &((ScrMat *) ((Model *)*a)->bones)[p[0]];
-        mat->unk66 = scrGetArg(w);
-        mat->unk34 = 0.0f;
+        mat = &((Model *)*a)->bones[p[0]];
+        mat->h5C[5] = scrGetArg(w);
+        mat->rot[0] = 0.0f;
         p += 1;
         break;
     case 18:
         p = scrGetOperand(vm, thread, &a, p);
-        arg = (s16)scrGetArg(w);
-        mats = ((ScrMat *) ((Model *)*a)->bones);
+        arg = (u16)scrGetArg(w);
+        mats = ((Model *)*a)->bones;
         n = (s16)(p[0] >> 16);
-        mats[n].unk5A = 0;
-        mats[n].unk5C = arg;
-        mats[n].unk5E = p[0];
-        mats[n].unk60 = p[1] >> 16;
-        mats[n].unk62 = p[1];
-        mats[n].unk70 = *(f32 *)&p[2];
-        mats[n].flags |= 0x400;
+        mats[n].f5A = 0;
+        mats[n].h5C[0] = arg;
+        mats[n].h5C[1] = p[0];
+        mats[n].h5C[2] = p[1] >> 16;
+        mats[n].h5C[3] = p[1];
+        mats[n].f6C[1] = *(f32 *)&p[2];
+        mats[n].mode |= 0x400;
         p += 3;
         break;
     case 19:
         p = scrGetOperand(vm, thread, &a, p);
-        mat = &((ScrMat *) ((Model *)*a)->bones)[p[0]];
+        mat = &((Model *)*a)->bones[p[0]];
         value = scrGetArg(w);
-        mat->unk7C = (f32 *)scrGetData(vm, p[1]);
+        mat->w7C[0] = scrGetData(vm, p[1]);
         scrSetMatLoop(mat, value);
-        key = mat->unk7C;
-        mat->unk24 = key[0];
-        mat->unk28 = key[1];
-        mat->unk2C = key[2];
-        mat->unk30 = key[3];
+        key = (f32 *) mat->w7C[0];
+        mat->vel[0] = key[0];
+        mat->vel[1] = key[1];
+        mat->vel[2] = key[2];
+        mat->vel[3] = key[3];
         for (n = 0; key[0] >= 0.0f; n++) {
             key += 4;
         }
-        mat->unk5E = 0;
-        mat->unk60 = 0;
-        mat->unk62 = 0;
-        mat->unk64 = 0;
-        mat->unk68 = value & 1;
-        mat->unk6A = n;
+        mat->h5C[1] = 0;
+        mat->h5C[2] = 0;
+        mat->h5C[3] = 0;
+        mat->h5C[4] = 0;
+        mat->h5C[6] = value & 1;
+        mat->h5C[7] = n;
         p += 2;
         break;
     case 20:
@@ -238,9 +209,9 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         break;
     case 21:
         p = scrGetOperand(vm, thread, &a, p);
-        mats = ((ScrMat *) ((Model *)*a)->bones);
-        mats[(s16)(p[0] >> 16)].flags |= 0x40;
-        mats[(s16)(p[0] >> 16)].unk5A = p[0];
+        mats = ((Model *)*a)->bones;
+        mats[(s16)(p[0] >> 16)].mode |= 0x40;
+        mats[(s16)(p[0] >> 16)].f5A = p[0];
         p += 1;
         break;
     case 22:
@@ -254,9 +225,9 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         break;
     case 23:
         p = scrGetOperand(vm, thread, &a, p);
-        mats = ((ScrMat *) ((Model *)*a)->bones);
-        mats[(s16)(p[0] >> 16)].flags |= 0x10;
-        mats[(s16)(p[0] >> 16)].unk60 = p[0];
+        mats = ((Model *)*a)->bones;
+        mats[(s16)(p[0] >> 16)].mode |= 0x10;
+        mats[(s16)(p[0] >> 16)].h5C[2] = p[0];
         p += 1;
         break;
     case 40:
@@ -311,10 +282,10 @@ u32 *scrOpFade(Script *vm, ScrThread *thread, u32 *p) {
         break;
     case 0x20:
         if (self != NULL && other != NULL) {
-            ScrMat *mats = (ScrMat *) self->model->bones;
+            BoneSlot *mats = self->model->bones;
             ModelJoint *joints = other->model->joints;
             if (mats != NULL && joints != NULL) {
-                mats[(u16)(p[1] >> 16)].unk10 = (s32) joints[(u16)p[1]].jobj;
+                mats[(u16)(p[1] >> 16)].target = joints[(u16)p[1]].jobj;
             }
         }
         p += 2;

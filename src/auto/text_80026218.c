@@ -273,7 +273,7 @@ void fn_80026594(void) {
         editFoundIndex = -1;
         return;
     }
-    if (((s32 *)p)[3] & 0x80) {
+    if (p->flags & 0x80) {
         editFoundIndex = -1;
         return;
     }

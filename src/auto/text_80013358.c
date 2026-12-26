@@ -2,6 +2,7 @@
 #include "common.h"
 #include "auto/text_8000A300.h"
 #include "auto/text_8000EBC4.h"
+#include "auto/text_80010120.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80096D34.h"
 #include "sysdolphin/baselib/fog.h"
@@ -29,7 +30,7 @@ HSD_LObj *lightCreate(void *model, s32 index) {
     LightSetDesc **lights;
     s32 pad[2];
 
-    asset = *(Asset **) ((u8 *) model + 0x1C);
+    asset = ((Model *) model)->asset;
     if (asset == NULL) {
         return NULL;
     }
@@ -248,7 +249,7 @@ HSD_LObj *lightCreateSpot(void) {
 }
 
 HSD_Fog *fogCreate(void *model, s32 unused1) {
-    Asset *asset = *(Asset **) ((u8 *) model + 0x1C);
+    Asset *asset = ((Model *) model)->asset;
     HSD_FogDesc **descs;
     HSD_Fog *fog;
     if (asset == NULL) {
@@ -330,9 +331,9 @@ void fogOff(void) {
     HSD_FogSet(NULL);
 }
 
-s32 modelCountAnims(void *arg0) {
-    u32 **t = *(u32 ***)((char *)arg0 + 0x20);
-    if (t[1] != NULL) return cnt80013(t[1]);
-    if (t[2] != NULL) return cnt80013(t[2]);
-    if (t[3] != NULL) return cnt80013(t[3]);
+s32 modelCountAnims(Model *model) {
+    ModelDesc *desc = model->desc;
+    if (desc->anims != NULL) return cnt80013((u32 *) desc->anims);
+    if (desc->matAnims != NULL) return cnt80013((u32 *) desc->matAnims);
+    if (desc->shapeAnims != NULL) return cnt80013((u32 *) desc->shapeAnims);
 }

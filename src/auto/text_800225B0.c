@@ -36,19 +36,16 @@ void cmdClearStates(ComboState *p) {
 }
 
 void cmdClear(Chr *base) {
-    Chr *p;
     int i, j;
     base->comboCount = 0;
     base->comboStep = 0;
     base->bufferedStep = -1;
-    p = base;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 16; j++) {
-            ((s16 *) p)[0x284 + j * 5 + 0] = 0;
-            ((s16 *) p)[0x284 + j * 5 + 1] = 0;
-            ((s16 *) p)[0x284 + j * 5 + 2] = 0;
+            (&base->comboStates[i * 16])[j].pos = 0;
+            (&base->comboStates[i * 16])[j].count = 0;
+            (&base->comboStates[i * 16])[j].input = 0;
         }
-        (s16 *) p += 0x50;
     }
 }
 

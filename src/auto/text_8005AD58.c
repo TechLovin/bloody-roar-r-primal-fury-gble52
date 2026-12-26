@@ -418,7 +418,7 @@ s32 demoTask(s32 *p, u32 arg1) {
         gamePreload(s0, s1, 0, s2, 1, 2);
         fightCreate(0);
         g = (u8 *)&gameWork;
-        *(s32 *)(g + 0x44) = s0;
+        gameWork.stage = s0;
         chrCreate(0, 0x10, s1, 0, 0, 0x4B, 0);
         chrCreate(1, 0x10, s2, 1, 0, 0x4B, 0);
         ((GSt *) g)->chrs[0]->chrFlags |= 2;

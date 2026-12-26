@@ -28,7 +28,6 @@
 #include "stdio.h"
 #include "string.h"
 
-#define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 
 /* The menus. result goes to sysWork.menuResult at the end; pad is the controller that opened the
    menu, negative after a controller error. */

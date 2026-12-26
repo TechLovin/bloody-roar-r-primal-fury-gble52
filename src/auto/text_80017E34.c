@@ -918,11 +918,11 @@ void fn_8001A3A4(ColShape *unused0, f32 *unused1, void *unused2) {
 }
 
 s32 txgLoad(s32 arg0, s32 arg1) {
-    u8 *r = (u8 *)assetLoad(arg0, arg1 | 8);
+    Asset *r = assetLoad(arg0, arg1 | 8);
     if (r == NULL) {
         return 0;
     }
-    return *(s32 *)(r + 0x38);
+    return r->textures;
 }
 
 void txgRelocate(Txg *tbl) {

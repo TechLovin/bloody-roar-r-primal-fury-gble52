@@ -82,16 +82,16 @@ s32 F_Load(s32 arg0, s32 arg1) {
 }
 
 s32 dvdFileLoad(s32 arg0, s32 arg1) {
-    u8 sp10[0x40];
+    DVDFileInfo file;
     s32 temp_r31;
     s32 temp_r30;
     s32 name = arg0;
-    if (DVDOpen((char *) name, (DVDFileInfo *) sp10) == 0) {
+    if (DVDOpen((char *) name, &file) == 0) {
         dbgPanic("\"%s\" file not found\n", name);
     }
-    temp_r31 = (*(s32 *)(sp10 + 0x34) + 0x1F) & ~0x1F;
-    temp_r30 = DVDReadPrio((DVDFileInfo *) sp10, (void *) arg1, temp_r31, 0, 2);
-    DVDClose((DVDFileInfo *) sp10);
+    temp_r31 = (file.length + 0x1F) & ~0x1F;
+    temp_r30 = DVDReadPrio(&file, (void *) arg1, temp_r31, 0, 2);
+    DVDClose(&file);
     aramFileCache(arg0, arg1, temp_r30);
     return temp_r31;
 }

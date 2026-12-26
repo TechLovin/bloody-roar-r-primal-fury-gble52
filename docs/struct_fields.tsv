@@ -244,6 +244,12 @@ gameMenu	36	player		whose values the next three are
 gameMenu	38	disp		named after the texts the menu prints
 gameMenu	3A	mess		named after the texts the menu prints
 gameMenu	3C	touch		named after the texts the menu prints
+hashEntry	0	next		HSD_HashEntry: the search loop of HashSearchEntry; GUESS
+hashEntry	4	key		HSD_HashEntry: the search loop of HashSearchEntry; GUESS
+hashEntry	8	data		HSD_HashEntry: the search loop of HashSearchEntry; GUESS
+hashTable	0	info		HSD_Hash: HashSearchEntry and HSD_HashSearch; the assert names table_size, the rest GUESS
+hashTable	4	table		HSD_Hash: HashSearchEntry and HSD_HashSearch; the assert names table_size, the rest GUESS
+hashTable	8	table_size		HSD_Hash: HashSearchEntry and HSD_HashSearch; the assert names table_size, the rest GUESS
 heap	0	cur		where heapAlloc starts to look
 heap	4	list		the ring's start, not a block
 heap	14	size		heapInit, heapAlloc and heapFree use it
@@ -1452,6 +1458,10 @@ model	104	boneHits	unk104	hit shape sets of the bones; colSetFree frees them
 model	10C	shadowDObj	unk10C	modelUpdateShadows shows it for the shadow and hides the rest
 model	110	shadows	unk110	shadowCreate result
 model	118	shadowIntensities	unk118	argument of shadowRender
+modelDesc	0	joint		ModelDesc: modelCreate loads the joint, modelCountAnims counts the three lists of animations; GUESS
+modelDesc	4	anims		ModelDesc: modelCreate loads the joint, modelCountAnims counts the three lists of animations; GUESS
+modelDesc	8	matAnims		ModelDesc: modelCreate loads the joint, modelCountAnims counts the three lists of animations; GUESS
+modelDesc	C	shapeAnims		ModelDesc: modelCreate loads the joint, modelCountAnims counts the three lists of animations; GUESS
 modelJoint	0	flags	unk0	bits choose how jobjMakeMtx makes the matrix
 modelJoint	4	translate	unk4	set to 0 by the script; jobjMakeMtx copies it to the JObj's translate
 modelJoint	14	scale	unk14	set to 1 by the script

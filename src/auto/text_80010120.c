@@ -214,7 +214,7 @@ Model *modelCreate(void *name, s32 index, s32 flags) {
         return NULL;
     }
     entry = get_list_entry((u32 **) asset->sceneData, index);
-    jobj = HSD_JObjLoadJoint(*(HSD_Joint **) *entry);
+    jobj = HSD_JObjLoadJoint(((ModelDesc *) *entry)->joint);
     tables = (s32 ***) asset->jcv;
     jointTable = NULL;
     dobjTable = NULL;
@@ -235,7 +235,7 @@ Model *modelCreate(void *name, s32 index, s32 flags) {
     model->dobjTable = dobjTable;
     model->flags = 0;
     model->asset = asset;
-    model->desc = (void *) *entry;
+    model->desc = (ModelDesc *) *entry;
     model->gobj = NULL;
     model->jobj = jobj;
     model->count = count;

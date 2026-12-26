@@ -1006,7 +1006,7 @@ int chrChooseAttack(Chr *p, int arg1) {
                     p->jpAtkPriority = -1;
                 }
             } else if (p->actionFlags & 0x800) {
-                if (*(f32 *)(*(u8 **)(*(u8 **)((u8 *) p->model + 0x38) + 0x2C4) + 0x60) > p->groundY + p->jpAtkDist) {
+                if (p->model->joints[3].jobj->mtx[1][3] > p->groundY + p->jpAtkDist) {
                     chrNextCommand = p->jpAtkPriority;
                     p->jpAtkPriority = -1;
                 }

@@ -66,6 +66,8 @@ fxTrailPoints	FxTrailClawItem	include/auto/text_800DB7BC.h	0
 fxViewCam	FxViewCam	include/auto/text_800C5380.h	0
 gameMenu	GameMenu	src/auto/text_8004A6F8.c	0
 gameWork	GSt	include/auto/text_80022F58.h	0
+hashEntry	HSD_HashEntry	include/sysdolphin/baselib/hash.h	0
+hashTable	HSD_Hash	include/sysdolphin/baselib/hash.h	0
 heap	Heap	include/auto/text_80007778.h	0
 heapNode	HeapBlk	include/auto/text_80007778.h	0
 hitList	ColList	include/auto/text_80010120.h	0
@@ -89,6 +91,7 @@ mcTask	McTask	src/game/mc_main.c	0
 mccChannel	MCCChannel	src/dolphin/mcc/mcc.c	0
 mccChannelInfo	MCCChannelInfo	include/dolphin/mcc/mcc.h	0
 menuPage	PadPage	include/auto/text_8005C244.h	0
+modelDesc	ModelDesc	include/auto/text_8000EBC4.h	0
 motBank	MotBank	include/auto/text_80013F24.h	0
 motKeys	MotKeys	include/auto/text_80013F24.h	0
 motTrack	MotTrack	include/auto/text_80013F24.h	0
@@ -160,7 +163,7 @@ stageWork	Stage	include/auto/text_80046AE8.h	0
 sysWork	SysWork	include/auto/text_8000A300.h	0
 task	Task	include/auto/text_80007778.h	0
 testBoneWork	Work99AF8	src/auto/text_80096D34.c	0
-testCam	TestCam	src/auto/text_80096D34.c	0
+testCam	TestCam	include/auto/text_800B083C.h	0
 testJoint	TestJoint	src/auto/text_80096D34.c	0
 testLight	TestLight	src/auto/text_80096D34.c	0
 testMenu	TestMenu	include/auto/text_800B083C.h	0

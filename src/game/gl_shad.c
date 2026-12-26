@@ -403,24 +403,22 @@ void chrClearStatusFlags(Chr *arg0, s32 arg1) {
 }
 
 
-static inline void getObjPos(char *obj, Vec *v) {
-    Vec *pos = (Vec *)(obj + 0x17C);
+static inline void getObjPos(Chr *chr, Vec *v) {
+    Vec *pos = (Vec *) chr->pos;
     v->x = pos->x;
     v->y = pos->y;
     v->z = pos->z;
 }
 
-typedef struct Joint { char pad[0xA8]; char *jobj; char padAC[8]; } Joint;
-
-static inline void getJointPos(char *obj, s32 idx, Vec *v) {
-    f32 (*m)[4] = (f32 (*)[4])((*(Joint **)(obj + 0x38))[idx].jobj + 0x44);
+static inline void getJointPos(Model *model, s32 idx, Vec *v) {
+    MtxPtr m = model->joints[idx].jobj->mtx;
     v->x = m[0][3];
     v->y = m[1][3];
     v->z = m[2][3];
 }
 
-static inline f32 getJointY(char *obj, s32 idx) {
-    return *(f32 *)((*(Joint **)(obj + 0x38))[idx].jobj + 0x60);
+static inline f32 getJointY(Model *model, s32 idx) {
+    return model->joints[idx].jobj->mtx[1][3];
 }
 
 static inline void sendEvent(Chr *p, s32 arg) {
@@ -443,7 +441,7 @@ s32 chrCheckGround(Chr *p) {
 
     was = p->stateFlags & 0x80000;
     p->stateFlags &= ~0x80000;
-    getJointPos((char *) p->model, 5, &v);
+    getJointPos(p->model, 5, &v);
     v.y += 10.0;
     if (!stageFindGround((f32 *) &v, &out, 0)) {
         ok = 0;
@@ -451,7 +449,7 @@ s32 chrCheckGround(Chr *p) {
     } else {
         best = out;
     }
-    getJointPos((char *) p->model, 3, &v);
+    getJointPos(p->model, 3, &v);
     v.y += 10.0;
     if (!stageFindGround((f32 *) &v, &out, 0)) {
         ok = 0;
@@ -459,7 +457,7 @@ s32 chrCheckGround(Chr *p) {
     } else {
         best = out;
     }
-    getObjPos((char *) p, &v);
+    getObjPos(p, &v);
     v.y += 10.0;
     res = stageFindGround((f32 *) &v, &out, 1);
     if (!(res & 1)) {
@@ -509,7 +507,7 @@ s32 chrCheckGround(Chr *p) {
         if ((p->effectFlags & 0x80000) && !(old0 & 0x20000) && (old0 & 0x40000)) {
             fn_8001C1B8(p, 0x40, 0);
         }
-        if ((!(p->stateFlags & 0x80) || getJointY((char *) p->model, 3) <= best - 20.0) &&
+        if ((!(p->stateFlags & 0x80) || getJointY(p->model, 3) <= best - 20.0) &&
             !(p->chrFlags & 2)) {
             p->chrState |= 0x10;
             p->damage = -1;

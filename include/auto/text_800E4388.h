@@ -107,7 +107,8 @@ extern Vec chrTrailColoredPos[18][3];
 
 FxBolt *fxBoltCreate(s32 flags, Chr *owner, Txg *tex, MtxPtr posMtx, MtxPtr dirMtx);
 s32 fxBoltTask(FxBolt *fx, u32 msg);
-void fxBoltRemoveBranch(void *arg0);
+struct FxBoltBranch;
+void fxBoltRemoveBranch(struct FxBoltBranch *bolt);
 void fxBoltUpdateBranch(void *arg0);
 void fxBoltSetupGX(s32 arg0);
 void fxBoltGXProc(HSD_GObj *gobj, u32 pass);

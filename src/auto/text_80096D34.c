@@ -71,18 +71,6 @@ typedef struct HitMark {
 static inline s16 Camera_GetFlagID(u32 flags) {
     return (flags & 0xFFFF00) >> 8;
 }
-/* User data of a test camera; the view turns round the camera's point of interest. */
-typedef struct TestCam {
-    /* 0x00 */ s16 mode; /* 0: turn, 1: move */
-    /* 0x02 */ s16 unk2;
-    /* 0x04 */ s16 no;
-    /* 0x06 */ u16 flags; /* 1: not selected, 2: takes the point of interest from cobj */
-    /* 0x08 */ f32 pitch;
-    /* 0x0C */ f32 yaw;
-    /* 0x10 */ f32 dist;
-    /* 0x14 */ u8 pad14[0xC];
-    /* 0x20 */ HSD_CObj *cobj;
-} TestCam; /* size: 0x24 */
 
 /* The other user data the test programs give to their objects; only the last is read. */
 typedef struct TestLight {
@@ -1072,7 +1060,7 @@ void testModelLoad(u8 arg0, s32 arg1, u32 arg2) {
     HSD_GObj *n29;
     s32 n28;
     SceneData *scene;
-    HSD_Joint ***arr;
+    ModelDesc **arr;
     Asset *t;
 
     t = assetLoad(arg1, 1);
@@ -1080,7 +1068,7 @@ void testModelLoad(u8 arg0, s32 arg1, u32 arg2) {
     scene = t->sceneData;
     arr = scene->models;
     for (i = 0; i < ptrListCount((u32 **) scene); i++) {
-        n28 = objListLoadJObj(*arr[i]);
+        n28 = objListLoadJObj(arr[i]->joint);
         n29 = GObj_Create(0x8000, 0x1E, 0x80);
         gobjSetObj(n29, gobjKindJObj, (void *) n28);
         if (arg2 == 0) {
