@@ -108,10 +108,6 @@ typedef struct TestModel {
     /* 0x18 */ HSD_DObj **dobjs;
 } TestModel; /* size: 0x1C */
 
-static inline HSD_DObj *dobjGetNext(HSD_DObj *dobj) {
-    return dobj ? dobj->next : NULL;
-}
-
 /* debug report, compiled out in this build: only the arguments are evaluated */
 #define MODEL_REPORT (void)
 
@@ -385,16 +381,6 @@ static f32 testPrimY = 240.0f;
 static u16 testPrimSize = 0x80;
 
 
-
-static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
-    GXWGFifo.f32 = x;
-    GXWGFifo.f32 = y;
-    GXWGFifo.f32 = z;
-}
-
-static inline void GXColor1u32_(u32 c) {
-    GXWGFifo.u32 = c;
-}
 
 /* Memory card debug menu: testCardTask runs it, testCardMenuDraw draws it. */
 typedef struct CardMenu {
@@ -1112,7 +1098,7 @@ void testModelInitData(HSD_GObj *gobj, TestModel *data) {
         DCInvalidateRange(data->dobjs, data->count * 4);
         for (cnt = i = 0; i < n; i++) {
             jobjCountReset();
-            for (p = HSD_JObjGetDObj(jobjFindNth(jobj, i, 0)); p != NULL; p = dobjGetNext(p)) {
+            for (p = HSD_JObjGetDObj(jobjFindNth(jobj, i, 0)); p != NULL; p = HSD_DObjGetNext(p)) {
                 if (cnt >= data->count) {
                     /* GUESS: a report that the list is full; without one, blt + b becomes a single bge */
                     MODEL_REPORT(i);
@@ -1401,10 +1387,6 @@ typedef struct TestBoneWork {
     /* 0x18 */ s32 unk18[4];
 } TestBoneWork; /* size 0x28 */
 
-static inline HSD_JObj *JObj_GetChild(HSD_JObj *jobj) {
-    return jobj == NULL ? NULL : jobj->child;
-}
-
 static inline HSD_JObj *getJointObj(ModelJoint *joints, s32 index) {
     return joints[index].jobj;
 }
@@ -1520,7 +1502,7 @@ s32 testBoneTask(TestBoneWork *arg0, u32 arg1) {
                 void *mtx = jobjGetMtx(jobj);
                 MtxPtr envelopeMtx = jobj->envelopemtx;
                 dbgSetPos(0x10, 0xF0, 0);
-                jobjGetMtx(JObj_GetChild(jobj));
+                jobjGetMtx(HSD_JObjGetChild(jobj));
                 if (envelopeMtx != NULL && bones[arg0->joint].parent != 0) {
                     dbgDrawAxes(NULL, mtx, 1.0f);
                     if (padAll.pressed & 0x10) {
@@ -2122,26 +2104,18 @@ s32 testCardDrawBanner(s32 arg0, s32 arg1, s32 arg2, CARDStat *stat) {
     GXLoadPosMtxImm(sp4C, 0, temp_f1, temp_f2);
     GXSetCurrentMtx(0);
     GXBegin(0x80, 0, 4);
-    *(s8 *)0xCC008000 = -0x60;
-    *(s8 *)0xCC008000 = -0x20;
-    *(s32 *)0xCC008000 = -1;
-    *(u8 *)0xCC008000 = 0;
-    *(u8 *)0xCC008000 = 0;
-    *(u8 *)0xCC008000 = 0x5F;
-    *(s8 *)0xCC008000 = -0x20;
-    *(s32 *)0xCC008000 = -1;
-    *(u8 *)0xCC008000 = 0x80;
-    *(u8 *)0xCC008000 = 0;
-    *(u8 *)0xCC008000 = 0x5F;
-    *(u8 *)0xCC008000 = 0x1F;
-    *(s32 *)0xCC008000 = -1;
-    *(u8 *)0xCC008000 = 0x80;
-    *(u8 *)0xCC008000 = 0x80;
-    *(s8 *)0xCC008000 = -0x60;
-    *(u8 *)0xCC008000 = 0x1F;
-    *(s32 *)0xCC008000 = -1;
-    *(u8 *)0xCC008000 = 0;
-    *(u8 *)0xCC008000 = 0x80;
+    GXPosition2s8(-0x60, -0x20);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0, 0);
+    GXPosition2s8(0x5F, -0x20);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0x80, 0);
+    GXPosition2s8(0x5F, 0x1F);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0x80, 0x80);
+    GXPosition2s8(-0x60, 0x1F);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0, 0x80);
     return 0;
 }
 
@@ -2196,26 +2170,18 @@ s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CARDStat *stat) {
     GXLoadPosMtxImm(sp50, 0, temp_f1, temp_f2);
     GXSetCurrentMtx(0);
     GXBegin(0x80, 0, 4);
-    *(s8 *)0xCC008000 = -0x20;
-    *(s8 *)0xCC008000 = -0x20;
-    *(s32 *)0xCC008000 = -1;
-    *(u8 *)0xCC008000 = 0;
-    *(u8 *)0xCC008000 = 0;
-    *(u8 *)0xCC008000 = 0x1F;
-    *(s8 *)0xCC008000 = -0x20;
-    *(s32 *)0xCC008000 = -1;
-    *(u8 *)0xCC008000 = 0x80;
-    *(u8 *)0xCC008000 = 0;
-    *(u8 *)0xCC008000 = 0x1F;
-    *(u8 *)0xCC008000 = 0x1F;
-    *(s32 *)0xCC008000 = -1;
-    *(u8 *)0xCC008000 = 0x80;
-    *(u8 *)0xCC008000 = 0x80;
-    *(s8 *)0xCC008000 = -0x20;
-    *(u8 *)0xCC008000 = 0x1F;
-    *(s32 *)0xCC008000 = -1;
-    *(u8 *)0xCC008000 = 0;
-    *(u8 *)0xCC008000 = 0x80;
+    GXPosition2s8(-0x20, -0x20);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0, 0);
+    GXPosition2s8(0x1F, -0x20);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0x80, 0);
+    GXPosition2s8(0x1F, 0x1F);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0x80, 0x80);
+    GXPosition2s8(-0x20, 0x1F);
+    GXColor1u32(0xFFFFFFFF);
+    GXTexCoord2u8(0, 0x80);
     return 0;
 }
 
@@ -3297,12 +3263,12 @@ void testDrawCross(f32 *p, u32 c0, u32 c1, f32 d) {
     GXLoadPosMtxImm(sp30, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
-    GXPosition3f32_(p[0] + d, p[1], p[2]); GXColor1u32_(c0);
-    GXPosition3f32_(p[0] - d, p[1], p[2]); GXColor1u32_(c0);
-    GXPosition3f32_(p[0], p[1] + d, p[2]); GXColor1u32_(c0);
-    GXPosition3f32_(p[0], p[1] - d, p[2]); GXColor1u32_(c0);
-    GXPosition3f32_(p[0], p[1], p[2] + d); GXColor1u32_(c1);
-    GXPosition3f32_(p[0], p[1], p[2] - d); GXColor1u32_(c1);
+    GXPosition3f32(p[0] + d, p[1], p[2]); GXColor1u32(c0);
+    GXPosition3f32(p[0] - d, p[1], p[2]); GXColor1u32(c0);
+    GXPosition3f32(p[0], p[1] + d, p[2]); GXColor1u32(c0);
+    GXPosition3f32(p[0], p[1] - d, p[2]); GXColor1u32(c0);
+    GXPosition3f32(p[0], p[1], p[2] + d); GXColor1u32(c1);
+    GXPosition3f32(p[0], p[1], p[2] - d); GXColor1u32(c1);
 }
 
 void testDrawInterest(HSD_GObj *gobj, u32 pass) {
@@ -3413,7 +3379,6 @@ TestMtx *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
 TestJoint *testJointCallback(u8 arg0, HSD_GObj *arg1) {
     HSD_JObj *jobj;
     TestJoint *data;
-    s32 pad[2];
     switch (arg0) {
     case 0:
         HSD_ObjAllocInit(&testJointAllocData, sizeof(TestJoint), 4);
@@ -3427,7 +3392,7 @@ TestJoint *testJointCallback(u8 arg0, HSD_GObj *arg1) {
             data->unk6 = 0;
             data->unk4 = 0;
             if (arg1 != NULL) {
-                jobj = arg1->hsd_obj;
+                jobj = HSD_GObjGetHSDObj(arg1);
             }
             if (jobj != NULL) {
                 jobjCountReset();
@@ -3447,7 +3412,7 @@ TestJoint *testJointCallback(u8 arg0, HSD_GObj *arg1) {
             data->unk6 = 0;
             data->unk4 = 0;
             if (arg1 != NULL) {
-                jobj = arg1->hsd_obj;
+                jobj = HSD_GObjGetHSDObj(arg1);
             }
             if (jobj != NULL) {
                 jobjCountReset();

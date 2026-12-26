@@ -27,6 +27,7 @@
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
 #include "string.h"
+#include <math.h>
 
 static s32 jobjCountJoints;
 static s32 jobjCountDObjs;
@@ -306,23 +307,10 @@ f32 vecGetYawDeg(Vec *v) {
     return 0.0054931640625f * (f32) mathAtan2(v->x, -v->z);
 }
 
-static inline f32 sqrtf_inline(f32 d) {
-    if (d > 0.0f) {
-        volatile f32 s;
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-        r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-        r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-        s = (f32) ((f64) d * r);
-        d = s;
-    }
-    return d;
-}
-
 void vecDirToAngleDeg(f32 *arg0, f32 *arg1) {
     f32 y = arg1[1];
     arg0[1] = 0.0054931640625f * (f32) mathAtan2(arg1[2], y);
-    arg0[0] = 0.0054931640625f * (f32) mathAtan2(arg1[0], sqrtf_inline(y * y + arg1[2] * arg1[2]));
+    arg0[0] = 0.0054931640625f * (f32) mathAtan2(arg1[0], sqrtf(y * y + arg1[2] * arg1[2]));
     arg0[2] = 0.0f;
     arg0[3] = arg1[3];
 }
@@ -421,22 +409,6 @@ static inline s32 ref_CNT(void *o) {
         return -1;
     }
     return ((HSD_Obj *) o)->ref_count;
-}
-
-static inline HSD_JObj *HSD_JObjGetChild(HSD_JObj *jobj) {
-    return (jobj == NULL) ? NULL : jobj->child;
-}
-
-static inline HSD_JObj *HSD_JObjGetNext(HSD_JObj *jobj) {
-    return (jobj == NULL) ? NULL : jobj->next;
-}
-
-static inline HSD_DObj *HSD_DObjGetNext(HSD_DObj *dobj) {
-    return dobj ? dobj->next : NULL;
-}
-
-static inline HSD_MObj *HSD_DObjGetMObj(HSD_DObj *dobj) {
-    return dobj ? dobj->mobj : NULL;
 }
 
 static inline void reportRefCount(void *o) {
@@ -1453,10 +1425,9 @@ u32 inputMapMirror(Chr *s, Chr *arg1, s32 arg2) {
 }
 
 void testCamGXProc(HSD_GObj *gobj, u32 unused1) {
-    s32 pad[2];
-    if (!(((TestCam *) gobj->user_data)->flags & 1)) {
+    if (!(((TestCam *) HSD_GObjGetUserData(gobj))->flags & 1)) {
         HSD_StateInvalidate(-1);
-        if (HSD_CObjSetCurrent(gobj->hsd_obj) != 0) {
+        if (HSD_CObjSetCurrent(HSD_GObjGetHSDObj(gobj)) != 0) {
             gobjRunGXLinks(gobj, 7);
             HSD_CObjEndCurrent();
             primRender(gobj);

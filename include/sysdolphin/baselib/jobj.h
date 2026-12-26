@@ -2,6 +2,7 @@
 #define SYSDOLPHIN_BASELIB_JOBJ_H
 
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
 #include "dolphin/mtx.h"
 #include "sysdolphin/baselib/aobj.h"
 #include "sysdolphin/baselib/object.h"
@@ -126,5 +127,47 @@ s32 JObjInit(void *self);
 void JObjReleaseChild(HSD_JObj *jobj);
 void JObjRelease(void *self);
 void JObjAmnesia(HSD_ClassInfo *info);
+
+/* The original header had such functions: the assert names it. */
+static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
+    BOOL result;
+    HSD_ASSERT("jobj.h", 0x232, jobj);
+    result = FALSE;
+    if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
+        result = TRUE;
+    }
+    return result;
+}
+
+static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
+    if (jobj == NULL || !HSD_JObjMtxIsDirty(jobj)) {
+        return;
+    }
+    HSD_JObjSetupMatrixSub(jobj);
+}
+
+static inline void HSD_JObjSetMtxDirty(HSD_JObj *jobj) {
+    if (jobj != NULL && !HSD_JObjMtxIsDirty(jobj)) {
+        HSD_JObjSetMtxDirtySub(jobj);
+    }
+}
+
+static inline void HSD_JObjRefThis(HSD_JObj *jobj) {
+    if (jobj != NULL) {
+        iref_INC(jobj);
+    }
+}
+
+static inline HSD_JObj *HSD_JObjGetChild(HSD_JObj *jobj) {
+    return jobj == NULL ? NULL : jobj->child;
+}
+
+static inline HSD_JObj *HSD_JObjGetNext(HSD_JObj *jobj) {
+    return jobj == NULL ? NULL : jobj->next;
+}
+
+static inline HSD_JObj *HSD_JObjGetParent(HSD_JObj *jobj) {
+    return jobj == NULL ? NULL : jobj->parent;
+}
 
 #endif

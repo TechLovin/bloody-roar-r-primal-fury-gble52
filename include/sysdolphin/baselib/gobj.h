@@ -95,6 +95,10 @@ extern u8 gobjKindJObj;
 extern u8 gobjKindLObj;
 extern u8 gobjKindCObj;
 
+static inline void *HSD_GObjGetHSDObj(HSD_GObj *gobj) {
+    return gobj->hsd_obj;
+}
+
 static inline void *HSD_GObjGetUserData(HSD_GObj *gobj) {
     return gobj->user_data;
 }

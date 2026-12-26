@@ -138,7 +138,6 @@ static inline void hudUpdate(Hud *self, Chr *A, Chr *B, HudCombo *p, u32 flag)
             Obj2d *i;
             s32 t;
             s32 v;
-            s32 pad[2];
             if (hp > 99) v = 99; else v = hp;
             if (p->hits != hp) {
                 i = p->unitsDigit;

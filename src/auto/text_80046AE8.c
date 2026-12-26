@@ -24,22 +24,8 @@ static s32 stageCamAngle;
 static HSD_CObj *stageCamCObj;
 static f32 stageFighterDepth;
 
-static inline s32 eobj_check2(HSD_JObj *o) {
-    s32 r;
-    if (o == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    r = 0;
-    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-        r = 1;
-    }
-    return r;
-}
-
 static inline void eobj_setup_matrix(HSD_JObj *o) {
-    if (o != NULL && eobj_check2(o)) {
-        HSD_JObjSetupMatrixSub(o);
-    }
+    HSD_JObjSetupMatrix(o);
 }
 
 static inline MtxPtr stageCenter(Stage **stage) {
@@ -109,10 +95,6 @@ void stageFree(Stage *stage) {
     stage->sets[1] = 0;
     if (stage->sets[2] != 0) { colSetFree(stage->sets[2], &btlHitWork[1]); }
     stage->sets[2] = 0;
-}
-
-static inline f32 fabsf80047BEC(f32 x) {
-    return __fabsf(x);
 }
 
 static inline void set80046D0C(f32 *v, f32 x, f32 y, f32 z) {
@@ -575,7 +557,7 @@ void stageUpdateWalls(Stage *stage, s32 arg1) {
                     e->shakeX *= -0.8f;
                     *py *= -0.8f;
                     *pz *= -0.8f;
-                    if (fabsf80047BEC(e->shakeX) < 0.1 * 0.1f && fabsf80047BEC(e->shakeY) < 0.1 * 0.1f && fabsf80047BEC(e->shakeZ) < 0.1 * 0.1f) {
+                    if (fabsf(e->shakeX) < 0.1 * 0.1f && fabsf(e->shakeY) < 0.1 * 0.1f && fabsf(e->shakeZ) < 0.1 * 0.1f) {
                         e->flags &= ~1;
                         e->shakeX = 0.0f;
                         *py = 0.0f;
@@ -721,7 +703,7 @@ s32 stageCheckBehind(Model *arg0, s32 arg1) {
         return 0;
     }
     if ((o = arg0->joints[arg1].jobj) != NULL) {
-        if (eobj_check2(o)) {
+        if (HSD_JObjMtxIsDirty(o)) {
             HSD_JObjSetupMatrixSub(o);
         }
     }
@@ -868,7 +850,7 @@ s32 stageCheckDir(Model *arg0, s32 arg1, s32 arg2, s32 arg3) {
         return 0;
     }
     if ((o = arg0->joints[arg1].jobj) != NULL) {
-        if (eobj_check2(o)) {
+        if (HSD_JObjMtxIsDirty(o)) {
             HSD_JObjSetupMatrixSub(o);
         }
     }

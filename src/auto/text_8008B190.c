@@ -43,23 +43,6 @@ static inline f32 debugCam_getFovRad(DebugCam *cam) {
     return 0.01745329238474369f * cam->fov;
 }
 
-static inline f32 fabsf_8008BD1C(f32 x) {
-    return __fabsf(x);
-}
-
-static inline f32 sqrt_8008BD1C(f32 d) {
-    volatile f32 y;
-    if (d > 0.0f) {
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        return y;
-    }
-    return d;
-}
-
 void versusTestInit(void) {
     texIdSet((s32)txgLoad((s32) "game/0010.txg", 0x800), 0x6A);
     texIdSet((s32)txgLoad((s32) "game/0070.txg", 0x800), 0x6B);
@@ -369,12 +352,12 @@ void versusTestCamGetUp(DebugCam *cam, void *arg1) {
     f32 m[12];
 
     versusTestCamGetDir(cam, (Vec *) a);
-    if (1.0 - fabsf_8008BD1C(a[1]) < 0.0001) {
-        b[0] = sqrt_8008BD1C(a[1] * a[1] + a[2] * a[2]);
+    if (1.0 - fabsf(a[1]) < 0.0001) {
+        b[0] = sqrtf(a[1] * a[1] + a[2] * a[2]);
         b[1] = a[1] * (-a[0] / b[0]);
         b[2] = a[2] * (-a[0] / b[0]);
     } else {
-        b[1] = sqrt_8008BD1C(a[0] * a[0] + a[2] * a[2]);
+        b[1] = sqrtf(a[0] * a[0] + a[2] * a[2]);
         b[0] = a[0] * (-a[1] / b[1]);
         b[2] = a[2] * (-a[1] / b[1]);
     }

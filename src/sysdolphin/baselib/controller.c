@@ -137,21 +137,8 @@ void HSD_PadClampCheck1(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     }
 }
 
-static inline f32 rsqrt80150C68(f32 x) {
-    volatile f32 y;
-    if (x > 0.0f) {
-        f64 guess = __frsqrte((f64) x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32) (x * guess);
-        return y;
-    }
-    return x;
-}
-
 void HSD_PadClampCheck3(s8 *x, s8 *y, u8 shift, s8 min, s8 max) {
-    f32 r = rsqrt80150C68((f32)*x * (f32)*x + (f32)*y * (f32)*y);
+    f32 r = sqrtf((f32)*x * (f32)*x + (f32)*y * (f32)*y);
     if (r < min) {
         *x = *y = 0;
         return;
@@ -159,7 +146,7 @@ void HSD_PadClampCheck3(s8 *x, s8 *y, u8 shift, s8 min, s8 max) {
     if (r > max) {
         *x = (f32)*x * max / r;
         *y = (f32)*y * max / r;
-        r = rsqrt80150C68((f32)*x * (f32)*x + (f32)*y * (f32)*y);
+        r = sqrtf((f32)*x * (f32)*x + (f32)*y * (f32)*y);
     }
     if (shift == 1 && r > 1e-10f) {
         *x = *x - (f32)*x * min / r;
@@ -167,50 +154,29 @@ void HSD_PadClampCheck3(s8 *x, s8 *y, u8 shift, s8 min, s8 max) {
     }
 }
 
-static inline f32 sqrt_150(f32 d) {
-    volatile f32 y[2];
-    if (d > 0.0f) {
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        y[0] = (f32) ((f64) d * r);
-        return y[0];
-    }
-    return d;
-}
-
-void HSD_PadADConvertCheck1(u32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void HSD_PadADConvertCheck1(u32 *button, s8 stickX, s8 stickY, s32 up, s32 down, s32 left, s32 right) {
     PadLibData *g = &HSD_PadLibData;
     f32 len;
-    f32 ang;
+    f32 angle;
     f32 t;
-    len = sqrt_150((f32) arg1 * (f32) arg1 + (f32) arg2 * (f32) arg2);
-    if (0.0f == (f32) arg1) {
-        if ((f32) arg2 >= 0.0f) {
-            ang = 1.5707963705062866f;
-        } else {
-            ang = -1.5707963705062866f;
-        }
-    } else {
-        ang = atan2((f32) arg2, (f32) arg1);
-    }
+    len = sqrtf((f32) stickX * (f32) stickX + (f32) stickY * (f32) stickY);
+    angle = atan2f(stickY, stickX);
     t = 0.5f * g->adc_angle;
     if (!(len < (f32) g->adc_th)) {
-        if (ang < -2.356194490192345 + t) {
-            *arg0 |= arg5;
+        if (angle < -2.356194490192345 + t) {
+            *button |= left;
         }
-        if (ang >= -2.356194490192345 - t && ang <= -0.7853981633974483 + t) {
-            *arg0 |= arg4;
+        if (angle >= -2.356194490192345 - t && angle <= -0.7853981633974483 + t) {
+            *button |= down;
         }
-        if (ang > -0.7853981633974483 - t && ang < 0.7853981633974483 + t) {
-            *arg0 |= arg6;
+        if (angle > -0.7853981633974483 - t && angle < 0.7853981633974483 + t) {
+            *button |= right;
         }
-        if (ang >= 0.7853981633974483 - t && ang <= 2.356194490192345 + t) {
-            *arg0 |= arg3;
+        if (angle >= 0.7853981633974483 - t && angle <= 2.356194490192345 + t) {
+            *button |= up;
         }
-        if (ang > 2.356194490192345 - t) {
-            *arg0 |= arg5;
+        if (angle > 2.356194490192345 - t) {
+            *button |= left;
         }
     }
 }

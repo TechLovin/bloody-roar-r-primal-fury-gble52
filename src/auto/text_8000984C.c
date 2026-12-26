@@ -209,15 +209,7 @@ void padClear(void) {
 void padUpdateStickDir(PadInput *pad, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     f32 len, ang, t, diff;
     len = sqrtf(farg3 * farg3 + farg4 * farg4);
-    if (0.0f == farg3) {
-        if (farg4 >= 0.0f) {
-            ang = 1.5707963705062866f;
-        } else {
-            ang = -1.5707963705062866f;
-        }
-    } else {
-        ang = atan2(farg4, farg3);
-    }
+    ang = atan2f(farg4, farg3);
     t = 0.5f * farg2;
     diff = len - pad->stickLen;
     pad->stickLen = len;

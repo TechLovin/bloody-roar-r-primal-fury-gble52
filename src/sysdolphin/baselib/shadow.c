@@ -246,13 +246,6 @@ void HSD_ShadowSetActive(HSD_Shadow *shadow, s32 active) {
 }
 
 /* object.h inline */
-static inline void ref_INC(void *o) {
-    if (o != NULL) {
-        HSD_OBJ(o)->ref_count++;
-        HSD_ASSERT("object.h", 0x5D, HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF);
-    }
-}
-
 void HSD_ShadowAddObject(HSD_Shadow *shadow, HSD_JObj *jobj) {
     HSD_SList *list;
     if (shadow == NULL || jobj == NULL) {

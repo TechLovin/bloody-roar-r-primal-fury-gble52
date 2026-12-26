@@ -320,7 +320,6 @@ void gameFixOpponent(s32 unused0) {
     s32 a = -1;
     s32 b = -1;
     s32 cur, flag, i, found;
-    s32 pad;
     if (g->players[0].state == 2) {
         a = g->players[0].chr;
         p = &g->players[0];

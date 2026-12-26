@@ -80,7 +80,7 @@ void viewSpeedTest(void) {
     s32 i;
     f32 sum;
     u32 start;
-    volatile f32 v;
+    volatile f32 v; /* open function (AGENTS.md 4.5) */
     s16 s;
     s32 pad; /* needs 4 more bytes of frame below s: s and v sit 4 too low without it */
 

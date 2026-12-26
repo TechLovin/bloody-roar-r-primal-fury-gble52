@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "sysdolphin/baselib/class.h"
+#include "sysdolphin/baselib/debug.h"
 
 /* A class instance with reference counts. */
 typedef struct HSD_Obj {
@@ -36,6 +37,18 @@ static inline BOOL iref_DEC(void *o) {
     }
     HSD_OBJ(o)->ref_count_individual--;
     return HSD_OBJ(o)->ref_count_individual == 0;
+}
+
+static inline void ref_INC(void *o) {
+    if (o != NULL) {
+        HSD_OBJ(o)->ref_count++;
+        HSD_ASSERT("object.h", 0x5D, HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF);
+    }
+}
+
+static inline void iref_INC(void *o) {
+    HSD_OBJ(o)->ref_count_individual++;
+    HSD_ASSERT("object.h", 0x9E, HSD_OBJ(o)->ref_count_individual != 0);
 }
 
 #endif

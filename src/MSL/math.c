@@ -121,7 +121,6 @@ float powf(float x, float y) {
 }
 
 f32 expf(f32 x) {
-    s32 pad;
     union { s32 i; f32 f; } u;
     f32 *c = lbl_8017ADC8;
     s32 i, k;

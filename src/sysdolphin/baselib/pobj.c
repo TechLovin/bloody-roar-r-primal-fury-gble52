@@ -214,13 +214,6 @@ HSD_PObj *HSD_PObjAlloc(void) {
     return pobj;
 }
 
-static inline void iref_INC(void *o) {
-    HSD_OBJ(o)->ref_count_individual++;
-    if (HSD_OBJ(o)->ref_count_individual == 0) {
-        __assert("object.h", 0x9E, "HSD_OBJ(o)->ref_count_individual != 0");
-    }
-}
-
 void resolveEnvelope(HSD_SList *list, HSD_EnvelopeDesc **edesc_p) {
     HSD_Envelope *env;
     HSD_EnvelopeDesc *edesc;
@@ -907,14 +900,9 @@ void SetupRigidModelMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx) {
     }
 }
 
-static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
-    if (jobj == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    return !(jobj->flags & 0x800000) && (jobj->flags & 0x40);
-}
-
-static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
+/* HSD_JObjSetupMatrix of jobj.h, but only with the extra local are the frames
+   of the next two functions right. GUESS: name */
+static inline void setupJObjMtx(HSD_JObj *jobj) {
     if (jobj != NULL) {
         BOOL dirty = HSD_JObjMtxIsDirty(jobj);
         if (dirty) {
@@ -958,7 +946,7 @@ void SetupSharedVtxModelMtx(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx) {
             }
         }
         if ((flags | 2) != 0) {
-            HSD_JObjSetupMatrix(pobj->u.jobj);
+            setupJObjMtx(pobj->u.jobj);
             PSMTXConcat(vmtx, pobj->u.jobj->mtx, shared_mtx);
             GXLoadPosMtxImm(shared_mtx, 3);
             perfStat.nb_mtx_load++;
@@ -1022,7 +1010,7 @@ void SetupEnvelopeModelMtx(HSD_PObj *pobj, Mtx vmtx) {
             __assert("pobj.c", 0x717, "envelope");
         }
         if (env->weight >= 1.0f) {
-            HSD_JObjSetupMatrix(env->jobj);
+            setupJObjMtx(env->jobj);
             if (right != NULL) {
                 PSMTXConcat(env->jobj->mtx, env->jobj->envelopemtx, mtx);
                 mtxp = mtx;
@@ -1039,7 +1027,7 @@ void SetupEnvelopeModelMtx(HSD_PObj *pobj, Mtx vmtx) {
                     __assert("pobj.c", 0x72B, "envelope->jobj");
                 }
                 jp = env->jobj;
-                HSD_JObjSetupMatrix(jp);
+                setupJObjMtx(jp);
                 if (jp->mtx == NULL) {
                     __assert("pobj.c", 0x72E, "jp->mtx");
                 }

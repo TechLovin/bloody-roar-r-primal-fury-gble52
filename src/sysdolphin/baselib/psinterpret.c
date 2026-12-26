@@ -89,24 +89,6 @@ void psUpdateParticleJObj(HSD_Generator *gp) {
     }
 }
 
-static inline f32 ps_fabsf(f32 v) {
-    *(u32 *)&v &= 0x7FFFFFFF;
-    return v;
-}
-
-static inline f32 ps_sqrtf(f32 x) {
-    volatile f32 y;
-    if (x > 0.0f) {
-        f64 guess = __frsqrte((f64) x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32) (x * guess);
-        return y;
-    }
-    return x;
-}
-
 void psSpreadVelocity(HSD_Particle *pp, f32 angle) {
     f32 vx = pp->vel.x;
     f32 vy = pp->vel.y;
@@ -115,7 +97,7 @@ void psSpreadVelocity(HSD_Particle *pp, f32 angle) {
     f32 theta, r;
     f32 rx, ry, t, speed, z;
 
-    if (ps_fabsf(vz) < 1.17549435e-38f) {
+    if (gen_fabsf(vz) < 1.17549435e-38f) {
         if (vy >= 0.0f) {
             rx = 1.5707964f;
         } else {
@@ -127,7 +109,7 @@ void psSpreadVelocity(HSD_Particle *pp, f32 angle) {
     sx = sin(rx);
     cx = cos(rx);
     t = vy * sx + vz * cx;
-    if (ps_fabsf(t) < 1.17549435e-38f) {
+    if (gen_fabsf(t) < 1.17549435e-38f) {
         if (vx >= 0.0f) {
             ry = 1.5707964f;
         } else {
@@ -138,7 +120,7 @@ void psSpreadVelocity(HSD_Particle *pp, f32 angle) {
     }
     sy = sin(ry);
     cy = cos(ry);
-    speed = ps_sqrtf(vx * vx + vy * vy + vz * vz);
+    speed = sqrtf(vx * vx + vy * vy + vz * vz);
     vz = 2.0 * (M_PI * HSD_Randf());
     theta = angle;
     r = speed * sin(theta);
@@ -168,28 +150,6 @@ static inline f32 HSD_ClampFloat(f32 value, f32 min, f32 max) {
     return value;
 }
 
-static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
-    BOOL result;
-    if (jobj == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    result = FALSE;
-    if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
-        result = TRUE;
-    }
-    return result;
-}
-
-static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
-    if (jobj != NULL && HSD_JObjMtxIsDirty(jobj)) {
-        HSD_JObjSetupMatrixSub(jobj);
-    }
-}
-
-#define HSD_JObjSetMtxDirty(jobj)                        \
-    if ((jobj) != NULL && !HSD_JObjMtxIsDirty(jobj)) {   \
-        HSD_JObjSetMtxDirtySub(jobj);                    \
-    }
 
 #define JOBJ_ADDER(name, field, line) \
 static inline void name(HSD_JObj *jobj, f32 value) { \
@@ -205,15 +165,6 @@ static inline void name(HSD_JObj *jobj, f32 value) { \
 JOBJ_ADDER(HSD_JObjAddTranslationX, translate.x, 0x44C)
 JOBJ_ADDER(HSD_JObjAddTranslationY, translate.y, 0x458)
 JOBJ_ADDER(HSD_JObjAddTranslationZ, translate.z, 0x464)
-
-static inline void ref_INC(void *o) {
-    if (o != NULL) {
-        ((HSD_Obj *) o)->ref_count++;
-        if (((HSD_Obj *) o)->ref_count == 0xFFFF) {
-            __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-        }
-    }
-}
 
 static inline void psSetGeneratorJObj(HSD_Generator *gp, HSD_JObj *jobj) {
     if (gp != NULL) {
@@ -304,21 +255,19 @@ static inline void psTurnToJObj(HSD_Particle *pp, HSD_JObj *jobj) {
     if (jobj == NULL) {
         return;
     }
-    if (jobj != NULL && HSD_JObjMtxIsDirty(jobj)) {
-        HSD_JObjSetupMatrixSub(jobj);
-    }
+    HSD_JObjSetupMatrix(jobj);
     dx = jobj->mtx[0][3] - pp->pos.x;
     dy = jobj->mtx[1][3] - pp->pos.y;
     dz = jobj->mtx[2][3] - pp->pos.z;
     xx = pp->vel.x * pp->vel.x;
     yy = pp->vel.y * pp->vel.y;
     zz = pp->vel.z * pp->vel.z;
-    speed = ps_sqrtf(xx + yy + zz);
+    speed = sqrtf(xx + yy + zz);
     dist = dx * dx + dy * dy + dz * dz;
     if (0.0f == dist) {
         return;
     }
-    speed /= ps_sqrtf(dist);
+    speed /= sqrtf(dist);
     pp->vel.x = dx * speed;
     pp->vel.y = dy * speed;
     pp->vel.z = dz * speed;
@@ -956,7 +905,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     xx = pp->vel.x * pp->vel.x;
                     yy = pp->vel.y * pp->vel.y;
                     zz = pp->vel.z * pp->vel.z;
-                    len = ps_sqrtf(xx + yy + zz);
+                    len = sqrtf(xx + yy + zz);
                     if (len > 1e-10f) {
                         speed /= len;
                         pp->vel.x *= speed;

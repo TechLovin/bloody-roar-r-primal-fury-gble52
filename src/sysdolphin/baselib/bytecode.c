@@ -29,18 +29,6 @@ typedef struct ByteCodeStack {
 } ByteCodeStack;
 
 
-static inline f32 atan2f(f32 y, f32 x) {
-    if (x == 0.0f) {
-        if (y >= 0.0f) {
-            return M_PI_2_F;
-        } else {
-            return -M_PI_2_F;
-        }
-    } else {
-        return atan2(y, x);
-    }
-}
-
 /* x modulo m; the modulus comes first, as it is popped first. */
 static inline f32 bc_fmodf(f32 m, f32 x) {
     s64 i;

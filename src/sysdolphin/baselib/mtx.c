@@ -15,29 +15,6 @@ Mtx hsdIdentityMtx = {
 static HSD_ObjAllocData vecAllocData;
 static HSD_ObjAllocData mtxAllocData;
 
-static inline f32 sqrt_80143A90(f32 d) {
-    volatile f32 y;
-    if (d > 0.0f) {
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        return y;
-    }
-    return d;
-}
-
-static inline f32 atan2_801531F0(f32 y, f32 x) {
-    if (0.0f == x) {
-        if (y >= 0.0f) {
-            return 1.5707964f;
-        }
-        return -1.5707964f;
-    }
-    return atan2(y, x);
-}
-
 static inline f32 asin_801531F0(f32 x) {
     if (x >= 1.0f) {
         return 1.5707964f;
@@ -130,18 +107,18 @@ void HSD_MtxInverseTranspose(Mtx m, Mtx o) {
 
 void HSD_MtxGetRotation(Mtx m, Vec *out) {
     f32 lx, ly, lz;
-    lx = sqrt_80143A90(m[0][0] * m[0][0] + m[1][0] * m[1][0] + m[2][0] * m[2][0]);
+    lx = sqrtf(m[0][0] * m[0][0] + m[1][0] * m[1][0] + m[2][0] * m[2][0]);
     if (!(lx < 1.17549435e-38f)) {
-        ly = sqrt_80143A90(m[0][1] * m[0][1] + m[1][1] * m[1][1] + m[2][1] * m[2][1]);
+        ly = sqrtf(m[0][1] * m[0][1] + m[1][1] * m[1][1] + m[2][1] * m[2][1]);
         if (!(ly < 1.17549435e-38f)) {
-            lz = sqrt_80143A90(m[0][2] * m[0][2] + m[1][2] * m[1][2] + m[2][2] * m[2][2]);
+            lz = sqrtf(m[0][2] * m[0][2] + m[1][2] * m[1][2] + m[2][2] * m[2][2]);
             if (!(lz < 1.17549435e-38f)) {
                 out->y = asin_801531F0(-m[2][0] / lx);
                 if (cos(out->y) >= 1.17549435e-38f) {
-                    out->x = atan2_801531F0(m[2][1] / ly, m[2][2] / lz);
-                    out->z = atan2_801531F0(m[1][0], m[0][0]);
+                    out->x = atan2f(m[2][1] / ly, m[2][2] / lz);
+                    out->z = atan2f(m[1][0], m[0][0]);
                 } else {
-                    out->x = atan2_801531F0(m[0][1], m[1][1]);
+                    out->x = atan2f(m[0][1], m[1][1]);
                     out->z = 0.0f;
                 }
                 return;

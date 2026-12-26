@@ -13,19 +13,6 @@
 static s16 *atanTable;
 f32 *sinTable;
 
-static inline f32 sqrt_80006BC8(f32 d) {
-    volatile f32 y;
-    if (d > 0.0f) {
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        return y;
-    }
-    return d;
-}
-
 static inline s32 atan_idx(f32 r) {
     f32 t = 2048.0f * r;
     if (t > 0.0f) {
@@ -108,7 +95,7 @@ s32 vecGetPitch(Vec *v) {
     f32 z = v->z;
     f32 a = x * x;
     f32 b = z * z;
-    f32 len = sqrt_80006BC8(a + b);
+    f32 len = sqrtf(a + b);
     return mathAtan2(v->y, len);
 }
 
@@ -150,38 +137,15 @@ static f32 angle_toDegrees(f32 angle) {
 }
 
 void axisToEuler(f32 *arg0, f32 *arg1) {
-    f32 d;
     arg0[2] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(arg1[1], arg1[0]);
-    d = arg1[1] * arg1[1];
-    d += arg1[0] * arg1[0];
-    if (d > 0.0f) {
-        volatile f32 s;
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-        r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-        r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-        s = (f32) ((f64) d * r);
-        d = s;
-    }
-    arg0[1] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(-arg1[2], d);
+    arg0[1] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(-arg1[2], sqrtf(arg1[1] * arg1[1] + arg1[0] * arg1[0]));
     arg0[0] = 0.017453292f * arg1[3];
 }
 
 void mathAxisToRot(f32 *arg0, f32 *arg1) {
     f32 y = arg1[1];
-    f32 d;
     arg0[1] = 0.0054931640625f * (f32) mathAtan2(arg1[2], y);
-    d = y * y + arg1[2] * arg1[2];
-    if (d > 0.0f) {
-        volatile f32 s;
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-        r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-        r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-        s = (f32) ((f64) d * r);
-        d = s;
-    }
-    arg0[0] = 0.0054931640625f * (f32) mathAtan2(d, arg1[0]);
+    arg0[0] = 0.0054931640625f * (f32) mathAtan2(sqrtf(y * y + arg1[2] * arg1[2]), arg1[0]);
     arg0[2] = 0.0f;
     arg0[3] = arg1[3];
 }

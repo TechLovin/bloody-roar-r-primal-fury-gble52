@@ -58,18 +58,6 @@ static inline f32 fabs_bits(f32 v) {
 
 
 
-static inline s32 eobj_check3(HSD_JObj *o) {
-    s32 r;
-    if (o == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    r = 0;
-    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-        r = 1;
-    }
-    return r;
-}
-
 
 static inline void str_join(char *dst, char *a, char *b) {
     strcpy(dst, a);
@@ -305,13 +293,8 @@ HSD_JObj *modelGetMappedPart(Motion *motion, Model *model, s32 joint) {
     return model->joints[joint].jobj;
 }
 
-void jobjSetupDirtyMtxWalk(HSD_JObj *o) {
-    s32 pad[2];
-    if (o != NULL) {
-        if (eobj_check3(o)) {
-            HSD_JObjSetupMatrixSub(o);
-        }
-    }
+void jobjSetupDirtyMtxWalk(HSD_JObj *o, void *unused1, s32 unused2) {
+    HSD_JObjSetupMatrix(o);
 }
 
 void modelAnimJoints(Model *model, s32 unused1);
@@ -322,18 +305,14 @@ void modelSetupMtx(Model *p) {
     modelAnimJoints(p, 0);
     if (pauseState.active == 0 || !(p->flags & 0x08000000)) {
         if (p->flags & 0x20) {
-            HSD_JObjWalkTree(p->jobj, (HSD_JObjWalkTreeCallback) jobjSetupDirtyMtxWalk, NULL);
+            HSD_JObjWalkTree(p->jobj, jobjSetupDirtyMtxWalk, NULL);
         } else if (p->flags & 0x10) {
             i = 0;
             off = 0;
             for (; i < p->count; i++) {
                 o = ((ModelJoint *) ((char *) p->joints + off))->jobj;
                 if (o != NULL) {
-                    if (o != NULL) {
-                        if (eobj_check3(o)) {
-                            HSD_JObjSetupMatrixSub(o);
-                        }
-                    }
+                    HSD_JObjSetupMatrix(o);
                 }
                 off += sizeof(ModelJoint);
             }
@@ -361,7 +340,7 @@ void modelAnimJoints(Model *p, s32 arg1) {
                 if (!(s->flags & 2) && (s->flags & 0x1C0)) {
                     s->flags &= ~0x1C0;
                     if (o != NULL) {
-                        if (!eobj_check3(o)) {
+                        if (!HSD_JObjMtxIsDirty(o)) {
                             HSD_JObjSetMtxDirtySub(o);
                         }
                     }
@@ -672,9 +651,8 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
 
 void fxViewCamGXProc(HSD_GObj *gobj, u32 unused1) {
     HSD_CObj *temp_r31;
-    s32 pad[2];
 
-    temp_r31 = gobj->hsd_obj;
+    temp_r31 = HSD_GObjGetHSDObj(gobj);
     HSD_StateInvalidate(-1);
     if (HSD_CObjSetCurrent(temp_r31) != 0) {
         gobjRunGXLinks(gobj, 7);

@@ -254,18 +254,10 @@ void heapDrawMap(Heap *heap, s32 x0, s32 y) {
             u32 x;
             GXBegin(0xA8, 0, 2);
             x = x0 + ((u32)((char *)n - base) / unit);
-            *(volatile f32 *)0xCC008000 = (f32)x;
-            *(volatile f32 *)0xCC008000 = (f32)y;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile f32 *)0xCC008000 = (f32)(w + x);
-            *(volatile f32 *)0xCC008000 = (f32)y;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0;
-            *(volatile u8 *)0xCC008000 = 0xFF;
+            GXPosition2f32((f32)x, (f32)y);
+            GXColor4u8(0xFF, 0xFF, 0, 0xFF);
+            GXPosition2f32((f32)(w + x), (f32)y);
+            GXColor4u8(0xFF, 0xFF, 0, 0xFF);
         }
         n = n->next;
     } while (n != &heap->list);
@@ -411,14 +403,26 @@ void taskInit(void) {
     taskInitLists();
 }
 
+static inline Task *taskList(s32 list) {
+    return &taskLists[list];
+}
+
+/* a task's own data stands behind it */
+static inline void *taskData(Task *task) {
+    return task + 1;
+}
+
+static inline Task *taskNext(Task *task) {
+    return task->next;
+}
+
 void taskRunAll(void) {
     Task *task = taskLists;
     Task *next;
-    s32 pad[2];
     for (;;) {
-        next = task->next;
+        next = taskNext(task);
         if (task->func != NULL) {
-            task->func(task + 1, 0);
+            task->func(taskData(task), 0);
         }
         if (next == taskLists) break;
         task = next;
@@ -427,9 +431,8 @@ void taskRunAll(void) {
 
 void taskRunLists(s32 first, s32 end) {
     Task *task;
-    Task *head = &taskLists[first];
+    Task *head = taskList(first);
     s32 i;
-    s32 pad[2];
     for (i = first; i < end; i++) {
         task = head;
         for (;;) {
@@ -456,13 +459,12 @@ s32 taskSendAll(u32 msg) {
     s32 r = -1;
     Task *next;
     Task *task = taskLists;
-    s32 pad[2];
     taskReplyCount = 0;
     for (;;) {
         void *data;
-        next = task->next;
+        next = taskNext(task);
         if (task->func != NULL) {
-            data = task + 1;
+            data = taskData(task);
             r = task->func(data, msg);
         }
         if (next == taskLists) break;
@@ -475,15 +477,14 @@ s32 taskSendAllMax(u32 msg, s32 maxReplies) {
     Task *task;
     Task *next;
     s32 r;
-    s32 pad[2];
     r = -1;
     taskReplyCount = 0;
     task = taskLists;
     for (;;) {
         void *data;
-        next = task->next;
+        next = taskNext(task);
         if (task->func != NULL) {
-            data = task + 1;
+            data = taskData(task);
             r = task->func(data, msg);
             if (maxReplies != 0 && taskReplyCount >= maxReplies) break;
         }
@@ -504,15 +505,14 @@ s32 taskSend(s32 data, u32 msg) {
 s32 taskSendList(s32 list, u32 msg, s32 maxReplies) {
     Task *task;
     s32 r;
-    s32 pad[2];
     taskReplyCount = 0;
-    task = &taskLists[list];
+    task = taskList(list);
     r = -1;
     for (;;) {
         void *data;
         task = task->next;
         if (task->func == NULL) break;
-        data = task + 1;
+        data = taskData(task);
         r = task->func(data, msg);
         if (maxReplies != 0 && taskReplyCount >= maxReplies) break;
     }

@@ -145,15 +145,14 @@ s32 lightShowAll(s32 unused) {
     HSD_GObj *n;
     HSD_LObj *s;
     HSD_LObj *next;
-    u8 pad[8];
     for (i = 0; i <= HSD_GObjLibInitData.p_link_max; i++) {
         for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
             if (n->classifier == 0x6000) {
                 if (n == 0) {
                     break;
                 }
-                for (s = n->hsd_obj; s != 0; s = next) {
-                    next = (s == 0) ? 0 : s->next;
+                for (s = HSD_GObjGetHSDObj(n); s != 0; s = next) {
+                    next = HSD_LObjGetNext(s);
                     if (s->flags & 3) {
                         HSD_LObjClearFlags(s, 0x20);
                     }
@@ -169,15 +168,14 @@ s32 lightHideAll(s32 unused) {
     HSD_GObj *n;
     HSD_LObj *s;
     HSD_LObj *next;
-    u8 pad[8];
     for (i = 0; i <= HSD_GObjLibInitData.p_link_max; i++) {
         for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
             if (n->classifier == 0x6000) {
                 if (n == 0) {
                     break;
                 }
-                for (s = n->hsd_obj; s != 0; s = next) {
-                    next = (s == 0) ? 0 : s->next;
+                for (s = HSD_GObjGetHSDObj(n); s != 0; s = next) {
+                    next = HSD_LObjGetNext(s);
                     if (s->flags & 3) {
                         HSD_LObjSetFlags(s, 0x20);
                     }

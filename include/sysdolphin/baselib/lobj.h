@@ -134,4 +134,8 @@ void HSD_LObjAddAnimAll(HSD_LObj *lobj, HSD_LightAnim *anim);
 void LObjRelease(void *self);
 void LObjAmnesia(HSD_ClassInfo *info);
 
+static inline HSD_LObj *HSD_LObjGetNext(HSD_LObj *lobj) {
+    return lobj == NULL ? NULL : lobj->next;
+}
+
 #endif

@@ -44,15 +44,6 @@ static HSD_JObjPtclTargetCallback jobjPtclTargetCallback;
 static HSD_JObj *jobjCurrent;
 
 /* object.h inlines. strings is this file's data, which holds its copies of the header's strings. */
-static inline void ref_INC(void *o) {
-    if (o != NULL) {
-        HSD_OBJ(o)->ref_count++;
-        if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
-            __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-        }
-    }
-}
-
 static inline int ref_CNT(void *o) {
     if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
         return -1;
@@ -61,27 +52,6 @@ static inline int ref_CNT(void *o) {
 }
 
 #define union_type_dobj(jobj) ((jobj)->flags & 0x4020 ? FALSE : TRUE)
-
-static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
-    if (jobj == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    return !(jobj->flags & 0x800000) && (jobj->flags & 0x40);
-}
-
-static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
-    if (jobj != NULL) {
-        if (HSD_JObjMtxIsDirty(jobj)) {
-            HSD_JObjSetupMatrixSub(jobj);
-        }
-    }
-}
-
-static inline void HSD_JObjSetMtxDirty(HSD_JObj *jobj) {
-    if (jobj != NULL && !HSD_JObjMtxIsDirty(jobj)) {
-        HSD_JObjSetMtxDirtySub(jobj);
-    }
-}
 
 static inline int union_type_ptcl(HSD_JObj *jobj) {
     return jobj->flags & 0x20 ? TRUE : FALSE;
@@ -688,13 +658,6 @@ void HSD_JObjResolveRefsAll(HSD_JObj *jobj, HSD_Joint *joint) {
     }
 }
 
-static inline void iref_INC(void *o) {
-    HSD_OBJ(o)->ref_count_individual++;
-    if (HSD_OBJ(o)->ref_count_individual == 0) {
-        __assert("object.h", 0x9E, "HSD_OBJ(o)->ref_count_individual != 0");
-    }
-}
-
 static inline void jobjUnref(HSD_JObj *jobj) {
     if (jobj != NULL) {
         if (ref_DEC(jobj)) {
@@ -964,10 +927,7 @@ void HSD_JObjSetCurrent(HSD_JObj *jobj) {
             if (HSD_OBJ(cur)->ref_count_individual - 1 < 0) {
                 hsdDelete(cur);
             } else {
-                HSD_OBJ(cur)->ref_count_individual++;
-                if (HSD_OBJ(cur)->ref_count_individual == 0) {
-                    __assert("object.h", 0x9E, "HSD_OBJ(o)->ref_count_individual != 0");
-                }
+                iref_INC(cur);
                 HSD_JOBJ_METHOD(cur)->release_child(cur);
                 if (iref_DEC(cur)) {
                     hsdDelete(cur);
@@ -1031,32 +991,8 @@ static inline void mtx_get_column(Mtx mtx, int col, Vec *v) {
     v->z = mtx[2][col];
 }
 
-static inline f32 ik_rsqrtf(f32 x) {
-    volatile f32 y;
-    x = 1.0f / (1e-10f + x);
-    if (x > 0.0f) {
-        f64 guess = __frsqrte((f64) x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32) (x * guess);
-        return y;
-    }
-    return x;
-}
-
-static inline void ik_rsqrtf_to(f32 x, f32 *out) {
-    volatile f32 y;
-    *out = 1.0f / (1e-10f + x);
-    if (*out > 0.0f) {
-        f64 guess = __frsqrte((f64) *out);
-        guess = 0.5 * guess * (3.0 - guess * guess * *out);
-        guess = 0.5 * guess * (3.0 - guess * guess * *out);
-        guess = 0.5 * guess * (3.0 - guess * guess * *out);
-        y = (f32) (*out * guess);
-        *out = y;
-    }
-}
+/* 1 / sqrt(x), guarded against x == 0. A macro: from a second inline level sqrtf is not expanded. */
+#define ik_rsqrtf(x) sqrtf(1.0f / (1e-10f + (x)))
 
 static inline void jobjUpdateRObj(HSD_JObj *jobj) {
     if (jobj != NULL && jobj->robj != NULL) {
@@ -1161,10 +1097,8 @@ void resolveIKJoint1(HSD_JObj *jobj) {
             ySq = 0.0f;
         }
         sq0 = (sq0 - ySq) / distSq;
-        ik_rsqrtf_to(sq0, &len);
-        x = sq0 * len;
-        ik_rsqrtf_to(ySq, &len);
-        len1 = ySq * len;
+        x = sq0 * ik_rsqrtf(sq0);
+        len1 = ySq * ik_rsqrtf(ySq);
     } else {
         x = 0.0f;
         len1 = len0;
@@ -1391,10 +1325,7 @@ void JObjReleaseChild(HSD_JObj *jobj) {
                     if (HSD_OBJ(child)->ref_count_individual - 1 < 0) {
                         hsdDelete(child);
                     } else {
-                        HSD_OBJ(child)->ref_count_individual++;
-                        if (HSD_OBJ(child)->ref_count_individual == 0) {
-                            __assert("object.h", 0x9E, "HSD_OBJ(o)->ref_count_individual != 0");
-                        }
+                        iref_INC(child);
                         HSD_JOBJ_METHOD(child)->release_child(child);
                         if (iref_DEC(child)) {
                             hsdDelete(child);

@@ -175,24 +175,6 @@ static u8 texCoords[16][2] __attribute__((aligned(32))) = {
     { 1, 0 }, { 1, 1 }, { 0, 1 }, { 0, 0 },
 };
 
-static inline f32 ps_sqrtf(f32 x) {
-    volatile f32 y;
-    if (x > 0.0f) {
-        f64 guess = __frsqrte((f64) x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32) (x * guess);
-        return y;
-    }
-    return x;
-}
-
-static inline f32 ps_fabsf(f32 x) {
-    *(u32 *) &x &= 0x7FFFFFFF;
-    return x;
-}
-
 static inline void setCurrentMtx(s32 id) {
     if (psCurrentMtx != id) {
         psCurrentMtx = id;
@@ -238,7 +220,7 @@ static inline void getVtxColor(HSD_Particle *p, GXColor *color) {
         yy *= yy;                                                                                               \
         zz = (m)[2][i];                                                                                         \
         zz *= zz;                                                                                               \
-        len = ps_sqrtf(xx + yy + zz);                                                                              \
+        len = sqrtf(xx + yy + zz);                                                                              \
     }
 
 /* The matrix of a joint's scale, rotation and translation. */
@@ -585,7 +567,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
                   dy = pm[1][0] * p->vel.x + pm[1][1] * p->vel.y + pm[1][2] * p->vel.z;
               }
         }
-        if (ps_fabsf(dy) < 1.17549435e-38f) {
+        if (gen_fabsf(dy) < 1.17549435e-38f) {
                           if (-dx >= 0.0f) {
                 angle = 1.5707963705062866f;
             } else {
@@ -601,7 +583,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
         angle = p->rotate;
     }
 
-    if (ps_fabsf(angle) > 0.01) {
+    if (gen_fabsf(angle) > 0.01) {
         f32 c = cos(angle);
         f32 s = sin(angle);
                   Vec old;
@@ -649,12 +631,12 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
             }
         } else {
             f32 fade = 255.0f * (1.0f - p->trail);
-            f32 len = ps_sqrtf(bx * bx + by * by);
+            f32 len = sqrtf(bx * bx + by * by);
                           f32 stretch;
 
             f32 *vtx;
             u32 n;
-            if (ps_fabsf(len) < 1.17549435e-38f) {
+            if (gen_fabsf(len) < 1.17549435e-38f) {
                 return;
             }
                                         diff.x = x - px;
@@ -663,7 +645,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
               diff.x *= diff.x;
               diff.y *= diff.y;
               diff.z *= diff.z;
-              stretch = ps_sqrtf(diff.x + diff.y + diff.z) / len;
+              stretch = sqrtf(diff.x + diff.y + diff.z) / len;
             if (stretch < 1.0f) {
                 stretch = 1.0f;
             }
@@ -830,7 +812,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
             dx = projView[0][0] * p->vel.x + projView[0][1] * p->vel.y + projView[0][2] * p->vel.z;
             dy = projView[1][0] * p->vel.x + projView[1][1] * p->vel.y + projView[1][2] * p->vel.z;
         }
-        if (ps_fabsf(dy) < 1.17549435e-38f) {
+        if (gen_fabsf(dy) < 1.17549435e-38f) {
             if (dx >= 0.0f) {
                 angle = 1.5707963705062866f;
             } else {
@@ -846,7 +828,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
         angle = p->rotate;
     }
 
-    if (ps_fabsf(angle) > 0.01) {
+    if (gen_fabsf(angle) > 0.01) {
         Mtx rot;
         Vec axis;
                           Vec a;
@@ -912,10 +894,10 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
             }
         } else {
             f32 fade = 255.0f * (1.0f - p->trail);
-            f32 len = ps_sqrtf(bx * bx + by * by + bz * bz);
+            f32 len = sqrtf(bx * bx + by * by + bz * bz);
                                                           f32 *vtx;
                 u32 n;
-                if (ps_fabsf(len) < 1.17549435e-38f) {
+                if (gen_fabsf(len) < 1.17549435e-38f) {
                     return;
                 }
                 {
@@ -927,7 +909,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
                     diff.x *= diff.x;
                     diff.y *= diff.y;
                     diff.z *= diff.z;
-                    len = ps_sqrtf(diff.x + diff.y + diff.z) / len;
+                    len = sqrtf(diff.x + diff.y + diff.z) / len;
                 }
               if (len < 1.0f) {
                   len = 1.0f;

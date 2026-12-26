@@ -82,9 +82,8 @@ void fxCamCreate(void) {
 
 void fxCamGXProc(HSD_GObj *gobj, u32 unused1) {
     HSD_CObj *temp_r31;
-    s32 pad[2];
 
-    temp_r31 = gobj->hsd_obj;
+    temp_r31 = HSD_GObjGetHSDObj(gobj);
     HSD_StateInvalidate(-1);
     if (HSD_CObjSetCurrent(temp_r31) != 0) {
         gobjRunGXLinks(gobj, 7);

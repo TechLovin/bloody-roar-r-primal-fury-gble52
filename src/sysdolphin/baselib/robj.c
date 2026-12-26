@@ -14,6 +14,7 @@
 #include "sysdolphin/baselib/util.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
+#include <math.h>
 
 #define ROBJ_TYPE 0x70000000
 #define ROBJ_TYPE_EXP 0x00000000
@@ -29,20 +30,8 @@ static HSD_ObjAllocData rvalueAllocData;
 static f32 *robjExpArgs;
 static u32 robjExpArgsMax;
 
-/* 1 / sqrt(x), guarded against x == 0 */
-static inline f32 robj_rsqrtf(f32 x) {
-    volatile f32 y;
-    x = 1.0f / (1e-10f + x);
-    if (x > 0.0f) {
-        f64 guess = __frsqrte((f64) x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32) (x * guess);
-        return y;
-    }
-    return x;
-}
+/* 1 / sqrt(x), guarded against x == 0. A macro: from a second inline level sqrtf is not expanded. */
+#define robj_rsqrtf(x) sqrtf(1.0f / (1e-10f + (x)))
 
 static inline BOOL robjIsType(HSD_RObj *robj, u32 type) {
     if ((robj->flags & ROBJ_TYPE) == type) {
@@ -66,47 +55,7 @@ static inline u32 robjGetSubtype(HSD_RObj *robj) {
 }
 
 /* jobj.h inlines, with this file's copies of the header's strings */
-static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
-    BOOL ret;
-    if (jobj == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    ret = 0;
-    if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
-        ret = 1;
-    }
-    return ret;
-}
-
-static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
-    if (jobj != NULL && HSD_JObjMtxIsDirty(jobj)) {
-        HSD_JObjSetupMatrixSub(jobj);
-    }
-}
-
 /* object.h inline: takes a reference that does not keep the object's own data alive */
-static inline void iref_INC(void *o) {
-    if (o != NULL) {
-        HSD_OBJ(o)->ref_count_individual++;
-        if (HSD_OBJ(o)->ref_count_individual == 0) {
-            __assert("object.h", 0x9E, "HSD_OBJ(o)->ref_count_individual != 0");
-        }
-    }
-}
-
-static inline f32 sqrt_154(f32 d) {
-    volatile f32 y;
-    if (d > 0.0f) {
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        return y;
-    }
-    return d;
-}
-
 void HSD_RvalueResolveRefsAll(HSD_Rvalue *rvalue, HSD_RvalueObjDesc *desc);
 
 void HSD_RObjInitAllocData(void) {
@@ -367,7 +316,7 @@ void robjUpdateRot(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_func
             if (len > 1e-10f) {
                 len = 1.0f / len;
             }
-            len *= sqrt_154(jobj->mtx[1][i] * jobj->mtx[1][i] + jobj->mtx[0][i] * jobj->mtx[0][i] +
+            len *= sqrtf(jobj->mtx[1][i] * jobj->mtx[1][i] + jobj->mtx[0][i] * jobj->mtx[0][i] +
                             jobj->mtx[2][i] * jobj->mtx[2][i]);
             v.x *= len;
             v.y *= len;
@@ -484,7 +433,7 @@ void HSD_RObjResolveRefsAll(HSD_RObj *robj, HSD_RObjDesc *desc) {
                 if (robj->u.jobj == NULL) {
                     __assert("robj.c", 0x330, "robj->u.jobj");
                 }
-                iref_INC(robj->u.jobj);
+                HSD_JObjRefThis(robj->u.jobj);
                 break;
             case ROBJ_TYPE_EXP:
                 HSD_RvalueResolveRefsAll(robj->u.exp.rvalue, desc->u.exp->rvalue);
@@ -733,7 +682,7 @@ void HSD_RvalueResolveRefsAll(HSD_Rvalue *rvalue, HSD_RvalueObjDesc *desc) {
             if (rvalue->jobj == NULL) {
                 __assert("robj.c", 0x4F2, "rvalue->jobj");
             }
-            iref_INC(rvalue->jobj);
+            HSD_JObjRefThis(rvalue->jobj);
         }
     }
 }

@@ -65,31 +65,6 @@ static GXColor viewTevColor = {255, 255, 255, 255};
     GXWGFifo.f32 = x; GXWGFifo.f32 = y; GXWGFifo.f32 = z; \
     GXWGFifo.u8 = r; GXWGFifo.u8 = g; GXWGFifo.u8 = b; GXWGFifo.u8 = a;
 
-static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
-    GXWGFifo.f32 = x;
-    GXWGFifo.f32 = y;
-    GXWGFifo.f32 = z;
-}
-
-static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
-    GXWGFifo.u8 = r;
-    GXWGFifo.u8 = g;
-    GXWGFifo.u8 = b;
-    GXWGFifo.u8 = a;
-}
-
-static inline s32 eobj_check4(HSD_JObj *o) {
-    s32 r;
-    if (o == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    r = 0;
-    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-        r = 1;
-    }
-    return r;
-}
-
 static inline void eobj_setTranslate(HSD_JObj *o, Vec *translate) {
     if (o == NULL) {
         __assert("jobj.h", 0x392, "jobj");
@@ -97,7 +72,7 @@ static inline void eobj_setTranslate(HSD_JObj *o, Vec *translate) {
     o->translate = *translate;
     if (!(o->flags & 0x2000000)) {
         if (o != NULL) {
-            if (!eobj_check4(o)) {
+            if (!HSD_JObjMtxIsDirty(o)) {
                 HSD_JObjSetMtxDirtySub(o);
             }
         }
@@ -189,11 +164,7 @@ void viewDrawJoint(HSD_JObj *p) {
     PV_80091CEC(x, y, z, 0x40, 0x40, 0x40, 0xFF)
     PV_80091CEC(x, 0.0f, z, 0x40, 0x40, 0x40, 0xFF)
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
-    if (p != NULL) {
-        if (eobj_check4(p)) {
-            HSD_JObjSetupMatrixSub(p);
-        }
-    }
+    HSD_JObjSetupMatrix(p);
     PSMTXConcat((f32 (*)[4]) sp14, p->mtx, (f32 (*)[4]) sp14);
     GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXBegin(0xA8, 0, 6);
@@ -213,23 +184,23 @@ void viewDrawCross(f32 *p, u8 r, u8 g, u8 b, u8 a) {
     GXLoadPosMtxImm((f32 (*)[4]) sp30, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
-    GXPosition3f32_(p[0] + d, p[1], p[2]);
-    GXColor4u8_(r, g, b, a);
-    GXPosition3f32_(p[0] - d, p[1], p[2]);
-    GXColor4u8_(r, g, b, a);
-    GXPosition3f32_(p[0], p[1] + d, p[2]);
-    GXColor4u8_(r, g, b, a);
-    GXPosition3f32_(p[0], p[1] - d, p[2]);
-    GXColor4u8_(r, g, b, a);
-    GXPosition3f32_(p[0], p[1], p[2] + d);
-    GXColor4u8_(r, g, b, a);
-    GXPosition3f32_(p[0], p[1], p[2] - d);
-    GXColor4u8_(r, g, b, a);
+    GXPosition3f32(p[0] + d, p[1], p[2]);
+    GXColor4u8(r, g, b, a);
+    GXPosition3f32(p[0] - d, p[1], p[2]);
+    GXColor4u8(r, g, b, a);
+    GXPosition3f32(p[0], p[1] + d, p[2]);
+    GXColor4u8(r, g, b, a);
+    GXPosition3f32(p[0], p[1] - d, p[2]);
+    GXColor4u8(r, g, b, a);
+    GXPosition3f32(p[0], p[1], p[2] + d);
+    GXColor4u8(r, g, b, a);
+    GXPosition3f32(p[0], p[1], p[2] - d);
+    GXColor4u8(r, g, b, a);
     GXBegin(0xA8, 0, 2);
-    GXPosition3f32_(p[0], p[1], p[2]);
-    GXColor4u8_(0x40, 0x40, 0x40, 0xFF);
-    GXPosition3f32_(p[0], 0.0f, p[2]);
-    GXColor4u8_(0x40, 0x40, 0x40, 0xFF);
+    GXPosition3f32(p[0], p[1], p[2]);
+    GXColor4u8(0x40, 0x40, 0x40, 0xFF);
+    GXPosition3f32(p[0], 0.0f, p[2]);
+    GXColor4u8(0x40, 0x40, 0x40, 0xFF);
 }
 
 void viewDrawAxes(void) {
@@ -259,32 +230,15 @@ void viewDrawGrid(void) {
     GXBegin(0xA8, 0, 0xA4);
     for (i = -20; i < 21; i++) {
         f32 x = 10.0 * i;
-        GXPosition3f32_(x, 0.0f, -lim);
-        GXColor4u8_(0x40, 0x40, 0x40, 0x40);
-        GXPosition3f32_(x, 0.0f, lim);
-        GXColor4u8_(0x40, 0x40, 0x40, 0x40);
-        GXPosition3f32_(-lim, 0.0f, x);
-        GXColor4u8_(0x40, 0x40, 0x40, 0x40);
-        GXPosition3f32_(lim, 0.0f, x);
-        GXColor4u8_(0x40, 0x40, 0x40, 0x40);
+        GXPosition3f32(x, 0.0f, -lim);
+        GXColor4u8(0x40, 0x40, 0x40, 0x40);
+        GXPosition3f32(x, 0.0f, lim);
+        GXColor4u8(0x40, 0x40, 0x40, 0x40);
+        GXPosition3f32(-lim, 0.0f, x);
+        GXColor4u8(0x40, 0x40, 0x40, 0x40);
+        GXPosition3f32(lim, 0.0f, x);
+        GXColor4u8(0x40, 0x40, 0x40, 0x40);
     }
-}
-
-static inline f32 fabsf_80091F30(f32 x) {
-    return __fabsf(x);
-}
-
-static inline f32 sqrt_80091F30(f32 d) {
-    volatile f32 y;
-    if (d > 0.0f) {
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        return y;
-    }
-    return d;
 }
 
 void viewCamGetUp(DebugCam *cam, Vec *up) {
@@ -295,12 +249,12 @@ void viewCamGetUp(DebugCam *cam, Vec *up) {
 
     PSVECSubtract(&cam->interest, &cam->eye, (Vec *) a);
     PSVECNormalize((Vec *) a, (Vec *) a);
-    if (1.0 - fabsf_80091F30(a[1]) < 0.0001) {
-        b[0] = sqrt_80091F30(a[1] * a[1] + a[2] * a[2]);
+    if (1.0 - fabsf(a[1]) < 0.0001) {
+        b[0] = sqrtf(a[1] * a[1] + a[2] * a[2]);
         b[1] = a[1] * (-a[0] / b[0]);
         b[2] = a[2] * (-a[0] / b[0]);
     } else {
-        b[1] = sqrt_80091F30(a[0] * a[0] + a[2] * a[2]);
+        b[1] = sqrtf(a[0] * a[0] + a[2] * a[2]);
         b[0] = a[0] * (-a[1] / b[1]);
         b[2] = a[2] * (-a[1] / b[1]);
     }
@@ -617,7 +571,6 @@ HSD_LObjDesc viewLightDesc = { NULL, NULL, 0xD, 0, { 255, 255, 255, 255 }, &view
 HSD_LObjDesc viewAmbientDesc = { NULL, &viewLightDesc, 0, 0, { 255, 0, 0, 255 }, NULL, NULL, NULL };
 
 void viewLightCreate(void *arg0, s32 unused1, s32 unused2) {
-    s32 pad;
     HSD_GObj *h2;
     HSD_GObj *h;
     s32 i;
@@ -663,7 +616,7 @@ void viewModelUpdate(HSD_GObj *gobj) {
         a->rotate.y = a->rotate.y + f;
         if (!(a->flags & 0x2000000)) {
             if (a != NULL) {
-                if (!eobj_check4(a)) {
+                if (!HSD_JObjMtxIsDirty(a)) {
                     HSD_JObjSetMtxDirtySub(a);
                 }
             }
@@ -684,7 +637,7 @@ void viewModelUpdate(HSD_GObj *gobj) {
         a->translate.y = f;
         if (!(a->flags & 0x2000000)) {
             if (a != NULL) {
-                if (!eobj_check4(a)) {
+                if (!HSD_JObjMtxIsDirty(a)) {
                     HSD_JObjSetMtxDirtySub(a);
                 }
             }
@@ -1200,13 +1153,13 @@ s32 viewMenuModel(ViewMenu *menu, u16 arg1) {
 
 void jobjSetupDirtyMtx(HSD_JObj *o) {
     HSD_JObj *j = o; /* needed: MWCC expands the function in viewMenuUpdate without this copy */
-    if (j == NULL || !eobj_check4(j)) {
+    if (j == NULL || !HSD_JObjMtxIsDirty(j)) {
         return;
     }
     HSD_JObjSetupMatrixSub(j);
 }
 
-void viewCountTObj(HSD_JObj *o) {
+void viewCountTObj(HSD_JObj *o, void *unused1, s32 unused2) {
     s32 ok;
     HSD_DObj *dobj;
     if (o->flags & 0x4020) {
@@ -1230,7 +1183,7 @@ void viewCountTObj(HSD_JObj *o) {
     }
 }
 
-void viewFindTObj(HSD_JObj *o) {
+void viewFindTObj(HSD_JObj *o, void *unused1, s32 unused2) {
     s32 ok;
     HSD_DObj *dobj;
     if (o->flags & 0x4020) {
@@ -1592,7 +1545,7 @@ static inline s32 viewCountTObjs(Model *model) {
         return 0;
     }
     viewTObjCount = 0;
-    HSD_JObjWalkTree(jobj, (HSD_JObjWalkTreeCallback) viewCountTObj, NULL);
+    HSD_JObjWalkTree(jobj, viewCountTObj, NULL);
     return viewTObjCount;
 }
 
@@ -1604,7 +1557,7 @@ static inline HSD_TObj *viewGetTObj(Model *model, s32 index) {
     viewTObjWanted = index;
     viewTObjCount = 0;
     viewTObjFound = 0;
-    HSD_JObjWalkTree(jobj, (HSD_JObjWalkTreeCallback) viewFindTObj, NULL);
+    HSD_JObjWalkTree(jobj, viewFindTObj, NULL);
     return viewTObjFound;
 }
 

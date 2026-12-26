@@ -223,7 +223,7 @@ s32 intensity;
     }
 }
 
-void jobjEnableShadow(HSD_JObj *jobj) {
+void jobjEnableShadow(HSD_JObj *jobj, void *unused1, s32 unused2) {
     HSD_DObj *n;
     int ok;
     if (jobj->flags & 0x4020) {
@@ -240,7 +240,7 @@ void jobjEnableShadow(HSD_JObj *jobj) {
     }
 }
 
-void jobjDisableShadow(HSD_JObj *jobj) {
+void jobjDisableShadow(HSD_JObj *jobj, void *unused1, s32 unused2) {
     HSD_DObj *n;
     int ok;
     if (jobj->flags & 0x4020) {
@@ -259,25 +259,25 @@ void jobjDisableShadow(HSD_JObj *jobj) {
 
 void modelEnableShadow(Model *model) {
     if (model != NULL) {
-        HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjEnableShadow, NULL);
+        HSD_JObjWalkTree(model->jobj, jobjEnableShadow, NULL);
     }
 }
 
 void modelDisableShadow(Model *model) {
     if (model != NULL) {
-        HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjDisableShadow, NULL);
+        HSD_JObjWalkTree(model->jobj, jobjDisableShadow, NULL);
     }
 }
 
 void modelEnableJointShadow(Model *model, int index) {
     if (model != NULL) {
-        HSD_JObjWalkTree(model->joints[index].jobj, (HSD_JObjWalkTreeCallback) jobjEnableShadow, NULL);
+        HSD_JObjWalkTree(model->joints[index].jobj, jobjEnableShadow, NULL);
     }
 }
 
 void modelDisableJointShadow(Model *model, int index) {
     if (model != NULL) {
-        HSD_JObjWalkTree(model->joints[index].jobj, (HSD_JObjWalkTreeCallback) jobjDisableShadow, NULL);
+        HSD_JObjWalkTree(model->joints[index].jobj, jobjDisableShadow, NULL);
     }
 }
 

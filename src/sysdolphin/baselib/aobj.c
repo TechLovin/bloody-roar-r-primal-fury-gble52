@@ -125,15 +125,6 @@ f32 aobjFmod(f32 x, f32 m) {
     return x - m * (f32)i;
 }
 
-static inline void ref_INC(void *o) {
-    if (o != NULL) {
-        HSD_OBJ(o)->ref_count++;
-        if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
-            __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-        }
-    }
-}
-
 static inline void HSD_AObjSetFlags(HSD_AObj *aobj, u32 flags) {
     if (aobj != NULL) {
         flags &= 0x30000000;

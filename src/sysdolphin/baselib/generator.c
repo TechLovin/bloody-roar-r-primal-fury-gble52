@@ -23,18 +23,6 @@ HSD_CObj *psCamera;
 void (*psStartCallback)(HSD_Generator *);
 void (*psMtxCallback)(HSD_Generator *, Mtx); /* called for generators of an unknown kind */
 
-static inline s32 flg2FC(HSD_JObj *o) {
-    s32 r;
-    if (o == 0) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    r = 0;
-    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-        r = 1;
-    }
-    return r;
-}
-
 u16 psGetNewIDNum(void) {
     psNextID += 1;
     if ((u16) psNextID < 0x100U) {
@@ -161,9 +149,7 @@ void psUpdateGeneratorJObj(HSD_Generator *gp) {
     HSD_JObj *jobj;
     if (gp->type & 0x200) {
         if ((jobj = gp->jobj) != 0) {
-            if (jobj != 0 && flg2FC(jobj)) {
-                HSD_JObjSetupMatrixSub(jobj);
-            }
+            HSD_JObjSetupMatrix(jobj);
             if ((gp->type & 0x100) && gp->appsrt != 0) {
                 if (gp->appsrt->gp == gp) {
                     gp->appsrt->translate.x = jobj->mtx[0][3];
@@ -664,9 +650,7 @@ void psRunGenerators(u32 mask) {
             if (gp->type & 0x200) {
                 HSD_JObj *jobj;
                 if ((jobj = gp->jobj) != NULL) {
-                    if (jobj != NULL && flg2FC(jobj)) {
-                        HSD_JObjSetupMatrixSub(jobj);
-                    }
+                    HSD_JObjSetupMatrix(jobj);
                     if ((gp->type & 0x100) && gp->appsrt != NULL) {
                         if (gp->appsrt->gp == gp) {
                             gp->appsrt->translate.x = gp->jobj->mtx[0][3];
@@ -711,12 +695,7 @@ HSD_Generator *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
     if (gp != NULL) {
         gp->jobj = jobj;
         if (jobj != NULL) {
-            if (jobj != NULL) {
-                jobj->object.ref_count++;
-                if (jobj->object.ref_count == 0xFFFF) {
-                    __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-                }
-            }
+            ref_INC(jobj);
         }
     }
     gp->type |= 0x200;
@@ -872,12 +851,7 @@ HSD_Generator *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj) 
     if (gp != NULL) {
         gp->jobj = jobj;
         if (jobj != NULL) {
-            if (jobj != NULL) {
-                jobj->object.ref_count++;
-                if (jobj->object.ref_count == 0xFFFF) {
-                    __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-                }
-            }
+            ref_INC(jobj);
         }
     }
     gp->type |= 0x200;
@@ -886,15 +860,6 @@ HSD_Generator *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj) 
 }
 
 /* object.h inline, with this file's copies of the strings */
-static inline void ref_INC(void *o) {
-    if (o != NULL) {
-        HSD_OBJ(o)->ref_count++;
-        if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
-            __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-        }
-    }
-}
-
 static inline void HSD_CObjUnref(HSD_CObj *cobj) {
     if (cobj != NULL) {
         if (ref_DEC(cobj)) {

@@ -13,6 +13,7 @@
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+#include <math.h>
 
 /* A joint whose translucent or cut-out shapes are drawn after the opaque ones. */
 typedef struct HSD_ZList {
@@ -53,21 +54,8 @@ void HSD_StateInitDirect(s32 arg0, s32 arg1) {
     GXSetCurrentMtx(0);
 }
 
-static inline f32 sqrt_inl(f32 d) {
-    volatile f32 y;
-    if (d > 0.0f) {
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        return y;
-    }
-    return d;
-}
-
 static inline f32 mtx_col_len(Mtx m, s32 col) {
-    return sqrt_inl(m[2][col] * m[2][col] + (m[1][col] * m[1][col] + m[0][col] * m[0][col]));
+    return sqrtf(m[2][col] * m[2][col] + (m[1][col] * m[1][col] + m[0][col] * m[0][col]));
 }
 
 static Vec billboardAxisV = { 0.0f, 0.0f, 1.0f };
@@ -126,7 +114,7 @@ void mkHBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx) {
     a = mtx_col_len(mtx, 1);
     b = mtx_col_len(mtx, 2);
     if (jobj->flags & 0x2000) {
-        up.y = sqrt_inl(pos.x * pos.x + pos.z * pos.z);
+        up.y = sqrtf(pos.x * pos.x + pos.z * pos.z);
         up.x = pos.x * (-pos.y / up.y);
         up.z = pos.z * (-pos.y / up.y);
         PSVECCrossProduct(&ax, &up, &az);
@@ -229,16 +217,7 @@ void HSD_JObjMakePositionMtx(HSD_JObj *jobj, Mtx vmtx, Mtx pmtx) {
 }
 
 f32 dispSqrtf(f32 d) {
-    volatile f32 y;
-    if (d > 0.0f) {
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        return y;
-    }
-    return d;
+    return sqrtf(d);
 }
 
 static inline HSD_JObj *HSD_JObjFindSkeleton(HSD_JObj *jobj) {
@@ -276,24 +255,6 @@ MtxPtr _HSD_mkEnvelopeModelNodeMtx(HSD_JObj *jobj, Mtx mtx) {
 }
 
 /* jobj.h inlines, with this file's copies of the header's strings */
-static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
-    BOOL result;
-    if (jobj == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    result = FALSE;
-    if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
-        result = TRUE;
-    }
-    return result;
-}
-
-static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
-    if (jobj != NULL && HSD_JObjMtxIsDirty(jobj)) {
-        HSD_JObjSetupMatrixSub(jobj);
-    }
-}
-
 void HSD_JObjDispSub(HSD_JObj *jobj, Mtx vmtx, Mtx pmtx, s32 trsp_mask, u32 rendermode) {
     HSD_DObj *dobj;
     s32 mask;

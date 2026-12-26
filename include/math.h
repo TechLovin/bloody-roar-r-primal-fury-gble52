@@ -113,6 +113,18 @@ void __sinit_trigf_c(void);
 float logf(float);
 float powf(float, float);
 
+/* Not in the game's MSL; several files have this inline, so it came from a header. GUESS: name and place */
+static inline float atan2f(float y, float x)
+{
+    if (0.0f == x) {
+        if (y >= 0.0f) {
+            return M_PI_2_F;
+        }
+        return -M_PI_2_F;
+    }
+    return atan2(y, x);
+}
+
 extern float __fabsf(float);
 
 static inline float fabsf(float x)

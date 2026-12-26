@@ -9,6 +9,7 @@
 #include "dolphin/mtx.h"
 #include "stdio.h"
 #include "string.h"
+#include <math.h>
 
 
 u32 *scrOpSys(Script *ctx, ScrThread *thread, u32 *p) {
@@ -1012,19 +1013,6 @@ u32 *scrOpInt64(Script *script, ScrThread *thread, u32 *arg2) {
     return arg2;
 }
 
-static inline f32 fsqrt_80200B8C(f32 x) {
-    volatile f32 y;
-    if (x > 0.0f) {
-        f64 guess = __frsqrte((f64)x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32)(x * guess);
-        return y;
-    }
-    return x;
-}
-
 u32 *scrOpFloat(Script *script, ScrThread *thread, u32 *p) {
     f32 *a;
     f32 *b;
@@ -1080,11 +1068,11 @@ u32 *scrOpFloat(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 9:
         p = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, p);
-        *a = fsqrt_80200B8C(*b);
+        *a = sqrtf(*b);
         break;
     case 10:
         p = scrGetTwoOperands(script, thread, (s32 **) &a, (s32 **) &b, p);
-        *a = fsqrt_80200B8C(1.0f / *b);
+        *a = sqrtf(1.0f / *b);
         break;
     case 11: {
         s32 t;

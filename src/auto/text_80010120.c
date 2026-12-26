@@ -27,6 +27,7 @@
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/mtx.h"
+#include <math.h>
 
 typedef struct ModelList {
     /* 0x00 */ s16 count;
@@ -46,42 +47,12 @@ static HSD_DObj *modelShowExceptObj;
 static s32 modelShowMode;
 
 /* jobj.h inlines */
-static inline int jobjMtxIsDirty(HSD_JObj *jobj) {
-    int dirty;
-    if (jobj == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    dirty = 0;
-    if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
-        dirty = 1;
-    }
-    return dirty;
-}
-
-static inline void jobjSetupMatrix(HSD_JObj *jobj) {
-    if (jobj != NULL && jobjMtxIsDirty(jobj)) {
-        HSD_JObjSetupMatrixSub(jobj);
-    }
-}
-
 static inline int jobjHasScale(HSD_JObj *jobj) {
     int has = 0;
     if (jobj != NULL && jobj->scl != NULL) {
         has = 1;
     }
     return has;
-}
-
-static inline s32 eobj_check(HSD_JObj *o) {
-    s32 r;
-    if (o == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    r = 0;
-    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-        r = 1;
-    }
-    return r;
 }
 
 /* Links are { data, prev, next }; a list head holds 1 as its data. */
@@ -380,25 +351,12 @@ Model *modelGetChild(Model *model, s32 index) {
 }
 #pragma function_align 4
 
-static inline f32 sqrtf_80010778(f32 x) {
-    if (x > 0.0f) {
-        volatile f32 y;
-        f64 guess = __frsqrte((f64)x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32)(x * guess);
-        return y;
-    }
-    return x;
-}
-
 void axisToMtxSRT(f32 *m, f32 *v, f32 *scale, f32 *pos, u32 unused) {
     f32 rot[3][4];
     f32 inv, a, b, e, t, s, c;
     s32 i;
 
-    inv = 1.0f / sqrtf_80010778(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    inv = 1.0f / sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     m[0] = v[0] * inv;
     m[4] = v[1] * inv;
     m[8] = v[2] * inv;
@@ -518,7 +476,7 @@ static inline void makeJointMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx) {
 void jobjMakeMtx(HSD_JObj *self) {
     ModelJoint *joint;
     HSD_JObj *parent;
-    if ((parent = self->parent) != NULL && jobjMtxIsDirty(parent)) {
+    if ((parent = self->parent) != NULL && HSD_JObjMtxIsDirty(parent)) {
         HSD_JObjSetupMatrixSub(parent);
     }
     if (self->flags & 0x8000) {
@@ -549,7 +507,7 @@ void jobjMakeMtx(HSD_JObj *self) {
             HSD_JObj *target;
             if (self->aobj != NULL && (target = self->aobj->hsd_obj) != NULL) {
                 Vec pos;
-                jobjSetupMatrix(target);
+                HSD_JObjSetupMatrix(target);
                 PSMTXMultVec(target->mtx, &self->translate, &pos);
                 self->mtx[0][3] = pos.x;
                 self->mtx[1][3] = pos.y;
@@ -586,7 +544,7 @@ void jobjMakeMtx(HSD_JObj *self) {
         }
         if (self->aobj != NULL && (target = self->aobj->hsd_obj) != NULL) {
             Vec pos;
-            jobjSetupMatrix(target);
+            HSD_JObjSetupMatrix(target);
             PSMTXMultVec(target->mtx, &self->translate, &pos);
             self->mtx[0][3] = pos.x;
             self->mtx[1][3] = pos.y;
@@ -595,11 +553,10 @@ void jobjMakeMtx(HSD_JObj *self) {
     }
 }
 
-void jobjFindJoint(HSD_JObj *o) {
+void jobjFindJoint(HSD_JObj *o, void *unused1, s32 unused2) {
     HSD_DObj *n;
     HSD_DObj *first;
     s32 ok;
-    s32 pad[2];
     HSD_JObjClearFlags(o, 0x600000);
     if (jobjFindWanted == jobjFindIndex) {
         jobjFindResult = o;
@@ -640,7 +597,7 @@ void modelInitJoints(Model *model, s32 unused) {
             jobjFindDObjIndex = 0;
             jobjFindResult = NULL;
             jobjFindDObjResult = NULL;
-            HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjFindJoint, NULL);
+            HSD_JObjWalkTree(model->jobj, jobjFindJoint, NULL);
             model->joints[i].jobj = jobjFindResult;
             model->joints[i].dobj = jobjFindDObjResult;
             if (jobjFindWanted >= 0) {
@@ -690,12 +647,6 @@ void modelHookJoints(Model *model, s32 mode) {
 }
 
 /* jobj.h inline */
-static inline void jobjSetMtxDirty(HSD_JObj *jobj) {
-    if (jobj != NULL && !jobjMtxIsDirty(jobj)) {
-        HSD_JObjSetMtxDirtySub(jobj);
-    }
-}
-
 void modelAnimate(Model *model, s32 arg1) {
     s32 i;
     for (i = 0; i < model->count; i++) {
@@ -704,7 +655,7 @@ void modelAnimate(Model *model, s32 arg1) {
         if (jobj != NULL) {
             if (!(joint->flags & 2) && (joint->flags & 0x1C0)) {
                 joint->flags &= ~0x1C0;
-                jobjSetMtxDirty(jobj);
+                HSD_JObjSetMtxDirty(jobj);
             }
         }
     }
@@ -715,25 +666,20 @@ void modelAnimate(Model *model, s32 arg1) {
     }
 }
 
-void jobjUpdateMtx(HSD_JObj *o) {
-    s32 pad[2];
-    if (o != NULL) {
-        if (eobj_check(o)) {
-            HSD_JObjSetupMatrixSub(o);
-        }
-    }
+void jobjUpdateMtx(HSD_JObj *o, void *unused1, s32 unused2) {
+    HSD_JObjSetupMatrix(o);
 }
 
 void modelUpdate(Model *model) {
     s32 i;
     modelAnimate(model, 0);
     if (model->flags & 0x20) {
-        HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjUpdateMtx, NULL);
+        HSD_JObjWalkTree(model->jobj, jobjUpdateMtx, NULL);
     } else if (model->flags & 0x10) {
         for (i = 0; i < model->count; i++) {
             HSD_JObj *jobj = model->joints[i].jobj;
             if (jobj != NULL) {
-                jobjSetupMatrix(jobj);
+                HSD_JObjSetupMatrix(jobj);
             }
         }
     }
@@ -756,9 +702,7 @@ static inline void eowner_set_mtx_dirty(Model *model) {
         HSD_JObj *o = model->joints[i].jobj;
         if (o != NULL) {
             HSD_JObj *jobj = o;
-            if (jobj != NULL && !eobj_check(jobj)) {
-                HSD_JObjSetMtxDirtySub(jobj);
-            }
+            HSD_JObjSetMtxDirty(jobj);
         }
     }
 }
@@ -772,7 +716,7 @@ static inline void eowner_copy_mtx(Model *model) {
 void modelUpdateAll(Model *model) {
     eowner_anim(model);
     eowner_set_mtx_dirty(model);
-    HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjUpdateMtx, NULL);
+    HSD_JObjWalkTree(model->jobj, jobjUpdateMtx, NULL);
     eowner_copy_mtx(model);
 }
 
@@ -1047,7 +991,7 @@ void modelCopyPose(Model *dst, Model *src, s32 count) {
     }
 }
 
-void jobjShiftPos(HSD_JObj *jobj) {
+void jobjShiftPos(HSD_JObj *jobj, void *unused1, s32 unused2) {
     MtxPtr shift = jobjShiftMtx;
     if (jobjFindIndex < 0) {
         if (jobjFindResult == jobj) {
@@ -1069,7 +1013,7 @@ void modelShiftJoints(Model *model) {
         shift[2][3] = model->joints->jobj->mtx[2][3] - model->rootMtx[2][3];
         jobjFindIndex = -1;
         jobjFindResult = model->joints->jobj;
-        HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjShiftPos, NULL);
+        HSD_JObjWalkTree(model->jobj, jobjShiftPos, NULL);
         PSMTXCopy(model->joints->jobj->mtx, model->rootMtx);
     }
 }
@@ -1238,19 +1182,18 @@ void modelShowDObj(Model *model, s32 idx, s32 mode) {
     }
 }
 
-void jobjShowOtherDObjs(HSD_JObj *jobj) {
-    char pad[0x14];
+void jobjShowOtherDObjs(HSD_JObj *jobj, void *unused1, s32 unused2) {
     HSD_DObj *p = HSD_JObjGetDObj(jobj);
     while (p != NULL) {
         if (p == modelShowExceptObj) {
-            p = p != NULL ? p->next : NULL;
+            p = HSD_DObjGetNext(p);
             continue;
         }
         switch (modelShowMode) {
         case 0: HSD_DObjSetFlags(p, 1); break;
         case 1: HSD_DObjClearFlags(p, 1); break;
         }
-        p = p != NULL ? p->next : NULL;
+        p = HSD_DObjGetNext(p);
     }
 }
 
@@ -1265,7 +1208,7 @@ void modelShowOtherDObjs(Model *model, s32 idx, s32 mode) {
     }
     modelShowExceptObj = model->joints[idx].dobj;
     modelShowMode = mode;
-    HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjShowOtherDObjs, NULL);
+    HSD_JObjWalkTree(model->jobj, jobjShowOtherDObjs, NULL);
 }
 
 s32 camCreate(s32 arg0, s32 unused1) {

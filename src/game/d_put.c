@@ -198,19 +198,6 @@ static inline void initTextCtxFont(TextObj *ctx, s8 sx, s8 sy, u32 flags, u8 fon
 }
 
 
-static inline f32 sqrtf_800A4460(f32 x) {
-    volatile f32 y;
-    if (x > 0.0f) {
-        f64 guess = __frsqrte((f64)x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32)(x * guess);
-        return y;
-    }
-    return x;
-}
-
 static inline void *EffHeapTake(u32 size) {
     u8 *base = frameHeap.base;
     u8 *cur = frameHeap.cur;
@@ -236,17 +223,6 @@ static inline void EffVecCopy(f32 *dst, f32 *src) {
     dst[2] = src[2];
 }
 
-
-static inline void GXPosition2s16_(s16 x, s16 y) {
-    GXWGFifo.s16 = x;
-    GXWGFifo.s16 = y;
-}
-
-static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
-    GXWGFifo.f32 = x;
-    GXWGFifo.f32 = y;
-    GXWGFifo.f32 = z;
-}
 
 
 static inline u32 SpriteWork_find(SpriteWork *t, u16 id) {
@@ -285,41 +261,17 @@ static inline void projectPoint(void *mtx, f32 x, f32 y, f32 z, f32 *sx, f32 *sy
     GXProject(x, y, z, mtx, pm, vp, sx, sy, sz);
 }
 
-static inline void GXColor1u32_(const u32 clr) {
-    GXWGFifo.u32 = clr;
-}
-
-static inline void GXPosition2s8_(const s8 x, const s8 y) {
-    GXWGFifo.s8 = x;
-    GXWGFifo.s8 = y;
-}
-
-static inline void GXTexCoord2s8_(const s8 s, const s8 t) {
-    GXWGFifo.s8 = s;
-    GXWGFifo.s8 = t;
-}
 
 
-
-
-static inline void GXTexCoord2u8_(const u8 s, const u8 t) {
-    GXWGFifo.u8 = s;
-    GXWGFifo.u8 = t;
-}
 
 
 static inline void drawQuad(S8Vec2 *pos, u32 *color, U8Vec2 *uv) {
     int i;
     for (i = 0; i < 4; i++) {
-        GXPosition2s8_(pos[i].x, pos[i].y);
-        GXColor1u32_(*color);
-        GXTexCoord2u8_(uv[i].x, uv[i].y);
+        GXPosition2s8(pos[i].x, pos[i].y);
+        GXColor1u32(*color);
+        GXTexCoord2u8(uv[i].x, uv[i].y);
     }
-}
-
-static inline void GXTexCoord2f32_(f32 s, f32 t) {
-    GXWGFifo.f32 = s;
-    GXWGFifo.f32 = t;
 }
 
 static inline void setVtxDescList(HSD_VtxDescList *list) {
@@ -380,9 +332,9 @@ static inline void effLineBegin(PrimLine *node, void *mtx, u8 prev) {
 
 static inline void effPutColor(u32 **colors, u16 flags) {
     if (!(flags & 0x100)) {
-        GXColor1u32_(*(*colors)++);
+        GXColor1u32(*(*colors)++);
     } else {
-        GXColor1u32_((u32)*colors);
+        GXColor1u32((u32)*colors);
     }
 }
 
@@ -558,14 +510,10 @@ void drawSetVtxDesc(HSD_VtxDescList *p) {
     }
 }
 
-static inline void GXSetTexCoordGen_(int dst, int func, int src, u32 mtx) {
-    GXSetTexCoordGen2(dst, func, src, mtx, 0, 0x7D);
-}
-
 void texSetTevYuv(void) {
 
-    GXSetTexCoordGen_(0, 1, 4, 0x3C);
-    GXSetTexCoordGen_(1, 1, 4, 0x3C);
+    GXSetTexCoordGen(0, 1, 4, 0x3C);
+    GXSetTexCoordGen(1, 1, 4, 0x3C);
     GXSetNumTexGens(2);
     GXInvalidateTexAll();
     GXSetNumTevStages(5);
@@ -648,7 +596,7 @@ void texMakeRipple(u8 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
                 fy = y / 60.0f * sin(farg3);
             }
             if (0.0f != fx || 0.0f != fy) {
-                f32 len = sqrtf_800A4460(fx * fx + fy * fy);
+                f32 len = sqrtf(fx * fx + fy * fy);
                 inv = 1.0f / len;
                 fx *= inv;
                 fy *= inv;
@@ -1447,18 +1395,18 @@ void spriteDraw(Sprite *obj, HSD_CObj *cobj) {
             u3 = 0.0f; v3 = 1.0f;
         }
         GXBegin(0x80, 0, 4);
-        GXPosition2s16_(x, y);
-        GXColor1u32_(obj->color);
-        GXTexCoord2f32_(u0, v0);
-        GXPosition2s16_(w, y);
-        GXColor1u32_(obj->color);
-        GXTexCoord2f32_(u1, v1);
-        GXPosition2s16_(w, h);
-        GXColor1u32_(obj->color);
-        GXTexCoord2f32_(u2, v2);
-        GXPosition2s16_(x, h);
-        GXColor1u32_(obj->color);
-        GXTexCoord2f32_(u3, v3);
+        GXPosition2s16(x, y);
+        GXColor1u32(obj->color);
+        GXTexCoord2f32(u0, v0);
+        GXPosition2s16(w, y);
+        GXColor1u32(obj->color);
+        GXTexCoord2f32(u1, v1);
+        GXPosition2s16(w, h);
+        GXColor1u32(obj->color);
+        GXTexCoord2f32(u2, v2);
+        GXPosition2s16(x, h);
+        GXColor1u32(obj->color);
+        GXTexCoord2f32(u3, v3);
     }
 }
 
@@ -2907,8 +2855,7 @@ void drawCamFreeData(void *data) {
 }
 
 void drawCamRender(HSD_GObj *gobj, u32 unused1) {
-    s32 pad[2];
-    if (!(*((u32 *) gobj->user_data) & 1) && HSD_CObjSetCurrent(gobj->hsd_obj) != 0) {
+    if (!(*((u32 *) HSD_GObjGetUserData(gobj)) & 1) && HSD_CObjSetCurrent(HSD_GObjGetHSDObj(gobj)) != 0) {
         gobjRunGXLinks(gobj, 7);
         HSD_CObjEndCurrent();
         primFlagsOr(1);
@@ -3645,7 +3592,7 @@ void primDrawLineStrip(PrimLineStrip *strip, MtxPtr mtx, u8 prev) {
     GXSetLineWidth(strip->lineWidth, 5);
     GXBegin(0xB0, 0, strip->count);
     for (i = 0; i < strip->count; i++) {
-        GXPosition3f32_(v[0], v[1], v[2]);
+        GXPosition3f32(v[0], v[1], v[2]);
         v += 3;
         if (!(strip->flags & 0x100)) {
             GXWGFifo.u32 = *c++;
@@ -3770,18 +3717,18 @@ void primDrawSprite(PrimSprite *obj, MtxPtr mtx, u8 prev) {
         t3 = 1.0f;
     }
     GXBegin(0x80, 0, 4);
-    GXPosition3f32_(x0, y0, 0.0f);
-    GXColor1u32_(obj->color);
-    GXTexCoord2f32_(s0, t0);
-    GXPosition3f32_(x1, y0, 0.0f);
-    GXColor1u32_(obj->color);
-    GXTexCoord2f32_(s1, t1);
-    GXPosition3f32_(x1, y1, 0.0f);
-    GXColor1u32_(obj->color);
-    GXTexCoord2f32_(s2, t2);
-    GXPosition3f32_(x0, y1, 0.0f);
-    GXColor1u32_(obj->color);
-    GXTexCoord2f32_(s3, t3);
+    GXPosition3f32(x0, y0, 0.0f);
+    GXColor1u32(obj->color);
+    GXTexCoord2f32(s0, t0);
+    GXPosition3f32(x1, y0, 0.0f);
+    GXColor1u32(obj->color);
+    GXTexCoord2f32(s1, t1);
+    GXPosition3f32(x1, y1, 0.0f);
+    GXColor1u32(obj->color);
+    GXTexCoord2f32(s2, t2);
+    GXPosition3f32(x0, y1, 0.0f);
+    GXColor1u32(obj->color);
+    GXTexCoord2f32(s3, t3);
 }
 
 void primDrawTriStrip(PrimMesh *mesh, MtxPtr mtx) {
@@ -3814,16 +3761,16 @@ void primDrawTriStrip(PrimMesh *mesh, MtxPtr mtx) {
     }
     GXBegin(0x98, 0, mesh->count);
     for (i = 0; i < mesh->count; i++) {
-        GXPosition3f32_(pos[0], pos[1], pos[2]);
+        GXPosition3f32(pos[0], pos[1], pos[2]);
         effPutColor(&colors, mesh->flags);
         if (mesh->flags & 0x400) {
             projectPoint(m, pos[0], pos[1], pos[2], &sx, &sy, &sz);
-            GXTexCoord2f32_(sx / 640.0f, sy / 480.0f);
+            GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
         } else if (uv != NULL) {
-            GXTexCoord2f32_(uv[0], uv[1]);
+            GXTexCoord2f32(uv[0], uv[1]);
             uv += 2;
         } else {
-            GXTexCoord2f32_(0.0f, 0.0f);
+            GXTexCoord2f32(0.0f, 0.0f);
         }
         pos += 3;
     }
@@ -3859,16 +3806,16 @@ void primDrawTriFan(PrimMesh *mesh, MtxPtr mtx) {
     }
     GXBegin(0xA0, 0, mesh->count);
     for (i = 0; i < mesh->count; i++) {
-        GXPosition3f32_(pos[0], pos[1], pos[2]);
+        GXPosition3f32(pos[0], pos[1], pos[2]);
         effPutColor(&colors, mesh->flags);
         if (mesh->flags & 0x400) {
             projectPoint(m, pos[0], pos[1], pos[2], &sx, &sy, &sz);
-            GXTexCoord2f32_(sx / 640.0f, sy / 480.0f);
+            GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
         } else if (uv != NULL) {
-            GXTexCoord2f32_(uv[0], uv[1]);
+            GXTexCoord2f32(uv[0], uv[1]);
             uv += 2;
         } else {
-            GXTexCoord2f32_(0.0f, 0.0f);
+            GXTexCoord2f32(0.0f, 0.0f);
         }
         pos += 3;
     }
@@ -3894,9 +3841,9 @@ void primDrawCircle(PrimCircle *circle, MtxPtr mtx, u8 prev) {
     GXBegin(0xB0, 0, circle->count + 1);
     angle = 0.0f;
     for (i = 0; i < circle->count + 1; i++) {
-        GXPosition3f32_(circle->radius * SIN_DEG((s32)angle), circle->radius * COS_DEG((s32)angle), 0.0f);
-        GXColor1u32_(circle->color);
-        GXTexCoord2f32_(0.0f, 0.0f);
+        GXPosition3f32(circle->radius * SIN_DEG((s32)angle), circle->radius * COS_DEG((s32)angle), 0.0f);
+        GXColor1u32(circle->color);
+        GXTexCoord2f32(0.0f, 0.0f);
         if (angle >= 360.0f) {
             angle -= 360.0f;
         }
@@ -3940,13 +3887,13 @@ void primDrawDisc(PrimDisc *disc, MtxPtr mtx) {
     for (i = 0; i < disc->count + 2; i++) {
         if (i != 0) {
             f32 y = cosDeg(f);
-            GXPosition3f32_(disc->radius * sinDeg(f), disc->radius * y, 0.0f);
+            GXPosition3f32(disc->radius * sinDeg(f), disc->radius * y, 0.0f);
             f += step;
             if (f >= 360.0f) {
                 f -= 360.0f;
             }
         } else {
-            GXPosition3f32_(0.0f, 0.0f, 0.0f);
+            GXPosition3f32(0.0f, 0.0f, 0.0f);
         }
         if (!(disc->flags & 0x100)) {
             GXWGFifo.u32 = *c++;
@@ -3966,12 +3913,12 @@ void primDrawDisc(PrimDisc *disc, MtxPtr mtx) {
                 u = v = 0.0f;
             }
             projectPoint(spE0, u, v, 0.0f, &sx, &sy, &sz);
-            GXTexCoord2f32_(sx / 640.0f, sy / 480.0f);
+            GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
         } else if (uv != NULL) {
-            GXTexCoord2f32_(uv[0], uv[1]);
+            GXTexCoord2f32(uv[0], uv[1]);
             uv += 2;
         } else {
-            GXTexCoord2f32_(0.0f, 0.0f);
+            GXTexCoord2f32(0.0f, 0.0f);
         }
     }
 }
@@ -3979,12 +3926,12 @@ void primDrawDisc(PrimDisc *disc, MtxPtr mtx) {
 static inline void effDrawLine(PrimLine *node, MtxPtr mtx, u8 prev) {
     effLineBegin(node, mtx, prev);
     GXBegin(0xA8, 0, 2);
-    GXPosition3f32_(node->start[0], node->start[1], node->start[2]);
-    GXColor1u32_(node->color0);
-    GXTexCoord2f32_(0.0f, 0.0f);
-    GXPosition3f32_(node->end[0], node->end[1], node->end[2]);
-    GXColor1u32_(node->color1);
-    GXTexCoord2f32_(0.0f, 0.0f);
+    GXPosition3f32(node->start[0], node->start[1], node->start[2]);
+    GXColor1u32(node->color0);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition3f32(node->end[0], node->end[1], node->end[2]);
+    GXColor1u32(node->color1);
+    GXTexCoord2f32(0.0f, 0.0f);
 }
 
 void primGXProc(HSD_GObj *gobj, u32 pass) {
@@ -4553,16 +4500,16 @@ void textDrawRomString(TextObj *ctx, u8 *s, HSD_CObj *cobj) {
                 if (textRomFlags & 0xF) {
                     int i;
                     for (i = 0; i < 4; i++, fullUv++) {
-                        GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
+                        GXPosition2s8(glyph->pos[i].x, glyph->pos[i].y);
                         GXWGFifo.u32 = glyph->color;
-                        GXTexCoord2s8_(fullUv->x, fullUv->y);
+                        GXTexCoord2s8(fullUv->x, fullUv->y);
                     }
                 } else {
                     int i;
                     for (i = 0; i < 4; i++) {
-                        GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
+                        GXPosition2s8(glyph->pos[i].x, glyph->pos[i].y);
                         GXWGFifo.u32 = glyph->color;
-                        GXTexCoord2s8_(tex[i].x, tex[i].y);
+                        GXTexCoord2s8(tex[i].x, tex[i].y);
                     }
                 }
                 if (ctx->flags & 1) {

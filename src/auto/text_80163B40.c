@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
 #include "dolphin/gx.h"
+#include <math.h>
 
 
 static u8 perfFont[47][13] = {
@@ -60,18 +61,6 @@ static f32 perfGlyphW = 12.0f;
 static f32 perfGlyphH = 12.0f;
 static u8 perfLineWidth = 12;
 
-static inline void GXColor4u8_163(u8 r, u8 g, u8 b, u8 a) {
-    GXWGFifo.u8 = r;
-    GXWGFifo.u8 = g;
-    GXWGFifo.u8 = b;
-    GXWGFifo.u8 = a;
-}
-
-static inline void GXPosition2f32_163(f32 x, f32 y) {
-    GXWGFifo.f32 = x;
-    GXWGFifo.f32 = y;
-}
-
 /* glyph points are packed as x << 4 | y on a grid of 0.11 character cells */
 static inline f32 GlyphCoord163(int n) {
     return 0.11f * n;
@@ -79,46 +68,22 @@ static inline f32 GlyphCoord163(int n) {
 
 static inline void DrawGlyphLine163(u8 a, u8 b, u8 *col, f32 px, f32 py) {
     GXBegin(0xA8, 0, 2);
-    GXPosition2f32_163(perfGlyphW * GlyphCoord163(a >> 4) + px, perfGlyphH * GlyphCoord163(a & 15) + py);
-    GXColor4u8_163(col[0], col[1], col[2], col[3]);
-    GXPosition2f32_163(perfGlyphW * GlyphCoord163(b >> 4) + px, perfGlyphH * GlyphCoord163(b & 15) + py);
-    GXColor4u8_163(col[0], col[1], col[2], col[3]);
+    GXPosition2f32(perfGlyphW * GlyphCoord163(a >> 4) + px, perfGlyphH * GlyphCoord163(a & 15) + py);
+    GXColor4u8(col[0], col[1], col[2], col[3]);
+    GXPosition2f32(perfGlyphW * GlyphCoord163(b >> 4) + px, perfGlyphH * GlyphCoord163(b & 15) + py);
+    GXColor4u8(col[0], col[1], col[2], col[3]);
 }
 
-void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
-    f32 x2, y2;
-    u8 r0, r4, r5, r6;
+void DrawRectangle(GXColor color, f32 x, f32 y, f32 w, f32 h) {
     GXBegin(0x80, 0, 4);
-    x2 = x + w;
-    *(volatile f32 *)0xCC008000 = x;
-    y2 = y + h;
-    *(volatile f32 *)0xCC008000 = y;
-    r6 = arg0[3];
-    r5 = arg0[2];
-    r4 = arg0[1];
-    r0 = arg0[0];
-    *(volatile u8 *)0xCC008000 = r0;
-    *(volatile u8 *)0xCC008000 = r4;
-    *(volatile u8 *)0xCC008000 = r5;
-    *(volatile u8 *)0xCC008000 = r6;
-    *(volatile f32 *)0xCC008000 = x2;
-    *(volatile f32 *)0xCC008000 = y;
-    *(volatile u8 *)0xCC008000 = r0;
-    *(volatile u8 *)0xCC008000 = r4;
-    *(volatile u8 *)0xCC008000 = r5;
-    *(volatile u8 *)0xCC008000 = r6;
-    *(volatile f32 *)0xCC008000 = x2;
-    *(volatile f32 *)0xCC008000 = y2;
-    *(volatile u8 *)0xCC008000 = r0;
-    *(volatile u8 *)0xCC008000 = r4;
-    *(volatile u8 *)0xCC008000 = r5;
-    *(volatile u8 *)0xCC008000 = r6;
-    *(volatile f32 *)0xCC008000 = x;
-    *(volatile f32 *)0xCC008000 = y2;
-    *(volatile u8 *)0xCC008000 = r0;
-    *(volatile u8 *)0xCC008000 = r4;
-    *(volatile u8 *)0xCC008000 = r5;
-    *(volatile u8 *)0xCC008000 = r6;
+    GXPosition2f32(x, y);
+    GXColor4u8(color.r, color.g, color.b, color.a);
+    GXPosition2f32(x + w, y);
+    GXColor4u8(color.r, color.g, color.b, color.a);
+    GXPosition2f32(x + w, y + h);
+    GXColor4u8(color.r, color.g, color.b, color.a);
+    GXPosition2f32(x, y + h);
+    GXColor4u8(color.r, color.g, color.b, color.a);
 }
 
 f32 DrawASCII(int ch, GXColor col, f32 px, f32 py) {
@@ -135,15 +100,15 @@ f32 DrawASCII(int ch, GXColor col, f32 px, f32 py) {
         switch (ch) {
         case '.':
             GXBegin(0xB8, 0, 1);
-            GXPosition2f32_163(0.3 * perfGlyphW + px, 0.9 * perfGlyphH + py);
-            GXColor4u8_163(col.r, col.g, col.b, col.a);
+            GXPosition2f32(0.3 * perfGlyphW + px, 0.9 * perfGlyphH + py);
+            GXColor4u8(col.r, col.g, col.b, col.a);
             return perfGlyphW;
         case ':':
             GXBegin(0xB8, 0, 2);
-            GXPosition2f32_163(0.3 * perfGlyphW + px, 0.3 * perfGlyphH + py);
-            GXColor4u8_163(col.r, col.g, col.b, col.a);
-            GXPosition2f32_163(0.3 * perfGlyphW + px, 0.7 * perfGlyphH + py);
-            GXColor4u8_163(col.r, col.g, col.b, col.a);
+            GXPosition2f32(0.3 * perfGlyphW + px, 0.3 * perfGlyphH + py);
+            GXColor4u8(col.r, col.g, col.b, col.a);
+            GXPosition2f32(0.3 * perfGlyphW + px, 0.7 * perfGlyphH + py);
+            GXColor4u8(col.r, col.g, col.b, col.a);
             return perfGlyphW;
         case '-': idx = 36; break;
         case '_': idx = 37; break;
@@ -226,19 +191,6 @@ s32 perfGraphDrawString(s8 *str, GXColor col, f32 x, f32 y) {
     return (s32)x;
 }
 
-static inline f32 sqrtf_163(f32 x) {
-    volatile f32 y;
-    if (x > 0.0f) {
-        f64 guess = __frsqrte((f64)x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32)(x * guess);
-        return y;
-    }
-    return x;
-}
-
 void perfGraphDrawBar(StatKey *p, f32 x0, f32 y0, f32 x1, f32 y1) {
     GXColor c;
     if (p != NULL) {
@@ -251,12 +203,12 @@ void perfGraphDrawBar(StatKey *p, f32 x0, f32 y0, f32 x1, f32 y1) {
             p++;
             if (t < 0.0) break;
             GXBegin(0xA8, 0, 2);
-            GXPosition2f32_163(x, y);
-            GXColor4u8_163(c.r, c.g, c.b, c.a);
+            GXPosition2f32(x, y);
+            GXColor4u8(c.r, c.g, c.b, c.a);
             x = (f64)t * dx + x0;
             y = (f64)t * dy + y0;
-            GXPosition2f32_163(x, y);
-            GXColor4u8_163(c.r, c.g, c.b, c.a);
+            GXPosition2f32(x, y);
+            GXColor4u8(c.r, c.g, c.b, c.a);
         }
     }
 }
@@ -264,26 +216,26 @@ void perfGraphDrawBar(StatKey *p, f32 x0, f32 y0, f32 x1, f32 y1) {
 void perfGraphDrawScale(GXColor col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
     f32 dx = x1 - x0, dy = y1 - y0;
     f32 x, y;
-    f32 len = sqrtf_163(dx * dx + dy * dy);
+    f32 len = sqrtf(dx * dx + dy * dy);
     f32 nx = -dy / len, ny = -dx / len;
     int i;
     GXBegin(0xA8, 0, 2);
-    GXPosition2f32_163(x0, y0);
-    GXColor4u8_163(col.r, col.g, col.b, col.a);
-    GXPosition2f32_163(x1, y1);
-    GXColor4u8_163(col.r, col.g, col.b, col.a);
+    GXPosition2f32(x0, y0);
+    GXColor4u8(col.r, col.g, col.b, col.a);
+    GXPosition2f32(x1, y1);
+    GXColor4u8(col.r, col.g, col.b, col.a);
     x = x0;
     y = y0;
     for (i = 0; i <= n; i++) {
         GXBegin(0xA8, 0, 2);
-        GXPosition2f32_163(x, y);
-        GXColor4u8_163(col.r, col.g, col.b, col.a);
+        GXPosition2f32(x, y);
+        GXColor4u8(col.r, col.g, col.b, col.a);
         if (i % 5 == 0) {
-            GXPosition2f32_163(x + 6.0f * nx, y + 6.0f * ny);
+            GXPosition2f32(x + 6.0f * nx, y + 6.0f * ny);
         } else {
-            GXPosition2f32_163(x + 4.0f * nx, y + 4.0f * ny);
+            GXPosition2f32(x + 4.0f * nx, y + 4.0f * ny);
         }
-        GXColor4u8_163(col.r, col.g, col.b, col.a);
+        GXColor4u8(col.r, col.g, col.b, col.a);
         x += dx / n;
         y += dy / n;
     }

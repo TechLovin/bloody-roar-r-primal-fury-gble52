@@ -17,19 +17,6 @@ HSD_WObjInfo hsdWObj = { WObjInfoInit };
 static HSD_ClassInfo *wobjDefaultClass;
 
 /* jobj.h inlines, with this file's copies of the header's strings */
-static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
-    if (jobj == NULL) {
-        __assert("jobj.h", 0x232, "jobj");
-    }
-    return !(jobj->flags & 0x800000) && (jobj->flags & 0x40);
-}
-
-static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
-    if (jobj != NULL && HSD_JObjMtxIsDirty(jobj)) {
-        HSD_JObjSetupMatrixSub(jobj);
-    }
-}
-
 void HSD_WObjReqAnim(HSD_WObj *wobj, f32 frame) {
     if (wobj != NULL) {
         HSD_AObjReqAnim(wobj->aobj, frame);

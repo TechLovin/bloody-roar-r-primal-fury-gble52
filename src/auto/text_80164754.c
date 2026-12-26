@@ -6,7 +6,7 @@
 #include "sysdolphin/baselib/memory.h"
 
 
-static u8 perfGraphBackColor[4] = { 64, 64, 64, 0 };
+static GXColor perfGraphBackColor = { 64, 64, 64, 0 };
 static HSD_SList *perfGraphs;
 
 void perfGraphAddSorted(u32 arg0, s32 arg1) {
@@ -94,7 +94,6 @@ static inline s32 TextLength801648A8(void *t) {
 }
 
 void perfGraphDraw(void) {
-    extern void DrawRectangle(GXColor col, f32 x, f32 y, f32 w, f32 h); /* used differently here than in its header */
     GXColor white = {255, 255, 255, 255};
     f32 step;
     f32 y;
@@ -107,9 +106,9 @@ void perfGraphDraw(void) {
         StatNode *t = (*(StatNode *(**)(void *)) l->data)(l->data);
         for (; t != NULL; t = t->next) {
             if (first != 0) {
-                if (perfGraphBackColor[3] != 0) {
+                if (perfGraphBackColor.a != 0) {
                     perfGraphSetup(6, 10.0f, 10.0f);
-                    DrawRectangle(*(GXColor *)perfGraphBackColor, -10.0f, 5.0f, 620.0f, 10.0f);
+                    DrawRectangle(perfGraphBackColor, -10.0f, 5.0f, 620.0f, 10.0f);
                 }
                 first = 0;
             }
@@ -119,8 +118,8 @@ void perfGraphDraw(void) {
                 if (col + n > 0x3C) {
                     y -= step;
                     col = 0;
-                    if (perfGraphBackColor[3] != 0) {
-                        DrawRectangle(*(GXColor *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
+                    if (perfGraphBackColor.a != 0) {
+                        DrawRectangle(perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
                     }
                 }
                 perfGraphSetup(6, 10.0f, 10.0f);
@@ -133,8 +132,8 @@ void perfGraphDraw(void) {
                 f32 f;
                 if (col != 0) {
                     y = y - 0.5;
-                    if (perfGraphBackColor[3] != 0) {
-                        DrawRectangle(*(GXColor *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
+                    if (perfGraphBackColor.a != 0) {
+                        DrawRectangle(perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                     }
                 }
                 perfGraphSetup(0x18, 10.0f, 10.0f);
@@ -151,8 +150,8 @@ void perfGraphDraw(void) {
                     s32 cnt;
                     if (col != 0) {
                         y = y - 0.5;
-                        if (perfGraphBackColor[3] != 0) {
-                            DrawRectangle(*(GXColor *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
+                        if (perfGraphBackColor.a != 0) {
+                            DrawRectangle(perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                         }
                     }
                     perfGraphSetup(0xC, 10.0f, 10.0f);

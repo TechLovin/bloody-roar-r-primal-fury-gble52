@@ -368,12 +368,7 @@ void psSetPointJObj(s32 idx, HSD_JObj *jobj) {
                 HSD_JObjUnref(jobj);
             }
             psPointJObjs[idx - 1] = jobj;
-            if (jobj != NULL) {
-                jobj->object.ref_count++;
-                if (jobj->object.ref_count == 0xFFFF) {
-                    __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-                }
-            }
+            ref_INC(jobj);
         }
     } else {
         for (i = 0; i < 8; i++) {
@@ -398,12 +393,7 @@ void psSetTargetJObj(HSD_JObj *jobj, s32 idx) {
     }
     if (idx != 0) {
         psPointJObjs[idx - 1] = jobj;
-        if (jobj != NULL) {
-            jobj->object.ref_count++;
-            if (jobj->object.ref_count == 0xFFFF) {
-                __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-            }
-        }
+        ref_INC(jobj);
     }
 }
 

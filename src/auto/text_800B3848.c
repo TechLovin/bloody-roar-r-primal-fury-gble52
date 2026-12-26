@@ -16,6 +16,7 @@
 #include "sysdolphin/baselib/robj.h"
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
+#include <math.h>
 
 static Chr *boneChr;
 static f32 boneGroundY;
@@ -1674,23 +1675,10 @@ void vec4Lerp(f32 *a, f32 *b, f32 *c, f32 t) {
     Vec4Add((Vec4 *)c, (Vec4 *)a, (Vec4 *)d);
 }
 
-static inline f32 sqrtf_800B7AA0(f32 x) {
-    if (x > 0.0f) {
-        volatile f32 y;
-        f64 guess = __frsqrte((f64)x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32)(x * guess);
-        return y;
-    }
-    return x;
-}
-
 void axisToRot(f32 *arg0, f32 *arg1) {
     f32 y = arg1[1];
     arg0[1] = 0.0054931640625f * (f32)mathAtan2(arg1[2], y);
-    arg0[0] = 0.0054931640625f * (f32)mathAtan2(sqrtf_800B7AA0(y * y + arg1[2] * arg1[2]), arg1[0]);
+    arg0[0] = 0.0054931640625f * (f32)mathAtan2(sqrtf(y * y + arg1[2] * arg1[2]), arg1[0]);
     arg0[2] = 0.0f;
     arg0[3] = arg1[3];
 }
@@ -1719,7 +1707,7 @@ void axisToMtx(f32 *in, MtxPtr out) {
     f32 inv, bb, cc, s, k, sn, cs;
     s32 a;
 
-    inv = 1.0f / sqrtf_800B7AA0(in[0] * in[0] + in[1] * in[1] + in[2] * in[2]);
+    inv = 1.0f / sqrtf(in[0] * in[0] + in[1] * in[1] + in[2] * in[2]);
     out[0][0] = in[0] * inv;
     out[1][0] = in[1] * inv;
     out[2][0] = in[2] * inv;
@@ -1940,18 +1928,21 @@ void boneAddSpread(BoneSlot *slot, ModelJoint *joints, s32 arg2, f32 *arg3) {
     }
 }
 
+static inline void dirToAngle(f32 *out, f32 *in) {
+    f32 y = in[1];
+    out[1] = 0.005493164f * (f32)mathAtan2(in[2], y);
+    out[0] = 0.005493164f * (f32)mathAtan2(sqrtf(y * y + in[2] * in[2]), in[0]);
+    out[2] = 0.0f;
+}
+
 void boneLimitToJoint(BoneSlot *slot, ModelJoint *joints, s32 arg2) {
     f32 v[4];
     f32 w[4];
-    f32 t;
-    volatile f32 s;
-    f32 pad[2];
     BoneSwing *swing = slot->swing;
     s16 i;
     if (slot->flags & 0x10) {
         i = swing->parent;
         if (i >= 0) {
-            f32 d, y;
             mtxGetTrans(jobjGetMtx(joints[i].jobj), (Vec *) v);
             mtxGetTrans(jobjGetMtx(joints[arg2].jobj), (Vec *) w);
             v[0] -= w[0];
@@ -1959,25 +1950,10 @@ void boneLimitToJoint(BoneSlot *slot, ModelJoint *joints, s32 arg2) {
             v[2] -= w[2];
             vecNormalize(v, v, 0x78);
             mtxMultVec(v, sysWork.workMtx[1], v);
-            y = v[1];
-            v[1] = 0.005493164f * (f32) mathAtan2(v[2], y);
-            d = y * y + v[2] * v[2];
-            if (d > 0.0f) {
-                f64 r = __frsqrte(d);
-                r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-                r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-                r = 0.5 * r * -(((f64) d * (r * r)) - 3.0);
-                s = (f32) ((f64) d * r);
-                d = s;
-            }
-            v[0] = 0.005493164f * (f32) mathAtan2(d, v[0]);
-            v[2] = 0.0f;
+            dirToAngle(v, v);
             slot->f54 = v[1];
         } else {
-            f32 a;
-            t = (f32) i;
-            *(u32 *)&t &= 0x7FFFFFFF;
-            a = t;
+            f32 a = fabs_bits(i);
             if (a > 180.0f) {
                 a -= 360.0f;
             }
@@ -1997,25 +1973,6 @@ static inline void angleToDir(f32 *out, s32 a, s32 b) {
     out[2] = sa * sb;
 }
 
-static inline f32 sqrtf_800B86AC(f32 x) {
-    if (x > 0.0f) {
-        f64 r = __frsqrte(x);
-        volatile f32 y;
-        r = 0.5 * r * -(((f64)x * (r * r)) - 3.0);
-        r = 0.5 * r * -(((f64)x * (r * r)) - 3.0);
-        r = 0.5 * r * -(((f64)x * (r * r)) - 3.0);
-        y = (f32)((f64)x * r);
-        return y;
-    }
-    return x;
-}
-
-static inline void dirToAngle(f32 *out, f32 *in) {
-    f32 y = in[1];
-    out[1] = 0.005493164f * (f32)mathAtan2(in[2], y);
-    out[0] = 0.005493164f * (f32)mathAtan2(sqrtf_800B86AC(y * y + in[2] * in[2]), in[0]);
-    out[2] = 0.0f;
-}
 
 /* not in the game, but its constant is; GUESS: name and code */
 f32 boneNegHalf(f32 x) {
@@ -2213,7 +2170,7 @@ void boneMove(BoneSlot *bones, ModelJoint *ents, s32 idx, f32 *in) {
 static inline void dirToAngle4(f32 *out, f32 *in) {
     f32 y = in[1];
     out[1] = 0.005493164f * (f32)mathAtan2(in[2], y);
-    out[0] = 0.005493164f * (f32)mathAtan2(sqrtf_800B7AA0(y * y + in[2] * in[2]), in[0]);
+    out[0] = 0.005493164f * (f32)mathAtan2(sqrtf(y * y + in[2] * in[2]), in[0]);
     out[2] = 0.0f;
     out[3] = in[3];
 }

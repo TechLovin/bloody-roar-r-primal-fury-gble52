@@ -245,24 +245,6 @@ static inline f32 texLength_E53D0(f32 len) {
 }
 
 
-static inline void GXPosition3s16_E53D0(s16 x, s16 y, s16 z) {
-    GXWGFifo.s16 = x;
-    GXWGFifo.s16 = y;
-    GXWGFifo.s16 = z;
-}
-
-static inline void GXColor4u8_E53D0(u8 r, u8 g, u8 b, u8 a) {
-    GXWGFifo.u8 = r;
-    GXWGFifo.u8 = g;
-    GXWGFifo.u8 = b;
-    GXWGFifo.u8 = a;
-}
-
-static inline void GXTexCoord2f32_E53D0(f32 s, f32 t) {
-    GXWGFifo.f32 = s;
-    GXWGFifo.f32 = t;
-}
-
 /* Random angle within the owner's spread, to either side. */
 static inline void randSpread_E4C50(FxBolt *owner, f32 *ang) {
     f32 range = owner->bendAngle;
@@ -739,12 +721,12 @@ void fxBoltDraw(FxBoltBranch *bolt, Vec *dir) {
             s1 = 0.4f * texLength_E53D0(len);
             s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
         }
-        GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
-        GXColor4u8_E53D0(0, 0, 0, alpha);
-        GXTexCoord2f32_E53D0(s0, 0.0f);
-        GXPosition3s16_E53D0(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
-        GXColor4u8_E53D0(0, 0, 0, alpha);
-        GXTexCoord2f32_E53D0(s0, 1.0f);
+        GXPosition3s16(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
+        GXColor4u8(0, 0, 0, alpha);
+        GXTexCoord2f32(s0, 0.0f);
+        GXPosition3s16(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
+        GXColor4u8(0, 0, 0, alpha);
+        GXTexCoord2f32(s0, 1.0f);
         s0 = s1 - s0;
         s1 = s1 - s0;
         s0 = s0 + s1;
@@ -756,12 +738,12 @@ void fxBoltDraw(FxBoltBranch *bolt, Vec *dir) {
     vecScale_E4C50((Vec *)&normal, (Vec *)&right, -param->width);
     vecAddPoint_E53D0((Vec *)&left, pt, (Vec *)&left);
     vecAddPoint_E53D0((Vec *)&right, pt, (Vec *)&right);
-    GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
-    GXColor4u8_E53D0(0, 0, 0, 0);
-    GXTexCoord2f32_E53D0(s0, 0.0f);
-    GXPosition3s16_E53D0(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
-    GXColor4u8_E53D0(0, 0, 0, 0);
-    GXTexCoord2f32_E53D0(s0, 1.0f);
+    GXPosition3s16(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
+    GXColor4u8(0, 0, 0, 0);
+    GXTexCoord2f32(s0, 0.0f);
+    GXPosition3s16(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
+    GXColor4u8(0, 0, 0, 0);
+    GXTexCoord2f32(s0, 1.0f);
 }
 
 void fxBoltFree(void *data) {
@@ -1305,12 +1287,12 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
         vecAdd_E4C50((Vec *)&left, (Vec *)&prevPt, (Vec *)&left);
         vecAdd_E4C50((Vec *)&right, (Vec *)&prevPt, (Vec *)&right);
         a = alpha * clamp01_E6E2C((f32)i / half);
-        GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
-        GXColor4u8_E53D0(0, 0, 0, a);
-        GXTexCoord2f32_E53D0(s0, 0.0f);
-        GXPosition3s16_E53D0(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
-        GXColor4u8_E53D0(0, 0, 0, a);
-        GXTexCoord2f32_E53D0(s0, 1.0f);
+        GXPosition3s16(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
+        GXColor4u8(0, 0, 0, a);
+        GXTexCoord2f32(s0, 0.0f);
+        GXPosition3s16(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
+        GXColor4u8(0, 0, 0, a);
+        GXTexCoord2f32(s0, 1.0f);
         s0 = s1 - s0;
         s1 = s1 - s0;
         s0 = s0 + s1;
@@ -1319,12 +1301,12 @@ void fxSparkDraw(FxSparkItem *seg, Vec *dir) {
     vecScale_E4C50((Vec *)&normal, (Vec *)&right, -obj->width);
     vecAdd_E4C50((Vec *)&left, (Vec *)&curPt, (Vec *)&left);
     vecAdd_E4C50((Vec *)&right, (Vec *)&curPt, (Vec *)&right);
-    GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
-    GXColor4u8_E53D0(0, 0, 0, 0);
-    GXTexCoord2f32_E53D0(s0, 0.0f);
-    GXPosition3s16_E53D0(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
-    GXColor4u8_E53D0(0, 0, 0, 0);
-    GXTexCoord2f32_E53D0(s0, 1.0f);
+    GXPosition3s16(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
+    GXColor4u8(0, 0, 0, 0);
+    GXTexCoord2f32(s0, 0.0f);
+    GXPosition3s16(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
+    GXColor4u8(0, 0, 0, 0);
+    GXTexCoord2f32(s0, 1.0f);
 }
 
 void fxSparkFree(void *data) {

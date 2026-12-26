@@ -298,7 +298,6 @@ static void __AI_SRC_INIT(void)
     u32 temp1 = 0;
     u32 done = 0;
     u32 walking = 0;
-    u32 unused2 = 0;
     u32 initCnt = 0;
 
     walking = 0;
