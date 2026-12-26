@@ -6,9 +6,13 @@
 #include "dolphin/gx.h"
 #include "string.h"
 
-typedef struct { s32 a; s32 b; s32 flag; } Ent12;
+/* a value of a TEV register that is still to be set */
+typedef struct TevReg {
+    /* 0x0 */ GXColorS10 color;
+    /* 0x8 */ s32 dirty;
+} TevReg;
 
-static Ent12 tevreg[4] = { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } };
+static TevReg tevreg[4] = { { { 0, 0, 0, 0 }, 0 }, { { 0, 0, 0, 0 }, 0 }, { { 0, 0, 0, 0 }, 0 }, { { 0, 0, 0, 0 }, 0 } };
 static HSD_Chan prev_ch[4] = {
     { NULL, 0, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
     { NULL, 1, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
@@ -322,9 +326,9 @@ s32 HSD_TevStage2Num(u32 arg0) {
 void HSD_SetTevRegAll(void) {
     u32 i;
     for (i = 0; i < 4; i++) {
-        if (tevreg[i].flag != 0) {
-            GXSetTevColorS10(HSD_SetTevRegAll_map(i), *(GXColorS10 *) &tevreg[i]);
-            tevreg[i].flag = 0;
+        if (tevreg[i].dirty != 0) {
+            GXSetTevColorS10(HSD_SetTevRegAll_map(i), tevreg[i].color);
+            tevreg[i].dirty = 0;
         }
     }
 }
@@ -381,10 +385,10 @@ void _HSD_StateInvalidateTevStage(void) {
 }
 
 void _HSD_StateInvalidateTevRegister(void) {
-    tevreg[0].flag = 0;
-    tevreg[1].flag = 0;
-    tevreg[2].flag = 0;
-    tevreg[3].flag = 0;
+    tevreg[0].dirty = 0;
+    tevreg[1].dirty = 0;
+    tevreg[2].dirty = 0;
+    tevreg[3].dirty = 0;
 }
 
 void _HSD_StateInvalidateTexCoordGen(void) {

@@ -190,6 +190,8 @@ address	symbol	old_symbol	evidence
 0x80187150	cpuParams	-	used by cpuInitTables
 0x80187620	drawTestColors	-	colours of the counter; used by drawTestTask
 0x8018766C	drawTestUnusedColors	-	not used by any function left in the game
+0x80188654	versusTestBackRot1	-	versusTestDrawBack: turns of the four background pictures, advanced each frame
+0x80188664	versusTestBackRot2	-	versusTestDrawBack: turns of the four background pictures, advanced each frame
 0x80188DE0	put_vtx	lbl_80188DE0	used by viewDrawTexture
 0x80188E00	put_tex	-	used by viewDrawTexture
 0x80188E20	put_dlist	-	used by viewDrawTexture

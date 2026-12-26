@@ -16,7 +16,7 @@
 #include "string.h"
 
 
-static inline s32 chk80029284(St80026 *s, u32 *in10) {
+static inline s32 chk80029284(EditWork *s, u32 *in10) {
     s32 r;
     if (!(*in10 & 0x200) || s->wait != 0) {
         if (s->wait != 0) {
@@ -30,7 +30,7 @@ static inline s32 chk80029284(St80026 *s, u32 *in10) {
     return r;
 }
 
-static inline s32 isCurrent80026(St80026 *s, Script *script) {
+static inline s32 isCurrent80026(EditWork *s, Script *script) {
     Chr *p = SCR_MAIN(script)->chr;
     if ((s->flags & 0x80) && p != 0 && s->chrIndex == p->index) {
         return 1;
@@ -38,19 +38,19 @@ static inline s32 isCurrent80026(St80026 *s, Script *script) {
     return 0;
 }
 
-static inline void appendText80026(St80026 *s, char *buf) {
+static inline void appendText80026(EditWork *s, char *buf) {
     if (s->wait < 0) {
         s->wait = 0;
-        strcpy((char *) s->f524, buf);
+        strcpy((char *) s->text, buf);
     } else {
-        strcat((char *) s->f524, buf);
+        strcat((char *) s->text, buf);
     }
 }
 
 /* debug parameter editor state */
-St80026 editWork;
+EditWork editWork;
 
-static inline s32 stateIsSelected(St80026 *s, Script *script) {
+static inline s32 stateIsSelected(EditWork *s, Script *script) {
     Chr *p = SCR_MAIN(script)->chr;
     if ((s->flags & 1) && p != 0 && s->chrIndex == p->index
         && ((s->flags & 0x20) || p->attack == s->attack)) {
@@ -60,7 +60,7 @@ static inline s32 stateIsSelected(St80026 *s, Script *script) {
 }
 
 /* stateIsSelected for a player that is already loaded */
-static inline s32 stateIsPlayerSelected(St80026 *s, Chr *p) {
+static inline s32 stateIsPlayerSelected(EditWork *s, Chr *p) {
     if ((s->flags & 1) && p != 0 && s->chrIndex == p->index
         && ((s->flags & 0x20) || p->attack == s->attack)) {
         return 1;
@@ -68,12 +68,12 @@ static inline s32 stateIsPlayerSelected(St80026 *s, Chr *p) {
     return 0;
 }
 
-static inline s32 stateFindEntry(St80026 *s, u32 *arg0) {
+static inline s32 stateFindEntry(EditWork *s, u32 *arg0) {
     s32 i;
     if (editFoundIndex >= 0 && (s->flags & 2)) {
         s->flags |= 4;
         for (i = 0; i < s->keyCount; i++) {
-            if ((u32)editWork.w[0][i] == (u32)arg0) {
+            if ((u32)editWork.keys[i] == (u32)arg0) {
                 return i + 1;
             }
         }
@@ -177,23 +177,23 @@ static inline void packHalves2(u32 *entry, s32 *v) {
 }
 
 s32 editAddKey(u32 arg0) {
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     u32 v;
     s32 i, j, n;
     editWaitFrames();
     for (i = 0; i < editWork.keyCount; i++) {
-        if ((u32)editWork.w[0][i] == arg0) return i;
+        if ((u32)editWork.keys[i] == arg0) return i;
     }
     s->keyCount++;
-    s->w[0][i] = arg0;
-    v = s->w[0][i];
+    s->keys[i] = arg0;
+    v = s->keys[i];
     n = s->keyCount - 1;
     for (i = 0; i < n; i++) {
-        if ((u32)s->w[0][i] > v) {
+        if ((u32)s->keys[i] > v) {
             for (j = n; j > i; j--) {
-                s->w[0][j] = s->w[0][j - 1];
+                s->keys[j] = s->keys[j - 1];
             }
-            s->w[0][i] = v;
+            s->keys[i] = v;
             return i;
         }
     }
@@ -201,7 +201,7 @@ s32 editAddKey(u32 arg0) {
 }
 
 void editCheckAction(void) {
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     Chr *p = gameWork.chrs[s->chrIndex];
     if ((s->flags & 0x40) && p != NULL && s->action != p->action) {
         s->flags &= ~0x40;
@@ -211,7 +211,7 @@ void editCheckAction(void) {
 #pragma push
 #pragma dont_inline on
 void editBeginAction(void) {
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     Chr *p = gameWork.chrs[s->chrIndex];
     if (s->flags & 0x81) {
         if ((s->flags & 0x20) && (s->flags & 0x40) && s->attack != p->attack) {
@@ -230,7 +230,7 @@ void editBeginAction(void) {
 #pragma pop
 
 void editWaitFrames(void) {
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     while (s->wait < 0) {
         s->wait++;
         frameDraw();
@@ -240,26 +240,26 @@ void editWaitFrames(void) {
 }
 
 void editPrintText(s32 arg0) {
-    St80026 *s = &editWork;
-    if ((s->flags & 0x30) && s->f524 != NULL) {
+    EditWork *s = &editWork;
+    if ((s->flags & 0x30) && s->text != NULL) {
         s32 i;
         u8 c;
         s32 n;
         dbgSetCharSize(9.0f, 12.0f);
-        n = (u32)strlen((char *)s->f524) >> 8;
+        n = (u32)strlen((char *)s->text) >> 8;
         i = 0;
         while (i < n) {
-            c = s->f524[i * 0x100 + 0x100];
-            s->f524[i * 0x100 + 0x100] = 0;
-            dbgPrintf("%s", s->f524 + i * 0x100);
+            c = s->text[i * 0x100 + 0x100];
+            s->text[i * 0x100 + 0x100] = 0;
+            dbgPrintf("%s", s->text + i * 0x100);
             i++;
             if (i != 0) {
-                s->f524[i * 0x100] = c;
+                s->text[i * 0x100] = c;
             }
         }
-        dbgPrintf("%s", s->f524 + i * 0x100);
+        dbgPrintf("%s", s->text + i * 0x100);
         if (arg0 != 0) {
-            *s->f524 = 0;
+            *s->text = 0;
         }
         dbgSetCharSize(12.0f, 12.0f);
     }
@@ -268,7 +268,7 @@ void editPrintText(s32 arg0) {
 s32 editFoundIndex = -1;
 
 void fn_80026594(void) {
-    St80026 *p = &editWork;
+    EditWork *p = &editWork;
     if ((p->flags & 1) && p->attack >= 0) {
         editFoundIndex = -1;
         return;
@@ -281,16 +281,16 @@ void fn_80026594(void) {
 }
 
 void editLeave(s32 arg0) {
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     u32 i;
 
     if (!(s->flags & 0x40) && editFoundIndex >= 0 && (s->flags & 2) && (s->flags & 4) && arg0 != 0) {
         s->attack = -1;
         s->flags &= ~0x8F;
         s->keyCount = 0;
-        s->f1C = 0;
+        s->unk1C = 0;
         for (i = 0; i < 256; i++) {
-            s->w[0][i] = 0;
+            s->keys[i] = 0;
         }
     }
 }
@@ -318,22 +318,22 @@ static inline u32 packAtkTouch(s32 a, s32 b) {
 }
 
 static inline void editAppendText(char *buf) {
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     if (s->wait < 0) {
         s->wait = 0;
-        strcpy((char *) s->f524, buf);
+        strcpy((char *) s->text, buf);
     } else {
-        strcat((char *) s->f524, buf);
+        strcat((char *) s->text, buf);
     }
 }
 
 static inline s32 editFindEntry(u32 *entry) {
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     s32 i;
     if (editFoundIndex >= 0 && (s->flags & 2)) {
         s->flags |= 4;
         for (i = 0; i < s->keyCount; i++) {
-            if ((u32)s->w[0][i] == (u32)entry) {
+            if ((u32)s->keys[i] == (u32)entry) {
                 return i + 1;
             }
         }
@@ -365,7 +365,7 @@ static inline void packValues5(u32 *entry, s32 *v) {
 }
 
 void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
-    St80026 *s;
+    EditWork *s;
     char buf[0x80];
     u8 *e;
     u32 orig;
@@ -458,7 +458,7 @@ void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
 }
 
 void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
-    St80026 *s;
+    EditWork *s;
     s32 orig[5];
     s32 v[5];
     char buf[0x80];
@@ -550,7 +550,7 @@ void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
-    St80026 *s;
+    EditWork *s;
     char buf[0x80];
     s32 kind;
     u8 *e;
@@ -668,7 +668,7 @@ void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
-    St80026 *s;
+    EditWork *s;
     char buf[0x80];
     s32 kind;
     u32 orig;
@@ -857,7 +857,7 @@ void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
 }
 
 void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
-    St80026 *s;
+    EditWork *s;
     s32 *tmp;
     s32 gap;
     f32 orig[3];
@@ -956,7 +956,7 @@ void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
 }
 
 void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
-    St80026 *s;
+    EditWork *s;
     s32 *tmp;
     s32 gap;
     f32 orig[3];
@@ -1055,7 +1055,7 @@ void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
 }
 
 void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
-    St80026 *s;
+    EditWork *s;
     s32 *tmp;
     s32 gap;
     s32 orig[4];
@@ -1156,7 +1156,7 @@ void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
-    St80026 *s;
+    EditWork *s;
     s32 *tmp;
     s32 gap;
     s32 orig[4];
@@ -1257,7 +1257,7 @@ void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
-    St80026 *s;
+    EditWork *s;
     s32 *tmp;
     s32 gap;
     s32 orig[2];
@@ -1359,7 +1359,7 @@ void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
 
 void editBra(Script *script, ScrThread *thread, u32 *arg2) {
     Chr *p = SCR_MAIN(script)->chr;
-    St80026 *s;
+    EditWork *s;
     char buf[0x80];
     char nameA[16];
     char nameB[16];
@@ -1450,7 +1450,7 @@ void editBra(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editSe(Script *script, ScrThread *thread, u32 *arg2) {
-    St80026 *s;
+    EditWork *s;
     char buf[0x80];
     s32 x, y;
     s32 t;
@@ -1505,7 +1505,7 @@ void editSe(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editZan(Script *script, ScrThread *thread, u32 *arg2) {
-    St80026 *s;
+    EditWork *s;
     char buf[0x88];
     s32 a, b, c, d;
     s32 r;
@@ -1537,7 +1537,7 @@ void editAttackFlags(Script *script, ScrThread *thread, u32 *arg2) {
     s32 *dst;
     s32 *src;
     Chr *p = SCR_MAIN(script)->chr;
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     s32 op;
 
     if (stateIsPlayerSelected(s, p)) {
@@ -1550,7 +1550,7 @@ void editAttackFlags(Script *script, ScrThread *thread, u32 *arg2) {
 }
 
 void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
-    St80026 *s;
+    EditWork *s;
     s32 sel;
     char buf[512];
     char origBuf[512];
@@ -1654,11 +1654,11 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
             if (padAll.pressed & 0x100) {
                 mask ^= 1 << sel;
                 *arg0 = mask;
-                editWork.b[0][idx] |= 1;
+                editWork.edited[idx] |= 1;
             } else if (padAll.pressed & 0x800) {
                 *arg0 = orig;
                 mask = orig;
-                editWork.b[0][idx] &= ~1;
+                editWork.edited[idx] &= ~1;
             }
             {
                 s32 n;
@@ -1694,7 +1694,7 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
             }
             switch (op) {
             case 2:
-                if (isEditedFlag(editWork.b[0][idx])) {
+                if (isEditedFlag(editWork.edited[idx])) {
                     dbgPrintf(" *       (%s)\n", origBuf);
                 } else {
                     dbgPrintf("         (%s)\n", origBuf);
@@ -1702,7 +1702,7 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 dbgPrintf("anm_setKF(%s)\n", buf);
                 break;
             case 14:
-                if (isEditedFlag(editWork.b[0][idx])) {
+                if (isEditedFlag(editWork.edited[idx])) {
                     dbgPrintf(" *       (%s)\n", origBuf);
                 } else {
                     dbgPrintf("         (%s)\n", origBuf);
@@ -1710,7 +1710,7 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 dbgPrintf(" anm_orKF(%s)\n", buf);
                 break;
             case 4:
-                if (isEditedFlag(editWork.b[0][idx])) {
+                if (isEditedFlag(editWork.edited[idx])) {
                     dbgPrintf(" *       (%s)\n", origBuf);
                 } else {
                     dbgPrintf("         (%s)\n", origBuf);
@@ -1718,7 +1718,7 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 dbgPrintf("anm_clrKF(%s)\n", buf);
                 break;
             case 15:
-                if (isEditedFlag(editWork.b[0][idx])) {
+                if (isEditedFlag(editWork.edited[idx])) {
                     dbgPrintf(" *       (%s)\n", origBuf);
                 } else {
                     dbgPrintf("         (%s)\n", origBuf);
@@ -1726,7 +1726,7 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 dbgPrintf("anm_xorKF(%s)\n", buf);
                 break;
             case 13:
-                if (isEditedFlag(editWork.b[0][idx])) {
+                if (isEditedFlag(editWork.edited[idx])) {
                     dbgPrintf(" *       (%s)\n", origBuf);
                 } else {
                     dbgPrintf("         (%s)\n", origBuf);

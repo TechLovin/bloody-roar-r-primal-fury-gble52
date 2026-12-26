@@ -208,7 +208,7 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 }
 
 typedef struct PageRange {
-    s16 start, end;
+    /* 0x0 */ s16 start, end;
 } PageRange;
 s32 padConfigHide();
 
@@ -715,8 +715,8 @@ static inline void stepValue(s16 *value, s32 delta, s16 start, s16 end) {
 
 /* game options, menuWork */
 typedef struct GameOptions {
-    s16 opt[0x16];
-    s16 buttons[4][9];
+    /* 0x00 */ s16 opt[0x16];
+    /* 0x2C */ s16 buttons[4][9];
 } GameOptions;
 
 /* STEP_ROW for a value of the player's button settings */
@@ -3715,8 +3715,9 @@ s32 titleSkipLogo(TitleWork *arg0, s32 arg1) {
 #define BAR_ALPHA(i) menuBarAlpha[i]
 
 /* Unlock bits that add option menu rows, from the save data. */
+/* titleInitRing reads the word as a struct: as a u32 its register is another */
 typedef struct MenuRowUnlocks {
-    u32 bits;
+    /* 0x0 */ u32 bits;
 } MenuRowUnlocks;
 
 /* Drops one row: everything below the middle moves up. */

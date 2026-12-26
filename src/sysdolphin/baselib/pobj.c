@@ -848,8 +848,8 @@ void drawShapeAnim(HSD_PObj *pobj) {
 }
 
 typedef struct MtxMark {
-    void *obj;
-    u32 mark;
+    /* 0x0 */ void *obj;
+    /* 0x4 */ u32 mark;
 } MtxMark;
 
 static MtxMark mtx_mark[2]; /* lbl_801F9A28 */

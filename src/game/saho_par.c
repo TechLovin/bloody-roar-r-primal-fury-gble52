@@ -32,7 +32,12 @@ typedef struct ParFollow {
     /* 0x04 */ f32 (*mtx)[4];
     /* 0x08 */ Vec pos;
 } ParFollow; /* size 0x14 */
-typedef struct { int pad; int state; } St588;
+/* only state is used */
+typedef struct ParTask {
+    /* 0x00 */ int unk0;
+    /* 0x04 */ int state;
+    /* 0x08 */ int unk8[3];
+} ParTask; /* size 0x14 */
 static s32 parActive;
 static s32 *parTaskWork;
 
@@ -73,7 +78,7 @@ void parInit(s32 arg0, s32 arg1, s32 arg2) {
     HSD_JObjSetSPtclCallback(psStartGeneratorJObjDelayed);
     HSD_JObjSetDPtclCallback(psStartGeneratorJObj);
     jobjSetPtclTargetCallback(psSetTargetJObj);
-    parTaskWork = taskCreate(0x10, parTask, 0x14);
+    parTaskWork = taskCreate(0x10, parTask, sizeof(ParTask));
     memset(parTaskWork, 0, 0x14);
     parTaskWork[0] = 1;
     parTaskWork[1] = 0;
@@ -113,7 +118,7 @@ void parKillRange(u32 lo, u32 hi) {
     }
 }
 
-s32 parTask(St588 *arg0, u32 arg1) {
+s32 parTask(ParTask *arg0, u32 arg1) {
     if (arg1 != 0) {
         if (arg1 & 1) {
             arg0->state = 0xF0;

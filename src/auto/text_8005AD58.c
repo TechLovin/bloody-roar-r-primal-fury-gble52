@@ -31,22 +31,19 @@
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/os.h"
 
+/* The start menu of a debug build. */
 typedef struct DebugMenu {
-    u8 pad0[0x24];
-    s16 sysMode;
-    s16 subMode;
-    s16 country;
-    s16 language;
-    s16 fileMode;
-    s16 debug;
+    /* 0x00 */ DbgMenu menu;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s16 sysMode;
+    /* 0x26 */ s16 subMode;
+    /* 0x28 */ s16 country;
+    /* 0x2A */ s16 language;
+    /* 0x2C */ s16 fileMode;
+    /* 0x2E */ s16 debug;
 } DebugMenu;
 void F_SetMode(s32 arg0);
-
-static const u8 lbl_80178CC0[16] = { 0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0, 7, 0, 0 };
-static const u8 lbl_80178CD0[24] = {
-    0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x06, 0x00, 0x08, 0x00, 0x0A, 0x00, 0x0B, 0x00, 0x0C,
-    0x00, 0x10, 0x00, 0x0D, 0x00, 0x0E, 0x00, 0x11,
-};
 
 static inline void setCountry(s32 country) {
     sysWork.country = country;
@@ -373,33 +370,36 @@ s32 bootRun(s32 arg0) {
     return sysWork.result;
 }
 
-s32 demoTask(s32 *p, u32 arg1) {
-    typedef struct { s16 v[7]; } A7;
-    typedef struct { s16 v[12]; } B12;
-    A7 a;
-    B12 b;
+/* The fight between two computer players that is shown when nobody starts a game. */
+typedef struct DemoTask {
+    /* 0x0 */ s32 state;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 time;
+    /* 0xC */ s32 playTime; /* without pauses */
+} DemoTask; /* size 0x10 */
+
+s32 demoTask(DemoTask *p, u32 arg1) {
     s32 s0, s1, s2;
     s32 t;
-    u8 *g;
     if (arg1 != 0) {
         if (arg1 & 1) {
-            p[0] = 0xD;
+            p->state = 0xD;
             return 1;
         }
         return 0;
     }
-    switch (p[0]) {
-    case 0:
-        a = *(A7 *)lbl_80178CC0;
-        b = *(B12 *)lbl_80178CD0;
+    switch (p->state) {
+    case 0: {
+        s16 stages[7] = { 1, 2, 3, 4, 5, 6, 7 };
+        s16 chrs[12] = { 1, 2, 3, 6, 8, 10, 11, 12, 16, 13, 14, 17 };
         gameWork.flags = 1;
         gameWork.mode = 1;
         gameWork.f14 = 3;
         gameWork.cpuLevel = 0xFF;
-        s0 = a.v[(u32)((u16)HSD_Rand() * 7) >> 16];
+        s0 = stages[(u32)((u16)HSD_Rand() * 7) >> 16];
         HSD_Rand();
-        s1 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
-        s2 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
+        s1 = chrs[(u32)((u16)HSD_Rand() * 12) >> 16];
+        s2 = chrs[(u32)((u16)HSD_Rand() * 12) >> 16];
         t = ((u16)HSD_Rand() << 6) / 0x10000;
         if (t == 1 && (optionData.unlockedChrs & 4)) s1 = 7;
         if (t == 2 && (optionData.unlockedChrs & 8)) s1 = 4;
@@ -413,63 +413,63 @@ s32 demoTask(s32 *p, u32 arg1) {
         if (t == 9 && (optionData.unlockedChrs & 2)) s2 = 0xF;
         if (t == 10 && (optionData.unlockedChrs & 0x10)) s2 = 5;
         while (s1 == s2) {
-            s2 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
+            s2 = chrs[(u32)((u16)HSD_Rand() * 12) >> 16];
         }
         gamePreload(s0, s1, 0, s2, 1, 2);
         fightCreate(0);
-        g = (u8 *)&gameWork;
         gameWork.stage = s0;
         chrCreate(0, 0x10, s1, 0, 0, 0x4B, 0);
         chrCreate(1, 0x10, s2, 1, 0, 0x4B, 0);
-        ((GSt *) g)->chrs[0]->chrFlags |= 2;
-        ((GSt *) g)->chrs[1]->chrFlags |= 2;
+        gameWork.chrs[0]->chrFlags |= 2;
+        gameWork.chrs[1]->chrFlags |= 2;
         fadeFromTo(0, 255.0f, 0.0f, 60.0f);
         fadeFromTo(1, 0.0f, 0.0f, 0.0f);
         fadeStart(0, 4);
-        p[2] = 0;
-        p[3] = 0;
-        p[0]++;
+        p->time = 0;
+        p->playTime = 0;
+        p->state++;
+    }
     case 1:
-        p[2]++;
+        p->time++;
         fadeGetDone();
-        if (!(*(u32 *)&gameWork & 0x81)) {
-            p[3]++;
-            if (p[3] > 0x1E && (padAll.pressed & 0x1000)) {
+        if (!(gameWork.flags & 0x81)) {
+            p->playTime++;
+            if (p->playTime > 0x1E && (padAll.pressed & 0x1000)) {
                 sysWork.sysMode = 3;
                 fadeFromTo(0, 0.0f, 255.0f, 6.0f);
                 fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                 fadeSetHold(0);
                 fadeStart(0, 0);
-                p[0] = 0xB;
+                p->state = 0xB;
             }
         }
         break;
     case 0xB:
         if (fadeGetDone() & 1) {
-            p[0]++;
+            p->state++;
         }
         break;
     case 0xC:
-        p[0]++;
+        p->state++;
         taskSendAll(1);
         break;
     case 0xD:
-        p[0]++;
+        p->state++;
         break;
     case 0xE:
-        p[0]++;
+        p->state++;
         break;
     case 0xF:
-        p[0]++;
+        p->state++;
         break;
     case 0x10:
-        p[0]++;
+        p->state++;
         break;
     case 0x11:
-        p[0] = 0xF0;
+        p->state = 0xF0;
         break;
     case 0xF0:
-        p[0] = 0xF1;
+        p->state = 0xF1;
         break;
     case 0xF1:
         if (sysWork.sysMode != 3) {
@@ -496,7 +496,7 @@ s32 titleRun(s32 arg0) {
         titleCreate(0);
         break;
     case 1:
-        p = taskCreate(5, demoTask, 0x10);
+        p = taskCreate(5, demoTask, sizeof(DemoTask));
         *p = 0;
         rankViewCreate(0);
         break;

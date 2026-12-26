@@ -51,8 +51,8 @@ void mcDetachCallbackB(void);
 
 /* what a slot's card is doing, in both slots */
 typedef struct McFlags {
-    u32 flags;
-    s32 statTime; /* time of the save file when it was last read or written */
+    /* 0x0 */ u32 flags;
+    /* 0x4 */ s32 statTime; /* time of the save file when it was last read or written */
 } McFlags;
 
 static u8 mcWorkBuffer[2][0xA000];

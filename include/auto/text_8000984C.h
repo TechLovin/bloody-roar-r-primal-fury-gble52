@@ -6,22 +6,22 @@
 
 /* One controller after padUpdate; padAll combines all of them. */
 typedef struct PadInput {
-    u32 flags;
-    f32 stickX;
-    f32 stickY;
-    f32 subStickX;
-    f32 subStickY;
-    f32 analogL;
-    f32 analogR;
-    u32 last;
-    u32 repeat;
-    u32 held;
-    u32 pressed;
-    u32 released;
-    s32 stickLen;
-    s32 unk34;
-    s32 err;
-    s32 resetTimer;
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ f32 stickX;
+    /* 0x08 */ f32 stickY;
+    /* 0x0C */ f32 subStickX;
+    /* 0x10 */ f32 subStickY;
+    /* 0x14 */ f32 analogL;
+    /* 0x18 */ f32 analogR;
+    /* 0x1C */ u32 last;
+    /* 0x20 */ u32 repeat;
+    /* 0x24 */ u32 held;
+    /* 0x28 */ u32 pressed;
+    /* 0x2C */ u32 released;
+    /* 0x30 */ s32 stickLen;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 err;
+    /* 0x3C */ s32 resetTimer;
 } PadInput;
 
 /* How a controller's state is turned into buttons, handed to sysdolphin. */

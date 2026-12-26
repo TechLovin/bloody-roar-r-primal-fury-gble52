@@ -10,7 +10,6 @@
 #include "game/d_put.h"
 #include "dolphin/mtx.h"
 
-typedef struct { f32 a, b, c, d; } V4_17;
 
 /* sysWork: the shape a search found and its set */
 
@@ -85,12 +84,12 @@ static inline void normalize_v3(Vec *dst, Vec *src) {
     }
 }
 
-static inline void clear_v4(V4_17 *v) {
+static inline void clear_v4(Vec4 *v) {
     f32 z = 0.0f;
-    v->a = z;
-    v->b = z;
-    v->c = z;
-    v->d = z;
+    v->x = z;
+    v->y = z;
+    v->z = z;
+    v->w = z;
 }
 
 static inline void init_node(ColSet *p, ColSet *h, s32 *cnt) {
@@ -98,7 +97,7 @@ static inline void init_node(ColSet *p, ColSet *h, s32 *cnt) {
     p->unk28 = 0;
     link_node(p, h, cnt);
     p->nextHit = NULL;
-    clear_v4((V4_17 *)p->unk10);
+    clear_v4((Vec4 *)p->unk10);
     p->unk2C = 0;
     p->flags = 0;
 }
@@ -116,7 +115,7 @@ ColSet *colSetCreate(s32 arg0, ColList *arg1) {
         p->shapes[i].mtx = NULL;
         p->shapes[i].id = 0;
         p->shapes[i].mtx2 = 0;
-        clear_v4((V4_17 *)p->shapes[i].pos);
+        clear_v4((Vec4 *)p->shapes[i].pos);
     }
     return p;
 }
@@ -130,7 +129,7 @@ ColSet *colSetCreateIn(s32 arg0, ColList *arg1) {
     p->unk28 = 0;
     link_node(p, arg1->last, &arg1->count);
     p->nextHit = NULL;
-    clear_v4((V4_17 *)p->unk10);
+    clear_v4((Vec4 *)p->unk10);
     p->unk2C = 0;
     p->flags = 0;
     p->count = arg0;
@@ -140,7 +139,7 @@ ColSet *colSetCreateIn(s32 arg0, ColList *arg1) {
         p->shapes[i].mtx = NULL;
         p->shapes[i].id = 0;
         p->shapes[i].mtx2 = 0;
-        clear_v4((V4_17 *)p->shapes[i].pos);
+        clear_v4((Vec4 *)p->shapes[i].pos);
     }
     return p;
 }
@@ -392,8 +391,8 @@ f32 colSumPush(ColList *list) {
 }
 
 f32 colProjectPoint(f32 *point, ColList *list) {
-    V4_17 *dst = (V4_17 *) &sysWork.workVec[0];
-    V4_17 *src = (V4_17 *)&point;
+    Vec4 *dst = (Vec4 *) &sysWork.workVec[0];
+    Vec4 *src = (Vec4 *)&point;
     f32 ret;
     s32 i;
     ColSet *n;
@@ -406,7 +405,7 @@ f32 colProjectPoint(f32 *point, ColList *list) {
                 if (0.0f != ret) {
                     if (s->flags & 0x10) colProjectPointSide(s, point, dst);
                     else if (s->flags & 0x20) fn_8001A3A4(s, point, dst);
-                    else { dst->a = src->a; dst->b = src->b; dst->c = src->c; dst->d = src->d; }
+                    else { dst->x = src->x; dst->y = src->y; dst->z = src->z; dst->w = src->w; }
                 }
             }
         }

@@ -44,27 +44,44 @@ typedef struct KeyRec {
     /* 0x10 */ s32 pos;
     /* 0x14 */ s32 total; /* frames recorded; the position when playing */
 } KeyRec; /* size 0x18 */
-typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
-typedef struct Fade { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; u16 delay; u16 hold; LblEnt e[4]; } Fade;
+/* A value that moves to its target. */
+typedef struct FadeValue {
+    /* 0x0 */ f32 time; /* frames left */
+    /* 0x4 */ f32 step;
+    /* 0x8 */ f32 target;
+    /* 0xC */ f32 value;
+} FadeValue;
+
+typedef struct Fade {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s16 active;
+    /* 0x06 */ u16 flags;
+    /* 0x08 */ u16 unk8;
+    /* 0x0A */ u8 done;
+    /* 0x0B */ u8 layer;
+    /* 0x0C */ u16 delay;
+    /* 0x0E */ u16 hold;
+    /* 0x10 */ FadeValue e[4];
+} Fade;
 typedef struct Vec2S {
-    s16 x;
-    s16 y;
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 y;
 } Vec2S;
 typedef struct TexTest {
-    s32 state;
-    u32 flags;
-    u16 no;
-    s16 idx;
-    s16 pal;
-    s16 lod;
-    s16 timer;
-    s16 msg;
-    u8 pad14[4];
-    Vec2S pos;
-    Vec2S uv;
-    Vec2S size;
-    Vec2S ofs;
-    f32 rot;
+    /* 0x00 */ s32 state;
+    /* 0x04 */ u32 flags;
+    /* 0x08 */ u16 no;
+    /* 0x0A */ s16 idx;
+    /* 0x0C */ s16 pal;
+    /* 0x0E */ s16 lod;
+    /* 0x10 */ s16 timer;
+    /* 0x12 */ s16 msg;
+    /* 0x14 */ u8 pad14[4];
+    /* 0x18 */ Vec2S pos;
+    /* 0x1C */ Vec2S uv;
+    /* 0x20 */ Vec2S size;
+    /* 0x24 */ Vec2S ofs;
+    /* 0x28 */ f32 rot;
 } TexTest;
 
 void vecZero(f32 *v);

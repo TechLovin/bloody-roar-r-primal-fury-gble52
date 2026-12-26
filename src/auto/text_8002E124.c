@@ -60,13 +60,17 @@ s32 nameEntryInit(NameEntry *entry, s32 kind) {
     return 0;
 }
 
-typedef struct ResultCol {
-    u8 r, g, b, a;
-} ResultCol;
+/* the picture of a character of nameChars */
+typedef struct NameGlyph {
+    /* 0x0 */ u8 texId;
+    /* 0x1 */ u8 tex;
+    /* 0x2 */ u8 image;
+    /* 0x3 */ u8 palette;
+} NameGlyph;
 
 /* name entry wheel: characters, their texture cells, and the depth and scale of the 0x17 visible slots */
 const char nameChars[0x30] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,\xA5!?-/ ";
-const ResultCol nameGlyphs[0x2D] = {
+const NameGlyph nameGlyphs[0x2D] = {
     { 'g', 0, 0x0A, 0 }, { 'g', 0, 0x0B, 0 }, { 'g', 0, 0x0C, 0 }, { 'g', 0, 0x0D, 0 }, { 'g', 0, 0x0E, 0 },
     { 'g', 0, 0x0F, 0 }, { 'g', 0, 0x10, 0 }, { 'g', 0, 0x11, 0 }, { 'g', 0, 0x12, 0 }, { 'g', 0, 0x13, 0 },
     { 'g', 0, 0x14, 0 }, { 'g', 0, 0x15, 0 }, { 'g', 0, 0x16, 0 }, { 'g', 0, 0x17, 0 }, { 'g', 0, 0x18, 0 },
@@ -124,10 +128,10 @@ s32 nameEntryScroll(NameEntry *entry, s32 unused1) {
             o->animFlags |= 0x16;
             if (i == 0) {
                 idx = entry->start;
-                o->texId = nameGlyphs[idx].r;
-                o->tex = nameGlyphs[idx].g;
-                o->image = nameGlyphs[idx].b;
-                o->palette = nameGlyphs[idx].a;
+                o->texId = nameGlyphs[idx].texId;
+                o->tex = nameGlyphs[idx].tex;
+                o->image = nameGlyphs[idx].image;
+                o->palette = nameGlyphs[idx].palette;
                 if (o->image == 0xFF) {
                     o->flags |= 0x10000;
                 } else {
@@ -167,10 +171,10 @@ s32 nameEntryScroll(NameEntry *entry, s32 unused1) {
             o->animFlags |= 0x16;
             if (i == 0x16) {
                 idx = WHEEL_LETTER(entry->start, 0x16);
-                o->texId = nameGlyphs[idx].r;
-                o->tex = nameGlyphs[idx].g;
-                o->image = nameGlyphs[idx].b;
-                o->palette = nameGlyphs[idx].a;
+                o->texId = nameGlyphs[idx].texId;
+                o->tex = nameGlyphs[idx].tex;
+                o->image = nameGlyphs[idx].image;
+                o->palette = nameGlyphs[idx].palette;
                 if (o->image == 0xFF) {
                     o->flags |= 0x10000;
                 } else {
@@ -502,10 +506,10 @@ s32 nameEntryInitSprites(NameEntry *entry, s32 arg1) {
             o->destColor = nameSlotZ[i];
             o->scale = 1.0f;
             o->destScale = nameSlotScale[i];
-            o->texId = nameGlyphs[idx].r;
-            o->tex = nameGlyphs[idx].g;
-            o->image = nameGlyphs[idx].b;
-            o->palette = nameGlyphs[idx].a;
+            o->texId = nameGlyphs[idx].texId;
+            o->tex = nameGlyphs[idx].tex;
+            o->image = nameGlyphs[idx].image;
+            o->palette = nameGlyphs[idx].palette;
             o->scaleTime = 0x32;
             o->colorTime = 0x32;
             o->animFlags |= 0x14;
@@ -574,10 +578,10 @@ s32 nameEntryMoveLetters(NameEntry *entry, s32 arg1) {
             if (idx > 0x2C) {
                 idx = d8 - 0x17;
             }
-            e->texId = nameGlyphs[idx].r;
-            e->tex = nameGlyphs[idx].g;
-            e->image = nameGlyphs[idx].b;
-            e->palette = nameGlyphs[idx].a;
+            e->texId = nameGlyphs[idx].texId;
+            e->tex = nameGlyphs[idx].tex;
+            e->image = nameGlyphs[idx].image;
+            e->palette = nameGlyphs[idx].palette;
             if (e->image == 0xFF) {
                 e->flags |= 0x10000;
             } else {
@@ -585,10 +589,10 @@ s32 nameEntryMoveLetters(NameEntry *entry, s32 arg1) {
             }
         } else if (i == 0 && arg1 == 1) {
             idx = entry->start;
-            e->texId = nameGlyphs[idx].r;
-            e->tex = nameGlyphs[idx].g;
-            e->image = nameGlyphs[idx].b;
-            e->palette = nameGlyphs[idx].a;
+            e->texId = nameGlyphs[idx].texId;
+            e->tex = nameGlyphs[idx].tex;
+            e->image = nameGlyphs[idx].image;
+            e->palette = nameGlyphs[idx].palette;
             if (e->image == 0xFF) {
                 e->flags |= 0x10000;
             } else {
@@ -643,10 +647,10 @@ s32 nameEntryShowLetter(NameEntry *entry, s32 arg1) {
             idx = v;
         }
         e = entry->letters[entry->position - 1];
-        e->texId = nameGlyphs[idx].r;
-        e->tex = nameGlyphs[idx].g;
-        e->image = nameGlyphs[idx].b;
-        e->palette = nameGlyphs[idx].a;
+        e->texId = nameGlyphs[idx].texId;
+        e->tex = nameGlyphs[idx].tex;
+        e->image = nameGlyphs[idx].image;
+        e->palette = nameGlyphs[idx].palette;
         e->color = -0x100;
         e->destColor = -1;
         e->scale = 2.5f;
@@ -698,10 +702,10 @@ s32 nameEntryFinish(NameEntry *entry) {
         int i;
         for (i = 0; i < 3; i++) {
             Obj2d *t2 = entry->letters[i];
-            t2->texId = nameGlyphs[*ip].r;
-            t2->tex = nameGlyphs[*ip].g;
-            t2->image = nameGlyphs[*ip].b;
-            t2->palette = nameGlyphs[*ip++].a;
+            t2->texId = nameGlyphs[*ip].texId;
+            t2->tex = nameGlyphs[*ip].tex;
+            t2->image = nameGlyphs[*ip].image;
+            t2->palette = nameGlyphs[*ip++].palette;
             t2->color = -0x80;
             t2->destColor = -1;
             t2->scale = 2.5f;

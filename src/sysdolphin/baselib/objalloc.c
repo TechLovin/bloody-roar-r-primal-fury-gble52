@@ -6,10 +6,10 @@
 #include "sysdolphin/baselib/objalloc.h"
 
 typedef struct ObjHeap {
-    u32 top;
-    u32 curr;
-    u32 size;
-    u32 remain;
+    /* 0x00 */ u32 top;
+    /* 0x04 */ u32 curr;
+    /* 0x08 */ u32 size;
+    /* 0x0C */ u32 remain;
 } ObjHeap;
 static ObjHeap objHeap = { 0, 0, -1, -1 };
 

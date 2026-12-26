@@ -12,7 +12,7 @@ typedef struct HSD_Obj {
 } HSD_Obj;
 
 typedef struct HSD_ObjInfo {
-    HSD_ClassInfo parent;
+    /* 0x00 */ HSD_ClassInfo parent;
 } HSD_ObjInfo;
 
 extern HSD_ObjInfo hsdObj;

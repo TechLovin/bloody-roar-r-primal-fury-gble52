@@ -27,20 +27,25 @@
 #include "string.h"
 #include "dolphin/gx/GXTexture.h"
 
-typedef struct EffHeap { u8 *base; u8 *cur; s32 used; s32 count; } EffHeap;
+typedef struct EffHeap {
+    /* 0x00 */ u8 *base;
+    /* 0x04 */ u8 *cur;
+    /* 0x08 */ s32 used;
+    /* 0x0C */ s32 count;
+} EffHeap;
 
 typedef struct S8Vec2 {
-    s8 x;
-    s8 y;
+    /* 0x0 */ s8 x;
+    /* 0x1 */ s8 y;
 } S8Vec2;
 typedef struct U8Vec2 {
-    u8 x;
-    u8 y;
+    /* 0x0 */ u8 x;
+    /* 0x1 */ u8 y;
 } U8Vec2;
 typedef struct Glyph {
-    S8Vec2 pos[4];
-    u32 color;
-    U8Vec2 uv[4];
+    /* 0x00 */ S8Vec2 pos[4];
+    /* 0x08 */ u32 color;
+    /* 0x0C */ U8Vec2 uv[4];
 } Glyph;
 Glyph textGlyph = {
     { { 0, 0 }, { 0x10, 0 }, { 0x10, 0x10 }, { 0, 0x10 } },
@@ -69,10 +74,10 @@ u16 fontGlyphTable[96] = {
 };
 /* The task that draws the primitives, called from the cameras' render function when primInit is told so. */
 typedef struct PrimPass {
-    HSD_GObj *gobj;
-    s32 prio;
-    s32 scaledPrio;
-    HSD_CObj *cobj; /* the camera of the first pass, for the second list */
+    /* 0x00 */ HSD_GObj *gobj;
+    /* 0x04 */ s32 prio;
+    /* 0x08 */ s32 scaledPrio;
+    /* 0x0C */ HSD_CObj *cobj; /* the camera of the first pass, for the second list */
 } PrimPass;
 PrimPass primPass = { NULL, 0, 0, NULL };
 HSD_GObj *textCameras[4] = { NULL, NULL, NULL, NULL };
@@ -97,19 +102,22 @@ HSD_VtxDescList primVtxDesc[4] = {
 
 /* The textures by id and the frame's sprites, a list per layer. */
 typedef struct SpriteWork {
-    u16 cap;
-    u16 count;
-    u32 *vals;
-    u16 *ids;
-    Sprite *head[8];
-    Sprite *tail[8];
+    /* 0x00 */ u16 cap;
+    /* 0x02 */ u16 count;
+    /* 0x04 */ u32 *vals;
+    /* 0x08 */ u16 *ids;
+    /* 0x0C */ Sprite *head[8];
+    /* 0x2C */ Sprite *tail[8];
 } SpriteWork; /* 0x4C */
 static SpriteWork spriteWork;
-typedef struct EffGlyphWidth { f32 left; f32 right; } EffGlyphWidth;
+typedef struct EffGlyphWidth {
+    /* 0x0 */ f32 left;
+    /* 0x4 */ f32 right;
+} EffGlyphWidth;
 typedef struct FontTable {
-    u32 tex[2];
-    u8 cell[2][4]; /* cell width, cell height, cells per row, one texture per glyph */
-    EffGlyphWidth *widths[2];
+    /* 0x00 */ u32 tex[2];
+    /* 0x08 */ u8 cell[2][4]; /* cell width, cell height, cells per row, one texture per glyph */
+    /* 0x10 */ EffGlyphWidth *widths[2];
 } FontTable;
 static FontTable fontTable;
 static EffHeap frameHeap;
@@ -141,14 +149,12 @@ static s32 romFontSlot;
 
 /* The frame's primitives; user data of the GObj that draws them. The second list is drawn with the scaled camera. */
 typedef struct PrimList {
-    u32 flags; /* 1: append to the second list */
-    Prim *head0;
-    Prim *tail0;
-    Prim *head1;
-    Prim *tail1;
+    /* 0x00 */ u32 flags; /* 1: append to the second list */
+    /* 0x04 */ Prim *head0;
+    /* 0x08 */ Prim *tail0;
+    /* 0x0C */ Prim *head1;
+    /* 0x10 */ Prim *tail1;
 } PrimList;
-typedef struct { s16 r, g, b, a; } T8_800A;
-typedef struct { u8 r, g, b, a; } T4_800A;
 
 /* A text object: its state and the commands it draws; user data of the text GObj. */
 typedef struct TextObj {
@@ -600,11 +606,11 @@ void texSetTevYuv(void) {
     GXSetTevAlphaIn(4, 7, 5, 6, 7);
     GXSetTevAlphaOp(4, 0, 0, 0, 1, 0);
     GXSetTevSwapMode(4, 0, 0);
-    GXSetTevColorS10(1, *(GXColorS10 *) &(T8_800A){ -111, 0, -138, 68 });
-    GXSetTevKColor(0, *(GXColor *) &(T4_800A){ 0x66, 0, 0xFF, 0x32 });
-    GXSetTevKColor(1, *(GXColor *) &(T4_800A){ 0x94, 0, 0x94, 0x94 });
-    GXSetTevKColor(2, *(GXColor *) &(T4_800A){ 0xCB, 0, 0x05, 0xCF });
-    GXSetTevKColor(3, *(GXColor *) &(T4_800A){ 0, 0xFF, 0, 0 });
+    GXSetTevColorS10(1, (GXColorS10){ -111, 0, -138, 68 });
+    GXSetTevKColor(0, (GXColor){ 0x66, 0, 0xFF, 0x32 });
+    GXSetTevKColor(1, (GXColor){ 0x94, 0, 0x94, 0x94 });
+    GXSetTevKColor(2, (GXColor){ 0xCB, 0, 0x05, 0xCF });
+    GXSetTevKColor(3, (GXColor){ 0, 0xFF, 0, 0 });
     GXSetTevSwapModeTable(0, 0, 1, 2, 3);
     GXSetTevSwapModeTable(1, 0, 3, 3, 3);
     GXSetTevSwapModeTable(2, 0, 0, 3, 0);
@@ -613,11 +619,11 @@ void texSetTevYuv(void) {
 
 /* Values a debug menu can change: value, smallest, largest, step, name. */
 typedef struct RippleParam {
-    f32 value;
-    f32 min;
-    f32 max;
-    f32 step;
-    char *name;
+    /* 0x00 */ f32 value;
+    /* 0x04 */ f32 min;
+    /* 0x08 */ f32 max;
+    /* 0x0C */ f32 step;
+    /* 0x10 */ char *name;
 } RippleParam;
 RippleParam texRippleParams[6] = {
     { 1.0f, 1.0f, 3.0f, 1.0f, "Function" },
@@ -970,11 +976,11 @@ void texSetTevMode(s32 arg0) {
 }
 
 void drawSetRenderMode(u32 arg, s32 arg1) {
-    static const T4_800A lbl_80201180 = { 0x80, 0x80, 0x80, 0x40 };
-    static const T4_800A lbl_80201184 = { 0xFF, 0xFF, 0xFF, 0xFF };
+    static const GXColor lbl_80201180 = { 0x80, 0x80, 0x80, 0x40 };
+    static const GXColor lbl_80201184 = { 0xFF, 0xFF, 0xFF, 0xFF };
     u8 arg0;
     s32 temp_r30;
-    T4_800A mat;
+    GXColor mat;
 
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);

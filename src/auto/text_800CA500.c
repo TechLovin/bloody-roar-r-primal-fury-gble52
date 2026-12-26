@@ -60,11 +60,11 @@ static inline void push_free(s32 **head, s32 *n) {
 /* state of one effect script; names are a GUESS from fxOpFlow */
 /* material shared by several objects; remembers the materials it replaced (0xA4 bytes) */
 typedef struct FxSharedMat {
-    HSD_Material mat;
-    HSD_Material **slots[16];
-    HSD_Material *saved[16];
-    s32 count;
-    ListNode node;
+    /* 0x00 */ HSD_Material mat;
+    /* 0x14 */ HSD_Material **slots[16];
+    /* 0x54 */ HSD_Material *saved[16];
+    /* 0x94 */ s32 count;
+    /* 0x98 */ ListNode node;
 } FxSharedMat;
 
 static inline void fx_release_trees(Model **trees, s32 count) {
@@ -348,25 +348,83 @@ void fxFree(FxOwner *obj) {
     taskDelete();
 }
 
-typedef struct FxColor { f32 r, g, b, a; } FxColor;
+typedef struct FxColor {
+    /* 0x00 */ f32 r, g, b, a;
+} FxColor;
 
 /* per-frame animations of an effect, one struct per entry type */
 /* what they begin with */
-typedef struct FxAnim { s16 type; ListNode node; } FxAnim;
-typedef struct FxAnimVec { s16 type; ListNode node; Vec vel; Vec *target; s32 time; } FxAnimVec;
-typedef struct FxAnimInt { s16 type; ListNode node; s32 vel; s32 *target; s32 time; } FxAnimInt;
-typedef struct FxAnimFloat { s16 type; ListNode node; f32 vel; f32 *target; s32 time; } FxAnimFloat;
-typedef struct FxAnimIntAccel { s16 type; ListNode node; s32 vel; s32 accel; s32 *target; s32 time; } FxAnimIntAccel;
-typedef struct FxAnimFloatAccel { s16 type; ListNode node; f32 vel; f32 accel; f32 *target; s32 time; } FxAnimFloatAccel;
-typedef struct FxAnimVecAccel { s16 type; ListNode node; Vec vel; Vec accel; Vec *target; s32 time; } FxAnimVecAccel;
-typedef struct FxAnimColor { s16 type; ListNode node; FxColor cur; FxColor vel; u8 *target; s32 time; } FxAnimColor;
+typedef struct FxAnim {
+    /* 0x00 */ s16 type;
+    /* 0x04 */ ListNode node;
+} FxAnim;
+typedef struct FxAnimVec {
+    /* 0x00 */ s16 type;
+    /* 0x04 */ ListNode node;
+    /* 0x10 */ Vec vel;
+    /* 0x1C */ Vec *target;
+    /* 0x20 */ s32 time;
+} FxAnimVec;
+typedef struct FxAnimInt {
+    /* 0x00 */ s16 type;
+    /* 0x04 */ ListNode node;
+    /* 0x10 */ s32 vel;
+    /* 0x14 */ s32 *target;
+    /* 0x18 */ s32 time;
+} FxAnimInt;
+typedef struct FxAnimFloat {
+    /* 0x00 */ s16 type;
+    /* 0x04 */ ListNode node;
+    /* 0x10 */ f32 vel;
+    /* 0x14 */ f32 *target;
+    /* 0x18 */ s32 time;
+} FxAnimFloat;
+typedef struct FxAnimIntAccel {
+    /* 0x00 */ s16 type;
+    /* 0x04 */ ListNode node;
+    /* 0x10 */ s32 vel;
+    /* 0x14 */ s32 accel;
+    /* 0x18 */ s32 *target;
+    /* 0x1C */ s32 time;
+} FxAnimIntAccel;
+typedef struct FxAnimFloatAccel {
+    /* 0x00 */ s16 type;
+    /* 0x04 */ ListNode node;
+    /* 0x10 */ f32 vel;
+    /* 0x14 */ f32 accel;
+    /* 0x18 */ f32 *target;
+    /* 0x1C */ s32 time;
+} FxAnimFloatAccel;
+typedef struct FxAnimVecAccel {
+    /* 0x00 */ s16 type;
+    /* 0x04 */ ListNode node;
+    /* 0x10 */ Vec vel;
+    /* 0x1C */ Vec accel;
+    /* 0x28 */ Vec *target;
+    /* 0x2C */ s32 time;
+} FxAnimVecAccel;
+typedef struct FxAnimColor {
+    /* 0x00 */ s16 type;
+    /* 0x04 */ ListNode node;
+    /* 0x10 */ FxColor cur;
+    /* 0x20 */ FxColor vel;
+    /* 0x30 */ u8 *target;
+    /* 0x34 */ s32 time;
+} FxAnimColor;
 typedef struct FxAnimCircle {
-    s16 type; ListNode node; Vec center; f32 radius; s32 angle; s32 speed; s32 accel; f32 (*target)[4]; s32 time;
+    /* 0x00 */ s16 type; /* 0x04 */ ListNode node; /* 0x10 */ Vec center; /* 0x1C */ f32 radius; /* 0x20 */ s32 angle; /* 0x24 */ s32 speed; /* 0x28 */ s32 accel; /* 0x2C */ f32 (*target)[4]; /* 0x30 */ s32 time;
 } FxAnimCircle;
-typedef struct FxAnimPos { s16 type; ListNode node; Vec vel; Vec accel; f32 (*target)[4]; s32 time; } FxAnimPos;
+typedef struct FxAnimPos {
+    /* 0x00 */ s16 type;
+    /* 0x04 */ ListNode node;
+    /* 0x10 */ Vec vel;
+    /* 0x1C */ Vec accel;
+    /* 0x28 */ f32 (*target)[4];
+    /* 0x2C */ s32 time;
+} FxAnimPos;
 typedef struct FxAnimBounce {
-    s16 type; ListNode node; FxScript *script; u32 *pc; f32 offset; f32 floor; f32 gravity; f32 bounce;
-    Vec vel; Vec accel; f32 (*target)[4]; s32 time;
+    /* 0x00 */ s16 type; /* 0x04 */ ListNode node; /* 0x10 */ FxScript *script; /* 0x14 */ u32 *pc; /* 0x18 */ f32 offset; /* 0x1C */ f32 floor; /* 0x20 */ f32 gravity; /* 0x24 */ f32 bounce;
+    /* 0x28 */ Vec vel; /* 0x34 */ Vec accel; /* 0x40 */ f32 (*target)[4]; /* 0x44 */ s32 time;
 } FxAnimBounce;
 
 static inline void fx_vec_add(Vec *dst, Vec *src) {
@@ -3407,7 +3465,6 @@ static inline void fx_color_scale(FxColor *in, FxColor *out, f32 s) {
 }
 
 /* an object with an integer and a float that an effect can animate; which one is not known */
-typedef struct FxIntFloat { s32 unk0; s32 unk4; s32 unk8; f32 unkC; } FxIntFloat;
 
 static inline HSD_DObj *d4_joint_first_dobj(ModelJoint *joint) {
     return joint->dobj;
@@ -3426,11 +3483,11 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
     kind = (p[0] >> 16) & 0xFF;
     switch (kind) {
     case 0: {
-        FxIntFloat *val;
+        HSD_Material *mat;
         FxAnimInt *e1;
         FxAnimFloat *e2;
         p = fxGetTwoOperands(script, (u32 ***)&a, (u32 **)&b, p);
-        val = (FxIntFloat *)*b;
+        mat = (HSD_Material *)*b;
         e1 = (FxAnimInt *)fl_pop(fxAnimPool);
         if (e1 == NULL) {
             return p += 2;
@@ -3445,10 +3502,10 @@ u32 *fxOpAnim(FxOwner *obj, FxScript *script, u32 *p) {
         e2->type = 2;
         e1->time = *a;
         e2->time = *a;
-        e1->target = &val->unk4;
-        e2->target = &val->unkC;
-        e1->vel = ((s32)p[0] - val->unk4) / e1->time;
-        e2->vel = (((f32 *)p)[1] - val->unkC) / (f32)e2->time;
+        e1->target = (s32 *) &mat->diffuse;
+        e2->target = &mat->alpha;
+        e1->vel = ((s32)p[0] - *(s32 *) &mat->diffuse) / e1->time;
+        e2->vel = (((f32 *)p)[1] - mat->alpha) / (f32)e2->time;
         p += 2;
         break;
     }

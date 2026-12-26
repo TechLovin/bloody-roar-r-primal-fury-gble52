@@ -21,7 +21,7 @@ typedef struct HSD_JObj {
     /* 0x18 */ union {
         void *dobj;
         void *ptcl;
-        void *spline;
+        struct HSD_Spline *spline;
     } u;
     /* 0x1C */ Quaternion rotate;
     /* 0x2C */ Vec scale;
@@ -48,7 +48,7 @@ typedef struct HSD_Joint {
     /* 0x10 */ union {
         void *dobjdesc;
         HSD_PtclDesc *ptcl;
-        void *spline;
+        struct HSD_Spline *spline;
     } u;
     /* 0x14 */ Vec rotation;
     /* 0x20 */ Vec scale;

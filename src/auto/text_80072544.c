@@ -1944,7 +1944,7 @@ u32 *scrOpAnim(Script *script, ScrThread *thread, u32 *p) {
     case 0:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
         q = thread->sp;
-        r = modelAddAnim(*a, *b, *q);
+        r = modelAddAnim((Model *) *a, *b, *q);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         thread->sp += 1;

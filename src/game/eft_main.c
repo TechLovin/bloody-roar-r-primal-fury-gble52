@@ -21,8 +21,8 @@
 #include "dolphin/gx/GXTransform.h"
 
 typedef struct FxCam {
-    s32 unk0;
-    HSD_GObj *gobj;
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ HSD_GObj *gobj;
 } FxCam;
 
 static FxCam *fxCam;

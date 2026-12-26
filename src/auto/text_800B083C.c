@@ -471,7 +471,6 @@ static inline void countDObjs(HSD_JObj *jobj) {
 }
 
 void jobjCountTree(HSD_JObj *arg0, s32 arg1) {
-    typedef struct { u8 d[0x100]; } Blk;
 
     if (arg0 == NULL) return;
     jobjCountJoints += 1;
@@ -491,23 +490,11 @@ void jobjCountTree(HSD_JObj *arg0, s32 arg1) {
         countDObjs(arg0);
         break;
     case 0x10: {
-        Blk buf = {
-            {
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            },
-        };
+        char buf[0x100] = "";
         s32 names;
         countDObjs(arg0);
         names = (s32) objFlagNames[0];
-        strcatFlagNames((s32) &buf, (s32 *) names, HSD_JObjGetFlags(arg0));
+        strcatFlagNames((s32) buf, (s32 *) names, HSD_JObjGetFlags(arg0));
         break;
     }
     case 0xFF:
@@ -706,15 +693,15 @@ void fadeSetHold(s16 arg0) {
 }
 
 /* Per-frame step that takes v3 to its target v2 in v0 frames. */
-static inline void setEntryStep(LblEnt *e) {
-    e->v1 = (e->v2 - e->v3) / e->v0;
+static inline void setEntryStep(FadeValue *e) {
+    e->step = (e->target - e->value) / e->time;
 }
 
 void fadeTo(u32 arg0, f32 farg0, f32 farg1) {
     if (fadeCur != NULL && arg0 < 4U && !(fadeCur->flags & 0x800)) {
         fadeCur->active &= ~(1 << arg0);
-        fadeCur->e[arg0].v2 = farg0;
-        fadeCur->e[arg0].v0 = farg1;
+        fadeCur->e[arg0].target = farg0;
+        fadeCur->e[arg0].time = farg1;
         setEntryStep(&fadeCur->e[arg0]);
         fadeCur->done &= ~(1 << arg0);
     }
@@ -723,9 +710,9 @@ void fadeTo(u32 arg0, f32 farg0, f32 farg1) {
 void fadeFromTo(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
     if (fadeCur != NULL && arg0 < 4U && !(fadeCur->flags & 0x800)) {
         fadeCur->active &= ~(1 << arg0);
-        fadeCur->e[arg0].v3 = farg0;
-        fadeCur->e[arg0].v2 = farg1;
-        fadeCur->e[arg0].v0 = farg2;
+        fadeCur->e[arg0].value = farg0;
+        fadeCur->e[arg0].target = farg1;
+        fadeCur->e[arg0].time = farg2;
         setEntryStep(&fadeCur->e[arg0]);
         fadeCur->done &= ~(1 << arg0);
     }
@@ -809,7 +796,7 @@ s32 fadeTask(Fade *obj, u32 arg1) {
         obj->delay = 0;
         obj->hold = 0;
         for (i = 0; i < 4; i++) {
-            obj->e[i].v0 = obj->e[i].v1 = obj->e[i].v2 = obj->e[i].v3 = 0.0f;
+            obj->e[i].time = obj->e[i].step = obj->e[i].target = obj->e[i].value = 0.0f;
         }
         obj->state++;
         break;
@@ -830,11 +817,11 @@ s32 fadeTask(Fade *obj, u32 arg1) {
                 obj->delay--;
             } else {
                 for (i = done = 0; i < 4; i++) {
-                    if (obj->e[i].v0 > 0.0f) {
-                        obj->e[i].v3 += obj->e[i].v1;
-                        obj->e[i].v0 -= 1.0f;
-                        if (obj->e[i].v0 <= 0.0f) {
-                            obj->e[i].v3 = obj->e[i].v2;
+                    if (obj->e[i].time > 0.0f) {
+                        obj->e[i].value += obj->e[i].step;
+                        obj->e[i].time -= 1.0f;
+                        if (obj->e[i].time <= 0.0f) {
+                            obj->e[i].value = obj->e[i].target;
                             done++;
                             obj->done |= 1 << i;
                         }
@@ -877,14 +864,14 @@ s32 fadeTask(Fade *obj, u32 arg1) {
         if (obj->flags & 8) {
             spriteCurSetTexFlags(0x10);
             if (obj->flags & 0x10) {
-                spriteCurSetRotZ(obj->e[2].v3);
+                spriteCurSetRotZ(obj->e[2].value);
             }
             if (obj->flags & 0x20) {
-                spriteCurSetScale(obj->e[3].v3);
+                spriteCurSetScale(obj->e[3].value);
             }
         }
-        spriteCurSetAlpha(obj->e[0].v3);
-        spriteCurSetRGB(obj->e[1].v3, obj->e[1].v3, obj->e[1].v3);
+        spriteCurSetAlpha(obj->e[0].value);
+        spriteCurSetRGB(obj->e[1].value, obj->e[1].value, obj->e[1].value);
         spriteCurClear();
         break;
     case 0xF0:

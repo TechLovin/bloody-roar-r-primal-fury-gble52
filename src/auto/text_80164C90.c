@@ -1,5 +1,6 @@
 /* 0x80164C90-0x80165028. File name from function sizes that match Melee's sysdolphin. GUESS */
 #include "common.h"
+#include "auto/text_80163B40.h"
 #include "auto/text_80164C90.h"
 #include "sysdolphin/baselib/perf.h"
 #include "stdio.h"
@@ -61,28 +62,16 @@ void perfSetGraph(s32 arg0, s32 arg1, s32 arg2) {
     perfPeakOn = arg2;
 }
 
-typedef struct StatColor { u8 r, g, b, a; } StatColor;
-typedef struct StatBar { s32 cnt; StatColor col; } StatBar;
-typedef struct StatKey { f32 t; StatColor col; } StatKey;
-/* Display list node read by perfGraphDraw: type 0 = text, 1 = bars, 2 = keys */
-typedef struct StatNode {
-    struct StatNode *next;
-    s32 type;
-    union {
-        char text[0x80];
-        StatBar bar[16];
-        StatKey key[16];
-    } u;
-} StatNode;
+
 
 StatNode perfGraphItems[6];
 
-static StatColor lbl_801FF3F8 = { 255, 255, 255, 255 };
-static StatColor lbl_801FF3FC = { 255, 0, 0, 255 };
-static StatColor lbl_801FF400 = { 0, 255, 0, 255 };
-static StatColor lbl_801FF404 = { 0, 255, 255, 255 };
-static StatColor lbl_801FF408 = { 0, 128, 128, 255 };
-static StatColor lbl_801FF40C = { 192, 192, 0, 255 };
+static GXColor lbl_801FF3F8 = { 255, 255, 255, 255 };
+static GXColor lbl_801FF3FC = { 255, 0, 0, 255 };
+static GXColor lbl_801FF400 = { 0, 255, 0, 255 };
+static GXColor lbl_801FF404 = { 0, 255, 255, 255 };
+static GXColor lbl_801FF408 = { 0, 128, 128, 255 };
+static GXColor lbl_801FF40C = { 192, 192, 0, 255 };
 
 void *perfGetGraph(void) {
     s32 n = 0;

@@ -121,7 +121,7 @@ void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     *(volatile u8 *)0xCC008000 = r6;
 }
 
-f32 DrawASCII(int ch, Col801643D8 col, f32 px, f32 py) {
+f32 DrawASCII(int ch, GXColor col, f32 px, f32 py) {
     u8 *g;
     int i;
     int idx;
@@ -202,7 +202,7 @@ static inline int hexnib(u8 c) {
     return 0;
 }
 
-s32 perfGraphDrawString(s8 *str, Col801643D8 col, f32 x, f32 y) {
+s32 perfGraphDrawString(s8 *str, GXColor col, f32 x, f32 y) {
     int i;
     if (str == NULL) {
         return (s32)x;
@@ -239,15 +239,15 @@ static inline f32 sqrtf_163(f32 x) {
     return x;
 }
 
-void perfGraphDrawBar(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
-    Col801643D8 c;
+void perfGraphDrawBar(StatKey *p, f32 x0, f32 y0, f32 x1, f32 y1) {
+    GXColor c;
     if (p != NULL) {
         f32 dx = x1 - x0, dy = y1 - y0;
         f32 t;
         f32 x = x0, y = y0;
         while (1) {
             t = p->t;
-            c = *(Col801643D8 *)p->c;
+            c = p->col;
             p++;
             if (t < 0.0) break;
             GXBegin(0xA8, 0, 2);
@@ -261,7 +261,7 @@ void perfGraphDrawBar(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
     }
 }
 
-void perfGraphDrawScale(Col801643D8 col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
+void perfGraphDrawScale(GXColor col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
     f32 dx = x1 - x0, dy = y1 - y0;
     f32 x, y;
     f32 len = sqrtf_163(dx * dx + dy * dy);

@@ -54,7 +54,6 @@ static inline f32 fabs_bits(f32 v) {
 
 #define PAD0 (padStates[0])
 
-typedef union { u8 u8; u16 u16; u32 u32; s8 s8; f32 f32; } GXWGPipeF;
 
 
 

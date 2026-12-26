@@ -3,11 +3,16 @@
 
 #include "common.h"
 
-typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
+/* a playing sound, or a free entry */
+typedef struct AudioSound {
+    /* 0x0 */ struct AudioSound *next;
+    /* 0x4 */ s32 id; /* MusyX's voice */
+    /* 0x8 */ u16 key;
+} AudioSound;
 
 extern s32 hsdAudioHeap;
-extern Node161 *audioSounds;
-extern Node161 *audioFreeSounds;
+extern AudioSound *audioSounds;
+extern AudioSound *audioFreeSounds;
 
 void *HSD_AudioMalloc(); /* no parameter list: callers pass different arguments */
 void HSD_AudioFree(void *ptr);

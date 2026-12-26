@@ -8,47 +8,47 @@
 #include "sysdolphin/baselib/psappsrt.h"
 
 typedef struct HSD_psTexGroup {
-    u32 num;
-    s32 fmt;
-    s32 tlutfmt;
-    u32 width;
-    u32 height;
-    u16 unk14;
-    u16 palnum;
-    void *texTable[1];
+    /* 0x00 */ u32 num;
+    /* 0x04 */ s32 fmt;
+    /* 0x08 */ s32 tlutfmt;
+    /* 0x0C */ u32 width;
+    /* 0x10 */ u32 height;
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ u16 palnum;
+    /* 0x18 */ void *texTable[1];
 } HSD_psTexGroup;
 
 typedef struct HSD_psFormGroup {
-    u32 num;
-    u32 *formTable[1];
+    /* 0x0 */ u32 num;
+    /* 0x4 */ u32 *formTable[1];
 } HSD_psFormGroup;
 
 struct HSD_Particle;
 
 typedef struct HSD_psUserFunc {
-    s32 (*create)(struct HSD_Particle *);
-    s32 (*destroy)(struct HSD_Particle *);
-    s32 (*setParam)(struct HSD_Particle *, u8, f32);
+    /* 0x0 */ s32 (*create)(struct HSD_Particle *);
+    /* 0x4 */ s32 (*destroy)(struct HSD_Particle *);
+    /* 0x8 */ s32 (*setParam)(struct HSD_Particle *, u8, f32);
 } HSD_psUserFunc;
 
 /* A generator as stored in a particle bank. */
 typedef struct HSD_psCmdList {
-    u16 type;
-    u16 texGroup;
-    u16 genLife;
-    u16 life;
-    u32 kind;
-    f32 grav;
-    f32 fric;
-    f32 vx, vy, vz;
-    f32 radius;
-    f32 angle;
-    f32 random;
-    f32 size;
-    f32 param1;
-    f32 param2;
-    f32 param3;
-    u8 cmdList[1];
+    /* 0x00 */ u16 type;
+    /* 0x02 */ u16 texGroup;
+    /* 0x04 */ u16 genLife;
+    /* 0x06 */ u16 life;
+    /* 0x08 */ u32 kind;
+    /* 0x0C */ f32 grav;
+    /* 0x10 */ f32 fric;
+    /* 0x14 */ f32 vx, vy, vz;
+    /* 0x20 */ f32 radius;
+    /* 0x24 */ f32 angle;
+    /* 0x28 */ f32 random;
+    /* 0x2C */ f32 size;
+    /* 0x30 */ f32 param1;
+    /* 0x34 */ f32 param2;
+    /* 0x38 */ f32 param3;
+    /* 0x3C */ u8 cmdList[1];
 } HSD_psCmdList;
 
 /* The particle banks (particle.c). */
@@ -59,32 +59,32 @@ extern s32 psCmdCounts[64];
 extern HSD_psCmdList **psCmdBanks[64];
 
 typedef struct HSD_Generator {
-    struct HSD_Generator *next;
-    u32 kind;
-    f32 random;
-    f32 count;
-    HSD_JObj *jobj;
-    u16 genLife;
-    u16 type;
-    u8 bank;
-    u8 linkNo;
-    u8 texGroup;
-    u8 pad1B;
-    u16 idnum;
-    u16 life;
-    u8 *cmdList;
-    Vec pos;
-    Vec vel;
-    f32 grav;
-    f32 fric;
-    f32 size;
-    f32 radius;
-    f32 angle;
-    u32 numChild;
-    HSD_psAppSRT *appsrt;
-    HSD_psUserFunc *userfunc;
-    u8 pad5C[4];
-    union {
+    /* 0x00 */ struct HSD_Generator *next;
+    /* 0x04 */ u32 kind;
+    /* 0x08 */ f32 random;
+    /* 0x0C */ f32 count;
+    /* 0x10 */ HSD_JObj *jobj;
+    /* 0x14 */ u16 genLife;
+    /* 0x16 */ u16 type;
+    /* 0x18 */ u8 bank;
+    /* 0x19 */ u8 linkNo;
+    /* 0x1A */ u8 texGroup;
+    /* 0x1B */ u8 pad1B;
+    /* 0x1C */ u16 idnum;
+    /* 0x1E */ u16 life;
+    /* 0x20 */ u8 *cmdList;
+    /* 0x24 */ Vec pos;
+    /* 0x30 */ Vec vel;
+    /* 0x3C */ f32 grav;
+    /* 0x40 */ f32 fric;
+    /* 0x44 */ f32 size;
+    /* 0x48 */ f32 radius;
+    /* 0x4C */ f32 angle;
+    /* 0x50 */ u32 numChild;
+    /* 0x54 */ HSD_psAppSRT *appsrt;
+    /* 0x58 */ HSD_psUserFunc *userfunc;
+    /* 0x5C */ u8 pad5C[4];
+    /* 0x60 */ union {
         struct {
             f32 minAngle;
             f32 maxAngle;

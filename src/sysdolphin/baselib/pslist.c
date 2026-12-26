@@ -80,11 +80,14 @@ HSD_Particle *psAllocParticle(HSD_Particle *prev, s32 linkNo) {
     return pp;
 }
 
-typedef struct SortBucket { HSD_Particle *head; HSD_Particle **tail; } SortBucket;
+typedef struct SortBucket {
+    /* 0x0 */ HSD_Particle *head;
+    /* 0x4 */ HSD_Particle **tail;
+} SortBucket;
 typedef struct SortLists {
-    s32 dirty[16];
-    HSD_Particle *tail[16];
-    HSD_Particle *head[16];
+    /* 0x00 */ s32 dirty[16];
+    /* 0x40 */ HSD_Particle *tail[16];
+    /* 0x80 */ HSD_Particle *head[16];
 } SortLists;
 void psRemoveParticle(HSD_Particle *pp, HSD_Particle *parent) {
     psListChanged[pp->linkNo] = 1;

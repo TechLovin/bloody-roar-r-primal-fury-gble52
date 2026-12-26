@@ -17,18 +17,24 @@
 #include "auto/text_800B083C.h"
 
 /* One branch of a random or level choice: weight in bits 8-15, target offset. */
-typedef struct SeqBranch { u32 weight; u32 ofs; } SeqBranch;
+typedef struct SeqBranch {
+    /* 0x0 */ u32 weight;
+    /* 0x4 */ u32 ofs;
+} SeqBranch;
 /* Debug menu state, set up by testMenuInit and drawn by its callback. */
 typedef struct CpuDebugMenu {
-    u8 p0[8]; s16 x; s16 y; s32 fC; u32 page; u32 flags; s32 value; s32 col; s32 row; u8 p24[0x60];
-    f32 *range; u8 p88[0xC]; u8 *bytes; s16 *shorts; void *params; f32 *floats; void (*draw)(int);
+    /* 0x00 */ u8 p0[8]; /* 0x08 */ s16 x; /* 0x0A */ s16 y; /* 0x0C */ s32 fC; /* 0x10 */ u32 page; /* 0x14 */ u32 flags; /* 0x18 */ s32 value; /* 0x1C */ s32 col; /* 0x20 */ s32 row; /* 0x24 */ u8 p24[0x60];
+    /* 0x84 */ f32 *range; /* 0x88 */ u8 p88[0xC]; /* 0x94 */ u8 *bytes; /* 0x98 */ s16 *shorts; /* 0x9C */ void *params; /* 0xA0 */ f32 *floats; /* 0xA4 */ void (*draw)(int);
 } CpuDebugMenu;
 s32 cpuDebugMenuRun();
 
 void *cpuGetRate(Cpu *a, s32 mode);
 void cpuDecide(Script *ctx, ScrThread *task);
 /* start and end of a waiting time, one pair per CPU level */
-typedef struct WaitRange { u16 min; u16 max; } WaitRange;
+typedef struct WaitRange {
+    /* 0x0 */ u16 min;
+    /* 0x2 */ u16 max;
+} WaitRange;
 void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2);
 
 /* Script words: opcode in bits 16-23, two byte operands below. */

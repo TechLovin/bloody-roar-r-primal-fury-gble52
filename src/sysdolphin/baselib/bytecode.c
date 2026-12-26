@@ -24,8 +24,8 @@ typedef union ByteCodeValue {
 } ByteCodeValue;
 
 typedef struct ByteCodeStack {
-    struct ByteCodeStack *next;
-    ByteCodeValue data;
+    /* 0x0 */ struct ByteCodeStack *next;
+    /* 0x4 */ ByteCodeValue data;
 } ByteCodeStack;
 
 

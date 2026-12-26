@@ -1,5 +1,11 @@
 /* 0x8013F4C8-0x8014070C. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/dobj.h"
+#include "sysdolphin/baselib/mobj.h"
+#include "sysdolphin/baselib/pobj.h"
+#include "sysdolphin/baselib/tobj.h"
+#include "stdarg.h"
 #include "sysdolphin/baselib/aobj.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/fobj.h"
@@ -18,30 +24,7 @@ static inline int visible_8013FD34(HSD_JObj *jobj) {
     return 1;
 }
 
-typedef struct __va_list_struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} __va_list[1];
-typedef __va_list va_list;
 
-#define va_start(ap, fmt) ((void)fmt, __builtin_va_info(&ap))
-
-#define va_arg(ap, t) (*((t *)__va_arg(ap, _var_arg_typeof(t))))
-
-typedef struct FBNode {
-    u8 pad0[4];
-    struct FBNode *next;
-    struct FBNode *child;
-    struct FBNode *list;
-    void *f10;
-    void *f14;
-    void *f18;
-    u8 pad1c[0x64 - 0x1C];
-    void *f64;
-} FBNode;
 void HSD_AObjInitAllocData(void) {
     HSD_ObjAllocInit(&aobjAllocData, sizeof(HSD_AObj), 4);
 }
@@ -56,8 +39,8 @@ void HSD_AObjInitEndCallBack(void) {
 }
 
 typedef struct AObjCallback {
-    struct AObjCallback *next;
-    void (*func)(void);
+    /* 0x0 */ struct AObjCallback *next;
+    /* 0x4 */ void (*func)(void);
 } AObjCallback;
 
 static AObjCallback *aobjCallbacks;
@@ -247,9 +230,9 @@ void callbackForeachFunc(void *a, void *b, s32 c, HSD_ForeachAnimFunc fn, s32 id
 }
 #pragma pop
 
-void TObjForeachAnim(FBNode *tobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
-    for (; tobj != NULL; tobj = tobj->child) {
-        if ((mask & 0x400) && tobj->f64 != NULL) callbackForeachFunc(tobj->f64, tobj, 11, func, type, arg);
+void TObjForeachAnim(HSD_TObj *tobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
+    for (; tobj != NULL; tobj = tobj->next) {
+        if ((mask & 0x400) && tobj->aobj != NULL) callbackForeachFunc(tobj->aobj, tobj, 11, func, type, arg);
     }
 }
 
@@ -259,24 +242,24 @@ void RObjForeachAnim(HSD_RObj *robj, s32 mask, HSD_ForeachAnimFunc func, s32 typ
     }
 }
 
-static inline void MObjForeachAnim(FBNode *mobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
+static inline void MObjForeachAnim(HSD_MObj *mobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     if (mobj != NULL) {
-        if ((mask & 0x80) && mobj->f14 != NULL) callbackForeachFunc(mobj->f14, mobj, 8, func, type, arg);
-        TObjForeachAnim(mobj->child, mask, func, type, arg);
+        if ((mask & 0x80) && mobj->aobj != NULL) callbackForeachFunc(mobj->aobj, mobj, 8, func, type, arg);
+        TObjForeachAnim(mobj->tobj, mask, func, type, arg);
     }
 }
 
-static inline void PObjForeachAnim(FBNode *pobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
+static inline void PObjForeachAnim(HSD_PObj *pobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     for (; pobj != NULL; pobj = pobj->next) {
-        if ((mask & 0x100) && pobj->f18 != NULL) callbackForeachFunc(pobj->f18, pobj, 9, func, type, arg);
+        if ((mask & 0x100) && pobj->aobj != NULL) callbackForeachFunc(pobj->aobj, pobj, 9, func, type, arg);
     }
 }
 
-void DObjForeachAnim(FBNode *dobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
+void DObjForeachAnim(HSD_DObj *dobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     for (; dobj != NULL; dobj = dobj->next) {
-        if ((mask & 4) && dobj->f10 != NULL) callbackForeachFunc(dobj->f10, dobj, 3, func, type, arg);
-        MObjForeachAnim(dobj->child, mask, func, type, arg);
-        PObjForeachAnim(dobj->list, mask, func, type, arg);
+        if ((mask & 4) && dobj->aobj != NULL) callbackForeachFunc(dobj->aobj, dobj, 3, func, type, arg);
+        MObjForeachAnim(dobj->mobj, mask, func, type, arg);
+        PObjForeachAnim(dobj->pobj, mask, func, type, arg);
     }
 }
 
@@ -290,13 +273,6 @@ void JObjForeachAnim(HSD_JObj *jobj, s32 mask, HSD_ForeachAnimFunc func, s32 typ
     }
 }
 
-typedef struct AnimCObj {
-    char pad0[0x24];
-    HSD_WObj *eye;
-    HSD_WObj *interest;
-    char pad2C[0x58];
-    void *aobj;
-} AnimCObj;
 
 static inline void WObjForeachAnim(HSD_WObj *wobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     if (wobj != NULL) {
@@ -313,10 +289,10 @@ static inline void LObjForeachAnim(HSD_LObj *lobj, s32 mask, HSD_ForeachAnimFunc
     }
 }
 
-static inline void CObjForeachAnim(AnimCObj *cobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
+static inline void CObjForeachAnim(HSD_CObj *cobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     if (cobj != NULL) {
         if ((mask & 2) && cobj->aobj != NULL) callbackForeachFunc(cobj->aobj, cobj, 2, func, type, arg);
-        WObjForeachAnim(cobj->eye, mask, func, type, arg);
+        WObjForeachAnim(cobj->eyepos, mask, func, type, arg);
         WObjForeachAnim(cobj->interest, mask, func, type, arg);
     }
 }

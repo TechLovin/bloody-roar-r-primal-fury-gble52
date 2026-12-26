@@ -22,34 +22,34 @@
 
 /* What a saved moment of the fight keeps of a fighter: copies of the memory blocks, and their sizes. */
 typedef struct ReplaySide {
-    void *script;
-    u32 scriptSize;
-    void *models[3]; /* of forms 0, 1 and 3 */
-    u32 modelSizes[3];
-    void *motions[3];
-    u32 motionSizes[3];
-    void *hitSet;
-    void *unk3C;
-    void *unk40;
-    u32 hitSetSize;
-    s32 unk48[2];
+    /* 0x00 */ void *script;
+    /* 0x04 */ u32 scriptSize;
+    /* 0x08 */ void *models[3]; /* of forms 0, 1 and 3 */
+    /* 0x14 */ u32 modelSizes[3];
+    /* 0x20 */ void *motions[3];
+    /* 0x2C */ u32 motionSizes[3];
+    /* 0x38 */ void *hitSet;
+    /* 0x3C */ void *unk3C;
+    /* 0x40 */ void *unk40;
+    /* 0x44 */ u32 hitSetSize;
+    /* 0x48 */ s32 unk48[2];
 } ReplaySide; /* size 0x50 */
 
 typedef struct ReplayEntry {
-    s32 unk0;
-    s16 frame;
-    s16 fightTime;
-    ReplaySide sides[2];
-    void *stageScript;
-    u32 stageScriptSize;
-    void *walls;
-    void *chunks;
-    u32 wallsSize;
-    u32 chunksSize;
-    void *stageHitSetA;
-    void *stageHitSetB;
-    u32 stageHitSetASize;
-    u32 stageHitSetBSize;
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s16 frame;
+    /* 0x06 */ s16 fightTime;
+    /* 0x08 */ ReplaySide sides[2];
+    /* 0xA8 */ void *stageScript;
+    /* 0xAC */ u32 stageScriptSize;
+    /* 0xB0 */ void *walls;
+    /* 0xB4 */ void *chunks;
+    /* 0xB8 */ u32 wallsSize;
+    /* 0xBC */ u32 chunksSize;
+    /* 0xC0 */ void *stageHitSetA;
+    /* 0xC4 */ void *stageHitSetB;
+    /* 0xC8 */ u32 stageHitSetASize;
+    /* 0xCC */ u32 stageHitSetBSize;
 } ReplayEntry; /* size 0xD0 */
 
 /* the last moments of the fight, its start (3) and its end (4) */

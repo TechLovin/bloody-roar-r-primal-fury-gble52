@@ -22,11 +22,11 @@ typedef struct FileReq {
 
 /* The parameters of the task that loads the files. */
 typedef struct FileReqWork {
-    s32 unk0;
-    s32 unk4;
-    s32 size;
-    s32 unkC;
-    FileReq *req; /* the request it works on */
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 size;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ FileReq *req; /* the request it works on */
 } FileReqWork;
 
 s32 fileUpdate(); /* no parameter list: callers pass different arguments */

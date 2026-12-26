@@ -31,10 +31,10 @@ typedef struct StageChunk {
 } StageChunk; /* size 0x34 */
 
 typedef struct StageLine {
-    u32 flags;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
 } StageLine; /* size 0x10 */
 
 /* The stage of a fight. Its script allocates it. */

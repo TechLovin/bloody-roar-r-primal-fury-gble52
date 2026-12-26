@@ -117,7 +117,9 @@ static inline HSD_DObj *dobjGetNext(HSD_DObj *dobj) {
 
 
 /* Descriptors for the debug cube (0x80189460) and the ground grid (0x8018968C). */
-typedef struct { s8 x, y, z; } S8Vtx;
+typedef struct {
+    /* 0x0 */ s8 x, y, z;
+} S8Vtx;
 static S8Vtx sCubePos[14] __attribute__((aligned(32))) = {
     { -100, 100, 100 }, { 100, 100, 100 }, { -100, -100, 100 }, { 100, -100, 100 }, { 100, -100, -100 },
     { 100, 100, 100 }, { 100, 100, -100 }, { -100, 100, 100 }, { -100, 100, -100 }, { -100, -100, 100 },
@@ -1390,7 +1392,16 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-typedef struct { s32 state; s32 unk4; u32 unk8; Chr *chrA; Chr *chrB; s32 joint; s32 unk18, unk1C, unk20, unk24; } Work99AF8;
+/* The test that shows the bones of two fighters. */
+typedef struct TestBoneWork {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 mode; /* 1: also runs in a pause */
+    /* 0x08 */ u32 modelCount;
+    /* 0x0C */ Chr *chrA;
+    /* 0x10 */ Chr *chrB;
+    /* 0x14 */ s32 joint;
+    /* 0x18 */ s32 unk18[4];
+} TestBoneWork; /* size 0x28 */
 
 static inline HSD_JObj *JObj_GetChild(HSD_JObj *jobj) {
     return jobj == NULL ? NULL : jobj->child;
@@ -1427,7 +1438,7 @@ static f32 testBoneUnused[2][4] = { { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.
 static u8 testBoneAlpha1 = 0xFF;
 static u8 testBoneAlpha2 = 0xFF;
 
-s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
+s32 testBoneTask(TestBoneWork *arg0, u32 arg1) {
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -1438,33 +1449,33 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
     }
     switch (arg0->state) {
     case 0:
-        arg0->unk18 = 0;
-        arg0->unk1C = 0;
-        arg0->unk20 = 0;
-        arg0->unk24 = 0;
-        arg0->unk4 = 0;
+        arg0->unk18[0] = 0;
+        arg0->unk18[1] = 0;
+        arg0->unk18[2] = 0;
+        arg0->unk18[3] = 0;
+        arg0->mode = 0;
         arg0->joint = 5;
         arg0->state++;
     case 1:
         if ((arg0->chrA = gameWork.chrs[0]) == NULL) {
             break;
         }
-        arg0->unk8 = 2;
+        arg0->modelCount = 2;
         if (arg0->chrA->forms[0].model != NULL) {
             if (arg0->chrA->forms[0].model->count != 0) {
                 MODEL_REPORT("%d %x\n", arg0->chrA->forms[0].model->count, arg0->chrA->forms[0].model->joints);
             }
         } else {
-            arg0->unk8--;
+            arg0->modelCount--;
         }
         if (arg0->chrA->forms[1].model != NULL) {
             if (arg0->chrA->forms[1].model->count != 0) {
                 MODEL_REPORT("%d %x\n", arg0->chrA->forms[1].model->count, arg0->chrA->forms[1].model->joints);
             }
         } else {
-            arg0->unk8--;
+            arg0->modelCount--;
         }
-        if (arg0->unk8 < 2) {
+        if (arg0->modelCount < 2) {
             break;
         }
         if ((arg0->chrB = gameWork.chrs[1]) != NULL) {
@@ -1483,9 +1494,9 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
             break;
         }
         if ((padAll.held & 0x800) && (padAll.pressed & 0x200)) {
-            arg0->unk4 ^= 1;
+            arg0->mode ^= 1;
         }
-        if (pauseState.active != 0 && arg0->unk4 != 0) {
+        if (pauseState.active != 0 && arg0->mode != 0) {
             boneUpdate(model, arg0->chrA);
         }
         if (model->count == 0) {
@@ -1599,7 +1610,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                     }
                 }
                 dbgMoveTo(0x10, 0x178);
-                dbgPrintf("%d:Bone %d\n", arg0->unk4, arg0->joint);
+                dbgPrintf("%d:Bone %d\n", arg0->mode, arg0->joint);
                 dbgSetPos(0, 0, 1);
             } else {
                 if (testScreenFx & 0x40000) {
@@ -4817,7 +4828,7 @@ void testFaceEditInit(void) {
 
 s32 seqEditTask(s32 *arg0, u32 arg1) {
     Chr *g = gameWork.chrs[0];
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     if (arg1 != 0) {
         if (arg1 & 1) {
             *arg0 = 0xF0;
@@ -4859,7 +4870,7 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
                                 editSelect(seqEditIndex);
                             }
                         } else if (padAll.pressed & 0x200) {
-                            *s->f524 = 0;
+                            *s->text = 0;
                         } else if (padAll.pressed & 0x400) {
                             editToggleFlags(0x80);
                         }

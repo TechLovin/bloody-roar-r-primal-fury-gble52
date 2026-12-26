@@ -5,11 +5,11 @@
 
 /* The memory of the script cmn/m_rank. */
 typedef struct RankView {
-    u8 pad0[0x7C];
-    s32 unk7C;
-    s32 unk80;
-    s32 unk84;
-    s32 unk88;
+    /* 0x00 */ u8 pad0[0x7C];
+    /* 0x7C */ s32 unk7C;
+    /* 0x80 */ s32 unk80;
+    /* 0x84 */ s32 unk84;
+    /* 0x88 */ s32 unk88;
 } RankView;
 
 

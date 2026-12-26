@@ -1019,24 +1019,21 @@ void versusTestDrawStage(void) {
     spriteCurClear();
 }
 
-typedef struct Work80188450 {
-    u8 pad0[0x204];
-    f32 unk204[4];
-    f32 unk214[4];
-} Work80188450;
+/* turning of the four pictures in each of the two corners */
+static f32 versusTestBackRot1[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+static f32 versusTestBackRot2[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 void versusTestDrawBack(s32 arg0) {
-    Work80188450 *work = (Work80188450 *)"game/0010.txg";
     s32 j;
     s32 i;
     s32 a[4][2] = {{3, 0}, {3, 1}, {2, 0}, {1, 0}};
     s32 b[4][2] = {{0x200, 0x200}, {0x200, 0x200}, {0x1A0, 0x1A0}, {0x160, 0x180}};
-    work->unk204[0] += 0.1f;
-    work->unk204[1] -= 0.1f;
-    work->unk204[2] += 0.1f;
-    work->unk214[0] += 0.2f;
-    work->unk214[1] -= 0.2f;
-    work->unk214[2] += 0.2f;
+    versusTestBackRot1[0] += 0.1f;
+    versusTestBackRot1[1] -= 0.1f;
+    versusTestBackRot1[2] += 0.1f;
+    versusTestBackRot2[0] += 0.2f;
+    versusTestBackRot2[1] -= 0.2f;
+    versusTestBackRot2[2] += 0.2f;
     for (i = 0; i < 4; i++) {
         spriteBeginCentered(0x69, 3);
         spriteCurSetTex(a[i][0], a[i][1], 0);
@@ -1044,7 +1041,7 @@ void versusTestDrawBack(s32 arg0) {
         spriteCurSetSize(b[i][0], b[i][0]);
         spriteCurSetColor(0xFF000080);
         spriteCurSetScale(1.0f);
-        spriteCurSetRotZ(*(f32 *)((s32)work->unk204 + i * 4));
+        spriteCurSetRotZ(versusTestBackRot1[i]);
         spriteCurFlagsOr(0x4000);
         spriteCurClear();
     }
@@ -1055,7 +1052,7 @@ void versusTestDrawBack(s32 arg0) {
         spriteCurSetSize(b[j][0], b[j][0]);
         spriteCurSetColor(0x808080);
         spriteCurSetScale(1.75f);
-        spriteCurSetRotZ(*(f32 *)((s32)work->unk214 + j * 4));
+        spriteCurSetRotZ(versusTestBackRot2[j]);
         spriteCurFlagsOr(0x4000);
         spriteCurClear();
     }

@@ -1399,48 +1399,48 @@ void gameUpdate(s32 unused0) {
 }
 
 void editClear(void *unused0) {
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     int i;
-    s->f0 = 0;
-    s->f4 = 0;
+    s->unk0 = 0;
+    s->unk4 = 0;
     s->chrIndex = -1;
     s->flags = 0;
     s->attack = -1;
     s->action = -1;
     s->keyCount = 0;
-    s->f1C = 0;
+    s->unk1C = 0;
     for (i = 0; i < 256; i++) {
-        s->w[0][i] = 0;
-        s->b[0][i] = 0;
+        s->keys[i] = 0;
+        s->edited[i] = 0;
     }
     s->wait = 0;
-    s->f524 = NULL;
+    s->text = NULL;
 }
 
 void editOpen(u8 *arg0, s32 arg1) {
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     int i;
-    s->f0 = 0;
-    s->f4 = 0;
+    s->unk0 = 0;
+    s->unk4 = 0;
     s->chrIndex = arg1;
     s->flags = 0;
     s->attack = -1;
     s->action = -1;
     s->keyCount = 0;
-    s->f1C = 0;
+    s->unk1C = 0;
     for (i = 0; i < 256; i++) {
-        s->w[0][i] = 0;
-        s->b[0][i] = 0;
+        s->keys[i] = 0;
+        s->edited[i] = 0;
     }
     s->wait = 0;
-    s->f524 = arg0;
-    if (s->f524 != NULL) {
-        *s->f524 = 0;
+    s->text = arg0;
+    if (s->text != NULL) {
+        *s->text = 0;
     }
 }
 
 void editSelect(s32 arg0) {
-    St80026 *s = &editWork;
+    EditWork *s = &editWork;
     int i;
     if (!(s->flags & 8) && (s->flags & 1) && s->attack >= 0) {
         s->flags |= 8;
@@ -1450,14 +1450,14 @@ void editSelect(s32 arg0) {
     s->attack = arg0;
     s->action = -1;
     s->keyCount = 0;
-    s->f1C = 0;
+    s->unk1C = 0;
     for (i = 0; i < 256; i++) {
-        s->w[0][i] = 0;
-        s->b[0][i] = 0;
+        s->keys[i] = 0;
+        s->edited[i] = 0;
     }
     s->wait = 0;
-    if (s->f524 != NULL) {
-        *s->f524 = 0;
+    if (s->text != NULL) {
+        *s->text = 0;
     }
 }
 

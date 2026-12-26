@@ -18,8 +18,8 @@ typedef struct TxgEntry {
 
 /* A texture file (.txg). */
 typedef struct Txg {
-    u32 count;
-    TxgEntry *entries[1];
+    /* 0x0 */ u32 count;
+    /* 0x4 */ TxgEntry *entries[1];
 } Txg;
 
 s32 colTestSet(ColSet *set, ColSet *unused, ColShape *shape);

@@ -5,15 +5,6 @@
 #include "sysdolphin/baselib/list.h"
 #include "sysdolphin/baselib/memory.h"
 
-typedef struct Pair801648A8 { s32 cnt; s32 val; } Pair801648A8;
-typedef struct Txt801648A8 {
-    struct Txt801648A8 *next;
-    s32 type;
-    Pair801648A8 p[1];
-} Txt801648A8;
-typedef struct Obj801648A8 { void **vt; } Obj801648A8;
-typedef struct Lst801648A8 { struct Lst801648A8 *next; Obj801648A8 *obj; } Lst801648A8;
-typedef struct ObjF801648A8 { struct Txt801648A8 *(*f)(void *); } ObjF801648A8;
 
 static u8 perfGraphBackColor[4] = { 64, 64, 64, 0 };
 static HSD_SList *perfGraphs;
@@ -65,12 +56,12 @@ void perfGraphRemove(u32 arg0) {
     }
 }
 
-static inline s32 TotalCount801648A8(Txt801648A8 *t) {
+static inline s32 TotalCount801648A8(StatNode *t) {
     s32 sum = 0;
     s32 i;
     s32 cnt;
 
-    for (i = 0; (cnt = t->p[i].cnt) > 0; i++) {
+    for (i = 0; (cnt = t->u.bar[i].cnt) > 0; i++) {
         sum += cnt;
     }
     return sum;
@@ -103,22 +94,22 @@ static inline s32 TextLength801648A8(void *t) {
 }
 
 void perfGraphDraw(void) {
-    extern void DrawRectangle(Col801643D8 col, f32 x, f32 y, f32 w, f32 h); /* used differently here than in its header */
-    Col801643D8 white = {255, 255, 255, 255};
+    extern void DrawRectangle(GXColor col, f32 x, f32 y, f32 w, f32 h); /* used differently here than in its header */
+    GXColor white = {255, 255, 255, 255};
     f32 step;
     f32 y;
     s32 col = 0x3C;
     s32 first = 1;
-    Lst801648A8 *l;
+    HSD_SList *l;
     y = 1.0f;
     step = y;
-    for (l = (Lst801648A8 *)perfGraphs; l != NULL; l = l->next) {
-        Txt801648A8 *t = ((ObjF801648A8 *)l->obj)->f(l->obj);
+    for (l = perfGraphs; l != NULL; l = l->next) {
+        StatNode *t = (*(StatNode *(**)(void *)) l->data)(l->data);
         for (; t != NULL; t = t->next) {
             if (first != 0) {
                 if (perfGraphBackColor[3] != 0) {
                     perfGraphSetup(6, 10.0f, 10.0f);
-                    DrawRectangle(*(Col801643D8 *)perfGraphBackColor, -10.0f, 5.0f, 620.0f, 10.0f);
+                    DrawRectangle(*(GXColor *)perfGraphBackColor, -10.0f, 5.0f, 620.0f, 10.0f);
                 }
                 first = 0;
             }
@@ -129,11 +120,11 @@ void perfGraphDraw(void) {
                     y -= step;
                     col = 0;
                     if (perfGraphBackColor[3] != 0) {
-                        DrawRectangle(*(Col801643D8 *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
+                        DrawRectangle(*(GXColor *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
                     }
                 }
                 perfGraphSetup(6, 10.0f, 10.0f);
-                perfGraphDrawString((s8 *)t->p, white, (f32)(col * 10), 10.0f * y);
+                perfGraphDrawString((s8 *)t->u.text, white, (f32)(col * 10), 10.0f * y);
                 col = n + col;
                 col += 2;
                 break;
@@ -143,12 +134,12 @@ void perfGraphDraw(void) {
                 if (col != 0) {
                     y = y - 0.5;
                     if (perfGraphBackColor[3] != 0) {
-                        DrawRectangle(*(Col801643D8 *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
+                        DrawRectangle(*(GXColor *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                     }
                 }
                 perfGraphSetup(0x18, 10.0f, 10.0f);
                 f = 10.0f * y + 2.0f;
-                perfGraphDrawBar((void *)t->p, 0.0f, f, 600.0f, f);
+                perfGraphDrawBar(t->u.key, 0.0f, f, 600.0f, f);
                 col = 0x3C;
                 break;
             }
@@ -161,17 +152,17 @@ void perfGraphDraw(void) {
                     if (col != 0) {
                         y = y - 0.5;
                         if (perfGraphBackColor[3] != 0) {
-                            DrawRectangle(*(Col801643D8 *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
+                            DrawRectangle(*(GXColor *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                         }
                     }
                     perfGraphSetup(0xC, 10.0f, 10.0f);
                     yy = 10.0f * y + 2.0f;
                     x = 0.0f;
-                    for (i = 0; (cnt = t->p[i].cnt) > 0; i++) {
+                    for (i = 0; (cnt = t->u.bar[i].cnt) > 0; i++) {
                         f32 scale = 600.0f / (f32)sum;
                         x0 = x;
                         x += scale * (f32)cnt;
-                        perfGraphDrawScale(*(Col801643D8 *)&t->p[i].val, x0, yy, x, yy, (f32)t->p[i].cnt);
+                        perfGraphDrawScale(t->u.bar[i].col, x0, yy, x, yy, (f32)t->u.bar[i].cnt);
                     }
                     col = 0x3C;
                 }

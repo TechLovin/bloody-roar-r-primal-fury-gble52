@@ -7,8 +7,8 @@
 #include "auto/text_8006BEF8.h"
 
 typedef struct FrameCmd {
-    u32 cmd;
-    u32 range;
+    /* 0x0 */ u32 cmd;
+    /* 0x4 */ u32 range;
 } FrameCmd;
 
 s32 editAddKey(u32 arg0);

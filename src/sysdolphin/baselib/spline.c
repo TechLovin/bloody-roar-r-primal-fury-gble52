@@ -3,21 +3,6 @@
 #include "sysdolphin/baselib/displayfunc.h"
 #include "sysdolphin/baselib/spline.h"
 
-typedef struct SplineVec {
-    f32 x;
-    f32 y;
-    f32 z;
-} SplineVec;
-typedef struct SplineData {
-    u8 type;
-    u8 pad1;
-    s16 count;
-    f32 tension;
-    SplineVec *cv;
-    f32 scale;
-    f32 *knots;
-    f32 (*coef)[5];
-} SplineData;
 f32 splGetHelmite(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
     f32 a = farg0 * farg0;
     f32 b = farg1 * farg1;
@@ -29,17 +14,17 @@ f32 splGetHelmite(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 far
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (1.0f + (g - e))) + (farg3 * (-g + e))));
 }
 
-static inline void splGetControlPoint(SplineVec *out, SplineVec *cv) {
+static inline void splGetControlPoint(Vec *out, Vec *cv) {
     *out = *cv;
 }
 
-static inline void splGetLinearPoint(SplineVec *out, SplineVec *cv, f32 u) {
+static inline void splGetLinearPoint(Vec *out, Vec *cv, f32 u) {
     out->x = u * (cv[1].x - cv[0].x) + cv[0].x;
     out->y = u * (cv[1].y - cv[0].y) + cv[0].y;
     out->z = u * (cv[1].z - cv[0].z) + cv[0].z;
 }
 
-static inline void splGetBezierPoint(SplineVec *out, SplineVec *cv, f32 u) {
+static inline void splGetBezierPoint(Vec *out, Vec *cv, f32 u) {
     f32 v = 1.0f - u;
     f32 u2 = u * u;
     f32 v2 = v * v;
@@ -53,7 +38,7 @@ static inline void splGetBezierPoint(SplineVec *out, SplineVec *cv, f32 u) {
     out->z = cv[3].z * c3 + (cv[2].z * c2 + (cv[0].z * c0 + cv[1].z * c1));
 }
 
-static void splGetBSplinePoint(SplineVec *out, SplineVec *cv, f32 u) {
+static void splGetBSplinePoint(Vec *out, Vec *cv, f32 u) {
     f32 u2 = u * u;
     f32 v = 1.0f - u;
     f32 u3 = u2 * u;
@@ -67,7 +52,7 @@ static void splGetBSplinePoint(SplineVec *out, SplineVec *cv, f32 u) {
     out->z = cv[3].z * c3 + (cv[2].z * c2 + (cv[0].z * c0 + cv[1].z * c1));
 }
 
-static inline void splGetCardinalPoint(SplineVec *out, SplineVec *cv, f32 u, f32 s) {
+static inline void splGetCardinalPoint(Vec *out, Vec *cv, f32 u, f32 s) {
     f32 u2 = u * u;
     f32 u3 = u2 * u;
     f32 c0 = s * ((-u3 + 2.0f * u2) - u);
@@ -80,7 +65,7 @@ static inline void splGetCardinalPoint(SplineVec *out, SplineVec *cv, f32 u, f32
     out->z = cv[3].z * c3 + (cv[2].z * c2 + (cv[0].z * c0 + cv[1].z * c1));
 }
 
-void splGetSplinePoint(SplineVec *out, SplineData *spline, f32 t) {
+void splGetSplinePoint(Vec *out, HSD_Spline *spline, f32 t) {
     s16 n;
     f32 u;
     f32 x;
@@ -89,7 +74,7 @@ void splGetSplinePoint(SplineVec *out, SplineData *spline, f32 t) {
         return;
     }
     if (t < 1.0f) {
-        x = t * (spline->count - 1);
+        x = t * (spline->numcv - 1);
         n = x;
         u = x - (s16)x;
         switch (spline->type) {
@@ -107,7 +92,7 @@ void splGetSplinePoint(SplineVec *out, SplineData *spline, f32 t) {
             break;
         }
     } else {
-        n = spline->count - 1;
+        n = spline->numcv - 1;
         switch (spline->type) {
         case 0:
             splGetControlPoint(out, &spline->cv[n]);
@@ -159,7 +144,7 @@ static f32 splineAbs(f32 x) {
     return x < 0.0f ? -x : x;
 }
 
-f32 splArcLengthGetParameter(SplineData *s, f32 x) {
+f32 splArcLengthGetParameter(HSD_Spline *s, f32 x) {
     s32 i = 0;
     f32 lo = 0.0f;
     f32 hi = 1.0f;
@@ -172,23 +157,23 @@ f32 splArcLengthGetParameter(SplineData *s, f32 x) {
     if (x >= hi) {
         return hi;
     }
-    k = s->knots;
+    k = s->segLength;
     while (k[1] < x) {
         k++;
         i++;
     }
     switch (s->type) {
     case 0:
-        t = (x - s->knots[i]) / (s->knots[i + 1] - s->knots[i]);
+        t = (x - s->segLength[i]) / (s->segLength[i + 1] - s->segLength[i]);
         break;
     case 1:
     case 2:
     case 3:
-        x = s->scale * (x - s->knots[i]);
+        x = s->totalLength * (x - s->segLength[i]);
         while (splineAbs(lo - hi) >= 0.00001f) {
             f32 len;
             t = (lo + hi) / 2.0f;
-            len = splineLength80152800(s->coef[i], lo, t);
+            len = splineLength80152800(s->segPoly[i], lo, t);
             if (x < 0.00001f + len) {
                 hi = t;
             } else {
@@ -198,7 +183,7 @@ f32 splArcLengthGetParameter(SplineData *s, f32 x) {
         }
         break;
     }
-    return (t + (f32)i) / ((f32)s->count - 1.0f);
+    return (t + (f32)i) / ((f32)s->numcv - 1.0f);
 }
 
 void splArcLengthPoint(s32 arg0, s32 arg1) {

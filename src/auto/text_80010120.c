@@ -28,7 +28,10 @@
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/mtx.h"
 
-typedef struct ModelList { s16 count; ModelLink head; } ModelList;
+typedef struct ModelList {
+    /* 0x00 */ s16 count;
+    /* 0x04 */ ModelLink head;
+} ModelList;
 
 static ModelList modelList;
 static Mtx jobjShiftMtx;

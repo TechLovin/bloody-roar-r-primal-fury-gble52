@@ -17,21 +17,14 @@
 #include "dolphin/os.h"
 #include "string.h"
 
-typedef struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} VaList[1];
 
 typedef struct AramFiles {
-    s16 count;
-    s16 max;
-    u32 pos;
-    s32 flags;
-    u32 **pool;
-    ListNode head;
+    /* 0x00 */ s16 count;
+    /* 0x02 */ s16 max;
+    /* 0x04 */ u32 pos;
+    /* 0x08 */ s32 flags;
+    /* 0x0C */ u32 **pool;
+    /* 0x10 */ ListNode head;
 } AramFiles;
 s32 poolCreate(s32 arg0, s32 arg1);
 

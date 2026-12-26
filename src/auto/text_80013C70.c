@@ -1,45 +1,41 @@
 /* 0x80013C70-0x80013F24. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000EBC4.h"
+#include "sysdolphin/baselib/jobj.h"
 #include "auto/text_80013C70.h"
 #include "sysdolphin/baselib/aobj.h"
 
-typedef struct { u32 pad; u32 *a; u32 *b; u32 *c; } T80013C70;
-typedef struct { u8 pad[0x20]; T80013C70 *t; u8 pad2[0xC]; s32 h; } S80013C70;
-s32 modelAddAnim(void *a0, s32 arg1) {
-    s32 HSD_JObjAddAnimAll(s32, s32, s32, s32);
-    s32 HSD_JObjReqAnimAll(s32, f32);
-    S80013C70 *arg0 = a0;
+s32 modelAddAnim(Model *model, s32 arg1, s32 unused2) {
     s32 ret = 0;
-    T80013C70 *d = arg0->t;
+    ModelDesc *d = model->desc;
     s32 n;
-    s32 pad[2];
-    if (d->a != NULL) {
+    if (d->anims != NULL) {
         n = 0;
-        while (d->a[n] != 0) n++;
+        while (d->anims[n] != NULL) n++;
         if (n > arg1) {
             ret = 1;
-            HSD_JObjAddAnimAll(arg0->h, d->a[arg1],
-                        d->b != NULL ? d->b[arg1] : 0,
-                        d->c != NULL ? d->c[arg1] : 0);
+            HSD_JObjAddAnimAll(model->jobj, d->anims[arg1],
+                        d->matAnims != NULL ? d->matAnims[arg1] : NULL,
+                        d->shapeAnims != NULL ? d->shapeAnims[arg1] : NULL);
         }
-    } else if (d->b != NULL) {
+    } else if (d->matAnims != NULL) {
         n = 0;
-        while (d->b[n] != 0) n++;
+        while (d->matAnims[n] != NULL) n++;
         if (n > arg1) {
             ret = 1;
-            HSD_JObjAddAnimAll(arg0->h, 0, d->b[arg1],
-                        d->c != NULL ? d->c[arg1] : 0);
+            HSD_JObjAddAnimAll(model->jobj, NULL, d->matAnims[arg1],
+                        d->shapeAnims != NULL ? d->shapeAnims[arg1] : NULL);
         }
-    } else if (d->c != NULL) {
+    } else if (d->shapeAnims != NULL) {
         n = 0;
-        while (d->c[n] != 0) n++;
+        while (d->shapeAnims[n] != NULL) n++;
         if (n > arg1) {
             ret = 1;
-            HSD_JObjAddAnimAll(arg0->h, 0, 0, d->c[arg1]);
+            HSD_JObjAddAnimAll(model->jobj, NULL, NULL, d->shapeAnims[arg1]);
         }
     }
     if (ret != 0) {
-        HSD_JObjReqAnimAll(arg0->h, 0.0f);
+        HSD_JObjReqAnimAll(model->jobj, 0.0f);
     }
     return ret;
 }

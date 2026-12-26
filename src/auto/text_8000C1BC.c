@@ -16,29 +16,22 @@
 #include "sysdolphin/baselib/random.h"
 #include "string.h"
 
-typedef struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} VaList[1];
 
 typedef struct {
-    s16 enabled;
-    s16 count;
-    s16 max;
-    s32 *entries;
-    s32 nameBufSize;
-    s32 nameBuf;
-    s32 nameEnd;
-} Unk801AA3A8;
-Unk801AA3A8 fileCache;
+    /* 0x00 */ s16 enabled;
+    /* 0x02 */ s16 count;
+    /* 0x04 */ s16 max;
+    /* 0x08 */ s32 *entries;
+    /* 0x0C */ s32 nameBufSize;
+    /* 0x10 */ s32 nameBuf;
+    /* 0x14 */ s32 nameEnd;
+} FileCache;
+FileCache fileCache;
 
 static s32 lbl_801FF4A8;
 
 void fcacheInit(s32 arg0, s32 arg1) {
-    Unk801AA3A8 *g = &fileCache;
+    FileCache *g = &fileCache;
     s32 i;
     s32 **tbl;
     if (arg0 == 0) {

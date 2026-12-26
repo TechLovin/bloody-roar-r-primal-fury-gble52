@@ -139,10 +139,10 @@ typedef struct SpriteList {
 
 /* User data of a text camera; the names are GUESSes. */
 typedef struct DrawCam {
-    s32 flags;
-    s32 no;
-    s16 x;
-    s16 y;
+    /* 0x0 */ s32 flags;
+    /* 0x4 */ s32 no;
+    /* 0x8 */ s16 x;
+    /* 0xA */ s16 y;
 } DrawCam;
 
 struct SpriteWork;

@@ -89,7 +89,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        boneCreateShapes(model, &model->boneHits[0], (SrcEnt *) scrGetData(vm, p[0]), flags | 0x4000);
+        boneCreateShapes(model, &model->boneHits[0], (BoneShapeDef *) scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
     case 9:
@@ -104,7 +104,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        boneCreateShapes(model, &model->boneHits[1], (SrcEnt *) scrGetData(vm, p[0]), flags | 0x4000);
+        boneCreateShapes(model, &model->boneHits[1], (BoneShapeDef *) scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
     case 10:

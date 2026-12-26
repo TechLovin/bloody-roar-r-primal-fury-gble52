@@ -26,10 +26,10 @@
 #include "string.h"
 
 typedef struct MovieMenu {
-    DbgMenu menu;
-    s32 state;  /* 0x1C */
-    s32 result; /* 0x20 */
-    s16 id;     /* 0x24 */
+    /* 0x00 */ DbgMenu menu;
+    /* 0x1C */ s32 state;
+    /* 0x20 */ s32 result;
+    /* 0x24 */ s16 id;
 } MovieMenu;
 s32 movieMenuUpdate(MovieMenu *menu, u32 msg);
 

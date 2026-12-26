@@ -662,7 +662,6 @@ u32 *scrOpPrim(Script *script, ScrThread *thread, u32 *p) {
 }
 
 
-typedef struct A804_Table { u8 pad0[0x148]; s32 unk148[18][18]; } A804_Table;
 
 /* Digit sprite row for a script argument (left unset for other values, like the original). */
 static inline s32 digitRow(u32 kind) {
@@ -1174,17 +1173,17 @@ u32 *scrOpGameMenu(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 99: {
         s32 *d;
-        u8 *obj;
-        A804_Table *tbl;
+        TitleWork *title;
+        OptionMenu *menu;
         s32 i;
         s32 j;
         q = scrGetTwoOperands(script, thread, &a, &b, p);
-        obj = (u8 *)*a;
-        tbl = (A804_Table *)(obj + 0xAC);
+        title = (TitleWork *) *a;
+        menu = &title->menu;
         d = (s32 *)scriptPtr(script, *q);
         for (i = 0; i < 18; i++) {
             for (j = 0; j < 18; j++) {
-                tbl->unk148[i][j] = (s32)obj2dCreate(d, (s32)script, tbl->unk148[i][j], *b);
+                menu->matrix[i][j] = obj2dCreate(d, (s32)script, (s32)menu->matrix[i][j], *b);
             }
         }
         p = q + 1;

@@ -5,29 +5,29 @@
 
 /* The structs and their names are Melee's. */
 typedef struct HSD_ArchiveHeader {
-    u32 file_size;
-    u32 data_size;
-    u32 nb_reloc;
-    u32 nb_public;
-    u32 nb_extern;
-    u8 version[4];
-    u32 pad[2];
+    /* 0x00 */ u32 file_size;
+    /* 0x04 */ u32 data_size;
+    /* 0x08 */ u32 nb_reloc;
+    /* 0x0C */ u32 nb_public;
+    /* 0x10 */ u32 nb_extern;
+    /* 0x14 */ u8 version[4];
+    /* 0x18 */ u32 pad[2];
 } HSD_ArchiveHeader; /* size 0x20 */
 
 typedef struct HSD_ArchiveRelocationInfo {
-    u32 offset;
+    /* 0x0 */ u32 offset;
 } HSD_ArchiveRelocationInfo;
 
 /* A symbol the file defines: where it is in the data and where its name is in the symbols. */
 typedef struct HSD_ArchivePublicInfo {
-    u32 offset;
-    u32 symbol;
+    /* 0x0 */ u32 offset;
+    /* 0x4 */ u32 symbol;
 } HSD_ArchivePublicInfo;
 
 /* A symbol the file needs from another one. The words to set form a chain, each holding the offset of the next. */
 typedef struct HSD_ArchiveExternInfo {
-    u32 offset;
-    u32 symbol;
+    /* 0x0 */ u32 offset;
+    /* 0x4 */ u32 symbol;
 } HSD_ArchiveExternInfo;
 
 typedef struct HSD_Archive {

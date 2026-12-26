@@ -8,33 +8,33 @@
 typedef void (*HSD_ObjUpdateFunc)(void *obj, s32 type, f32 *val);
 
 typedef struct HSD_FObj {
-    struct HSD_FObj *next;
-    u8 *ad;
-    u8 *ad_head;
-    u32 length;
-    u8 flags;
-    u8 op;
-    u8 op_intrp;
-    u8 obj_type;
-    u8 frac_value;
-    u8 frac_slope;
-    u16 nb_pack;
-    s16 startframe;
-    u16 fterm;
-    f32 time;
-    f32 p0;
-    f32 p1;
-    f32 d0;
-    f32 d1;
+    /* 0x00 */ struct HSD_FObj *next;
+    /* 0x04 */ u8 *ad;
+    /* 0x08 */ u8 *ad_head;
+    /* 0x0C */ u32 length;
+    /* 0x10 */ u8 flags;
+    /* 0x11 */ u8 op;
+    /* 0x12 */ u8 op_intrp;
+    /* 0x13 */ u8 obj_type;
+    /* 0x14 */ u8 frac_value;
+    /* 0x15 */ u8 frac_slope;
+    /* 0x16 */ u16 nb_pack;
+    /* 0x18 */ s16 startframe;
+    /* 0x1A */ u16 fterm;
+    /* 0x1C */ f32 time;
+    /* 0x20 */ f32 p0;
+    /* 0x24 */ f32 p1;
+    /* 0x28 */ f32 d0;
+    /* 0x2C */ f32 d1;
 } HSD_FObj;
 typedef struct HSD_FObjDesc {
-    struct HSD_FObjDesc *next;
-    u32 length;
-    f32 startframe;
-    u8 obj_type;
-    u8 frac_value;
-    u8 frac_slope;
-    u8 *ad;
+    /* 0x00 */ struct HSD_FObjDesc *next;
+    /* 0x04 */ u32 length;
+    /* 0x08 */ f32 startframe;
+    /* 0x0C */ u8 obj_type;
+    /* 0x0D */ u8 frac_value;
+    /* 0x0E */ u8 frac_slope;
+    /* 0x10 */ u8 *ad;
 } HSD_FObjDesc;
 
 extern HSD_ObjAllocData fobjAllocData;

@@ -1,5 +1,6 @@
 /* 0x8014F034-0x8014F9A8. File name from an assert. */
 #include "common.h"
+#include "stdarg.h"
 #include "sysdolphin/baselib/aobj.h"
 #include "sysdolphin/baselib/audio.h"
 #include "sysdolphin/baselib/debug.h"
@@ -36,27 +37,13 @@ static s32 iparamXfbNum = 2;
 static s32 hsdHeapMaxNum = 4;
 static s32 hsdAudioHeapSize = 0x80000;
 
-typedef struct __va_list_struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} __va_list[1];
-typedef __va_list va_list;
-
-#define va_start(ap, fmt) ((void)fmt, __builtin_va_info(&ap))
-
-#define va_arg(ap, t) (*((t *)__va_arg(ap, _var_arg_typeof(t))))
-
-#define va_end(ap) ((void)0)
 
 typedef struct HSD_MemReport {
-    u32 total;
-    u32 system;
-    u32 xfb;
-    u32 gxfifo;
-    u32 heap;
+    /* 0x00 */ u32 total;
+    /* 0x04 */ u32 system;
+    /* 0x08 */ u32 xfb;
+    /* 0x0C */ u32 gxfifo;
+    /* 0x10 */ u32 heap;
 } HSD_MemReport;
 static u32 FrameBuffer[3];     /* lbl_801F9A68 */
 static HSD_MemReport MemReport; /* lbl_801F9A74 */

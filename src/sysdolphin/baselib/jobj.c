@@ -28,8 +28,8 @@ typedef union HSD_ObjData {
 } HSD_ObjData;
 
 typedef struct JObjUserCallback {
-    struct JObjUserCallback *next;
-    void (*func)(HSD_JObj *, s32, f32);
+    /* 0x0 */ struct JObjUserCallback *next;
+    /* 0x4 */ void (*func)(HSD_JObj *, s32, f32);
 } JObjUserCallback;
 
 

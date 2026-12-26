@@ -244,11 +244,6 @@ static inline f32 texLength_E53D0(f32 len) {
     return 0.4f * len;
 }
 
-typedef union GXWGPipeF {
-    u8 u8;
-    s16 s16;
-    f32 f32;
-} GXWGPipeF;
 
 static inline void GXPosition3s16_E53D0(s16 x, s16 y, s16 z) {
     GXWGFifo.s16 = x;

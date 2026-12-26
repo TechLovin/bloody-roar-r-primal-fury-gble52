@@ -1,5 +1,6 @@
 /* 0x8004FA64-0x80051E30. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "stdarg.h"
 #include "auto/text_80006680.h"
 #include "auto/text_80007778.h"
 #include "auto/text_800086DC.h"
@@ -29,15 +30,7 @@
 
 #include <dolphin/gx.h>
 
-typedef struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} VaList[1];
 
-#define va_start_(ap, fmt) __builtin_va_info(&ap)
 
 static s32 dbgSelectStages[11] = {
     0, 0x1001, 0x1002, 0x1003, 4, 5, 6, 0x1007, 8, 0x1009, 0,
@@ -632,8 +625,8 @@ s32 dbgSelectUpdate(SelectWork *obj, s32 arg1) {
 
 void textPrintf(u32 a, u32 b, s32 c, s32 fmt, ...) {
     struct { char b[0x100]; } buf;
-    struct { VaList ap; } v;
-    va_start_(v.ap, fmt);
+    struct { va_list ap; } v;
+    va_start(v.ap, fmt);
     vsprintf(buf.b, (const char *) fmt, *(va_list *) &v.ap);
     textPutColor(c);
     textPutSize(a, b);

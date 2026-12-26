@@ -17,12 +17,12 @@
 
 /* The debug menus. result goes to sysWork.menuResult at the end. */
 typedef struct GameMenuSide {
-    s16 type;
-    s16 body;
-    s16 life;
-    s16 cpu;
-    s16 mode;
-    s16 kids;
+    /* 0x0 */ s16 type;
+    /* 0x2 */ s16 body;
+    /* 0x4 */ s16 life;
+    /* 0x6 */ s16 cpu;
+    /* 0x8 */ s16 mode;
+    /* 0xA */ s16 kids;
 } GameMenuSide;
 
 typedef struct DbgGameMenu {

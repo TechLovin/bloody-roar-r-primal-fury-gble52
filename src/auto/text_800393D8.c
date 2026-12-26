@@ -11,8 +11,6 @@
 #include "auto/text_80046AE8.h"
 #include "dolphin/mtx.h"
 
-typedef struct Fn3999CInfo { char pad0[0x30]; f32 f30; } Fn3999CInfo;
-typedef struct Fn3999CMid { char pad0[0x38]; Fn3999CInfo *f38; } Fn3999CMid;
 void moveInit(Chr *arg0, s32 unused1) {
     f32 z;
     arg0->moveFlags = 0;
@@ -43,9 +41,6 @@ void moveInit(Chr *arg0, s32 unused1) {
     arg0->turnDelta = 0;
 }
 
-typedef struct F3A254Tbl {
-    char pad[0xC]; f32 c; char pad2[0x1C]; f32 x2c;
-} F3A254Tbl;
 void moveApply(Chr *arg0, s32 unused1) {
     modelMove(arg0->model, (f32 *)((s32) arg0 + 0x1EC));
     modelRotate(arg0->model, arg0->turnDelta);
@@ -208,7 +203,7 @@ void moveUpdateTurn(Chr *p, s32 arg1) {
     if (__abs(ang) > 0x4000) {
         p->stateFlags |= 0x400000;
     }
-    ang = ((p->angleDiff - (s32) (182.04445f * ((Fn3999CMid *) p->model)->f38->f30)) << 16) >> 16;
+    ang = ((p->angleDiff - (s32) (182.04445f * p->model->joints->quat.w)) << 16) >> 16;
     if (__abs(ang) > 0x3555) {
         p->stateFlags |= 0x400;
     }
@@ -390,22 +385,22 @@ void moveSnapToEnemy(Chr *arg0) {
     f32 v[3];
     f32 w[4];
     f32 t[3];
-    F3A254Tbl *p;
+    MtxPtr mtx;
     s32 f;
     if (arg0->effectFlags & 0x60000) {
         arg0->effectFlags &= 0xFFFDFFFF;
-        v[0] = ((F3A254Obj *) arg0->enemy->model)->c8 - ((F3A254Obj *) arg0->model)->c8;
-        v[1] = ((F3A254Obj *) arg0->enemy->model)->a8 - ((F3A254Obj *) arg0->model)->a8;
-        v[2] = ((F3A254Obj *) arg0->enemy->model)->b8 - ((F3A254Obj *) arg0->model)->b8;
+        v[0] = arg0->enemy->model->mtx[2][3] - arg0->model->mtx[2][3];
+        v[1] = arg0->enemy->model->mtx[0][3] - arg0->model->mtx[0][3];
+        v[2] = arg0->enemy->model->mtx[1][3] - arg0->model->mtx[1][3];
         modelMove(arg0->model, v);
         modelShiftJoints(arg0->model);
     }
     f = arg0->effectFlags;
     if (f & 0x80) {
-        p = (F3A254Tbl *)(((F3A254Obj *) arg0->enemy->model)->unk38->unk2C4 + 0x44);
+        mtx = arg0->enemy->model->joints[3].jobj->mtx;
         arg0->effectFlags = f & 0xFFFFFF7F;
-        w[0] = p->c - ((F3A254Obj *) arg0->model)->c8;
-        w[2] = p->x2c - ((F3A254Obj *) arg0->model)->b8;
+        w[0] = mtx[0][3] - arg0->model->mtx[2][3];
+        w[2] = mtx[2][3] - arg0->model->mtx[1][3];
         w[1] = 0.0f;
         modelMove(arg0->model, w);
         modelShiftJoints(arg0->model);

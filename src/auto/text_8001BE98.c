@@ -729,14 +729,14 @@ void chrPrintFlags(Chr *arg0, s32 arg1) {
 }
 
 /* One hit of the combo shown by chrPrintCombo; times are in frames. */
-typedef struct ComboHit8001D684 {
-    s16 start;
-    s16 active;
-    s16 recover;
-    s16 stun;
-    s16 total;
-    s16 power;
-} ComboHit8001D684;
+typedef struct ComboHit {
+    /* 0x0 */ s16 start;
+    /* 0x2 */ s16 active;
+    /* 0x4 */ s16 recover;
+    /* 0x6 */ s16 stun;
+    /* 0x8 */ s16 total;
+    /* 0xA */ s16 power;
+} ComboHit;
 
 /* Number of the last frame when a stretch has n frames. */
 
@@ -808,12 +808,12 @@ static inline void printHitFlags(u32 flags) {
 
 /* Number of the last recorded hit and the frames since it. */
 typedef struct ComboCount {
-    s16 last;
-    s16 wait;
+    /* 0x0 */ s16 last;
+    /* 0x2 */ s16 wait;
 } ComboCount;
 
 /* Prints the frames and the damage of one hit. */
-static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *streak, int stun, int *a, int *power) {
+static inline void printComboHit(ComboHit *hit, s16 *page, int i, int *streak, int stun, int *a, int *power) {
     int b;
     int length; /* frames of the previous hit from its active part on */
 
@@ -875,7 +875,7 @@ static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *s
     *power = b;
 }
 
-static ComboHit8001D684 comboHits[2][11];
+static ComboHit comboHits[2][11];
 static u32 comboFlags[2][11];
 
 void chrPrintCombo(Chr *chr, s32 unused) {

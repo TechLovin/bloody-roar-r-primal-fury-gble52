@@ -221,10 +221,10 @@ static inline void stepHalf_800897FC(s32 *cur, s32 *dst, s32 frames) {
     }
 }
 
-typedef struct TexCoord800897FC {
-    f32 u;
-    f32 v;
-} TexCoord800897FC;
+typedef struct TexCoord {
+    /* 0x0 */ f32 u;
+    /* 0x4 */ f32 v;
+} TexCoord;
 
 /* Move *cur towards *dst so that it arrives in n frames. */
 #define STEP_800897FC(cur, dst, n) \
@@ -667,8 +667,8 @@ void obj2dUpdate(Obj2d *arg0) {
     }
     if (arg0->animFlags & 0x40) {
         s32 i;
-        TexCoord800897FC *cur = (TexCoord800897FC *)arg0->uv;
-        TexCoord800897FC *dst = (TexCoord800897FC *)arg0->destUv;
+        TexCoord *cur = (TexCoord *)arg0->uv;
+        TexCoord *dst = (TexCoord *)arg0->destUv;
         for (i = 0; i < 4; i++) {
             STEP_800897FC(&cur->u, &dst->u, arg0->uvTime);
             STEP_800897FC(&cur->v, &dst->v, arg0->uvTime);

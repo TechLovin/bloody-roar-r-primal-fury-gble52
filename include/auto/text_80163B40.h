@@ -2,14 +2,31 @@
 #define AUTO_TEXT_80163B40_H
 
 #include "common.h"
+#include "dolphin/gx.h"
 
-typedef struct { u8 r, g, b, a; } Col801643D8;
-typedef struct { f32 t; u8 c[4]; } Key801643D8;
+typedef struct StatBar {
+    /* 0x0 */ s32 cnt;
+    /* 0x4 */ GXColor col;
+} StatBar;
+typedef struct StatKey {
+    /* 0x0 */ f32 t;
+    /* 0x4 */ GXColor col;
+} StatKey;
+/* One thing perfGraphDraw draws */
+typedef struct StatNode {
+    /* 0x00 */ struct StatNode *next;
+    /* 0x04 */ s32 type; /* 0 text, 1 bars, 2 keys */
+    /* 0x08 */ union {
+        char text[0x80];
+        StatBar bar[16];
+        StatKey key[16];
+    } u;
+} StatNode;
 
 void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h);
 void perfGraphSetup(u8 arg0, f32 farg0, f32 farg1);
-s32 perfGraphDrawString(s8 *str, Col801643D8 col, f32 x, f32 y);
-void perfGraphDrawBar(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1);
-void perfGraphDrawScale(Col801643D8 col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n);
+s32 perfGraphDrawString(s8 *str, GXColor col, f32 x, f32 y);
+void perfGraphDrawBar(StatKey *p, f32 x0, f32 y0, f32 x1, f32 y1);
+void perfGraphDrawScale(GXColor col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n);
 
 #endif

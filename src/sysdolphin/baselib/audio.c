@@ -10,8 +10,8 @@ s32 sndFXKeyOff(s32);
 s32 sndFXCheck(s32);
 
 s32 hsdAudioHeap = -1;
-Node161 *audioSounds;
-Node161 *audioFreeSounds;
+AudioSound *audioSounds;
+AudioSound *audioFreeSounds;
 static s32 lbl_801FC0E0[128];
 
 void *HSD_AudioMalloc(u32 size) {
@@ -40,14 +40,14 @@ extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramS
 
 void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     SND_HOOKS hooks = { HSD_AudioMalloc, HSD_AudioFree };
-    Node161 *list;
+    AudioSound *list;
     int i;
 
     sndSetHooks(&hooks);
     ARAlloc(aramSize);
     sndInit(voices, music, sfx, 8, 0, aramSize);
     sndVolume(0x7F, 0, 0xFF);
-    list = HSD_AudioMalloc((sfx + 2) * sizeof(Node161));
+    list = HSD_AudioMalloc((sfx + 2) * sizeof(AudioSound));
     audioSounds = list;
     list->next = NULL;
     audioFreeSounds = &audioSounds[1];
@@ -62,12 +62,12 @@ void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {
 }
 
 void audioStopSound(u16 arg0) {
-    Node161 *n = audioSounds->next;
+    AudioSound *n = audioSounds->next;
     while (n != NULL) {
-        Node161 *next = n->next;
+        AudioSound *next = n->next;
         if (n->key == arg0) {
             if ((u32)(sndFXCheck(n->id) + 0x10000) == 0xffff) {
-                Node161 **pp = &audioSounds->next;
+                AudioSound **pp = &audioSounds->next;
                 while (*pp != NULL) {
                     if (*pp == n) {
                         *pp = n->next;
@@ -86,11 +86,11 @@ void audioStopSound(u16 arg0) {
 }
 
 void audioStopAllSounds(void) {
-    Node161 *n = audioSounds->next;
+    AudioSound *n = audioSounds->next;
     while (n != NULL) {
-        Node161 *next = n->next;
+        AudioSound *next = n->next;
         if ((u32)(sndFXCheck(n->id) + 0x10000) == 0xffff) {
-            Node161 **pp = &audioSounds->next;
+            AudioSound **pp = &audioSounds->next;
             while (*pp != NULL) {
                 if (*pp == n) {
                     *pp = n->next;

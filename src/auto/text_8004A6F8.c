@@ -98,18 +98,18 @@ typedef struct TrainingMenu {
 
 /* The pages opened from the pause and training menus. */
 typedef struct PausePadConfig {
-    s32 state;
-    s32 result;
-    s32 timer;
-    DbgMenu *menu;
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 result;
+    /* 0x08 */ s32 timer;
+    /* 0x0C */ DbgMenu *menu;
 } PausePadConfig;
 
 typedef struct PauseQuit {
-    s32 state;
-    s32 result;
-    DbgMenu *menu;
-    PadInput *pad;
-    s16 sel;
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 result;
+    /* 0x08 */ DbgMenu *menu;
+    /* 0x0C */ PadInput *pad;
+    /* 0x10 */ s16 sel;
 } PauseQuit;
 
 s32 pauseScreenOpen(DbgMenu *parent);

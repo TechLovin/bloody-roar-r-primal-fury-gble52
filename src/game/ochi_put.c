@@ -106,13 +106,13 @@ static inline void eobj_setTranslate(HSD_JObj *o, Vec *translate) {
 
 /* A model of the model viewer. */
 typedef struct ViewModel {
-    u8 pad0[0x1C];
-    f32 speedY;
-    u8 pad20[8];
-    f32 turnSpeed;
-    u8 pad2C[4];
-    Model *model;
-    Motion *motions; /* four, played one over the other */
+    /* 0x00 */ u8 pad0[0x1C];
+    /* 0x1C */ f32 speedY;
+    /* 0x20 */ u8 pad20[8];
+    /* 0x28 */ f32 turnSpeed;
+    /* 0x2C */ u8 pad2C[4];
+    /* 0x30 */ Model *model;
+    /* 0x34 */ Motion *motions; /* four, played one over the other */
 } ViewModel;
 
 void viewDrawTexture(HSD_TObj *obj) {

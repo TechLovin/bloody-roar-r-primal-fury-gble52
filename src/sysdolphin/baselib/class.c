@@ -8,11 +8,11 @@
 #include "string.h"
 
 typedef struct PoolHdr {
-    int size;
-    int used;
-    int free_cnt;
-    void **head;
-    struct PoolHdr *next;
+    /* 0x00 */ int size;
+    /* 0x04 */ int used;
+    /* 0x08 */ int free_cnt;
+    /* 0x0C */ void **head;
+    /* 0x10 */ struct PoolHdr *next;
 } PoolHdr;
 
 HSD_ClassInfo hsdClass = { { _hsdClassInfoInit } };

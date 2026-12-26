@@ -19,15 +19,15 @@
 
 /* Screen edges */
 typedef struct HSD_RectF32 {
-    f32 left, right, top, bottom;
+    /* 0x00 */ f32 left, right, top, bottom;
 } HSD_RectF32;
 
 typedef struct HSD_RectS16 {
-    s16 left, right, top, bottom;
+    /* 0x0 */ s16 left, right, top, bottom;
 } HSD_RectS16;
 
 typedef struct HSD_RectU16 {
-    u16 left, right, top, bottom;
+    /* 0x0 */ u16 left, right, top, bottom;
 } HSD_RectU16;
 
 typedef union HSD_CObjProjection {

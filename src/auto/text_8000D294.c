@@ -33,20 +33,13 @@ static inline void *pool_get(s32 **fl) {
     return r;
 }
 
-typedef struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} VaList[1];
 
 
 typedef struct FileReqList {
-    s16 count;
-    s16 max;
-    u32 **pool;
-    ListNode head;
+    /* 0x00 */ s16 count;
+    /* 0x02 */ s16 max;
+    /* 0x04 */ u32 **pool;
+    /* 0x08 */ ListNode head;
 } FileReqList;
 static FileReqList fileReqs;
 static FileReqWork fileReqWork;

@@ -18,25 +18,25 @@
 
 /* The sound test's menu object; sndMenuUpdate runs it, sndMenuProc handles its items. */
 typedef struct SoundMenu {
-    DbgMenu menu;
-    s32 state;       /* 0x1C */
-    s32 result;      /* 0x20 */
-    s16 stereo;      /* 0x24 */
-    s16 bgmPaused;   /* 0x26 */
-    s16 bank;        /* 0x28 */
-    s16 sound;       /* 0x2A */
-    s16 revMode;     /* 0x2C */
-    s16 revVol[3];   /* 0x2E */
-    s16 bgm;         /* 0x34 */
-    s16 unk36;       /* 0x36 */
-    s16 unk38;       /* 0x38 */
-    s16 masterVol;   /* 0x3A */
-    s16 bgmVol;      /* 0x3C */
-    s16 seVol;       /* 0x3E */
-    s16 unk40;       /* 0x40 */
-    s16 movieVol;    /* 0x42 */
-    s16 group;       /* 0x44 */
-    s16 loadedBanks; /* 0x46 */
+    /* 0x00 */ DbgMenu menu;
+    /* 0x1C */ s32 state;
+    /* 0x20 */ s32 result;
+    /* 0x24 */ s16 stereo;
+    /* 0x26 */ s16 bgmPaused;
+    /* 0x28 */ s16 bank;
+    /* 0x2A */ s16 sound;
+    /* 0x2C */ s16 revMode;
+    /* 0x2E */ s16 revVol[3];
+    /* 0x34 */ s16 bgm;
+    /* 0x36 */ s16 unk36;
+    /* 0x38 */ s16 unk38;
+    /* 0x3A */ s16 masterVol;
+    /* 0x3C */ s16 bgmVol;
+    /* 0x3E */ s16 seVol;
+    /* 0x40 */ s16 unk40;
+    /* 0x42 */ s16 movieVol;
+    /* 0x44 */ s16 group;
+    /* 0x46 */ s16 loadedBanks;
 } SoundMenu;
 s32 sndMenuUpdate(SoundMenu *menu, u32 msg);
 

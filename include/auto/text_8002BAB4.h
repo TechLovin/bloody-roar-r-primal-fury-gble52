@@ -6,10 +6,10 @@
 #include "auto/text_80089318.h"
 
 typedef struct HudGauge {
-    Obj2d *a;
-    Obj2d *b;
-    Obj2d *c;
-    s32 damage; /* the bar was last drawn for */
+    /* 0x00 */ Obj2d *a;
+    /* 0x04 */ Obj2d *b;
+    /* 0x08 */ Obj2d *c;
+    /* 0x0C */ s32 damage; /* the bar was last drawn for */
 } HudGauge;
 
 /* Beast gauge: the bar, its two icons and the animations they switch between. */

@@ -105,11 +105,11 @@ s32 sndLoadGroup(s32 arg0, u16 arg1) {
 }
 
 void seFreeFinished(void) {
-    Node161 *n = audioSounds->next;
+    AudioSound *n = audioSounds->next;
     while (n != NULL) {
-        Node161 *next = n->next;
+        AudioSound *next = n->next;
         if (sndFXCheck(n->id) == SND_ID_ERROR) {
-            Node161 **pp = &audioSounds->next;
+            AudioSound **pp = &audioSounds->next;
             while (*pp != NULL) {
                 if (*pp == n) {
                     *pp = n->next;
@@ -117,7 +117,7 @@ void seFreeFinished(void) {
                     audioFreeSounds = n;
                     break;
                 }
-                pp = (Node161 **)*pp;
+                pp = (AudioSound **)*pp;
             }
         }
         n = next;
@@ -127,7 +127,7 @@ void seFreeFinished(void) {
 void sePlayFromModel(s32 arg0) {
     s32 r = sndFXStartPara(arg0 + 0x80, 0xFF, 0x40, 0, 2, 0x5B, sndReverbLevel, 0x5D, 0);
     if (audioFreeSounds != NULL || (seFreeFinished(), audioFreeSounds != NULL)) {
-        Node161 *t = audioFreeSounds;
+        AudioSound *t = audioFreeSounds;
         audioFreeSounds = t->next;
         t->id = r;
         t->key = arg0;
@@ -524,7 +524,7 @@ s32 sePlay(s32 arg0, s32 arg1) {
     u32 base = seGroupBase[arg0 >> 8];
     u32 key = arg0 & 0xFF;
     s32 id;
-    Node161 *t;
+    AudioSound *t;
     key += base;
     switch (arg1) {
     case 0:

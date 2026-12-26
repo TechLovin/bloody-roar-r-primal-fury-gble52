@@ -16,41 +16,49 @@ typedef struct JointPose {
     /* 0x20 */ Quaternion scale;
 } JointPose; /* size 0x30 */
 
-typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
+/* One hit shape of a bone in the script data; joint -1 ends the list. */
+typedef struct BoneShapeDef {
+    /* 0x0 */ u32 flags; /* the lowest byte is the kind */
+    /* 0x4 */ s16 joint;
+    /* 0x6 */ s16 joint2; /* the other end, with flag 0x100 */
+    /* 0x8 */ f32 radius; /* hundredths */
+    /* 0xC */ f32 length; /* tenths */
+} BoneShapeDef;
+
 /* How a bone swings: the block given to boneStartSwing. */
 typedef struct BoneSwing {
-    u32 flags;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    f32 scale;
-    s16 swing;
-    s16 pitchMax;
-    s16 yawMin;
-    s16 yawMax;
-    s16 parent;
-    s16 refs; /* two bone indices, one per byte */
-    f32 rotPitch;
-    f32 rotYaw;
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ f32 scale;
+    /* 0x18 */ s16 swing;
+    /* 0x1A */ s16 pitchMax;
+    /* 0x1C */ s16 yawMin;
+    /* 0x1E */ s16 yawMax;
+    /* 0x20 */ s16 parent;
+    /* 0x22 */ s16 refs; /* two bone indices, one per byte */
+    /* 0x24 */ f32 rotPitch;
+    /* 0x28 */ f32 rotYaw;
 } BoneSwing;
 typedef struct BoneSlot {
-    u32 mode;
-    u32 flags;
-    s32 commands;
-    BoneSwing *swing;
-    void *target;
-    f32 pos[4];
-    f32 vel[4];
-    f32 rot[4];
-    f32 prevPos[3];
-    HSD_JObj *parent;
-    f32 f54;
-    s16 wind;
-    s16 f5A;
-    s16 h5C[8];
-    f32 f6C[4];
-    s32 w7C[1];
+    /* 0x00 */ u32 mode;
+    /* 0x04 */ u32 flags;
+    /* 0x08 */ s32 commands;
+    /* 0x0C */ BoneSwing *swing;
+    /* 0x10 */ void *target;
+    /* 0x14 */ f32 pos[4];
+    /* 0x24 */ f32 vel[4];
+    /* 0x34 */ f32 rot[4];
+    /* 0x44 */ f32 prevPos[3];
+    /* 0x50 */ HSD_JObj *parent;
+    /* 0x54 */ f32 f54;
+    /* 0x58 */ s16 wind;
+    /* 0x5A */ s16 f5A;
+    /* 0x5C */ s16 h5C[8];
+    /* 0x6C */ f32 f6C[4];
+    /* 0x7C */ s32 w7C[1];
 } BoneSlot;
 
 void boneSetVec(Model *model, s32 arg1, u32 arg2, f32 *arg3);
@@ -85,7 +93,7 @@ void poseFromJoint(JointPose *pose, ModelJoint *joint);
 s32 boneCountUp(f32 *a, f32 f1, f32 f2);
 void poseBlendJoint(f32 *o, f32 *s, f32 t);
 void boneUpdate(Model *model, Chr *arg1);
-s32 boneCreateShapes(Model *model, ColSet **out, SrcEnt *src, u32 flags);
+s32 boneCreateShapes(Model *model, ColSet **out, BoneShapeDef *src, u32 flags);
 void boneAlloc(Model *model);
 void boneFree(Model *model);
 void boneSetFlag2(Model *model);

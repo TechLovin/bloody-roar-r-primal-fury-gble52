@@ -40,10 +40,11 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 #undef memcpy
 
 /* GUESS: what the pose opcode gets; its owner is not known */
-typedef struct ModelOwner77A1C {
-    u8 pad0[0x78];
-    Model *model;
-} ModelOwner77A1C;
+/* an object the script names; only its model is known */
+typedef struct ModelOwner {
+    /* 0x00 */ u8 pad0[0x78];
+    /* 0x78 */ Model *model;
+} ModelOwner;
 
 static inline MtxPtr modelGetRootMtx(Model *model) {
     return model->joints->jobj->mtx;
@@ -181,7 +182,7 @@ u32 *scrOpMtxJoint(Script *script, ScrThread *thread, u32 *c) {
     case 6: {
         Model *model;
         c = scrGetOperand(script, thread, &p54, c);
-        model = ((ModelOwner77A1C *)*p54)->model;
+        model = ((ModelOwner *)*p54)->model;
         if (c[0] & 0x40) {
             vecSet(&model->joints[c[1]].translate, 0.0f, 0.0f, 0.0f);
         }

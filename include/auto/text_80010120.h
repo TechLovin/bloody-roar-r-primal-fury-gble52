@@ -14,43 +14,43 @@ struct BoneSlot;
 
 /* A sphere, capsule or box that hangs on a joint and is tested against others. */
 typedef struct ColShape {
-    u32 flags; /* 1 off, 2 no matrix, 4 sphere, 8 capsule, 0x10 and 0x20 box, 0x800 centred on the joint */
-    MtxPtr mtx;
-    s32 id; /* the joint's number */
-    MtxPtr mtx2; /* second joint of a capsule; its number in the shapes of an attack */
-    f32 pos[3]; /* result of a test: direction, or point on the ground; offset from the joint in the shapes of an attack */
-    f32 depth; /* how far the hit goes in, 0 without a hit */
-    f32 start[3]; /* centre, first end or smallest corner; last position of an attack */
-    f32 radius;
-    f32 end[3];
-    f32 blend; /* attacks between two joints: weight of the first */
+    /* 0x00 */ u32 flags; /* 1 off, 2 no matrix, 4 sphere, 8 capsule, 0x10 and 0x20 box, 0x800 centred on the joint */
+    /* 0x04 */ MtxPtr mtx;
+    /* 0x08 */ s32 id; /* the joint's number */
+    /* 0x0C */ MtxPtr mtx2; /* second joint of a capsule; its number in the shapes of an attack */
+    /* 0x10 */ f32 pos[3]; /* result of a test: direction, or point on the ground; offset from the joint in the shapes of an attack */
+    /* 0x1C */ f32 depth; /* how far the hit goes in, 0 without a hit */
+    /* 0x20 */ f32 start[3]; /* centre, first end or smallest corner; last position of an attack */
+    /* 0x2C */ f32 radius;
+    /* 0x30 */ f32 end[3];
+    /* 0x3C */ f32 blend; /* attacks between two joints: weight of the first */
 } ColShape; /* 0x40 */
 
 /* Shapes that are tested together, in a list of btlHitWork. */
 typedef struct ColSet {
-    struct ColSet *self;
-    struct ColSet *prev;
-    struct ColSet *next;
-    struct ColSet *nextHit;
-    f32 unk10[4];
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    u32 unk2C; /* 0x40000000: also tested against itself */
-    s32 flags; /* what it is; a test names the kinds it wants and the ones it skips */
-    s32 count;
-    s32 unk38;
-    ColShape *shapes;
+    /* 0x00 */ struct ColSet *self;
+    /* 0x04 */ struct ColSet *prev;
+    /* 0x08 */ struct ColSet *next;
+    /* 0x0C */ struct ColSet *nextHit;
+    /* 0x10 */ f32 unk10[4];
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ u32 unk2C; /* 0x40000000: also tested against itself */
+    /* 0x30 */ s32 flags; /* what it is; a test names the kinds it wants and the ones it skips */
+    /* 0x34 */ s32 count;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ ColShape *shapes;
 } ColSet; /* 0x40 */
 
 /* A list of sets and the sets hit by the last test. */
 typedef struct ColList {
-    ColSet *end; /* 1 */
-    ColSet *last;
-    ColSet *first;
-    ColSet *hits;
-    s32 hitCount;
-    s32 count;
+    /* 0x00 */ ColSet *end; /* 1 */
+    /* 0x04 */ ColSet *last;
+    /* 0x08 */ ColSet *first;
+    /* 0x0C */ ColSet *hits;
+    /* 0x10 */ s32 hitCount;
+    /* 0x14 */ s32 count;
 } ColList;
 
 extern ColList btlHitWork[8];

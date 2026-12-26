@@ -6,7 +6,7 @@
 #include "auto/text_8000984C.h"
 
 typedef struct Vec4 {
-    f32 x, y, z, w;
+    /* 0x00 */ f32 x, y, z, w;
 } Vec4;
 
 /* Work shared by the whole game: frame counters, the current message and its arguments, scratch space.
@@ -39,19 +39,19 @@ typedef struct SysWork {
 
 /* A menu of the debug screens and the pause menus. */
 typedef struct DbgMenu {
-    s16 unk0;
-    u8 state;
-    u8 locked;
-    u8 cursorKind;
-    u8 moveKind; /* 0: up and down, 1: only half of the bits for up and down, 2: left and right */
-    u8 itemCount;
-    u8 cursor;
-    void (*drawItem)(void *, s32);
-    struct DbgMenu *parent; /* the menu that opened it, if it is a page */
-    void *arg;
-    s16 unk14;
-    s16 unk16;
-    PadInput *pad; /* NULL: padAll */
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 state;
+    /* 0x03 */ u8 locked;
+    /* 0x04 */ u8 cursorKind;
+    /* 0x05 */ u8 moveKind; /* 0: up and down, 1: only half of the bits for up and down, 2: left and right */
+    /* 0x06 */ u8 itemCount;
+    /* 0x07 */ u8 cursor;
+    /* 0x08 */ void (*drawItem)(void *, s32);
+    /* 0x0C */ struct DbgMenu *parent; /* the menu that opened it, if it is a page */
+    /* 0x10 */ void *arg;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ s16 unk16;
+    /* 0x18 */ PadInput *pad; /* NULL: padAll */
 } DbgMenu; /* size 0x1C; the menus have it at their start */
 
 /* The options, and what has been unlocked. The names follow the texts of the option, cheat and

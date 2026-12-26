@@ -410,22 +410,22 @@ s32 *fxStartFlare(Script *script, s32 unused, s32 *args) {
 
 /* effect made of several parts (created by fxTrailMultiCreate) and its description in the data */
 typedef struct EffPartDef {
-    s32 joint;
-    f32 pos[3];
-    u8 color[4];
+    /* 0x00 */ s32 joint;
+    /* 0x04 */ f32 pos[3];
+    /* 0x10 */ u8 color[4];
 } EffPartDef;
 typedef struct EffPartsDef {
-    s32 flags;
-    s32 count;
-    s32 center;
-    s32 points;
-    s32 steps;
-    f32 taper;
-    s32 delay;
-    s32 life;
-    s32 fadeTime;
-    s32 stopMsg;
-    EffPartDef parts[1];
+    /* 0x00 */ s32 flags;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ s32 center;
+    /* 0x0C */ s32 points;
+    /* 0x10 */ s32 steps;
+    /* 0x14 */ f32 taper;
+    /* 0x18 */ s32 delay;
+    /* 0x1C */ s32 life;
+    /* 0x20 */ s32 fadeTime;
+    /* 0x24 */ s32 stopMsg;
+    /* 0x28 */ EffPartDef parts[1];
 } EffPartsDef;
 
 static inline void initEffPart(FxTrailMultiItem *part, EffPartDef *def) {
@@ -678,23 +678,23 @@ s32 *fxStartBolts(s32 unused, Chr *chr, s32 *arg1) {
 
 
 typedef struct TrailBoltItemDef {
-    s32 joint;
-    Vec pos;
+    /* 0x00 */ s32 joint;
+    /* 0x04 */ Vec pos;
 } TrailBoltItemDef;
 
 typedef struct TrailBoltDef {
-    s32 flags;
-    s32 count;
-    s32 points;
-    s32 steps;
-    s32 kind; /* index into boltImages, boltTexStarts and boltTexSpeeds */
-    s32 delay;
-    s32 life;
-    s32 fadeTime;
-    f32 width;
-    f32 segLength;
-    f32 jitter;
-    TrailBoltItemDef items[1];
+    /* 0x00 */ s32 flags;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ s32 points;
+    /* 0x0C */ s32 steps;
+    /* 0x10 */ s32 kind; /* index into boltImages, boltTexStarts and boltTexSpeeds */
+    /* 0x14 */ s32 delay;
+    /* 0x18 */ s32 life;
+    /* 0x1C */ s32 fadeTime;
+    /* 0x20 */ f32 width;
+    /* 0x24 */ f32 segLength;
+    /* 0x28 */ f32 jitter;
+    /* 0x2C */ TrailBoltItemDef items[1];
 } TrailBoltDef;
 
 #pragma push

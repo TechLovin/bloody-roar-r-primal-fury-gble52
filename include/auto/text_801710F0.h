@@ -37,8 +37,8 @@ typedef struct HuffTree {
 
 /* a block of 4x4 pixels: its average and how it is coded */
 typedef struct BlockData {
-    u8 value;
-    u8 type;
+    /* 0x0 */ u8 value;
+    /* 0x1 */ u8 type;
 } BlockData;
 
 /* one of the three planes of a picture (Y, U, V) */

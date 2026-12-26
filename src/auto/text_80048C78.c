@@ -22,24 +22,24 @@
 
 s32 shardTask(struct ShardWork *work, u32 arg1);
 typedef struct ShardWork {
-    s32 state;
-    s32 kind; /* 0: a wall, 1: the floor */
-    s32 flags;
-    s32 num;
-    s32 timer;
-    s32 frame;
-    Stage *stage;
-    Model *model;
-    StageChunk *chunk;
-    ColSet hitSet;
-    ColShape entryBuf[32];
-    s32 unk864;
-    s32 bounces[32];
-    f32 gravity[32];
-    f32 rotX[32];
-    f32 rotZ[32];
-    Vec unkA68[32];
-    Vec vel[32];
+    /* 0x000 */ s32 state;
+    /* 0x004 */ s32 kind; /* 0: a wall, 1: the floor */
+    /* 0x008 */ s32 flags;
+    /* 0x00C */ s32 num;
+    /* 0x010 */ s32 timer;
+    /* 0x014 */ s32 frame;
+    /* 0x018 */ Stage *stage;
+    /* 0x01C */ Model *model;
+    /* 0x020 */ StageChunk *chunk;
+    /* 0x024 */ ColSet hitSet;
+    /* 0x064 */ ColShape entryBuf[32];
+    /* 0x864 */ s32 unk864;
+    /* 0x868 */ s32 bounces[32];
+    /* 0x8E8 */ f32 gravity[32];
+    /* 0x968 */ f32 rotX[32];
+    /* 0x9E8 */ f32 rotZ[32];
+    /* 0xA68 */ Vec unkA68[32];
+    /* 0xBE8 */ Vec vel[32];
 } ShardWork;
 
 static inline void getMtxPos(f32 *mtx, Vec *pos) {

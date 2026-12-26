@@ -1,5 +1,6 @@
 /* 0x800086DC-0x8000984C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "stdarg.h"
 
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/gx/GXVert.h>
@@ -11,15 +12,7 @@
 #include "sysdolphin/baselib/state.h"
 #include "dolphin/gx.h"
 
-typedef struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} VaList[1];
 
-#define va_start_(ap, fmt) __builtin_va_info(&ap)
 
 /* A string to draw: dbgPrintf adds one, dbgTextDraw draws them all. */
 typedef struct DbgTextEntry {
@@ -189,7 +182,7 @@ void dbgSetCharSize(f32 a, f32 b) {
 #pragma dont_inline on
 s32 dbgPrintf(const char *fmt, ...) {
     DbgTextEntry *e;
-    VaList ap;
+    va_list ap;
     if (dbgText.count >= dbgText.max - 1) {
         return -1;
     }
@@ -207,7 +200,7 @@ s32 dbgPrintf(const char *fmt, ...) {
     e->color.a = dbgText.alpha;
     e->charWidth = dbgText.charWidth;
     e->charHeight = dbgText.charHeight;
-    va_start_(ap, fmt);
+    va_start(ap, fmt);
     vsprintf(e->text, fmt, ap);
     dbgText.count++;
     dbgText.next++;
@@ -218,7 +211,7 @@ s32 dbgPrintf(const char *fmt, ...) {
 #pragma pop
 
 s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
-    VaList ap;
+    va_list ap;
     DbgTextEntry *e;
     if (dbgText.count >= dbgText.max - 1) {
         return -1;
@@ -234,7 +227,7 @@ s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
     *(s32 *)&e->color = arg0;
     e->charWidth = dbgText.charWidth;
     e->charHeight = dbgText.charHeight;
-    va_start_(ap, fmt);
+    va_start(ap, fmt);
     vsprintf(e->text, fmt, ap);
     dbgText.count++;
     dbgText.next++;
@@ -244,7 +237,7 @@ s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
 }
 
 s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...) {
-    VaList ap;
+    va_list ap;
     DbgTextEntry *e;
     if (dbgText.count >= dbgText.max - 1) {
         return -1;
@@ -263,7 +256,7 @@ s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...) {
     e->color.a = dbgText.alpha;
     e->charWidth = x;
     e->charHeight = y;
-    va_start_(ap, fmt);
+    va_start(ap, fmt);
     vsprintf(e->text, fmt, ap);
     dbgText.count++;
     dbgText.next++;
@@ -273,7 +266,7 @@ s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...) {
 }
 
 s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
-    VaList ap;
+    va_list ap;
     DbgTextEntry *e;
     if (dbgText.count >= dbgText.max - 1) {
         return -1;
@@ -289,7 +282,7 @@ s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
     *(s32 *)&e->color = arg0;
     e->charWidth = x;
     e->charHeight = y;
-    va_start_(ap, fmt);
+    va_start(ap, fmt);
     vsprintf(e->text, fmt, ap);
     dbgText.count++;
     dbgText.next++;

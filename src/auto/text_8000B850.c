@@ -26,7 +26,6 @@
 #include "stdlib.h"
 #include "string.h"
 
-typedef struct { u8 pad[0x34]; u32 length; u8 pad2[4]; } FileInfoTmp;
 static s16 fileAccessMode;
 s32 osHeapBlockCount;
 
@@ -266,17 +265,17 @@ s32 F_GetLength(s32 arg0) {
 #pragma pop
 
 u32 dvdFileGetLength(s32 arg0) {
-    FileInfoTmp info;
+    DVDFileInfo info;
     u32 size;
     s32 h = DVDConvertPathToEntrynum((const char *) arg0);
     if (h < 0) {
         return 0;
     }
-    if (DVDFastOpen(h, (DVDFileInfo *) &info) == 0) {
+    if (DVDFastOpen(h, &info) == 0) {
         return 0;
     }
     size = (info.length + 0x1F) & ~0x1F;
-    DVDClose((DVDFileInfo *) &info);
+    DVDClose(&info);
     return size;
 }
 

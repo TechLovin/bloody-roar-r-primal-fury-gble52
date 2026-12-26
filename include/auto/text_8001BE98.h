@@ -5,7 +5,6 @@
 #include "auto/text_8003B800.h"
 #include "auto/text_8003CC08.h"
 
-typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 flags; } Obj8001C104;
 
 
 void chrDecideAction(); /* no parameter list: callers pass different arguments */

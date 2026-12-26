@@ -5,7 +5,7 @@
 #include "auto/text_80010120.h"
 #include "sysdolphin/baselib/aobj.h"
 
-s32 modelAddAnim(); /* no parameter list: callers pass different arguments */
+s32 modelAddAnim(Model *model, s32 arg1, s32 unused2);
 void modelReqAnim(Model *model, f32 frame);
 void aobjFindLongest(HSD_AObj *aobj, f32 *longest);
 s32 modelGetAnimFrame(Model *model, f32 *frame, f32 *end);

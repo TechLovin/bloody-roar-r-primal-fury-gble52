@@ -5,10 +5,10 @@
 
 /* A block of a heap. Its data starts 0x20 bytes after its start. */
 typedef struct HeapBlk {
-    struct HeapBlk *next;
-    struct HeapBlk *prev;
-    u32 size; /* with the 0x20 bytes */
-    s32 used;
+    /* 0x00 */ struct HeapBlk *next;
+    /* 0x04 */ struct HeapBlk *prev;
+    /* 0x08 */ u32 size; /* with the 0x20 bytes */
+    /* 0x0C */ s32 used;
 } HeapBlk;
 
 typedef struct Heap {
@@ -19,25 +19,25 @@ typedef struct Heap {
 
 /* Blocks of one size. A free one starts with a pointer to the next. */
 typedef struct Pool {
-    void **free;
-    void **first;
-    s32 count;
-    s32 size;
+    /* 0x00 */ void **free;
+    /* 0x04 */ void **first;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 size;
 } Pool;
 
 /* What precedes a task's own data. taskLists has one without a function at the start of each list. */
 typedef struct Task {
-    struct Task *next;
-    struct Task *prev;
-    s32 (*func)(void *data, u32 msg);
-    void **pool; /* where taskDelete returns it to, NULL for the heap */
+    /* 0x00 */ struct Task *next;
+    /* 0x04 */ struct Task *prev;
+    /* 0x08 */ s32 (*func)(void *data, u32 msg);
+    /* 0x0C */ void **pool; /* where taskDelete returns it to, NULL for the heap */
 } Task;
 
 /* A node of a ring. The start of the ring has LIST_END as its item. */
 typedef struct ListNode {
-    void *item;
-    struct ListNode *prev;
-    struct ListNode *next;
+    /* 0x0 */ void *item;
+    /* 0x4 */ struct ListNode *prev;
+    /* 0x8 */ struct ListNode *next;
 } ListNode;
 #define LIST_END ((void *) 1)
 

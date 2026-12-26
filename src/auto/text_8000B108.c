@@ -1,5 +1,6 @@
 /* 0x8000B108-0x8000B850. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "stdarg.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_80007778.h"
@@ -27,15 +28,7 @@
 #include "stdlib.h"
 #include "string.h"
 
-typedef struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} VaList[1];
 
-#define va_start_(ap, fmt) __builtin_va_info(&ap)
 
 /* 574 lines at 50 Hz; GUESS: name. Nothing in the game uses it. */
 GXRenderModeObj rmodePal574 = {
@@ -126,8 +119,8 @@ void sysCheckReset(void) {
 }
 
 void dbgPanic(void *fmt, ...) {
-    VaList ap;
-    va_start_(ap, fmt);
+    va_list ap;
+    va_start(ap, fmt);
     *(s32 *)1 = 0;
 }
 

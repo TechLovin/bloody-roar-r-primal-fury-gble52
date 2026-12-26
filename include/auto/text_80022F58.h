@@ -6,7 +6,20 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/lobj.h"
 
-typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
+typedef struct EditWork {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ s32 unk4;
+    /* 0x008 */ s32 chrIndex;
+    /* 0x00C */ s32 flags;
+    /* 0x010 */ s32 attack;
+    /* 0x014 */ s32 action;
+    /* 0x018 */ s32 keyCount;
+    /* 0x01C */ s32 unk1C;
+    /* 0x020 */ s32 keys[256]; /* addresses of the edited commands, sorted */
+    /* 0x420 */ u8 edited[256]; /* 1: the command has a changed value */
+    /* 0x520 */ s32 wait;
+    /* 0x524 */ u8 *text;
+} EditWork;
 
 /* A light of the fight that changes its colour. */
 typedef struct LightSlot {
@@ -48,105 +61,105 @@ typedef struct FightWork {
 
 /* One fight of a player's list of opponents. */
 typedef struct Opponent {
-    u32 flags; /* 1 first, 2 last but one, 4 last, 0x40 special */
-    s16 stage;
-    s16 chr;
-    s16 level;
-    s16 unkA;
+    /* 0x0 */ u32 flags; /* 1 first, 2 last but one, 4 last, 0x40 special */
+    /* 0x4 */ s16 stage;
+    /* 0x6 */ s16 chr;
+    /* 0x8 */ s16 level;
+    /* 0xA */ s16 unkA;
 } Opponent;
 
 typedef struct Player {
-    u16 flags;
-    u8 pad2[2];
-    s16 index;
-    s16 state;
-    s16 mode;
-    s16 chr;
-    s16 color;
-    s16 control;
-    s16 creditCount;
-    u8 pad12[2];
-    s32 playTime;
-    s32 stateTime;
-    s32 chrFlags;
-    s32 unk20;
-    s32 unk24;
-    struct Chr *fighter;
-    s16 life;
-    s16 keptDamage;
-    s16 keptForm;
-    s16 keptBeast;
-    s16 opponentIndex;
-    u8 pad36[2];
-    s32 bestStreak; /* fights won in a row against another player */
-    s32 winStreak;
-    s32 unk40;
-    s32 cpuWins;
-    s32 wins;
-    s32 fightCount;
-    s32 straightWins; /* against the computer, without losing a round */
-    s32 continueCount;
-    s32 totalTime;
-    s32 fightTime;
-    s32 loseCount;
-    s32 members[9];
-    s32 memberColors[9];
-    Opponent opponents[16];
-    s32 spareChr; /* takes the place of an opponent with the player's own character */
+    /* 0x000 */ u16 flags;
+    /* 0x002 */ u8 pad2[2];
+    /* 0x004 */ s16 index;
+    /* 0x006 */ s16 state;
+    /* 0x008 */ s16 mode;
+    /* 0x00A */ s16 chr;
+    /* 0x00C */ s16 color;
+    /* 0x00E */ s16 control;
+    /* 0x010 */ s16 creditCount;
+    /* 0x012 */ u8 pad12[2];
+    /* 0x014 */ s32 playTime;
+    /* 0x018 */ s32 stateTime;
+    /* 0x01C */ s32 chrFlags;
+    /* 0x020 */ s32 unk20;
+    /* 0x024 */ s32 unk24;
+    /* 0x028 */ struct Chr *fighter;
+    /* 0x02C */ s16 life;
+    /* 0x02E */ s16 keptDamage;
+    /* 0x030 */ s16 keptForm;
+    /* 0x032 */ s16 keptBeast;
+    /* 0x034 */ s16 opponentIndex;
+    /* 0x036 */ u8 pad36[2];
+    /* 0x038 */ s32 bestStreak; /* fights won in a row against another player */
+    /* 0x03C */ s32 winStreak;
+    /* 0x040 */ s32 unk40;
+    /* 0x044 */ s32 cpuWins;
+    /* 0x048 */ s32 wins;
+    /* 0x04C */ s32 fightCount;
+    /* 0x050 */ s32 straightWins; /* against the computer, without losing a round */
+    /* 0x054 */ s32 continueCount;
+    /* 0x058 */ s32 totalTime;
+    /* 0x05C */ s32 fightTime;
+    /* 0x060 */ s32 loseCount;
+    /* 0x064 */ s32 members[9];
+    /* 0x088 */ s32 memberColors[9];
+    /* 0x0AC */ Opponent opponents[16];
+    /* 0x16C */ s32 spareChr; /* takes the place of an opponent with the player's own character */
 } Player; /* 0x170 */
 
 /* State of the game: mode, players, rounds. */
 typedef struct GSt {
-    s32 flags;
-    s32 f4;
-    s32 f8;
-    s32 phase;
-    s32 mode;
-    s32 f14;
-    s32 playerCount;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    s32 cpuControl;
-    s32 cpuChr;
-    s32 cpuColor;
-    s32 cpuChrFlags;
-    s32 cpuLife;
-    s32 opponentCount;
-    s32 stage;
-    s32 fightNo;
-    s32 f4C;
-    s32 cpuLevel;
-    s32 playerMax;
-    s32 winsNeeded;
-    s32 teamSize;
-    s32 roundTime;
-    s32 sound;
-    s32 walls;
-    s32 blood;
-    s32 round;
-    s32 cpuMembers[9];
-    s32 startStage;
-    s32 f9C;
-    Opponent *opponent;
-    Player players[4];
-    FightWork *fight;
-    struct Chr *chrs[4];
-    s32 f678;
-    s32 f67C;
-    s32 f680;
-    s32 f684;
-    u32 f688;
-    s32 cheatsOn;
-    s32 f690;
-    s32 loadedStage;
-    s32 loadedChrs[4];
-    s32 loadedColors[4];
+    /* 0x000 */ s32 flags;
+    /* 0x004 */ s32 f4;
+    /* 0x008 */ s32 f8;
+    /* 0x00C */ s32 phase;
+    /* 0x010 */ s32 mode;
+    /* 0x014 */ s32 f14;
+    /* 0x018 */ s32 playerCount;
+    /* 0x01C */ s32 f1C;
+    /* 0x020 */ s32 f20;
+    /* 0x024 */ s32 f24;
+    /* 0x028 */ s32 f28;
+    /* 0x02C */ s32 cpuControl;
+    /* 0x030 */ s32 cpuChr;
+    /* 0x034 */ s32 cpuColor;
+    /* 0x038 */ s32 cpuChrFlags;
+    /* 0x03C */ s32 cpuLife;
+    /* 0x040 */ s32 opponentCount;
+    /* 0x044 */ s32 stage;
+    /* 0x048 */ s32 fightNo;
+    /* 0x04C */ s32 f4C;
+    /* 0x050 */ s32 cpuLevel;
+    /* 0x054 */ s32 playerMax;
+    /* 0x058 */ s32 winsNeeded;
+    /* 0x05C */ s32 teamSize;
+    /* 0x060 */ s32 roundTime;
+    /* 0x064 */ s32 sound;
+    /* 0x068 */ s32 walls;
+    /* 0x06C */ s32 blood;
+    /* 0x070 */ s32 round;
+    /* 0x074 */ s32 cpuMembers[9];
+    /* 0x098 */ s32 startStage;
+    /* 0x09C */ s32 f9C;
+    /* 0x0A0 */ Opponent *opponent;
+    /* 0x0A4 */ Player players[4];
+    /* 0x664 */ FightWork *fight;
+    /* 0x668 */ struct Chr *chrs[4];
+    /* 0x678 */ s32 f678;
+    /* 0x67C */ s32 f67C;
+    /* 0x680 */ s32 f680;
+    /* 0x684 */ s32 f684;
+    /* 0x688 */ u32 f688;
+    /* 0x68C */ s32 cheatsOn;
+    /* 0x690 */ s32 f690;
+    /* 0x694 */ s32 loadedStage;
+    /* 0x698 */ s32 loadedChrs[4];
+    /* 0x6A8 */ s32 loadedColors[4];
 } GSt; /* 0x6B8 */
 
 extern GSt gameWork;
-extern St80026 editWork;
+extern EditWork editWork;
 
 void gameInit(s32 arg0);
 void gameApplyOptions(struct Options *options);

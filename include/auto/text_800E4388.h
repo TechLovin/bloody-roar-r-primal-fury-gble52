@@ -84,11 +84,11 @@ typedef struct FxSpark {
 
 /* the particles of a character's hits */
 typedef struct ChrTrailParticle {
-    s16 look; /* 0: flags 0x10008, else 0x20008 */
-    s16 bank;
-    s16 id;
-    s16 genBank; /* 0: no generator */
-    s16 genId;
+    /* 0x0 */ s16 look; /* 0: flags 0x10008, else 0x20008 */
+    /* 0x2 */ s16 bank;
+    /* 0x4 */ s16 id;
+    /* 0x6 */ s16 genBank; /* 0: no generator */
+    /* 0x8 */ s16 genId;
 } ChrTrailParticle;
 
 extern GXColor chrTrailColors[18];

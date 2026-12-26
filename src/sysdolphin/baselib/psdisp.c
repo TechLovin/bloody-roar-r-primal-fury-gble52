@@ -1,5 +1,6 @@
 /* 0x8016C470-0x8016FCF4. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
+#include "sysdolphin/baselib/tobj.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/fog.h"
@@ -147,20 +148,14 @@ void getColorMatAmb(HSD_Particle *pp, GXColor *mat, GXColor *amb) {
 }
 
 typedef struct MtxCopy {
-    Mtx m;
+    /* 0x00 */ Mtx m;
 } MtxCopy;
 
-typedef struct HSD_Tlut {
-    void *lut;
-    s32 fmt;
-    u32 tlut_name;
-    u16 n_entries;
-} HSD_Tlut;
 
 /* The texture last loaded. */
 typedef struct HSD_psTexObj {
-    GXTexObj obj;
-    HSD_Tlut tlut;
+    /* 0x00 */ GXTexObj obj;
+    /* 0x20 */ HSD_Tlut tlut;
 } HSD_psTexObj;
 
 static Mtx viewMtx;
