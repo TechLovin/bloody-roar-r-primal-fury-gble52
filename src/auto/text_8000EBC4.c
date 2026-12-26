@@ -5,7 +5,6 @@
 #include "auto/text_8000B850.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80013F24.h"
-#include "sysdolphin/baselib/archive.h"
 #include "dolphin/gx.h"
 #include "ctype.h"
 #include "string.h"
@@ -127,9 +126,9 @@ u32 assetFree(u32 *arg0) {
     e->flags = 0;
     e->unk4 = 0;
     e->name[0] = 0;
-    if (e->archive != 0U) {
-        assetFreeArchive((u8 *)e->archive);
-        e->archive = 0;
+    if (e->archive != NULL) {
+        assetFreeArchive(e->archive);
+        e->archive = NULL;
     }
     if (e->sceneData != NULL) {
         e->sceneData = NULL;
@@ -210,7 +209,7 @@ Asset *assetNew(const char *name) {
     assetCopyName(e->name, name);
     e->flags = 0;
     e->unk4 = 0;
-    e->archive = 0;
+    e->archive = NULL;
     e->sceneData = NULL;
     e->jcv = 0;
     e->motion = 0;
@@ -375,13 +374,13 @@ void *assetLoad(s32 arg0, s32 flags) {
         if (data == NULL) {
             return NULL;
         }
-        scene = (SceneData *) HSD_ArchiveGetPublicAddress(data, (s32) ("scene_data"));
+        scene = (SceneData *) HSD_ArchiveGetPublicAddress(data, "scene_data");
         if (scene == NULL) {
             assetFreeArchive(data);
             return NULL;
         }
         ent = assetNew(path);
-        ent->archive = (u32)data;
+        ent->archive = data;
         ent->sceneData = scene;
         ent->flags = flags;
         ent->jcv = 0;
@@ -420,14 +419,14 @@ void *assetLoad(s32 arg0, s32 flags) {
         setExtension(path, (const char *)arg0, ".ptl");
         ptl[0] = (u32)assetLoadFile(path, flags & 0x800);
         if (ptl[0] == 0) {
-            heapFree((Blk **) mainHeap, (Blk *) ptl);
+            heapFree((Blk **) mainHeap, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".txg");
         ptl[1] = (u32)assetLoadFile(path, flags & 0x800);
         if (ptl[1] == 0) {
             heapFree((Blk **) mainHeap, (void *)ptl[0]);
-            heapFree((Blk **) mainHeap, (Blk *) ptl);
+            heapFree((Blk **) mainHeap, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".ref");
@@ -435,7 +434,7 @@ void *assetLoad(s32 arg0, s32 flags) {
         if (ptl[2] == 0) {
             heapFree((Blk **) mainHeap, (void *)ptl[0]);
             heapFree((Blk **) mainHeap, (void *)ptl[1]);
-            heapFree((Blk **) mainHeap, (Blk *) ptl);
+            heapFree((Blk **) mainHeap, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".txf");
@@ -467,30 +466,30 @@ void *assetLoad(s32 arg0, s32 flags) {
     return ent;
 }
 
-void *assetLoadArchive(s32 a, u32 flags) {
+HSD_Archive *assetLoadArchive(s32 a, u32 flags) {
     s32 i;
-    void *p = assetParseArchive(a, flags & 0x800);
-    void *q;
-    if (p == 0) {
-        return 0;
+    HSD_Archive *archive = assetParseArchive(a, flags & 0x800);
+    char *name;
+    if (archive == NULL) {
+        return NULL;
     }
-    archiveLoadExterns(p, 0, (void *)archiveLoadFile, 0);
-    archiveLinkExterns(p, 0);
+    archiveLoadExterns(archive, NULL, (CreateArchiveFn) archiveLoadFile, NULL);
+    archiveLinkExterns(archive, NULL);
     i = 0;
     for (;;) {
-        q = (void *) HSD_ArchiveGetExtern(p, i);
-        if (q == 0) break;
-        HSD_ArchiveLocateExtern(p, (s32) q, 0);
+        name = HSD_ArchiveGetExtern(archive, i);
+        if (name == NULL) break;
+        HSD_ArchiveLocateExtern(archive, name, NULL);
         i++;
     }
-    return p;
+    return archive;
 }
 
 void assetReport(s32 arg0) {
     Asset *e;
     PNode *n = assetList.unk14;
     while ((u32)(e = (Asset *)n->item) != 1) {
-        if (e->archive != 0) {
+        if (e->archive != NULL) {
             SCENE_REPORT(e->archive);
         }
         if (e->sceneData != NULL) {
@@ -508,8 +507,8 @@ void assetReport(s32 arg0) {
         if (e->unk38 != 0) {
             SCENE_REPORT(e->unk38);
         }
-        if (arg0 != 0 && e->archive != 0) {
-            assetReportArchive((void *)e->archive);
+        if (arg0 != 0 && e->archive != NULL) {
+            assetReportArchive(e->archive);
         }
         if (arg0 != 0 && e->sceneData != NULL) {
             assetReportScene(e->sceneData);
@@ -572,23 +571,24 @@ void *assetLoadFile(void *arg0, u32 arg1) {
     }
 }
 
-void assetFreeArchive(u8 *p) {
-    if (p != NULL) {
-        if (!(*(u32 *)(p + 0x3c) & 1)) {
-            if (*(u32 *)(p + 0x20) != 0U) heapFree((Blk **) mainHeap, *(void **)(p + 0x20));
-            if (*(u32 *)(p + 0x24) != 0U) heapFree((Blk **) mainHeap, *(void **)(p + 0x24));
-            if (*(u32 *)(p + 0x28) != 0U) heapFree((Blk **) mainHeap, *(void **)(p + 0x28));
-            if (*(u32 *)(p + 0x2c) != 0U) heapFree((Blk **) mainHeap, *(void **)(p + 0x2c));
-            if (*(u32 *)(p + 0x30) != 0U) heapFree((Blk **) mainHeap, *(void **)(p + 0x30));
-            if (*(u32 *)(p + 0x38) != 0U) heapFree((Blk **) mainHeap, *(void **)(p + 0x38));
+void assetFreeArchive(HSD_Archive *archive) {
+    if (archive != NULL) {
+        if (!(archive->flags & HSD_ARCHIVE_DONT_FREE)) {
+            if (archive->data != NULL) heapFree((Blk **) mainHeap, archive->data);
+            if (archive->reloc_info != NULL) heapFree((Blk **) mainHeap, archive->reloc_info);
+            if (archive->public_info != NULL) heapFree((Blk **) mainHeap, archive->public_info);
+            if (archive->extern_info != NULL) heapFree((Blk **) mainHeap, archive->extern_info);
+            if (archive->symbols != NULL) heapFree((Blk **) mainHeap, archive->symbols);
+            if (archive->name != NULL) heapFree((Blk **) mainHeap, archive->name);
         } else {
-            heapFree((Blk **) mainHeap, (void *)(*(u32 *)(p + 0x20) - 0x20));
+            /* the data follows the header in the file as it was loaded */
+            heapFree((Blk **) mainHeap, archive->data - sizeof(HSD_ArchiveHeader));
         }
-        heapFree((Blk **) mainHeap, (Blk *) p);
+        heapFree((Blk **) mainHeap, archive);
     }
 }
 
-void *assetParseArchive(s32 arg0, u32 arg1) {
+HSD_Archive *assetParseArchive(s32 arg0, u32 arg1) {
     u32 var_r31;
     u32 var_r3;
     u8 pad[8];
@@ -597,16 +597,16 @@ void *assetParseArchive(s32 arg0, u32 arg1) {
     if (var_r3 == 0) {
         return NULL;
     }
-    var_r31 = (arg1 == 0U) ? heapAlloc((Blk **) mainHeap, 0x44) : (u32)heapAllocEnd((Heap *) mainHeap, 0x44);
+    var_r31 = (arg1 == 0U) ? heapAlloc((Blk **) mainHeap, sizeof(HSD_Archive)) : (u32)heapAllocEnd((Heap *) mainHeap, sizeof(HSD_Archive));
     arg1 = var_r31;
     if (var_r31 == 0) {
-        heapFree((Blk **) mainHeap, (Blk *) var_r3);
+        heapFree((Blk **) mainHeap, (void *) var_r3);
         return NULL;
     }
     memcpy((void *)arg1, (void *)var_r3, 0x20);
-    if (HSD_ArchiveParse((RelocFile *) arg1, (u8 *) var_r3, *(s32 *)var_r31) != 0) {
-        heapFree((Blk **) mainHeap, (Blk *) arg1);
-        heapFree((Blk **) mainHeap, (Blk *) var_r3);
+    if (HSD_ArchiveParse((HSD_Archive *) arg1, (u8 *) var_r3, *(s32 *)var_r31) != 0) {
+        heapFree((Blk **) mainHeap, (void *) arg1);
+        heapFree((Blk **) mainHeap, (void *) var_r3);
         return NULL;
     }
     return (void *)var_r31;

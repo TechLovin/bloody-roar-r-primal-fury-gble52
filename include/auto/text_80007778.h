@@ -9,7 +9,7 @@ typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 f
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
 void heapInit(Hdr *arg0, Blk *arg1, s32 arg2);
-void heapFree(Blk **arg0, Blk *arg1);
+void heapFree(Blk **heap, void *ptr);
 int heapAlloc(Blk **arg0, s32 arg1);
 void *heapAllocEnd(Heap *heap, s32 size);
 void *heapRealloc(void *arg0, void *arg1, int arg2);

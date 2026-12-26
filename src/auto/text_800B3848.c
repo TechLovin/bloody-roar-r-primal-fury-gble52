@@ -3009,7 +3009,7 @@ void boneFree(Model *model) {
             colSetFree(model->boneHits[1], &btlHitWork[7]);
             model->boneHits[1] = NULL;
         }
-        heapFree((Blk **) mainHeap, (Blk *) model->bones);
+        heapFree((Blk **) mainHeap, model->bones);
         model->bones = NULL;
     }
 }

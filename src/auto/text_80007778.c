@@ -53,18 +53,15 @@ void heapInit(Hdr *arg0, Blk *arg1, s32 arg2) {
     arg0->a = arg1;
 }
 
-void heapFree(arg0, arg1)
-Blk **arg0;
-Blk *arg1;
-{
-    Blk *blk = arg1 - 2;
+void heapFree(Blk **heap, void *ptr) {
+    Blk *blk = (Blk *) ptr - 2;
     Blk *p = blk->a;
     Blk *next = blk->b;
     Blk *pa = p->a;
     blk->c = 0;
-    *arg0 = blk;
+    *heap = blk;
     if (next->c == 0) {
-        *arg0 = next;
+        *heap = next;
         next->a = blk->a;
         next->size += blk->size;
         p->b = next;
@@ -559,7 +556,7 @@ void *arg0;
         *node = *owner;
         *owner = node;
     } else {
-        heapFree((Blk **) mainHeap, (Blk *) p);
+        heapFree((Blk **) mainHeap, p);
     }
 }
 

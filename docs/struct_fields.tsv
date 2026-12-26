@@ -34,14 +34,20 @@ HSD_AObjDesc	C	obj_id	pC	HSD_AObjDesc: same offset as in the library as known fr
 HSD_AnimJoint	8	aobjdesc	f8	HSD_AnimJoint: same offset as in the library as known from Melee; the functions that take it show it
 HSD_AnimJoint	C	robj_anim	fC	HSD_AnimJoint: same offset as in the library as known from Melee; the functions that take it show it
 HSD_AnimJoint	10	flags	f10	HSD_AnimJoint: same offset as in the library as known from Melee; the functions that take it show it
-HSD_Archive	4	data_size	f4	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
-HSD_Archive	C	nb_public	fC	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
-HSD_Archive	10	nb_extern	f10	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	0	header.file_size	size	Melee's struct; HSD_ArchiveParse and archiveLoadFile fill it
+HSD_Archive	4	header.data_size	f4/data_size/n4	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	8	header.nb_reloc	n8	Melee's struct; HSD_ArchiveParse and archiveLoadFile fill it
+HSD_Archive	C	header.nb_public	fC/nb_public/nC	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	10	header.nb_extern	f10/nb_extern/n10	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
 HSD_Archive	20	data	f20/p20	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
 HSD_Archive	24	reloc_info	p24	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
 HSD_Archive	28	public_info	f28/p28	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
 HSD_Archive	2C	extern_info	f2C/p2C	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
 HSD_Archive	30	symbols	f30/p30	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	34	next		Melee's struct; HSD_ArchiveParse and archiveLoadFile fill it
+HSD_Archive	38	name	pad34[1]	Melee's struct; HSD_ArchiveParse and archiveLoadFile fill it
+HSD_Archive	3C	flags		Melee's struct; HSD_ArchiveParse and archiveLoadFile fill it
+HSD_Archive	40	top_ptr	base	Melee's struct; HSD_ArchiveParse and archiveLoadFile fill it
 HSD_CObj	8	flags	f8	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
 HSD_CObj	C	viewLeft	fC	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
 HSD_CObj	10	viewRight	f10	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
@@ -114,18 +120,29 @@ HSD_GObj	30	user_data_remove_func	x30	HSD_GObj: same offset as in the library as
 HSD_GObjProc	C	s_link	unkC	HSD_GObjProc: same offset as in the library as known from Melee; HSD_GObjProc_Create stores its arguments
 HSD_GObjProc	10	gobj	x10	HSD_GObjProc: same offset as in the library as known from Melee; HSD_GObjProc_Create stores its arguments
 HSD_GObjProc	14	on_invoke	x14	HSD_GObjProc: same offset as in the library as known from Melee; HSD_GObjProc_Create stores its arguments
+HSD_Generator	4	kind		Melee's struct; psStartGenerator copies the bank entry into it
+HSD_Generator	8	random		Melee's struct; psStartGenerator copies the bank entry into it
+HSD_Generator	C	count		Melee's struct; psStartGenerator copies the bank entry into it
 HSD_Generator	10	jobj	f10	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	14	genLife		Melee's struct; psStartGenerator copies the bank entry into it
 HSD_Generator	16	type	f16	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	18	bank		Melee's struct; psStartGenerator copies the bank entry into it
+HSD_Generator	19	linkNo		Melee's struct; psStartGenerator copies the bank entry into it
+HSD_Generator	1A	texGroup		Melee's struct; psStartGenerator copies the bank entry into it
 HSD_Generator	1C	idnum	u1C	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
-HSD_Generator	24	x	f24	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
-HSD_Generator	28	y	f28	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
-HSD_Generator	2C	z	f2C	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
-HSD_Generator	30	vx	f30	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
-HSD_Generator	34	vy	f34	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
-HSD_Generator	38	vz	f38	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	1E	life		Melee's struct; psStartGenerator copies the bank entry into it
+HSD_Generator	20	cmdList	f20	Melee's struct; psStartGenerator copies the bank entry into it
+HSD_Generator	24	pos	f24/x	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	30	vel	f30/vx	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	3C	grav		Melee's struct; psStartGenerator copies the bank entry into it
+HSD_Generator	40	fric		Melee's struct; psStartGenerator copies the bank entry into it
+HSD_Generator	44	size		Melee's struct; psStartGenerator copies the bank entry into it
+HSD_Generator	48	radius		Melee's struct; psStartGenerator copies the bank entry into it
+HSD_Generator	4C	angle		Melee's struct; psStartGenerator copies the bank entry into it
 HSD_Generator	50	numChild	u50	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
 HSD_Generator	54	appsrt	f54/u54/unk54	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
 HSD_Generator	58	userfunc	u58	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	60	aux	f60	Melee's struct; psStartGenerator copies the bank entry into it
 HSD_ImageDesc	0	img_ptr	f0/unk0	HSD_ImageDesc: same offset as in the library as known from Melee; arguments of the GXInitTexObj calls
 HSD_ImageDesc	4	width	unk4	HSD_ImageDesc: same offset as in the library as known from Melee; arguments of the GXInitTexObj calls
 HSD_ImageDesc	6	height	unk6	HSD_ImageDesc: same offset as in the library as known from Melee; arguments of the GXInitTexObj calls
@@ -210,38 +227,55 @@ HSD_PadRumbleListData	14	stack	unk14	HSD_PadRumbleListData: same offset as in th
 HSD_PadRumbleListData	18	listp	unk18	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
 HSD_PadRumbleListData	1C	headp	unk1C	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
 HSD_Particle	4	kind	u4	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	8	bank	u8_	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
 HSD_Particle	9	texGroup	u9	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	A	poseNum	uA	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	B	palNum	uB	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	C	sizeCount	uC	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	E	primColCount	uE	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	10	envColCount	u10	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	12	primColR	u12	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	13	primColG	u13	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	14	primColB	u14	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	15	primColA	u15	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	16	envColR	u16	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	17	envColG	u17	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	18	envColB	u18	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	19	envColA	u19	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	12	primCol	u12/primColR	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	16	envCol	u16/envColR	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	1A	cmdWait	u1A	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	1D	linkNo	u1D	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	1E	idnum	u1E	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	20	cmdList	u20	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	24	cmdPtr	u24	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	26	cmdMarkPtr	u26	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	28	cmdLoopPtr	pad28	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
 HSD_Particle	2A	life	u2A	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	2C	vx	u2C	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	30	vy	u30	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	34	vz	u34	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	2C	vel	u2C/vx	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	38	grav	u38	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	3C	fric	u3C	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	40	x	u40	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	44	y	u44	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
-HSD_Particle	48	z	u48	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	40	pos	u40/x	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	4C	size	u4C	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
 HSD_Particle	50	rotate	u50	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	54	aCmpCount	u54	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	56	aCmpMode	u56	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	57	aCmpParam1	u57	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	58	aCmpParam2	u58	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	59	pJObjOfs	u59	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	5A	matColCount	u5A	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	5C	ambColCount	u5C	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	5E	rotateCount	u5E	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	60	sizeTarget		Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	64	rotateTarget	u64	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	68	primColRemain	u68	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	6A	envColRemain	u6A	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	6C	primColTarget		Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	70	envColTarget		Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	74	matColRemain	u74	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	76	ambColRemain	u76	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	78	aCmpRemain	u78	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	7C	matRGB	u7C	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	7D	matA	u7D	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	7E	ambRGB	u7E	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	7F	ambA	u7F	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	84	trail	u84	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
 HSD_Particle	88	gen	u88	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	8C	appsrt	u8C	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	90	userdata	u90/f90/m90	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
+HSD_Particle	94	callback	u94	Melee's struct; psGenerateParticle0 stores its arguments, psInterpretParticle uses it
 HSD_RObj	0	next	unk0	HSD_RObj: same offset as in the library as known from Melee; HSD_RObjLoadDesc copies it
 HSD_RObj	4	flags	unk4	HSD_RObj: same offset as in the library as known from Melee; HSD_RObjLoadDesc copies it
 HSD_RObj	8	u	unk8	HSD_RObj: same offset as in the library as known from Melee; HSD_RObjLoadDesc copies it
@@ -396,18 +430,19 @@ HSD_ZList	30	vmtx	f30/p30	HSD_ZList: same offset as in the library as known from
 HSD_ZList	34	jobj	p34	HSD_ZList: same offset as in the library as known from Melee; list of translucent objects
 HSD_ZList	38	rendermode	p38	HSD_ZList: same offset as in the library as known from Melee; list of translucent objects
 HSD_psAppSRT	4	gp	unk4	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
-HSD_psAppSRT	8	transX	f8/unk8	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
-HSD_psAppSRT	C	transY	fC/unkC	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
-HSD_psAppSRT	10	transZ	f10/unk10	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
-HSD_psAppSRT	14	rotX	unk14	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
-HSD_psAppSRT	18	rotY	unk18	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
-HSD_psAppSRT	1C	rotZ	unk1C	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
-HSD_psAppSRT	24	scaleX	unk24	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
-HSD_psAppSRT	28	scaleY	unk28	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
-HSD_psAppSRT	2C	scaleZ	unk2C	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
-HSD_psAppSRT	32	refs	unk32	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	8	translate	f8/unk8/transX	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	14	rot	unk14/rotX	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	24	scale	unk24/scaleX	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	30	status	unk30	Melee's struct; psAddGeneratorAppSRT sets it to the identity
+HSD_psAppSRT	31	frame	unk31	Melee's struct; psAddGeneratorAppSRT sets it to the identity
+HSD_psAppSRT	32	usedCount	unk32/refs	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	34	mtx		Melee's struct; psAddGeneratorAppSRT sets it to the identity
+HSD_psAppSRT	64	mmtx		Melee's struct; psAddGeneratorAppSRT sets it to the identity
+HSD_psAppSRT	94	size_x		Melee's struct; psAddGeneratorAppSRT sets it to the identity
+HSD_psAppSRT	98	size_y		Melee's struct; psAddGeneratorAppSRT sets it to the identity
 HSD_psAppSRT	9C	freefunc	unk9C	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
 HSD_psAppSRT	A0	idnum	unkA0	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	A2	billboard	unkA2	Melee's struct; psAddGeneratorAppSRT sets it to the identity
 asset	0	flags	unk0	the defaults of the list and the flags of assetLoad
 asset	C	prev	unkC	list link
 asset	10	next	unk10	list link
@@ -1275,6 +1310,9 @@ padState	24	held	f24/unk24/unk4/w24	padUpdate copies button; the triggers are ad
 padState	28	pressed	f28/unk28/unk8/w28	padUpdate copies the pad's trigger
 padState	2C	released	f2C	padUpdate copies the pad's release
 padState	38	err	f38/w38	padUpdate: getPadError, below 0 when the controller is missing
+parFollow	0	life	a/time	parFollowInit fills it, parFollow uses it
+parFollow	4	mtx	p	parFollowInit fills it, parFollow uses it
+parFollow	8	pos	x	parFollowInit fills it, parFollow uses it
 pauseMenu	1C	step	f1C/w1c	switch of the menu task
 player	0	flags	f0/f4C/s0	bits: 1 exists, 2 joined, 4 winner, 0x40 character chosen
 player	4	index	f4	playerInit stores the player number

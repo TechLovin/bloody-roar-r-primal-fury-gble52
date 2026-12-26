@@ -763,7 +763,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
 }
 
 void testLightFreeData(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 HSD_GObj *testLightCreate(u8 arg0, u32 arg1) {
@@ -2501,7 +2501,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                 case 0:
                     if (mcGetFree(m->chan, (s32) &m->freeBytes, (s32) &m->freeFiles) != 0) {
                         if (testCardStats != NULL) {
-                            heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardStats));
+                            heapFree((Blk **) mainHeap, (void *) ((s32)testCardStats));
                             testCardStats = NULL;
                         }
                         m->flags &= ~3;
@@ -2526,7 +2526,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                             }
                         }
                         if (m->count == 0) {
-                            heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardStats));
+                            heapFree((Blk **) mainHeap, (void *) ((s32)testCardStats));
                             testCardStats = NULL;
                             m->flags &= ~1;
                             break;
@@ -2542,7 +2542,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                         if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
                             m->step++;
                         } else if (padClearFlagOnPress(&m->flags, 0x200, 1) != 0) {
-                            heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardStats));
+                            heapFree((Blk **) mainHeap, (void *) ((s32)testCardStats));
                             testCardStats = NULL;
                         }
                         break;
@@ -2560,12 +2560,12 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                             if (m->result != 0) {
                                 if (m->op > 2 && m->result == 1) {
                                     if (padClearFlagOnPress(&m->flags, 0x300, 2) != 0) {
-                                        heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
+                                        heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         m->result = 0;
                                     } else if (m->op == 3) {
                                         if (testCardDrawBanner(0x80, 0xF0, (s32)testCardBuffer, (u8 *)&testCardStats[m->sel]) != 0) {
-                                            heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
+                                            heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
                                             testCardBuffer = NULL;
                                             m->flags &= ~2;
                                             m->result = 0;
@@ -2590,7 +2590,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     }
                                     if (mcOpenMsg(m->chan, testCardStats[m->sel].fileName, (size + 0x1FFF) / 0x2000) != 0) {
                                         m->result = 2;
-                                        heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
+                                        heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         break;
                                     }
@@ -2599,7 +2599,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     } else {
                                         m->result = 1;
                                     }
-                                    heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
+                                    heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     break;
@@ -2615,7 +2615,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                         break;
                                     }
                                     if (mcRead(m->chan, (s32) testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
-                                        heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
+                                        heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         mcClose(m->chan);
                                         m->result = 2;
@@ -2628,7 +2628,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     } else {
                                         m->result = 2;
                                     }
-                                    heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
+                                    heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     break;
@@ -2654,7 +2654,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                         break;
                                     }
                                     if (mcRead(m->chan, (s32) testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
-                                        heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
+                                        heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         mcClose(m->chan);
                                         m->result = 2;
@@ -2712,7 +2712,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                 m->shortage = mcBuildHeader(m->chan, &testCardHeader, n, testCardBuffer, (m->blocks + 1) * mcGetSectorSize(m->chan));
                                 mcFreeTextures();
                                 if (m->shortage != 0) {
-                                    heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
+                                    heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     mcDelete(m->chan, sNewFileName);
@@ -2721,7 +2721,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     break;
                                 }
                                 if (mcWrite(m->chan, (s32) testCardBuffer, m->blocks + 1, 0, 2) != 0) {
-                                    heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
+                                    heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     mcDelete(m->chan, sNewFileName);
@@ -2736,7 +2736,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     mcClose(m->chan);
                                     m->result = 1;
                                 }
-                                heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
+                                heapFree((Blk **) mainHeap, (void *) ((s32)testCardBuffer));
                                 testCardBuffer = NULL;
                             }
                         } else {
@@ -3173,10 +3173,10 @@ s32 testRun(s32 arg0) {
         time = end - start;
     }
     if (a != 0) {
-        heapFree((Blk **) mainHeap, (Blk *) ((s32)a));
+        heapFree((Blk **) mainHeap, (void *) ((s32)a));
     }
     if (b != 0) {
-        heapFree((Blk **) mainHeap, (Blk *) ((s32)b));
+        heapFree((Blk **) mainHeap, (void *) ((s32)b));
     }
     sprintf(name, "\a\b\x1b\f\n\r\t\v");
     for (i = 0; i < 64; i++) {
@@ -4436,7 +4436,7 @@ void faceEditUpdate(void *arg0) {
                             poses[i + j * 13] = file[i + j * 13];
                         }
                     }
-                    heapFree((Blk **) mainHeap, (Blk *) ((s32)file));
+                    heapFree((Blk **) mainHeap, (void *) ((s32)file));
                 }
             } else {
                 m->flags &= ~1;
@@ -4538,10 +4538,10 @@ void faceEditUpdate(void *arg0) {
                     }
                 }
                 if (buf != NULL) {
-                    heapFree((Blk **) mainHeap, (Blk *) ((s32)buf));
+                    heapFree((Blk **) mainHeap, (void *) ((s32)buf));
                 }
                 if (line != NULL) {
-                    heapFree((Blk **) mainHeap, (Blk *) ((s32)line));
+                    heapFree((Blk **) mainHeap, (void *) ((s32)line));
                 }
             } else {
                 m->flags &= ~1;
@@ -4703,10 +4703,10 @@ s32 faceEditTask(void *arg0, u32 arg1) {
         m->state = 0xF1;
     case 0xF1:
         if ((m->unk70 & 0x100) && m->poses != NULL) {
-            heapFree((Blk **) mainHeap, (Blk *) ((s32)m->poses));
+            heapFree((Blk **) mainHeap, (void *) ((s32)m->poses));
         }
         if (m->cur != NULL) {
-            heapFree((Blk **) mainHeap, (Blk *) ((s32)m->cur));
+            heapFree((Blk **) mainHeap, (void *) ((s32)m->cur));
         }
         taskDelete(arg0);
         break;

@@ -5,50 +5,37 @@
 #include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/pslist.h"
 
-typedef struct PoolObj {
-    struct PoolObj *next;
-    s32 unk4;
-    f32 unk8, unkC, unk10, unk14, unk18, unk1C, unk20, unk24, unk28, unk2C;
-    u8 unk30;
-    u8 unk31;
-    s16 unk32;
-    u8 pad34[0x68];
-    s32 unk9C;
-    s16 unkA0;
-    u8 unkA2;
-} PoolObj;
-
 static u32 psListChanged[16];
 static u32 lbl_801FCD88[16];
-s32 psParticleLists[16];
+HSD_Particle *psParticleLists[16];
 
-static void *psParticleFree;
+static HSD_Particle *psParticleFree;
 
 s32 psInitParticleList(s32 n) {
     int i;
     s32 j;
-    void **p;
+    HSD_Particle *p;
     for (i = 0; i < 16; i++) {
-        psParticleLists[i] = 0;
+        psParticleLists[i] = NULL;
         psListChanged[i] = 0;
         lbl_801FCD88[i] = 0;
     }
     psParticleFree = NULL;
     for (j = n - 1; j >= 0; j--) {
-        p = (void **)HSD_MemAlloc(0x98);
-        memset(p, 0, 0x98);
+        p = (HSD_Particle *) HSD_MemAlloc(sizeof(HSD_Particle));
+        memset(p, 0, sizeof(HSD_Particle));
         if (p == NULL) {
             return -1;
         }
-        *p = psParticleFree;
+        p->next = psParticleFree;
         psParticleFree = p;
     }
     return j;
 }
 
 void psFreeParticleList(void) {
-    PoolObj *p;
-    PoolObj *next;
+    HSD_Particle *p;
+    HSD_Particle *next;
     int i;
 
     for (p = psParticleFree; p != NULL; p = next) {
@@ -57,23 +44,23 @@ void psFreeParticleList(void) {
     }
     psParticleFree = NULL;
     for (i = 0; i < 16; i++) {
-        for (p = (PoolObj *)psParticleLists[i]; p != NULL; p = next) {
+        for (p = psParticleLists[i]; p != NULL; p = next) {
             next = p->next;
             HSD_Free(p);
         }
-        psParticleLists[i] = 0;
+        psParticleLists[i] = NULL;
         psListChanged[i] = 0;
         lbl_801FCD88[i] = 0;
     }
 }
 
-void **psAllocParticle(void **arg0, s32 arg1) {
-    void **n;
+HSD_Particle *psAllocParticle(HSD_Particle *prev, s32 linkNo) {
+    HSD_Particle *pp;
     if (psParticleFree == NULL) {
-        psParticleFree = (void *)HSD_MemAlloc(0x98);
-        memset(psParticleFree, 0, 0x98);
+        psParticleFree = (HSD_Particle *) HSD_MemAlloc(sizeof(HSD_Particle));
+        memset(psParticleFree, 0, sizeof(HSD_Particle));
     }
-    n = psParticleFree;
+    pp = psParticleFree;
     if (psParticleFree == NULL) {
         return NULL;
     }
@@ -81,31 +68,31 @@ void **psAllocParticle(void **arg0, s32 arg1) {
     if (psParticleCount > psParticlePeak) {
         psParticlePeak = psParticleCount;
     }
-    psParticleFree = *n;
-    if (arg0 == NULL) {
-        *n = (void *)psParticleLists[arg1];
-        psParticleLists[arg1] = (s32)n;
+    psParticleFree = pp->next;
+    if (prev == NULL) {
+        pp->next = psParticleLists[linkNo];
+        psParticleLists[linkNo] = pp;
     } else {
-        *n = *arg0;
-        *arg0 = n;
+        pp->next = prev->next;
+        prev->next = pp;
     }
-    psListChanged[arg1] = 1;
-    return n;
+    psListChanged[linkNo] = 1;
+    return pp;
 }
 
-typedef struct SortBucket { SortNode *head; SortNode **tail; } SortBucket;
+typedef struct SortBucket { HSD_Particle *head; HSD_Particle **tail; } SortBucket;
 typedef struct SortLists {
     s32 dirty[16];
-    SortNode *tail[16];
-    SortNode *head[16];
+    HSD_Particle *tail[16];
+    HSD_Particle *head[16];
 } SortLists;
-void psRemoveParticle(HSD_ParticlePslist *pp, HSD_ParticlePslist *parent) {
+void psRemoveParticle(HSD_Particle *pp, HSD_Particle *parent) {
     psListChanged[pp->linkNo] = 1;
     if (parent == NULL) {
-        if ((HSD_ParticlePslist *)psParticleLists[pp->linkNo] != pp) {
+        if (psParticleLists[pp->linkNo] != pp) {
             __assert("pslist.c", 0x8A, "activeParticle[pp->linkNo] == pp");
         }
-        psParticleLists[pp->linkNo] = (s32)pp->next;
+        psParticleLists[pp->linkNo] = pp->next;
     } else {
         if (parent->next != pp) {
             __assert("pslist.c", 0x8D, "parent->next == pp");
@@ -117,70 +104,70 @@ void psRemoveParticle(HSD_ParticlePslist *pp, HSD_ParticlePslist *parent) {
     psParticleCount -= 1;
 }
 
-s32 psGetParticleList(s32 arg0) {
+HSD_Particle *psGetParticleList(s32 linkNo) {
     s32 ok = 0;
-    if (arg0 >= 0 && arg0 < 0x10) {
+    if (linkNo >= 0 && linkNo < 0x10) {
         ok = 1;
     }
     if (ok == 0) {
         __assert("pslist.c", 0x9A, "linkNo >= 0 && linkNo < PS_NUM_LINK");
     }
-    return psParticleLists[arg0];
+    return psParticleLists[linkNo];
 }
 
 #pragma push
 #pragma dont_inline on
-SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
+HSD_Particle *particleSort(s32 linkNo, HSD_Particle **first, HSD_Particle **second) {
     SortLists *t = (SortLists *)psListChanged;
     SortBucket b[16];
-    SortNode *cur;
-    SortNode *nxt;
-    SortNode *h0, *h1;
-    SortNode **t0, **t1;
-    SortNode *r;
+    HSD_Particle *cur;
+    HSD_Particle *nxt;
+    HSD_Particle *h0, *h1;
+    HSD_Particle **t0, **t1;
+    HSD_Particle *r;
     s32 i, k;
     SortBucket *p;
-    cur = t->head[arg0];
-    if (t->dirty[arg0] == 0) {
+    cur = t->head[linkNo];
+    if (t->dirty[linkNo] == 0) {
         if (cur == NULL) {
-            *arg1 = NULL;
-            *arg2 = NULL;
+            *first = NULL;
+            *second = NULL;
             return NULL;
         }
-        if (cur->flags & 8) {
-            *arg1 = cur;
+        if (cur->kind & 8) {
+            *first = cur;
         } else {
-            *arg1 = NULL;
+            *first = NULL;
         }
-        *arg2 = t->tail[arg0];
+        *second = t->tail[linkNo];
         return cur;
     }
     k = 0;
-    t->dirty[arg0] = 0;
+    t->dirty[linkNo] = 0;
     if (cur == NULL) {
-        t->tail[arg0] = NULL;
-        *arg1 = NULL;
-        *arg2 = NULL;
+        t->tail[linkNo] = NULL;
+        *first = NULL;
+        *second = NULL;
         return NULL;
     }
     memset(b, 0, sizeof(b));
-    k = ((cur->flags >> 25) & 7) + ((cur->flags & 8) ? k : 1) * 8;
+    k = ((cur->kind >> 25) & 7) + ((cur->kind & 8) ? k : 1) * 8;
     b[k].head = cur;
     nxt = cur->next;
     while (nxt != NULL) {
-        if ((cur->flags ^ nxt->flags) & 0x0E000008) {
-            b[k].tail = (SortNode **)cur;
-            k = ((nxt->flags >> 25) & 7) + ((nxt->flags & 8) ? 0 : 1) * 8;
+        if ((cur->kind ^ nxt->kind) & 0x0E000008) {
+            b[k].tail = (HSD_Particle **)cur;
+            k = ((nxt->kind >> 25) & 7) + ((nxt->kind & 8) ? 0 : 1) * 8;
             if (b[k].head == NULL) {
                 b[k].head = nxt;
             } else {
-                *(SortNode **)b[k].tail = nxt;
+                *(HSD_Particle **) b[k].tail = nxt;
             }
         }
         cur = nxt;
         nxt = nxt->next;
     }
-    b[k].tail = (SortNode **)cur;
+    b[k].tail = (HSD_Particle **)cur;
     t0 = NULL; h0 = NULL; t1 = NULL; h1 = NULL;
     p = b;
     for (i = 0; i < 8; i++, p++) {
@@ -205,10 +192,10 @@ SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
         if (r == NULL) r = h1;
         *t1 = NULL;
     }
-    t->head[arg0] = r;
-    t->tail[arg0] = h1;
-    *arg1 = h0;
-    *arg2 = h1;
+    t->head[linkNo] = r;
+    t->tail[linkNo] = h1;
+    *first = h0;
+    *second = h1;
     return r;
 }
 #pragma pop

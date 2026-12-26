@@ -4,7 +4,8 @@
 #include "common.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "dolphin/mtx.h"
-#include "sysdolphin/baselib/particle.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/psappsrt.h"
 
 typedef struct HSD_psTexGroup {
     u32 num;
@@ -22,29 +23,12 @@ typedef struct HSD_psFormGroup {
     u32 *formTable[1];
 } HSD_psFormGroup;
 
-typedef struct HSD_psAppSRT {
-    struct HSD_psAppSRT *next;
-    struct HSD_Generator *gp;
-    Vec translate;
-    f32 rot[4];
-    Vec scale;
-    u8 status;
-    u8 frame;
-    u16 usedCount;
-    Mtx mtx;
-    Mtx mmtx;
-    f32 size_x;
-    f32 size_y;
-    u8 pad9C[6];
-    u8 billboard;
-} HSD_psAppSRT;
-
 struct HSD_Particle;
 
 typedef struct HSD_psUserFunc {
-    void (*create)(struct HSD_Particle *);
-    void (*destroy)(struct HSD_Particle *);
-    void (*setParam)(struct HSD_Particle *, u8, f32);
+    s32 (*create)(struct HSD_Particle *);
+    s32 (*destroy)(struct HSD_Particle *);
+    s32 (*setParam)(struct HSD_Particle *, u8, f32);
 } HSD_psUserFunc;
 
 /* A generator as stored in a particle bank. */
@@ -74,14 +58,12 @@ extern HSD_psFormGroup **psFormBanks[64];
 extern s32 psCmdCounts[64];
 extern HSD_psCmdList **psCmdBanks[64];
 
-extern void *psGenerators;
-
 typedef struct HSD_Generator {
     struct HSD_Generator *next;
     u32 kind;
     f32 random;
     f32 count;
-    void *jobj;
+    HSD_JObj *jobj;
     u16 genLife;
     u16 type;
     u8 bank;
@@ -98,7 +80,7 @@ typedef struct HSD_Generator {
     f32 size;
     f32 radius;
     f32 angle;
-    s32 numChild;
+    u32 numChild;
     HSD_psAppSRT *appsrt;
     HSD_psUserFunc *userfunc;
     u8 pad5C[4];
@@ -132,11 +114,7 @@ typedef struct HSD_Generator {
     } aux;
 } HSD_Generator;
 
-/* The parts of the joint objects the particle code reads. */
-typedef struct psJObj {
-    u8 pad0[0x44];
-    f32 mtx[3][4];
-} psJObj;
+extern HSD_Generator *psGenerators;
 
 static inline f32 gen_fabsf(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
@@ -146,12 +124,12 @@ static inline f32 gen_fabsf(f32 v) {
 u16 psGetNewIDNum(void);
 void psInitGenerators(s32 n);
 void psFreeGenerators(void);
-void *psUnlinkGenerator(void *self, void *prev);
-void psKillGenerator(void *arg0);
+HSD_Generator *psUnlinkGenerator(HSD_Generator *gp, HSD_Generator *prev);
+void psKillGenerator(HSD_Generator *gp);
 void psKillAllGenerators(void);
-f32 psEmitParticles(void *arg);
-void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj);
-void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj);
+f32 psEmitParticles(HSD_Generator *gp);
+HSD_Generator *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj);
+HSD_Generator *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj);
 void psSetCamera(HSD_CObj *cobj);
 
 HSD_Generator *psStartGenerator(s32 linkNo, s32 bank, s32 id);

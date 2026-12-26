@@ -2,27 +2,36 @@
 #define SYSDOLPHIN_BASELIB_PSAPPSRT_H
 
 #include "common.h"
+#include "dolphin/mtx.h"
 
-typedef struct RcObj RcObj;
-struct RcObj {
-    RcObj *next;
-    RcObj *unk4;
-    u8 pad8[0x2A];
-    u16 refs;
-    u8 pad34[0x20];
-    RcObj *appsrt;
-    u8 pad58[0x34];
-    RcObj *unk8C;
-    u8 pad90[0xC];
-    void (*dtor)(RcObj *);
-};
+struct HSD_Generator;
+struct HSD_Particle;
 
-s32 psInitAppSRT(s32 arg0, s32 arg1);
+/* The place, rotation and size a generator and its particles share. */
+typedef struct HSD_psAppSRT {
+    /* 0x00 */ struct HSD_psAppSRT *next;
+    /* 0x04 */ struct HSD_Generator *gp;
+    /* 0x08 */ Vec translate;
+    /* 0x14 */ Quaternion rot;
+    /* 0x24 */ Vec scale;
+    /* 0x30 */ u8 status;
+    /* 0x31 */ u8 frame;
+    /* 0x32 */ u16 usedCount;
+    /* 0x34 */ Mtx mtx;
+    /* 0x64 */ Mtx mmtx;
+    /* 0x94 */ f32 size_x;
+    /* 0x98 */ f32 size_y;
+    /* 0x9C */ void (*freefunc)(struct HSD_psAppSRT *);
+    /* 0xA0 */ u16 idnum;
+    /* 0xA2 */ u8 billboard;
+} HSD_psAppSRT; /* size 0xA4; psInitAppSRT may be given a larger one */
+
+s32 psInitAppSRT(s32 num, s32 size);
 void psFreeAppSRT(void);
-s32 psAddGeneratorAppSRT_begin(void *arg0, s32 arg1);
-s32 psAttachParticleAppSRT(RcObj *arg0, RcObj *arg1);
-s32 psAttachGeneratorAppSRT(RcObj *arg0, RcObj *arg1);
-s32 psRemoveParticleAppSRT(RcObj *arg0);
-s32 psRemoveGeneratorSRT(RcObj *arg0);
+HSD_psAppSRT *psAddGeneratorAppSRT_begin(struct HSD_Generator *gp, s32 status);
+s32 psAttachParticleAppSRT(struct HSD_Particle *pp, HSD_psAppSRT *srt);
+s32 psAttachGeneratorAppSRT(struct HSD_Generator *gp, HSD_psAppSRT *srt);
+s32 psRemoveParticleAppSRT(struct HSD_Particle *pp);
+s32 psRemoveGeneratorSRT(struct HSD_Generator *gp);
 
 #endif

@@ -882,7 +882,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
     u8 *p;
     u8 *m;
     s32 r;
-    u8 *q;
+    HSD_Generator *q;
     p = (u8 *)(arg0 + 1);
     flag = 0;
     t = arg0[0];
@@ -945,33 +945,33 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
     taskSendList(0x10, 0x800, 1);
     if (*(u32 *)((u8 *)dbgOptions + 4) & 0x10) {
         if (flag == 0) {
-            q = (u8 *)psStartGenerator(0, 5, 0);
-            *(f32 *)(q + 8) = -(1.5f * (f32)v + 10.0f);
-            *(f32 *)(q + 0x24) = ((Vec *) &sysWork.workVec[0])->x;
-            *(f32 *)(q + 0x28) = ((Vec *) &sysWork.workVec[0])->y;
-            *(f32 *)(q + 0x2C) = ((Vec *) &sysWork.workVec[0])->z;
-            *(f32 *)(q + 0x30) = ((Vec *) &sysWork.workVec[1])->x;
-            *(f32 *)(q + 0x34) = ((Vec *) &sysWork.workVec[1])->y;
-            *(f32 *)(q + 0x38) = ((Vec *) &sysWork.workVec[1])->z;
+            q = psStartGenerator(0, 5, 0);
+            q->random = -(1.5f * (f32)v + 10.0f);
+            q->pos.x = ((Vec *) &sysWork.workVec[0])->x;
+            q->pos.y = ((Vec *) &sysWork.workVec[0])->y;
+            q->pos.z = ((Vec *) &sysWork.workVec[0])->z;
+            q->vel.x = ((Vec *) &sysWork.workVec[1])->x;
+            q->vel.y = ((Vec *) &sysWork.workVec[1])->y;
+            q->vel.z = ((Vec *) &sysWork.workVec[1])->z;
         } else {
-            q = (u8 *)psStartGenerator(0, 0, 2);
-            *(f32 *)(q + 8) = -(8.0f + (f32)v);
-            *(f32 *)(q + 8) *= 1.8f;
-            *(f32 *)(q + 0x24) = ((Vec *) &sysWork.workVec[0])->x;
-            *(f32 *)(q + 0x28) = ((Vec *) &sysWork.workVec[0])->y;
-            *(f32 *)(q + 0x2C) = ((Vec *) &sysWork.workVec[0])->z;
-            *(f32 *)(q + 0x30) = ((Vec *) &sysWork.workVec[1])->x;
-            *(f32 *)(q + 0x34) = ((Vec *) &sysWork.workVec[1])->y;
-            *(f32 *)(q + 0x38) = ((Vec *) &sysWork.workVec[1])->z;
-            q = (u8 *)psStartGenerator(0, 0, 3);
-            *(f32 *)(q + 8) = -(1.5f * (f32)v + 10.0f);
-            *(f32 *)(q + 8) *= 1.2f;
-            *(f32 *)(q + 0x24) = ((Vec *) &sysWork.workVec[0])->x;
-            *(f32 *)(q + 0x28) = ((Vec *) &sysWork.workVec[0])->y;
-            *(f32 *)(q + 0x2C) = ((Vec *) &sysWork.workVec[0])->z;
-            *(f32 *)(q + 0x30) = ((Vec *) &sysWork.workVec[1])->x;
-            *(f32 *)(q + 0x34) = ((Vec *) &sysWork.workVec[1])->y;
-            *(f32 *)(q + 0x38) = ((Vec *) &sysWork.workVec[1])->z;
+            q = psStartGenerator(0, 0, 2);
+            q->random = -(8.0f + (f32)v);
+            q->random *= 1.8f;
+            q->pos.x = ((Vec *) &sysWork.workVec[0])->x;
+            q->pos.y = ((Vec *) &sysWork.workVec[0])->y;
+            q->pos.z = ((Vec *) &sysWork.workVec[0])->z;
+            q->vel.x = ((Vec *) &sysWork.workVec[1])->x;
+            q->vel.y = ((Vec *) &sysWork.workVec[1])->y;
+            q->vel.z = ((Vec *) &sysWork.workVec[1])->z;
+            q = psStartGenerator(0, 0, 3);
+            q->random = -(1.5f * (f32)v + 10.0f);
+            q->random *= 1.2f;
+            q->pos.x = ((Vec *) &sysWork.workVec[0])->x;
+            q->pos.y = ((Vec *) &sysWork.workVec[0])->y;
+            q->pos.z = ((Vec *) &sysWork.workVec[0])->z;
+            q->vel.x = ((Vec *) &sysWork.workVec[1])->x;
+            q->vel.y = ((Vec *) &sysWork.workVec[1])->y;
+            q->vel.z = ((Vec *) &sysWork.workVec[1])->z;
         }
     }
     switch (t) {
@@ -1068,7 +1068,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     s32 type = args[0];
     s32 sub = args[2];
     HSD_Generator *gen;
-    u8 *srt;
+    HSD_psAppSRT *srt;
     u32 *p = args + 1;
     s32 event;
     if ((*(u32 *)((u8 *)dbgOptions + 4) & 0x18) != 0x18) {
@@ -1142,7 +1142,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
                     n = 7;
                     break;
                 }
-                psSetUserFunc(gen, (s32) parUserFuncs[p[n]]);
+                psSetUserFunc(gen, parUserFuncs[p[n]]);
             }
         }
         n = 0;
@@ -1184,23 +1184,23 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
         appGen = psStartGenerator(0, p[2], p[3]);
         switch (sub) {
         case 0:
-            srt = (u8 *) psAddGeneratorAppSRT_begin(appGen, 1);
+            srt = psAddGeneratorAppSRT_begin(appGen, 1);
             break;
         case 1:
-            srt = (u8 *) psAddGeneratorAppSRT_begin(appGen, 0);
+            srt = psAddGeneratorAppSRT_begin(appGen, 0);
             break;
         case 2:
-            srt = (u8 *) psAddGeneratorAppSRT_begin(appGen, 0);
+            srt = psAddGeneratorAppSRT_begin(appGen, 0);
             break;
         case 3:
-            srt = (u8 *) psAddGeneratorAppSRT_begin(appGen, 1);
+            srt = psAddGeneratorAppSRT_begin(appGen, 1);
             break;
         }
-        *(f32 *)(srt + 8) = *(f32 *)(mtx + 0xC);
-        *(f32 *)(srt + 0xC) = *(f32 *)(mtx + 0x1C);
-        *(f32 *)(srt + 0x10) = *(f32 *)(mtx + 0x2C);
+        srt->translate.x = *(f32 *)(mtx + 0xC);
+        srt->translate.y = *(f32 *)(mtx + 0x1C);
+        srt->translate.z = *(f32 *)(mtx + 0x2C);
         if (sub == 3) {
-            *(f32 *)(srt + 0xC) = *(f32 *)(obj + 0x154);
+            srt->translate.y = *(f32 *)(obj + 0x154);
         }
         if (p[4] != 0) {
             appGen->genLife = p[4];
@@ -1210,9 +1210,9 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
         }
         if (0.0f != *(f32 *)&p[6]) {
             f32 scale = *(f32 *)&p[6];
-            *(f32 *)(srt + 0x24) *= scale;
-            *(f32 *)(srt + 0x28) *= scale;
-            *(f32 *)(srt + 0x2C) *= scale;
+            srt->scale.x *= scale;
+            srt->scale.y *= scale;
+            srt->scale.z *= scale;
         }
         n = 0;
         switch (type) {

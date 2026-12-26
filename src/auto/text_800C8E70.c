@@ -80,8 +80,8 @@ void fxViewControlFree(void *data) {
         }
         n = *(char **)(n + 8);
     }
-    heapFree((Blk **) mainHeap, (Blk *) ((s32) fxViewControlPool));
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, (void *) ((s32) fxViewControlPool));
+    heapFree((Blk **) mainHeap, data);
 }
 
 

@@ -770,7 +770,7 @@ void fxViewDrawTarget(HSD_GObj *unused0, u32 unused1) {
 }
 
 void fxViewCamFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 static f32 fxViewLightShininess = 16.0f;
@@ -952,7 +952,7 @@ s32 fxViewFileUpdate(FileMenu *menu) {
 }
 
 void fxViewFileFree(s32 arg0) {
-    heapFree((Blk **) mainHeap, (Blk *) arg0);
+    heapFree((Blk **) mainHeap, (void *) arg0);
 }
 
 static u8 fxViewUnused[0x98]; /* GUESS: nothing left in the game uses these bytes */
@@ -1553,7 +1553,7 @@ void fxViewModelDraw(HSD_GObj *gobj, u32 pass) {
 
 void fxViewModelFree(s32 *arg0) {
     modelFreeTree((Model *) *arg0);
-    heapFree((Blk **) mainHeap, (Blk *) ((s32)arg0));
+    heapFree((Blk **) mainHeap, (void *) ((s32)arg0));
 }
 
 void fxViewTxgMenu(char *arg0) {
@@ -1593,7 +1593,7 @@ void fn_800C89D8(HSD_GObj *unused0, u32 unused1) {
 }
 
 void fxViewTxgFree(s32 arg0) {
-    heapFree((Blk **) mainHeap, (Blk *) arg0);
+    heapFree((Blk **) mainHeap, (void *) arg0);
 }
 
 void fxViewParticleMenu(char *arg0) {
@@ -1804,7 +1804,7 @@ void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1) {
 }
 
 void fxViewParticleFree(s32 arg0) {
-    heapFree((Blk **) mainHeap, (Blk *) arg0);
+    heapFree((Blk **) mainHeap, (void *) arg0);
 }
 
 /* From here on: not in the game, but their strings are; GUESS: names and code */

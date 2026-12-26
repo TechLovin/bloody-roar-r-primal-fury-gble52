@@ -2,6 +2,7 @@
 #define AUTO_TEXT_8000EBC4_H
 
 #include "common.h"
+#include "sysdolphin/baselib/archive.h"
 #include "sysdolphin/baselib/fog.h"
 #include "sysdolphin/baselib/lobj.h"
 
@@ -26,7 +27,7 @@ typedef struct Asset {
     /* 0x0C */ void *prev;
     /* 0x10 */ void *next;
     /* 0x14 */ char name[0x10];
-    /* 0x24 */ u32 archive;
+    /* 0x24 */ HSD_Archive *archive;
     /* 0x28 */ SceneData *sceneData;
     /* 0x2C */ u32 jcv;
     /* 0x30 */ u32 motion;
@@ -46,7 +47,7 @@ s32 assetGetCount(u32 arg0, u32 arg1);
 void assetCopyName(void *dst, const char *s);
 s32 assetCompareName(const char *entryName, const char *name);
 void *assetLoad(s32 arg0, s32 flags);
-void *assetLoadArchive(s32 a, u32 flags);
+HSD_Archive *assetLoadArchive(s32 a, u32 flags);
 void assetReport(s32 arg0);
 void assetReportArchive(void *data);
 void assetReportScene(SceneData *scene);
@@ -54,7 +55,7 @@ void assetReportMot(void *motion);
 void assetReportPtl(void *particle);
 void *assetAlloc(void *arg0, u32 arg1);
 void *assetLoadFile(void *arg0, u32 arg1);
-void assetFreeArchive(u8 *p);
-void *assetParseArchive(s32 arg0, u32 arg1);
+void assetFreeArchive(HSD_Archive *archive);
+HSD_Archive *assetParseArchive(s32 arg0, u32 arg1);
 
 #endif

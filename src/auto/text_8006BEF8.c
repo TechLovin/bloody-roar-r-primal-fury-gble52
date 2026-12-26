@@ -534,7 +534,7 @@ s32 scrTask(ScrTask *p, s32 flags) {
         p->script.asset = NULL;
         p->script.code = 0;
         if (p->script.threads != NULL) {
-            heapFree((Blk **) mainHeap, (Blk *) ((s32)p->script.threads));
+            heapFree((Blk **) mainHeap, (void *) ((s32)p->script.threads));
         }
         p->script.threads = NULL;
         taskDelete(p);

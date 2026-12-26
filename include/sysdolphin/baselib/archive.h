@@ -3,66 +3,57 @@
 
 #include "common.h"
 
-typedef struct RelocFile {
-    u32 size;
-    u32 n4;
-    u32 n8;
-    u32 nC;
-    u32 n10;
-    u32 pad14[3];
-    u32 data;
-    u32 *reloc_info;
-    u32 public_info;
-    u32 extern_info;
-    u32 symbols;
-    u32 pad34[2];
-    u32 flags;
-    u8 *base;
-} RelocFile;
-typedef struct PoolEnt { s32 id; s32 off; } PoolEnt;
-typedef struct PoolA {
-    u8 pad0[4];
+/* The structs and their names are Melee's. */
+typedef struct HSD_ArchiveHeader {
+    u32 file_size;
     u32 data_size;
-    u8 pad8[8];
-    u32 nb_extern;
-    u8 pad14[0xC];
-    s32 data;
-    u8 pad24[8];
-    PoolEnt *extern_info;
-    s32 symbols;
-} PoolA;
-typedef struct PoolB {
-    u8 pad0[0xC];
-    u32 nb_public;
-    u8 pad10[0x10];
-    s32 data;
-    u8 pad24[4];
-    PoolEnt *public_info;
-    u8 pad2C[4];
-    s32 symbols;
-} PoolB;
-typedef struct Pool9100 {
-    u8 pad0[0xC];
+    u32 nb_reloc;
     u32 nb_public;
     u32 nb_extern;
-    u8 pad14[0xC];
-    s32 data;
-    u8 pad24[4];
-    PoolEnt *public_info;
-    PoolEnt *extern_info;
-    s32 symbols;
-    struct Pool9100 *next;
-    s32 name;
-} Pool9100;
-typedef Pool9100 *(*CreateArchiveFn)(char *, void *);
+    u8 version[4];
+    u32 pad[2];
+} HSD_ArchiveHeader; /* size 0x20 */
 
-void *archiveLoadFile(const char *name);
-s32 HSD_ArchiveParse(RelocFile *f, u8 *data, u32 size);
-s32 HSD_ArchiveGetPublicAddress(PoolB *arg0, s32 arg1);
-s32 HSD_ArchiveGetExtern(PoolA *arg0, s32 arg1);
-void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2);
-void archiveFree(void *arg0);
-void archiveLoadExterns(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, void *ctx);
-void archiveLinkExterns(Pool9100 *arg0, Pool9100 *arg1);
+typedef struct HSD_ArchiveRelocationInfo {
+    u32 offset;
+} HSD_ArchiveRelocationInfo;
+
+/* A symbol the file defines: where it is in the data and where its name is in the symbols. */
+typedef struct HSD_ArchivePublicInfo {
+    u32 offset;
+    u32 symbol;
+} HSD_ArchivePublicInfo;
+
+/* A symbol the file needs from another one. The words to set form a chain, each holding the offset of the next. */
+typedef struct HSD_ArchiveExternInfo {
+    u32 offset;
+    u32 symbol;
+} HSD_ArchiveExternInfo;
+
+typedef struct HSD_Archive {
+    /* 0x00 */ HSD_ArchiveHeader header;
+    /* 0x20 */ u8 *data;
+    /* 0x24 */ HSD_ArchiveRelocationInfo *reloc_info;
+    /* 0x28 */ HSD_ArchivePublicInfo *public_info;
+    /* 0x2C */ HSD_ArchiveExternInfo *extern_info;
+    /* 0x30 */ char *symbols;
+    /* 0x34 */ struct HSD_Archive *next;
+    /* 0x38 */ char *name;
+    /* 0x3C */ u32 flags;
+    /* 0x40 */ void *top_ptr;
+} HSD_Archive; /* size 0x44 */
+
+#define HSD_ARCHIVE_DONT_FREE 1 /* the parts lie in one block that belongs to the caller; the name is a GUESS */
+
+typedef HSD_Archive *(*CreateArchiveFn)(const char *, void *);
+
+HSD_Archive *archiveLoadFile(const char *name);
+s32 HSD_ArchiveParse(HSD_Archive *archive, u8 *src, u32 file_size);
+void *HSD_ArchiveGetPublicAddress(HSD_Archive *archive, const char *symbols);
+char *HSD_ArchiveGetExtern(HSD_Archive *archive, s32 offset);
+void HSD_ArchiveLocateExtern(HSD_Archive *archive, const char *symbols, void *addr);
+void archiveFree(HSD_Archive *archive);
+void archiveLoadExterns(HSD_Archive *archive, HSD_Archive *head, CreateArchiveFn create, void *ctx);
+void archiveLinkExterns(HSD_Archive *archive, HSD_Archive *head);
 
 #endif

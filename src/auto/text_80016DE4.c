@@ -149,7 +149,7 @@ ColSet *colSetCreateIn(s32 arg0, ColList *arg1) {
 
 void colSetFree(ColSet *arg0, ColList *arg1) {
     unlink_node(arg0, &arg1->count);
-    heapFree((Blk **) mainHeap, (Blk *) arg0);
+    heapFree((Blk **) mainHeap, arg0);
 }
 
 void colSetEnable(ColSet *set, s32 mode) {

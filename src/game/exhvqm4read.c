@@ -232,7 +232,7 @@ s32 hvqmReadStop(OSThread *thread) {
     }
     OSCancelThread(thread);
     DVDClose(hvqmReadFile);
-    heapFree((Blk **) mainHeap, (Blk *) hvqmReadBuffer);
+    heapFree((Blk **) mainHeap, hvqmReadBuffer);
     hvqmReadBlocks = 0;
     hvqmReadBuffer = 0;
     hvqmReadFile = 0;
@@ -260,7 +260,7 @@ OSThread *hvqmReadStart(MoviePlayer *player, char *name, s32 blockSize, s32 bloc
     hvqmReadFile = (DVDFileInfo *) ((u8 *) hvqmReadBlocks + ROUND_UP_32(blockCount * sizeof(MovieReadBlock)));
     strcpy(hvqmReadName, name);
     if (DVDOpen(name, hvqmReadFile) == 0) {
-        heapFree((Blk **) mainHeap, (Blk *) hvqmReadBuffer);
+        heapFree((Blk **) mainHeap, hvqmReadBuffer);
         hvqmReadFile = 0;
         hvqmReadBlocks = 0;
         hvqmReadBuffer = 0;
@@ -271,7 +271,7 @@ OSThread *hvqmReadStart(MoviePlayer *player, char *name, s32 blockSize, s32 bloc
     player->readLoopNo = 0;
     hvqmReadStatus = 0;
     if (OSCreateThread((OSThread *) hvqmReadOSThread, (void *(*)(void *)) hvqmReadThread, name, hvqmReadStack + sizeof(hvqmReadStack), sizeof(hvqmReadStack), 8, 1) == 0) {
-        heapFree((Blk **) mainHeap, (Blk *) hvqmReadBuffer);
+        heapFree((Blk **) mainHeap, hvqmReadBuffer);
         hvqmReadFile = 0;
         hvqmReadBlocks = 0;
         hvqmReadBuffer = 0;

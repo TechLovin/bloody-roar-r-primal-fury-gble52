@@ -71,7 +71,7 @@ u32 *scrOpHeap(Script *script, ScrThread *thread, u32 *p) {
     case 4:
         p = scrGetOperand(script, thread, &a, p);
         if (*a != 0) {
-            heapFree((Blk **) mainHeap, (Blk *) *a);
+            heapFree((Blk **) mainHeap, (void *) *a);
         }
         break;
     case 5:

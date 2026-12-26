@@ -73,110 +73,77 @@ static inline f32 absf(f32 x) {
     return x;
 }
 
-void calcTornadoLastPos(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+void calcTornadoLastPos(HSD_Particle *pp, f32 *x, f32 *y, f32 *z) {
     f32 dz, mag, sx, dy, c0, c1, s0, s1, b, t5, t6;
-    u8 *p;
+    HSD_Generator *gp;
 
-    p = *(u8 **)(arg0 + 0x88);
-    if (p == NULL) {
-        *arg1 = *(f32 *)(arg0 + 0x40);
-        *arg2 = *(f32 *)(arg0 + 0x44);
-        *arg3 = *(f32 *)(arg0 + 0x48);
+    gp = pp->gen;
+    if (gp == NULL) {
+        *x = pp->pos.x;
+        *y = pp->pos.y;
+        *z = pp->pos.z;
         return;
     }
-    c0 = sin(*(f32 *)(arg0 + 0x38));
-    c1 = sin(*(f32 *)(arg0 + 0x3C));
-    s0 = cos(*(f32 *)(arg0 + 0x38));
-    s1 = cos(*(f32 *)(arg0 + 0x3C));
-    dz = *(f32 *)(arg0 + 0x34) - *(f32 *)(p + 0x60);
-    dy = *(f32 *)(arg0 + 0x2C) - *(f32 *)(p + 0x3C);
-    mag = absf(*(f32 *)(p + 0x48));
-    mag += dz * tanf(absf(*(f32 *)(p + 0x4C)));
-    mag *= *(f32 *)(arg0 + 0x30);
+    c0 = sin(pp->grav);
+    c1 = sin(pp->fric);
+    s0 = cos(pp->grav);
+    s1 = cos(pp->fric);
+    dz = pp->vel.z - gp->aux.tornado.velZ;
+    dy = pp->vel.x - gp->grav;
+    mag = absf(gp->radius);
+    mag += dz * tanf(absf(gp->angle));
+    mag *= pp->vel.y;
     sx = mag * cos(dy);
     t6 = mag * sin(dy);
     t5 = -sx;
     b = (c1 * (t5 * c0)) + (t6 * s0);
-    *arg1 = *(f32 *)(p + 0x24) + ((sx * s1) + (dz * c1));
-    *arg2 = *(f32 *)(p + 0x28) + ((s1 * (dz * c0)) + b);
-    *arg3 = *(f32 *)(p + 0x2C) + ((s1 * (dz * s0)) + ((c1 * (t5 * s0)) - (t6 * c0)));
+    *x = gp->pos.x + ((sx * s1) + (dz * c1));
+    *y = gp->pos.y + ((s1 * (dz * c0)) + b);
+    *z = gp->pos.z + ((s1 * (dz * s0)) + ((c1 * (t5 * s0)) - (t6 * c0)));
 }
 
-void getColorPrimEnv(u8 *arg0, u8 *arg1, u8 *arg2) {
-    u16 d0 = *(u16 *)(arg0 + 0xE);
-    if (d0 != 0) {
+void getColorPrimEnv(HSD_Particle *pp, GXColor *prim, GXColor *env) {
+    if (pp->primColCount != 0) {
         u8 a;
-        s32 t = (s32)(*(u16 *)(arg0 + 0x68) << 16) / (s32)d0;
-        a = arg0[0x6C]; arg1[0] = ((a << 16) + t * (arg0[0x12] - a)) >> 16;
-        a = arg0[0x6D]; arg1[1] = ((a << 16) + t * (arg0[0x13] - a)) >> 16;
-        a = arg0[0x6E]; arg1[2] = ((a << 16) + t * (arg0[0x14] - a)) >> 16;
-        a = arg0[0x6F]; arg1[3] = ((a << 16) + t * (arg0[0x15] - a)) >> 16;
+        s32 t = (pp->primColRemain << 16) / pp->primColCount;
+        a = pp->primColTarget.r; prim->r = ((a << 16) + t * (pp->primCol.r - a)) >> 16;
+        a = pp->primColTarget.g; prim->g = ((a << 16) + t * (pp->primCol.g - a)) >> 16;
+        a = pp->primColTarget.b; prim->b = ((a << 16) + t * (pp->primCol.b - a)) >> 16;
+        a = pp->primColTarget.a; prim->a = ((a << 16) + t * (pp->primCol.a - a)) >> 16;
     } else {
-        *(u32 *)arg1 = *(u32 *)(arg0 + 0x12);
+        *prim = pp->primCol;
     }
-    {
-        u16 d1 = *(u16 *)(arg0 + 0x10);
-        if (d1 != 0) {
-            u8 a;
-            s32 t = (s32)(*(u16 *)(arg0 + 0x6A) << 16) / (s32)d1;
-            a = arg0[0x70]; arg2[0] = ((a << 16) + t * (arg0[0x16] - a)) >> 16;
-            a = arg0[0x71]; arg2[1] = ((a << 16) + t * (arg0[0x17] - a)) >> 16;
-            a = arg0[0x72]; arg2[2] = ((a << 16) + t * (arg0[0x18] - a)) >> 16;
-            a = arg0[0x73]; arg2[3] = ((a << 16) + t * (arg0[0x19] - a)) >> 16;
-        } else {
-            *(u32 *)arg2 = *(u32 *)(arg0 + 0x16);
-        }
+    if (pp->envColCount != 0) {
+        u8 a;
+        s32 t = (pp->envColRemain << 16) / pp->envColCount;
+        a = pp->envColTarget.r; env->r = ((a << 16) + t * (pp->envCol.r - a)) >> 16;
+        a = pp->envColTarget.g; env->g = ((a << 16) + t * (pp->envCol.g - a)) >> 16;
+        a = pp->envColTarget.b; env->b = ((a << 16) + t * (pp->envCol.b - a)) >> 16;
+        a = pp->envColTarget.a; env->a = ((a << 16) + t * (pp->envCol.a - a)) >> 16;
+    } else {
+        *env = pp->envCol;
     }
 }
 
-void getColorMatAmb(void *arg0, void *arg1, void *arg2) {
-    s32 temp_r0;
-    s32 temp_r0_3;
-    s32 temp_r6_2;
-    s32 temp_r9;
-    u16 temp_r6;
-    u16 temp_r7;
-    u8 temp_r0_2;
-    u8 temp_r0_4;
-    u8 temp_r4;
-    u8 temp_r7_2;
-    u8 temp_r7_3;
-    u8 temp_r8;
-
-    temp_r7 = M2C_FIELD(arg0, u16 *, 0x5A);
-    if (temp_r7 != 0) {
-        temp_r8 = M2C_FIELD(arg0, u8 *, 0x80);
-        temp_r9 = (s32) (M2C_FIELD(arg0, u16 *, 0x74) << 0x10) / (s32) temp_r7;
-        temp_r0 = (s32) ((temp_r8 << 0x10) + (temp_r9 * (M2C_FIELD(arg0, u8 *, 0x7C) - temp_r8))) >> 0x10;
-        M2C_FIELD(arg1, u8 *, 2) = (u8) temp_r0;
-        M2C_FIELD(arg1, u8 *, 1) = (u8) temp_r0;
-        M2C_FIELD(arg1, u8 *, 0) = (u8) temp_r0;
-        temp_r7_2 = M2C_FIELD(arg0, u8 *, 0x81);
-        M2C_FIELD(arg1, u8 *, 3) = (u8) ((s32) ((temp_r7_2 << 0x10) + (temp_r9 * (M2C_FIELD(arg0, u8 *, 0x7D) - temp_r7_2))) >> 0x10);
+void getColorMatAmb(HSD_Particle *pp, GXColor *mat, GXColor *amb) {
+    if (pp->matColCount != 0) {
+        u8 a;
+        s32 t = (pp->matColRemain << 16) / pp->matColCount;
+        a = pp->matRGBTarget; mat->r = mat->g = mat->b = ((a << 16) + t * (pp->matRGB - a)) >> 16;
+        a = pp->matATarget; mat->a = ((a << 16) + t * (pp->matA - a)) >> 16;
     } else {
-        temp_r0_2 = M2C_FIELD(arg0, u8 *, 0x7C);
-        M2C_FIELD(arg1, u8 *, 2) = temp_r0_2;
-        M2C_FIELD(arg1, u8 *, 1) = temp_r0_2;
-        M2C_FIELD(arg1, u8 *, 0) = temp_r0_2;
-        M2C_FIELD(arg1, u8 *, 3) = (u8) M2C_FIELD(arg0, u8 *, 0x7D);
+        mat->r = mat->g = mat->b = pp->matRGB;
+        mat->a = pp->matA;
     }
-    temp_r6 = M2C_FIELD(arg0, u16 *, 0x5C);
-    if (temp_r6 != 0) {
-        temp_r7_3 = M2C_FIELD(arg0, u8 *, 0x82);
-        temp_r6_2 = (s32) (M2C_FIELD(arg0, u16 *, 0x76) << 0x10) / (s32) temp_r6;
-        temp_r0_3 = (s32) ((temp_r7_3 << 0x10) + (temp_r6_2 * (M2C_FIELD(arg0, u8 *, 0x7E) - temp_r7_3))) >> 0x10;
-        M2C_FIELD(arg2, u8 *, 2) = (u8) temp_r0_3;
-        M2C_FIELD(arg2, u8 *, 1) = (u8) temp_r0_3;
-        M2C_FIELD(arg2, u8 *, 0) = (u8) temp_r0_3;
-        temp_r4 = M2C_FIELD(arg0, u8 *, 0x83);
-        M2C_FIELD(arg2, u8 *, 3) = (u8) ((s32) ((temp_r4 << 0x10) + (temp_r6_2 * (M2C_FIELD(arg0, u8 *, 0x7F) - temp_r4))) >> 0x10);
-        return;
+    if (pp->ambColCount != 0) {
+        u8 a;
+        s32 t = (pp->ambColRemain << 16) / pp->ambColCount;
+        a = pp->ambRGBTarget; amb->r = amb->g = amb->b = ((a << 16) + t * (pp->ambRGB - a)) >> 16;
+        a = pp->ambATarget; amb->a = ((a << 16) + t * (pp->ambA - a)) >> 16;
+    } else {
+        amb->r = amb->g = amb->b = pp->ambRGB;
+        amb->a = pp->ambA;
     }
-    temp_r0_4 = M2C_FIELD(arg0, u8 *, 0x7E);
-    M2C_FIELD(arg2, u8 *, 2) = temp_r0_4;
-    M2C_FIELD(arg2, u8 *, 1) = temp_r0_4;
-    M2C_FIELD(arg2, u8 *, 0) = temp_r0_4;
-    M2C_FIELD(arg2, u8 *, 3) = (u8) M2C_FIELD(arg0, u8 *, 0x7F);
 }
 
 typedef struct MtxCopy {
@@ -195,35 +162,6 @@ typedef struct HSD_psTexObj {
     GXTexObj obj;
     HSD_Tlut tlut;
 } HSD_psTexObj;
-
-typedef struct HSD_Particle {
-    struct HSD_Particle *next;
-    u32 kind;
-    u8 bank;
-    u8 texGroup;
-    u8 poseNum;
-    u8 palNum;
-    u8 padC[0x20];
-    Vec vel;
-    u8 pad38[8];
-    Vec pos;
-    f32 size;
-    f32 rotate;
-    u16 aCmpCount;
-    u8 aCmpMode;
-    u8 aCmpParam1;
-    u8 aCmpParam2;
-    u8 pad59[0x1F];
-    u16 aCmpRemain;
-    u8 aCmpParam1Target;
-    u8 aCmpParam2Target;
-    u8 pad7C[8];
-    f32 trail;
-    void *gen;
-    HSD_psAppSRT *appsrt;
-} HSD_Particle;
-
-
 
 static Mtx viewMtx;
 static Mtx viewInv;
@@ -286,7 +224,7 @@ static inline void getVtxColor(HSD_Particle *p, GXColor *color) {
     switch ((s32) (p->kind & 0x80000080)) {
     case 0:
     case 0x80000000:
-        getColorPrimEnv((u8 *) p, (u8 *) color, (u8 *) &env);
+        getColorPrimEnv(p, color, &env);
         break;
     case 0x80:
     case 0x80000080:
@@ -317,7 +255,7 @@ static inline void psMakeMtxSRT(Mtx mtx, Vec *scale, Vec *rot, Vec *translate) {
 #define UPDATE_APPSRT(p, tmp, scl)                                                                          \
     {                                                                                                       \
         if ((p)->appsrt->status != 2) {                                                                     \
-                          psMakeMtxSRT((p)->appsrt->mtx, &(p)->appsrt->scale, (Vec *) (p)->appsrt->rot, &(p)->appsrt->translate);     \
+                          psMakeMtxSRT((p)->appsrt->mtx, &(p)->appsrt->scale, (Vec *) &(p)->appsrt->rot, &(p)->appsrt->translate);     \
         }                                                                                                   \
         if ((p)->appsrt->status == 1) {                                                                     \
             (p)->appsrt->status = 2;                                                                        \
@@ -353,7 +291,7 @@ static inline void setupChanColor(HSD_Particle *p) {
         if (p->kind & 0x80) {
             prim.r = prim.g = prim.b = 0xFF;
         } else {
-            getColorPrimEnv((u8 *) p, (u8 *) &prim, (u8 *) &mat);
+            getColorPrimEnv(p, &prim, &mat);
             amb.r = (amb.r * prim.r) >> 8;
             amb.g = (amb.g * prim.g) >> 8;
             amb.b = (amb.b * prim.b) >> 8;
@@ -381,7 +319,7 @@ static inline void setupTevColor(HSD_Particle *p) {
     GXColor mat;
     GXColor amb;
 
-    getColorPrimEnv((u8 *) p, (u8 *) &prim, (u8 *) &env);
+    getColorPrimEnv(p, &prim, &env);
     if ((p->kind & 0x80) || (!(p->kind & 0x80000000) && !(p->kind & 0x100000))) {
         if (COLOR_NE(psTevColor0, prim)) {
             psTevColor0 = prim;
@@ -437,7 +375,7 @@ static inline void dispPointAppSRT(HSD_Particle *p) {
     y = p->appsrt->mmtx[1][0] * p->pos.x + p->appsrt->mmtx[1][1] * p->pos.y + p->appsrt->mmtx[1][2] * p->pos.z + p->appsrt->mmtx[1][3];
     z = p->appsrt->mmtx[2][0] * p->pos.x + p->appsrt->mmtx[2][1] * p->pos.y + p->appsrt->mmtx[2][2] * p->pos.z + p->appsrt->mmtx[2][3];
     if (p->kind & 4) {
-        calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
+        calcTornadoLastPos(p, &lx, &ly, &lz);
         px = p->appsrt->mmtx[0][0] * lx + p->appsrt->mmtx[0][1] * ly + p->appsrt->mmtx[0][2] * lz + p->appsrt->mmtx[0][3];
         py = p->appsrt->mmtx[1][0] * lx + p->appsrt->mmtx[1][1] * ly + p->appsrt->mmtx[1][2] * lz + p->appsrt->mmtx[1][3];
         pz = p->appsrt->mmtx[2][0] * lx + p->appsrt->mmtx[2][1] * ly + p->appsrt->mmtx[2][2] * lz + p->appsrt->mmtx[2][3];
@@ -507,7 +445,7 @@ static inline void dispPoint(HSD_Particle *p) {
           size = p->size > 42.5 ? 255.0f : 6.0f * p->size;
           setLineWidth(size);
         if (p->kind & 4) {
-            calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
+            calcTornadoLastPos(p, &lx, &ly, &lz);
         } else {
             lx = p->pos.x - p->vel.x;
             ly = p->pos.y - p->vel.y;
@@ -578,7 +516,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
     y = m[1][0] * p->pos.x + m[1][1] * p->pos.y + m[1][2] * p->pos.z + m[1][3];
     z = m[2][0] * p->pos.x + m[2][1] * p->pos.y + m[2][2] * p->pos.z + m[2][3];
     if (p->kind & 4) {
-        calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
+        calcTornadoLastPos(p, &lx, &ly, &lz);
                   px = m[0][0] * lx + m[0][1] * ly + m[0][2] * lz + m[0][3];
           py = m[1][0] * lx + m[1][1] * ly + m[1][2] * lz + m[1][3];
           pz = m[2][0] * lx + m[2][1] * ly + m[2][2] * lz + m[2][3];
@@ -616,7 +554,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
                   f32 lx, ly, lz;
                 f32 lw, w;
               if (p->kind & 4) {
-                calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
+                calcTornadoLastPos(p, &lx, &ly, &lz);
             } else {
                 lx = p->pos.x - p->vel.x;
                 ly = p->pos.y - p->vel.y;
@@ -644,7 +582,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
               pm[1][1] = projection[3] * p->appsrt->mmtx[1][1] + projection[4];
               pm[1][2] = projection[3] * p->appsrt->mmtx[1][2] + projection[4];
               if (p->kind & 4) {
-                  calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
+                  calcTornadoLastPos(p, &lx, &ly, &lz);
                   dx = pm[0][0] * (p->pos.x - lx) + pm[0][1] * (p->pos.y - ly) + pm[0][2] * (p->pos.z - lz);
                   dy = pm[1][0] * (p->pos.x - lx) + pm[1][1] * (p->pos.y - ly) + pm[1][2] * (p->pos.z - lz);
               } else {
@@ -877,7 +815,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
                           f32 lx, ly, lz;
             f32 lw, w;
             if (p->kind & 4) {
-                calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
+                calcTornadoLastPos(p, &lx, &ly, &lz);
             } else {
                 lx = p->pos.x - p->vel.x;
                 ly = p->pos.y - p->vel.y;
@@ -890,7 +828,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
 
         } else if (p->kind & 4) {
             f32 lx, ly, lz;
-            calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
+            calcTornadoLastPos(p, &lx, &ly, &lz);
             dx = projView[0][0] * (p->pos.x - lx) + projView[0][1] * (p->pos.y - ly) + projView[0][2] * (p->pos.z - lz);
             dy = projView[1][0] * (p->pos.x - lx) + projView[1][1] * (p->pos.y - ly) + projView[1][2] * (p->pos.z - lz);
         } else {
@@ -942,7 +880,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
         GXColor color;
         f32 lx, ly, lz;
         if (p->kind & 4) {
-            calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
+            calcTornadoLastPos(p, &lx, &ly, &lz);
         } else {
             lx = x - p->vel.x;
             ly = y - p->vel.y;
@@ -1140,7 +1078,7 @@ void psDispParticles(int arg0, unsigned int arg1) {
         if (!(arg0 & (1 << i))) {
             continue;
         }
-        particleSort(i, (SortNode **) &head, (SortNode **) &tail);
+        particleSort(i, &head, &tail);
         switch (arg1) {
         case 1:
             p = head;

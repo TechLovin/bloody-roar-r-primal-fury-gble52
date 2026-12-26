@@ -5,35 +5,22 @@
 #include "sysdolphin/baselib/psappsrt.h"
 
 
-typedef struct PoolObj {
-    struct PoolObj *next;
-    s32 gp;
-    f32 transX, transY, transZ, rotX, rotY, rotZ, unk20, scaleX, scaleY, scaleZ;
-    u8 unk30;
-    u8 unk31;
-    s16 refs;
-    u8 pad34[0x68];
-    s32 freefunc;
-    s16 idnum;
-    u8 unkA2;
-} PoolObj;
-
-static void *psAppSRTFree;
+static HSD_psAppSRT *psAppSRTFree;
 static u16 psAppSRTSize;
 
-s32 psInitAppSRT(s32 arg0, s32 arg1) {
+s32 psInitAppSRT(s32 num, s32 size) {
     s32 n = 0;
-    PoolObj *p;
+    HSD_psAppSRT *p;
     psAppSRTCount = 0;
     psAppSRTPeak = 0;
-    psAppSRTSize = arg1;
+    psAppSRTSize = size;
     psAppSRTFree = NULL;
-    while (n < arg0) {
-        p = (PoolObj *)HSD_MemAlloc(arg1);
+    while (n < num) {
+        p = (HSD_psAppSRT *)HSD_MemAlloc(size);
         if (p == NULL) {
             return n;
         }
-        memset(p, 0, arg1);
+        memset(p, 0, size);
         n++;
         p->next = psAppSRTFree;
         psAppSRTFree = p;
@@ -42,20 +29,19 @@ s32 psInitAppSRT(s32 arg0, s32 arg1) {
 }
 
 void psFreeAppSRT(void) {
-    PoolObj *p = psAppSRTFree;
+    HSD_psAppSRT *p = psAppSRTFree;
     while (p != NULL) {
-        PoolObj *next = p->next;
+        HSD_psAppSRT *next = p->next;
         HSD_Free(p);
         p = next;
     }
     psAppSRTFree = NULL;
 }
 
-PoolObj *psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
-    PoolObj *p;
-    f32 v;
+HSD_psAppSRT *psAddGeneratorAppSRT(s32 status, u16 idnum) {
+    HSD_psAppSRT *p;
     if (psAppSRTFree == NULL) {
-        psAppSRTFree = (void *)HSD_MemAlloc(psAppSRTSize);
+        psAppSRTFree = (HSD_psAppSRT *) HSD_MemAlloc(psAppSRTSize);
         if (psAppSRTFree != NULL) {
             memset(psAppSRTFree, 0, psAppSRTSize);
         }
@@ -64,17 +50,16 @@ PoolObj *psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
     if (p != NULL) {
         psAppSRTFree = p->next;
         p->next = NULL;
-        p->refs = 1;
-        p->unk31 = 0;
-        p->unk30 = arg0;
-        v = 0.0f;
-        p->transX = p->transY = p->transZ = v;
-        p->rotX = p->rotY = p->rotZ = v;
-        p->scaleX = p->scaleY = p->scaleZ = 1.0f;
-        p->freefunc = 0;
-        p->unkA2 = 0;
-        p->gp = 0;
-        p->idnum = arg1;
+        p->usedCount = 1;
+        p->frame = 0;
+        p->status = status;
+        p->translate.x = p->translate.y = p->translate.z = 0.0f;
+        p->rot.x = p->rot.y = p->rot.z = 0.0f;
+        p->scale.x = p->scale.y = p->scale.z = 1.0f;
+        p->freefunc = NULL;
+        p->billboard = 0;
+        p->gp = NULL;
+        p->idnum = idnum;
         psAppSRTCount += 1;
         if (psAppSRTCount > psAppSRTPeak) {
             psAppSRTPeak = psAppSRTCount;
@@ -83,64 +68,63 @@ PoolObj *psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
     return p;
 }
 
-s32 psAddGeneratorAppSRT_begin(void *arg0, s32 arg1) {
-    s32 psAddGeneratorAppSRT(s32, u16);
-    M2C_FIELD(arg0, s32 *, 0x54) = psAddGeneratorAppSRT(arg1, M2C_FIELD(arg0, u16 *, 0x1C));
+HSD_psAppSRT *psAddGeneratorAppSRT_begin(HSD_Generator *gp, s32 status) {
+    gp->appsrt = psAddGeneratorAppSRT(status, gp->idnum);
 }
 
-s32 psAttachParticleAppSRT(RcObj *arg0, RcObj *arg1) {
-    if ((arg1 == NULL) || (arg0 == NULL) || (arg0->unk8C != NULL)) {
+s32 psAttachParticleAppSRT(HSD_Particle *pp, HSD_psAppSRT *srt) {
+    if ((srt == NULL) || (pp == NULL) || (pp->appsrt != NULL)) {
         return -1;
     }
-    arg0->unk8C = arg1;
-    return ++arg1->refs;
+    pp->appsrt = srt;
+    return ++srt->usedCount;
 }
 
-s32 psAttachGeneratorAppSRT(RcObj *arg0, RcObj *arg1) {
-    if ((arg1 == NULL) || (arg0 == NULL) || (arg0->appsrt != NULL)) {
+s32 psAttachGeneratorAppSRT(HSD_Generator *gp, HSD_psAppSRT *srt) {
+    if ((srt == NULL) || (gp == NULL) || (gp->appsrt != NULL)) {
         return -1;
     }
-    arg0->appsrt = arg1;
-    return ++arg1->refs;
+    gp->appsrt = srt;
+    return ++srt->usedCount;
 }
 
-s32 psRemoveParticleAppSRT(RcObj *arg0) {
-    RcObj *p;
+s32 psRemoveParticleAppSRT(HSD_Particle *pp) {
+    HSD_psAppSRT *p;
     u32 r;
-    if (arg0->unk8C == NULL) {
+    if (pp->appsrt == NULL) {
         return -1;
     }
-    r = --arg0->unk8C->refs;
+    r = --pp->appsrt->usedCount;
     if (r == 0) {
-        if ((p = arg0->unk8C)->dtor != NULL) {
-            p->dtor(p);
+        if ((p = pp->appsrt)->freefunc != NULL) {
+            p->freefunc(p);
         }
         p->next = psAppSRTFree;
         psAppSRTFree = p;
         psAppSRTCount -= 1;
     }
-    arg0->unk8C = NULL;
+    pp->appsrt = NULL;
     return r;
 }
 
-s32 psRemoveGeneratorSRT(RcObj *arg0) {
-    RcObj *p;
+s32 psRemoveGeneratorSRT(HSD_Generator *gp) {
+    HSD_psAppSRT *p;
     u32 r;
-    if (arg0->appsrt == NULL) {
+    if (gp->appsrt == NULL) {
         return -1;
     }
-    if (arg0->appsrt->unk4 == arg0) {
-        arg0->appsrt->unk4 = NULL;
+    if (gp->appsrt->gp == gp) {
+        gp->appsrt->gp = NULL;
     }
-    r = --arg0->appsrt->refs;
+    r = --gp->appsrt->usedCount;
     if (r == 0) {
-        if ((p = arg0->appsrt)->dtor != NULL) {
-            p->dtor(p);
+        if ((p = gp->appsrt)->freefunc != NULL) {
+            p->freefunc(p);
         }
         p->next = psAppSRTFree;
         psAppSRTFree = p;
         psAppSRTCount -= 1;
     }
-    arg0->appsrt = NULL;
+    gp->appsrt = NULL;
     return r;
 }

@@ -186,8 +186,8 @@ static inline void stopMovieAudio(void) {
 
     sndStreamFree(movieStreamLeft);
     sndStreamFree(movieStreamRight);
-    heapFree((Blk **) mainHeap, (Blk *) movieBufferLeft);
-    heapFree((Blk **) mainHeap, (Blk *) movieBufferRight);
+    heapFree((Blk **) mainHeap, (void *) movieBufferLeft);
+    heapFree((Blk **) mainHeap, (void *) movieBufferRight);
     ints = OSDisableInterrupts();
     AIRegisterDMACallback(movieOldDMACallback);
     OSRestoreInterrupts(ints);
@@ -626,8 +626,8 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
     case 0xF0:
         sndStreamFree(movieStreamLeft);
         sndStreamFree(movieStreamRight);
-        heapFree((Blk **) mainHeap, (Blk *) movieBufferLeft);
-        heapFree((Blk **) mainHeap, (Blk *) movieBufferRight);
+        heapFree((Blk **) mainHeap, (void *) movieBufferLeft);
+        heapFree((Blk **) mainHeap, (void *) movieBufferRight);
         gf = (u32 *)OSDisableInterrupts();
         AIRegisterDMACallback(movieOldDMACallback);
         OSRestoreInterrupts((u32)gf);
@@ -635,11 +635,11 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         seSetVolume(-1);
         HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) padRetraceCallback);
         if (movieFrameBuffers[0] != 0) {
-            heapFree((Blk **) mainHeap, (Blk *) movieFrameBuffers[0]);
+            heapFree((Blk **) mainHeap, (void *) movieFrameBuffers[0]);
             movieFrameBuffers[0] = 0;
         }
         if (movieFrameBuffers[1] != 0) {
-            heapFree((Blk **) mainHeap, (Blk *) movieFrameBuffers[1]);
+            heapFree((Blk **) mainHeap, (void *) movieFrameBuffers[1]);
             movieFrameBuffers[1] = 0;
         }
         hvqmClose();

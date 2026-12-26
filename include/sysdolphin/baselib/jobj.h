@@ -91,7 +91,7 @@ typedef struct HSD_JObjInfo {
 
 /* type is 0 for the first joint, 1 for a first child and 2 for the others. */
 typedef void (*HSD_JObjWalkTreeCallback)(HSD_JObj *jobj, void *arg, s32 type);
-typedef void *(*HSD_JObjDPtclCallback)(s32 linkNo, s32 bank, s32 id, HSD_JObj *jobj);
+typedef struct HSD_Generator *(*HSD_JObjDPtclCallback)(s32 linkNo, s32 bank, s32 id, HSD_JObj *jobj);
 typedef void (*HSD_JObjPtclTargetCallback)(HSD_JObj *jobj, s32 id);
 typedef void (*HSD_JObjSoundCallback)(s32 id);
 

@@ -142,7 +142,7 @@ s32 aramFileLoad(s32 arg0, s32 arg1) {
         return 0;
     }
     res = aramFileAdd((const char *) arg0, (void *) blk, heapGetBlockSize(mainHeap, blk), arg1);
-    heapFree((Blk **) mainHeap, (Blk *) blk);
+    heapFree((Blk **) mainHeap, (void *) blk);
     return res;
 }
 

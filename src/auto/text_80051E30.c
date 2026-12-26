@@ -284,7 +284,7 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
     case 0xF1:
         selectCamFree();
         selectLightFree();
-        heapFree((Blk **) mainHeap, (Blk *) ((s32)gameWork.fight));
+        heapFree((Blk **) mainHeap, (void *) ((s32)gameWork.fight));
         taskDelete(loader);
         break;
     }

@@ -26,31 +26,29 @@
 #include "string.h"
 
 
-typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
-typedef struct ParVec { f32 x, y, z; } ParVec;
-typedef struct FollowEnt { s32 time; f32 (*mtx)[4]; ParVec pos; } FollowEnt;
-typedef struct Obj88 { u8 pad[0x10]; u8 *m10; } Obj88;
-typedef struct Obj90 { u8 pad0[0x20]; u8 *m20; u8 pad24[6]; u16 m2A; u8 pad2C[0x14]; ParVec pos; u8 pad4C[0x3C]; Obj88 *m88; u8 pad8c[4]; PoolEnt *m90; } Obj90;
-typedef struct BndA { u8 p0[0x30]; f32 f30; u8 p34[0x10]; f32 f44; } BndA;
-typedef struct BndD { u8 p0[0x28]; f32 *f28; } BndD;
-typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; u8 p8c[4]; f32 *f90; } BndC;
+/* what a particle needs to follow its generator's joint, from parFollowPool */
+typedef struct ParFollow {
+    /* 0x00 */ s32 life; /* the particle's life at the start */
+    /* 0x04 */ f32 (*mtx)[4];
+    /* 0x08 */ Vec pos;
+} ParFollow; /* size 0x14 */
 typedef struct { int pad; int state; } St588;
 static s32 parActive;
 static s32 *parTaskWork;
 
-s32 parFollowInit(Obj90 *arg0);
-s32 parFollowFree(Obj90 *arg0);
-s32 parFollowSet(BndC *a, u8 idx, f32 val);
-s32 parUseJoint(BndC *a);
-s32 parBounceGround1(BndA *a);
-s32 parBounceGround2(BndA *a);
-s32 parFollow(Obj90 *arg0);
-s32 parSplash(f32 *arg0);
+s32 parFollowInit(HSD_Particle *pp);
+s32 parFollowFree(HSD_Particle *pp);
+s32 parFollowSet(HSD_Particle *pp, u8 idx, f32 val);
+s32 parSetFloor(HSD_Particle *pp);
+s32 parBounceGround1(HSD_Particle *pp);
+s32 parBounceGround2(HSD_Particle *pp);
+s32 parFollow(HSD_Particle *pp);
+s32 parSplash(HSD_Particle *pp);
 
-static ParUserFuncs parFollowFuncs = {parFollowInit, parFollowFree, (s32 (*)()) parFollowSet};
-static ParUserFuncs parUseJointFuncs = {parUseJoint, NULL, NULL};
-ParUserFuncs *parUserFuncs[] = {&parFollowFuncs, &parUseJointFuncs};
-static s32 (*parCallbackTable[4])() = {parBounceGround1, parBounceGround2, parFollow, parSplash};
+static HSD_psUserFunc parFollowFuncs = {parFollowInit, parFollowFree, parFollowSet};
+static HSD_psUserFunc parFloorFuncs = {parSetFloor, NULL, NULL};
+HSD_psUserFunc *parUserFuncs[] = {&parFollowFuncs, &parFloorFuncs};
+static s32 (*parCallbackTable[4])(HSD_Particle *) = {parBounceGround1, parBounceGround2, parFollow, parSplash};
 
 /* not in the game, but its strings are; GUESS: name and code */
 void parLoad(void *ptl, void *txg, void *ref) {
@@ -70,8 +68,8 @@ void parInit(s32 arg0, s32 arg1, s32 arg2) {
     parActive = 1;
     psInit(arg0);
     psInitGenerators(arg1);
-    psInitAppSRT(arg2, 0xA4);
-    psSetCallbackTable((s32) parCallbackTable);
+    psInitAppSRT(arg2, sizeof(HSD_psAppSRT));
+    psSetCallbackTable(parCallbackTable);
     HSD_JObjSetSPtclCallback(psStartGeneratorJObjDelayed);
     HSD_JObjSetDPtclCallback(psStartGeneratorJObj);
     jobjSetPtclTargetCallback(psSetTargetJObj);
@@ -99,15 +97,15 @@ void parExit(void) {
 }
 
 void parKillRange(u32 lo, u32 hi) {
-    void *next;
-    void *n;
+    HSD_Particle *next;
+    HSD_Particle *n;
     s32 i;
     for (i = 0; i < 16; i++) {
-        n = (void *) psParticleLists[i];
+        n = psParticleLists[i];
         while (n != NULL) {
-            u8 k = *(u8 *)((u8 *)n + 8);
-            next = *(void **)n;
-            if (k >= lo && k <= hi) {
+            u8 bank = n->bank;
+            next = n->next;
+            if (bank >= lo && bank <= hi) {
                 psKillParticle(n);
             }
             n = next;
@@ -146,22 +144,22 @@ s32 parTask(St588 *arg0, u32 arg1) {
 }
 
 void parKillGame(void) {
-    void *next;
-    void *nextGen;
+    HSD_Particle *next;
+    HSD_Generator *nextGen;
     int i;
-    void *n;
-    void *gen;
+    HSD_Particle *n;
+    HSD_Generator *gen;
     for (i = 0; i < 16; i++) {
-        for (n = (void *) psParticleLists[i]; n != NULL; n = next) {
-            next = *(void **)n;
-            if (*((u8 *)n + 8) < 0x1C) {
+        for (n = psParticleLists[i]; n != NULL; n = next) {
+            next = n->next;
+            if (n->bank < 0x1C) {
                 psKillParticle(n);
             }
         }
     }
     for (gen = psGenerators; gen != NULL; gen = nextGen) {
-        nextGen = *(void **)gen;
-        if (*((u8 *)gen + 0x18) < 0x1C) {
+        nextGen = gen->next;
+        if (gen->bank < 0x1C) {
             psKillGenerator(gen);
         }
     }
@@ -174,29 +172,29 @@ void parTaskFree(s32 unused0) {
     }
 }
 
-s32 parFollowInit(Obj90 *arg0) {
+s32 parFollowInit(HSD_Particle *pp) {
     void **pool = (void **) parFollowPool;
     void **head = (void **)*pool;
-    PoolEnt *e;
+    ParFollow *follow;
     if (head == NULL) {
-        e = NULL;
+        follow = NULL;
     } else {
-        e = (PoolEnt *)(head + 1);
+        follow = (ParFollow *) (head + 1);
         *pool = *head;
     }
-    if (e != NULL) {
-        u8 *t;
-        f32 *q;
-        arg0->m90 = e;
-        t = arg0->m20;
-        t[0] = 0xE1;
-        t[1] = 2;
-        e->a = arg0->m2A;
-        e->p = (f32 *)(arg0->m88->m10 + 0x44);
-        q = e->p;
-        e->x = q[3];
-        e->y = q[7];
-        e->z = q[11];
+    if (follow != NULL) {
+        u8 *cmd;
+        f32 (*mtx)[4];
+        pp->userdata = follow;
+        cmd = pp->cmdList;
+        cmd[0] = 0xE1;
+        cmd[1] = 2;
+        follow->life = pp->life;
+        follow->mtx = pp->gen->jobj->mtx;
+        mtx = follow->mtx;
+        follow->pos.x = mtx[0][3];
+        follow->pos.y = mtx[1][3];
+        follow->pos.z = mtx[2][3];
     }
     return 0;
 }
@@ -206,34 +204,35 @@ static inline void fl_push(s32 **head, s32 *n) {
     *head = n;
 }
 
-s32 parFollowFree(Obj90 *arg0) {
-    s32 *e = (s32 *)arg0->m90;
+s32 parFollowFree(HSD_Particle *pp) {
+    s32 *follow = pp->userdata;
     s32 **head;
-    if (e != NULL) {
+    if (follow != NULL) {
         head = (s32 **) parFollowPool;
-        fl_push(head, e);
-        arg0->m90 = NULL;
+        fl_push(head, follow);
+        pp->userdata = NULL;
     }
     return 0;
 }
 
-s32 parFollowSet(BndC *a, u8 idx, f32 val) {
-    if (a->f90 != NULL) {
-        *(f32 *)((u8 *)a->f90 + idx) = val;
+s32 parFollowSet(HSD_Particle *pp, u8 offset, f32 value) {
+    if (pp->userdata != NULL) {
+        *(f32 *) ((u8 *) pp->userdata + offset) = value;
     }
     return 0;
 }
 
-s32 parUseJoint(BndC *a) {
-    u8 *q;
-    a->f90 = a->f88->f28;
-    q = a->f20;
-    q[0] = 0xE1;
-    q[1] = 4;
+/* The generator's height is the floor for parSplash; userdata holds it itself, not a pointer. */
+s32 parSetFloor(HSD_Particle *pp) {
+    u8 *cmd;
+    *(u32 *) &pp->userdata = *(u32 *) &pp->gen->pos.y;
+    cmd = pp->cmdList;
+    cmd[0] = 0xE1;
+    cmd[1] = 4;
     return 0;
 }
 
-s32 parBounceGround1(BndA *a) {
+s32 parBounceGround1(HSD_Particle *pp) {
     Chr *p = gameWork.chrs[0];
     f32 v;
     if (p == NULL) {
@@ -241,14 +240,14 @@ s32 parBounceGround1(BndA *a) {
     } else {
         v = p->groundY;
     }
-    if (a->f44 < v) {
-        a->f44 = v;
-        a->f30 = -a->f30;
+    if (pp->pos.y < v) {
+        pp->pos.y = v;
+        pp->vel.y = -pp->vel.y;
     }
     return 0;
 }
 
-s32 parBounceGround2(BndA *a) {
+s32 parBounceGround2(HSD_Particle *pp) {
     Chr *p = gameWork.chrs[1];
     f32 v;
     if (p == NULL) {
@@ -256,9 +255,9 @@ s32 parBounceGround2(BndA *a) {
     } else {
         v = p->groundY;
     }
-    if (a->f44 < v) {
-        a->f44 = v;
-        a->f30 = -a->f30;
+    if (pp->pos.y < v) {
+        pp->pos.y = v;
+        pp->vel.y = -pp->vel.y;
     }
     return 0;
 }
@@ -279,36 +278,36 @@ s32 parBounceGround2(BndA *a) {
      VEC_AT(dst, 1) = VEC_AT(a, 1) * (s), \
      VEC_AT(dst, 2) = VEC_AT(a, 2) * (s))
 
-static inline void mtxGetPos(f32 (*mtx)[4], ParVec *pos) {
+static inline void mtxGetPos(f32 (*mtx)[4], Vec *pos) {
     VEC_AT(pos, 0) = mtx[0][3];
     VEC_AT(pos, 1) = mtx[1][3];
     VEC_AT(pos, 2) = mtx[2][3];
 }
 
-s32 parFollow(Obj90 *arg0) {
-    FollowEnt *e = (FollowEnt *)arg0->m90;
-    f32 t = (f32)arg0->m2A / (f32)e->time;
-    ParVec cur;
-    ParVec d;
+s32 parFollow(HSD_Particle *pp) {
+    ParFollow *follow = pp->userdata;
+    f32 t = (f32) pp->life / (f32) follow->life;
+    Vec cur;
+    Vec d;
 
-    mtxGetPos(e->mtx, &cur);
-    VEC_SUB(&d, &cur, &e->pos);
+    mtxGetPos(follow->mtx, &cur);
+    VEC_SUB(&d, &cur, &follow->pos);
     VEC_SCALE(&d, &d, t);
-    VEC_ADD(&arg0->pos, &arg0->pos, &d);
-    VEC_COPY(&e->pos, &cur);
+    VEC_ADD(&pp->pos, &pp->pos, &d);
+    VEC_COPY(&follow->pos, &cur);
     return 0;
 }
 
-s32 parSplash(f32 *arg0) {
+s32 parSplash(HSD_Particle *pp) {
     u16 HSD_Rand();
-    if (arg0[0x44 / 4] < arg0[0x90 / 4]) {
+    if (pp->pos.y < *(f32 *) &pp->userdata) {
         if ((s32) (HSD_Rand() * 0x64) / 65536 < 0x28) {
             sysWork.msgTarget = 0;
             sysWork.msg = 0x17;
             sysWork.msgFloats[1] = 2.0f;
-            sysWork.workVec[0].x = arg0[0x40 / 4];
-            sysWork.workVec[0].y = arg0[0x44 / 4];
-            sysWork.workVec[0].z = arg0[0x48 / 4];
+            sysWork.workVec[0].x = pp->pos.x;
+            sysWork.workVec[0].y = pp->pos.y;
+            sysWork.workVec[0].z = pp->pos.z;
             taskSendList(0x10, 0x800, 1);
         }
         return -1;

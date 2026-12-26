@@ -237,7 +237,7 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
                     aramFileAdd((const char *) &r31[25], (void *) r31[4], r31[7], r31[9]);
                 }
                 if (r31[0] & 0x20) {
-                    heapFree((Blk **) mainHeap, (Blk *) r31[4]);
+                    heapFree((Blk **) mainHeap, (void *) r31[4]);
                     r31[4] = 0;
                 }
                 r31[0] |= 0x100;

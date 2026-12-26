@@ -14,18 +14,14 @@
 #include "sysdolphin/baselib/random.h"
 #include "sysdolphin/baselib/psinterpret.h"
 
-typedef Vec A2FC_V;
-typedef struct { u8 p0[4]; void *owner; f32 transX, transY, transZ; } A2FC_P;
-typedef struct { u8 p0[0x10]; HSD_JObj *jobj; u8 p14[2]; u16 type; u8 p18[0xC]; f32 x, y, z, vx, vy, vz; u8 p3C[0x18]; A2FC_P *appsrt; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
-
 static u16 psNextID = 256;
-void *psGeneratorFree;
-void *psGenerators;
-void *psLastGenerator;
+HSD_Generator *psGeneratorFree;
+HSD_Generator *psGenerators;
+HSD_Generator *psLastGenerator;
 HSD_SList *psDelayedList;
 HSD_CObj *psCamera;
-void (*psStartCallback)(void *);
-void (*psMtxCallback)(void *, Mtx); /* called for generators of an unknown kind */
+void (*psStartCallback)(HSD_Generator *);
+void (*psMtxCallback)(HSD_Generator *, Mtx); /* called for generators of an unknown kind */
 
 static inline s32 flg2FC(HSD_JObj *o) {
     s32 r;
@@ -39,19 +35,6 @@ static inline s32 flg2FC(HSD_JObj *o) {
     return r;
 }
 
-typedef struct PoolObj {
-    struct PoolObj *next;
-    s32 unk4;
-    f32 unk8, unkC, unk10, unk14, unk18, unk1C, unk20, unk24, unk28, unk2C;
-    u8 unk30;
-    u8 unk31;
-    s16 unk32;
-    u8 pad34[0x68];
-    s32 unk9C;
-    s16 unkA0;
-    u8 unkA2;
-} PoolObj;
-
 u16 psGetNewIDNum(void) {
     psNextID += 1;
     if ((u16) psNextID < 0x100U) {
@@ -62,18 +45,18 @@ u16 psGetNewIDNum(void) {
 
 void psInitGenerators(s32 n) {
     s32 i;
-    void **p;
+    HSD_Generator *p;
     i = n - 1;
     psGenerators = NULL;
     psGeneratorFree = NULL;
     while (i >= 0) {
-        p = (void **)HSD_MemAlloc(0x94);
-        memset(p, 0, 0x94);
+        p = (HSD_Generator *) HSD_MemAlloc(sizeof(HSD_Generator));
+        memset(p, 0, sizeof(HSD_Generator));
         if (p == NULL) {
             return;
         }
         i--;
-        *p = psGeneratorFree;
+        p->next = psGeneratorFree;
         psGeneratorFree = p;
     }
     psGeneratorCount = 0;
@@ -86,12 +69,12 @@ void psInitGenerators(s32 n) {
 }
 
 void psFreeGenerators(void) {
-    PoolObj *p;
+    HSD_Generator *p;
     psKillAllParticles();
     psKillAllGenerators();
     p = psGeneratorFree;
     while (p != NULL) {
-        PoolObj *next = p->next;
+        HSD_Generator *next = p->next;
         HSD_Free(p);
         p = next;
     }
@@ -99,74 +82,70 @@ void psFreeGenerators(void) {
     psSetCamera(0);
 }
 
-void *psUnlinkGenerator(void *self, void *prev) {
-    char *p = self;
-    u32 f;
-    void *t;
-    if (*(u16 *)(p + 0x16) & 0x80) {
-        psKillGeneratorParticles(self);
+HSD_Generator *psUnlinkGenerator(HSD_Generator *gp, HSD_Generator *prev) {
+    if (gp->type & 0x80) {
+        psKillGeneratorParticles(gp);
     }
-    if (*(u32 *)(p + 0x50) != 0) {
-        *(f32 *)(p + 8) = 0.0f;
-        *(u16 *)(p + 0x14) = 1;
-        return p;
+    if (gp->numChild != 0) {
+        gp->random = 0.0f;
+        gp->genLife = 1;
+        return gp;
     }
-    f = *(u16 *)(p + 0x16);
-    if ((f & 0x200) && *(u32 *)(p + 0x10) != 0 && (f & 0x100)) {
-        t = *(void **)(p + 0x54);
-        if (t != 0 && *(void **)((char *)t + 4) == p && *(u16 *)((char *)t + 0x32) != 1) {
-            *(f32 *)(p + 8) = 0.0f;
-            *(u16 *)(p + 0x14) = 1;
-            return p;
+    if ((gp->type & 0x200) && gp->jobj != NULL && (gp->type & 0x100)) {
+        HSD_psAppSRT *srt = gp->appsrt;
+        if (srt != NULL && srt->gp == gp && srt->usedCount != 1) {
+            gp->random = 0.0f;
+            gp->genLife = 1;
+            return gp;
         }
     }
-    if (prev == 0) {
-        psGenerators = *(void **)p;
+    if (prev == NULL) {
+        psGenerators = gp->next;
     } else {
-        *(void **)prev = *(void **)p;
+        prev->next = gp->next;
     }
-    if (*(u32 *)(p + 0x54) != 0) {
-        psRemoveGeneratorSRT(self);
+    if (gp->appsrt != NULL) {
+        psRemoveGeneratorSRT(gp);
     }
-    *(void **)p = psGeneratorFree;
-    psGeneratorFree = p;
+    gp->next = psGeneratorFree;
+    psGeneratorFree = gp;
     psGeneratorCount -= 1;
-    if (*(u32 *)(p + 0x10) != 0) {
-        HSD_JObjUnref(*(void **)(p + 0x10));
-        *(u32 *)(p + 0x10) = 0;
+    if (gp->jobj != NULL) {
+        HSD_JObjUnref(gp->jobj);
+        gp->jobj = NULL;
     }
     return prev;
 }
 
-void psKillGenerator(void *arg0) {
-    void **p = psGenerators;
+void psKillGenerator(HSD_Generator *gp) {
+    HSD_Generator *p = psGenerators;
     psLastGenerator = NULL;
     while (p != NULL) {
-        if ((void *)p == arg0) {
-            psLastGenerator = psUnlinkGenerator(arg0, psLastGenerator);
+        if (p == gp) {
+            psLastGenerator = psUnlinkGenerator(gp, psLastGenerator);
             if (psLastGenerator != NULL) {
-                while (*(void **)psLastGenerator != NULL) {
-                    psLastGenerator = *(void **)psLastGenerator;
+                while (psLastGenerator->next != NULL) {
+                    psLastGenerator = psLastGenerator->next;
                 }
                 return;
             }
             if (psGenerators != NULL) {
                 psLastGenerator = psGenerators;
-                while (*(void **)psLastGenerator != NULL) {
-                    psLastGenerator = *(void **)psLastGenerator;
+                while (psLastGenerator->next != NULL) {
+                    psLastGenerator = psLastGenerator->next;
                 }
             }
             return;
         }
         psLastGenerator = p;
-        p = *p;
+        p = p->next;
     }
 }
 
 void psKillAllGenerators(void) {
-    void **p = (void **)psGenerators;
+    HSD_Generator *p = psGenerators;
     while (p != NULL) {
-        void **next = (void **)*p;
+        HSD_Generator *next = p->next;
         psKillGenerator(p);
         p = next;
     }
@@ -175,58 +154,58 @@ void psKillAllGenerators(void) {
     }
 }
 
-void psUpdateGeneratorJObj(A2FC_O *o) {
+void psUpdateGeneratorJObj(HSD_Generator *gp) {
     Mtx m;
-    A2FC_V v;
-    A2FC_V d;
-    HSD_JObj *b;
-    if (o->type & 0x200) {
-        if ((b = o->jobj) != 0) {
-            if (b != 0 && flg2FC(b)) {
-                HSD_JObjSetupMatrixSub(b);
+    Vec v;
+    Vec d;
+    HSD_JObj *jobj;
+    if (gp->type & 0x200) {
+        if ((jobj = gp->jobj) != 0) {
+            if (jobj != 0 && flg2FC(jobj)) {
+                HSD_JObjSetupMatrixSub(jobj);
             }
-            if ((o->type & 0x100) && o->appsrt != 0) {
-                if (o->appsrt->owner == o) {
-                    o->appsrt->transX = b->mtx[0][3];
-                    o->appsrt->transY = b->mtx[1][3];
-                    o->appsrt->transZ = b->mtx[2][3];
+            if ((gp->type & 0x100) && gp->appsrt != 0) {
+                if (gp->appsrt->gp == gp) {
+                    gp->appsrt->translate.x = jobj->mtx[0][3];
+                    gp->appsrt->translate.y = jobj->mtx[1][3];
+                    gp->appsrt->translate.z = jobj->mtx[2][3];
                 }
             } else {
-                o->x = b->mtx[0][3];
-                o->y = b->mtx[1][3];
-                o->z = b->mtx[2][3];
+                gp->pos.x = jobj->mtx[0][3];
+                gp->pos.y = jobj->mtx[1][3];
+                gp->pos.z = jobj->mtx[2][3];
             }
-            v.x = b->mtx[0][0]; v.y = b->mtx[1][0]; v.z = b->mtx[2][0];
+            v.x = jobj->mtx[0][0]; v.y = jobj->mtx[1][0]; v.z = jobj->mtx[2][0];
             PSVECNormalize(&v, &v);
             m[0][0] = v.x; m[1][0] = v.y; m[2][0] = v.z;
-            v.x = b->mtx[0][1]; v.y = b->mtx[1][1]; v.z = b->mtx[2][1];
+            v.x = jobj->mtx[0][1]; v.y = jobj->mtx[1][1]; v.z = jobj->mtx[2][1];
             PSVECNormalize(&v, &v);
             m[0][1] = v.x; m[1][1] = v.y; m[2][1] = v.z;
-            v.x = b->mtx[0][2]; v.y = b->mtx[1][2]; v.z = b->mtx[2][2];
+            v.x = jobj->mtx[0][2]; v.y = jobj->mtx[1][2]; v.z = jobj->mtx[2][2];
             PSVECNormalize(&v, &v);
             m[0][2] = v.x; m[1][2] = v.y; m[2][2] = v.z;
-            d.x = o->vx; d.y = o->vy; d.z = o->vz;
-            o->vx = m[0][0] * d.x + m[0][1] * d.y + m[0][2] * d.z;
-            o->vy = m[1][0] * d.x + m[1][1] * d.y + m[1][2] * d.z;
-            o->vz = m[2][0] * d.x + m[2][1] * d.y + m[2][2] * d.z;
-            if ((o->type & 0xF) == 1) {
-                d.x = o->f60; d.y = o->f64; d.z = o->f68;
-                o->f60 = b->mtx[0][0] * d.x + b->mtx[0][1] * d.y + b->mtx[0][2] * d.z;
-                o->f64 = b->mtx[1][0] * d.x + b->mtx[1][1] * d.y + b->mtx[1][2] * d.z;
-                o->f68 = b->mtx[2][0] * d.x + b->mtx[2][1] * d.y + b->mtx[2][2] * d.z;
+            d.x = gp->vel.x; d.y = gp->vel.y; d.z = gp->vel.z;
+            gp->vel.x = m[0][0] * d.x + m[0][1] * d.y + m[0][2] * d.z;
+            gp->vel.y = m[1][0] * d.x + m[1][1] * d.y + m[1][2] * d.z;
+            gp->vel.z = m[2][0] * d.x + m[2][1] * d.y + m[2][2] * d.z;
+            if ((gp->type & 0xF) == 1) {
+                d.x = gp->aux.line.x2; d.y = gp->aux.line.y2; d.z = gp->aux.line.z2;
+                gp->aux.line.x2 = jobj->mtx[0][0] * d.x + jobj->mtx[0][1] * d.y + jobj->mtx[0][2] * d.z;
+                gp->aux.line.y2 = jobj->mtx[1][0] * d.x + jobj->mtx[1][1] * d.y + jobj->mtx[1][2] * d.z;
+                gp->aux.line.z2 = jobj->mtx[2][0] * d.x + jobj->mtx[2][1] * d.y + jobj->mtx[2][2] * d.z;
             }
         }
     }
 }
 
-void *psAllocGenerator(void) {
-    void **n;
-    void **q;
+HSD_Generator *psAllocGenerator(void) {
+    HSD_Generator *gp;
+    HSD_Generator *next;
     if (psGeneratorFree == NULL) {
-        psGeneratorFree = (void *) HSD_MemAlloc(0x94);
-        memset(psGeneratorFree, 0, 0x94);
+        psGeneratorFree = (HSD_Generator *) HSD_MemAlloc(sizeof(HSD_Generator));
+        memset(psGeneratorFree, 0, sizeof(HSD_Generator));
     }
-    n = (void **)psGeneratorFree;
+    gp = psGeneratorFree;
     if (psGeneratorFree == NULL) {
         return NULL;
     }
@@ -234,32 +213,31 @@ void *psAllocGenerator(void) {
     if (psGeneratorCount > psGeneratorPeak) {
         psGeneratorPeak = psGeneratorCount;
     }
-    psGeneratorFree = *n;
-    if (psLastGenerator == NULL || (q = *(void ***)psLastGenerator) == NULL) {
+    psGeneratorFree = gp->next;
+    if (psLastGenerator == NULL || (next = psLastGenerator->next) == NULL) {
         if (psGenerators == NULL) {
-            *n = NULL;
-            psGenerators = n;
+            gp->next = NULL;
+            psGenerators = gp;
         } else {
-            *n = *(void **)psGenerators;
-            *(void ***)psGenerators = n;
+            gp->next = psGenerators->next;
+            psGenerators->next = gp;
         }
     } else {
-        *n = *q;
-        **(void ****)psLastGenerator = n;
+        gp->next = next->next;
+        psLastGenerator->next->next = gp;
     }
     psNextID += 1;
     if (psNextID < 0x100) {
         psNextID = 0x100;
     }
-    *(u16 *)((u8 *)n + 0x1c) = psNextID;
-    *(u32 *)((u8 *)n + 0x54) = 0;
-    *(u32 *)((u8 *)n + 0x58) = 0;
-    return n;
+    gp->idnum = psNextID;
+    gp->appsrt = NULL;
+    gp->userfunc = NULL;
+    return gp;
 }
 
-f32 psEmitParticles(void *arg)
+f32 psEmitParticles(HSD_Generator *gp)
 {
-    HSD_Generator *gp = arg;
     f32 len;
     Vec dir;
     f32 speed;
@@ -274,7 +252,7 @@ f32 psEmitParticles(void *arg)
     f32 a;
     f32 r;
     f32 t;
-    psJObj *jobj;
+    HSD_JObj *jobj;
 
     if (gp->count < 1.0f) {
         return gp->count;
@@ -513,7 +491,7 @@ f32 psEmitParticles(void *arg)
             pos.y += gp->pos.y;
             pos.z += gp->pos.z;
             PSMTXMultVec(mtx, &vel, &vel);
-            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
+            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
             break;
         case 1: {
@@ -526,7 +504,7 @@ f32 psEmitParticles(void *arg)
             pos.y += gp->pos.y;
             pos.z += gp->pos.z;
             PSMTXMultVec(mtx, &dir, &vel);
-            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
+            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
             break;
         }
@@ -542,7 +520,7 @@ f32 psEmitParticles(void *arg)
                 ang = 2.0 * (M_PI * HSD_Randf());
             }
             gp->aux.disc.speed = speed;
-            psEmitParticle(gp->linkNo, gp->bank, gp->kind | 4, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
+            psEmitParticle(gp->linkNo, gp->bank, gp->kind | 4, gp->texGroup, gp->cmdList, gp->life, 0, gp,
                         0.0f, 0.0f, 0.0f, ang, a, 0.0f, gp->size, rx, ry);
             break;
         case 5: {
@@ -612,7 +590,7 @@ f32 psEmitParticles(void *arg)
             vel.y = gp->aux.rect.mtx[2][1] * ratio;
             vel.z = gp->aux.rect.mtx[2][2] * ratio;
             PSMTXMultVec(mtx, &vel, &vel);
-            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
+            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
             break;
         }
@@ -647,7 +625,7 @@ f32 psEmitParticles(void *arg)
             pos.x = r * pos.x + gp->pos.x;
             pos.y = r * pos.y + gp->pos.y;
             pos.z = r * pos.z + gp->pos.z;
-            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
+            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
             break;
         }
@@ -666,7 +644,7 @@ void psRunGenerators(u32 mask) {
     HSD_Generator *gp;
     while (psDelayedList != NULL) {
         HSD_Generator *child = psDelayedList->data;
-        psUpdateGeneratorJObj((A2FC_O *)child);
+        psUpdateGeneratorJObj(child);
         psDelayedList = HSD_SListRemove(psDelayedList);
         if (child->jobj != NULL) {
             HSD_JObjUnref(child->jobj);
@@ -684,21 +662,21 @@ void psRunGenerators(u32 mask) {
             gp = gp->next;
         } else {
             if (gp->type & 0x200) {
-                void *jobj;
+                HSD_JObj *jobj;
                 if ((jobj = gp->jobj) != NULL) {
                     if (jobj != NULL && flg2FC(jobj)) {
                         HSD_JObjSetupMatrixSub(jobj);
                     }
                     if ((gp->type & 0x100) && gp->appsrt != NULL) {
                         if (gp->appsrt->gp == gp) {
-                            gp->appsrt->translate.x = ((psJObj *)gp->jobj)->mtx[0][3];
-                            gp->appsrt->translate.y = ((psJObj *)gp->jobj)->mtx[1][3];
-                            gp->appsrt->translate.z = ((psJObj *)gp->jobj)->mtx[2][3];
+                            gp->appsrt->translate.x = gp->jobj->mtx[0][3];
+                            gp->appsrt->translate.y = gp->jobj->mtx[1][3];
+                            gp->appsrt->translate.z = gp->jobj->mtx[2][3];
                         }
                     } else {
-                        gp->pos.x = ((psJObj *)gp->jobj)->mtx[0][3];
-                        gp->pos.y = ((psJObj *)gp->jobj)->mtx[1][3];
-                        gp->pos.z = ((psJObj *)gp->jobj)->mtx[2][3];
+                        gp->pos.x = gp->jobj->mtx[0][3];
+                        gp->pos.y = gp->jobj->mtx[1][3];
+                        gp->pos.z = gp->jobj->mtx[2][3];
                     }
                 }
             }
@@ -713,7 +691,7 @@ void psRunGenerators(u32 mask) {
             if (gp->genLife != 0 && --gp->genLife == 0) {
                 psLastGenerator = psUnlinkGenerator(gp, psLastGenerator);
                 if (psLastGenerator != NULL) {
-                    gp = ((HSD_Generator *)psLastGenerator)->next;
+                    gp = psLastGenerator->next;
                 } else {
                     gp = psGenerators;
                 }
@@ -725,13 +703,13 @@ void psRunGenerators(u32 mask) {
     }
 }
 
-void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
-    u8 *r = (u8 *)psStartGenerator(a, b, c);
-    if (r == NULL) {
+HSD_Generator *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
+    HSD_Generator *gp = psStartGenerator(a, b, c);
+    if (gp == NULL) {
         return NULL;
     }
-    if (r != NULL) {
-        *(HSD_JObj **)(r + 0x10) = jobj;
+    if (gp != NULL) {
+        gp->jobj = jobj;
         if (jobj != NULL) {
             if (jobj != NULL) {
                 jobj->object.ref_count++;
@@ -741,8 +719,8 @@ void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
             }
         }
     }
-    *(u16 *)(r + 0x16) |= 0x200;
-    return r;
+    gp->type |= 0x200;
+    return gp;
 }
 
 HSD_Generator *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
@@ -886,13 +864,13 @@ HSD_Generator *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
     return gp;
 }
 
-void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
-    u8 *r = (u8 *)psStartGenerator(a, b, c);
-    if (r == NULL) {
+HSD_Generator *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
+    HSD_Generator *gp = psStartGenerator(a, b, c);
+    if (gp == NULL) {
         return NULL;
     }
-    if (r != NULL) {
-        *(HSD_JObj **)(r + 0x10) = jobj;
+    if (gp != NULL) {
+        gp->jobj = jobj;
         if (jobj != NULL) {
             if (jobj != NULL) {
                 jobj->object.ref_count++;
@@ -902,9 +880,9 @@ void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
             }
         }
     }
-    *(u16 *)(r + 0x16) |= 0x200;
-    psDelayedList = HSD_SListAllocAndAppend(psDelayedList, r);
-    return r;
+    gp->type |= 0x200;
+    psDelayedList = HSD_SListAllocAndAppend(psDelayedList, gp);
+    return gp;
 }
 
 /* object.h inline, with this file's copies of the strings */

@@ -46,8 +46,6 @@ static inline void fl_push(s32 **head, s32 *n) {
     *head = n;
 }
 
-typedef struct D7DE4Obj { u8 pad0[0x20]; u8 *f20; } D7DE4Obj;
-
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -4430,7 +4428,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
 u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     D4Obj *obj = (D4Obj *)arg0;
     u32 kind = (*p >> 16) & 0xFF;
-    D7DE4Obj *o;
+    HSD_Generator *gp;
     s32 r;
     u32 *a;
     u32 *b;
@@ -4466,7 +4464,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
         break;
     case 2:
         q = fxGetOperand((s32 *)ctx, (s32 **)&a, p);
-        r = psAddGeneratorAppSRT_begin((void *) *a, (u8)*q);
+        r = (s32) psAddGeneratorAppSRT_begin((HSD_Generator *) *a, (u8)*q);
         *(s32 *)(ctx + 0x5C) = r;
         p = q + 1;
         *(s32 *)(ctx + 0x58) = r;
@@ -4474,8 +4472,8 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     case 3: {
         u8 *cmd;
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
-        o = (D7DE4Obj *)*a;
-        cmd = o->f20;
+        gp = (HSD_Generator *) *a;
+        cmd = gp->cmdList;
         cmd[0] = 0xE1;
         cmd[1] = *b;
         break;
@@ -4483,16 +4481,16 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     case 4: {
         u8 *cmd;
         p = fxGetOperand((s32 *)ctx, (s32 **)&a, p);
-        o = (D7DE4Obj *)*a;
-        cmd = o->f20;
+        gp = (HSD_Generator *) *a;
+        cmd = gp->cmdList;
         cmd[0] = 0xE1;
-        cmd[1] = o->f20[1] - 0x20;
+        cmd[1] = gp->cmdList[1] - 0x20;
         break;
     }
     case 5:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
-        o = (D7DE4Obj *)*a;
-        psSetUserFunc(o, (s32) parUserFuncs[*b]);
+        gp = (HSD_Generator *) *a;
+        psSetUserFunc(gp, parUserFuncs[*b]);
         break;
     case 6:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);

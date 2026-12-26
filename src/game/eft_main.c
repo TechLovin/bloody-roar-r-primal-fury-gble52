@@ -93,7 +93,7 @@ void fxCamGXProc(HSD_GObj *gobj, u32 unused1) {
 }
 
 void fxCamFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 void fxPoolInit(void) {
@@ -118,23 +118,23 @@ void fxPoolInit(void) {
 }
 
 void fxPoolFree(void) {
-    heapFree((Blk **) mainHeap, (Blk *) fxTaskPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxTrailTaskPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxTrailMultiTaskPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxTrailClawTaskPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxTrailGlowTaskPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxTrailBoltTaskPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxSparkTaskPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxBoltTaskPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxBoltEntryPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxBoltPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxSparkPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxScriptPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxModelPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxOpModelPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxAnimPool);
-    heapFree((Blk **) mainHeap, (Blk *) parFollowPool);
-    heapFree((Blk **) mainHeap, (Blk *) fxHitPool);
+    heapFree((Blk **) mainHeap, (void *) fxTaskPool);
+    heapFree((Blk **) mainHeap, (void *) fxTrailTaskPool);
+    heapFree((Blk **) mainHeap, (void *) fxTrailMultiTaskPool);
+    heapFree((Blk **) mainHeap, (void *) fxTrailClawTaskPool);
+    heapFree((Blk **) mainHeap, (void *) fxTrailGlowTaskPool);
+    heapFree((Blk **) mainHeap, (void *) fxTrailBoltTaskPool);
+    heapFree((Blk **) mainHeap, (void *) fxSparkTaskPool);
+    heapFree((Blk **) mainHeap, (void *) fxBoltTaskPool);
+    heapFree((Blk **) mainHeap, (void *) fxBoltEntryPool);
+    heapFree((Blk **) mainHeap, (void *) fxBoltPool);
+    heapFree((Blk **) mainHeap, fxSparkPool);
+    heapFree((Blk **) mainHeap, fxScriptPool);
+    heapFree((Blk **) mainHeap, fxModelPool);
+    heapFree((Blk **) mainHeap, (void *) fxOpModelPool);
+    heapFree((Blk **) mainHeap, fxAnimPool);
+    heapFree((Blk **) mainHeap, (void *) parFollowPool);
+    heapFree((Blk **) mainHeap, fxHitPool);
 }
 
 void fn_800C9E48(void *unused0) {

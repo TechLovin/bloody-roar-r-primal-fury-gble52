@@ -1364,7 +1364,7 @@ void fxSparkFree(void *a) {
         node = (s32 **)node[2];
     }
     if (*(u32 *)(arg0 + 0x34) != 0) {
-        heapFree((Blk **) mainHeap, (Blk *) (*(u32 *)(arg0 + 0x34)));
+        heapFree((Blk **) mainHeap, (void *) (*(u32 *)(arg0 + 0x34)));
     }
     taskDelete(arg0);
 }

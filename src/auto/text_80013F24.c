@@ -178,7 +178,7 @@ Motion *motCreate(Model *model, s32 count, s32 bankCount) {
 
 void motFree(Motion *motions) {
     if (motions != NULL) {
-        heapFree((Blk **) mainHeap, (Blk *) motions);
+        heapFree((Blk **) mainHeap, motions);
     }
 }
 

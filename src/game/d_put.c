@@ -537,7 +537,7 @@ void drawFrameReset(void) {
 void drawExit(void) {
     s32 i;
     if (frameHeap.base != NULL) {
-        heapFree((Blk **) mainHeap, (Blk *) frameHeap.base);
+        heapFree((Blk **) mainHeap, frameHeap.base);
     }
     frameHeap.base = frameHeap.cur = NULL;
     frameHeap.used = 0;
@@ -904,7 +904,7 @@ static inline void copyScreenTex(void **tex, s32 format) {
 
 static inline void freeScreenTex(void **tex) {
     if (*tex != 0) {
-        heapFree((Blk **) mainHeap, (Blk *) *tex);
+        heapFree((Blk **) mainHeap, *tex);
         *tex = 0;
     }
 }
@@ -1075,8 +1075,8 @@ void texIdTableInit(SpriteWork *p, u16 n) {
 }
 
 void texIdTableFree(SpriteWork *p) {
-    heapFree((Blk **) mainHeap, (Blk *) p->vals);
-    heapFree((Blk **) mainHeap, (Blk *) p->ids);
+    heapFree((Blk **) mainHeap, p->vals);
+    heapFree((Blk **) mainHeap, p->ids);
     p->cap = 0;
     p->count = 0;
     p->vals = NULL;
@@ -1586,9 +1586,9 @@ void textObjInit(TextObj *arg0, s32 arg1) {
 void textObjFree(void *data) {
     textCur = NULL;
     if (*(u32 *) data != 0) {
-        heapFree((Blk **) mainHeap, (Blk *) *(s32 *) data);
+        heapFree((Blk **) mainHeap, (void *) *(s32 *) data);
     }
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 s32 readBytesBE(u8 *arg0, u8 arg1) {
@@ -2918,7 +2918,7 @@ void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 }
 
 void drawCamFreeData(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 void drawCamRender(HSD_GObj *gobj, u32 unused1) {
@@ -2967,7 +2967,7 @@ void spriteListReset(void) {
 
 void spriteListFree(void *data) {
     spriteListCur = 0;
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 Sprite *spriteListAdd(u32 arg0) {
@@ -3194,7 +3194,7 @@ void primFree(void *data) {
     primPass.prio = 0;
     primPass.scaledPrio = 0;
     primPass.cobj = NULL;
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 void primClear(void) {
@@ -4386,7 +4386,7 @@ void romFontLoad(s32 arg0) {
                 romFontTexelsSize = romFontGlyphSize << 8;
                 romFontTexels = (void *)heapAlloc((Blk **) mainHeap, romFontTexelsSize);
                 if (romFontTexels == NULL) {
-                    heapFree((Blk **) mainHeap, (Blk *) romFontData);
+                    heapFree((Blk **) mainHeap, romFontData);
                     romFontData = NULL;
                 } else {
                     textRomFlags |= 0x20;
@@ -4394,11 +4394,11 @@ void romFontLoad(s32 arg0) {
             }
             if (var_r30 == NULL) {
                 if (romFontData != NULL) {
-                    heapFree((Blk **) mainHeap, (Blk *) romFontData);
+                    heapFree((Blk **) mainHeap, romFontData);
                     romFontData = NULL;
                 }
             } else {
-                heapFree((Blk **) mainHeap, (Blk *) var_r30);
+                heapFree((Blk **) mainHeap, var_r30);
             }
         } else {
             romFontTexels = NULL;
@@ -4409,7 +4409,7 @@ void romFontLoad(s32 arg0) {
             }
             if (romFontData != NULL) {
                 if (OSInitFont(romFontData) == 0) {
-                    heapFree((Blk **) mainHeap, (Blk *) romFontData);
+                    heapFree((Blk **) mainHeap, romFontData);
                     romFontData = NULL;
                     return;
                 }
@@ -4426,11 +4426,11 @@ void fn_800AFCDC(void) {
 s32 romFontFree(void) {
     if (!(textRomFlags & 0x100)) {
         if (romFontData != NULL) {
-            heapFree((Blk **) mainHeap, (Blk *) romFontData);
+            heapFree((Blk **) mainHeap, romFontData);
             romFontData = NULL;
         }
         if (romFontTexels != NULL) {
-            heapFree((Blk **) mainHeap, (Blk *) romFontTexels);
+            heapFree((Blk **) mainHeap, romFontTexels);
             romFontTexels = NULL;
         }
         textRomFlags &= 0xFFFFFFCF;

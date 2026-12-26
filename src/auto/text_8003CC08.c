@@ -413,7 +413,7 @@ void chrFree(Chr *obj) {
             modelFreeTree((Model *) obj->forms[i].model);
         }
         if (obj->forms[i].motion != 0) {
-            heapFree((Blk **) mainHeap, (Blk *) obj->forms[i].motion);
+            heapFree((Blk **) mainHeap, obj->forms[i].motion);
         }
         if (obj->forms[i].hitSetA != 0) {
             colSetFree(obj->forms[i].hitSetA, &btlHitWork[2]);

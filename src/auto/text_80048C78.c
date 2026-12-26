@@ -301,7 +301,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                             e->pos.y = bone->mtx[1][3];
                             e->pos.z = bone->mtx[2][3];
                             e->random = -6.0f;
-                            psSetUserFunc((void *) ((s32)e), (s32) parUserFuncs[1]);
+                            psSetUserFunc(e, parUserFuncs[1]);
                             game->msgTarget = 0;
                             game->msg = 0x16;
                             game->msgPtrs[1] = (u8 *) bone->mtx;

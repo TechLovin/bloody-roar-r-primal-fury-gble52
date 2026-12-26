@@ -302,24 +302,24 @@ void replayFree(s32 arg0) {
     ctrl->state = 0;
     for (i = 0; i < 5; i++) {
         ReplayEntry *entry = &replayData[i];
-        if ((u32)entry->stageScript != 0) heapFree((Blk **) mainHeap, (Blk *) entry->stageScript);
-        if ((u32)entry->walls != 0) heapFree((Blk **) mainHeap, (Blk *) entry->walls);
-        if ((u32)entry->chunks != 0) heapFree((Blk **) mainHeap, (Blk *) entry->chunks);
-        if ((u32)entry->stageHitSetA != 0) heapFree((Blk **) mainHeap, (Blk *) entry->stageHitSetA);
-        if ((u32)entry->stageHitSetB != 0) heapFree((Blk **) mainHeap, (Blk *) entry->stageHitSetB);
+        if ((u32)entry->stageScript != 0) heapFree((Blk **) mainHeap, entry->stageScript);
+        if ((u32)entry->walls != 0) heapFree((Blk **) mainHeap, entry->walls);
+        if ((u32)entry->chunks != 0) heapFree((Blk **) mainHeap, entry->chunks);
+        if ((u32)entry->stageHitSetA != 0) heapFree((Blk **) mainHeap, entry->stageHitSetA);
+        if ((u32)entry->stageHitSetB != 0) heapFree((Blk **) mainHeap, entry->stageHitSetB);
         for (j = 0; j < 2; j++) {
-            if ((u32)entry->sides[j].script != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].script);
-            if ((u32)entry->sides[j].hitSet != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].hitSet);
-            if ((u32)entry->sides[j].unk3C != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].unk3C);
-            if ((u32)entry->sides[j].unk40 != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].unk40);
+            if ((u32)entry->sides[j].script != 0) heapFree((Blk **) mainHeap, entry->sides[j].script);
+            if ((u32)entry->sides[j].hitSet != 0) heapFree((Blk **) mainHeap, entry->sides[j].hitSet);
+            if ((u32)entry->sides[j].unk3C != 0) heapFree((Blk **) mainHeap, entry->sides[j].unk3C);
+            if ((u32)entry->sides[j].unk40 != 0) heapFree((Blk **) mainHeap, entry->sides[j].unk40);
             for (k = 0; k < 3; k++) {
-                if ((u32)entry->sides[j].models[k] != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].models[k]);
-                if ((u32)entry->sides[j].motions[k] != 0) heapFree((Blk **) mainHeap, (Blk *) entry->sides[j].motions[k]);
+                if ((u32)entry->sides[j].models[k] != 0) heapFree((Blk **) mainHeap, entry->sides[j].models[k]);
+                if ((u32)entry->sides[j].motions[k] != 0) heapFree((Blk **) mainHeap, entry->sides[j].motions[k]);
             }
         }
     }
-    heapFree((Blk **) mainHeap, (Blk *) ((s32) replayBuffers[0]));
-    heapFree((Blk **) mainHeap, (Blk *) ((s32) replayBuffers[1]));
+    heapFree((Blk **) mainHeap, (void *) ((s32) replayBuffers[0]));
+    heapFree((Blk **) mainHeap, (void *) ((s32) replayBuffers[1]));
 }
 
 s32 fn_8003E648(s32 arg0) {

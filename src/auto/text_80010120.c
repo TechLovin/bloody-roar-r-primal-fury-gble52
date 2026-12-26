@@ -271,7 +271,7 @@ void modelFree(Model *model) {
     }
     modelList.count -= 1;
     unlink_node(&model->link);
-    heapFree((Blk **) mainHeap, (Blk *) model);
+    heapFree((Blk **) mainHeap, model);
 }
 
 void modelFreeTree(Model *model) {
@@ -291,7 +291,7 @@ void modelFreeTree(Model *model) {
                 }
                 (*cnt)--;
                 unlink_node(&child->link);
-                heapFree((Blk **) mainHeap, (Blk *) child);
+                heapFree((Blk **) mainHeap, child);
                 link = link->next;
             }
         }
@@ -304,7 +304,7 @@ void modelFreeTree(Model *model) {
         }
         (*cnt)--;
         unlink_node(&model->link);
-        heapFree((Blk **) mainHeap, (Blk *) model);
+        heapFree((Blk **) mainHeap, model);
     }
 }
 

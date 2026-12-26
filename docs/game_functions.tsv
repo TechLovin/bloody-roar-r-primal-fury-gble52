@@ -1553,7 +1553,7 @@ address	symbol	old_symbol	evidence
 0x800C9734	parFollowInit	fn_800C9734	particle callback: takes an entry from a pool for parFollow (GUESS)
 0x800C97B4	parFollowFree	fn_800C97B4	particle callback: gives the entry back
 0x800C97E4	parFollowSet	fn_800C97E4	particle callback: stores a value in the entry
-0x800C9800	parUseJoint	fn_800C9800	particle callback: keeps the generator's joint and sets commands 0xE1, 4 (GUESS)
+0x800C9800	parSetFloor	fn_800C9800	particle callback: keeps the generator's height, below which parSplash splashes, and sets commands 0xE1, 4 (GUESS)
 0x800C9828	parBounceGround1	fn_800C9828	particle callback: bounces at the first player's ground height
 0x800C986C	parBounceGround2	fn_800C986C	particle callback: bounces at the second player's ground height
 0x800C98B0	parFollow	fn_800C98B0	particle callback: moves a particle with a matrix, less with age

@@ -268,7 +268,7 @@ s32 hvqmDecodeStop(OSThread *thread) {
         return 0;
     }
     OSCancelThread(thread);
-    heapFree((Blk **) mainHeap, (Blk *) hvqmWork->frames);
+    heapFree((Blk **) mainHeap, hvqmWork->frames);
     while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeQueue, (OSMessage *) &sp, 0) != 0) {}
     while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) &sp, 0) != 0) {}
     return 1;
@@ -782,7 +782,7 @@ void hvqmSetVolume(f32 farg0, f32 farg1) {
 s32 hvqmClose(void) {
     extern s32 hvqmDecodeStop(OSThread *thread); /* keeps it from being inlined */
     if (hvqmWork != NULL && hvqmDecodeStop(hvqmWork->decodeThread) != 0 && hvqmReadStop(hvqmWork->readThread) != 0) {
-        heapFree((Blk **) mainHeap, (Blk *) hvqmWork);
+        heapFree((Blk **) mainHeap, hvqmWork);
         hvqmWork = NULL;
         return 1;
     }
@@ -822,14 +822,14 @@ MoviePlayer *hvqmOpen(char *name, s32 readBlockSize, s32 readBlockCount, u32 fra
     p->state = 0x2B;
     p->readThread = hvqmReadStart(p, name, readBlockSize, readBlockCount);
     if (p->readThread == 0) {
-        heapFree((Blk **) mainHeap, (Blk *) p);
+        heapFree((Blk **) mainHeap, p);
         hvqmWork = NULL;
         return NULL;
     }
     p->decodeThread = hvqmDecodeStart(p, frameMax);
     if (p->decodeThread == 0) {
         hvqmReadStop(p->readThread);
-        heapFree((Blk **) mainHeap, (Blk *) p);
+        heapFree((Blk **) mainHeap, p);
         hvqmWork = NULL;
         return NULL;
     }

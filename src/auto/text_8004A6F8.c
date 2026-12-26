@@ -167,7 +167,7 @@ s16 pauseDebugUpdate(void *arg0, PadInput *b) {
         sysWork.menuResult = a->f20;
         pauseState.update = NULL;
         pauseState.data = NULL;
-        heapFree((Blk **) mainHeap, (Blk *) a);
+        heapFree((Blk **) mainHeap, a);
         return -1;
     }
     return pauseState.active;
@@ -888,7 +888,7 @@ decide:
         sysWork.menuResult = a->f24;
         pauseState.update = NULL;
         pauseState.data = NULL;
-        heapFree((Blk **) mainHeap, (Blk *) a);
+        heapFree((Blk **) mainHeap, a);
         return -1;
     }
     return pauseState.active;
@@ -1230,7 +1230,7 @@ decide:
         sysWork.menuResult = a0->result;
         pauseState.update = NULL;
         pauseState.data = NULL;
-        heapFree((Blk **) mainHeap, (Blk *) a0);
+        heapFree((Blk **) mainHeap, a0);
         return -1;
     }
     return pauseState.active;

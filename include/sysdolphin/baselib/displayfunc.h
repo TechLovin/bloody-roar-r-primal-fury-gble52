@@ -5,7 +5,7 @@
 #include "dolphin/mtx.h"
 #include "sysdolphin/baselib/jobj.h"
 
-typedef void *(*HSD_JObjSPtclCallback)(s32 linkNo, s32 bank, s32 id, HSD_JObj *jobj);
+typedef struct HSD_Generator *(*HSD_JObjSPtclCallback)(s32 linkNo, s32 bank, s32 id, HSD_JObj *jobj);
 
 void HSD_ZListInitAllocData(void);
 void mkVBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx);

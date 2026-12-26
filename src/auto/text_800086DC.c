@@ -116,7 +116,7 @@ int dbgTextInit(int arg0, int arg1) {
 
 void dbgTextExit(void) {
     if ((u32) dbgText.entries != 0) {
-        heapFree((Blk **) mainHeap, (Blk *) dbgText.entries);
+        heapFree((Blk **) mainHeap, (void *) dbgText.entries);
     }
     dbgText.entries = 0;
 }

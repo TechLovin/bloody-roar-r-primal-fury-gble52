@@ -433,7 +433,7 @@ address	symbol	old_symbol	evidence
 0x8019A08C	sCharBankNames	-	used by fxViewLoadParticles
 0x8019A204	fxViewCharFiles	-	its contents; no use found
 0x8019A840	parFollowFuncs	lbl_8019A840	part of parUserFuncs
-0x8019A84C	parUseJointFuncs	lbl_8019A84C	part of parUserFuncs
+0x8019A84C	parFloorFuncs	lbl_8019A84C	part of parUserFuncs
 0x8019A858	parUserFuncs	lbl_8019A858	functions given to psSetUserFunc
 0x8019A860	parCallbackTable	lbl_8019A860	given to psSetCallbackTable
 0x8019A8C8	fxCamEye	lbl_8019A8C8	part of fxCamDesc
@@ -688,6 +688,7 @@ address	symbol	old_symbol	evidence
 0x801FB5BC	dlistAllocData	lbl_801FB5BC	returned by HSD_DListGetAllocData
 0x801FB5E8	shadowAllocData	lbl_801FB5E8	returned by HSD_ShadowGetAllocData
 0x801FB618	archiveExternName	lbl_801FB618	part of the extern name before ':'
+0x801FBA18	archiveLinkName	lbl_801FBA18	copy of an extern's name that archiveLinkExterns splits at ':'
 0x801FBE18	dbgContext	lbl_801FBE18	registers saved by dbgSaveContext
 0x801FC2E0	gobjAllocData	lbl_801FC2E0	pool of GObj_Alloc
 0x801FC30C	gobjProcAllocData	lbl_801FC30C	pool of GObjProcAlloc

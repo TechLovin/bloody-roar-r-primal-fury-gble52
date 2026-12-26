@@ -619,7 +619,7 @@ void fxTrailDrawTip(HSD_CObj *cobj, FxTrail *trail, f32 alpha, f32 edgeAlpha) {
 }
 
 void fxTrailFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) ((FxTrail *)data)->points);
+    heapFree((Blk **) mainHeap, ((FxTrail *)data)->points);
     taskDelete(data);
 }
 
@@ -1027,7 +1027,7 @@ void fxTrailMultiDrawScreen(FxTrailMulti *o) {
 }
 
 void fxTrailMultiFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) ((FxTrailMulti *)data)->items);
+    heapFree((Blk **) mainHeap, ((FxTrailMulti *)data)->items);
     taskDelete(data);
 }
 
@@ -1374,7 +1374,7 @@ void fxTrailClawDraw(FxTrailClaw *ctx) {
 
 s32 fxTrailParticleTask(FxTrailParticle *o, u32 arg1);
 void fxTrailClawFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) ((FxTrailClaw *)data)->items[0].points);
+    heapFree((Blk **) mainHeap, ((FxTrailClaw *)data)->items[0].points);
     taskDelete(data);
 }
 
@@ -1705,7 +1705,7 @@ void fxTrailGlowDraw(FxTrailGlow *a, FxTrailItem *b, Vec *up) {
 }
 
 void fxTrailGlowFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) ((FxTrailGlow *)data)->items);
+    heapFree((Blk **) mainHeap, ((FxTrailGlow *)data)->items);
     taskDelete(data);
 }
 
@@ -2110,7 +2110,7 @@ void fxTrailBoltDraw(FxTrailBolt *obj, FxTrailItem *trail, Vec *dir) {
 }
 
 void fxTrailBoltFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) ((FxTrailBolt *)data)->items);
+    heapFree((Blk **) mainHeap, ((FxTrailBolt *)data)->items);
     taskDelete(data);
 }
 
@@ -2294,13 +2294,13 @@ void fxTrailParticleAddGenerator(FxTrailParticle *s) {
 }
 
 void fxTrailParticleAddParticle(FxTrailParticle *s) {
-    Obj801657 *particle;
+    HSD_Particle *particle;
 
     particle = psStartParticle(s->linkNo, s->bank, s->id);
     if (particle != NULL) {
-        particle->x = s->last[0];
-        particle->y = s->last[1];
-        particle->z = s->last[2];
+        particle->pos.x = s->last[0];
+        particle->pos.y = s->last[1];
+        particle->pos.z = s->last[2];
     }
 }
 
@@ -2631,7 +2631,7 @@ void fxFlareDrawPartRot(s16 *arg0, f32 *arg1, s32 arg2) {
 }
 
 void fxFlareFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) (*(s32 *)((char *) data + 0x1C)));
+    heapFree((Blk **) mainHeap, (void *) (*(s32 *)((char *) data + 0x1C)));
     taskDelete(data);
 }
 
@@ -2756,5 +2756,5 @@ void fxSpriteGXProc(HSD_GObj *gobj, u32 pass) {
 }
 
 void fxSpriteFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }

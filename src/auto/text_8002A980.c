@@ -500,7 +500,7 @@ void chrTrailParticle(Chr *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 HSD_Generator *q = psStartGenerator(0, a, e->genId);
                 r->gen = q;
                 if (q != NULL) {
-                    r->genSRT = (HSD_psAppSRT *)psAddGeneratorAppSRT_begin(r->gen, 0);
+                    r->genSRT = psAddGeneratorAppSRT_begin(r->gen, 0);
                     r->flags |= 0x40000;
                 }
             }

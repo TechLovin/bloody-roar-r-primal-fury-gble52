@@ -586,7 +586,7 @@ void viewCamUpdate(HSD_GObj *gobj) {
 }
 
 void viewCamFreeData(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 static inline void setupCameraGObj(HSD_GObj *obj, u8 kind, HSD_CObj *cobj) {
@@ -687,9 +687,9 @@ void viewLightFree(void) {
 
 void viewModelFreeData(void *data) {
     if (((ViewModel *) data)->motions != NULL) {
-        heapFree((Blk **) mainHeap, (Blk *) ((ViewModel *) data)->motions);
+        heapFree((Blk **) mainHeap, ((ViewModel *) data)->motions);
     }
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 void viewModelUpdate(HSD_GObj *gobj) {
@@ -1308,7 +1308,7 @@ void viewFindPObj(HSD_JObj *o) {
 }
 
 void viewMenuFree(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 #pragma push

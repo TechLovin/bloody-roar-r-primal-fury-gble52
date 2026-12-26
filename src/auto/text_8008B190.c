@@ -444,7 +444,7 @@ void *versusTestCamFree(void) {
 }
 
 void versusTestCamFreeData(void *data) {
-    heapFree((Blk **) mainHeap, (Blk *) data);
+    heapFree((Blk **) mainHeap, data);
 }
 
 void versusTestGridCreate(void) {
