@@ -464,7 +464,7 @@ config.libs = [
             Object(Matching, "sysdolphin/baselib/particle.c"),
             Object(Matching, "sysdolphin/baselib/psinterpret.c"),
             Object(Matching, "sysdolphin/baselib/generator.c"),
-            Object(NonMatching, "sysdolphin/baselib/psdisp.c"),
+            Object(Matching, "sysdolphin/baselib/psdisp.c"),
             Object(Matching, "sysdolphin/baselib/psdisptev.c"),
             Object(Matching, "sysdolphin/baselib/psappsrt.c"),
             Object(Matching, "sysdolphin/baselib/pslist.c"),

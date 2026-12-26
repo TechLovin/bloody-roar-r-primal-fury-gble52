@@ -109,7 +109,7 @@ Pragmas, `pad` locals, `volatile` casts, `(void)x;` and `M2C_*` macros are allow
 After about four compiles without improvement, release the function with a note: best score, what differs, what was tried, what is untried. No note claims "impossible"; many GDL notes that did were wrong.
 
 ### 4.5 The functions still open (2026-12-25)
-All other 3,929 functions match. None of these is a compiler or flag question: every GC compiler version, the usual flags and C++ were tried, and nothing beats GC/1.2.5 with the current flags. In all but `psDispParticles` only the choice of registers differs.
+All other 3,930 functions match. None of these is a compiler or flag question: every GC compiler version, the usual flags and C++ were tried, and nothing beats GC/1.2.5 with the current flags. Only the choice of registers differs.
 
 | Function | Unit | % | What differs | Tried without success |
 |---|---|---|---|---|
@@ -118,7 +118,6 @@ All other 3,929 functions match. None of these is a compiler or flag question: e
 | `viewSpeedTest` | `text_80096184.c` | 99.95 | last loop's limit and `j` swap r31/r29 | about 5,000 forms |
 | `fxOpAnim` | `text_800CA500.c` | 99.94 | case 17: r16, r17 and the temporaries are assigned in another order, 34 rows | about 1,900 forms |
 | `GetAotSum` | `text_801710F0.c` | 99.86 | registers, 20 rows | an 18-row form exists, but only with raw offsets and a pragma; not used (I9) |
-| `psDispParticles` | `sysdolphin/baselib/psdisp.c` | 99.64 | right instruction count; order of the rotation in `dispForm`, and stack slots | the original loads `rot[0][1]`, `rot[1][1]`, `rot[2][1]` first and does all six products with y before the others |
 
 `int` against `s32` (and `unsigned int` against `u32`) was tried on all seven on 2026-12-25, without success: the whole file at once, each of the 7,367 places in the source and its headers alone, and about 10,700 pairs and random mixes in the functions and their inlines. In six of the functions no single swap changes the code at all; in `cpuRunOp` four do, for the worse. Also tried: 2,016 forms of a getter for `e` and 9,555 forms of `aramFileAdd` with its inlines. What they showed about `cpuRunOp`: with `Cpu *e = scriptCpu(ctx);` (a `static inline` that returns `(Cpu *) ctx->globals`) only the copy at the start is missing and everything else is right; a cast on the call, `(Cpu *) scriptCpu(ctx)`, brings the copy back and the wrong registers with it. A count of wrong words can mislead here: a swap in a loop adds an instruction elsewhere and only seems to help, so compare aligned.
 
@@ -129,6 +128,11 @@ When only registers or stack slots differ, do not try variants blindly: look at 
 - The arguments get the virtual registers from r32 up, then the variables: the last declared local of a function comes before the first. Temporaries get higher numbers.
 - Nodes are visited in ascending number. One with fewer than 29 remaining neighbours is taken out, which lowers the count of its neighbours. Registers are then given in the reverse order: r31 to the one taken out last, a volatile register or one already in use if possible.
 - So the levers are the order of the declarations, a named variable instead of a temporary (it has a lower number and is taken out earlier), and what is live at the same time.
+
+Also seen there (`psDispParticles`):
+- A copy such as `a.x = ax` exists while the code is scheduled and is merged away only when registers are given. If the instructions are right and their order is not, move the copies to the other side of a call.
+- `p * x + q * y + r * z` becomes `fmuls` with y, then `fmadds` with x and z. `(x - a) * (x - a) + ...` written out gives `fmuls` and `fadds`, but `dx * dx + dy * dy` with variables gives `fmadds`.
+- A `Vec` used only through its fields is split into a variable per field. One that disappears still takes 4 bytes at the bottom of the frame, and a stack shift may come from another inline of the same function.
 
 Example: `aramFileAdd` resisted 9,555 blind variants. In the dump, `src` had to come before `offset`, so it is declared after it; `offset` then had 29 neighbours instead of 28, until `offset + size` became a variable of its own.
 

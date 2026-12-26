@@ -639,13 +639,10 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
             if (gen_fabsf(len) < 1.17549435e-38f) {
                 return;
             }
-                                        diff.x = x - px;
-              diff.y = y - py;
-              diff.z = z - pz;
-              diff.x *= diff.x;
-              diff.y *= diff.y;
-              diff.z *= diff.z;
-              stretch = sqrtf(diff.x + diff.y + diff.z) / len;
+            diff.x = (x - px) * (x - px);
+            diff.y = (y - py) * (y - py);
+            diff.z = (z - pz) * (z - pz);
+            stretch = sqrtf(diff.x + diff.y + diff.z) / len;
             if (stretch < 1.0f) {
                 stretch = 1.0f;
             }
@@ -836,19 +833,19 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
             axis.x = ay * bz - az * by;
             axis.y = az * bx - ax * bz;
             axis.z = ax * by - ay * bx;
-            PSMTXRotAxisRad(rot, &axis, angle);
             a.x = ax;
             a.y = ay;
             a.z = az;
             b.x = bx;
             b.y = by;
             b.z = bz;
-            bx = rot[0][0] * b.x + rot[0][1] * b.y + rot[0][2] * b.z;
-            by = rot[1][0] * b.x + rot[1][1] * b.y + rot[1][2] * b.z;
-            bz = rot[2][0] * b.x + rot[2][1] * b.y + rot[2][2] * b.z;
+            PSMTXRotAxisRad(rot, &axis, angle);
             ax = rot[0][0] * a.x + rot[0][1] * a.y + rot[0][2] * a.z;
             ay = rot[1][0] * a.x + rot[1][1] * a.y + rot[1][2] * a.z;
             az = rot[2][0] * a.x + rot[2][1] * a.y + rot[2][2] * a.z;
+            bx = rot[0][0] * b.x + rot[0][1] * b.y + rot[0][2] * b.z;
+            by = rot[1][0] * b.x + rot[1][1] * b.y + rot[1][2] * b.z;
+            bz = rot[2][0] * b.x + rot[2][1] * b.y + rot[2][2] * b.z;
 
     }
 
@@ -900,17 +897,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
                 if (gen_fabsf(len) < 1.17549435e-38f) {
                     return;
                 }
-                {
-                    Vec diff;
-
-                    diff.x = x - lx;
-                    diff.y = y - ly;
-                    diff.z = z - lz;
-                    diff.x *= diff.x;
-                    diff.y *= diff.y;
-                    diff.z *= diff.z;
-                    len = sqrtf(diff.x + diff.y + diff.z) / len;
-                }
+                len = sqrtf((x - lx) * (x - lx) + (y - ly) * (y - ly) + (z - lz) * (z - lz)) / len;
               if (len < 1.0f) {
                   len = 1.0f;
               }
